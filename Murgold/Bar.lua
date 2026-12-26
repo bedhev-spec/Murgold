@@ -119,7 +119,7 @@ function Bar.refresh()
         local known = rate ~= nil
         if known ~= bar.known then
             bar.known = known
-            if GameTooltip:IsOwned(bar) then bar.about() end -- it says why there is no amount
+            if GameTooltip:IsOwned(bar) and GameTooltip:IsShown() then bar.about() end -- it says why there is no amount
         end
         bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
     end
