@@ -1,0 +1,169 @@
+-- The Modern look: flat grounds, thin lines, copper, and its own fonts. Same functions as Forever, where each one is explained.
+local _, ns = ...
+local Modern = {}
+ns.Modern = Modern
+local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
+
+Modern.colors = {
+    title = "f2eee5", text = "f2eee5", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
+    page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
+    tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navIcon = "b0bcbc", navOn = "f2eee5", navIconOn = "b08a68", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
+    onMain = "281b14", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279",
+    rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
+    line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
+}
+Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
+Modern.badge = { 72, 27, -22 }
+
+local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
+local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }
+function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
+
+local function tint(texture, hex, alpha)
+    local c = ns.Skin.rgb(hex)
+    texture:SetVertexColor(c[1], c[2], c[3], alpha or 1)
+end
+local function fill(texture, hex, alpha)
+    local c = ns.Skin.rgb(hex)
+    texture:SetColorTexture(c[1], c[2], c[3], alpha or 1)
+    return texture
+end
+-- One of the addon's white shapes, stretched with whole corners.
+local function shape(frame, name, margin, level)
+    local piece = frame:CreateTexture(nil, "BACKGROUND", nil, level)
+    piece:SetTexture(MEDIA .. name)
+    piece:SetTextureSliceMargins(margin, margin, margin, margin)
+    piece:SetAllPoints(frame)
+    return piece
+end
+-- Rounded, with a line around.
+local function slab(frame) return shape(frame, "LedgerFlatFill", 5, 0), shape(frame, "LedgerFlatEdge", 5, 1) end
+
+-- looks: per state { ground or nil for none, line, colour of the text when it is not its own }.
+local function flat(looks)
+    return function(b)
+        local ground, line = slab(b)
+        return function(state)
+            local look = looks[state] or looks.normal
+            ground:SetShown(look[1] ~= nil)
+            if look[1] then tint(ground, look[1]) end
+            tint(line, look[2])
+            b.text:SetTextColor(unpack(look[3] and ns.Skin.rgb(look[3]) or ns.Skin.color[b.tint]))
+        end
+    end
+end
+Modern.main = flat({ normal = { "b08a68", "8e6c50" }, hover = { "c29a78", "8e6c50" }, pressed = { "a28062", "8e6c50" } })
+Modern.danger = flat({ normal = { "8c3d36", "6e2f2a" }, hover = { "a84c43", "6e2f2a" }, pressed = { "6f302b", "6e2f2a" } })
+Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" }, disabled = { nil, "465055", "889396" } })
+
+function Modern.square(b)
+    local ground, line = slab(b)
+    tint(line, "465055")
+    return function(state) tint(ground, "ffffff", state == "hover" and .075 or 0) end
+end
+
+-- light: added to the ground under the mouse.
+local function plate(b, light)
+    local ground, glow = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "HIGHLIGHT")
+    ground:SetAllPoints(b)
+    glow:SetAllPoints(b)
+    glow:SetBlendMode("ADD")
+    fill(glow, light)
+    return ground, glow
+end
+function Modern.plate(b)
+    local ground, glow = plate(b, "191e20")
+    fill(ground, "18292d")
+    return function(on)
+        ground:SetShown(on)
+        glow:SetShown(not on)
+    end
+end
+function Modern.row(b)
+    local ground, glow = plate(b, "131719")
+    fill(ground, "23363a")
+    local edge, rule = b:CreateTexture(nil, "BORDER"), b:CreateTexture(nil, "BORDER")
+    fill(edge, "b08a68")
+    edge:SetPoint("TOPLEFT")
+    edge:SetPoint("BOTTOMLEFT")
+    edge:SetWidth(3)
+    fill(rule, "465055")
+    rule:SetPoint("TOPLEFT", b, "BOTTOMLEFT")
+    rule:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT")
+    rule:SetHeight(1)
+    return function(on)
+        ground:SetShown(on)
+        edge:SetShown(on)
+        glow:SetShown(not on)
+    end
+end
+
+function Modern.tab(b)
+    local ground, line = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BORDER")
+    fill(ground, "18292d"):SetAllPoints(b)
+    fill(line, "b08a68")
+    line:SetPoint("BOTTOMLEFT")
+    line:SetPoint("BOTTOMRIGHT")
+    line:SetHeight(2)
+    return function(on, over)
+        ground:SetShown(on)
+        line:SetShown(on)
+        ns.Skin.dress(b.text, 14, on and "tabOn" or over and "tabOver" or "tab")
+    end
+end
+
+-- The offer is a plain rectangle, asked by the user; the dialog has the cut corners of the window.
+function Modern.panel(frame, kind)
+    if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
+    if kind == "bar" then
+        local ground, line = slab(frame)
+        tint(ground, "1c2225")
+        return tint(line, "68777c")
+    end
+    tint(shape(frame, "LedgerDialogFill", 20, 0), "242c30")
+    shape(frame, "LedgerRimThin", 20, 1)
+end
+
+function Modern.card() end -- the side is its ground
+
+function Modern.window(win, front)
+    local ground = shape(win, "LedgerDialogFill", 20, 0)
+    tint(ground, "1c2225")
+    local rim = shape(front, "LedgerRim", 20, 0)
+    for _, piece in ipairs({ ground, rim }) do
+        piece:ClearAllPoints()
+        piece:SetPoint("TOPLEFT", 0, 6)
+        piece:SetPoint("BOTTOMRIGHT")
+    end
+    local line = fill(win:CreateTexture(nil, "BORDER"), "465055")
+    line:SetPoint("TOPLEFT", 5, -23)
+    line:SetPoint("TOPRIGHT", -5, -23)
+    line:SetHeight(1)
+end
+
+function Modern.divider(texture)
+    fill(texture, "465055")
+    texture:SetWidth(1)
+end
+
+function Modern.light(bar)
+    local dot = bar:CreateTexture(nil, "ARTWORK")
+    dot:SetSize(9, 9)
+    ns.Skin.glyph(dot, "dot", "record")
+    return dot
+end
+
+function Modern.close(b)
+    b:SetSize(28, 26)
+    b:SetPoint("TOPRIGHT", -14, 2)
+    local wash = b:CreateTexture(nil, "HIGHLIGHT")
+    wash:SetAllPoints(b)
+    fill(wash, "ffffff", .075)
+    for _, way in ipairs({ { 9, 19 }, { 19, 9 } }) do
+        local line = b:CreateLine(nil, "ARTWORK")
+        line:SetThickness(1.8)
+        line:SetStartPoint("TOPLEFT", b, way[1], -8)
+        line:SetEndPoint("TOPLEFT", b, way[2], -18)
+        fill(line, "d5dbd9")
+    end
+end

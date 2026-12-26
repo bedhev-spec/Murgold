@@ -26,6 +26,7 @@ local function widget(parent)
     function w:GetBottom() return mouse end
     function w:GetStringHeight() return 38 end
     function w:GetFont() return "font", 12, "" end
+    function w:GetText() return self.text end
     function w:StopMovingOrSizing() if self.moved then self.point, self.moved = self.moved, nil end end
     function w:SetShown(on)
         assert(type(on) == "boolean")
@@ -84,7 +85,7 @@ local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", 
 local ns
 local function load_(login)
     ns, frames, timers, UIParent.kids = {}, {}, {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end

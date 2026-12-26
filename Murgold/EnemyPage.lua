@@ -17,7 +17,7 @@ function EnemyPage.draw(c)
     local unit, places, items = of.priced and "HV" or "Vendeur", {}, {}
     for index, place in ipairs(of.places) do places[index] = { name = place[1], ah = place[2] } end
     for index, one in ipairs(Enemies.items(State.mob)) do
-        items[index] = { name = one.item and Text.item(one.item) .. " " .. paint("× " .. one.count, "muted") or paint("Pièces", "title"), ah = one.ah }
+        items[index] = { name = one.item and Text.item(one.item) .. " " .. paint("× " .. one.count, "muted") or paint("Pièces", "coin"), ah = one.ah }
     end
     y = Blocks.bars(c, y + 5, "Où", unit, places)
     return Blocks.bars(c, y + 2, "Ce qu'il a donné", unit, items)

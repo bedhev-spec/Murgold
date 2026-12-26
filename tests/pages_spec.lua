@@ -85,7 +85,7 @@ press("Sessions"); assert(not has("Vide")); assert(has("2 sessions") and has(".*
 same(tint("%-4g 00s")[1], color.down[1], "a loss in the list and in the detail"); same(tint("%-4g 00s", 2)[1], color.down[1])
 local x, y = C.find("Depuis la connexion"); left = x - select(3, C.find("Depuis la connexion")):GetStringWidth() / 2; gy = y
 assert(over(.05):find("Farm = Avant", 1, true)); assert(not over(.25):find("Farm", 1, true), tooltip()); assert(over(.45):find("Farm = Dedans", 1, true) and not tooltip():find("Autre", 1, true)); assert(over(.95):find("Farm = Après", 1, true))
-local bands = painted("title", .09); same(#bands, 3); for _, b in ipairs(bands) do assert(b[1] >= left + 37 and b[1] + b[3] <= left + 329 - 7, "inside the plot") end
+local bands = painted("band", color.band[4]); same(#bands, 3); for _, b in ipairs(bands) do assert(b[1] >= left + 37 and b[1] + b[3] <= left + 329 - 7, "inside the plot") end
 local gains, losses = painted("gain"), painted("loss"); assert(#gains > 1 and #losses > 1); local zero; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.axis[1] then zero = C.box(w)[2] end end)
 for _, b in ipairs(gains) do assert(b[2] + b[4] <= zero + 2, "gain above zero") end; for _, b in ipairs(losses) do assert(b[2] >= zero - 2 and b[2] < gy + 176, "loss below zero, inside the graph") end
 -- 30 days: the last day under the right edge

@@ -40,10 +40,9 @@ end
 local function write(self, kind, make, text, x, y, size, name, side, width)
     local label = self:take(kind, make)
     side = side or "LEFT"
-    Skin.size(label, size)
+    Skin.dress(label, size, name)
     label:SetWidth(width or 0)
     label:SetJustifyH(side)
-    label:SetTextColor(unpack(Skin.color[name]))
     label:SetText(text)
     label:ClearAllPoints()
     label:SetPoint(side, self.frame, "TOPLEFT", x, -y)

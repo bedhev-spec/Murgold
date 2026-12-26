@@ -135,9 +135,19 @@ for name in ("SetFromAlpha SetToAlpha SetDuration SetLooping Play"):gmatch("%a+"
 function A:CreateAnimation() return setmetatable({}, metas.Anim) end
 
 local F = kinds.FontString
-function F:GetFont() return self.number and "ARIALN" or "FRIZQT__", self.font, "" end
-function F:SetFont(_, size) self.font = assert(size) end
-function F:SetText(text) self.text = text and tostring(text) or "" end
+function F:GetFont() return self.file or self.number and "ARIALN" or "FRIZQT__", self.font, "" end
+function F:SetFont(file, size)
+    if C.broken and tostring(file):find("%.ttf$") then return C.broken() end -- a file that the client cannot read
+    self.file, self.font, self.stale = assert(file), assert(size), self.text -- the client draws a text again only when it changes
+    return true
+end
+function F:SetShadowOffset(x, y) self.shadow = { x, y } end
+function F:SetText(text)
+    text = text and tostring(text) or ""
+    if text ~= self.text or text == "" then self.stale = nil end
+    self.text = text
+end
+function F:GetText() return self.text end
 function F:SetTextColor(r, g, b) assert(r and g and b); self.tint = { r, g, b, 1 } end
 function F:SetWordWrap(on) self.wrap = on end
 function F:SetJustifyH(side) self.justify = side end

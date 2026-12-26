@@ -12,14 +12,14 @@ local canvas, pager
 local rows = {}
 
 local function row(index)
-    local b = Controls.plate(canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
+    local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
     b:SetPoint("TOPLEFT", 14, -98 - (index - 1) * 56)
     b.dot = b:CreateTexture(nil, "OVERLAY")
     b.dot:SetSize(9, 9)
     b.dot:SetPoint("LEFT", 12, 9)
     Skin.glyph(b.dot, "dot", "record")
-    b.name, b.sub, b.cells = Skin.label(b, 16), Skin.label(b, 13, "muted"), {}
+    b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
     for _, label in ipairs({ b.name, b.sub }) do label:SetJustifyH("LEFT") end
     b.sub:SetPoint("LEFT", 12, -11)
     b.sub:SetWidth(310)
@@ -35,7 +35,7 @@ local function fill(index, columns, on, live, name, sub, cells, click)
     b.name:SetPoint("LEFT", live and 28 or 12, 9)
     b.name:SetWidth(live and 294 or 310)
     b.name:SetText(name)
-    b.name:SetTextColor(unpack(Skin.color[on and "text" or "title"]))
+    Skin.dress(b.name, 16, on and "nameOn" or "name")
     b.sub:SetText(sub)
     for i, cell in ipairs(cells) do
         b.cells[i]:ClearAllPoints()
@@ -84,17 +84,18 @@ function List.draw()
     local pages = math.max(1, math.ceil(#list / PER))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
-        local label = c:text(TITLES[State.page], 20, 31, 25, "title")
+        local label = c:text(TITLES[State.page], 20, 31, 25, "page")
         c:text(#list .. kind.one .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption")
         for _, column in ipairs(kind.columns) do
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
-            local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "title" or "caption", right and "RIGHT" or "LEFT")
+            local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
             local width = text:GetStringWidth()
             if column[1] then
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title") end
                 c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.set(kind.order, column[1]) end)
             end
         end
+        c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
         if #list == 0 then c:text(kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
     for i = 1, PER do
@@ -107,9 +108,9 @@ function List.draw()
 end
 
 function List.build(frame)
-    Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "list", .55):SetAllPoints(frame)
+    Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "mid"):SetAllPoints(frame)
     canvas = Canvas.new(frame)
-    pager = { next = Controls.dark(frame, 28, 28, "›", function() State.set("at", State.at + 1) end), back = Controls.dark(frame, 28, 28, "‹", function() State.set("at", State.at - 1) end) }
+    pager = { next = Controls.second(frame, 28, 28, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 28, 28, "‹", function() State.set("at", State.at - 1) end) }
     pager.next:SetPoint("BOTTOMRIGHT", -22, 9)
     pager.text = Skin.label(frame, 14, "body")
     pager.text:SetPoint("RIGHT", pager.next, "LEFT", -12, 0)

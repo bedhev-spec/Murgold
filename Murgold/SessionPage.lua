@@ -14,26 +14,26 @@ function SessionPage.graph()
             draw = function(c, x, y, big) return Graph.days(c, x, y, State.days, big) end }
     end
     local of, farms = State.ses, Sessions.farms(State.ses)
-    return { title = "Depuis la connexion", key = Blocks.key(#farms > 0 and { { "title", "Farm enregistré", true, .35 } } or {}), name = Text.who(of),
+    return { title = "Depuis la connexion", key = Blocks.key(#farms > 0 and { { "bandKey", "Farm enregistré", true } } or {}), name = Text.who(of),
         about = Text.when(of.start) .. " · " .. Text.duration(Purse.length(of)),
         draw = function(c, x, y, big) return Graph.session(c, x, y, of, farms, big) end }
 end
 
 -- Earned and spent by reason, side by side.
 local function reasons(c, y, earned, spent)
-    c:text("D'où vient l'or", 0, y + 18, 14, "title")
+    c:text("D'où vient l'or", 0, y + 18, 14, "heading")
     y = y + 30
     local low = y
     for index, side in ipairs({ { "Gagné", earned }, { "Dépensé", spent } }) do
         local x, at = (index - 1) * COLUMN, y + 22
         c:text(side[1], x, y + 10, 13, "caption")
-        c:number(money(Purse.sum(side[2])), x + 156, y + 10, 14, "text", "RIGHT")
+        c:number(money(Purse.sum(side[2])), x + 156, y + 10, 14, "total", "RIGHT")
         c:rect(x, y + 20, 156, 1, "line", 0)
         local rows = Purse.rows(side[2], index)
         if #rows == 0 then rows[1] = { name = "Rien" } end
         for _, one in ipairs(rows) do
             c:text(one.name, x, at + 11, 12, "muted")
-            if one.copper then c:number(money(one.copper), x + 156, at + 11, 13, "body", "RIGHT") end
+            if one.copper then c:number(money(one.copper), x + 156, at + 11, 13, "part", "RIGHT") end
             at = at + 18
         end
         low = math.max(low, at)

@@ -40,7 +40,7 @@ def build(tag, output):
     for path in files:
         if path.is_symlink() or not path.is_file():
             raise ValueError(f'Expected regular file {path.relative_to(ROOT)}')
-        if path.parent == media and path.suffix != '.tga':
+        if path.parent == media and path.suffix not in {'.tga', '.ttf', '.txt'}:
             raise ValueError(f'Unsupported addon media {path.name}')
     if set(files) != {path for path in ADDON.rglob('*') if not path.is_dir()}:
         raise ValueError('Unexpected file in Murgold/')

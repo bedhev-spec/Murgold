@@ -22,10 +22,18 @@ assert r'## IconTexture: Interface\AddOns\Murgold\Media\Icon' in source_toc
 assert expected['Murgold/LICENSE'] == (ROOT / 'LICENSE').read_bytes()
 
 # The client only draws an uncompressed 32-bit texture whose sides are powers of two.
-for name in ('Icon', 'Minimap'):
-    head = expected[f'Murgold/Media/{name}.tga']
+for name in (path for path in expected if path.endswith('.tga')):
+    head = expected[name]
     sides = int.from_bytes(head[12:14], 'little'), int.from_bytes(head[14:16], 'little')
     assert head[2] == 2 and head[16] == 32 and all(side and side & (side - 1) == 0 for side in sides), name
+
+# A font goes with its license.
+for name in (path for path in expected if path.endswith('.ttf')):
+    assert b'SIL Open Font License' in expected[f"{name.split('-')[0]}-LICENSE.txt"], name
+# Every file is used, and these are the ones that theme_spec sees asked for.
+stems = {Path(path).stem for path in expected if path.startswith('Murgold/Media/')} - {'Gelasio-LICENSE', 'NotoSans-LICENSE'}
+assert stems == {'Gelasio-Regular', 'NotoSans-Regular', 'NotoSans-SemiBold', 'Glyphs', 'Icon', 'Minimap', 'LedgerDialogFill',
+                 'LedgerFlatEdge', 'LedgerFlatFill', 'LedgerRim', 'LedgerRimThin'}
 
 command = [sys.executable, str(ROOT / 'tools/package.py')]
 with TemporaryDirectory(prefix='murgold-package-') as output:

@@ -1,6 +1,6 @@
 -- The parts that the pages of the detail share: figures, title of a graph, key, one line.
 local _, ns = ...
-local State, money = ns.State, ns.Prices.money
+local Skin, State, money = ns.Skin, ns.State, ns.Prices.money
 local Blocks = {}
 ns.Blocks = Blocks
 
@@ -20,7 +20,7 @@ function Blocks.figures(c, columns)
     for index, column in ipairs(columns) do
         local x = (index - 1) * COLUMN
         c:text(column[1], x, 11, 13, "caption")
-        c:number(column[2], x, 34, 22, column[3] or "text")
+        c:number(column[2], x, 34, Skin.art.figure, column[3] or "text")
         for i = 4, #column do
             local y = 48 + (i - 4) * 18
             c:text(column[i][1], x, y + 9, 13, "body")
@@ -33,7 +33,7 @@ end
 
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
 function Blocks.graph(c, y, shown)
-    local title = c:text(shown.title, 0, y + 18, 14, "title")
+    local title = c:text(shown.title, 0, y + 18, 14, "heading")
     local x = math.ceil(title:GetStringWidth()) + 7
     c:glyph("grow", x, y + 11, 14, "caption")
     c:area(x - 3, y + 8, 20, 20, State.grow, "Agrandir le graphique")
@@ -64,7 +64,7 @@ end
 
 -- A title and lines { name, ah, click }, the best first, each with a bar for its part of the best one. Returns the y below.
 function Blocks.bars(c, y, title, unit, list)
-    c:text(title, 0, y + 18, 14, "title")
+    c:text(title, 0, y + 18, 14, "heading")
     c:text(unit, WIDTH, y + 18, 12, "muted", "RIGHT")
     y = y + 30
     if #list == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end

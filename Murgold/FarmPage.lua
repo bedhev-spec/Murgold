@@ -69,7 +69,7 @@ function FarmPage.loot(c)
     for _, one in ipairs(list) do
         local item, part = run.items[one.index], one.part
         if not item then
-            Blocks.row(c, y + 14, paint("Pièces", "title"), money(part.ah), 14)
+            Blocks.row(c, y + 14, paint("Pièces", "coin"), money(part.ah), 14)
             y = y + 29
         else
             Blocks.row(c, y + 14, Text.item(item) .. (part.count > 1 and " × " .. part.count or ""), money(part.ah), 14)

@@ -22,6 +22,8 @@ Sessions.lua
 Farms.lua
 Enemies.lua
 State.lua
+Forever.lua
+Modern.lua
 Skin.lua
 Controls.lua
 Canvas.lua

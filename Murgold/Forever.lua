@@ -1,0 +1,198 @@
+-- The Forever look: the client's own art, wood and stone. Modern has the same functions; Skin picks one before anything is drawn.
+local _, ns = ...
+local Forever = {}
+ns.Forever = Forever
+
+-- The last two digits of eight are how solid it is.
+Forever.colors = {
+    title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
+    page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
+    tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navIcon = "ffd100", navOn = "ffffff", navIconOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
+    onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52",
+    rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
+    line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
+}
+Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
+Forever.badge = { 60, 25, -23 } -- size and centre
+
+-- The file of the font for a colour name and a size; none here: each text keeps the client's own.
+function Forever.font() end
+
+-- Client art stretched with whole corners. Its own cut wins: margins by hand would stay on it.
+local function slice(texture, atlas, x, y)
+    texture:ClearTextureSlice()
+    texture:SetAtlas(atlas)
+    local info = C_Texture.GetAtlasInfo(atlas)
+    if not (info and info.sliceData) then texture:SetTextureSliceMargins(x, y, x, y) end
+end
+
+-- The game's stone, repeated both ways.
+local function stone(texture)
+    texture:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
+    texture:SetHorizTile(true)
+    texture:SetVertTile(true)
+end
+
+-- Each of these dresses a button and returns what paints it for a state: "normal", "hover", "pressed" or "disabled".
+
+-- The big red button. Its ends keep the shape of their art, 114x128 and 292x128, so on a narrow button the right one is cut.
+function Forever.main(b, width, height)
+    local left, middle, right = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND")
+    local scale = height / 128
+    local start, full = math.floor(114 * scale), 292 * scale
+    local rest = math.min(full, width - start)
+    left:SetPoint("TOPLEFT")
+    left:SetSize(start, height)
+    right:SetPoint("TOPRIGHT")
+    right:SetSize(rest, height)
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+    middle:SetShown(width - start > rest)
+    local light = b:CreateTexture(nil, "HIGHLIGHT")
+    light:SetAllPoints(b)
+    light:SetAtlas("128-RedButton-Highlight")
+    light:SetBlendMode("ADD")
+    return function(state)
+        state = state == "pressed" and "-Pressed" or ""
+        left:SetAtlas("128-RedButton-Left" .. state)
+        middle:SetAtlas("_128-RedButton-Center" .. state)
+        right:SetAtlas("128-RedButton-Right" .. state)
+        right:SetTexCoord(1 - rest / full, 1, 0, 1) -- again: SetAtlas shows the whole piece
+    end
+end
+Forever.danger = Forever.main -- all its main buttons are red
+
+function Forever.second(b)
+    local plate = b:CreateTexture(nil, "BACKGROUND")
+    plate:SetAllPoints(b)
+    return function(state)
+        slice(plate, "common-button-tertiary-" .. state, 14, 11)
+        b.text:SetAlpha(state == "disabled" and .45 or 1)
+    end
+end
+
+function Forever.square(b)
+    local plate = b:CreateTexture(nil, "BACKGROUND")
+    plate:SetAllPoints()
+    return function(state) plate:SetAtlas("common-button-square-gray-" .. (state == "pressed" and "down" or "up")) end
+end
+
+-- A menu entry or a list row. Returns what paints it, chosen or not.
+function Forever.plate(b)
+    local plate, glow = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "HIGHLIGHT")
+    plate:SetAllPoints(b)
+    glow:SetAllPoints(b)
+    slice(glow, "Legacy-Challenge-Left-Sub-Tab-selected", 14, 10)
+    glow:SetBlendMode("ADD")
+    glow:SetAlpha(.35)
+    return function(on)
+        slice(plate, "Legacy-Challenge-Left-Sub-Tab" .. (on and "-selected" or ""), 14, 10)
+        glow:SetShown(not on)
+    end
+end
+Forever.row = Forever.plate
+
+-- The game's small tabs. Returns what paints it: open or not, under the mouse or not.
+function Forever.tab(b)
+    local left, middle, right = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND")
+    left:SetPoint("BOTTOMLEFT")
+    right:SetPoint("BOTTOMRIGHT")
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    middle:SetPoint("TOPRIGHT", right, "TOPLEFT")
+    return function(on, over)
+        local kind = on and "Options_Tab_Active_" or "Options_Tab_"
+        left:SetAtlas(kind .. "Left", true)
+        middle:SetAtlas(kind .. "Middle", true)
+        right:SetAtlas(kind .. "Right", true)
+        ns.Skin.dress(b.text, 14, on and "tabOn" or over and "tabOver" or "tab")
+    end
+end
+
+-- A small panel: "bar" (the farm bar and its graph), "offer" or "dialog". Flat ground, thin line.
+local PANELS = { bar = { .93, "7a6148" }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
+function Forever.panel(frame, kind)
+    local alpha, line = unpack(PANELS[kind])
+    ns.Skin.backdrop(frame, "0e0a08", alpha, line)
+end
+
+-- The card behind the detail, in the client's three pieces, its grain covered with the brown stone of the list.
+function Forever.card(pane)
+    local function art(atlas, level)
+        local piece = pane:CreateTexture(nil, "BACKGROUND", nil, level)
+        piece:SetAtlas(atlas)
+        return piece
+    end
+    local middle = art("Legacy-Challenge-Cards-tiled-vertical-Disable", 1)
+    middle:SetPoint("TOPLEFT", 0, -10)
+    middle:SetPoint("BOTTOMRIGHT", 0, 10)
+    for _, edge in ipairs({ "top", "bottom" }) do
+        local atlas = "Legacy-Challenge-Cards-tiled-" .. edge .. "-Disable"
+        local piece = art(atlas, 2)
+        piece:SetPoint(edge:upper() .. "LEFT")
+        piece:SetPoint(edge:upper() .. "RIGHT")
+        piece:SetHeight(C_Texture.GetAtlasInfo(atlas).height)
+    end
+    local cover = pane:CreateTexture(nil, "BACKGROUND", nil, 3)
+    stone(cover)
+    cover:SetVertexColor(.92, .7, .55)
+    cover:SetPoint("TOPLEFT", 5, -5)
+    cover:SetPoint("BOTTOMRIGHT", -5, 5)
+    -- The ribbon fades out on its right: its left half, and the same half mirrored.
+    local ribbon = "Legacy-Challenge-Cards-Ribbon-Blue"
+    local size = C_Texture.GetAtlasInfo(ribbon)
+    local u, v = 2 / size.width, 2 / size.height -- its empty edge
+    local one, two = art(ribbon, 4), art(ribbon, 4)
+    one:SetTexCoord(u, .5, v, 1 - v)
+    two:SetTexCoord(.5, u, v, 1 - v)
+    one:SetPoint("TOPLEFT", 3, -4)
+    one:SetPoint("BOTTOMRIGHT", pane, "TOP", 0, -50)
+    two:SetPoint("TOPRIGHT", -3, -4)
+    two:SetPoint("BOTTOMLEFT", pane, "TOP", 0, -50)
+end
+
+-- The window's ground, frame and title strip. front, top: frames over its content.
+function Forever.window(win, front, top)
+    local rock, dim = win:CreateTexture(nil, "BACKGROUND", nil, 0), win:CreateTexture(nil, "BACKGROUND", nil, 1)
+    stone(rock)
+    dim:SetColorTexture(0, 0, 0, .45)
+    for _, piece in ipairs({ rock, dim }) do
+        piece:SetPoint("TOPLEFT", 2, -21)
+        piece:SetPoint("BOTTOMRIGHT", -2, 2)
+    end
+    NineSliceUtil.ApplyLayoutByName(front, "PortraitFrameTemplate")
+    local strip = top:CreateTexture(nil, "BACKGROUND")
+    strip:SetColorTexture(.129, .075, .043)
+    strip:SetPoint("TOPLEFT", 56, -3)
+    strip:SetPoint("BOTTOMRIGHT", win, "TOPRIGHT", -5, -18)
+end
+
+function Forever.divider(texture)
+    texture:SetAtlas("Legacy-Tree-Frame-divider-Vertical")
+    texture:SetWidth(12)
+end
+
+-- The red light of the farm bar, that breathes.
+function Forever.light(bar)
+    local dot = bar:CreateTexture(nil, "ARTWORK")
+    dot:SetSize(20, 20)
+    dot:SetAtlas("common-radiobutton-dot")
+    dot:SetDesaturated(true)
+    dot:SetVertexColor(unpack(ns.Skin.color.record))
+    local blink = dot:CreateAnimationGroup()
+    local fade = blink:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(.35)
+    fade:SetDuration(.8)
+    blink:SetLooping("BOUNCE")
+    bar:SetScript("OnShow", function() blink:Play() end)
+    blink:Play()
+    return dot
+end
+
+function Forever.close(b)
+    b:SetSize(24, 24)
+    b:SetPoint("TOPRIGHT", 1, 0)
+    b:SetNormalAtlas("RedButton-Exit")
+    b:SetPushedAtlas("RedButton-exit-pressed")
+    b:SetHighlightAtlas("RedButton-Highlight", "ADD")
+end

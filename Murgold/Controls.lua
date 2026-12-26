@@ -1,4 +1,4 @@
--- What reacts to the mouse, in the client's own art: buttons, tabs, scroll views, tooltips, dragging.
+-- What reacts to the mouse: buttons, tabs, scroll views, tooltips, dragging. The theme draws them.
 local _, ns = ...
 local Skin = ns.Skin
 local Controls = {}
@@ -66,70 +66,30 @@ local function states(b, paint)
     paint("normal")
 end
 
-local function button(parent, width, height, caption, click)
+-- kind: "main", "danger" or "second", as the theme draws it.
+local function button(kind, tint)
+    return function(parent, width, height, caption, click)
+        local b = CreateFrame("Button", nil, parent)
+        b:SetSize(width, height)
+        b.tint, b.text = tint, Skin.label(b, 14, tint)
+        b.text:SetPoint("CENTER")
+        b.text:SetText(caption)
+        b:SetScript("OnClick", click)
+        states(b, Skin.art[kind](b, width, height))
+        return b
+    end
+end
+Controls.main, Controls.danger, Controls.second = button("main", "onMain"), button("danger", "onDanger"), button("second", "onSecond")
+
+-- kind: "plate", a menu entry, or "row", of a list. b:Select(true) lights it.
+function Controls.plate(kind, parent, width, height, click)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(width, height)
-    b.text = Skin.label(b, 14)
-    b.text:SetPoint("CENTER")
-    b.text:SetText(caption)
-    b:SetScript("OnClick", click)
-    return b
-end
-
--- The big red button. Its ends keep the shape of their art, 114x128 and 292x128, so on a narrow button the right one is cut.
-function Controls.red(parent, width, height, caption, click)
-    local b = button(parent, width, height, caption, click)
-    local left, middle, right = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND")
-    local scale = height / 128
-    local start, full = math.floor(114 * scale), 292 * scale
-    local rest = math.min(full, width - start)
-    left:SetPoint("TOPLEFT")
-    left:SetSize(start, height)
-    right:SetPoint("TOPRIGHT")
-    right:SetSize(rest, height)
-    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
-    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-    middle:SetShown(width - start > rest)
-    local light = b:CreateTexture(nil, "HIGHLIGHT")
-    light:SetAllPoints(b)
-    light:SetAtlas("128-RedButton-Highlight")
-    light:SetBlendMode("ADD")
-    states(b, function(state)
-        state = state == "pressed" and "-Pressed" or ""
-        left:SetAtlas("128-RedButton-Left" .. state)
-        middle:SetAtlas("_128-RedButton-Center" .. state)
-        right:SetAtlas("128-RedButton-Right" .. state)
-        right:SetTexCoord(1 - rest / full, 1, 0, 1) -- again: SetAtlas shows the whole piece
-    end)
-    return b
-end
-
-function Controls.dark(parent, width, height, caption, click)
-    local b = button(parent, width, height, caption, click)
-    local plate = b:CreateTexture(nil, "BACKGROUND")
-    plate:SetAllPoints(b)
-    states(b, function(state)
-        Skin.slice(plate, "common-button-tertiary-" .. state, 14, 11)
-        b.text:SetAlpha(state == "disabled" and .45 or 1)
-    end)
-    return b
-end
-
--- The plate of a menu entry and of a list row: b:Select(true) lights it.
-function Controls.plate(parent, width, height, click)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetSize(width, height)
-    local plate, glow = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "HIGHLIGHT")
-    plate:SetAllPoints(b)
-    glow:SetAllPoints(b)
-    Skin.slice(glow, "Legacy-Challenge-Left-Sub-Tab-selected", 14, 10)
-    glow:SetBlendMode("ADD")
-    glow:SetAlpha(.35)
+    local paint = Skin.art[kind](b)
     function b:Select(on)
         if self.on == on then return end
         self.on = on
-        Skin.slice(plate, "Legacy-Challenge-Left-Sub-Tab" .. (on and "-selected" or ""), 14, 10)
-        glow:SetShown(not on)
+        paint(on)
     end
     b:Select(false)
     b:SetScript("OnClick", click)
@@ -140,39 +100,37 @@ end
 function Controls.square(parent, glyph, tint, click)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(27, 27)
-    local plate, icon = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "ARTWORK")
-    plate:SetAllPoints()
+    local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetSize(15, 15)
     icon:SetPoint("CENTER")
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
-    states(b, function(state) plate:SetAtlas("common-button-square-gray-" .. (state == "pressed" and "down" or "up")) end)
+    states(b, Skin.art.square(b))
     b:SetScript("OnClick", click)
     return b
 end
 
--- The game's small tabs. b:Select(true) for the open one. The width follows the text.
+-- b:Select(true) for the open one. The width follows the text, at its widest: the open one may be bolder.
 function Controls.tab(parent, caption, click)
     local b = CreateFrame("Button", nil, parent)
-    b.text = Skin.label(b, 14)
+    b.text = Skin.label(b, 14, "tabOn")
     b.text:SetText(caption)
     b:SetSize(math.ceil(b.text:GetStringWidth()) + 34, 30)
     b.text:SetPoint("BOTTOM", 0, 7)
-    local left, middle, right = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BACKGROUND")
-    left:SetPoint("BOTTOMLEFT")
-    right:SetPoint("BOTTOMRIGHT")
-    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
-    middle:SetPoint("TOPRIGHT", right, "TOPLEFT")
+    local paint = Skin.art.tab(b)
     function b:Select(on)
         self.on = on
-        local kind = on and "Options_Tab_Active_" or "Options_Tab_"
-        left:SetAtlas(kind .. "Left", true)
-        middle:SetAtlas(kind .. "Middle", true)
-        right:SetAtlas(kind .. "Right", true)
-        self.text:SetTextColor(unpack(Skin.color[on and "text" or "title"]))
+        paint(on, self.over)
     end
-    b:SetScript("OnEnter", function() b.text:SetTextColor(unpack(Skin.color.text)) end)
-    b:SetScript("OnLeave", function() b:Select(b.on) end)
+    local function over(on)
+        return function()
+            b.over = on
+            b:Select(b.on)
+        end
+    end
+    b:SetScript("OnEnter", over(true))
+    b:SetScript("OnLeave", over(false))
+    b:SetScript("OnHide", over(false)) -- a hidden one may not be told that the mouse left
     b:SetScript("OnClick", click)
     b:Select(false)
     return b
@@ -188,7 +146,7 @@ function Controls.scroll(parent, width, height)
     bar:SetPoint("TOPLEFT", view, "TOPRIGHT", 5, 0)
     bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", 5, 0)
     bar:SetOrientation("VERTICAL")
-    Skin.fill(bar:CreateTexture(nil, "BACKGROUND"), "rule"):SetAllPoints(bar)
+    Skin.fill(bar:CreateTexture(nil, "BACKGROUND"), "track"):SetAllPoints(bar)
     bar:SetThumbTexture(Skin.white)
     local thumb = bar:GetThumbTexture()
     thumb:SetVertexColor(unpack(Skin.color.thumb))

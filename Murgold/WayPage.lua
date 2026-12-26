@@ -27,7 +27,7 @@ local function route(c, run)
                 x, y = 0, y + 19
                 label:SetPoint("LEFT", c.frame, "TOPLEFT", x, -y - 10)
             end
-            if one == map then c:rect(x, y + 18, width, 1, "title") end
+            if one == map then c:rect(x, y + 18, width, 1, "mark") end
             c:area(x - 2, y + 1, width + 4, 19, function() State.set("zone", { run = run, map = one }) end)
             x = x + width + 7
         end
@@ -40,14 +40,14 @@ local function route(c, run)
         c:text("Pas de trajet noté.", 0, y + 14, 13, "muted")
         y = y + 24
     end
-    c:text("Temps par zone", 0, y + 17, 14, "title")
+    c:text("Temps par zone", 0, y + 17, 14, "heading")
     y = y + 30
     local times = {}
     for zone, seconds in pairs(run.zones) do if seconds >= 30 then times[#times + 1] = { zone, seconds } end end
     table.sort(times, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
     for _, one in ipairs(times) do
         c:text(MapArt.name(one[1]), 0, y + 9, 13, "muted")
-        c:text(Text.duration(one[2]), WIDTH, y + 9, 13, "body", "RIGHT")
+        c:text(Text.duration(one[2]), WIDTH, y + 9, 13, "part", "RIGHT")
         y = y + 19
     end
     if #times == 0 then c:text("Moins d'une minute", 0, y + 9, 13, "muted") end
