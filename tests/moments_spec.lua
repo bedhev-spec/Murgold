@@ -68,5 +68,6 @@ fresh(); C.press("Tous les farms"); C.press("Date"); assert(ns.State.back.sort);
 
 -- A column pressed, a farm that starts, released: the order that the column promised
 fresh(); C.press("Tous les farms"); C.press("Or %(HV%)"); local head = C.move(C.find("Date")); head.scripts.OnMouseDown(head); rec(); C.wait(5); head.scripts.OnClick(head); same(ns.State.sort, "date"); assert(not ns.State.back.sort)
+fresh(); C.press("Tous les farms"); C.press("Date"); head = C.move(C.find("Date")); head.scripts.OnMouseDown(head); rec(); C.wait(5); head.scripts.OnClick(head); assert(not ns.State.back.sort, "it was back to front when pressed")
 
 print("ok")
