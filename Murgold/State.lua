@@ -1,13 +1,16 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
+local Farms, Dungeons, Enemies, Sessions, Recorder = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all, span: whose gold over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
-local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
+-- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all, span: whose gold over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
+local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
 ns.State = State
 State.PER = 8 -- rows of a page
 
-local function ofFarms(page) return page ~= "ses" and page ~= "mobs" and page ~= "opts" end
+local function ofFarms(page) return page == "all" or page == "world" end
+
+-- Turns the list to the page of a line.
+local function turn(list, isIt) for index, one in ipairs(list) do if isIt(one) then State.at = math.ceil(index / State.PER) end end end
 
 function State.changed() end -- the window puts its own here
 
@@ -19,8 +22,14 @@ function State.set(field, value)
         if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
-        for index, one in ipairs(Enemies.list(State.mobSort)) do if one.npc == value then State.at = math.ceil(index / State.PER) end end
-    elseif field == "sort" or field == "mobSort" then State.at = 1
+        turn(Enemies.list(State.mobSort), function(one) return one.npc == value end)
+    elseif field == "place" then -- from the list of dungeons, or from a farm
+        State.page, State.big = "places", false
+        turn(Dungeons.list(State.placeSort), function(one) return one.key == value end)
+    elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
+        State.page, State.tab = "all", "sum"
+        turn(Farms.list("all", State.sort), function(one) return one == value end)
+    elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
     elseif field == "ses" then State.sesTab = "one" end
     State.changed()
 end
@@ -68,7 +77,7 @@ function State.follow()
         State.tab = "sum"
         if not State.live.id then -- no loot: it is gone
             State.run = Farms.newest(State.page)
-            if State.page ~= "ses" then State.big = false end
+            if ofFarms(State.page) then State.big = false end
         end
     end
     State.live = run

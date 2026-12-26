@@ -30,7 +30,7 @@ local all = Farms.kept(function()
     return by
 end)
 
-function Dungeons.get(key) return all()[key] end
+function Dungeons.get(key) return key and all()[key] end
 
 -- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last.
 Dungeons.list = Farms.kept(function(sort)

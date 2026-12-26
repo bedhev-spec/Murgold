@@ -59,4 +59,39 @@ ns.Farms.delete(MurgoldDB.runs[1]); same(#only().farms, 1); ns.Farms.delete(Murg
 T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); Run.add(run, 1, Run.source(run, 8127), 0, 500); same(only(), nil)
 C.wait(600); SlashCmdList.MURGOLD("rec"); same(only().place, "Uldaman"); same(only().farms[1], run); same(only().usual.ah, 500)
 
+-- The page. Nothing yet, then one line for each, the best gold per hour first, and the detail of the first one
+T.world.kind = "none"; local has, at, tooltip, State = T.has, T.at, T.tooltip, ns.State
+local function money(copper) return C.plain(ns.Prices.money(copper)) end
+local function listed() local names = {}; C.each(function(w) if w.kind == "Button" and w.cells then names[#names + 1] = w.name.text end end) return table.concat(names, " ") end
+local function small() local list = {}; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then list[#list + 1] = w end end) return list end
+runs({}); ns.open("places"); assert(has("Donjons") and has("Aucun donjon%. Termine un farm dans un donjon pour le voir ici%.") and has("Choisis un donjon dans la liste%.")); C.press("HV par farm"); C.press("HV par heure")
+list = {}; for i = 1, 25 do list[i] = gave("Mara", 1000 + i, 60) end; list[26] = gave("Mara", 900, 4); list[27] = gave("Mara", 900, 60, { noAH = true })
+for i = 1, 3 do list[#list + 1] = gave("Mara", 5000, 60, GROUP); list[#list + 1] = farm(60 + i, "Tanaris", "world", 3, 3600) end; list[#list + 1] = gave("Peu", 90000, 62); list[#list + 1] = gave("Vide", 1, 2)
+runs(list); ns.Window.draw(); same(listed(), "Mara Mara Peu Vide"); assert(not has("%d+ donjons?")); assert(has("D'après tes 20 derniers farms de chaque donjon%. Taxe HV de 5 %% déduite%."))
+assert(has("En groupe · 3 farms") and has("En groupe · 1 h 00 d'habitude") and has("Seul · 1 h 00 d'habitude") and has("Seul · 1 h 02 d'habitude · trop peu de farms") and has("Seul · trop peu de farms"), table.concat(C.texts(), "\n")); same(#small(), 0, "nothing to delete here")
+C.press("Farms"); same(State.placeSort, "count"); same(listed(), "Mara Mara Peu Vide"); C.press("Mara"); assert(has("Seul · 27 farms") and has("Depuis le %d.*") and not has("Résumé") and not has("Butin"))
+-- What the figures rest on, and why the mean is another amount
+assert(has(money(1015)) and has("1 h 00 d'habitude") and has("D'habitude, sur tes 20 derniers farms.") and has("En moyenne " .. money(1015) .. " / h, coups de chance compris%.") and has("2 farms non comptés.")); assert(not has("Farms de .*"))
+C.move(C.find("D'habitude, sur tes 20 derniers farms.")); assert(tooltip():find("^Médiane")); C.move(C.find("En moyenne .*")); assert(tooltip():find("^Tout l'or")); C.move(C.find("2 farms non comptés.")); assert(tooltip():find("^Moins de 5 minutes")); C.move(1, 1)
+-- The latest farms, those that do not count with a dash; a click opens the farm, on its page of the list; the menu comes back to the dungeon
+local rows = 0; for _, text in ipairs(C.texts()) do if text:find("^%d.* · 1 h 00$") or text:find("^%d.* · 4 min$") then rows = rows + 1 end end; same(rows, 20); assert(has("—"))
+State.tab = "loot"; C.press(".* · 4 min"); same(State.page, "all"); same(State.run, list[26]); same(State.tab, "sum"); assert(has("2 sur 5") and has("Donjon · 4 min · .*"), table.concat(C.texts(), "\n")); local lit = 0; C.each(function(w) if w.cells and w.on then lit = lit + 1; assert(w.name.text == "Mara") end end); same(lit, 1)
+C.press("Donjons"); assert(has("Seul · 27 farms"))
+-- From a farm to its dungeon, whatever the order of the list
+C.press("Tous les farms"); State.set("run", list[28]); same(#small(), 2); local gate; for _, b in ipairs(small()) do if b.icon and C.box(b)[1] < C.box(small()[1])[1] + 1 and (not gate or C.box(b)[1] < C.box(gate)[1]) then gate = b end end
+local box = C.box(gate); C.move(box[1] + 9, box[2] + 9); same(tooltip(), "Tous tes farms ici"); C.click(box[1] + 9, box[2] + 9); same(State.page, "places"); assert(has("En groupe · 3 farms"))
+C.press("Tous les farms"); State.set("run", list[29]); same(#small(), 1, "not for the open world")
+-- Few farms, none that counts, two characters
+C.press("Donjons"); C.press("Peu"); assert(has("1 farm : trop peu pour comparer.") and not has("En moyenne.*") and has("Seul · 1 farm")); C.press("Vide"); assert(has("Il faut un farm de 5 minutes ou plus, avec Auctionator.") and has("1 farm non compté.") and not has("trop peu pour comparer"))
+list[28].guid = "Player-2"; Run.changed(list[28]); State.set("place", "dungeon|group|Mara"); assert(has("Farms de 2 personnages, mélangés."), table.concat(C.texts(), "\n"))
+-- The chosen dungeon loses its last farm: the first line takes its place
+C.press("Peu"); ns.Farms.delete(list[#list - 1]); C.press("HV par heure"); assert(has("En groupe · 3 farms")); same(listed(), "Mara Mara Vide")
+-- A loot of the farm in progress moves nothing here; its own card has the way to the dungeon only once a farm there is finished
+T.world.kind, T.world.name = "party", "Neuf"; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all", "the farm that starts is shown"); same(#small(), 0)
+C.press("Donjons"); State.set("place", "dungeon|alone|Mara"); local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); view.scripts.OnMouseWheel(view, -1); local before = view.offset; assert(before > 0); run = ns.Recorder.current(); Run.add(run, 1, Run.source(run, 8127), 0, 500); C.wait(10); C.wait(10); same(view.offset, before); same(listed(), "Mara Mara Vide")
+C.wait(600); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "places"); same(listed(), "Mara Mara Neuf Vide")
+C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all"); same(#small(), 1, "a farm there is finished"); SlashCmdList.MURGOLD("rec"); C.wait(3)
+-- More dungeons than a page: from a farm, the list turns to the line
+list = {}; for i = 1, 12 do list[i] = gave("Lieu" .. i, 1000 - i, 60) end; runs(list); C.press("Tous les farms"); State.set("run", list[12]); State.set("place", Run.spot(list[12])); assert(has("2 sur 2") and has("Lieu12"))
+
 print("ok")

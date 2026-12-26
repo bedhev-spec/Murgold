@@ -50,7 +50,7 @@ assert(not has("Theka")); C.press("›"); assert(has("2 sur 2")); assert(not C.p
 C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.press("HV par heure"); assert(has("1 sur 2"), "a new order starts at the first page"); C.press("›"); same(select(2, C.find("Uldaman")) ~= nil, true); C.press("Date")
 
 -- A dungeon: the numbers, what the total does not say, enemies with a bar as long as their gold
-C.press("Donjons"); assert(has("4 farms") and not has("Tanaris")); C.press("Zul'Farrak")
+C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
 assert(has(money(AH)) and has(money(VENDOR)) and has(money(AH) .. " par heure") and has("dont 1g 00s en pièces")); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
 assert(at("Antu'sul × 4")[2] < at("Zombie de Zul'Farrak × 9")[2] and at("Zombie de Zul'Farrak × 9")[2] < at("Récolte et coffres")[2])
@@ -63,7 +63,7 @@ C.press("Uldaman", 2); assert(has("— par heure")); C.move(C.find("— par heur
 C.press("Monde ouvert"); C.press("Tanaris", 2); assert(has("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.find("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
 
 -- Loot: a click counts an item at the vendor price in this farm, another one takes it back
-C.press("Donjons"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))
+C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))
 C.press("Bâton"); assert(has("HV ignoré · vendeur 10s") and has(money(VENDOR))); same(MurgoldDB.runs[4].items[1].atVendor, true); same(MurgoldDB.runs[6].items[1].atVendor, nil, "only this farm"); C.press("Résumé"); assert(has("1 objet au prix vendeur, à ta demande") and has("1 objet sans prix HV, au prix vendeur"))
 C.press("Butin"); C.press("Bâton"); same(MurgoldDB.runs[4].items[1].atVendor, nil); assert(has(money(AH)))
 local before = #MurgoldDB.runs; C.click(C.find("Dent × 2")); same(#MurgoldDB.runs, before); C.press("Résumé")
@@ -75,10 +75,10 @@ local rx, ry = C.find("Gnomeregan"); local on = C.under(rx, ry)[1]; assert(on.ki
 C.escape(); assert(MurgoldWindow:IsShown() and not has("Réduire")); grow(); C.press("Réduire"); assert(not has("Réduire")); C.click(gx + 200, gy + 60); assert(has("Réduire"), "a click on the small graph"); C.press("Tous les farms"); assert(not has("Réduire"), "a menu entry closes it")
 
 -- Delete: asks first, and nothing behind takes a click
-C.press("Donjons"); C.press("Zul'Farrak")
+C.press("Tous les farms"); C.press("Zul'Farrak")
 local function bin() C.now = C.now + 1; for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
 assert(bin()); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.click(C.find("Gnomeregan")); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.press("Annuler"); assert(not has("Annuler")); same(#MurgoldDB.runs, 9)
-bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("3 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
+bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("8 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
 C.press("Sessions"); C.press("Rexxar Mok'Nathal"); assert(not bin(), "not the session in progress"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
