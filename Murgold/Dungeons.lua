@@ -14,7 +14,7 @@ local all = Farms.kept(function()
         local run = MurgoldDB.runs[i]
         if run.kind == "dungeon" then
             local key = Run.spot(run)
-            local one = by[key] or { key = key, place = run.place, grouped = Run.grouped(run), since = run.start, farms = {}, counted = {} }
+            local one = by[key] or { key = key, place = Run.where(run), grouped = Run.grouped(run), since = run.start, farms = {}, counted = {} }
             by[key], one.farms[#one.farms + 1] = one, run
             one.since = math.min(one.since, run.start) -- a farm of another character may have ended before
             if Run.counts(run) then one.counted[#one.counted + 1] = run end

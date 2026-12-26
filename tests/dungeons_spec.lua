@@ -105,4 +105,16 @@ C.press("Tous les farms"); C.press("Donjons"); assert(has("2 sur 2")); same(chos
 -- A farm that began first and ended last: the page says since then
 list[12].start = list[12].start - 40 * 86400; list[1].place = "Lieu12"; MurgoldDB.runs = { list[1], list[12] }; Run.changed(list[12]); ns.Window.draw(); assert(has("Depuis le " .. ns.Text.date(list[12].start)), table.concat(C.texts(), "\n"))
 
+-- Scarlet Monastery: one name for four dungeons. Its last boss tells which; none, or two of them, are the other farms.
+do
+    local NAME = "Monastère écarlate"
+    local function wing(gold, ...) local bosses = {}; for i, id in ipairs({ ... }) do bosses[i] = { t = i, id = id, name = ({ [447] = "Doan", [448] = "Hérode", [1] = "Un autre" })[id] } end return gave(NAME, gold, 60, { instance = 189, boss = bosses }) end
+    list = { wing(100, 448), wing(200, 1, 448), wing(300, 448, 448), wing(9000, 447), wing(5000), wing(6000, 447, 448), wing(7000, 1), wing(800, 450), gave(NAME, 50, 60), gave("ZF", 10, 60, { instance = 209, boss = { { t = 1, id = 600, name = "Ukorz" } } }) }
+    runs(list); local by = {}; for _, one in ipairs(Dungeons.list("rate")) do by[one.place] = #one.farms end
+    same(by[NAME .. ", Hérode"], 3); same(by[NAME .. ", Doan"], 1); same(by[NAME .. ", autres farms"], 3); same(by[NAME .. ", boss inconnu"], 1); same(by[NAME], 1, "the game hid the dungeon"); same(by.ZF, 1); same(#Dungeons.list("rate"), 6)
+    -- "Habituel ici" of a farm there now is the amount of its line; the way from the farm leads to it
+    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); assert(Dungeons.has(now) and not Dungeons.has(farm(99, "Ailleurs", "dungeon", 0, 3600)))
+    ns.Window.draw(); State.set("run", list[2]); State.set("place", Run.spot(list[2])); assert(has(NAME .. ", Hérode") and has("Seul · 3 farms"))
+end
+
 print("ok")

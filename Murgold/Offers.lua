@@ -20,6 +20,22 @@ local LAST = {
     [3039] = { [3451] = true }, -- Krol'dok Stronghold, Mugg
 }
 
+-- Dungeons whose wings share one name: the last boss tells the wing.
+local WINGS = { [189] = true }
+
+-- The wing of a farm: the id of its last boss and its name (nil when the game hid it). false when there is none or several, nil when the dungeon has no wings.
+function Offers.wing(run)
+    if not WINGS[run.instance] then return end
+    local id, name = false, nil
+    for _, boss in ipairs(run.boss) do
+        if LAST[run.instance][boss.id] then
+            if id and id ~= boss.id then return false end
+            id, name = boss.id, name or boss.name
+        end
+    end
+    return id, name
+end
+
 -- instance: the dungeon where the boss died, nil when the game hides it.
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]

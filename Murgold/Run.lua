@@ -109,8 +109,17 @@ end
 -- Long enough, and with auction prices: the others say nothing about a place.
 function Run.counts(run) return run.seconds >= SHORT and not run.noAH end
 
--- Farms that can be compared have the same one: the place, alone and in a group kept apart.
-function Run.spot(run) return run.kind .. "|" .. (Run.grouped(run) and "group" or "alone") .. "|" .. run.place end
+-- Farms that can be compared have the same one: the place and its wing, alone and in a group kept apart.
+function Run.spot(run)
+    local wing = ns.Offers.wing(run)
+    return run.kind .. "|" .. (Run.grouped(run) and "group" or "alone") .. "|" .. run.place .. (wing == nil and "" or "|" .. tostring(wing))
+end
+
+-- The name of that place.
+function Run.where(run)
+    local wing, boss = ns.Offers.wing(run)
+    return run.place .. (wing == nil and "" or ", " .. (wing and (boss or "boss inconnu") or "autres farms"))
+end
 
 local function median(list)
     table.sort(list)
