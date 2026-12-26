@@ -77,6 +77,15 @@ ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes)
 local function lit(name) return button(name).on end
 assert(lit("Tous les farms") and not lit("Sessions")); local _, entry = button("Tous les farms"); assert(entry.file:find("SemiBold")); _, entry = button("Sessions"); assert(entry.file:find("Regular"))
 local tab, words = button("Butin"); tab.scripts.OnEnter(tab); same(hex(words.tint), "f2eee5"); assert(words.file:find("Regular")); C.press("Butin"); assert(words.file:find("SemiBold")); tab.scripts.OnLeave(tab); same(hex(words.tint), "f2eee5"); C.press("Résumé"); C.move(5, 5); same(hex(words.tint), "b0bcbc"); assert(words.file:find("Regular"))
+-- Amounts: bold when they are the big ones, a size smaller than in Forever, whose font for numbers is narrower
+local _, _, big = C.find("6g 00s", 1); local sizes = {}; C.each(function(w) if w.number and w.text:find("%d") then sizes[w.font .. (w.file:find("SemiBold") and "b" or "")] = true end end, MurgoldWindow)
+assert(big and sizes["20b"] and sizes["14"] and not sizes["20"] and not sizes["21b"], "20 and bold, 14 in the rows")
+-- The chosen row: copper on its left, its name in the colour of a chosen one; no other row
+local function row(name) local b = button(name); local edge; for _, kid in ipairs(b.kids) do if kid.kind == "Texture" and kid.w == 3 then edge = kid end end; return b, edge.shown end
+ns.State.set("run", MurgoldDB.runs[1]); color.nameOn[1] = .5; ns.Window.draw()
+local on, edge = row("Tanaris"); same(on.on, true); same(edge, true); same(on.name.tint[1], .5); on, edge = row("Zul'Farrak"); same(on.on, false); same(edge, false); assert(on.name.tint[1] ~= .5)
+-- What is half clear stays so: the bands of the farms in a session
+local patch = MurgoldWindow:CreateTexture(nil, "ARTWORK"); ns.Skin.fill(patch, "band"); assert(math.abs(patch.color[4] - .2) < .01); ns.Skin.fill(patch, "band", .5); same(patch.color[4], .5); ns.Skin.fill(patch, "line"); same(patch.color[4], 1); patch:Hide()
 -- A file that the client cannot read: the text keeps the client's font
 C.broken = true; local plain = ns.Skin.label(MurgoldWindow, 13, "body"); plain:SetText("lisible"); same(plain.text, "lisible"); same(plain.file, nil); C.broken = false
 
