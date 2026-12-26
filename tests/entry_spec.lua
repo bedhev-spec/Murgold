@@ -62,4 +62,20 @@ C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find("Zul'Farrak\n" .. QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
 local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages.", 1, true))
 
+-- As narrow as its text and its buttons, everything centred; a long name does not make it wider than the farm bar
+local function box() return C.box(select(3, C.find(".*" .. QUESTION)).parent) end
+local function middle(what, why) local b = C.box(select(3, C.find(what)).parent); return b[1] + b[3] / 2 end
+fresh(); into("Uldaman", 70); C.wait(2); local b = box(); assert(b[3] >= 222 and b[3] < 300, b[3]); local mid = b[1] + b[3] / 2
+same(math.floor(mid - middle("Non merci") + .5), 50); same(math.floor(middle("Start farm") - mid + .5), 50)
+into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH)
+into("Uldaman", 70); C.wait(2); same(box()[3], b[3], "narrow again")
+
+-- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
+local function panel() return select(3, C.find(".*" .. QUESTION)).parent end
+fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()
+C.press("Non merci"); same(MurgoldDB.bar[3], 100); outside(); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
+outside(); T.load(false); C.wait(2); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
+-- Gone in the middle of a drag: the place is kept
+panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 70, -50 }; world.group = 2; C.wait(1); assert(not has(".*" .. QUESTION)); same(MurgoldDB.ask[3], 70); world.group = nil
+
 print("ok")
