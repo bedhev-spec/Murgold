@@ -28,9 +28,9 @@ function Offers.boss(run, instance, id, name)
         or " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm.")
 end
 
--- After a real login. An offer that still waits already asks.
+-- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out).
 local STILL = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"
-function Offers.login(run) run.offer = run.offer or STILL end
+function Offers.login(run, out) if out or not run.offer then run.offer = STILL end end
 
 local LEFT = "Tu es sorti du donjon.\nArrêter le farm ?"
 -- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.

@@ -101,7 +101,7 @@ local function appear(last)
     arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and fresh then
         status()
-        Offers.login(run)
+        Offers.login(run, Read.place() ~= "dungeon")
     end
     if player then fresh = nil end
 end

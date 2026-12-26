@@ -184,6 +184,8 @@ fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 -- Out of the dungeon without an answer: the offer goes, a ghost keeps it, and the question of a login stays
 go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); dead = true; go("none", "Tanaris", 1); assert(offer():find("^Ukorz")); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("^Ukorz")); go("none", "Tanaris", 1); same(offer(), nil)
 fire("PLAYER_LOGOUT"); load_(true); wait(3); go("party", "Zul'Farrak", 209); go("none", "Tanaris", 1); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
+-- Logged out in the dungeon with that offer, back outside: the question of a login takes its place
+go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Tanaris", 1; load_(true); wait(3); assert((offer() or ""):find("toujours en cours", 1, true), "asked"); click("Continuer")
 -- A second dungeon in the same farm has its own last boss; Alcaz Prison has two
 go("party", "Mortemines", 36); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "of another dungeon"); fire("BOSS_KILL", 2747, "VanCleef"); wait(1); assert(offer():find("^VanCleef, le boss final")); click("Continuer")
 go("party", "Alcaz", 2994); for id, name in pairs({ [3409] = "Zarla", [3415] = "Le Questionneur" }) do fire("BOSS_KILL", id, name); wait(1); assert(offer():find("^" .. name .. ", le boss final")); click("Continuer") end
