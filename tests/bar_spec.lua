@@ -210,7 +210,7 @@ fire("PLAYER_LOGOUT"); load_(false); wait(1); same(bar().point[1], "LEFT"); same
 bar().scripts.OnDragStart(); bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); mouse = 106; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 107; wait(1); same(panel.point[1], "TOP")
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); mouse = 117; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 118; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
 local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
