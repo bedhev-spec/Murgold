@@ -3,6 +3,7 @@ local _, ns = ...
 local Run, Farms, Recorder = ns.Run, ns.Farms, ns.Recorder
 local Enemies = {}
 ns.Enemies = Enemies
+local kept = Farms.kept
 
 local ENOUGH = 10 -- corpses, before an average says something
 
@@ -10,16 +11,6 @@ local function eachFarm(fn)
     for _, run in ipairs(MurgoldDB.runs) do fn(run) end
     local active = Recorder.current()
     if active then fn(active) end
-end
-
--- fn(of) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
-local function kept(fn)
-    local version, active, key, value
-    return function(of)
-        local now = Recorder.current()
-        if version ~= Run.version or active ~= now or key ~= of then version, active, key, value = Run.version, now, of, fn(of) end
-        return value
-    end
 end
 
 -- By creature id: { npc, vendor, ah, looted, each (gold of a corpse, or nil), priced (one farm had auction prices), places = { { name, ah } } }
