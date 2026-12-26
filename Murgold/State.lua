@@ -1,10 +1,13 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Sessions, Recorder = ns.Farms, ns.Sessions, ns.Recorder
+local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses: the chosen farm and session. live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
-local State = { page = "ses", sort = "date", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
+-- run, ses, mob: the chosen farm, session and enemy (creature id). live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
+local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
 ns.State = State
+State.PER = 8 -- rows of a page
+
+local function ofFarms(page) return page ~= "ses" and page ~= "mobs" end
 
 function State.changed() end -- the window puts its own here
 
@@ -13,8 +16,11 @@ function State.set(field, value)
     State[field] = value
     if field == "page" then
         State.at, State.big = 1, false
-        if value ~= "ses" and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
-    elseif field == "sort" then State.at = 1
+        if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
+    elseif field == "mob" then -- from the list of enemies, or from a farm
+        State.page, State.big = "mobs", false
+        for index, one in ipairs(Enemies.list(State.mobSort)) do if one.npc == value then State.at = math.ceil(index / State.PER) end end
+    elseif field == "sort" or field == "mobSort" then State.at = 1
     elseif field == "ses" then State.sesTab = "one" end
     State.changed()
 end
@@ -43,7 +49,7 @@ function State.follow()
     local run = Recorder.current()
     if State.ask then return end -- the question keeps its farm
     if run == State.live then
-        if run and State.run == run and State.page ~= "ses" and State.page ~= run.kind then State.page = "all" end
+        if run and State.run == run and ofFarms(State.page) and State.page ~= run.kind then State.page = "all" end
         return
     end
     if run then

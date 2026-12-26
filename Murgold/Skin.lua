@@ -50,11 +50,11 @@ function Skin.slice(texture, atlas, x, y)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7 }
+local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8 }
 function Skin.glyph(texture, name, tint)
-    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 2
+    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
-    texture:SetTexCoord(x, x + .25, y, y + .5)
+    texture:SetTexCoord(x, x + .25, y, y + .25)
     texture:SetVertexColor(unpack(color[tint]))
 end
 

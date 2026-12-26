@@ -62,6 +62,20 @@ function Blocks.key(parts)
     end
 end
 
+-- A title and lines { name, ah, click }, the best first, each with a bar for its part of the best one. Returns the y below.
+function Blocks.bars(c, y, title, unit, list)
+    c:text(title, 0, y + 18, 14, "title")
+    c:text(unit, WIDTH, y + 18, 12, "muted", "RIGHT")
+    y = y + 30
+    if #list == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end
+    for _, one in ipairs(list) do
+        Blocks.row(c, y + 9, one.name, money(one.ah), 13, list[1].ah > 0 and one.ah / list[1].ah or 0)
+        if one.click then c:area(0, y, WIDTH, 18, one.click) end
+        y = y + 20
+    end
+    return y - 2
+end
+
 -- share: of the best line, 0 to 1, as a bar behind the line.
 function Blocks.row(c, y, name, amount, size, share)
     local edge = share and 5 or 0

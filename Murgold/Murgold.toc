@@ -19,6 +19,7 @@ Report.lua
 Recorder.lua
 Sessions.lua
 Farms.lua
+Enemies.lua
 State.lua
 Skin.lua
 Controls.lua
@@ -28,6 +29,7 @@ Plot.lua
 Graph.lua
 Blocks.lua
 FarmPage.lua
+EnemyPage.lua
 SessionPage.lua
 Detail.lua
 List.lua
