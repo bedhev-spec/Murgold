@@ -11,7 +11,7 @@ local BAR = { width = 398, left = 38, right = 8, bottom = 18, marks = 3, font = 
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
-Plot.SMALL, Plot.BIG, Plot.BAR = SMALL, BIG, BAR
+Plot.SMALL, Plot.BIG, Plot.BAR, Plot.NAMED = SMALL, BIG, BAR, NAMED
 
 -- Round amounts between low and high.
 local function ticks(low, high, want)
@@ -43,10 +43,13 @@ end
 
 -- The plot of a graph of this size at x, y of the canvas. low and high in copper, length in seconds or days.
 function Plot.new(c, x, y, size, height, top, right, low, high, length)
-    local p = { c = c, size = size, top = y + top, bottom = y + height - size.bottom, left = x + size.left, right = x + size.width - right, foot = y + height - 8, length = length }
+    local p = { c = c, size = size, x0 = x, top = y + top, bottom = y + height - size.bottom, right = x + size.width - right, foot = y + height - 8, length = length }
+    local marks, left = ticks(low, high, size.marks + (low > 0 and 2 or low < 0 and high > 0 and 1 or 0)), size.left
+    for _, v in ipairs(marks) do left = math.max(left, Plot.width(gold(v), size.font) + 6) end -- "2499,95g" needs more room than "40g"
+    p.left = x + left
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
-    for _, v in ipairs(ticks(low, high, size.marks + (low < 0 and high > 0 and 1 or 0))) do
+    for _, v in ipairs(marks) do
         c:rect(p.left, p.y(v), p.right - p.left, 1, v == 0 and "axis" or "grid", 1)
         c:text(gold(v), p.left - 5, p.y(v), size.font, "muted", "RIGHT")
     end
@@ -68,10 +71,10 @@ end
 
 -- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one, and rises
 -- under a pixel wait for the next: a long farm has thousands.
--- paint(copper) names the colour; wash: how strong the ground between the line and zero is.
+-- p.start: what it has before the first point. paint(copper) names the colour; wash: how strong the ground between the line and zero is.
 function Plot.steps(p, points, level, paint, wash)
     local c, zero = p.c, p.y(0)
-    local at, value = p.left, 0
+    local at, value = p.left, p.start or 0
     local function flat(to)
         local y = p.y(value)
         c:rect(at, y - LINE / 2, to - at, LINE, paint(value), level)
@@ -160,14 +163,14 @@ local function newHover(frame)
     end)
     f:SetScript("OnLeave", clear)
     f:SetScript("OnHide", clear)
-    f:SetScript("OnClick", function() if not f.plot.size.still then State.grow() end end)
+    f:SetScript("OnClick", function() if not f.plot.size.still then State.grow(f.plot.id) end end)
     clear()
     return f
 end
 
 -- Exact values under the mouse. info(t, add) writes the tooltip; returns where the cross stands and its dots { copper, colour }.
 function Plot.hover(p, info)
-    local x = p.left - p.size.left
+    local x = p.x0
     local f = p.c:take("hover", newHover, x, p.top)
     f:SetSize(p.size.width, p.foot + 8 - p.top)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil

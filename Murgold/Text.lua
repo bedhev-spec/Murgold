@@ -22,6 +22,8 @@ function Text.day(at)
     local day = tonumber(date("%d", at))
     return (day == 1 and "1er" or day) .. " " .. MONTHS[tonumber(date("%m", at))]
 end
+function Text.date(at) return Text.day(at) .. date(" %Y", at) end -- where another year may be shown
+function Text.month(at) return MONTHS[tonumber(date("%m", at))] .. date(" %Y", at) end
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 

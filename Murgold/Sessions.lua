@@ -1,16 +1,24 @@
--- The gold sessions as the window asks for them: all of them, their farms, the last 30 days.
+-- The gold sessions as the window asks for them: all of them, and their farms.
 local _, ns = ...
 local Purse, Recorder = ns.Purse, ns.Recorder
 local Sessions = {}
 ns.Sessions = Sessions
 
 -- Newest first. The last session of another character stays open in the save until its next login.
+-- The save is nearly in order: putting each one in its place is far less work than sorting thousands.
 function Sessions.list()
     local list, session = {}, Purse.current()
-    for _, done in ipairs(MurgoldDB.sessions) do list[#list + 1] = done end
-    for _, other in pairs(MurgoldDB.open) do if other ~= session and not Purse.empty(other) then list[#list + 1] = other end end
-    list[#list + 1] = session
-    table.sort(list, function(a, b) return a.start > b.start end)
+    local function put(of)
+        local i = #list
+        while i > 0 and list[i].start < of.start do
+            list[i + 1] = list[i]
+            i = i - 1
+        end
+        list[i + 1] = of
+    end
+    if session then put(session) end
+    for _, other in pairs(MurgoldDB.open) do if other ~= session and not Purse.empty(other) then put(other) end end
+    for i = #MurgoldDB.sessions, 1, -1 do put(MurgoldDB.sessions[i]) end
     return list
 end
 
@@ -39,25 +47,4 @@ function Sessions.farms(of)
     for _, run in ipairs(MurgoldDB.runs) do look(run, run.seconds) end
     if active then look(active, seconds) end
     return found
-end
-
--- The last 30 days, oldest first: { at, up, down }, then earned and spent by reason. ses: only the character of this session, or nil for all.
-function Sessions.days(ses)
-    local list, by, now = {}, {}, date("*t")
-    for back = 29, 0, -1 do
-        local one = { at = time({ year = now.year, month = now.month, day = now.day - back, hour = 12 }), up = 0, down = 0 }
-        list[#list + 1], by[tonumber(date("%Y%m%d", one.at))] = one, one
-    end
-    local earned, spent = {}, {}
-    for _, of in ipairs(Sessions.list()) do
-        for key, day in pairs((not ses or of.guid == ses.guid) and of.days or {}) do
-            local one = by[key]
-            if one then
-                one.up, one.down = one.up + Purse.sum(day.earned), one.down + Purse.sum(day.spent)
-                for reason, copper in pairs(day.earned) do earned[reason] = (earned[reason] or 0) + copper end
-                for reason, copper in pairs(day.spent) do spent[reason] = (spent[reason] or 0) + copper end
-            end
-        end
-    end
-    return list, earned, spent
 end

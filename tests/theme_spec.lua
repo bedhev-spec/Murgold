@@ -38,7 +38,7 @@ local function tour(theme)
         end)
     end
     SlashCmdList.MURGOLD(""); look("ses")
-    C.press("Dans le temps"); look("days"); C.press("Session")
+    C.press("Évolution"); look("days"); C.press("Session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Trajet"); look("way"); C.press("Résumé")

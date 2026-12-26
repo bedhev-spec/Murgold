@@ -9,7 +9,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(has("— par heure"), "less than 5 minutes")
 C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
-C.press("Dans le temps"); assert(has("30 derniers jours")); C.press("Rexxar Mok'Nathal", 2); C.press("Tous"); C.press("Session")
+C.press("Évolution"); assert(has("Ce personnage")); C.press("Tous"); assert(has("Tous les personnages")); C.press("Ce personnage"); C.press("Session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 
 -- Farms and sessions of two characters
@@ -40,8 +40,8 @@ C.press("Jaina"); assert(has("Hôtel des ventes") and has("Farm enregistré") an
 -- The mouse on the graph: time, gold, farm
 local gx, gy = C.find("Depuis la connexion"); C.move(gx + 100, gy + 80); assert(tooltip():find("Depuis la connexion = +5g 00s", 1, true) and tooltip():find("Farm = Gnomeregan", 1, true), tooltip()); C.move(1, 1); same(tooltip(), nil)
 
--- 30 days, all characters or one
-C.press("Dans le temps"); assert(has("+5g 00s", nil)); assert(has("Résultat", nil) and has("D'où vient l'or")); assert(has("7g 00s") or has("8g 20s"), "all"); C.press("Jaina", 2); assert(has("5g 00s") and not has("8g 20s")); C.press("Tous"); C.press("Session")
+-- Over time, all characters or one
+C.press("Évolution"); C.press("Tous"); assert(has("+5g 00s", nil)); assert(has("Résultat", nil) and has("D'où vient l'or")); assert(has("7g 00s") or has("8g 20s"), "all"); C.press("Ce personnage"); assert(has("5g 00s") and not has("8g 20s")); C.press("Session")
 
 -- Farms: newest first, eight on a page
 C.press("Tous les farms"); assert(has("9 farms") and has("1 sur 2")); same(#C.texts() > 0, true); assert(at("Gnomeregan")[2] < at("Uldaman")[2])
@@ -100,7 +100,7 @@ SlashCmdList.MURGOLD("rec"); draws("coin of a farm", 1, function() C.fire("CHAT_
 C.press("Tous les farms"); bin(); C.press("Supprimer")
 
 -- Drawn again and again: nothing new is made
-local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Dans le temps", "Session", "Tous les farms", "Butin", "Résumé" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
+local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Évolution", "Session", "Tous les farms", "Butin", "Résumé" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
 -- Every text stays inside the window
 C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.box(w); local m = C.box(MurgoldWindow); assert(b[1] >= m[1] - 1 and b[1] + b[3] <= m[1] + m[3] + 1 and b[2] >= m[2] - 1 and b[2] + b[4] <= m[2] + m[4] + 1, "outside: " .. C.plain(w.text)) end end, MurgoldWindow)
 

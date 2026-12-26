@@ -2,8 +2,8 @@
 local _, ns = ...
 local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map { run, map } of a route. live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
-local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
+-- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all, span: whose gold over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
+local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
 ns.State = State
 State.PER = 8 -- rows of a page
 
@@ -25,8 +25,8 @@ function State.set(field, value)
     State.changed()
 end
 local shrunk = -1
-function State.grow()
-    if State.big then shrunk = GetTime() end
+function State.grow(graph)
+    if State.big then shrunk = GetTime() elseif graph then State.graph = graph end
     State.set("big", not State.big)
 end
 

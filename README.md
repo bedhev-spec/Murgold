@@ -46,11 +46,11 @@ A `/reload` does not end a session. Each character has its own.
 
 `/murgold`, the button on the minimap or the page in **Options → AddOns** opens it. Drag its title, or the minimap button, to move it.
 
-- **Sessions**: what each session earned and spent, its result, its gold over time and by reason, and the last 30 days for one character or all.
+- **Sessions**: what each session earned and spent, its result, its gold over time and by reason. **Évolution** shows the gold of one character, or of all of them, over 30 days, 3 months, 1 year or everything: the gold owned, and what was earned and spent per day, week or month.
 - **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. In the open world it also shows your route on the map and the time spent in each zone; in a dungeon, the bosses you killed and what they gave. From the fourth farm in the same place, it also shows the usual gold per hour there. Farms alone and in a group are kept apart.
 - **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave. A click on an enemy of a farm opens it here.
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
-- Two looks: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Options → AddOns → Murgold**, then type `/reload`.
+- Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Options → AddOns → Murgold**, then type `/reload`.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
 - The bin deletes a finished farm or session, after asking you to confirm.
 
