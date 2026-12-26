@@ -1,6 +1,6 @@
 -- The character's real gold from login to logout, without any button: earned, spent, by reason, and the line of the graph.
 local _, ns = ...
-local plain, money, Reasons = ns.Read.plain, ns.Prices.money, ns.Reasons
+local plain, money, Reasons, Text = ns.Read.plain, ns.Prices.money, ns.Reasons, ns.Text
 local Purse = {}
 ns.Purse = Purse
 
@@ -44,16 +44,24 @@ local function sum(list)
     for _, copper in pairs(list) do total = total + copper end
     return total
 end
-local function signed(copper) return (copper < 0 and "-" or "+") .. money(math.abs(copper)) end
+Purse.sum = sum
+
+function Purse.current() return session end
+function Purse.length(of) return (of == session and time() or of.stop) - of.start end
+
+-- Nothing happened in it: not worth keeping.
+function Purse.empty(of)
+    local earned, spent = Purse.totals(of)
+    return of.stop - of.start < 60 and sum(earned) + sum(spent) == 0
+end
 
 -- The last session is closed at the next real login: at logout the game does not say if it is only a /reload.
 local function close(done)
+    if Purse.empty(done) then return end
     local earned, spent = Purse.totals(done)
     earned, spent = sum(earned), sum(spent)
-    local seconds = done.stop - done.start
-    if seconds < 60 and earned + spent == 0 then return end
     MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
-    ns.say("Dernière session : " .. signed(earned - spent) .. " en " .. ns.duration(seconds) .. " (gagné " .. money(earned) .. ", dépensé " .. money(spent) .. ").")
+    Text.say("Dernière session : " .. ns.Prices.signed(earned - spent) .. " en " .. Text.duration(done.stop - done.start) .. " (gagné " .. money(earned) .. ", dépensé " .. money(spent) .. ").")
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: the session waits in memory for it.
@@ -110,20 +118,10 @@ end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 
-local function side(title, list, index)
+-- Reasons as rows, the largest first. index: 1 earned, 2 spent.
+function Purse.rows(list, index)
     local rows = {}
     for reason, copper in pairs(list) do rows[#rows + 1] = { name = NAMES[reason][index], copper = copper } end
     table.sort(rows, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.name < b.name end)
-    for i, row in ipairs(rows) do rows[i] = row.name .. " " .. money(row.copper) end
-    ns.say(title .. " " .. money(sum(list)) .. (#rows > 0 and " : " .. table.concat(rows, ", ") or "") .. ".")
-end
-
--- /murgold gold. A change that still waits for its reason is waited for.
-function Purse.report(waited)
-    if not session then return end
-    if not waited and Reasons.waiting() then return C_Timer.After(2.5, function() Purse.report(true) end) end
-    local earned, spent = Purse.totals(session)
-    ns.say("Session en cours : " .. signed(sum(earned) - sum(spent)) .. " en " .. ns.duration(time() - session.start) .. ".")
-    side("Gagné", earned, 1)
-    side("Dépensé", spent, 2)
+    return rows
 end

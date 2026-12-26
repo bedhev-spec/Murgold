@@ -1,0 +1,8 @@
+-- /murgold, /murgold rec, /murgold gold.
+local _, ns = ...
+
+SLASH_MURGOLD1 = "/murgold"
+SlashCmdList.MURGOLD = function(text)
+    local word = strtrim(text):lower()
+    if word == "rec" then ns.Recorder.toggle() elseif word == "gold" then ns.Report.session() else ns.open() end
+end

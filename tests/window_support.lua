@@ -1,0 +1,62 @@
+-- Shared by the window specs: a fake client, saved farms, and the addon loaded in it.
+local C = dofile("tests/client.lua")
+local world = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }
+local gold, chat = 2498500, {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = C.plain(text) end }
+SlashCmdList, UNKNOWNOBJECT, Auctionator = {}, "Inconnu", {}
+function GetMoney() return gold end
+function IsInGroup() return false end
+function UnitGUID() return world.me end
+function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitIsDeadOrGhost() return false end
+function UnitOnTaxi() return true end
+function GetNumGroupMembers() return 0 end
+function IsInInstance() return world.kind ~= "none" end
+function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
+function GetRealZoneText() return world.zone end
+function GetInventoryItemLink() end
+function GetInventoryItemDurability() end
+function GetRepairAllCost() return 0, false end
+function InRepairMode() return false end
+function RepairAllItems() end
+function TakeInboxMoney() end
+function AutoLootMailItem() end
+function TakeTaxiNode() end
+C_Map = { GetBestMapForUnit = function() return 1446 end }
+C_Item = { GetItemInfo = function() end, RequestLoadItemDataByID = function() end }
+C_TooltipInfo = { GetHyperlink = function() end }
+Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
+YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
+
+local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
+local function has(text, w) return (C.find(text, 1, w)) ~= nil end
+local function at(text, index) return C.box(select(3, C.find(text, index))) end
+local function tooltip() return GameTooltip.shown and C.plain(table.concat(GameTooltip.lines, " | ")) or nil end
+
+-- Saved farms. Item 1 sells at the auction house, 2 has no price, 3 is bound.
+local function link(id, name, tint) return "|cff" .. (tint or "ffffff") .. "|Hitem:" .. id .. "::::::::::::|h[" .. name .. "]|h|r" end
+local HOUR, start = 3600, C.clock
+local function farm(id, place, kind, ago, seconds, more)
+    local from = start - ago * HOUR
+    local run = { rules = 1, id = id, who = "Rexxar Mok'Nathal", guid = "Player-1", start = from, stop = from + seconds, seconds = seconds, kind = kind, place = place, clock = { 0, from }, party = { seconds }, repair = 0, zones = {}, path = {},
+        boss = {}, from = { { npc = 8127, looted = 4 }, { npc = 7272, looted = 9 }, { kind = "gather" } },
+        items = { { link = link(10, "Bâton", "1eff00"), vendor = 1000, ah = 100000, age = 1 }, { link = link(11, "Dent"), vendor = 700 }, { link = link(12, "Heaume"), vendor = 50, unsellable = true } },
+        -- 60 s: 1g from Antu'sul; a staff at 600 s; two teeth from the troll; a helm from a chest
+        ev = { 60, 1, 0, 10000, 600, 1, 1, 1, 1200, 2, 2, 2, 1500, 3, 3, 1 } }
+    for key, value in pairs(more or {}) do run[key] = value end
+    return run
+end
+local AH, VENDOR = 10000 + 95000 + 1400 + 50, 10000 + 1000 + 1400 + 50
+
+local ns
+local function load_(login)
+    ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
+    GameTooltip.owner, GameTooltip.shown = nil, false
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "Farms", "State", "Skin", "Controls", "Canvas", "Bar", "Plot", "Graph", "Blocks", "FarmPage", "SessionPage", "Detail", "List", "Menu", "Large", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
+end
+local function seconds(n) for _ = 1, n do C.wait(1) end end
+local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
+
+return { C = C, same = same, has = has, at = at, tooltip = tooltip, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+    AH = AH, VENDOR = VENDOR, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

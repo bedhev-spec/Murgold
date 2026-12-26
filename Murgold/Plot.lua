@@ -1,0 +1,206 @@
+-- What every graph is made of: axes, lines in steps, names above, last amounts, the cross under the mouse.
+local _, ns = ...
+local Skin, State, Text = ns.Skin, ns.State, ns.Text
+local Plot = {}
+ns.Plot = Plot
+
+-- Room around the plot, and how many marks it wants on the gold axis.
+local SMALL = { width = 329, left = 38, right = 8, bottom = 18, marks = 3, font = 11 }
+local BIG = { width = 1024, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
+local LINE = 2 -- thickness, and the smallest step in time that is drawn
+local NAMED = 104 -- room at the right of a large graph for the last amounts
+
+Plot.SMALL, Plot.BIG = SMALL, BIG
+
+-- Round amounts between low and high.
+local function ticks(low, high, want)
+    local raw = math.max(high - low, 1) / want
+    local power, step = 10 ^ math.floor(math.log10(raw)), nil
+    for _, k in ipairs({ 1, 2, 5, 10 }) do
+        step = k * power
+        if step >= raw then break end
+    end
+    local list = {}
+    for i = math.ceil(low / step), math.floor(high / step + 1e-6) do list[#list + 1] = i * step end
+    return list
+end
+local function gold(copper)
+    if copper == 0 then return "0" end
+    return (("%.4f"):format(copper / 10000):gsub("%.?0+$", ""):gsub("%.", ",")) .. "g"
+end
+
+local meter -- a hidden text that measures
+function Plot.width(text, size)
+    if not meter then
+        meter = Skin.label(UIParent, size)
+        meter:Hide()
+    end
+    Skin.size(meter, size)
+    meter:SetText(text)
+    return meter:GetStringWidth()
+end
+
+-- The plot of a graph of this size at x, y of the canvas. low and high in copper, length in seconds or days.
+function Plot.new(c, x, y, size, height, top, right, low, high, length)
+    local p = { c = c, size = size, top = y + top, bottom = y + height - size.bottom, left = x + size.left, right = x + size.width - right, foot = y + height - 8, length = length }
+    function p.x(t) return p.left + t / length * (p.right - p.left) end
+    function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
+    for _, v in ipairs(ticks(low, high, size.marks + (low < 0 and high > 0 and 1 or 0))) do
+        c:rect(p.left, p.y(v), p.right - p.left, 1, v == 0 and "axis" or "grid", 1)
+        c:text(gold(v), p.left - 5, p.y(v), size.font, "muted", "RIGHT")
+    end
+    return p
+end
+
+function Plot.times(p)
+    local length, marks = p.length, { 0, .5, 1 }
+    if p.size == BIG then
+        local step = 28800
+        for _, minutes in ipairs({ 240, 120, 60, 30, 20, 15, 10, 5 }) do if length / (minutes * 60) <= 10 then step = minutes * 60 end end
+        marks = {}
+        for i = 0, math.floor(length / step) do marks[#marks + 1] = i * step / length end
+    end
+    for _, part in ipairs(marks) do
+        p.c:text(part == 0 and "0" or Text.duration(length * part), p.x(length * part), p.foot, p.size.font, "muted", part == 0 and "LEFT" or part == 1 and "RIGHT" or "CENTER")
+    end
+end
+
+-- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one, and rises
+-- under a pixel wait for the next: a long farm has thousands.
+-- paint(copper) names the colour; wash: how strong the ground between the line and zero is.
+function Plot.steps(p, points, level, paint, wash)
+    local c, zero = p.c, p.y(0)
+    local at, value = p.left, 0
+    local function flat(to)
+        local y = p.y(value)
+        c:rect(at, y - LINE / 2, to - at, LINE, paint(value), level)
+        if wash then c:rect(at, math.min(y, zero), to - at, math.abs(y - zero), paint(value), 3, wash) end
+    end
+    local function rise(x, from, to)
+        local y1, y2 = p.y(math.max(from, to)), p.y(math.min(from, to))
+        c:rect(x - LINE / 2, y1 - LINE / 2, LINE, y2 - y1 + LINE, paint(from + to), level)
+    end
+    local i = 1
+    while points[i] do
+        local x = p.x(points[i])
+        while points[i + 2] and p.x(points[i + 2]) - x < LINE do i = i + 2 end
+        local new = points[i + 1]
+        if new ~= value and math.abs(p.y(new) - p.y(value)) >= 1 then
+            flat(x)
+            if value < 0 and new > 0 or value > 0 and new < 0 then
+                rise(x, value, 0)
+                rise(x, 0, new)
+            else
+                rise(x, value, new)
+            end
+            at, value = x, new
+        end
+        i = i + 2
+    end
+    flat(p.x(p.length))
+end
+
+-- Value of a line at a time.
+function Plot.at(points, t)
+    local value = 0
+    for i = 1, #points, 2 do
+        if points[i] > t then break end
+        value = points[i + 1]
+    end
+    return value
+end
+
+local function newHover(frame)
+    local f = CreateFrame("Button", nil, frame)
+    f.cross = f:CreateTexture(nil, "OVERLAY")
+    f.dots = { f:CreateTexture(nil, "OVERLAY", nil, 1), f:CreateTexture(nil, "OVERLAY", nil, 1) }
+    for _, dot in ipairs(f.dots) do dot:SetSize(9, 9) end
+    local function clear()
+        f:SetScript("OnUpdate", nil)
+        f.cross:Hide()
+        for _, dot in ipairs(f.dots) do dot:Hide() end
+        if GameTooltip:IsOwned(f) then GameTooltip:Hide() end
+    end
+    local function follow()
+        local scale, left, top = f:GetEffectiveScale(), f:GetLeft(), f:GetTop()
+        if not left then return end
+        local x, y = GetCursorPosition()
+        x, y = x / scale - left, y / scale - top
+        if x == f.mouse then return end
+        f.mouse = x
+        local p = f.plot
+        local from = p.left - f.x
+        local t = math.max(0, math.min(p.length, (x - from) / (p.right - p.left) * p.length))
+        GameTooltip:SetOwner(f, "ANCHOR_NONE")
+        GameTooltip:ClearAllPoints()
+        GameTooltip:SetPoint("TOPLEFT", f, "TOPLEFT", x + 16, y - 16)
+        GameTooltip:ClearLines()
+        local at, dots = f.info(t, function(name, text) GameTooltip:AddDoubleLine(name, text, unpack(Skin.color.muted)) end)
+        GameTooltip:Show()
+        local thick = p.thick or 1
+        f.cross:SetSize(thick, p.bottom - p.top)
+        f.cross:ClearAllPoints()
+        f.cross:SetPoint("TOPLEFT", p.x(at) - f.x - thick / 2, 0)
+        Skin.fill(f.cross, "caption", p.thick and .35 or .8)
+        f.cross:Show()
+        for index, dot in ipairs(f.dots) do
+            local one = dots and dots[index]
+            if one then
+                Skin.glyph(dot, "dot", one[2])
+                dot:ClearAllPoints()
+                dot:SetPoint("CENTER", f, "TOPLEFT", p.x(at) - f.x, p.top - p.y(one[1]))
+            end
+            dot:SetShown(one ~= nil)
+        end
+    end
+    f:SetScript("OnEnter", function()
+        f.mouse = nil
+        f:SetScript("OnUpdate", follow)
+    end)
+    f:SetScript("OnLeave", clear)
+    f:SetScript("OnHide", clear)
+    f:SetScript("OnClick", function() State.grow() end)
+    clear()
+    return f
+end
+
+-- Exact values under the mouse. info(t, add) writes the tooltip; returns where the cross stands and its dots { copper, colour }.
+function Plot.hover(p, info)
+    local x = p.left - p.size.left
+    local f = p.c:take("hover", newHover, x, p.top)
+    f:SetSize(p.size.width, p.foot + 8 - p.top)
+    f.plot, f.info, f.x, f.mouse = p, info, x, nil
+end
+
+-- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher.
+-- names: { t, name } in order of time. Returns the room they take above and at the right.
+function Plot.flags(names, length)
+    local right = NAMED
+    local room = BIG.width - BIG.left
+    for _, one in ipairs(names) do
+        one.width = Plot.width(one.name, BIG.font)
+        if one.t > 0 then right = math.max(right, room - (room - 8 - one.width) / (one.t / length)) end
+    end
+    local rows = 0
+    for i = #names, 1, -1 do
+        local one = names[i]
+        one.x, one.row = BIG.left + one.t / length * (room - right), 0
+        for j = i + 1, #names do
+            if names[j].x < one.x + one.width + 14 then one.row = math.max(one.row, names[j].row + 1) end
+        end
+        rows = math.max(rows, one.row + 1)
+    end
+    return rows * 18 + 12, right, rows
+end
+function Plot.drawFlags(p, x, y, names, rows)
+    for _, one in ipairs(names) do
+        local line = (rows - one.row) * 18
+        p.c:rect(x + one.x, y + line - 12, 1, p.bottom - y - line + 12, "flag", 2)
+        p.c:text(one.name, x + one.x + 6, y + line - 5, BIG.font, "caption")
+    end
+end
+
+function Plot.tail(p, name, text, at)
+    p.c:text(name, p.right + 8, at - 9, BIG.font, "muted")
+    p.c:number(text, p.right + 8, at + 7, BIG.font + 1, "text")
+end

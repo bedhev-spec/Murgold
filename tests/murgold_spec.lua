@@ -124,7 +124,7 @@ local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostr
 local ns
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Offers", "Recorder", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Report", "Recorder", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -381,7 +381,6 @@ same((ns.Prices.money(184005):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "1
 local function find(key, value) for _, f in ipairs(frames) do if f[key] == value then return f end end end
 load_(false)
 local mini, opened = find("name", "MurgoldMinimapButton"), 0
-chat = {}; mini.scripts.OnClick(); assert(said("/murgold rec"), "opens something before the window exists")
 ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
 function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2

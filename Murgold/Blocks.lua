@@ -1,0 +1,71 @@
+-- The parts that the pages of the detail share: figures, title of a graph, key, one line.
+local _, ns = ...
+local State, money = ns.State, ns.Prices.money
+local Blocks = {}
+ns.Blocks = Blocks
+
+local WIDTH = 329 -- of the text, inside the card
+local COLUMN = 173 -- where the second column starts
+Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
+
+-- An amount per hour, or a dash and the reason in a tooltip.
+function Blocks.average(gold, text)
+    if not gold then return "—", "Moins de 5 minutes : trop peu pour une moyenne." end
+    return text or money(gold)
+end
+
+-- One or two amounts side by side, at one size: the name above, what goes with it below. Each column: name, amount, colour, then { text, tooltip }.
+function Blocks.figures(c, columns)
+    local lines = 0
+    for index, column in ipairs(columns) do
+        local x = (index - 1) * COLUMN
+        c:text(column[1], x, 11, 13, "caption")
+        c:number(column[2], x, 34, 22, column[3] or "text")
+        for i = 4, #column do
+            local y = 48 + (i - 4) * 18
+            c:text(column[i][1], x, y + 9, 13, "body")
+            if column[i][2] then c:area(x, y, 155, 18, nil, column[i][2]) end
+            lines = math.max(lines, i - 3)
+        end
+    end
+    return 52 + lines * 18
+end
+
+-- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
+function Blocks.graph(c, y, shown)
+    local title = c:text(shown.title, 0, y + 18, 14, "title")
+    local x = math.ceil(title:GetStringWidth()) + 7
+    c:glyph("grow", x, y + 11, 14, "caption")
+    c:area(x - 3, y + 8, 20, 20, State.grow, "Agrandir le graphique")
+    shown.key(c, WIDTH, y + 18)
+    return y + 30 + shown.draw(c, 0, y + 30, false)
+end
+
+-- Drawn from the right: { colour, text, square }.
+function Blocks.key(parts)
+    return function(c, right, y)
+        for i = #parts, 1, -1 do
+            local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT")
+            local x = right - math.ceil(label:GetStringWidth())
+            if parts[i][3] == "boss" then
+                c:glyph("down", x - 10, y - 3, 6, "caption")
+                x = x - 10
+            elseif parts[i][3] then
+                c:rect(x - 14, y - 4, 9, 9, parts[i][1], 1, parts[i][4])
+                x = x - 14
+            else
+                c:rect(x - 17, y - 1, 12, 3, parts[i][1], 1)
+                x = x - 17
+            end
+            right = x - 12
+        end
+    end
+end
+
+-- share: of the best line, 0 to 1, as a bar behind the line.
+function Blocks.row(c, y, name, amount, size, share)
+    local edge = share and 5 or 0
+    if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, "ah", 0, .32) end
+    c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
+    c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
+end

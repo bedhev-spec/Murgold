@@ -5,13 +5,35 @@
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
 ## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
+Save.lua
 Read.lua
+Text.lua
 Prices.lua
 Run.lua
 Wear.lua
 Offers.lua
-Recorder.lua
+Loot.lua
 Reasons.lua
 Purse.lua
+Report.lua
+Recorder.lua
+Sessions.lua
+Farms.lua
+State.lua
+Skin.lua
+Controls.lua
+Canvas.lua
 Bar.lua
+Plot.lua
+Graph.lua
+Blocks.lua
+FarmPage.lua
+SessionPage.lua
+Detail.lua
+List.lua
+Menu.lua
+Large.lua
+Question.lua
+Window.lua
+Commands.lua
 Launcher.lua

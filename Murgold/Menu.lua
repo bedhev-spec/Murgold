@@ -1,0 +1,62 @@
+-- The left side of the window: Start farm, and the pages.
+local _, ns = ...
+local Skin, Controls, State, Recorder, Text = ns.Skin, ns.Controls, ns.State, ns.Recorder, ns.Text
+local Menu = {}
+ns.Menu = Menu
+
+local WIDTH = 184
+local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "dungeon", "Donjons" }, { "world", "Monde ouvert" } }
+local TIP_START = "Note ton farm jusqu'à Stop farm :\nbutin, pièces, ennemis, boss, durée, lieu et trajet.\nÀ la fin : or estimé avec l'HV et or via vendeur.\n\nL'or de ta session est suivi sans ce bouton."
+
+local start
+local entries = {}
+
+local function tipOf(b, title, text)
+    Controls.tip(b, function(tip)
+        tip:SetText(title)
+        tip:AddLine(text, unpack(Skin.color.tip))
+    end)
+end
+
+function Menu.build(frame)
+    Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "ground", .8):SetAllPoints(frame)
+    local function toggle()
+        if Recorder.current() == State.live then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
+        State.changed()
+    end
+    start = Controls.red(frame, WIDTH - 28, 39, "Start farm", toggle)
+    start.stop = Controls.red(frame, WIDTH - 28, 39, "Stop farm", toggle)
+    for _, one in ipairs({ { start, "dot" }, { start.stop, "square" } }) do
+        one[1]:SetPoint("TOPLEFT", 14, -44)
+        one[1].text:SetPoint("CENTER", 7, 0)
+        local mark = one[1]:CreateTexture(nil, "ARTWORK")
+        mark:SetSize(7, 7)
+        mark:SetPoint("RIGHT", one[1].text, "LEFT", -7, 0)
+        if one[2] == "dot" then Skin.glyph(mark, "dot", "title") else Skin.fill(mark, "title") end
+    end
+    tipOf(start, "Start farm", TIP_START)
+    tipOf(start.stop, "Stop farm", Text.STOP_FARM)
+    for index, one in ipairs(MENUS) do
+        local b = Controls.plate(frame, WIDTH - 28, 39, function() State.set("page", one[1]) end)
+        b:SetPoint("TOPLEFT", 14, -105 - (index - 1) * 47)
+        b.icon = b:CreateTexture(nil, "ARTWORK")
+        b.icon:SetSize(18, 18)
+        b.icon:SetPoint("LEFT", 16, 0)
+        b.text = Skin.label(b, 14)
+        b.text:SetPoint("LEFT", 46, 0)
+        b.text:SetText(one[2])
+        b.page = one[1]
+        entries[index] = b
+    end
+end
+
+function Menu.draw()
+    for _, one in ipairs(entries) do
+        one:Select(one.page == State.page)
+        local tint = one.on and "text" or "title"
+        one.text:SetTextColor(unpack(Skin.color[tint]))
+        Skin.glyph(one.icon, one.page, tint)
+    end
+    start:SetShown(not State.live)
+    start.stop:SetShown(State.live ~= nil)
+end

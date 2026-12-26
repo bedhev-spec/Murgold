@@ -147,9 +147,10 @@ hooksecurefunc("RepairAllItems", function(guild)
     local all = plain(GetRepairAllCost()) or 0
     if all == 0 then all = cost or 0 end
     cost = nil -- what falls now is this repair, not one item
+    if guild then return end
     -- Asked twice, by a double click or by two addons: paid once.
     for i = #hints, 1, -1 do if hints[i].all and hints[i].amount == -all then table.remove(hints, i) end end
-    if not guild then hint("repair", -all, WAIT, nil, true) end
+    hint("repair", -all, WAIT, nil, true)
 end)
 hooksecurefunc("TakeInboxMoney", onTakeMail)
 hooksecurefunc("AutoLootMailItem", onTakeMail)
