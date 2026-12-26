@@ -103,9 +103,10 @@ local function marks() local list = {}; C.each(function(w) if w.kind == "FontStr
 local function yellow() local list = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.coin[1] and w.color[2] == color.coin[2] and w.color[3] == color.coin[3] and (w.w == 2 or w.h == 2) then list[#list + 1] = C.box(w) end end, MurgoldWindow); return list end
 at(today, session(ME, today - 20 * DAY, 800000, 40000, 0), session(ME, today - 9 * DAY, 840000, 160000, 0)); ns.open(); C.press("Évolution")
 assert(marks():find(" 80g 85g 90g 95g 100g ", 1, true), marks()); local _, top = C.find("Or du personnage"); for _, b in ipairs(yellow()) do assert(b[2] > top + 15 and b[2] + b[4] < top + 160, "inside") end
-at(today, session(ME, today - 20 * DAY, 100000, 40000, 0)); ns.open(); C.press("Évolution"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
+at(today, session(ME, today - 19 * DAY, 100000, 40000, 0)); ns.open(); C.press("Évolution"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
 -- The bars: never wide, the last one named; a first evening shows hours
-local wide = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.gain[1] and w.color[2] == color.gain[2] and w.h ~= 9 then wide = math.max(wide, w.w) end end, MurgoldWindow); same(wide, 7); assert(select(2, table.concat(C.texts(), "\n"):gsub("26 déc%.", "")) >= 2, "today ends both graphs")
+local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.gain[1] and w.color[2] == color.gain[2] and w.h ~= 9 then wide = math.max(wide, w.w) end end, MurgoldWindow); return wide end; same(widest(), 7); assert(select(2, table.concat(C.texts(), "\n"):gsub("26 déc%.", "")) >= 2, "today ends both graphs")
+at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Évolution"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
 at(today); C.wait(7200); ns.open(); C.press("Évolution"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
 -- Everything is inside its graph, for young and old saves, small and large; no two names of an axis touch
