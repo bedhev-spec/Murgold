@@ -16,7 +16,7 @@ C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 C.fire("PLAYER_LOGOUT")
 MurgoldDB.npc = { [8127] = "Antu'sul", [7272] = "Zombie de Zul'Farrak" }
 MurgoldDB.runs = {
-    farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 30000 } }), farm(2, "Tanaris", "world", 150, 3600, { ev = { 60, 1, 0, 10000 } }), farm(3, "Tanaris", "world", 100, 1800, { ev = { 60, 1, 0, 10000 } }),
+    farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 60000 } }), farm(2, "Tanaris", "world", 150, 3600, { ev = { 60, 1, 0, 10000 } }), farm(3, "Tanaris", "world", 100, 1800, { ev = { 60, 1, 0, 10000 } }),
     farm(4, "Zul'Farrak", "dungeon", 90, 3600, { boss = { { t = 300, id = 595, name = "Theka" }, { t = 3000, id = 600, name = "Ukorz Scalpessable" } } }),
     farm(5, "Uldaman", "dungeon", 80, 200, { ev = { 60, 1, 0, 700 } }), farm(6, "Uldaman", "dungeon", 70, 3600, { noAH = true }),
     farm(7, "Tanaris", "world", 60, 3600, { ev = { 60, 1, 0, 40000 } }), farm(8, "Tanaris", "world", 50, 7200, { party = { [1] = 10, [5] = 7190 } }), farm(9, "Gnomeregan", "dungeon", 40, 3600, { who = "Jaina", guid = "Player-2" }),

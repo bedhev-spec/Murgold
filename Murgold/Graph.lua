@@ -5,7 +5,8 @@ local SMALL, BIG = Plot.SMALL, Plot.BIG
 local Graph = {}
 ns.Graph = Graph
 
-function Graph.run(c, x, y, run, seconds, big)
+-- priced: with auction prices; without them there is only the line of the vendor.
+function Graph.run(c, x, y, run, seconds, priced, big)
     local size, height = big and BIG or SMALL, big and BIG.height or 142
     local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
     local least = Run.totals(run).ah * .04 -- smaller finds are never named
@@ -31,7 +32,7 @@ function Graph.run(c, x, y, run, seconds, big)
         end
     end
     Plot.steps(p, vendor, 4, function() return "vendor" end)
-    Plot.steps(p, ah, 5, function() return "ah" end, .1)
+    if priced then Plot.steps(p, ah, 5, function() return "ah" end, .1) end
     table.sort(finds, function(one, two) return one.gold > two.gold or one.gold == two.gold and one.t < two.t end)
     if big then
         -- Above and left of a rise the graph is empty: the biggest finds are named there, when there is room.
@@ -49,7 +50,7 @@ function Graph.run(c, x, y, run, seconds, big)
             end
         end
         local low = p.y(v)
-        Plot.tail(p, "HV", money(a), math.min(p.y(a), low - 34))
+        if priced then Plot.tail(p, "HV", money(a), math.min(p.y(a), low - 34)) end
         Plot.tail(p, "Vendeur", money(v), low)
     end
     Plot.hover(p, function(t, add)
@@ -68,9 +69,9 @@ function Graph.run(c, x, y, run, seconds, big)
         end
         local nowAh, nowVendor = Plot.at(ah, t), Plot.at(vendor, t)
         add("Temps", Text.duration(t))
-        add("HV", money(nowAh))
+        if priced then add("HV", money(nowAh)) end
         add("Vendeur", money(nowVendor))
-        return t, { { nowAh, "ah" }, { nowVendor, "vendor" } }
+        return t, { { nowVendor, "vendor" }, priced and { nowAh, "ah" } or nil }
     end)
     return height
 end

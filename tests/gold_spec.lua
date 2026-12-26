@@ -119,6 +119,7 @@ repairing = true; money(-33); repairing = false; same(news(), "repair-33", "repa
 RepairAllItems(); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(-400); same(news(), "repair-400", "everything")
 repair = 500; fire("UPDATE_INVENTORY_DURABILITY"); RepairAllItems(true); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(-500); same(news(), "merchant-500", "the guild paid: this is a purchase")
 repair = 70; fire("UPDATE_INVENTORY_DURABILITY"); repair = 0; RepairAllItems(); money(-70); same(news(), "repair-70", "the client already says 0")
+repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); RepairAllItems(); RepairAllItems(true); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(-300); same(news(), "repair-300", "the guild button after the own one takes nothing back")
 -- Junk sold and gear repaired: in two changes, whatever the order, or in one
 repair = 300; RepairAllItems(); repair = 0; money(500); wait(0.5); money(-300); same(news(), "merchant+500 repair-300", "two changes")
 repair = 300; RepairAllItems(); repair = 0; money(200); same(news(), "merchant+500 repair-300", "one change")

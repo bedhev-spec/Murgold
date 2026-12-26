@@ -112,4 +112,34 @@ press("Sessions", "Tous les farms", "›"); assert(has("2 sur 3")); press("Monde
 local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w.parent == MurgoldWindow then handle = w end end
 MurgoldDB.window = nil; handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; C.escape(); same(MurgoldDB.window[3], 40)
 
+-- The usual gold of a place: the median of the farms before this one, from three on, as in the page
+local function usual(...) local runs = {}; for i, gold in ipairs({ ... }) do runs[i] = farm(i, "Ici", "world", 100 - i, 3600, { ev = { 60, 1, 0, gold } }) end; return runs, farm(50, "Ici", "world", 10, 3600, coin) end
+local runs, now = usual(100, 600); same(ns.Run.usual(runs, now), nil); runs, now = usual(600, 100, 200); same(ns.Run.usual(runs, now), 200); runs, now = usual(100, 800, 200, 400); same(ns.Run.usual(runs, now), 300)
+runs[5] = farm(5, "Ici", "world", 5, 3600, { ev = { 60, 1, 0, 90000 } }); same(ns.Run.usual(runs, now), 300, "not a later one"); runs[6] = farm(6, "Ici", "world", 50, 3600, { ev = { 60, 1, 0, 90000 }, noAH = true }); same(select(2, ns.Run.usual(runs, now)), 4)
+
+-- Gold per hour is not gold: a short farm can be the best. Eight enemies, seven when two notes and the usual gold take their place.
+MurgoldDB.runs = { farm(1, "Long", "dungeon", 90, 7200, { ev = { 60, 1, 0, 30000 } }), farm(2, "Court", "dungeon", 80, 600, { ev = { 60, 1, 0, 10000 } }) }
+ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); press("HV par heure"); same(listed(), "Court Long"); press("Date")
+local crowd = farm(9, "Ici", "world", 1, 3600, { from = {}, ev = {}, items = { { link = T.link(40, "Rien"), vendor = 1 }, { link = T.link(41, "Vieux"), vendor = 1, ah = 90, atVendor = true, age = 3 }, { link = T.link(42, "Récent"), vendor = 1, ah = 90, age = 7 } } })
+for i = 1, 9 do crowd.from[i] = { npc = 900 + i, looted = i }; for _, v in ipairs({ i, i, 0, 1000 - i }) do crowd.ev[#crowd.ev + 1] = v end end; for i = 1, 3 do for _, v in ipairs({ 20, 1, i, 1 }) do crowd.ev[#crowd.ev + 1] = v end end
+MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé"); local function enemies() local n = 0; for _, text in ipairs(C.texts()) do if text:find("90%d.*×") then n = n + 1 end end return n end; same(enemies(), 8)
+MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(has("2s habituel ici")); same(enemies(), 7)
+press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); press("Résumé")
+
+-- Thirty days: not the day before them, both sessions of a character, and the first of a month in French
+local function session(who, guid, ago, copper) return { rules = 1, guid = guid, who = who, start = start - ago * 24 * HOUR, stop = start - ago * 24 * HOUR + 600, gold = {}, days = { [tonumber(date("%Y%m%d", start - ago * 24 * HOUR))] = { earned = { loot = copper }, spent = {} } } } end
+MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Jaina", "Dans le temps")
+same(ns.Purse.sum(ns.State.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.press("Jaina", 4); same(ns.State.all, false); same(ns.Purse.sum(ns.State.earned), 320)
+same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er janv."); same(ns.Text.day(os.time({ year = 2026, month = 1, day = 21, hour = 12 })), "21 janv.")
+
+-- A farm that starts after a session is not in it
+MurgoldDB.sessions = { session("Jaina", "Player-2", 5, 300) }; local last = MurgoldDB.sessions[1]
+local function clocked(from) return farm(1, "X", "world", 0, 60, { guid = "Player-2", start = last.start + from, stop = last.start + from + 60, clock = { 0, last.start + from } }) end
+MurgoldDB.runs = { clocked(-100), clocked(10), clocked(700) }; same(#ns.Sessions.farms(last), 1); MurgoldDB.runs[1] = clocked(-30); same(#ns.Sessions.farms(last), 2)
+MurgoldDB.runs = { farm(1, "X", "world", 0, 120, { guid = "Player-2", start = last.start + 10, stop = last.start + 5060, clock = { 0, last.start + 10, 60, last.start + 5000 } }) }; same(ns.Sessions.farms(last)[1].to, 70, "the part played after a new login is not in it")
+
+-- No auction prices: one line and one name, in the small graph and in the large one
+MurgoldDB.runs = { farm(1, "Sans", "dungeon", 5, 3600, { noAH = true }) }; press("Donjons", "Sans"); same(#painted("ah"), 0); assert(#painted("vendor") > 0 and not has("HV"))
+x, y = C.find("Or au cours du farm"); C.move(x + 100, y + 60); assert(tooltip():find("Vendeur", 1, true)); same(#painted("ah"), 0); C.click(x + 100, y + 60); assert(ns.State.big and not has("HV") and has("Vendeur")); same(#painted("ah"), 0); C.escape()
+
 print("ok")

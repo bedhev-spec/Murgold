@@ -12,7 +12,10 @@ function Text.duration(seconds)
 end
 
 local MONTHS = { "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc." }
-function Text.day(at) return tonumber(date("%d", at)) .. " " .. MONTHS[tonumber(date("%m", at))] end
+function Text.day(at)
+    local day = tonumber(date("%d", at))
+    return (day == 1 and "1er" or day) .. " " .. MONTHS[tonumber(date("%m", at))]
+end
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 

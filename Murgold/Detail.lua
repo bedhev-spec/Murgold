@@ -1,7 +1,7 @@
 -- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage or SessionPage.
 local _, ns = ...
 local Skin, Controls, Canvas, State, FarmPage, SessionPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.SessionPage
-local Farms, Run, Purse, Recorder, Text, money = ns.Farms, ns.Run, ns.Purse, ns.Recorder, ns.Text, ns.Prices.money
+local Farms, Purse, Recorder, Text, money = ns.Farms, ns.Purse, ns.Recorder, ns.Text, ns.Prices.money
 local Detail = {}
 ns.Detail = Detail
 
@@ -112,8 +112,9 @@ function Detail.draw()
         end
         c:rect(0, 114, WIDTH, 1, "line")
         if loot then
-            c:text("Total, taxe HV de 5 % déduite", 0, LOW - 10, 13, "muted")
-            c:number(money(Run.totals(of).ah), WIDTH, LOW - 10, 14, "body", "RIGHT")
+            local sum, _, ah = Farms.numbers(of)
+            c:text(ah and "Total, taxe HV de 5 % déduite" or "Total au vendeur", 0, LOW - 10, 13, "muted")
+            c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "body", "RIGHT")
         end
     end)
     for _, one in ipairs(tabs) do

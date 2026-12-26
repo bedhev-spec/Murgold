@@ -1,6 +1,6 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, Question.
 local _, ns = ...
-local Read, Skin, Controls, State, Farms, Sessions, Recorder, Text = ns.Read, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Sessions, ns.Recorder, ns.Text
+local Read, Reasons, Skin, Controls, State, Farms, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Sessions, ns.Recorder, ns.Text
 local Menu, List, Detail, Large, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.Question
 local Window = {}
 ns.Window = Window
@@ -85,7 +85,7 @@ local function build()
     foot = Skin.label(win, 12, "muted")
     foot:SetPoint("LEFT", bottom, 20, 0)
 
-    -- The game's portrait frame, over everything but the large graph's own text and the question.
+    -- The game's portrait frame, over everything but the question.
     local front = CreateFrame("Frame", nil, win)
     front:SetAllPoints(win)
     front:SetFrameLevel(win:GetFrameLevel() + 50)
@@ -149,10 +149,10 @@ function ns.open()
     Window.draw()
 end
 
--- What can change without a click: the farm in progress, the gold, the time.
+-- What can change without a click: the farm in progress, the gold and its reason, the time.
 local function pulse()
     local run = Recorder.current()
-    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss or "", tostring(Read.plain(GetMoney())), math.floor(GetTime() / CALM) }, " ")
+    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss or "", tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
 end
 local last
 C_Timer.NewTicker(LIVE, function()

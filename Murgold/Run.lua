@@ -60,7 +60,7 @@ function Run.value(run, item, count)
     if item == 0 then return count, count end
     local price = run.items[item]
     local vendor = price.vendor or 0
-    return vendor * count, math.max(vendor, Run.auction(price) or 0) * count -- a count below 0 takes an item back
+    return vendor * count, math.max(vendor, Run.auction(price) or 0) * count
 end
 
 local function part(list, key)
@@ -113,7 +113,7 @@ function Run.grouped(run)
     return seconds > 0
 end
 
--- The usual gold per hour of a place: the median of the farms before this one, alone or in a group alike. Second value: how many.
+-- The usual gold per hour of a place: the median of the farms there before this one, alone and in a group kept apart. Second value: how many.
 function Run.usual(runs, run)
     local rates, grouped = {}, Run.grouped(run)
     for _, other in ipairs(runs) do

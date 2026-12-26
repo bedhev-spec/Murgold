@@ -50,7 +50,7 @@ function Sessions.days(ses)
     end
     local earned, spent = {}, {}
     for _, of in ipairs(Sessions.list()) do
-        for key, day in pairs((not ses or of == ses or ses.guid and of.guid == ses.guid) and of.days or {}) do
+        for key, day in pairs((not ses or of.guid == ses.guid) and of.days or {}) do
             local one = by[key]
             if one then
                 one.up, one.down = one.up + Purse.sum(day.earned), one.down + Purse.sum(day.spent)

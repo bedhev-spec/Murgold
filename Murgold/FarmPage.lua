@@ -10,10 +10,11 @@ local NO_AH = "Auctionator n'était pas chargé : pas de prix HV."
 -- Its title, its key and how to draw it, small or large.
 function FarmPage.graph()
     local run, _, seconds = State.run, Farms.numbers(State.run)
-    local parts = { { "ah", "HV" }, { "vendor", "Vendeur" } }
-    if #run.boss > 0 and not State.big then parts[3] = { nil, "Boss", "boss" } end
+    local parts = { { "vendor", "Vendeur" } }
+    if Farms.priced(run) then table.insert(parts, 1, { "ah", "HV" }) end
+    if #run.boss > 0 and not State.big then parts[#parts + 1] = { nil, "Boss", "boss" } end
     return { title = "Or au cours du farm", key = Blocks.key(parts), name = run.place, about = Text.when(run.start) .. " · " .. Text.duration(seconds),
-        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, big) end }
+        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big) end }
 end
 
 -- Under the numbers: what the auction total does not say by itself.
@@ -49,7 +50,7 @@ function FarmPage.sum(c)
     end
     y = Blocks.graph(c, y, FarmPage.graph())
     c:text("Ennemis les plus rentables", 0, y + 18, 14, "title")
-    c:text("HV", WIDTH, y + 18, 12, "muted", "RIGHT")
+    c:text(ah and "HV" or "Vendeur", WIDTH, y + 18, 12, "muted", "RIGHT")
     y = y + 30
     local best = {}
     for index, part in pairs(sum.from) do
