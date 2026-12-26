@@ -1,7 +1,8 @@
--- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the graph when the player opened it
+-- The bar shown while a farm is recorded: place, time, gold so far and Stop, and the gold per hour of the farms since the login. Below it, the graph when the player opened it
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Sessions = ns.Sessions
 local Bar = {}
 ns.Bar = Bar
 
@@ -44,13 +45,21 @@ local function build()
     more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and "Masquer le graphique" or "Afficher le graphique", unpack(Skin.color.tip)) end)
     bar.more = more
     bar.gold = Skin.number(bar, 15, "text")
-    bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 0)
+    bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 8)
     bar.time = Skin.number(bar, 15, "text")
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
-    bar.place:SetPoint("LEFT", 41, 0)
+    bar.place:SetPoint("LEFT", 41, 8)
     bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
+    bar.farms = Skin.label(bar, 12, "muted")
+    bar.farms:SetPoint("LEFT", 41, -10)
+    bar.rate = Skin.number(bar, 12, "muted")
+    bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    Controls.tip(bar, function(tip)
+        tip:SetText("Or par heure de ta session")
+        tip:AddLine("Tes farms depuis la connexion, celui-ci compris :\nleur or avec l'HV, divisé par le temps passé dedans.\nLe temps entre deux farms ne compte pas.\nIl faut au moins 5 minutes de farm.", unpack(Skin.color.tip))
+    end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { "Continuer", acts(function()
         local run = Recorder.current()
@@ -71,6 +80,10 @@ function Bar.refresh()
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     bar:Show() -- with its Stop button, before the parts that ask more from the game
+    local count, gold, spent = Sessions.farming(run, seconds)
+    local rate = Run.rate(gold, spent)
+    bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
+    bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
     local open, tall = MurgoldDB.graph, 0
     if open then
         graph = graph or BarGraph.new(bar)

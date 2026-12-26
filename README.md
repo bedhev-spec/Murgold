@@ -24,7 +24,7 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
-While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
+While you farm, a small bar shows the place, the time and the gold so far with auction prices. Below, the gold per hour of all your farms since login: their gold divided by the time spent in them, from 5 minutes on. Drag it to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
 
 - when the final boss is dead, or after each boss in a dungeon whose final boss Murgold does not know yet. Other bosses may still be alive: **Continuer** keeps the farm going.
 - when you leave the dungeon alive. A corpse run does not count.
