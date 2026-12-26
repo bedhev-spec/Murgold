@@ -81,14 +81,6 @@ function Bar.refresh()
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     bar:Show() -- with its Stop button, before the parts that ask more from the game
-    local step = math.floor(seconds / CALM)
-    if bar.run ~= run or bar.step ~= step then
-        local count, gold, spent = Sessions.farming(run, seconds)
-        local rate = Auctionator and Run.rate(gold, spent)
-        bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
-        bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
-        bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
-    end
     local open, tall = MurgoldDB.graph, 0
     if open then
         graph = graph or BarGraph.new(bar)
@@ -104,13 +96,23 @@ function Bar.refresh()
     -- Both below the bar, or both above it when there is no room.
     local above, last = (Read.plain(bar:GetBottom()) or tall) < tall, bar
     local place = (above and "above" or "below") .. (open and " open" or "")
-    if place == bar.panels then return end
-    bar.panels = place
-    Skin.glyph(bar.more.icon, "down", "caption", open)
-    for _, panel in ipairs({ open and graph or offer, open and offer or nil }) do
-        panel:ClearAllPoints()
-        panel:SetPoint(above and "BOTTOM" or "TOP", last, above and "TOP" or "BOTTOM", 0, above and 4 or -4)
-        last = panel
+    if place ~= bar.panels then
+        bar.panels = place
+        Skin.glyph(bar.more.icon, "down", "caption", open)
+        for _, panel in ipairs({ open and graph or offer, open and offer or nil }) do
+            panel:ClearAllPoints()
+            panel:SetPoint(above and "BOTTOM" or "TOP", last, above and "TOP" or "BOTTOM", 0, above and 4 or -4)
+            last = panel
+        end
+    end
+    -- The offer to stop does not wait for this one: an error here must not keep it away.
+    local step = math.floor(seconds / CALM)
+    if bar.run ~= run or bar.step ~= step then
+        local count, gold, spent = Sessions.farming(run, seconds)
+        local rate = Auctionator and Run.rate(gold, spent)
+        bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
+        bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+        bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
     end
 end
 
