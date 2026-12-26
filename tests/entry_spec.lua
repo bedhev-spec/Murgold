@@ -28,7 +28,7 @@ fresh(); C.wait(5); SlashCmdList.MURGOLD("rec"); into(); C.wait(2); assert(ns.Re
 fresh(); world.kind, world.name = "pvp", "Goulet"; screen(); C.wait(2); assert(not has(".*" .. QUESTION))
 fresh(); MurgoldDB.quiet = true; into(); C.wait(2); assert(not asked()); MurgoldDB.quiet = nil
 -- A number the game hides is not "alone"
-fresh(); local masked = 0.5; C.hidden[masked] = true; world.group = masked; into(); C.wait(2); assert(not asked())
+fresh(); C.hidden[0] = true; world.group = 0; into(); C.wait(2); assert(not asked()); C.hidden[0] = nil
 
 -- Not an entrance: a login or a /reload inside. The next dungeon is.
 fresh(); world.kind = "party"; T.load(true); C.wait(2); assert(not asked(), "login"); T.load(false); C.wait(2); assert(not asked(), "/reload")

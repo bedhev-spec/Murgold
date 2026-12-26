@@ -96,8 +96,6 @@ local function optionsPage()
     page:SetScript("OnShow", function()
         local pad = gamepad() or false
         button:SetShown(not pad)
-        ask:SetShown(not pad)
-        about:SetShown(not pad)
         ask:SetChecked(not MurgoldDB.quiet)
         note:SetShown(pad)
     end)

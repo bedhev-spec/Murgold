@@ -104,6 +104,6 @@ end
 -- "dungeon" or "world", name, instance id.
 function Read.place()
     local name, kind, _, _, _, _, _, id = GetInstanceInfo()
-    if IsInInstance() and (plain(kind) == "party" or plain(kind) == "raid") then return "dungeon", plain(name) or "Donjon", plain(id) end
+    if plain(IsInInstance()) and (plain(kind) == "party" or plain(kind) == "raid") then return "dungeon", plain(name) or "Donjon", plain(id) end
     return "world", plain(GetRealZoneText()) or "Monde ouvert"
 end

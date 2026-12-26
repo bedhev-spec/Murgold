@@ -1,4 +1,4 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage or SessionPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage or EnemyPage.
 local _, ns = ...
 local Skin, Controls, Canvas, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
