@@ -57,7 +57,6 @@ local function build()
         ns.open()
     end) }, { "Fermer", calm(Result.hide) }, true)
     panel:SetWidth(Prompt.WIDTH)
-    ns.Skin.art.ribbon(panel, 46)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, EDGE)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
@@ -68,6 +67,7 @@ local function build()
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
+    ns.Skin.art.ribbon(panel, 46) -- last: only a look, an error here must not leave the panel half made
 end
 
 local function show()
