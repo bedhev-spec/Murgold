@@ -113,7 +113,7 @@ do
     runs(list); local by = {}; for _, one in ipairs(Dungeons.list("rate")) do by[one.place] = #one.farms end
     same(by[NAME .. ", Hérode"], 3); same(by[NAME .. ", Doan"], 1); same(by[NAME .. ", autres farms"], 3); same(by[NAME .. ", boss inconnu"], 1); same(by[NAME], 1, "the game hid the dungeon"); same(by.ZF, 1); same(#Dungeons.list("rate"), 6)
     -- "Habituel ici" of a farm there now is the amount of its line; the way from the farm leads to it
-    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); assert(Dungeons.has(now) and not Dungeons.has(farm(99, "Ailleurs", "dungeon", 0, 3600)))
+    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not Dungeons.has(now), "never in a group"); now.party = { 3600 }; assert(Dungeons.has(now) and not Dungeons.has(farm(99, "Ailleurs", "dungeon", 0, 3600)))
     ns.Window.draw(); State.set("run", list[2]); State.set("place", Run.spot(list[2])); assert(has(NAME .. ", Hérode") and has("Seul · 3 farms"))
 end
 
