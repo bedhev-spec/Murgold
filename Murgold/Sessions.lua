@@ -28,14 +28,14 @@ function Sessions.delete(of)
 end
 
 -- All the farms since the login, active and its seconds included: how many, their gold with auction prices, their seconds. A farm
--- that goes on from the session before counts as a whole. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
+-- that goes on from the session before counts as a whole, one without auction prices not at all. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
 function Sessions.farming(active, seconds)
     local session, runs = Purse.current(), MurgoldDB.runs
     local since, count, gold = session and session.start or active.start, 1, Run.totals(active).ah
     for i = #runs, 1, -1 do
         local run = runs[i]
         if run.stop <= since then break end
-        if run.guid == active.guid then count, gold, seconds = count + 1, gold + Run.totals(run).ah, seconds + run.seconds end
+        if run.guid == active.guid and not run.noAH then count, gold, seconds = count + 1, gold + Run.totals(run).ah, seconds + run.seconds end
     end
     return count, gold, seconds
 end

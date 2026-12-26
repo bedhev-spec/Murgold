@@ -10,7 +10,7 @@ local function loot(copper) local run = ns.Recorder.current(); ns.Run.add(run, 1
 local function last(seconds) local _, now = ns.Recorder.current(); assert(seconds > now); C.wait(seconds - now) end
 local function says(farms, rate) assert(has("Session, " .. farms), "not " .. farms); assert(has(rate), "not " .. rate) end
 
--- Farms of before the login, of this character and of another, never count
+-- Farms of before the login never count
 login(true); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 5, 1800), T.farm(2, "Uldaman", "dungeon", 3, 1800) }
 
 -- The first farm: no average before 5 minutes, then the one of this farm
@@ -24,15 +24,20 @@ local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.item
 -- A farm of another character that ends meanwhile, for example from another window of the game, is left out
 local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = "Player-2", time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = other; C.wait(1); assert(has("Session, 2 farms")); table.remove(MurgoldDB.runs)
 
+-- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: no average
+done.noAH = true; C.wait(1); last(620); assert(has("Session, 1 farm")); same(has("— / h"), false); done.noAH = nil; C.wait(1); assert(has("Session, 2 farms"))
+local shop = Auctionator; Auctionator = nil; C.wait(1); says("2 farms", "— / h"); Auctionator = shop; C.wait(1); assert(not has("— / h"))
+
 -- Asked twice a second: it stops at the first farm of before the login
 local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(1); assert(asked > 0); ns.Run.totals = totals
+local old = MurgoldDB.runs[1]; local ended = old.stop; old.stop = time(); C.wait(1); assert(has("Session, 2 farms"), "the ones before it are not looked at"); old.stop = ended
 
 -- A /reload goes on with the session
 C.fire("PLAYER_LOGOUT"); login(false); assert(has("Session, 2 farms"))
 -- A new login starts again; the farm in progress counts as a whole
 C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; login(true); last(700); says("1 farm", "env. 30g 85s / h")
--- It ends in this session: it still counts, with all its time
-toggle(); toggle(); assert(has("Session, 2 farms"))
+-- It ends in this session: it still counts, with all its time: 6g in 705 seconds, and 300 more without gold
+toggle(); toggle(); last(300); says("2 farms", "env. 21g 49s / h")
 -- A farm without loot is not kept, so it counts no more
 toggle(); toggle(); assert(has("Session, 2 farms"))
 
