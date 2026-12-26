@@ -47,7 +47,7 @@ function Plot.new(c, x, y, size, height, top, right, low, high, length)
     local marks, left = ticks(low, high, size.marks + (low > 0 and 2 or low < 0 and high > 0 and 1 or 0)), size.left
     for _, v in ipairs(marks) do left = math.max(left, Plot.width(gold(v), size.font) + 6) end -- "2499,95g" needs more room than "40g"
     p.left = x + left
-    if size == SMALL then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, "plot", -1) end -- the large one and the one of the bar have a dark ground already
+    if size ~= BIG then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, "plot", -1) end -- the large one has a dark ground already
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
     for _, v in ipairs(marks) do
