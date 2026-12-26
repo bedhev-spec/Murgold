@@ -128,7 +128,7 @@ local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostr
 local ns
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -413,6 +413,16 @@ press("closes", true); combat = true; press("combat", false); combat = false; un
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown and not find("template", "UICheckButtonTemplate").shown, "gamepad: nothing to click")
 local tick_ = find("template", "UICheckButtonTemplate"); style = 0; page.page.scripts.OnShow(); same(tick_.checked, true, "asks at a dungeon unless told not to")
 tick_.checked = false; tick_.scripts.OnClick(); same(MurgoldDB.quiet, true); page.page.scripts.OnShow(); same(tick_.checked, false); tick_.checked = true; tick_.scripts.OnClick(); same(MurgoldDB.quiet, nil)
+-- The theme: Forever until another is chosen; the page says how to apply it, and only while it must be
+local function radios() local found = {}; for _, w in ipairs(frames) do if w.template == "UIRadioButtonTemplate" then found[#found + 1] = w end end; return found end
+local function theme(first, second, hint, why) local r = radios(); same(#r, 2); same(r[1].checked, first, why); same(r[2].checked, second, why); same(find("text", "Tape /reload pour changer de thème.").shown, hint, why) end
+same(MurgoldDB.theme, nil); theme(true, false, false, "Forever at first"); same(ns.Skin.art, ns.Forever)
+radios()[2].scripts.OnClick(); same(MurgoldDB.theme, "modern"); theme(false, true, true, "chosen"); same(ns.Skin.art, ns.Forever, "nothing changes before /reload")
+radios()[1].scripts.OnClick(); same(MurgoldDB.theme, nil); theme(true, false, false, "back: nothing to apply"); radios()[2].scripts.OnClick()
+load_(false); page = pages[#pages]; page.page.scripts.OnShow(); same(ns.Skin.art, ns.Modern); theme(false, true, false, "applied")
+style = 2; page.page.scripts.OnShow(); for _, w in ipairs(radios()) do assert(not w.shown, "gamepad: no choice to click") end; assert(not find("text", "Thème :").shown and not find("text", "Modern").shown)
+radios()[1].scripts.OnClick(); page.page.scripts.OnShow(); assert(not find("text", "Tape /reload pour changer de thème.").shown, "gamepad: no hint alone"); style = 0
+MurgoldDB.theme = "ancien"; load_(false); same(ns.Skin.art, ns.Forever, "a theme that no longer exists"); MurgoldDB.theme = nil
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")
