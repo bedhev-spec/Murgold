@@ -34,6 +34,7 @@ end
 function Run.add(run, t, from, item, count)
     local ev = run.ev
     ev[#ev + 1], ev[#ev + 2], ev[#ev + 3], ev[#ev + 4] = math.floor(t), from, item, count
+    Run.changed(run)
     return #ev - 2 -- where the source is, for a loot line that came before its window
 end
 
@@ -59,8 +60,13 @@ function Run.value(run, item, count)
     return vendor, math.max(vendor, math.floor((price.ah or 0) * CUT) * count)
 end
 
+local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
+-- To call after any change of a price or of an event made outside Run.add.
+function Run.changed(run) known[run] = nil end
+
 -- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah }.
 function Run.totals(run)
+    if known[run] then return known[run] end
     local sum = { vendor = 0, ah = 0, coin = 0, from = {} }
     for i = 1, #run.ev, 4 do
         local from, item, count = run.ev[i + 1], run.ev[i + 2], run.ev[i + 3]
@@ -71,5 +77,6 @@ function Run.totals(run)
         sum.vendor, sum.ah = sum.vendor + vendor, sum.ah + ah
         if item == 0 then sum.coin = sum.coin + count end
     end
+    known[run] = sum
     return sum
 end

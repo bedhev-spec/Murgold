@@ -1,6 +1,6 @@
 -- Records the run in progress: start, stop, /reload, loot window to loot line, coin, bosses, route, time per zone and group size.
 local _, ns = ...
-local Read, Prices, Run, Wear = ns.Read, ns.Prices, ns.Run, ns.Wear
+local Read, Prices, Run, Wear, Offers = ns.Read, ns.Prices, ns.Run, ns.Wear, ns.Offers
 local plain, money = Read.plain, Prices.money
 local Recorder = {}
 ns.Recorder = Recorder
@@ -9,6 +9,7 @@ local ROLL_WAIT = 300 -- an item under a roll may arrive this long after its win
 local LINE_WAIT = 3 -- between a loot line and its window
 local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since 1.60.1 a respawn can take the old one
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
+local PLACE_WAIT = 2 -- after a loading screen, until the game says if the player is a ghost
 
 local run, player -- the run in progress of this character, and the character's GUID
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
@@ -17,6 +18,7 @@ local pending, early = {}, {} -- items seen in a window and not received yet; li
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 local pressed = -1
+local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 local ENOUGH = 300 -- shorter than this, gold per hour says nothing
 
 local function say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Murgold|r : " .. text) end
@@ -37,6 +39,9 @@ local function mark()
     since = now
 end
 local function elapsed() return run.seconds + GetTime() - since end
+
+-- The farm in progress and its seconds, for the bar.
+function Recorder.current() return run, run and elapsed() end
 
 local function forget()
     window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
@@ -65,7 +70,24 @@ local function arrive()
     look()
     if #run.ev > 0 then return end
     local kind, place, instance = Read.place()
-    if place ~= "" then run.kind, run.place, run.instance = kind, place, instance end
+    if place == "" then return end
+    if instance ~= run.instance then run.offer = nil end
+    run.kind, run.place, run.instance = kind, place, instance
+end
+
+-- A ghost that runs back to its corpse has not left the dungeon.
+local function checkPlace()
+    if not run then return end
+    local kind, _, instance = Read.place()
+    local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
+    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside) end
+end
+local places = 0
+local function onPlace()
+    places = places + 1
+    local mine = places
+    -- Only the last loading screen counts: a timer from before it may run while the game does not yet say "ghost".
+    C_Timer.After(PLACE_WAIT, function() if mine == places then checkPlace() end end)
 end
 
 -- What comes out of a container or a disenchant does not count: the item itself did, when it dropped.
@@ -91,9 +113,7 @@ end
 local function keyOf(guid)
     if plain(IsFishingLoot()) then return "fish" end
     local kind, id = Read.source(guid)
-    if kind ~= "creature" then return kind end
-    Read.npcName(id, guid) -- learned now, while the corpse is there
-    return id
+    return kind == "creature" and id or kind
 end
 
 -- Alone, the coin of the window is the player's. Each corpse gives its coin once, also when it is opened again.
@@ -125,9 +145,12 @@ local function claim(id, count, each)
 end
 
 local function readWindow()
-    if not run or window and window.open then return end
+    if not run then return end
     local slots = plain(GetNumLootItems()) or 0
     if slots == 0 then return end -- LOOT_OPENED may still find them
+    -- Read once, unless a link was missing. Another corpse is another window, also when the first one never said that it closed.
+    local corpse = plain((GetLootSourceInfo(1)))
+    if window and window.open and not window.part and (not corpse or corpse == window.guid) then return end
     local now = GetTime()
     window = { open = true }
     local seen, fresh = {}, {}
@@ -136,7 +159,14 @@ local function readWindow()
         local _, name, quantity = GetLootSlotInfo(slot)
         window.guid = window.guid or list[1][1]
         window.key = window.key or keyOf(list[1][1])
-        for _, source in ipairs(list) do if source[1] then seen[source[1]] = true end end
+        for _, source in ipairs(list) do
+            local guid = source[1]
+            if guid and not seen[guid] then
+                seen[guid] = true
+                local _, id = Read.source(guid)
+                if id then Read.npcName(id, guid) end -- learned now, while the corpse is there
+            end
+        end
         -- With no readable source, the money line counts it: a second look or a container must add nothing.
         if kind == Enum.LootSlotType.Money and list[1][1] and not IsInGroup() then
             local copper = Read.coins(name)
@@ -147,8 +177,9 @@ local function readWindow()
         elseif kind == Enum.LootSlotType.Item then
             local link = plain(GetLootSlotLink(slot))
             local id = link and Read.itemID(link)
+            window.part = window.part or not link
             for _, source in ipairs(id and list or {}) do
-                fresh[#fresh + 1] = { id = id, guid = source[1], key = keyOf(source[1]), t = now,
+                fresh[#fresh + 1] = { id = id, guid = source[1], key = keyOf(source[1]), t = now, window = window,
                     left = #list == 1 and plain(quantity) or source[2] }
             end
         end
@@ -175,6 +206,7 @@ local function readWindow()
         end
     end
     early = {}
+    Run.changed(run)
 end
 
 local function onLoot(text)
@@ -215,7 +247,7 @@ end
 local function onGold()
     local now = plain(GetMoney())
     if not now then return end
-    local rise = now - (gold or now)
+    local rise = gold and gold > 0 and now - gold or 0 -- 0 may only mean that the game was not ready
     gold = now
     if not run or rise <= 0 then return end
     if hiddenAt and GetTime() - hiddenAt <= GOLD_WAIT then
@@ -231,8 +263,13 @@ local function onWear()
 end
 
 local function walk()
-    if not run or IsInInstance() or UnitOnTaxi("player") then return end
+    if not run then return end
     local map = plain(C_Map.GetBestMapForUnit("player"))
+    if map and map ~= zone then -- the map may come later than the event of the zone
+        mark()
+        look()
+    end
+    if IsInInstance() or UnitOnTaxi("player") then return end
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
     if not spot then return end
     local x, y = spot:GetXY()
@@ -249,6 +286,7 @@ local function onBoss(id, name)
         if boss.id == id and t - boss.t < 30 then return end
     end
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
+    Offers.boss(run, id, plain(name))
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again at each loading screen and at Record.
@@ -305,8 +343,10 @@ end
 function Recorder.stop()
     if not run then return end
     mark()
+    onWear() -- a cost that could not be read at the last event
     run.stop = time()
     if run.kind == "dungeon" then run.path = nil end
+    run.offer, run.away = nil, nil
     local done, unpriced = run, 0
     run, MurgoldDB.active[player] = nil, nil
     forget()
@@ -318,6 +358,7 @@ function Recorder.stop()
     for _, item in ipairs(done.items) do
         if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
     end
+    Run.changed(done)
     report(done, unpriced)
 end
 
@@ -341,10 +382,17 @@ function on.PLAYER_LOGIN()
     resume()
 end
 function on.PLAYER_ENTERING_WORLD(login)
+    fresh = fresh or login
     resume()
-    if run and login then say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.") end
-    arrive()
+    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
+    if run and fresh then
+        say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.")
+        Offers.login(run)
+    end
+    if player then fresh = nil end
+    onPlace()
 end
+on.PLAYER_UNGHOST = onPlace
 on.ZONE_CHANGED_NEW_AREA = arrive
 on.GROUP_ROSTER_UPDATE = onGroup
 on.UPDATE_INVENTORY_DURABILITY = onWear
@@ -353,9 +401,9 @@ function on.PLAYER_LOGOUT() if run then mark() end end
 on.LOOT_READY = readWindow
 function on.LOOT_OPENED(_, fromItem)
     readWindow()
-    if not (plain(fromItem) and window) then return end
+    if not (plain(fromItem) and window and window.open) then return end
     window.key = "bag"
-    for _, wait in ipairs(pending) do if wait.guid == window.guid then wait.key = "bag" end end
+    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
 end
 function on.LOOT_CLOSED() if window then window.open, window.closed = false, GetTime() end end
 on.CHAT_MSG_LOOT = onLoot
