@@ -34,11 +34,11 @@ function Window.draw()
     State.all = State.all and Sessions.several() -- the last session of the others was deleted
     if State.page == "ses" and State.long() and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
-        local best = Enemies.list(State.mobSort)[1]
+        local best = State.mobs()[1]
         State.mob = best and best.npc
     end
     if State.page == "places" and not Dungeons.get(State.place) then
-        local best = Dungeons.list(State.placeSort)[1]
+        local best = State.places()[1]
         State.place = best and best.key
     end
     if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone

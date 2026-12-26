@@ -64,10 +64,10 @@ function Canvas:rect(x, y, width, height, name, level, alpha)
 end
 
 local function newGlyph(frame) return frame:CreateTexture(nil, "OVERLAY") end
-function Canvas:glyph(name, x, y, size, tint)
+function Canvas:glyph(name, x, y, size, tint, upsideDown)
     local icon = self:take("glyph", newGlyph, x, y)
     icon:SetSize(size, size)
-    Skin.glyph(icon, name, tint)
+    Skin.glyph(icon, name, tint, upsideDown)
     return icon
 end
 

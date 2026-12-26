@@ -27,6 +27,8 @@ assert(not Enemies.get("gather")); same(#Enemies.list("ah"), 2, "a chest is no e
 MurgoldDB.runs[2].from[2].looted, MurgoldDB.runs[1].from[2].looted, MurgoldDB.runs[3].from[2].looted = 3, 3, 3; ns.Run.changed(MurgoldDB.runs[1])
 same(Enemies.get(7272).each, nil); same(Enemies.list("each")[2].npc, 7272); same(Enemies.list("looted")[1].npc, 8127)
 MurgoldDB.runs[2].from[2].looted = 4; ns.Run.changed(MurgoldDB.runs[1]); assert(Enemies.get(7272).each, "10 corpses are enough")
+-- Back to front: what has no number stays last
+same(Enemies.list("ah", true)[1].npc, Enemies.list("ah")[#Enemies.list("ah")].npc); MurgoldDB.runs[2].from[2].looted = 3; ns.Run.changed(MurgoldDB.runs[1]); same(Enemies.list("each", true)[2].npc, 7272); MurgoldDB.runs[2].from[2].looted = 4; ns.Run.changed(MurgoldDB.runs[1])
 -- The same item of several farms is one line
 local items = Enemies.items(8127)
 same(#items, 2); same(items[1].count, 3); same(items[1].ah, first + second + first); same(items[2].item, nil); same(items[2].ah, 3 * coin)

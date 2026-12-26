@@ -40,14 +40,15 @@ end)
 
 function Enemies.get(npc) return all()[npc] end
 
--- In the order of a column: "ah", "looted" or "each". What has no number is last.
-Enemies.list = kept(function(sort)
+-- In the order of a column: "ah", "looted" or "each". What has no number is last, also back to front.
+Enemies.list = kept(function(sort, back)
     local list = {}
     for _, one in pairs(all()) do list[#list + 1] = one end
     local function key(one) return (one.priced or sort == "looted") and one[sort] or -1 end
     table.sort(list, function(a, b)
         local one, two = key(a), key(b)
         if one == two then return a.npc < b.npc end
+        if back and one ~= -1 and two ~= -1 then one, two = two, one end
         return one > two
     end)
     return list
