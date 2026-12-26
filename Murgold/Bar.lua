@@ -58,7 +58,7 @@ local function build()
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     Controls.tip(bar, function(tip)
         tip:SetText("Or par heure de ta session")
-        tip:AddLine("Tes farms depuis la connexion, celui-ci compris :\nleur or avec l'HV, divisé par le temps passé dedans.\nLe temps entre deux farms ne compte pas.\nIl faut au moins 5 minutes de farm.", unpack(Skin.color.tip))
+        tip:AddLine("Tes farms depuis la connexion, celui-ci compris :\nleur or avec l'HV, divisé par le temps passé dedans.\nLe temps entre deux farms ne compte pas.\nUn farm repris d'une session d'avant compte en entier.\nIl faut Auctionator et au moins 5 minutes de farm.", unpack(Skin.color.tip))
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { "Continuer", acts(function()
@@ -81,7 +81,7 @@ function Bar.refresh()
     bar.gold:SetText(money(Run.totals(run).ah))
     bar:Show() -- with its Stop button, before the parts that ask more from the game
     local count, gold, spent = Sessions.farming(run, seconds)
-    local rate = Run.rate(gold, spent)
+    local rate = Auctionator and Run.rate(gold, spent)
     bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
     bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
     local open, tall = MurgoldDB.graph, 0
