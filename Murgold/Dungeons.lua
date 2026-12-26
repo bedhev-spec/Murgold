@@ -32,6 +32,16 @@ end)
 
 function Dungeons.get(key) return key and all()[key] end
 
+-- Is there a line for the farm in progress? Without adding anything up: its card asks after each loot.
+function Dungeons.has(run)
+    local key = Run.spot(run)
+    for i = #MurgoldDB.runs, 1, -1 do
+        local other = MurgoldDB.runs[i]
+        if other.place == run.place and Run.spot(other) == key then return true end
+    end
+    return false
+end
+
 -- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last.
 Dungeons.list = Farms.kept(function(sort)
     local list = {}
