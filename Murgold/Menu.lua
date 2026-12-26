@@ -21,7 +21,7 @@ end
 function Menu.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "ground", .8):SetAllPoints(frame)
     local function toggle()
-        if Recorder.current() == State.live then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
+        if (Recorder.current() ~= nil) == start.stop:IsShown() then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
         State.changed()
     end
     start = Controls.red(frame, WIDTH - 28, 39, "Start farm", toggle)
@@ -57,6 +57,7 @@ function Menu.draw()
         one.text:SetTextColor(unpack(Skin.color[tint]))
         Skin.glyph(one.icon, one.page, tint)
     end
-    start:SetShown(not State.live)
-    start.stop:SetShown(State.live ~= nil)
+    local run = Recorder.current() -- not State.live: it waits while the delete question is open
+    start:SetShown(not run)
+    start.stop:SetShown(run ~= nil)
 end

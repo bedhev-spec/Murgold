@@ -22,7 +22,7 @@ local function listed()
     return table.concat(names, " ")
 end
 local function press(...) for _, one in ipairs({ ... }) do C.press(one) end end
-local function bin() C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13) end end) end
+local function bin() C.now = C.now + 1; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13) end end) end
 local function toggle() C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10) end
 
 local coin = { ev = { 60, 1, 0, 10000 } }

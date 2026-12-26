@@ -24,16 +24,23 @@ function State.set(field, value)
     elseif field == "ses" then State.sesTab = "one" end
     State.changed()
 end
-function State.grow() State.set("big", not State.big) end
+local shrunk = -1
+function State.grow()
+    if State.big then shrunk = GetTime() end
+    State.set("big", not State.big)
+end
 
-function State.confirm() State.set("ask", true) end
+-- The delete button is under "Réduire": the second click of a double click there asks nothing.
+function State.confirm()
+    if GetTime() - shrunk >= .5 then State.set("ask", true) end
+end
 function State.delete()
     if State.page == "ses" then
         Sessions.delete(State.ses)
         State.ses = nil
     else
         Farms.delete(State.run)
-        State.run = Farms.newest(State.page)
+        State.run, State.zone = Farms.newest(State.page), nil
     end
     State.set("ask", false)
 end
@@ -48,6 +55,8 @@ end
 function State.follow()
     local run = Recorder.current()
     if State.ask then return end -- the question keeps its farm
+    -- A click held on the row of a farm that was dropped meanwhile.
+    if State.run and State.run ~= run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
     if run == State.live then
         if run and State.run == run and ofFarms(State.page) and State.page ~= run.kind then State.page = "all" end
         return

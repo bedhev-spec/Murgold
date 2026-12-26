@@ -9,6 +9,7 @@ local shade, text
 function Question.build(win)
     shade = CreateFrame("Frame", nil, win)
     shade:SetAllPoints(win)
+    shade:Hide() -- an error before the first drawing must not leave it over the window
     shade:SetFrameLevel(win:GetFrameLevel() + 60)
     shade:EnableMouse(true)
     shade:EnableMouseWheel(true)
