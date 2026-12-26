@@ -61,7 +61,7 @@ function Run.changed(run)
     Run.version = Run.version + 1
 end
 
--- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah } and per item items[index] (0 for coin) = { vendor, ah, count }.
+-- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah, gave = { [item] = count } } and per item items[index] (0 for coin) = { vendor, ah, count }.
 function Run.totals(run)
     if known[run] then return known[run] end
     local sum = { vendor = 0, ah = 0, coin = 0, from = {}, items = {} }
@@ -75,6 +75,8 @@ function Run.totals(run)
         end
         local source, kind = sum.from[from] or part(sum.from, from), sum.items[item] or part(sum.items, item)
         source.vendor, source.ah = source.vendor + unit[1] * count, source.ah + unit[2] * count
+        source.gave = source.gave or {}
+        source.gave[item] = (source.gave[item] or 0) + count
         kind.count = kind.count + count
     end
     for item, one in pairs(sum.items) do

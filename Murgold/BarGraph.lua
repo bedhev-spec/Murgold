@@ -5,7 +5,7 @@ local BarGraph = {}
 ns.BarGraph = BarGraph
 BarGraph.HEIGHT = 136
 
-local EVERY = 5 -- seconds between two drawings when no gold came: only the time goes on
+local SOON, EVERY = 2, 5 -- seconds between two drawings: with new gold, and when only the time goes on
 
 function BarGraph.new(bar)
     local panel = CreateFrame("Frame", nil, bar, "BackdropTemplate")
@@ -16,11 +16,11 @@ function BarGraph.new(bar)
     return panel
 end
 
--- Called twice a second: draws only what is new.
+-- Called twice a second. Rarely draws: a long farm has thousands of finds, and this runs in combat.
 function BarGraph.draw(panel, run, seconds)
     local sum, priced = Run.totals(run), Farms.priced(run) -- another table after each change
-    if sum == panel.sum and priced == panel.priced and seconds < panel.next then return end
-    panel.sum, panel.priced, panel.next = sum, priced, seconds + EVERY
+    if run == panel.run and priced == panel.priced and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph
+    panel.run, panel.sum, panel.priced, panel.at = run, sum, priced, seconds
     panel.canvas:draw(function(c)
         c:text("Or au cours du farm", 12, 15, 12, "muted")
         local parts = { { "vendor", "Vendeur" } }

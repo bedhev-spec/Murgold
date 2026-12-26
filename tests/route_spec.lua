@@ -18,8 +18,8 @@ local function shape(run, map)
     for _, line in ipairs(lines) do out[#out + 1] = table.concat({ line[1][1], line[1][2], line[2][1], line[2][2] }, ",") end
     return table.concat(out, " ") .. " / " .. table.concat(first or {}, ",") .. " / " .. table.concat(last or {}, ",")
 end
-local run = walk({ { .10, .10 }, { .101, .10 }, { .12, .10 }, { .14, .10 } })
-same(#run.path[1], 9, "a move of 0.1 % is no point")
+local run = walk({ { .10, .10 }, { .111, .10 }, { .12, .10 }, { .14, .10 } })
+same(#run.path[1], 9, "a move of 1.1 % is no point")
 local before = shape(run); same(before, "1000,1000,1200,1000 1200,1000,1400,1000 / 1000,1000 / 1400,1000")
 Path.pack(run); same(run.path[1].points, "3,1000,1000,9,1200,1000,12,1400,1000"); same(#run.path[1], 0); same(shape(run), before, "saved")
 -- The same way again, back and forth, adds no line; the last place is still the true one
@@ -27,7 +27,7 @@ local loop = {}
 for _ = 1, 50 do for _, x in ipairs({ .10, .12, .14, .12 }) do loop[#loop + 1] = { x, .10 } end end
 same(#Path.lines(walk(loop), 1), 2)
 local _, _, last = Path.lines(walk({ { .10, .10 }, { .12, .10 }, { .1005, .1035 } }), 1); same(last[2], 1035)
-same(#Path.lines(walk({ { .10, .10 }, { .1045, .10 }, { .1005, .1045 } }), 1), 0, "a turn on the spot")
+same(#Path.lines(walk({ { .1081, .1081 }, { .1195, .1195 }, { .1081, .1081 } }), 1), 0, "a turn on the spot")
 -- A flight or a portal is not a line, and neither is the way through another map
 same(#Path.lines(walk({ { .10, .10 }, { .12, .10 }, { .50, .50 }, { .52, .50 } }), 1), 2)
 local two = walk({ { .10, .10 }, { .12, .10 }, { .90, .90, 2 }, { .13, .10 }, { .15, .10 } })

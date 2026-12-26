@@ -68,19 +68,23 @@ Enemies.items = kept(function(npc)
     eachFarm(function(run)
         local mine
         for index, source in ipairs(run.from) do if source.npc == npc then mine = index end end
-        for i = 1, mine and #run.ev or 0, 4 do
-            if run.ev[i + 1] == mine and run.ev[i + 3] > 0 then
-                local item = run.items[run.ev[i + 2]]
-                local key, _, ah = item and item.link or 0, Run.value(run, run.ev[i + 2], run.ev[i + 3])
+        local part = mine and Run.totals(run).from[mine]
+        for index, count in pairs(part and part.gave or {}) do
+            if count > 0 then -- 0: it came out of a container
+                local item = run.items[index]
+                local key, _, ah = item and item.link or 0, Run.value(run, index, count)
                 local one = by[key]
                 if not one then
                     one = { item = item, count = 0, ah = 0 }
                     by[key], list[#list + 1] = one, one
                 end
-                one.count, one.ah = one.count + run.ev[i + 3], one.ah + ah
+                one.count, one.ah = one.count + count, one.ah + ah
             end
         end
     end)
-    table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.count > b.count end)
+    table.sort(list, function(a, b) 
+        if a.ah ~= b.ah then return a.ah > b.ah end
+        return (a.item and a.item.link or "") < (b.item and b.item.link or "")
+    end)
     return list
 end)

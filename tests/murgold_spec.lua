@@ -326,8 +326,8 @@ world.kind, world.zone, world.map, spot = "none", "Tanaris", 1446, { 0.5, 0.25 }
 gear = { [1] = { link = "helm", now = 40, max = 50, cost = 30 }, [2] = { link = "neck" }, [16] = { link = "axe", now = 50, max = 50, cost = 0 } }
 rec(); local farm = active(); same(farm.kind, "world"); local t0 = now
 local function step(x, y) now = now + 3; spot = x and { x, y }; tick() end
-step(0.501, 0.25); step(0.51, 0.25); step(nil); taxi = true; step(0.9, 0.9); taxi = false; world.map = 1449; step(0.1, 0.1)
-same(#farm.path, 2, "one part for each map"); same(farm.path[1].map, 1446); same(table.concat(farm.path[1], " "), "0 5000 2500 6 5100 2500"); same(table.concat(farm.path[2], " "), "15 1000 1000")
+step(0.511, 0.25); step(0.52, 0.25); step(nil); taxi = true; step(0.9, 0.9); taxi = false; world.map = 1449; step(0.1, 0.1)
+same(#farm.path, 2, "one part for each map"); same(farm.path[1].map, 1446); same(table.concat(farm.path[1], " "), "0 5000 2500 6 5200 2500"); same(table.concat(farm.path[2], " "), "15 1000 1000")
 local masked = 0.777; hidden[masked] = true; step(masked, 0.5); same(#farm.path[2], 3, "hidden position")
 world.kind = "party"; step(0.3, 0.3); world.kind = "none"; same(#farm.path[2], 3, "inside a dungeon")
 now = t0 + 60; members = 3; fire("GROUP_ROSTER_UPDATE"); now = now + 30; members = 0; fire("GROUP_ROSTER_UPDATE"); now = now + 10; fire("PLAYER_LOGOUT")

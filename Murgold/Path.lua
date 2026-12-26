@@ -4,8 +4,8 @@ local _, ns = ...
 local Path = {}
 ns.Path = Path
 
-local STEP = 40 -- smallest move worth a point: 0.4 % of the map
-local CELL = 120 -- places closer than this are drawn as one, so hours of turning round in circles stay a few hundred lines
+local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 pixels when it is drawn
+local CELL = 120 -- places closer than this are drawn as one, so hours of turning round in circles add no lines
 local JUMP = 600 -- farther than a mount goes between two points: a flight, a portal, a hearthstone
 
 -- x and y from 0 to 1. Another map starts another part.
@@ -59,9 +59,9 @@ function Path.lines(run, map)
                     lines[#lines + 1] = { before, spot }
                 end
                 before, px, py = spot, x, y
-                last = { x, y }
-                first = first or last
+                first = first or { x, y }
             end)
+            if px then last = { px, py } end
         end
     end
     return lines, first, last

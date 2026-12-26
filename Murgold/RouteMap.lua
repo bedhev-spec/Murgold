@@ -37,11 +37,13 @@ local function paintPicture(self, map)
 end
 
 -- from, to: the words beside the first and the last place.
-local function paintRoute(self, run, map, from, to)
+local function paintRoute(self, run, map, art, from, to)
     local lines, first, last = Path.lines(run, map)
     local width, height = self:GetWidth() - 2 * EDGE, self:GetHeight() - 2 * EDGE
     local function at(place) return EDGE + place[1] / 10000 * width, EDGE + place[2] / 10000 * height end
-    for index, pen in ipairs({ { "ink", 5, .55 }, { "route", 2, 1 } }) do
+    -- A farm in progress only adds lines: with as many as before, they are the same ones.
+    local drawn = tostring(run) .. " " .. art .. " " .. #lines
+    for index, pen in ipairs(drawn ~= self.drawn and { { "ink", 5, .55 }, { "route", 2, 1 } } or {}) do
         self.layers[index]:draw(function(c)
             for _, line in ipairs(lines) do
                 local x1, y1 = at(line[1])
@@ -50,6 +52,7 @@ local function paintRoute(self, run, map, from, to)
             end
         end)
     end
+    self.drawn = drawn
     self.layers[3]:draw(function(c)
         local function mark(place, color, text, right)
             local x, y = at(place)
@@ -68,7 +71,7 @@ local function show(self, run, map, from, to)
     local art, part = MapArt.key(map), run.path[#run.path]
     if art ~= self.art then paintPicture(self, map) end
     local route = table.concat({ tostring(run), art, #run.path, #part, from, to }, " ")
-    if route ~= self.route then paintRoute(self, run, map, from, to) end
+    if route ~= self.route then paintRoute(self, run, map, art, from, to) end
     self.art, self.route = art, route
     return self:GetHeight()
 end

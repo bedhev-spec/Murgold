@@ -24,7 +24,7 @@ C.move(graph[1] + 6 + 38 + 300, graph[2] + 80); assert(tooltip():find("HV = 2g 0
 -- Drawn when gold comes, else every five seconds; nothing at all when closed
 local draw, draws = ns.Graph.run, 0
 ns.Graph.run = function(...) draws = draws + 1; return draw(...) end
-C.wait(5); draws = 0; for _ = 1, 10 do C.wait(.5) end; same(draws, 1, "five seconds"); C.wait(.5); draws = 0; find(500, 70); C.wait(.5); same(draws, 1, "gold came"); C.wait(.5); same(draws, 1)
+C.wait(5); draws = 0; for _ = 1, 10 do C.wait(.5) end; same(draws, 1, "five seconds"); C.wait(.5); draws = 0; find(500, 70); C.wait(.5); find(500, 71); C.wait(.5); same(draws, 0); C.wait(1); same(draws, 1, "gold came: within two seconds"); C.wait(.5); same(draws, 1)
 toggle(); assert(not has(TITLE)); same(MurgoldDB.graph, nil); draws = 0; find(500, 80); C.wait(20); same(draws, 0, "closed"); toggle(); same(draws, 1, "up to date at once")
 
 -- The next farm starts with its own graph, already open; a /reload keeps it open too

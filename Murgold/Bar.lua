@@ -81,7 +81,6 @@ function Bar.refresh()
         tall = BarGraph.HEIGHT + 4
     end
     if graph then graph:SetShown(open or false) end
-    Skin.glyph(bar.more.icon, "down", "caption", open)
     if run.offer then
         offer.asked = run.offer
         tall = tall + Prompt.say(offer, run.offer) + 4
@@ -89,12 +88,16 @@ function Bar.refresh()
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.
     local above, last = (bar:GetBottom() or tall) < tall, bar
+    bar:Show()
+    local place = (above and "above" or "below") .. (open and " open" or "")
+    if place == bar.panels then return end
+    bar.panels = place
+    Skin.glyph(bar.more.icon, "down", "caption", open)
     for _, panel in ipairs({ open and graph or offer, open and offer or nil }) do
         panel:ClearAllPoints()
         panel:SetPoint(above and "BOTTOM" or "TOP", last, above and "TOP" or "BOTTOM", 0, above and 4 or -4)
         last = panel
     end
-    bar:Show()
 end
 
 C_Timer.NewTicker(.5, Bar.refresh)
