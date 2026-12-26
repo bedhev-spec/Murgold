@@ -359,11 +359,11 @@ function on.PLAYER_LOGIN()
 end
 function on.PLAYER_ENTERING_WORLD(login)
     resume()
+    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and login then
         say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.")
         Offers.login(run)
     end
-    arrive()
     onPlace()
 end
 on.PLAYER_UNGHOST = onPlace

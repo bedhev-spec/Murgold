@@ -159,6 +159,9 @@ hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
 _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
 
+-- No loot yet, logged out at the door and back inside: the question comes for the new place
+fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70; load_(true); wait(3); same(bar().place.text, "Uldaman"); assert(offer():find("toujours en cours", 1, true)); click("Continuer"); go("none", "Kalimdor", 1); same(offer(), nil, "a farm in the open world has no dungeon to leave")
+
 -- Before the first loot the place follows the player, so an offer from the other place goes
 world.kind, world.name, world.id = "party", "Gnomeregan", 90; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")
 click("Stop farm"); same(active(), nil)
