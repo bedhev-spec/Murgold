@@ -1,4 +1,4 @@
--- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm or a /reload.
+-- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
 local Recorder, Run, Farms, State, Canvas, Blocks, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.State, ns.Canvas, ns.Blocks, ns.Prompt, ns.Text, ns.Prices.money
 local Result = {}
@@ -66,6 +66,7 @@ local function build()
     body:SetPoint("TOPLEFT", EDGE, -EDGE)
     body:SetSize(WIDE, 1)
     panel.canvas = Canvas.new(body)
+    panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
 end
