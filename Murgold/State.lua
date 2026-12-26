@@ -41,7 +41,7 @@ end
 -- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown.
 function State.resume()
     State.live = Recorder.current()
-    if State.run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
+    if not State.run or State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
 end
 
 -- A farm that started, went into a dungeon or stopped since the last drawing, from here, the bar or the macro.

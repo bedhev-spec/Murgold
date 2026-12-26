@@ -15,7 +15,7 @@ local function find(copper, at) local run = ns.Recorder.current(); ns.Run.add(ru
 rec(); assert(has("Stop farm") and not has(TITLE)); local b = C.box(button()); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Afficher le graphique")
 toggle(); assert(has(TITLE) and has("HV") and has("Vendeur")); same(MurgoldDB.graph, true); assert(button().icon.coord[3] > button().icon.coord[4], "arrow up")
 local bar, graph = frameOf("Tanaris"), frameOf(TITLE); same(graph[1], bar[1]); same(graph[3], bar[3]); same(graph[2], bar[2] + bar[4] + 4, "just below"); assert(C.find("0") and C.find("1g"))
-C.move(1, 1); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Masquer le graphique")
+same(tooltip(), "Masquer le graphique", "at once")
 
 -- Values under the mouse; a click there opens nothing
 find(20000, 30); C.wait(60)
@@ -26,6 +26,9 @@ local draw, draws = ns.Graph.run, 0
 ns.Graph.run = function(...) draws = draws + 1; return draw(...) end
 C.wait(5); draws = 0; for _ = 1, 10 do C.wait(.5) end; same(draws, 1, "five seconds"); C.wait(.5); draws = 0; find(500, 70); C.wait(.5); find(500, 71); C.wait(.5); same(draws, 0); C.wait(1); same(draws, 1, "gold came: within two seconds"); C.wait(.5); same(draws, 1)
 toggle(); assert(not has(TITLE)); same(MurgoldDB.graph, nil); draws = 0; find(500, 80); C.wait(20); same(draws, 0, "closed"); toggle(); same(draws, 1, "up to date at once")
+
+-- A long farm: a pixel is many seconds, so it is drawn less often
+ns.Recorder.current().seconds = 7000; C.wait(30); draws = 0; for _ = 1, 38 do C.wait(.5) end; same(draws, 0, "19 seconds are less than a pixel"); C.wait(.5); C.wait(.5); C.wait(.5); same(draws, 1)
 
 -- The next farm starts with its own graph, already open; a /reload keeps it open too
 rec(); assert(not has(TITLE)); draws = 0; rec(); assert(has(TITLE)); assert(draws > 0, "not the graph of the farm before")
@@ -40,5 +43,9 @@ rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 180 }; T.load(true); ns = T.ns()
 
 -- Without Auctionator only the vendor's line
 Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = {}
+
+-- The graph fails: the bar and its Stop are there all the same
+T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
+ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
 
 print("ok")

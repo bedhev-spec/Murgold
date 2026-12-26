@@ -94,6 +94,8 @@ C.press("Nulle part"); C.press("Trajet"); same(shownTiles(), 0); same(lines(), 2
 world.at = { .20, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Trajet"); assert(has("Ici"), "in progress"); same(lines(), 0)
 world.at = { .22, .20 }; C.wait(3); world.at = { .24, .20 }; C.wait(3); C.wait(10); same(lines(), 2)
 C.wait(50); assert(has("1 min"), "time per zone of the farm in progress")
+local write, written = ns.Canvas.line, 0; ns.Canvas.line = function(...) written = written + 1; return write(...) end
+world.at = { .22, .20 }; C.wait(3); C.wait(10); same(written, 0, "back on the same way: no line is written again"); same(lines(), 2); world.at = { .22, .22 }; C.wait(3); C.wait(10); assert(written > 0); same(lines(), 3); ns.Canvas.line = write
 world.map, world.at = 1449, { .5, .5 }; C.wait(3); C.wait(10); assert(has("Cratère d'Un'Goro") and has("Entrée") and has("Ici"), "follows the player to the next zone")
 local mine = ns.Recorder.current(); ns.Run.add(mine, 1, ns.Run.source(mine, 8127), 0, 5); world.map, world.at = nil, nil; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10)
 same(#MurgoldDB.runs, 5); same(#mine.path[1], 0); assert(mine.path[1].points:find("^%d+,2000,2000,%d+,2200,2000"), "saved as text"); MurgoldDB.runs[5] = nil

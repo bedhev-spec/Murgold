@@ -40,12 +40,20 @@ world.kind, world.name, world.id = "party", "Zul'Farrak", 209; T.load(true); C.w
 fresh(); into(); C.wait(2); C.press("Non merci"); world.dead = true; world.kind = "none"; screen(); C.wait(2); into(); C.wait(2); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(2); assert(not asked())
 -- Alive again outside, at the spirit healer: then it is another visit
 world.dead = true; world.kind = "none"; screen(); C.wait(2); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(2); into(); C.wait(2); assert(asked())
+-- Out and in again within the wait of a look, as after a reset at the door: another visit
+C.press("Non merci"); world.kind = "none"; screen(); C.wait(1); into(); C.wait(2); assert(asked()); C.press("Non merci")
+-- A death with two loading screens outside is still the same visit
+world.dead = true; world.kind = "none"; screen(); C.wait(1); screen(); C.wait(2); into(); C.wait(2); world.dead = nil; assert(not asked())
 -- From one dungeon straight into another
 into("Uldaman", 70); C.wait(2); assert(has("Uldaman\n" .. QUESTION) and not has("Zul'Farrak\n.*"))
 
 -- Two screens in a row: one look, after the last one. Two copies of a name are two dungeons.
 fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still loading"); C.wait(1); assert(asked())
 C.press("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
+
+-- A double click on Start farm, with the bar in the same place between the two clicks, stops nothing
+fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); local sx, sy = C.find("Start farm"); C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end; C.click(sx, sy); assert(ns.Recorder.current(), "still going")
+C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find("Zul'Farrak\n" .. QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)

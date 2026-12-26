@@ -54,6 +54,7 @@ stops("Auctionator broken", "bar", function() Auctionator = api end, function() 
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
 T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop farm"))
 world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop farm"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
-C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); C.wait(6); same(ns.Recorder.current(), nil)
+C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
+C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
 print("ok")

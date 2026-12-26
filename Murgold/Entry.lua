@@ -7,6 +7,7 @@ local WAIT = 2 -- after a loading screen, until the game knows the group and if 
 local panel
 local inside -- the dungeon the player is in, or ran out of as a ghost: asked once for each visit
 local screens = 0
+local pending -- where the last loading screen led, until its look
 
 local function wanted()
     return not MurgoldDB.quiet and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
@@ -52,12 +53,14 @@ events:RegisterEvent("PLAYER_UNGHOST")
 local quiet = false
 events:SetScript("OnEvent", function(_, _, login, reload)
     quiet = quiet or login or reload or false
-    screens = screens + 1
+    local kind = Read.place()
+    if pending == "world" and kind == "dungeon" then inside = nil end -- out and in again before the look: too quick for a ghost
+    pending, screens = kind, screens + 1
     local mine = screens
     C_Timer.After(WAIT, function()
         if mine ~= screens then return end -- another loading screen came: its own look decides
         look(quiet)
-        quiet = false
+        quiet, pending = false, nil
     end)
 end)
 

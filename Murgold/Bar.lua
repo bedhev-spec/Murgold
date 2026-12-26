@@ -1,7 +1,7 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the graph when the player opened it
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
-local Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Bar = {}
 ns.Bar = Bar
 
@@ -37,17 +37,24 @@ local function build()
     bar:SetScript("OnShow", function() blink:Play() end)
     blink:Play()
 
-    local stop = Controls.red(bar, 92, 32, "Stop farm", acts(Recorder.stop))
+    local stop = Controls.red(bar, 92, 32, "Stop farm", acts(function()
+        local _, seconds = Recorder.current()
+        -- The bar may appear between the two clicks of a double click on a Start button in the same place.
+        if seconds and seconds >= 1 then Recorder.stop() end
+    end))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
         tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
     end)
-    local more = Controls.square(bar, "down", "caption", acts(function() MurgoldDB.graph = not MurgoldDB.graph or nil end))
+    local more = Controls.square(bar, "down", "caption", acts(function()
+        MurgoldDB.graph = not MurgoldDB.graph or nil
+        if bar.more.again then bar.more.again() end
+    end))
     more:SetSize(24, 24)
     more:SetPoint("RIGHT", stop, "LEFT", -6, 0)
     more.icon:SetSize(10, 10)
-    Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and "Masquer le graphique" or "Afficher le graphique", unpack(Skin.color.tip)) end)
+    more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and "Masquer le graphique" or "Afficher le graphique", unpack(Skin.color.tip)) end)
     bar.more = more
     bar.gold = Skin.number(bar, 15, "text")
     bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 0)
@@ -74,6 +81,7 @@ function Bar.refresh()
     bar.place:SetText(run.place)
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
+    bar:Show() -- with its Stop button, before the parts that ask more from the game
     local open, tall = MurgoldDB.graph, 0
     if open then
         graph = graph or BarGraph.new(bar)
@@ -87,8 +95,7 @@ function Bar.refresh()
     end
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.
-    local above, last = (bar:GetBottom() or tall) < tall, bar
-    bar:Show()
+    local above, last = (Read.plain(bar:GetBottom()) or tall) < tall, bar
     local place = (above and "above" or "below") .. (open and " open" or "")
     if place == bar.panels then return end
     bar.panels = place

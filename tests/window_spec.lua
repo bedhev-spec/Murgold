@@ -108,4 +108,7 @@ C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.b
 local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w:IsVisible() and w.parent == MurgoldWindow then handle = w end end
 handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; handle.scripts.OnDragStop(); same(MurgoldDB.window[1], "TOPLEFT"); C.fire("PLAYER_LOGOUT"); load_(false); ns.open(); same(C.box(MurgoldWindow)[1], 40); same(C.box(MurgoldWindow)[2], 30)
 
+-- The first farm starts while the window is closed on an empty page: it is open when the window comes back
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Ennemis les plus rentables") and not T.has("Choisis un farm dans la liste."))
+
 print("ok")
