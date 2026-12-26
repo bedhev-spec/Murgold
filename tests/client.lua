@@ -335,7 +335,6 @@ function C.click(x, y)
     if top.enabled and top.scripts.OnClick then top.scripts.OnClick(top) end
     return top
 end
--- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
 -- A line made of several texts side by side, 4 px apart: its middle, or nothing.
 function C.line(text, w)
     local all, x, y = {}, nil, nil
@@ -354,6 +353,7 @@ function C.line(text, w)
     end
     return x, y
 end
+-- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
 function C.find(text, index, w)
     local left = index or 1
     local at
