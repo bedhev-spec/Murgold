@@ -73,12 +73,12 @@ function Canvas:glyph(name, x, y, size, tint)
 end
 
 local function newLine(frame) return frame:CreateLine(nil, "OVERLAY") end
-function Canvas:line(x1, y1, x2, y2, name)
+function Canvas:line(x1, y1, x2, y2, name, thick, alpha)
     local line = self:take("line", newLine)
-    line:SetThickness(1.5)
+    line:SetThickness(thick or 1.5)
     line:SetStartPoint("TOPLEFT", self.frame, x1, -y1)
     line:SetEndPoint("TOPLEFT", self.frame, x2, -y2)
-    line:SetColorTexture(unpack(Skin.color[name]))
+    Skin.fill(line, name, alpha)
 end
 
 local function newArea(frame)

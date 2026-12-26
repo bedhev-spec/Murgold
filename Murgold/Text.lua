@@ -11,6 +11,12 @@ function Text.duration(seconds)
     return minutes < 60 and minutes .. " min" or ("%d h %02d"):format(math.floor(minutes / 60), minutes % 60)
 end
 
+-- 09:36, or 1:09:36.
+function Text.clock(seconds)
+    local hours, rest = math.floor(seconds / 3600), ("%02d:%02d"):format(math.floor(seconds / 60) % 60, math.floor(seconds) % 60)
+    return hours > 0 and hours .. ":" .. rest or rest
+end
+
 local MONTHS = { "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc." }
 function Text.day(at)
     local day = tonumber(date("%d", at))

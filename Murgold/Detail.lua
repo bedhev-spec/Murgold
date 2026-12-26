@@ -1,6 +1,6 @@
 -- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage or SessionPage.
 local _, ns = ...
-local Skin, Controls, Canvas, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
+local Skin, Controls, Canvas, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
 local Detail = {}
 ns.Detail = Detail
@@ -8,10 +8,11 @@ ns.Detail = Detail
 local WIDTH = ns.Blocks.WIDTH
 local TOP, LOW = 122, 588 -- of the part that scrolls
 local NO_TABS = 83 -- its top for an enemy, that has one page
+local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
 
 local pane, view, head, body, bin, empty
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Session" }, { "days", "Dans le temps" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Dans le temps" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -62,8 +63,8 @@ function Detail.build(parent)
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
             b:SetPoint("TOPLEFT", 15 + x, -84)
-            x = x + b:GetWidth()
-            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
+            if one_[3] ~= "world" then x = x + b:GetWidth() end -- the next one takes the same place
+            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1], kind = one_[3] }
         end
     end
     view = Controls.scroll(pane, WIDTH, 100)
@@ -82,7 +83,7 @@ function Detail.draw()
     empty:SetText(onEnemies and "Choisis un ennemi dans la liste." or "Choisis un farm dans la liste.")
     if not of then return end
     local onDays = onSessions and State.sesTab == "days"
-    local page = onEnemies and EnemyPage.draw or onSessions and SessionPage[State.sesTab] or FarmPage[State.tab]
+    local page = onEnemies and EnemyPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
     head:draw(function(c)
@@ -121,7 +122,7 @@ function Detail.draw()
         end
     end)
     for _, one in ipairs(tabs) do
-        local mine = not onEnemies and (one.field == "sesTab") == onSessions
+        local mine = not onEnemies and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end

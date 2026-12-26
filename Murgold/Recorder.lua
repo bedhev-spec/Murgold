@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Prices, Run, Loot, Wear, Offers, Report = ns.Read, ns.Prices, ns.Run, ns.Loot, ns.Wear, ns.Offers, ns.Report
+local Read, Prices, Run, Path, Loot, Wear, Offers, Report = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers, ns.Report
 local plain, say, duration = Read.plain, ns.Text.say, ns.Text.duration
 local Recorder = {}
 ns.Recorder = Recorder
@@ -67,17 +67,15 @@ end
 
 local function walk()
     if not run then return end
+    mark() -- the time per zone is shown while the farm runs
     local map = plain(C_Map.GetBestMapForUnit("player"))
-    if map and map ~= zone then -- the map may come later than the event of the zone
-        mark()
-        look()
-    end
+    if map and map ~= zone then look() end -- the map may come later than the event of the zone
     if IsInInstance() or UnitOnTaxi("player") then return end
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
     if not spot then return end
     local x, y = spot:GetXY()
     x, y = plain(x), plain(y)
-    if x and y then Run.point(run, elapsed(), map, x, y) end
+    if x and y then Path.add(run, elapsed(), map, x, y) end
 end
 
 -- One kill can send both boss events. The same boss may die again in a new copy of the dungeon.
@@ -128,7 +126,7 @@ function Recorder.stop()
     mark()
     onWear() -- a cost that could not be read at the last event
     run.stop, run.noAH = time(), not Auctionator or nil
-    if run.kind == "dungeon" then run.path = nil end
+    if run.kind == "dungeon" then run.path = nil else Path.pack(run) end
     run.offer, run.away = nil, nil
     local done, unpriced = run, 0
     run, MurgoldDB.active[player] = nil, nil

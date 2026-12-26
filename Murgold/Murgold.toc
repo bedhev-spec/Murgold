@@ -10,6 +10,7 @@ Read.lua
 Text.lua
 Prices.lua
 Run.lua
+Path.lua
 Wear.lua
 Offers.lua
 Loot.lua
@@ -28,7 +29,10 @@ Bar.lua
 Plot.lua
 Graph.lua
 Blocks.lua
+MapArt.lua
+RouteMap.lua
 FarmPage.lua
+WayPage.lua
 EnemyPage.lua
 SessionPage.lua
 Detail.lua

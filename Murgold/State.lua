@@ -2,7 +2,7 @@
 local _, ns = ...
 local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses, mob: the chosen farm, session and enemy (creature id). live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
+-- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map of a route. live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
 local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
 ns.State = State
 State.PER = 8 -- rows of a page

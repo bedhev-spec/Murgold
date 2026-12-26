@@ -1,6 +1,6 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the offer to stop.
 local _, ns = ...
-local Skin, Controls, Recorder, Run, money = ns.Skin, ns.Controls, ns.Recorder, ns.Run, ns.Prices.money
+local Skin, Controls, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Bar = {}
 ns.Bar = Bar
 
@@ -40,7 +40,7 @@ local function build()
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
-        tip:AddLine(ns.Text.STOP_FARM, unpack(Skin.color.tip))
+        tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
     end)
     bar.gold = Skin.number(bar, 15, "text")
     bar.gold:SetPoint("RIGHT", stop, "LEFT", -12, 0)
@@ -67,11 +67,6 @@ local function build()
     end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
 end
 
-local function clock(seconds)
-    local hours, rest = math.floor(seconds / 3600), ("%02d:%02d"):format(math.floor(seconds / 60) % 60, math.floor(seconds) % 60)
-    return hours > 0 and hours .. ":" .. rest or rest
-end
-
 function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
@@ -80,7 +75,7 @@ function Bar.refresh()
     end
     if not bar then build() end
     bar.place:SetText(run.place)
-    bar.time:SetText(clock(seconds))
+    bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     if run.offer then
         offer.asked = run.offer

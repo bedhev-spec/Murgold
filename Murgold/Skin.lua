@@ -9,7 +9,7 @@ for name, hex in pairs({
     title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     delete = "e06a52", record = "ff3b30", ground = "0e0a08", list = "120d0a", head = "2a221e", dialogLine = "8a6238",
     line = "5e4d37", rule = "33281d", thumb = "8a6a44", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767",
-    axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", tip = "f0e6d6",
+    axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", ink = "1a0f07", route = "ffd100", to = "ff6b57", paper = "a98246", tip = "f0e6d6",
 }) do color[name], code[name] = rgb(hex), "|cff" .. hex end
 Skin.color = color
 Skin.white = "Interface\\Buttons\\WHITE8X8"

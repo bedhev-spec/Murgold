@@ -38,21 +38,6 @@ function Run.add(run, t, from, item, count)
     return #ev - 2 -- where the source is, for a loot line that came before its window
 end
 
-local STEP = 40 -- smallest move worth a point: 0.4 % of the map
-
--- A point of the route, x and y from 0 to 1. Another map starts another part.
-function Run.point(run, t, map, x, y)
-    local part = run.path[#run.path]
-    if not part or part.map ~= map then
-        part = { map = map }
-        run.path[#run.path + 1] = part
-    end
-    local n = #part
-    x, y = math.floor(x * 10000 + 0.5), math.floor(y * 10000 + 0.5)
-    if n > 0 and (x - part[n - 1]) ^ 2 + (y - part[n]) ^ 2 < STEP ^ 2 then return end
-    part[n + 1], part[n + 2], part[n + 3] = math.floor(t), x, y
-end
-
 -- What an item brings at the auction house after the cut, or nil: no price, or the player wants the vendor price for this farm.
 function Run.auction(item) return item.ah and not item.atVendor and math.floor(item.ah * CUT) or nil end
 

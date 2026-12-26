@@ -127,6 +127,8 @@ function T:SetBlendMode(mode) self.blend = mode end
 function T:SetHorizTile() end
 function T:SetVertTile() end
 function T:SetDesaturated() end
+function T:SetSnapToPixelGrid(on) self.snap = on end
+function T:SetTexelSnappingBias(n) self.bias = n end
 function T:CreateAnimationGroup() return setmetatable({}, metas.Anim) end
 local A = kinds.Anim
 for name in ("SetFromAlpha SetToAlpha SetDuration SetLooping Play"):gmatch("%a+") do A[name] = function() end end
