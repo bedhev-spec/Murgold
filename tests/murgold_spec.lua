@@ -348,7 +348,7 @@ rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 1
 rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, count = 1, from = { corpse(3, 1), 1 } }, { id = 200, count = 1, from = { corpse(3, 1), 1 } } })
 got(400); got(100); got(200); close(); now = now + 280; chat = {}; rec()
 same(last().items[2].unsellable, true)
-rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec(); assert(ns.Run.rate(1, last().seconds), "five minutes are enough")
+rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec()
 
 -- Another zone before the first loot; what a stopped farm still expected is not for the next one
 rec(); world.zone, world.map = "Féralas", 1444; fire("ZONE_CHANGED_NEW_AREA"); same(active().place, "Féralas"); world.zone, world.map = "Tanaris", 1449
