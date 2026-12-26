@@ -142,6 +142,7 @@ secret = "Vente aux enchères réussie : Secret"
 inbox[6] = mail(61, secret, { "k1" }); inbox[7] = mail(62, "x", { "seller", "i1", nil, 63, nil, 64, 65, nil, nil, nil, 66 }); inbox[8] = mail(67, "x")
 for _, value in ipairs({ secret, "k1", "i1", 63, 64, 65, 66, 67 }) do hidden[value] = true end
 for i = 6, 8 do TakeInboxMoney(i) end; money(61); money(67); same(news(), "mail+128"); money(62); same(news(), "auction+62"); TakeInboxMoney(8); hide(MAIL); wait(5); money(67); same(news(), "other+67", "a hidden amount is not used"); show(MAIL)
+inbox[9] = mail(68, "x", { "seller" }); hidden.seller = true; TakeInboxMoney(9); money(68); same(news(), "mail+68"); hidden.seller = nil
 sale = table.remove(MurgoldDB.sales); same(sale.got, 62); for _, key in ipairs({ "item", "price", "deposit", "cut", "count" }) do same(sale[key], nil, key) end
 for _, value in ipairs({ secret, "k1", "i1", 63, 64, 65, 66, 67 }) do hidden[value] = nil end
 -- "Open all": one change for several mails, with a mail asked twice
