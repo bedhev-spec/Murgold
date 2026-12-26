@@ -5,6 +5,7 @@ local Purse = {}
 ns.Purse = Purse
 
 local STEP = 30 -- seconds between two points of the graph
+local RELOAD = 600 -- a /reload never takes longer; an older session was left when the addon was turned off
 local NAMES = { -- earned, spent
     quest = { "Quêtes", "Quêtes" }, loot = { "Pièces ramassées", "Pièces ramassées" }, merchant = { "Ventes marchand", "Achats marchand" },
     auction = { "Hôtel des ventes", "Hôtel des ventes" }, repair = { "Réparations", "Réparations" }, mail = { "Courrier", "Courrier" },
@@ -86,7 +87,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
         session = not login and player and MurgoldDB.open[player] or nil
-        if session then
+        if session and time() - session.stop < RELOAD then
             gold = session.to
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }

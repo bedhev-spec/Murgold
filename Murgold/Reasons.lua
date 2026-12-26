@@ -42,9 +42,9 @@ end
 local function infer(change)
     local amount = change.amount
     if change.place == "merchant" then
-        -- Junk sold and gear repaired at once come as one change.
+        -- Junk sold and gear repaired at once come as one change, never one from before the repair.
         for index, found in ipairs(hints) do
-            if found.all and near(change, found.t) and (plain(GetRepairAllCost()) or 0) < -found.amount then
+            if found.all and change.t >= found.t and near(change, found.t) and (plain(GetRepairAllCost()) or 0) < -found.amount then
                 table.remove(hints, index)
                 Reasons.book("repair", found.amount, change.at)
                 return Reasons.book("merchant", amount - found.amount, change.at)
@@ -53,8 +53,8 @@ local function infer(change)
     end
     local reason = change.repairing and "repair"
         or amount > 0 and near(change, looted) and "loot"
-        or amount < 0 and near(change, flew, SLOW) and "flight"
-        or change.place or near(change, turnedIn) and "quest" or "other"
+        or near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
+        or change.place or amount < 0 and near(change, turnedIn) and "quest" or "other"
     if amount > 0 and (reason == "trainer" or reason == "flight") then reason = "other" end
     Reasons.book(reason, amount, change.at)
 end
@@ -139,7 +139,7 @@ local function onOffer() mine, theirs = plain(GetPlayerTradeMoney()) or 0, plain
 function on.TRADE_SHOW() mine, theirs = 0, 0 end
 on.PLAYER_TRADE_MONEY, on.TRADE_MONEY_CHANGED = onOffer, onOffer
 -- Also after a cancelled trade: then no change of gold comes, and the hint dies.
-function on.TRADE_CLOSED() hint("trade", tonumber(theirs) - tonumber(mine)) end
+function on.TRADE_CLOSED() hint("trade", theirs - mine) end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 

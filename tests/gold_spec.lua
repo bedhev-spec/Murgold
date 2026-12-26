@@ -34,7 +34,7 @@ function AutoLootMailItem() end
 function TakeTaxiNode() end
 local original = { RepairAllItems = RepairAllItems, TakeInboxMoney = TakeInboxMoney, AutoLootMailItem = AutoLootMailItem, TakeTaxiNode = TakeTaxiNode }
 function hooksecurefunc(name, fn) local before = assert(_G[name]); _G[name] = function(...) before(...); fn(...) end end
-Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, MailInfo = 17, Auctioneer = 21, Gossip = 3 } }
+Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21, Gossip = 3 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, AUCTION_SOLD_MAIL_SUBJECT = "Vous ramassez %s", "Votre part du butin est de %s.", "Vente aux enchères réussie : %s"
 GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Or", "%d Argent", "%d Cuivre"
 local MERCHANT, TAXI, TRAINER, TALENTS, MAIL, AUCTION, GOSSIP = 5, 6, 7, 15, 17, 21, 3
@@ -123,6 +123,7 @@ hide(MERCHANT); wait(5); money(5); show(MERCHANT); repair = 300; RepairAllItems(
 repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(800); same(news(), "merchant+800", "a damaged item sold")
 repair = 90; fire("UPDATE_INVENTORY_DURABILITY"); money(90); same(news(), "merchant+90", "the cost went up")
 hide(MERCHANT); wait(5); repair = 50; show(MERCHANT); money(-40); same(news(), "merchant-40", "a cheaper smith"); repair = 0
+money(500); wait(1.9); repair = 300; RepairAllItems(); repair = 0; wait(0.3); money(-300); same(news(), "merchant+500 repair-300", "a sale from before the repair")
 -- A change just after the window closed, and long after
 money(60); hide(MERCHANT); wait(1); money(70); same(news(), "merchant+130"); wait(5); money(80); same(news(), "other+80")
 show(MERCHANT); hide(TRAINER); wait(5); money(10); same(news(), "merchant+10", "another window closed"); show(GOSSIP); hide(GOSSIP)
@@ -136,6 +137,13 @@ show(MAIL); TakeInboxMoney(1); wait(1); money(9700); same(news(), "auction+9700"
 local sale = MurgoldDB.sales[1]; same(sale.item, "Essence de feu"); same(sale.count, 2); same(sale.price, 10000); same(sale.deposit, 200); same(sale.cut, 500); same(sale.got, 9700); same(sale.time, time() - 3)
 AutoLootMailItem(2); wait(6); money(4000); same(news(), "auction+4000", "a slow server"); same(MurgoldDB.sales[2].item, "Cuir épais"); same(MurgoldDB.sales[2].got, 4000)
 TakeInboxMoney(3); money(5000); same(news(), "mail+5000"); TakeInboxMoney(4); money(800); same(news(), "mail+800", "a lost bid"); TakeInboxMoney(5); money(-30); same(news(), "mail-30", "postage")
+-- A hidden amount, subject or invoice: no error, and the window explains the gold
+secret = "Vente aux enchères réussie : Secret"
+inbox[6] = mail(61, secret, { "k1" }); inbox[7] = mail(62, "x", { "seller", "i1", nil, 63, nil, 64, 65, nil, nil, nil, 66 }); inbox[8] = mail(67, "x")
+for _, value in ipairs({ secret, "k1", "i1", 63, 64, 65, 66, 67 }) do hidden[value] = true end
+for i = 6, 8 do TakeInboxMoney(i) end; money(61); money(67); same(news(), "mail+128"); money(62); same(news(), "auction+62"); TakeInboxMoney(8); hide(MAIL); wait(5); money(67); same(news(), "other+67", "a hidden amount is not used"); show(MAIL)
+sale = table.remove(MurgoldDB.sales); same(sale.got, 62); for _, key in ipairs({ "item", "price", "deposit", "cut", "count" }) do same(sale[key], nil, key) end
+for _, value in ipairs({ secret, "k1", "i1", 63, 64, 65, 66, 67 }) do hidden[value] = nil end
 -- "Open all": one change for several mails, with a mail asked twice
 TakeInboxMoney(3); TakeInboxMoney(1); TakeInboxMoney(1); TakeInboxMoney(2); money(13700); same(news(), "auction+13700", "two sales"); same(#MurgoldDB.sales, 4)
 wait(20); TakeInboxMoney(1); TakeInboxMoney(3); hide(MAIL); wait(5); money(14700); same(news(), "auction+9700 mail+5000", "a sale and a gift, window closed")
@@ -143,10 +151,12 @@ wait(30); show(MAIL); money(9700); same(news(), "mail+9700", "an old request exp
 
 -- Auction house, trainer, talents, flight
 show(AUCTION); money(-250); same(news(), "auction-250"); hide(AUCTION)
-show(TRAINER); money(-1200); same(news(), "trainer-1200"); money(5); same(news(), "other+5"); hide(TRAINER); show(TALENTS); money(-10000); same(news(), "trainer-10000"); hide(TALENTS)
+show(TRAINER); money(-1200); same(news(), "trainer-1200"); money(5); same(news(), "other+5"); hide(TRAINER)
+for _, kind in ipairs({ TALENTS, 16, 69, 80 }) do wait(5); show(kind); money(-10000); same(news(), "trainer-10000", "a reset"); hide(kind) end; wait(5)
 show(TAXI); TakeTaxiNode(4); hide(TAXI); wait(6); money(-110); same(news(), "flight-110", "after the map closed")
 wait(20); money(-90); same(news(), "other-90", "an old flight")
-wait(20); show(TAXI); TakeTaxiNode(9); hide(TAXI); wait(1); money(90); same(news(), "other+90"); fire("QUEST_TURNED_IN", 8, 0, 0); money(60); same(news(), "quest+60", "gold earned after a flight was asked"); wait(20)
+TakeTaxiNode(9); wait(5); show(MERCHANT); money(-250); same(news(), "merchant-250", "a refused flight, then a purchase"); hide(MERCHANT)
+wait(20); show(TAXI); TakeTaxiNode(9); hide(TAXI); wait(1); money(90); same(news(), "other+90"); wait(20); fire("QUEST_TURNED_IN", 8, 0, 0); money(60); same(news(), "other+60", "a quest explains only its own amount"); wait(20)
 
 -- Trade: both offers, cancelled, then the next one
 offer = { 0, 0 }; fire("TRADE_SHOW"); offer = { 300, 1000 }; fire("TRADE_MONEY_CHANGED"); offer = { 0, 0 }; fire("TRADE_CLOSED"); money(700); same(news(), "trade+700")
@@ -172,6 +182,9 @@ same(open().start, start); same(news(), "other+17"); same(#MurgoldDB.sessions, 0
 fire("PLAYER_ENTERING_WORLD", false, false); same(open().start, start, "a loading screen"); same(news(), "")
 -- /reload with the gold not ready yet: not a loss of everything
 fire("PLAYER_LOGOUT"); local real = gold; gold = 0; load_(false); wait(2); gold = real; fire("PLAYER_MONEY"); wait(5); same(news(), "")
+-- The addon turned off for a day, then on again, which reloads: a new session
+fire("PLAYER_LOGOUT"); local old, count = open(), #MurgoldDB.sessions; now = now + 86400; gold = gold + 999; load_(false); assert(open() ~= old); same(#MurgoldDB.sessions, count + 1); same(open().from, gold)
+MurgoldDB.open["Player-1"] = table.remove(MurgoldDB.sessions); old.stop = time(); gold = old.to; load_(false); same(open(), old); same(news(), "")
 -- /reload while the game hides the character
 fire("PLAYER_LOGOUT"); hidden[me] = true; load_(false); money(8); hidden[me] = nil; same(news(), "other+8"); same(open().start, start)
 
