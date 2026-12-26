@@ -24,7 +24,7 @@ function Window.draw()
     if not (win and win:IsShown()) then return end
     State.follow()
     State.ses = State.ses or Sessions.list()[1]
-    if State.page == "ses" and State.sesTab == "days" and State.ses then State.days, State.earned, State.spent = Sessions.days(not State.all and State.ses or nil) end
+    if State.page == "ses" and State.sesTab == "days" and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
         local best = Enemies.list(State.mobSort)[1]
         State.mob = best and best.npc

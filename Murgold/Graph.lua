@@ -1,4 +1,5 @@
--- The three graphs, small in the detail and large over the window (the one of a farm also under its bar): gold of a farm, gold of a session, gold by day.
+-- The graphs, small in the detail and large over the window (the one of a farm also under its bar): gold of a farm, gold of a session,
+-- gold owned over a long time, and earned and spent by day, week or month.
 local _, ns = ...
 local Plot, Run, Purse, Text, money, signed = ns.Plot, ns.Run, ns.Purse, ns.Text, ns.Prices.money, ns.Prices.signed
 local SMALL, BIG = Plot.SMALL, Plot.BIG
@@ -105,28 +106,63 @@ function Graph.session(c, x, y, of, farms, big)
     return height
 end
 
-function Graph.days(c, x, y, days, big)
-    local size, height, high, low = big and BIG or SMALL, big and BIG.height or 178, 10000, 10000
-    for _, day in ipairs(days) do high, low = math.max(high, day.up), math.max(low, day.down) end
-    local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #days)
-    local bar, zero = big and 20 or 7, p.y(0)
-    p.thick = bar + 2
-    for i, day in ipairs(days) do
+-- What was owned over a long time. It changes at the end of each session.
+function Graph.gold(c, x, y, of, big)
+    local size, height, points = big and BIG or SMALL, big and BIG.height or 140, of.points
+    local low, high = of.open, of.open
+    for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
+    local pad = math.max(high - low, 10000) * .06
+    low, high = low < high / 2 and 0 or math.max(0, low - pad), high + pad -- from 0, unless that would flatten the line
+    local p = Plot.new(c, x, y, size, height, 10, big and Plot.NAMED or size.right, low, high, of.length)
+    p.start, p.id = of.open, "gold"
+    local marks = big and 8 or 2
+    for i = 0, marks do
+        local at = of.from + of.length * i / marks
+        local text = of.length < 172800 and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
+        c:text(text, p.x(of.length * i / marks), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
+    end
+    Plot.steps(p, points, 5, function() return "coin" end)
+    if big then Plot.tail(p, "Or", money(of.close), p.y(of.close)) end
+    Plot.hover(p, function(t, add)
+        local copper = t < (points[1] or t + 1) and of.open or Plot.at(points, t)
+        GameTooltip:AddLine(Text.date(of.from + t))
+        add("Or", money(copper))
+        return t, { { copper, "coin" } }
+    end)
+    return height
+end
+
+local function barName(of, index) -- in its tooltip
+    local at = of.bars[index].at
+    if of.unit == "month" then return Text.month(at) end
+    return Text.date(at) .. (of.unit == "week" and " au " .. Text.date(at + 6 * 86400) or "")
+end
+function Graph.bars(c, x, y, of, big)
+    local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 10000, 10000, of.bars
+    for _, one in ipairs(bars) do high, low = math.max(high, one.up), math.max(low, one.down) end
+    local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #bars)
+    local bar, zero = math.min(big and 20 or 7, (p.right - p.left) / #bars * .75), p.y(0)
+    p.thick, p.id = bar + 2, "bars"
+    local step = math.max(1, math.ceil((#bars - 1) / (big and 10 or 3))) -- between two names
+    for i, one in ipairs(bars) do
         local middle = p.x(i - .5)
-        c:rect(middle - bar / 2, p.y(day.up), bar, zero - p.y(day.up), "gain", 3)
-        c:rect(middle - bar / 2, zero, bar, p.y(-day.down) - zero, "loss", 3)
-        local before = days[i - 1]
-        if before then c:line(p.x(i - 1.5), p.y(before.up - before.down), middle, p.y(day.up - day.down), "text") end
-        local show = big and i % 3 == 0 or not big and (i == 1 or i == 11 or i == 21 or i == 30)
-        if show then c:text(Text.day(day.at), middle, p.foot, size.font, "muted", i == 1 and "LEFT" or i == 30 and "RIGHT" or "CENTER") end
+        c:rect(middle - bar / 2, p.y(one.up), bar, zero - p.y(one.up), "gain", 3)
+        c:rect(middle - bar / 2, zero, bar, p.y(-one.down) - zero, "loss", 3)
+        local before = bars[i - 1]
+        if before then c:line(p.x(i - 1.5), p.y(before.up - before.down), middle, p.y(one.up - one.down), "text") end
+        if (#bars - i) % step == 0 then
+            local name = of.unit == "month" and Text.month(one.at) or Text.day(one.at)
+            local half = Plot.width(name, size.font) / 2
+            c:text(name, math.max(p.left + half, math.min(p.right - half, middle)), p.foot, size.font, "muted", "CENTER")
+        end
     end
     Plot.hover(p, function(t, add)
-        local index = math.min(#days, math.floor(t) + 1)
-        local day = days[index]
-        GameTooltip:AddLine(Text.day(day.at))
-        add("Gagné", money(day.up))
-        add("Dépensé", money(day.down))
-        add("Résultat", signed(day.up - day.down))
+        local index = math.min(#bars, math.floor(t) + 1)
+        local one = bars[index]
+        GameTooltip:AddLine(barName(of, index))
+        add("Gagné", money(one.up))
+        add("Dépensé", money(one.down))
+        add("Résultat", signed(one.up - one.down))
         return index - .5
     end)
     return height

@@ -36,7 +36,7 @@ function Blocks.graph(c, y, shown)
     local title = c:text(shown.title, 0, y + 18, 14, "heading")
     local x = math.ceil(title:GetStringWidth()) + 7
     c:glyph("grow", x, y + 11, 14, "caption")
-    c:area(x - 3, y + 8, 20, 20, State.grow, "Agrandir le graphique")
+    c:area(x - 3, y + 8, 20, 20, function() State.grow(shown.id) end, "Agrandir le graphique")
     shown.key(c, WIDTH, y + 18)
     return y + 30 + shown.draw(c, 0, y + 30, false)
 end

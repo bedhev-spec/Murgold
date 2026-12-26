@@ -1,6 +1,6 @@
 -- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage or EnemyPage.
 local _, ns = ...
-local Skin, Controls, Canvas, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
+local Skin, Controls, Canvas, Plot, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
 local Detail = {}
 ns.Detail = Detail
@@ -12,7 +12,7 @@ local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.dra
 
 local pane, view, head, body, bin, empty
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Dans le temps" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Évolution" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -42,6 +42,21 @@ function Detail.build(parent)
     empty:SetPoint("CENTER", 0, 60)
 end
 
+-- Words side by side from x, or up to x, the chosen one underlined: what State[field] can be, and its name.
+local GAP = 9
+local function choices(c, x, field, list, before)
+    for i = before and #list or 1, before and 1 or #list, before and -1 or 1 do
+        local one = list[i]
+        local on = State[field] == one[1]
+        local width = math.ceil(Plot.width(one[2], 13))
+        if before then x = x - width end
+        c:text(one[2], x, 67, 13, on and "title" or "muted")
+        if on then c:rect(x, 75, width, 1, "mark") end
+        c:area(x - 3, 58, width + 6, 19, function() State.set(field, one[1]) end)
+        x = before and x - GAP or x + width + GAP
+    end
+end
+
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
     local onEnemies, onSessions = State.page == "mobs", State.page == "ses"
@@ -56,19 +71,12 @@ function Detail.draw()
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
     head:draw(function(c)
-        local title = onDays and "30 derniers jours" or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
+        local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
         c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - 36)
         if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
         if onDays then
-            -- The character of the chosen session, or all of them.
-            local x = 0
-            for _, one in ipairs({ { true, "Tous" }, { false, Text.who(of) } }) do
-                local label = c:text(one[2], x, 67, 13, State.all == one[1] and "title" or "muted")
-                local width = math.ceil(label:GetStringWidth())
-                if State.all == one[1] then c:rect(x, 75, width, 1, "mark") end
-                c:area(x - 2, 58, width + 4, 19, function() State.set("all", one[1]) end)
-                x = x + width + 7
-            end
+            choices(c, 0, "all", { { false, "Ce personnage" }, { true, "Tous" } })
+            choices(c, WIDTH, "span", ns.History.SPANS, true)
         else
             local left, right
             if onSessions then

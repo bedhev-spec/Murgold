@@ -19,6 +19,7 @@ Purse.lua
 Report.lua
 Recorder.lua
 Sessions.lua
+History.lua
 Farms.lua
 Enemies.lua
 State.lua
