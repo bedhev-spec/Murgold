@@ -26,6 +26,8 @@ local function duration(seconds)
     return minutes < 60 and minutes .. " min" or ("%d h %02d"):format(math.floor(minutes / 60), minutes % 60)
 end
 
+ns.say, ns.duration = say, duration
+
 -- Adds the time since the last call to the run and to its zone.
 local function mark()
     local now = GetTime()
@@ -332,7 +334,7 @@ local on = {}
 function on.ADDON_LOADED(name)
     if name ~= "Murgold" then return end
     MurgoldDB = MurgoldDB or { v = 1 }
-    for _, part in ipairs({ "npc", "active", "runs" }) do MurgoldDB[part] = MurgoldDB[part] or {} end
+    for _, part in ipairs({ "npc", "active", "runs", "open", "sessions", "sales" }) do MurgoldDB[part] = MurgoldDB[part] or {} end
 end
 function on.PLAYER_LOGIN()
     gold = plain(GetMoney())
@@ -369,12 +371,13 @@ function ns.open()
     if run then
         say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". Or via vendeur : " .. money(Run.totals(run).vendor) .. ".")
     end
-    say("/murgold rec commence ou arrête un farm.")
+    say("/murgold rec commence ou arrête un farm. /murgold gold montre l'or de la session.")
 end
 
 C_Timer.NewTicker(3, walk)
 
 SLASH_MURGOLD1 = "/murgold"
 SlashCmdList.MURGOLD = function(text)
-    if strtrim(text):lower() == "rec" then Recorder.toggle() else ns.open() end
+    local word = strtrim(text):lower()
+    if word == "rec" then Recorder.toggle() elseif word == "gold" then ns.Purse.report() else ns.open() end
 end

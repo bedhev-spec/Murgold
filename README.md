@@ -4,7 +4,7 @@
 
 # Murgold
 
-Murgold records your farms in World of Warcraft: Forever and tells you what they brought in: the gold estimated with auction house prices, and the gold you would get from a vendor.
+Murgold records your farms in World of Warcraft: Forever and tells you what they brought in: the gold estimated with auction house prices, and the gold you would get from a vendor. It also follows your character's real gold from login to logout.
 
 This is an early version. It has only been tested in a simulated client, not in the game yet. Its interface is in French only.
 
@@ -16,17 +16,28 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 ## Use
 
+### A farm
+
 1. Type `/murgold rec` to start a farm. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
 3. Type `/murgold rec` again to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
 
-A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm in progress.
+A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
 `/murgold`, the button on the minimap and the page in **Options → AddOns** show the farm in progress in chat, or how to start one. Drag the minimap button to move it.
 
-There is no window yet: past farms are saved, but nothing shows them.
+### The gold of a session
 
-## How the gold is counted
+This needs no button. From login to logout, Murgold adds up what your character earned and spent, by reason: quests, coin looted, merchants, auction house, repairs, mail, trainers, flights and trades. What it cannot explain goes to "Autre".
+
+- `/murgold gold` shows the session in progress.
+- At your next login, one line gives the result of the last session.
+
+A `/reload` does not end a session. Each character has its own.
+
+There is no window yet: past farms and sessions are saved, but nothing shows them.
+
+## How the gold of a farm is counted
 
 - Auction prices are taken after the 5% cut. The vendor price is used when it is higher, or when the item cannot be sold at the auction house or has no known price.
 - Prices are fixed when you stop, so an old farm keeps its result.

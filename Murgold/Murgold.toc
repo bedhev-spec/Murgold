@@ -10,4 +10,6 @@ Prices.lua
 Run.lua
 Wear.lua
 Recorder.lua
+Reasons.lua
+Purse.lua
 Launcher.lua
