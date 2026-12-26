@@ -2,7 +2,7 @@
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
-local Sessions = ns.Sessions
+local Sessions, Blocks = ns.Sessions, ns.Blocks
 local Bar = {}
 ns.Bar = Bar
 
@@ -59,7 +59,11 @@ local function build()
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     Controls.tip(bar, function(tip)
         tip:SetText("Or par heure de ta session")
-        tip:AddLine("Tes farms depuis la connexion, celui-ci compris :\nleur or avec l'HV, divisé par le temps passé dedans.\nLe temps entre deux farms ne compte pas.\nUn farm repris d'une session d'avant compte en entier.\nIl faut Auctionator et au moins 5 minutes de farm.", unpack(Skin.color.tip))
+        tip:AddLine(" ")
+        tip:AddLine("Moyenne de tes farms depuis la connexion, aux prix HV.\nLe temps entre deux farms ne compte pas.", unpack(Skin.color.tip))
+        if bar.known then return end
+        tip:AddLine(" ")
+        tip:AddLine(Auctionator and select(2, Blocks.average()) or "Il faut Auctionator.", unpack(Skin.color.muted))
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { "Continuer", acts(function()
@@ -112,6 +116,7 @@ function Bar.refresh()
         local rate = Auctionator and Run.rate(gold, spent)
         bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
         bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+        bar.known = rate ~= nil
         bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
     end
 end
