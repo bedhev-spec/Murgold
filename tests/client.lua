@@ -1,0 +1,344 @@
+-- A small fake of the game's frames, for window_spec: anchors, sizes, scripts, mouse. A method a real kind does not have is an error.
+local client = { now = 1000, clock = 1790000000, frames = {}, tickers = {}, timers = {}, made = 0, hidden = {} }
+local C = client
+unpack = unpack or table.unpack -- the game has Lua 5.1
+math.log10 = math.log10 or function(n) return math.log(n) / math.log(10) end
+
+local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, GameTooltip = {}, Anim = {} }
+local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", GameTooltip = "Frame" }
+for kind, methods in pairs(kinds) do
+    local up = base[kind]
+    setmetatable(methods, { __index = up and kinds[up] or function(_, name) error("no method " .. tostring(name) .. " on a " .. kind, 3) end })
+end
+local metas = {}
+for kind, methods in pairs(kinds) do
+    metas[kind] = { __index = function(w, name)
+        if type(name) == "string" and name:match("^%u") then return methods[name] end -- fields of the addon start with a small letter
+    end }
+end
+
+local function new(kind, parent, layer, level)
+    C.made = C.made + 1
+    local w = setmetatable({ kind = kind, parent = parent, kids = {}, points = {}, scripts = {}, events = {}, shown = true, alpha = 1, layer = layer, sub = level or 0, order = C.made }, metas[kind])
+    if parent then parent.kids[#parent.kids + 1] = w end
+    if base[kind] == "Frame" or kind == "Frame" then
+        w.level, w.enabled = parent and parent.level and parent.level + 1 or 0, true
+        C.frames[#C.frames + 1] = w
+    end
+    return w
+end
+
+-- Position: { left, top, width, height }, down from the top left corner of the screen
+local AT = { TOPLEFT = { 0, 0 }, TOP = { .5, 0 }, TOPRIGHT = { 1, 0 }, LEFT = { 0, .5 }, CENTER = { .5, .5 }, RIGHT = { 1, .5 }, BOTTOMLEFT = { 0, 1 }, BOTTOM = { .5, 1 }, BOTTOMRIGHT = { 1, 1 } }
+local function plainText(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+C.plain = plainText
+local function measure(w)
+    local wide, lines = 0, 0
+    for line in (plainText(w.text) .. "\n"):gmatch("(.-)\n") do
+        local n = #line:gsub("[\128-\191]", "")
+        wide, lines = math.max(wide, n * w.font * (w.number and .43 or .5)), lines + 1
+    end
+    if w.wrap and w.w and w.w > 0 and wide > w.w then lines = math.ceil(wide / w.w) end
+    return wide, lines * w.font * 1.2
+end
+function C.box(w)
+    if w == UIParent then return { 0, 0, 1920, 1080 } end
+    if w.scrollOf then
+        local b = C.box(w.scrollOf)
+        return { b[1], b[2] - (w.scrollOf.offset or 0), w.w, w.h }
+    end
+    local width, height = w.w, w.h
+    if w.kind == "FontString" then
+        local tw, th = measure(w)
+        width, height = width and width > 0 and width or tw, th
+    end
+    local spots = { {}, {} }
+    for name, p in pairs(w.points) do
+        local rel, a, b = C.box(p.rel), AT[name], AT[p.to]
+        for axis = 1, 2 do
+            local at = rel[axis] + rel[axis + 2] * b[axis] + (axis == 1 and p.x or -p.y)
+            spots[axis][a[axis]] = at
+        end
+    end
+    local out = {}
+    for axis, size in ipairs({ width or 0, height or 0 }) do
+        local s = spots[axis]
+        if s[0] and s[1] then out[axis], out[axis + 2] = s[0], s[1] - s[0]
+        else
+            out[axis + 2] = size
+            out[axis] = s[0] or s[1] and s[1] - size or s[.5] and s[.5] - size / 2 or error("no place for a " .. w.kind .. " " .. plainText(w.text), 0)
+        end
+    end
+    return out
+end
+
+local R = kinds.Region
+function R:SetPoint(name, rel, to, x, y)
+    assert(AT[name], name)
+    if type(rel) == "number" then rel, to, x, y = nil, nil, rel, to end
+    if type(to) == "number" then to, x, y = nil, to, x end
+    self.points[name] = { rel = rel or self.parent, to = to or name, x = x or 0, y = y or 0 }
+end
+function R:SetAllPoints(rel) self.points = {}; self:SetPoint("TOPLEFT", rel); self:SetPoint("BOTTOMRIGHT", rel) end
+function R:ClearAllPoints() self.points = {} end
+function R:GetPoint() local name, p = next(self.points); return name, p.rel, p.to, p.x, p.y end
+function R:SetSize(w, h) assert(w and h); self.w, self.h = w, h end
+function R:SetWidth(w) self.w = w end
+function R:SetHeight(h) self.h = h end
+-- A size that was set is known before the frame has a place.
+function R:GetWidth() return self.level and self.w or C.box(self)[3] end
+function R:GetHeight() return self.level and self.h or C.box(self)[4] end
+function R:GetLeft() return C.box(self)[1] end
+function R:GetTop() return 1080 - C.box(self)[2] end
+function R:GetBottom() local b = C.box(self); return 1080 - b[2] - b[4] end
+function R:GetEffectiveScale() return 1 end
+function R:SetAlpha(a) self.alpha = a end
+function R:IsShown() return self.shown end
+function R:IsVisible() local w = self; while w do if not w.shown then return false end w = w.parent end return true end
+local function tell(w, name)
+    if w.scripts and w.scripts[name] then w.scripts[name](w) end
+    for _, kid in ipairs(w.kids) do if kid.shown and kid.level then tell(kid, name) end end
+end
+function R:SetShown(on)
+    assert(type(on) == "boolean", "SetShown wants true or false")
+    if self.shown == on then return end
+    local was = self:IsVisible()
+    self.shown = on
+    if self.level and was ~= self:IsVisible() then tell(self, on and "OnShow" or "OnHide") end
+end
+function R:Show() self:SetShown(true) end
+function R:Hide() self:SetShown(false) end
+function R:GetParent() return self.parent end
+
+local T = kinds.Texture
+function T:SetTexture(file) self.file, self.atlas, self.color = file, nil, nil end
+function T:SetAtlas(name, sized)
+    self.atlas, self.file, self.color, self.coord = assert(name), nil, nil, nil
+    if sized then self.w, self.h = C.atlas(name).width, C.atlas(name).height end
+end
+function T:SetColorTexture(r, g, b, a) assert(r and g and b); self.color, self.atlas, self.file = { r, g, b, a or 1 }, nil, nil end
+function T:SetVertexColor(r, g, b, a) assert(r and g and b); self.tint = { r, g, b, a or 1 } end
+function T:SetTexCoord(...) assert(select("#", ...) == 4); self.coord = { ... } end
+function T:SetDrawLayer(layer, sub) assert(sub >= -8 and sub <= 7); self.layer, self.sub = layer, sub end
+function T:SetTextureSliceMargins(...) self.slice = { ... } end
+function T:ClearTextureSlice() self.slice = nil end
+function T:SetBlendMode(mode) self.blend = mode end
+function T:SetHorizTile() end
+function T:SetVertTile() end
+function T:SetDesaturated() end
+function T:CreateAnimationGroup() return setmetatable({}, metas.Anim) end
+local A = kinds.Anim
+for name in ("SetFromAlpha SetToAlpha SetDuration SetLooping Play"):gmatch("%a+") do A[name] = function() end end
+function A:CreateAnimation() return setmetatable({}, metas.Anim) end
+
+local F = kinds.FontString
+function F:GetFont() return self.number and "ARIALN" or "FRIZQT__", self.font, "" end
+function F:SetFont(_, size) self.font = assert(size) end
+function F:SetText(text) self.text = text and tostring(text) or "" end
+function F:SetTextColor(r, g, b) assert(r and g and b); self.tint = { r, g, b, 1 } end
+function F:SetWordWrap(on) self.wrap = on end
+function F:SetJustifyH(side) self.justify = side end
+function F:GetStringWidth() return (measure(self)) end
+function F:GetStringHeight() return select(2, measure(self)) end
+
+local L = kinds.Line
+function L:SetStartPoint(to, rel, x, y) self.from = { to, rel, x, y } end
+function L:SetEndPoint(to, rel, x, y) self.till = { to, rel, x, y } end
+function L:SetThickness(n) self.thick = n end
+function L:SetColorTexture(r, g, b, a) self.color = { r, g, b, a or 1 } end
+
+local W = kinds.Frame
+function W:CreateTexture(name, layer, template, sub) assert(not name and not template); return new("Texture", self, layer or "ARTWORK", sub) end
+function W:CreateLine(name, layer) assert(not name); return new("Line", self, layer or "ARTWORK") end
+function W:CreateFontString(name, layer, font)
+    assert(not name)
+    local w = new("FontString", self, layer or "OVERLAY")
+    assert(font == "GameFontNormal" or font == "NumberFont_Shadow_Med", font)
+    w.number, w.font, w.text = font ~= "GameFontNormal", 12, ""
+    return w
+end
+function W:RegisterEvent(name) self.events[name] = true end
+function W:SetScript(name, fn) self.scripts[name] = fn end
+function W:HookScript(name, fn)
+    local before = self.scripts[name]
+    self.scripts[name] = before and function(...) before(...); fn(...) end or fn
+end
+function W:SetFrameStrata(name) self.strata = name end
+function W:SetFrameLevel(level)
+    for _, kid in ipairs(self.kids) do if kid.level then kid:SetFrameLevel(kid.level + level - self.level) end end
+    self.level = level
+end
+function W:GetFrameLevel() return self.level end
+function W:SetScale(scale) assert(scale > 0); self.scale = scale end
+for name in ("SetToplevel Raise SetClampedToScreen SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
+function W:EnableMouse(on) self.mouse = on end
+function W:StopMovingOrSizing() if self.moved then self.points = { [self.moved[1]] = { rel = UIParent, to = self.moved[2], x = self.moved[3], y = self.moved[4] } } end end
+function W:SetBackdrop(b) assert(self.template == "BackdropTemplate", "no backdrop without its template"); self.backdrop = b end
+function W:SetBackdropColor(...) self.ground = { ... } end
+function W:SetBackdropBorderColor(...) self.edge = { ... } end
+
+local B = kinds.Button
+function B:SetEnabled(on)
+    if self.enabled == on then return end
+    self.enabled = on
+    local fn = self.scripts[on and "OnEnable" or "OnDisable"]
+    if fn then fn(self) end
+end
+function B:IsEnabled() return self.enabled end
+function B:SetNormalAtlas(name) self.normal = name end
+function B:SetPushedAtlas() end
+function B:SetHighlightAtlas() end
+
+local S = kinds.Slider
+function S:SetOrientation() end
+function S:SetThumbTexture(file) self.thumb = new("Texture", self, "OVERLAY"); self.thumb.file, self.thumb.w, self.thumb.h = file, 6, 24; self.thumb.points = { TOP = { rel = self, to = "TOP", x = 0, y = 0 } } end
+function S:GetThumbTexture() return self.thumb end
+function S:SetMinMaxValues(low, high) self.low, self.high = low, high; if self.value then self:SetValue(self.value) end end
+function S:GetValue() return self.value end
+function S:SetValue(v)
+    v = math.max(self.low, math.min(self.high, v))
+    if v == self.value then return end
+    self.value = v
+    if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, v) end
+end
+local V = kinds.ScrollFrame
+function V:SetScrollChild(kid) kid.scrollOf = self end
+function V:SetVerticalScroll(v) self.offset = v end
+
+local G = kinds.GameTooltip
+function G:SetOwner(w) self.owner, self.lines = w, {} end
+function G:IsOwned(w) return self.owner == w and self.shown end
+function G:ClearLines() self.lines = {} end
+function G:SetText(text, r, g, b) assert(text and (not r or g and b)); self.lines = { text } end
+function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
+function G:AddDoubleLine(a, b) self.lines[#self.lines + 1] = a .. " = " .. plainText(assert(b)) end
+
+local ART = { ["Legacy-Challenge-Cards-tiled-top-Disable"] = { width = 300, height = 116 }, ["Legacy-Challenge-Cards-tiled-bottom-Disable"] = { width = 300, height = 40 },
+    ["Legacy-Challenge-Cards-Ribbon-Blue"] = { width = 380, height = 48 } }
+function C.atlas(name)
+    if name:match("^Options_Tab_") then return { width = name:match("Middle") and 10 or 20, height = name:match("Active") and 28 or 24 } end
+    return ART[name] or { width = 40, height = 40 }
+end
+
+UIParent = new("Frame")
+UIParent.level = 0
+GameTooltip = new("GameTooltip")
+GameTooltip.shown, GameTooltip.lines = false, {}
+UISpecialFrames = {}
+C_Texture = { GetAtlasInfo = function(name) return C.atlas(name) end }
+NineSliceUtil = { ApplyLayoutByName = function(frame, name) assert(name == "PortraitFrameTemplate"); frame.nine = name end }
+function CreateFrame(kind, name, parent, template)
+    local w = new(kind, parent)
+    w.template = template
+    if name then _G[name] = w end
+    return w
+end
+C_Timer = { NewTicker = function(seconds, fn) C.tickers[#C.tickers + 1] = { every = seconds, fn = fn } end, After = function(seconds, fn) C.timers[#C.timers + 1] = { at = C.now + seconds, fn = fn } end }
+function GetTime() return C.now end
+function time(of) return of and os.time(of) or C.clock + math.floor(C.now) end
+function date(form, at) return os.date(form, math.floor(at or time())) end
+function GetCursorPosition() return C.mouse[1], 1080 - C.mouse[2] end
+function issecretvalue(v) return C.hidden[v] == true end
+function strtrim(text) return text:match("^%s*(.-)%s*$") end
+function hooksecurefunc(name, fn)
+    local before = _G[name]
+    _G[name] = function(...) before(...); fn(...) end
+end
+
+function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+function C.wait(seconds)
+    C.now = C.now + seconds
+    local due = C.timers
+    C.timers = {}
+    for _, timer in ipairs(due) do if timer.at <= C.now then timer.fn() else C.timers[#C.timers + 1] = timer end end
+    for _, ticker in ipairs(C.tickers) do ticker.fn() end
+end
+-- Escape, as UIParent does it: hides every special frame that is shown.
+function C.escape()
+    local found
+    for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
+    return found
+end
+
+-- What the player sees: fn(w, box) for every visible part. A text cut by its scroll view is not seen.
+function C.each(fn, w)
+    w = w or UIParent
+    for _, kid in ipairs(w.kids) do
+        if kid.shown then
+            fn(kid)
+            C.each(fn, kid)
+        end
+    end
+end
+function C.texts(w)
+    local list = {}
+    C.each(function(one) if one.kind == "FontString" and one.text ~= "" then list[#list + 1] = plainText(one.text) end end, w)
+    return list
+end
+-- Frames that take the mouse at a place, the top one first.
+local STRATA = { MEDIUM = 1, HIGH = 2 }
+local function strata(w) while w do if w.strata then return STRATA[w.strata] end w = w.parent end return 0 end
+function C.under(x, y)
+    local list = {}
+    C.each(function(w)
+        if w.level and (w.kind == "Button" or w.mouse) then
+            local b, inside, up = C.box(w), true, w.parent
+            if x < b[1] or x > b[1] + b[3] or y < b[2] or y > b[2] + b[4] then inside = false end
+            while up do -- a scroll view cuts what is outside
+                if up.kind == "ScrollFrame" then
+                    local v = C.box(up)
+                    if y < v[2] or y > v[2] + v[4] then inside = false end
+                end
+                up = up.parent
+            end
+            if inside then list[#list + 1] = w end
+        end
+    end)
+    table.sort(list, function(a, b)
+        local one, two = strata(a), strata(b)
+        if one ~= two then return one > two end
+        return a.level > b.level or a.level == b.level and a.order > b.order
+    end)
+    return list
+end
+-- Moves the mouse there; returns the frame on top.
+function C.move(x, y)
+    C.mouse = { x, y }
+    local top = C.under(x, y)[1]
+    if top ~= C.over then
+        if C.over and C.over.scripts.OnLeave then C.over.scripts.OnLeave(C.over) end
+        C.over = top
+        if top and top.scripts.OnEnter then top.scripts.OnEnter(top) end
+    end
+    if top and top.scripts.OnUpdate then top.scripts.OnUpdate(top) end
+    return top
+end
+function C.click(x, y)
+    local top = C.move(x, y)
+    if not top then error("nothing to click at " .. x .. ", " .. y, 2) end
+    if top.scripts.OnMouseDown then top.scripts.OnMouseDown(top) end
+    if top.scripts.OnMouseUp then top.scripts.OnMouseUp(top) end
+    if top.enabled and top.scripts.OnClick then top.scripts.OnClick(top) end
+    return top
+end
+-- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
+function C.find(text, index, w)
+    local left = index or 1
+    local at
+    C.each(function(one)
+        if not at and one.kind == "FontString" and (plainText(one.text) == text or plainText(one.text):find("^" .. text .. "$")) then
+            left = left - 1
+            if left == 0 then at = one end
+        end
+    end, w)
+    if not at then return end
+    local b = C.box(at)
+    return b[1] + b[3] / 2, b[2] + b[4] / 2, at
+end
+function C.press(text, index)
+    local x, y = C.find(text, index)
+    if not x then error("no text " .. text, 2) end
+    return C.click(x, y)
+end
+
+return client

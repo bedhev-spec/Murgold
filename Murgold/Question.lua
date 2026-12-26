@@ -1,0 +1,41 @@
+-- The question before a delete, over the whole window.
+local _, ns = ...
+local Skin, Controls, State, Text = ns.Skin, ns.Controls, ns.State, ns.Text
+local Question = {}
+ns.Question = Question
+
+local shade, text
+
+function Question.build(win)
+    shade = CreateFrame("Frame", nil, win)
+    shade:SetAllPoints(win)
+    shade:SetFrameLevel(win:GetFrameLevel() + 60)
+    shade:EnableMouse(true)
+    shade:EnableMouseWheel(true)
+    shade:SetScript("OnMouseWheel", function() end)
+    local dark = shade:CreateTexture(nil, "BACKGROUND")
+    dark:SetAllPoints(shade)
+    dark:SetColorTexture(0, 0, 0, .67)
+    local box = CreateFrame("Frame", nil, shade, "BackdropTemplate")
+    box:SetSize(380, 128)
+    box:SetPoint("CENTER")
+    Skin.panel(box, 1, "dialogLine")
+    text = Skin.label(box, 14, "body")
+    text:SetPoint("TOPLEFT", 22, -20)
+    text:SetWidth(336)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(true)
+    local note = Skin.label(box, 13, "muted")
+    note:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -4)
+    note:SetText("Cette action est définitive.")
+    local yes = Controls.red(box, 100, 32, "Supprimer", State.delete)
+    yes:SetPoint("BOTTOMRIGHT", -20, 16)
+    Controls.dark(box, 92, 32, "Annuler", function() State.set("ask", false) end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
+end
+
+function Question.draw()
+    shade:SetShown(State.ask)
+    if not State.ask then return end
+    text:SetText(State.page == "ses" and "Supprimer la session de " .. Text.who(State.ses) .. " du " .. Text.day(State.ses.start) .. " ?"
+        or "Supprimer le farm « " .. State.run.place .. " » du " .. Text.day(State.run.start) .. " ?")
+end

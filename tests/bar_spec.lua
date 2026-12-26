@@ -3,10 +3,12 @@
 local now, clock, frames, timers, hidden, tick = 1000, 1790000000, {}, {}, {}, nil
 local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }, false, 500
 
+unpack = unpack or table.unpack -- the game has Lua 5.1
+C_Texture = { GetAtlasInfo = function() return {} end }
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -18,6 +20,7 @@ local function widget(parent)
     end
     function w:SetText(text) self.text = text end
     function w:SetAtlas(name) self.atlas = name end
+    function w:IsEnabled() return true end
     function w:SetPoint(...) self.point = { ... } end
     function w:GetPoint() return self.point[1], self.point[2], self.point[3], self.point[4], self.point[5] end
     function w:GetBottom() return mouse end
@@ -81,7 +84,7 @@ local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", 
 local ns
 local function load_(login)
     ns, frames, timers, UIParent.kids = {}, {}, {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Report", "Recorder", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Report", "Recorder", "Skin", "Controls", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
@@ -91,7 +94,7 @@ local function bar() return UIParent.kids[1] end
 local function find(frame, caption)
     for _, kid in ipairs(frame.kids) do
         if kid.shown then
-            if kid.scripts.OnClick and kid.kids[#kid.kids].text == caption then return kid end
+            if kid.scripts.OnClick and kid.kids[1].text == caption then return kid end
             local found = find(kid, caption)
             if found then return found end
         end
@@ -124,7 +127,7 @@ rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); as
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm.")
-wait(600); assert(offer(), "it never leaves by itself"); local dark = find(bar(), "Continuer"); dark.scripts.OnEnter(); same(dark.kids[1].atlas, "common-button-tertiary-hover"); dark.scripts.OnLeave(); same(dark.kids[1].atlas, "common-button-tertiary-normal")
+wait(600); assert(offer(), "it never leaves by itself"); local dark = find(bar(), "Continuer"); dark.scripts.OnEnter(); same(dark.kids[2].atlas, "common-button-tertiary-hover"); dark.scripts.OnLeave(); same(dark.kids[2].atlas, "common-button-tertiary-normal")
 -- Continue hides it, also when the second event of the same kill comes
 click("Continuer"); same(offer(), nil, "at once"); same(active().offer, nil); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer(), "the same boss, ten minutes later, in a new copy")
 click("Continuer"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), nil, "the other event of the same kill"); assert(active() and bar().shown)
@@ -184,13 +187,13 @@ click("Stop farm"); same(active(), nil)
 -- Moved, then a /reload: the bar comes back where it was; also when the farm stops in the middle of a drag
 rec(); same(bar().point[1], "TOP"); bar().scripts.OnDragStart(); bar().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
 fire("PLAYER_LOGOUT"); load_(false); wait(1); same(bar().point[1], "LEFT"); same(bar().point[2], UIParent); same(bar().point[4], 40); same(bar().point[5], 90)
-bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
+bar().scripts.OnDragStart(); bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
 world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); mouse = 106; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 107; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
 local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
-stop.scripts.OnMouseDown(); same(stop.kids[1].atlas, "128-RedButton-Left-Pressed"); stop.scripts.OnMouseUp(); same(stop.kids[1].atlas, "128-RedButton-Left")
+stop.scripts.OnMouseDown(); same(stop.kids[2].atlas, "128-RedButton-Left-Pressed"); stop.scripts.OnMouseUp(); same(stop.kids[2].atlas, "128-RedButton-Left")
 
 print("ok")
