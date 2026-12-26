@@ -60,7 +60,7 @@ show({ 10000, 20000, 30000 }, function(i) return { who = i == 1 and "Jaina" or "
 assert(over(bars[1]):find("Personnage = Jaina", 1, true) and not tooltip():find("Meilleur"), tooltip()); assert(over(bars[2]):find("Personnage = Rexxar", 1, true)); assert(tooltip():find("Meilleur objet = %[?Bâton%]? " .. money(95000) .. "$"), tooltip())
 
 -- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount under the mouse. Two farms are never cut.
-show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find(money(900000), 1, true)); local marks = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and C.box(w)[2] < bars[3][2] and C.box(w)[2] > bars[3][2] - 14 then marks = marks + 1 end end); same(marks, 1)
+show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and C.box(w)[2] < bars[3][2] and C.box(w)[2] > bars[3][2] - 14 then marks = marks + 1 end end); same(marks, 1)
 show({ 10000, 900000 }); bars = read(); assert(bars[2][4] > bars[1][4] * 50)
 -- Farms that gave nothing
 show({ 0, 0, 0 }); bars = read(); same(#bars, 0); assert(has("Farm par farm"))
