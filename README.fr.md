@@ -26,7 +26,7 @@ Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne 
 
 Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là avec les prix de l'hôtel des ventes. Glisse-la pour la déplacer. Sa flèche ouvre un petit graphique de l'or du farm. Dans un donjon, elle propose aussi d'arrêter :
 
-- quand le dernier boss est mort, ou après chaque boss dans un donjon dont Murgold ne connaît pas encore le dernier boss ;
+- quand le boss final est mort, ou après chaque boss dans un donjon dont Murgold ne connaît pas encore le boss final. D'autres boss peuvent être encore en vie : **Continuer** laisse le farm en cours ;
 - quand tu sors du donjon vivant. Une course au cadavre ne compte pas.
 
 Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
