@@ -40,6 +40,8 @@ end
 -- item.unsellable: the auction house cannot have it, so a missing price is normal.
 -- Fills item.vendor, item.ah (Auctionator's price, before the cut) and item.age. False while the client has not loaded the item.
 function Prices.read(item)
+    -- Without Auctionator at Stop the whole farm counts as unpriced (noAH): no price of an earlier session may stay in it.
+    if not Auctionator then item.ah = nil end
     local name, _, quality, _, _, _, _, _, _, _, sell, class, _, bind = C_Item.GetItemInfo(item.link)
     if not name then
         C_Item.RequestLoadItemDataByID(ns.Read.itemID(item.link))
@@ -48,8 +50,7 @@ function Prices.read(item)
     item.vendor = tooltipPrice(item.link) or sell or 0
     item.unsellable = quality == 0 or bind == 1 or bind == 4 or class == 12 or nil
     -- Gray, bound on pickup or for a quest: nobody can buy it at the auction house.
-    -- Without Auctionator at Stop the whole farm counts as unpriced (noAH): no price of an earlier session may stay in it.
-    if item.unsellable or not Auctionator then item.ah = nil return true end
+    if item.unsellable then return true end
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     if api then
         local ok, price = pcall(api.GetAuctionPriceByItemLink, "Murgold", item.link)
