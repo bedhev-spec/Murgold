@@ -26,7 +26,7 @@ A farm goes on after a `/reload` or a new login, and the time spent offline does
 
 While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
 
-- when the last boss is dead, or after each boss in a dungeon whose last boss Murgold does not know yet;
+- when the final boss is dead, or after each boss in a dungeon whose final boss Murgold does not know yet. Other bosses may still be alive: **Continuer** keeps the farm going.
 - when you leave the dungeon alive. A corpse run does not count.
 
 After a new login, it also asks whether to go on with a farm that was not stopped. **Continuer** closes the question and the farm goes on.
