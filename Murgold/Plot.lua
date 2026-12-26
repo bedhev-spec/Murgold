@@ -7,10 +7,11 @@ ns.Plot = Plot
 -- Room around the plot, and how many marks it wants on the gold axis.
 local SMALL = { width = 329, left = 38, right = 8, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = 1024, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
+local BAR = { width = 398, left = 38, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
-Plot.SMALL, Plot.BIG = SMALL, BIG
+Plot.SMALL, Plot.BIG, Plot.BAR = SMALL, BIG, BAR
 
 -- Round amounts between low and high.
 local function ticks(low, high, want)
@@ -159,7 +160,7 @@ local function newHover(frame)
     end)
     f:SetScript("OnLeave", clear)
     f:SetScript("OnHide", clear)
-    f:SetScript("OnClick", function() State.grow() end)
+    f:SetScript("OnClick", function() if not f.plot.size.still then State.grow() end end)
     clear()
     return f
 end

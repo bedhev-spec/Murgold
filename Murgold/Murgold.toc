@@ -29,6 +29,7 @@ Plot.lua
 Graph.lua
 Blocks.lua
 Prompt.lua
+BarGraph.lua
 Bar.lua
 Entry.lua
 MapArt.lua

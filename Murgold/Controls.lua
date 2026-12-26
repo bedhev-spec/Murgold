@@ -144,6 +144,7 @@ function Controls.square(parent, glyph, tint, click)
     plate:SetAllPoints()
     icon:SetSize(15, 15)
     icon:SetPoint("CENTER")
+    b.icon = icon
     Skin.glyph(icon, glyph, tint)
     states(b, function(state) plate:SetAtlas("common-button-square-gray-" .. (state == "pressed" and "down" or "up")) end)
     b:SetScript("OnClick", click)

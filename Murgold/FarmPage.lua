@@ -1,6 +1,6 @@
 -- The detail of one farm: summary, loot, its graph.
 local _, ns = ...
-local Blocks, State, Graph, Farms, Run, Read, Text, money = ns.Blocks, ns.State, ns.Graph, ns.Farms, ns.Run, ns.Read, ns.Text, ns.Prices.money
+local Blocks, State, Plot, Graph, Farms, Run, Read, Text, money = ns.Blocks, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
 local FarmPage = {}
 ns.FarmPage = FarmPage
@@ -14,7 +14,7 @@ function FarmPage.graph()
     if Farms.priced(run) then table.insert(parts, 1, { "ah", "HV" }) end
     if #run.boss > 0 and not State.big then parts[#parts + 1] = { nil, "Boss", "boss" } end
     return { title = "Or au cours du farm", key = Blocks.key(parts), name = run.place, about = Text.when(run.start) .. " · " .. Text.duration(seconds),
-        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big) end }
+        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big and Plot.BIG or Plot.SMALL) end }
 end
 
 -- Under the numbers: what the auction total does not say by itself.

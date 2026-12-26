@@ -3,7 +3,7 @@ local _, ns = ...
 local Skin, Controls = ns.Skin, ns.Controls
 local Prompt = {}
 ns.Prompt = Prompt
-Prompt.WIDTH = 380
+Prompt.WIDTH = 410 -- of the farm bar too
 
 -- yes, no: { caption, click }.
 function Prompt.new(parent, yes, no)

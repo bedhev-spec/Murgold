@@ -1,11 +1,12 @@
--- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the offer to stop.
+-- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the graph when the player opened it
+-- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
-local Skin, Controls, Prompt, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Prompt, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
-local bar, offer -- made at the first farm; offer: the panel below the bar
+local bar, offer, graph -- made at the first farm; the graph when it is first opened
 
 local function acts(click)
     return function()
@@ -42,8 +43,14 @@ local function build()
         tip:SetText("Stop farm")
         tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
     end)
+    local more = Controls.square(bar, "down", "caption", acts(function() MurgoldDB.graph = not MurgoldDB.graph or nil end))
+    more:SetSize(24, 24)
+    more:SetPoint("RIGHT", stop, "LEFT", -6, 0)
+    more.icon:SetSize(10, 10)
+    Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and "Masquer le graphique" or "Afficher le graphique", unpack(Skin.color.tip)) end)
+    bar.more = more
     bar.gold = Skin.number(bar, 15, "text")
-    bar.gold:SetPoint("RIGHT", stop, "LEFT", -12, 0)
+    bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 0)
     bar.time = Skin.number(bar, 15, "text")
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
@@ -67,17 +74,26 @@ function Bar.refresh()
     bar.place:SetText(run.place)
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
+    local open, tall = MurgoldDB.graph, 0
+    if open then
+        graph = graph or BarGraph.new(bar)
+        BarGraph.draw(graph, run, seconds)
+        tall = BarGraph.HEIGHT + 4
+    end
+    if graph then graph:SetShown(open or false) end
+    Skin.glyph(bar.more.icon, "down", "caption", open)
     if run.offer then
         offer.asked = run.offer
-        local height = Prompt.say(offer, run.offer)
-        offer:ClearAllPoints()
-        if (bar:GetBottom() or height) < height + 4 then -- no room below
-            offer:SetPoint("BOTTOM", bar, "TOP", 0, 4)
-        else
-            offer:SetPoint("TOP", bar, "BOTTOM", 0, -4)
-        end
+        tall = tall + Prompt.say(offer, run.offer) + 4
     end
     offer:SetShown(run.offer ~= nil)
+    -- Both below the bar, or both above it when there is no room.
+    local above, last = (bar:GetBottom() or tall) < tall, bar
+    for _, panel in ipairs({ open and graph or offer, open and offer or nil }) do
+        panel:ClearAllPoints()
+        panel:SetPoint(above and "BOTTOM" or "TOP", last, above and "TOP" or "BOTTOM", 0, above and 4 or -4)
+        last = panel
+    end
     bar:Show()
 end
 

@@ -1,4 +1,4 @@
--- The three graphs, small in the detail and large over the window: gold of a farm, gold of a session, gold by day.
+-- The three graphs, small in the detail and large over the window (the one of a farm also under its bar): gold of a farm, gold of a session, gold by day.
 local _, ns = ...
 local Plot, Run, Purse, Text, money, signed = ns.Plot, ns.Run, ns.Purse, ns.Text, ns.Prices.money, ns.Prices.signed
 local SMALL, BIG = Plot.SMALL, Plot.BIG
@@ -6,8 +6,8 @@ local Graph = {}
 ns.Graph = Graph
 
 -- priced: with auction prices; without them there is only the line of the vendor.
-function Graph.run(c, x, y, run, seconds, priced, big)
-    local size, height = big and BIG or SMALL, big and BIG.height or 142
+function Graph.run(c, x, y, run, seconds, priced, size)
+    local height, big = size.height or 142, size == BIG
     local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
     local least = Run.totals(run).ah * .04 -- smaller finds are never named
     for i = 1, #run.ev, 4 do
