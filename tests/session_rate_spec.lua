@@ -14,7 +14,9 @@ local function says(farms, rate) assert(has("Session, " .. farms), "not " .. far
 login(true); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 5, 1800), T.farm(2, "Uldaman", "dungeon", 3, 1800) }
 
 -- The first farm: no average before 5 minutes, then the one of this farm
-toggle(); says("1 farm", "— / h"); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("Session, 1 farms")); last(595) -- 600 once stopped
+local function about() C.move(1, 1); local box = T.at("Session, 1 farm"); C.move(box[1] + 3, box[2] + 3); return tooltip() end
+local ABOUT = "Or par heure de ta session |   | Moyenne de tes farms depuis la connexion, aux prix HV.\nLe temps entre deux farms ne compte pas."
+toggle(); says("1 farm", "— / h"); same(about(), ABOUT .. " |   | Moins de 5 minutes : trop peu pour une moyenne."); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); same(about(), ABOUT, "nothing to explain"); C.move(1, 1); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("Session, 1 farms")); last(595) -- 600 once stopped
 
 -- The second one: both together, without the time between them; the line on top is only about this farm
 toggle(); C.wait(5000); toggle(); assert(has("Session, 2 farms") and has("0c")); last(10); loot(60000); last(600); says("2 farms", "env. 27g 00s / h"); assert(has("10:00") and has("6g 00s"))
@@ -26,7 +28,7 @@ local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = 
 
 -- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: no average
 done.noAH = true; C.wait(1); last(630); says("1 farm", "env. 34g 28s / h"); done.noAH = nil; C.wait(10); assert(has("Session, 2 farms"))
-local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "— / h"); Auctionator = shop; C.wait(10); assert(not has("— / h"))
+local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "— / h"); local line = T.at("Session, 2 farms"); C.move(line[1] + 3, line[2] + 3); assert(tooltip():find("Il faut Auctionator%.$")); C.move(1, 1); Auctionator = shop; C.wait(10); assert(not has("— / h"))
 
 -- It stops at the first farm of before the login
 local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(10); assert(asked > 0); ns.Run.totals = totals
@@ -40,9 +42,6 @@ C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; login(true); last(700); says("1 f
 toggle(); toggle(); last(300); says("2 farms", "env. 21g 49s / h")
 -- A farm without loot is not kept, so it counts no more
 toggle(); toggle(); assert(has("Session, 2 farms"))
-
--- What the line says under the pointer
-local box = T.at("Session, 2 farms"); C.move(box[1] + 3, box[2] + 3); assert(tooltip():find("Le temps entre deux farms ne compte pas", 1, true))
 
 -- Calm: the same for 10 seconds of farm, also after a loot, while the gold and the time on top follow at once
 local function rate() for _, text in ipairs(C.texts()) do if text:find("^env%. .* / h$") then return text end end end
