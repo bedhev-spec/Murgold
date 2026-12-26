@@ -115,6 +115,9 @@ function Run.spot(run)
     return run.kind .. "|" .. (Run.grouped(run) and "group" or "alone") .. "|" .. run.place .. (wing == nil and "" or "|" .. tostring(wing))
 end
 
+-- A farm in progress in a dungeon with wings, before its last boss: nobody knows yet which wing it is.
+function Run.open(run) return not run.stop and ns.Offers.wing(run) == false end
+
 -- The name of that place.
 function Run.where(run)
     local wing, boss = ns.Offers.wing(run)
@@ -143,6 +146,7 @@ end
 
 -- The usual gold per hour of a place: the median of the latest farms there before this one, from three on. Second value: how many.
 function Run.usual(runs, run)
+    if Run.open(run) then return end
     local farms, spot = {}, Run.spot(run)
     for i = #runs, 1, -1 do
         local other = runs[i]

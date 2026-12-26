@@ -21,10 +21,11 @@ function DungeonGraph.draw(c, x, y, of, big)
     local size, height, farms = big and Plot.BIG or Plot.SMALL, big and Plot.BIG.height or 142, of.counted
     local count, usual = math.min(#farms, big and BIG or SMALL), not of.few and of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
-    local rates, top = {}, 0
+    local rates, top, several = {}, 0, false
     for i = 1, count do
         rates[i] = Run.rate(Run.totals(at(i)).ah, at(i).seconds)
         top = math.max(top, rates[i])
+        several = several or at(i).guid ~= at(1).guid
     end
     if usual and usual > 0 then top = math.min(top, usual * CUT) end
     local p = Plot.new(c, x, y, size, height, 12, size.right, 0, math.max(top, 100) * 1.04, count)
@@ -51,7 +52,7 @@ function DungeonGraph.draw(c, x, y, of, big)
         add("HV par heure", money(rates[index]))
         add("Or (HV)", money(Run.totals(run).ah))
         add("Durée", Text.duration(run.seconds))
-        if of.people > 1 then add("Personnage", Text.who(run)) end
+        if several then add("Personnage", Text.who(run)) end
         local item, gold = best(run)
         if item then add("Meilleur objet", item .. " " .. money(gold)) end
         return index - .5

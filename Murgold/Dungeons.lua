@@ -16,6 +16,8 @@ local all = Farms.kept(function()
             local key = Run.spot(run)
             local one = by[key] or { key = key, place = Run.where(run), grouped = Run.grouped(run), since = run.start, farms = {}, counted = {} }
             by[key], one.farms[#one.farms + 1] = one, run
+            local _, boss = ns.Offers.wing(run)
+            if boss and not one.boss then one.place, one.boss = Run.where(run), boss end -- the game may have hidden its name in the newest farm
             one.since = math.min(one.since, run.start) -- a farm of another character may have ended before
             if Run.counts(run) then one.counted[#one.counted + 1] = run end
         end
@@ -35,6 +37,7 @@ function Dungeons.get(key) return key and all()[key] end
 
 -- Is there a line for the farm in progress? Without adding anything up: its card asks after each loot.
 function Dungeons.has(run)
+    if Run.open(run) then return false end
     local key = Run.spot(run)
     for i = #MurgoldDB.runs, 1, -1 do
         local other = MurgoldDB.runs[i]
