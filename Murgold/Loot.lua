@@ -1,0 +1,215 @@
+-- What a farm receives: from the loot window to the loot line, and coin. Every item and coin goes to the corpse it came from.
+local _, ns = ...
+local Read, Prices, Run = ns.Read, ns.Prices, ns.Run
+local plain = Read.plain
+local Loot = {}
+ns.Loot = Loot
+
+local ROLL_WAIT = 300 -- an item under a roll may arrive this long after its window
+local LINE_WAIT = 3 -- between a loot line and its window
+local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since 1.60.1 a respawn can take the old one
+local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
+
+local run, clock -- the run in progress, and the function that tells its seconds
+local window -- last loot window: { open, closed, key, guid, coin, part }
+local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
+local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
+local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
+
+-- What comes from now on goes to this run, or to none.
+function Loot.follow(to, seconds)
+    run, clock, gold = to, seconds, plain(GetMoney())
+    window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
+end
+
+local function first(seen, key)
+    local now = GetTime()
+    if seen[key] and now - seen[key] < CORPSE_LIFE then return false end
+    seen[key] = now
+    return true
+end
+
+-- What comes out of a container or a disenchant does not count: the item itself did, when it dropped.
+local function add(key, guid, item, count)
+    if key == "bag" then return end
+    if type(key) == "number" and guid and first(counted, guid) then
+        local from = run.from[Run.source(run, key)]
+        from.looted = from.looted + 1
+    end
+    return Run.add(run, clock(), Run.source(run, key), item, count)
+end
+
+-- Who a slot comes from: a list of { guid, quantity }. Area loot puts several corpses in one slot.
+local function sources(slot)
+    local list, info = {}, { GetLootSourceInfo(slot) }
+    for i = 1, #info, 2 do
+        list[#list + 1] = { plain(info[i]), plain(info[i + 1]) or 1 }
+    end
+    if #list == 0 then list[1] = { nil, 1 } end
+    return list
+end
+
+local function keyOf(guid)
+    if plain(IsFishingLoot()) then return "fish" end
+    local kind, id = Read.source(guid)
+    return kind == "creature" and id or kind
+end
+
+-- Alone, the coin of the window is the player's. Each corpse gives its coin once, also when it is opened again.
+-- The amount is part of the key: a rogue's Pick Pocket gives other coin from the same creature before its death.
+local function takeCoin(copper, list)
+    local all, left = 0, copper
+    for _, source in ipairs(list) do all = all + source[2] end
+    for index, source in ipairs(list) do
+        local guid = source[1]
+        local part = index == #list and left or math.floor(copper * source[2] / math.max(all, 1))
+        left = left - part
+        if part > 0 and (not guid or first(coinTaken, guid .. ":" .. part)) then add(keyOf(guid), guid, 0, part) end
+    end
+end
+
+-- Takes up to count of an item from the newest windows that showed it. each(key, guid, n) for every corpse; returns the rest.
+local function claim(id, count, each)
+    for i = #pending, 1, -1 do
+        local wait = pending[i]
+        if count == 0 then break end
+        if wait.id == id and GetTime() - wait.t <= ROLL_WAIT then
+            local n = math.min(count, wait.left)
+            wait.left, count = wait.left - n, count - n
+            if wait.left == 0 then table.remove(pending, i) end
+            each(wait.key, wait.guid, n)
+        end
+    end
+    return count
+end
+
+local function readWindow()
+    if not run then return end
+    local slots = plain(GetNumLootItems()) or 0
+    if slots == 0 then return end -- LOOT_OPENED may still find them
+    -- Read once, unless a link was missing. Another corpse is another window, also when the first one never said that it closed.
+    local corpse = plain((GetLootSourceInfo(1)))
+    if window and window.open and not window.part and (not corpse or corpse == window.guid) then return end
+    local now = GetTime()
+    window = { open = true }
+    local seen, fresh = {}, {}
+    for slot = 1, slots do
+        local list, kind = sources(slot), plain(GetLootSlotType(slot))
+        local _, name, quantity = GetLootSlotInfo(slot)
+        window.guid = window.guid or list[1][1]
+        window.key = window.key or keyOf(list[1][1])
+        for _, source in ipairs(list) do
+            local guid = source[1]
+            if guid and not seen[guid] then
+                seen[guid] = true
+                local _, id = Read.source(guid)
+                if id then Read.npcName(id, guid) end -- learned now, while the corpse is there
+            end
+        end
+        -- With no readable source, the money line counts it: a second look or a container must add nothing.
+        if kind == Enum.LootSlotType.Money and list[1][1] and not IsInGroup() then
+            local copper = Read.coins(name)
+            if copper then
+                window.coin = true
+                takeCoin(copper, list)
+            end
+        elseif kind == Enum.LootSlotType.Item then
+            local link = plain(GetLootSlotLink(slot))
+            local id = link and Read.itemID(link)
+            window.part = window.part or not link
+            for _, source in ipairs(id and list or {}) do
+                fresh[#fresh + 1] = { id = id, guid = source[1], key = keyOf(source[1]), t = now, window = window,
+                    left = #list == 1 and plain(quantity) or source[2] }
+            end
+        end
+    end
+    -- A corpse opened again shows what is left on it: that replaces what was expected from it.
+    for i = #pending, 1, -1 do
+        local wait = pending[i]
+        if now - wait.t > ROLL_WAIT or wait.guid and seen[wait.guid] then table.remove(pending, i) end
+    end
+    for _, wait in ipairs(fresh) do pending[#pending + 1] = wait end
+    for _, line in ipairs(early) do
+        if now - line.t <= LINE_WAIT then
+            claim(line.id, line.count, function(key, guid, n)
+                if key == "bag" then
+                    run.ev[line.at + 2] = run.ev[line.at + 2] - n
+                    return
+                end
+                -- The line is moved to its corpse, whole: it named one item from one window.
+                run.ev[line.at] = Run.source(run, key)
+                if type(key) == "number" and guid and first(counted, guid) then
+                    run.from[run.ev[line.at]].looted = run.from[run.ev[line.at]].looted + 1
+                end
+            end)
+        end
+    end
+    early = {}
+    Run.changed(run)
+end
+
+local function onLoot(text)
+    local link, count = Read.lootLine(text)
+    if not run or not link then return end
+    local id, item = Read.itemID(link), nil
+    local function received(key, guid, n)
+        if key == "bag" then return end
+        item = item or Run.item(run, link)
+        if not run.items[item].vendor then Prices.read(run.items[item]) end
+        return add(key, guid, item, n)
+    end
+    local rest = claim(id, count, received)
+    if rest > 0 then early[#early + 1] = { at = received("other", nil, rest), id = id, count = rest, t = GetTime() } end
+end
+
+local function addCoin(copper, shared)
+    local near = window and (window.open or GetTime() - window.closed <= LINE_WAIT)
+    -- A groupmate's corpse can pay while the player opens a container.
+    if near and not (shared and window.key == "bag") then add(window.key, window.guid, 0, copper) else add("other", nil, 0, copper) end
+end
+
+local function onMoneyLine(text)
+    if not run then return end
+    local copper, hidden, shared = Read.moneyLine(text)
+    if window and window.coin and not IsInGroup() then return end -- already read in the window
+    if copper then return addCoin(copper, shared) end
+    if not hidden then return end
+    -- The amount is not readable: the change of gold that comes with the line gives it.
+    if gain and GetTime() - gain.t <= GOLD_WAIT then
+        addCoin(gain.amount)
+        gain = nil
+    else
+        hiddenAt = GetTime()
+    end
+end
+
+local function onGold()
+    local now = plain(GetMoney())
+    if not now then return end
+    local rise = gold and gold > 0 and now - gold or 0 -- 0 may only mean that the game was not ready
+    gold = now
+    if not run or rise <= 0 then return end
+    if hiddenAt and GetTime() - hiddenAt <= GOLD_WAIT then
+        addCoin(rise)
+        hiddenAt = nil
+    else
+        gain = { amount = rise, t = GetTime() }
+    end
+end
+
+local events = CreateFrame("Frame")
+local on = {}
+function on.PLAYER_LOGIN() gold = plain(GetMoney()) end
+on.LOOT_READY = readWindow
+function on.LOOT_OPENED(_, fromItem)
+    readWindow()
+    if not (plain(fromItem) and window and window.open) then return end
+    window.key = "bag"
+    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
+end
+function on.LOOT_CLOSED() if window then window.open, window.closed = false, GetTime() end end
+on.CHAT_MSG_LOOT = onLoot
+on.CHAT_MSG_MONEY = onMoneyLine
+on.PLAYER_MONEY = onGold
+for name in pairs(on) do events:RegisterEvent(name) end
+events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)

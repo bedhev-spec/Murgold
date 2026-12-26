@@ -62,7 +62,7 @@ local ns
 local function load_(login)
     ns, frames, timers = {}, {}, {}
     for name, fn in pairs(original) do _G[name] = fn end
-    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Offers", "Recorder", "Reasons", "Purse" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function open() return MurgoldDB.open["Player-1"] end

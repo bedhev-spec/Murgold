@@ -53,30 +53,78 @@ function Run.point(run, t, map, x, y)
     part[n + 1], part[n + 2], part[n + 3] = math.floor(t), x, y
 end
 
+-- What an item brings at the auction house after the cut, or nil: no price, or the player wants the vendor price for this farm.
+function Run.auction(item) return item.ah and not item.atVendor and math.floor(item.ah * CUT) or nil end
+
 function Run.value(run, item, count)
     if item == 0 then return count, count end
     local price = run.items[item]
-    local vendor = (price.vendor or 0) * count
-    return vendor, math.max(vendor, math.floor((price.ah or 0) * CUT) * count)
+    local vendor = price.vendor or 0
+    return vendor * count, math.max(vendor, Run.auction(price) or 0) * count -- a count below 0 takes an item back
 end
+
+local function part(list, key)
+    local one = list[key]
+    if not one then
+        one = { vendor = 0, ah = 0, count = 0 }
+        list[key] = one
+    end
+    return one
+end
+local function add(to, vendor, ah, count) to.vendor, to.ah, to.count = to.vendor + vendor, to.ah + ah, to.count + count end
 
 local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
 -- To call after any change of a price or of an event made outside Run.add.
 function Run.changed(run) known[run] = nil end
 
--- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah }.
+-- Totals in copper: vendor, ah, coin, and per source from[index] and per item items[index] (0 for coin) = { vendor, ah, count }.
 function Run.totals(run)
     if known[run] then return known[run] end
-    local sum = { vendor = 0, ah = 0, coin = 0, from = {} }
-    for i = 1, #run.ev, 4 do
-        local from, item, count = run.ev[i + 1], run.ev[i + 2], run.ev[i + 3]
-        local vendor, ah = Run.value(run, item, count)
-        local part = sum.from[from] or { vendor = 0, ah = 0 }
-        sum.from[from] = part
-        part.vendor, part.ah = part.vendor + vendor, part.ah + ah
-        sum.vendor, sum.ah = sum.vendor + vendor, sum.ah + ah
-        if item == 0 then sum.coin = sum.coin + count end
+    local sum = { vendor = 0, ah = 0, coin = 0, from = {}, items = {} }
+    local ev, units = run.ev, {} -- a price is proportional to the count: read once per item
+    for i = 1, #ev, 4 do
+        local from, item, count = ev[i + 1], ev[i + 2], ev[i + 3]
+        local unit = units[item]
+        if not unit then
+            unit = { Run.value(run, item, 1) }
+            units[item] = unit
+        end
+        local vendor, ah = unit[1] * count, unit[2] * count
+        add(part(sum.from, from), vendor, ah, count)
+        add(part(sum.items, item), vendor, ah, count)
     end
+    for _, item in pairs(sum.items) do sum.vendor, sum.ah = sum.vendor + item.vendor, sum.ah + item.ah end
+    sum.coin = sum.items[0] and sum.items[0].count or 0
     known[run] = sum
     return sum
+end
+
+-- Counts an item at the vendor price in this farm, or at the auction price again.
+function Run.swap(run, item)
+    item.atVendor = not item.atVendor or nil
+    Run.changed(run)
+end
+
+-- Gold per hour. Under 5 minutes it says nothing: nil.
+function Run.rate(gold, seconds) return seconds >= 300 and gold / seconds * 3600 or nil end
+
+-- In a group for longer than alone.
+function Run.grouped(run)
+    local seconds = -(run.party[1] or 0)
+    for size, time in pairs(run.party) do if size > 1 then seconds = seconds + time end end
+    return seconds > 0
+end
+
+-- The usual gold per hour of a place: the median of the farms before this one, alone or in a group alike. Second value: how many.
+function Run.usual(runs, run)
+    local rates, grouped = {}, Run.grouped(run)
+    for _, other in ipairs(runs) do
+        if other ~= run and other.kind == run.kind and other.place == run.place and other.start < run.start and not other.noAH and Run.grouped(other) == grouped then
+            rates[#rates + 1] = Run.rate(Run.totals(other).ah, other.seconds)
+        end
+    end
+    if #rates < 3 then return end
+    table.sort(rates)
+    local half = #rates / 2
+    return (rates[math.floor(half + 0.5)] + rates[math.floor(half) + 1]) / 2, #rates
 end
