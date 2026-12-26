@@ -1,0 +1,210 @@
+-- Gold sessions: login to logout, and the reason of each gold change. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local now, clock, gold, me, chat, frames, timers, hidden = 1000, 1790000000, 500000, "Player-1", {}, {}, {}, {}
+local repair, repairing, offer, inbox = 0, false, { 0, 0 }, {}
+
+function issecretvalue(v) return hidden[v] == true end
+function CreateFrame()
+    local f = { events = {} }
+    function f:RegisterEvent(name) self.events[name] = true end
+    function f:SetScript(_, fn) self.run = fn end
+    frames[#frames + 1] = f
+    return f
+end
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
+SlashCmdList = {}
+C_Timer = { NewTicker = function() end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
+function strtrim(text) return text:match("^%s*(.-)%s*$") end
+function GetTime() return now end
+function time() return clock + math.floor(now) end
+function date(format, at) assert(format == "%Y%m%d"); return tostring(20260900 + math.floor((at - 1790000000) / 86400)) end
+function GetMoney() return gold end
+function UnitGUID() return me end
+function GetUnitName() return "Rexxar Mok'Nathal" end
+function IsInInstance() return false end
+function GetRepairAllCost() return repair, repair > 0 end
+function InRepairMode() return repairing end
+function GetPlayerTradeMoney() return offer[1] end
+function GetTargetTradeMoney() return offer[2] end
+function GetInboxHeaderInfo(i) return nil, nil, inbox[i].from, inbox[i].subject, inbox[i].copper, inbox[i].cod or 0 end
+function GetInboxInvoiceInfo(i) if inbox[i].invoice then return (table.unpack or unpack)(inbox[i].invoice, 1, 11) end end
+function RepairAllItems() end
+function TakeInboxMoney() end
+function AutoLootMailItem() end
+function TakeTaxiNode() end
+local original = { RepairAllItems = RepairAllItems, TakeInboxMoney = TakeInboxMoney, AutoLootMailItem = AutoLootMailItem, TakeTaxiNode = TakeTaxiNode }
+function hooksecurefunc(name, fn) local before = assert(_G[name]); _G[name] = function(...) before(...); fn(...) end end
+Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, MailInfo = 17, Auctioneer = 21, Gossip = 3 } }
+YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, AUCTION_SOLD_MAIL_SUBJECT = "Vous ramassez %s", "Votre part du butin est de %s.", "Vente aux enchères réussie : %s"
+GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Or", "%d Argent", "%d Cuivre"
+local MERCHANT, TAXI, TRAINER, TALENTS, MAIL, AUCTION, GOSSIP = 5, 6, 7, 15, 17, 21, 3
+
+local function fire(name, ...) for _, f in ipairs(frames) do if f.events[name] then f.run(f, name, ...) end end end
+local function wait(seconds)
+    local stop = now + seconds
+    while true do
+        local next_
+        for i, timer in ipairs(timers) do if timer.at <= stop and (not next_ or timer.at < timers[next_].at) then next_ = i end end
+        if not next_ then break end
+        local timer = table.remove(timers, next_)
+        now = math.max(now, timer.at)
+        timer.fn()
+    end
+    now = stop
+end
+local function money(change) gold = gold + change; fire("PLAYER_MONEY") end
+local function show(kind) fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", kind) end
+local function hide(kind) fire("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", kind) end
+local function said(text) for _, line in ipairs(chat) do if line:find(text, 1, true) then return true end end end
+local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
+
+local ns
+local function load_(login)
+    ns, frames, timers = {}, {}, {}
+    for name, fn in pairs(original) do _G[name] = fn end
+    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Recorder", "Reasons", "Purse" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
+end
+local function open() return MurgoldDB.open["Player-1"] end
+local function sum(list) local total = 0; for _, copper in pairs(list) do total = total + copper end; return total end
+-- What changed since the last call, as "earned / spent" by reason. The reasons must always add up to the change of gold.
+local seen = { {}, {} }
+local function news()
+    wait(3)
+    local text, totals = {}, { ns.Purse.totals(open()) }
+    same(sum(totals[1]) - sum(totals[2]), gold - open().from, "earned - spent = change of gold")
+    for i, sign in ipairs({ "+", "-" }) do
+        for reason, copper in pairs(totals[i]) do
+            local change = copper - (seen[i][reason] or 0)
+            if change ~= 0 then text[#text + 1] = reason .. sign .. change end
+        end
+    end
+    seen = totals
+    table.sort(text)
+    return table.concat(text, " ")
+end
+
+-- A first login
+load_(true)
+same(open().from, 500000); same(open().who, "Rexxar Mok'Nathal"); same(open().guid, "Player-1"); same(news(), ""); assert(not said("Dernière session"))
+
+-- Quests: before and after the gold, a quest that costs gold, a reward that is not the announced amount
+fire("QUEST_TURNED_IN", 1, 900, 1500); wait(1); money(1500); same(news(), "quest+1500")
+money(700); wait(1); fire("QUEST_TURNED_IN", 2, 900, 700); same(news(), "quest+700", "the gold first")
+fire("QUEST_TURNED_IN", 3, 0, 0); money(-1000); same(news(), "quest-1000", "a quest to pay for")
+money(5); wait(1.5); money(800); wait(1); fire("QUEST_TURNED_IN", 6, 0, 800); same(news(), "other+5 quest+800", "each change waits its own 2 seconds"); wait(5)
+wait(10); money(1500); same(news(), "other+1500", "an old quest explains nothing")
+
+-- Loot: the line gives the amount, also together with a quest in one change, or hidden
+fire("CHAT_MSG_MONEY", "Vous ramassez 3 Argent, 7 Cuivre"); money(307); same(news(), "loot+307")
+money(100); fire("CHAT_MSG_MONEY", "Votre part du butin est de 1 Argent."); same(news(), "loot+100", "a share, after its gold")
+fire("CHAT_MSG_MONEY", "Vous ramassez 50 Cuivre"); fire("QUEST_TURNED_IN", 4, 0, 2000); money(2000); money(50); same(news(), "loot+50 quest+2000", "within 2 seconds, in the other order")
+fire("CHAT_MSG_MONEY", "Vous ramassez 60 Cuivre"); fire("QUEST_TURNED_IN", 5, 0, 3000); money(3060); same(news(), "loot+60 quest+3000", "one change for both")
+for _, part in ipairs({ "3 Argent", "2 Argent" }) do fire("CHAT_MSG_MONEY", "Vous ramassez " .. part) end; fire("QUEST_TURNED_IN", 7, 0, 500); money(500); same(news(), "quest+500", "one amount before a sum of two"); wait(5)
+fire("QUEST_TURNED_IN", 7, 0, 500); for _, part in ipairs({ "3 Argent", "2 Argent" }) do fire("CHAT_MSG_MONEY", "Vous ramassez " .. part) end; money(500); same(news(), "quest+500", "in the other order"); wait(5)
+local secret = "Vous ramassez 1 Or"; hidden[secret] = true; fire("CHAT_MSG_MONEY", secret); money(10000); same(news(), "loot+10000", "hidden line")
+fire("CHAT_MSG_MONEY", secret); money(-40); same(news(), "other-40", "a hidden line explains no loss")
+fire("CHAT_MSG_MONEY", "Jaina ramasse 5 Or"); money(5); same(news(), "other+5", "another player's line")
+
+-- Merchant: sale, purchase, one item repaired, everything repaired, by the guild
+repair = 900; show(MERCHANT); money(400); money(-150); same(news(), "merchant+400 merchant-150")
+repair = 600; fire("UPDATE_INVENTORY_DURABILITY"); money(-300); same(news(), "repair-300", "one item: the cost fell by the price")
+money(-200); wait(1); repair = 400; fire("UPDATE_INVENTORY_DURABILITY"); same(news(), "repair-200", "the gold first")
+repairing = true; money(-33); repairing = false; same(news(), "repair-33", "repair cursor"); repairing = true; money(44); repairing = false; same(news(), "merchant+44", "a sale with the repair cursor")
+RepairAllItems(); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(-400); same(news(), "repair-400", "everything")
+repair = 500; fire("UPDATE_INVENTORY_DURABILITY"); RepairAllItems(true); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(-500); same(news(), "merchant-500", "the guild paid: this is a purchase")
+repair = 70; fire("UPDATE_INVENTORY_DURABILITY"); repair = 0; RepairAllItems(); money(-70); same(news(), "repair-70", "the client already says 0")
+-- Junk sold and gear repaired: in two changes, whatever the order, or in one
+repair = 300; RepairAllItems(); repair = 0; money(500); wait(0.5); money(-300); same(news(), "merchant+500 repair-300", "two changes")
+repair = 300; RepairAllItems(); repair = 0; money(200); same(news(), "merchant+500 repair-300", "one change")
+repair = 300; RepairAllItems(); money(80); same(news(), "merchant+80", "too poor: nothing was repaired"); repair = 0; wait(20)
+repair = 300; RepairAllItems(); repair = 0; money(200); money(150); same(news(), "merchant+650 repair-300", "one repair, not two")
+hide(MERCHANT); wait(5); money(5); show(MERCHANT); repair = 300; RepairAllItems(); repair = 0; wait(1); money(200); same(news(), "merchant+500 other+5 repair-300", "an earlier change does not lose the repair")
+repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); repair = 0; fire("UPDATE_INVENTORY_DURABILITY"); money(800); same(news(), "merchant+800", "a damaged item sold")
+repair = 90; fire("UPDATE_INVENTORY_DURABILITY"); money(90); same(news(), "merchant+90", "the cost went up")
+hide(MERCHANT); wait(5); repair = 50; show(MERCHANT); money(-40); same(news(), "merchant-40", "a cheaper smith"); repair = 0
+-- A change just after the window closed, and long after
+money(60); hide(MERCHANT); wait(1); money(70); same(news(), "merchant+130"); wait(5); money(80); same(news(), "other+80")
+show(MERCHANT); hide(TRAINER); wait(5); money(10); same(news(), "merchant+10", "another window closed"); show(GOSSIP); hide(GOSSIP)
+fire("PLAYER_ENTERING_WORLD", false, false); money(5); same(news(), "other+5", "a loading screen closes every window")
+
+-- Mail: a sale by its invoice, by its subject only, gold from a friend, a lost bid, postage
+local function mail(copper, subject, invoice) return { copper = copper, subject = subject, invoice = invoice } end
+inbox = { mail(9700, "x", { "seller", "Essence de feu", "Jaina", 10000, 0, 200, 500, nil, nil, nil, 2 }), mail(4000, "Vente aux enchères réussie : Cuir épais"),
+    mail(5000, "salut"), mail(800, "Augmenter l'offre pour Cuir épais"), mail(0, "Vente annulée : Cuir épais.") }
+show(MAIL); TakeInboxMoney(1); wait(1); money(9700); same(news(), "auction+9700")
+local sale = MurgoldDB.sales[1]; same(sale.item, "Essence de feu"); same(sale.count, 2); same(sale.price, 10000); same(sale.deposit, 200); same(sale.cut, 500); same(sale.got, 9700); same(sale.time, time() - 3)
+AutoLootMailItem(2); wait(6); money(4000); same(news(), "auction+4000", "a slow server"); same(MurgoldDB.sales[2].item, "Cuir épais"); same(MurgoldDB.sales[2].got, 4000)
+TakeInboxMoney(3); money(5000); same(news(), "mail+5000"); TakeInboxMoney(4); money(800); same(news(), "mail+800", "a lost bid"); TakeInboxMoney(5); money(-30); same(news(), "mail-30", "postage")
+-- "Open all": one change for several mails, with a mail asked twice
+TakeInboxMoney(3); TakeInboxMoney(1); TakeInboxMoney(1); TakeInboxMoney(2); money(13700); same(news(), "auction+13700", "two sales"); same(#MurgoldDB.sales, 4)
+wait(20); TakeInboxMoney(1); TakeInboxMoney(3); hide(MAIL); wait(5); money(14700); same(news(), "auction+9700 mail+5000", "a sale and a gift, window closed")
+wait(30); show(MAIL); money(9700); same(news(), "mail+9700", "an old request explains nothing"); hide(MAIL); wait(5)
+
+-- Auction house, trainer, talents, flight
+show(AUCTION); money(-250); same(news(), "auction-250"); hide(AUCTION)
+show(TRAINER); money(-1200); same(news(), "trainer-1200"); money(5); same(news(), "other+5"); hide(TRAINER); show(TALENTS); money(-10000); same(news(), "trainer-10000"); hide(TALENTS)
+show(TAXI); TakeTaxiNode(4); hide(TAXI); wait(6); money(-110); same(news(), "flight-110", "after the map closed")
+wait(20); money(-90); same(news(), "other-90", "an old flight")
+wait(20); show(TAXI); TakeTaxiNode(9); hide(TAXI); wait(1); money(90); same(news(), "other+90"); fire("QUEST_TURNED_IN", 8, 0, 0); money(60); same(news(), "quest+60", "gold earned after a flight was asked"); wait(20)
+
+-- Trade: both offers, cancelled, then the next one
+offer = { 0, 0 }; fire("TRADE_SHOW"); offer = { 300, 1000 }; fire("TRADE_MONEY_CHANGED"); offer = { 0, 0 }; fire("TRADE_CLOSED"); money(700); same(news(), "trade+700")
+fire("TRADE_SHOW"); offer = { 50, 0 }; fire("PLAYER_TRADE_MONEY"); fire("TRADE_CLOSED"); wait(9); fire("TRADE_SHOW"); money(-50); same(news(), "other-50", "cancelled")
+offer = { 0, 0 }; fire("TRADE_CLOSED"); money(-50); same(news(), "other-50", "the old offer is forgotten")
+fire("TRADE_SHOW"); offer = { 60, 0 }; fire("PLAYER_TRADE_MONEY"); fire("TRADE_CLOSED"); money(-60); same(news(), "trade-60", "given")
+
+-- Nothing readable, nothing changed: no harm
+hidden[gold + 5] = true; money(5); same(#open().gold % 2, 0); hidden[gold] = nil; fire("PLAYER_MONEY"); same(news(), "other+5", "counted when readable"); fire("PLAYER_MONEY"); same(news(), "")
+
+-- The graph: the first change of each 30 seconds, with the last amount
+local line = open().gold; local n = #line; wait(60); money(10); wait(5); money(-3); wait(40); money(1); wait(40); fire("PLAYER_MONEY")
+same(#line, n + 4); same(line[n + 2], gold - 1 - open().from); same(line[n + 4], gold - open().from); same(line[n + 3] - line[n + 1], 45); news()
+
+-- /murgold gold waits for a change that has no reason yet
+chat = {}; fire("QUEST_TURNED_IN", 9, 0, 0); money(123); SlashCmdList.MURGOLD(" Gold "); same(#chat, 0); wait(3)
+assert(chat[1]:find("Session en cours : +", 1, true) and chat[2]:find("Gagné ", 1, true) and chat[2]:find("Pièces ramassées 1g", 1, true) and chat[2]:find("Ventes marchand", 1, true) and chat[3]:find("Dépensé ", 1, true) and chat[3]:find("Achats marchand", 1, true), table.concat(chat, "\n"))
+same(#chat, 3); assert(chat[2]:find("Hôtel des ventes.-Pièces ramassées.-Ventes marchand"), "sorted by amount"); news()
+
+-- /reload: the same session; a change that waited is booked at logout, one made meanwhile is found again
+local start = open().start; money(11); fire("PLAYER_LOGOUT"); same(open().stop, time()); same(open().to, gold); now = now + 20; gold = gold + 6; chat = {}; load_(false)
+same(open().start, start); same(news(), "other+17"); same(#MurgoldDB.sessions, 0); assert(not said("Dernière session"))
+fire("PLAYER_ENTERING_WORLD", false, false); same(open().start, start, "a loading screen"); same(news(), "")
+-- /reload with the gold not ready yet: not a loss of everything
+fire("PLAYER_LOGOUT"); local real = gold; gold = 0; load_(false); wait(2); gold = real; fire("PLAYER_MONEY"); wait(5); same(news(), "")
+-- /reload while the game hides the character
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(false); money(8); hidden[me] = nil; same(news(), "other+8"); same(open().start, start)
+
+-- Logout, a night, and a login: the result of the last session, then a new one. What changed offline counts for nobody
+local earned, spent = ns.Purse.totals(open()); earned, spent = sum(earned), sum(spent); local change = gold - open().from
+fire("PLAYER_LOGOUT"); local stop = time(); now = now + 30000; gold = gold + 777; chat = {}; load_(true)
+same(#MurgoldDB.sessions, 1); local last = MurgoldDB.sessions[1]; same(last.stop, stop); same(last.start, start); same(last.to - last.from, change); same(earned - spent, change)
+local function text(copper) return (ns.Prices.money(copper):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+assert(said("Dernière session : " .. (change < 0 and "-" or "+") .. text(math.abs(change)) .. " en ") and said("(gagné " .. text(earned) .. ", dépensé " .. text(spent) .. ")"), table.concat(chat, "\n"))
+same(open().from, gold); seen = { {}, {} }; same(news(), ""); chat = {}; SlashCmdList.MURGOLD("gold"); assert(said("Gagné 0c.") and said("Dépensé 0c."), table.concat(chat, "\n"))
+
+-- A login of a few seconds with no change is not kept; with a change, or a minute long, it is
+now = now - 3; fire("PLAYER_LOGOUT"); load_(true); same(#MurgoldDB.sessions, 1); money(-5); fire("PLAYER_LOGOUT"); chat = {}; load_(true); same(#MurgoldDB.sessions, 2); assert(said("Dernière session : -5c en 0 min"))
+wait(60); fire("PLAYER_LOGOUT"); load_(true); same(#MurgoldDB.sessions, 3)
+
+-- Gold not ready at login, then really 0
+fire("PLAYER_LOGOUT"); real = gold; gold = 0; load_(true); wait(2); gold = real; fire("PLAYER_MONEY"); same(open().from, real); seen = { {}, {} }; same(news(), "")
+fire("PLAYER_LOGOUT"); gold = 0; load_(true); wait(6); same(open().from, 0, "a new character"); seen = { {}, {} }; fire("CHAT_MSG_MONEY", "Vous ramassez 5 Cuivre"); money(5); same(news(), "loot+5")
+
+-- The character hidden at login: the session waits for it, and keeps what it saw
+fire("PLAYER_LOGOUT"); local before = open(); hidden[me] = true; load_(true); same(open(), before); money(30); hidden[me] = nil; fire("PLAYER_ENTERING_WORLD", false, false)
+assert(open() ~= before); same(MurgoldDB.sessions[#MurgoldDB.sessions], before); seen = { {}, {} }; same(news(), "other+30")
+
+-- Readable only at logout
+fire("PLAYER_LOGOUT"); before = open(); hidden[me] = true; load_(true); money(35); hidden[me] = nil; fire("PLAYER_LOGOUT"); assert(open() ~= before); same(open().to - open().from, 35)
+
+-- Another character has its own session; the first one closes at its own next login
+n = #MurgoldDB.sessions; me = "Player-2"; load_(true); same(#MurgoldDB.sessions, n); money(40); wait(3); fire("PLAYER_LOGOUT"); assert(MurgoldDB.open["Player-1"] and MurgoldDB.open["Player-2"]); me = "Player-1"
+load_(true); same(#MurgoldDB.sessions, n + 1); same(MurgoldDB.sessions[n + 1].guid, "Player-1")
+
+-- A session across midnight is split by day
+now = (math.floor(now / 86400) + 1) * 86400 - 60; money(100); wait(70); money(200); wait(3)
+local days, count = {}, 0; for key, day in pairs(open().days) do count = count + 1; days[#days + 1] = key .. "=" .. sum(day.earned) end
+table.sort(days); same(count, 2); assert(days[1]:find("=100$") and days[2]:find("=200$"), table.concat(days, " "))
+
+print("ok")

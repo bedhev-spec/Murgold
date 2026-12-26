@@ -61,6 +61,12 @@ function Read.moneyLine(text)
     end
 end
 
+-- The item in the subject of an auction house mail that brings the gold of a sale.
+function Read.soldItem(subject)
+    subject = plain(subject)
+    return type(subject) == "string" and match(subject, "AUCTION_SOLD_MAIL_SUBJECT", "(.+)") or nil
+end
+
 -- "creature" and its id, or another kind of loot source: "gather", "bag", "other".
 function Read.source(guid)
     guid = plain(guid)

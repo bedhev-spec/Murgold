@@ -1,0 +1,154 @@
+-- Why the gold changed. The game never says it: each change waits for a hint with its exact amount, or takes the window that was open.
+local _, ns = ...
+local Read = ns.Read
+local plain = Read.plain
+local Reasons = {} -- Reasons.book(reason, amount, time of day, sale) is set by Purse
+ns.Reasons = Reasons
+
+local WAIT = 2 -- the change and its reason come in any order, this close
+local SLOW = 10 -- mail and flights are asked for first, then the server answers
+
+local changes, hints = {}, {} -- gold changes with no reason yet; amounts that were announced and not seen yet
+local place, left -- last window that moves gold, and when it closed
+local turnedIn, looted, flew = -100, -100, -100 -- a quest, a loot line with no readable amount, a flight
+local mine, theirs = 0, 0 -- gold offered in the trade window
+
+-- sale: what the auction house sold. all: every item was repaired at once.
+local function hint(reason, amount, life, sale, all)
+    if amount then hints[#hints + 1] = { reason = reason, amount = amount, t = GetTime(), life = life or WAIT, sale = sale, all = all } end
+end
+
+-- A change waits only 2 seconds, so what comes later never meets it.
+local function near(change, t, life) return change.t - t <= (life or WAIT) end
+
+-- One hint has the amount, or several in a row add up to it: the server may pay a whole mailbox at once.
+local function exact(change)
+    local first, count
+    for i = 1, #hints do
+        local sum = 0
+        for j = i, #hints do
+            if not near(change, hints[j].t, hints[j].life) then break end
+            sum = sum + hints[j].amount
+            if sum == change.amount and (not count or j - i + 1 < count) then first, count = i, j - i + 1 end
+        end
+    end
+    for _ = 1, count or 0 do
+        local found = table.remove(hints, first)
+        Reasons.book(found.reason, found.amount, change.at, found.sale)
+    end
+    return count ~= nil
+end
+
+local function infer(change)
+    local amount = change.amount
+    if change.place == "merchant" then
+        -- Junk sold and gear repaired at once come as one change.
+        for index, found in ipairs(hints) do
+            if found.all and near(change, found.t) and (plain(GetRepairAllCost()) or 0) < -found.amount then
+                table.remove(hints, index)
+                Reasons.book("repair", found.amount, change.at)
+                return Reasons.book("merchant", amount - found.amount, change.at)
+            end
+        end
+    end
+    local reason = change.repairing and "repair"
+        or amount > 0 and near(change, looted) and "loot"
+        or amount < 0 and near(change, flew, SLOW) and "flight"
+        or change.place or near(change, turnedIn) and "quest" or "other"
+    if amount > 0 and (reason == "trainer" or reason == "flight") then reason = "other" end
+    Reasons.book(reason, amount, change.at)
+end
+
+-- Exact amounts first, for every change that waits: a guess must not take what belongs to the next one.
+local function settle(all)
+    local now, waiting, kept = GetTime(), {}, {}
+    for _, change in ipairs(changes) do change.done = exact(change) end
+    for _, change in ipairs(changes) do
+        if not change.done then
+            if all or now - change.t >= WAIT then infer(change) else waiting[#waiting + 1] = change end
+        end
+    end
+    for _, found in ipairs(hints) do
+        if now - found.t <= found.life + WAIT then kept[#kept + 1] = found end
+    end
+    changes, hints = waiting, kept
+end
+
+function Reasons.add(amount)
+    local now = GetTime()
+    local here = (not left or now - left <= WAIT) and place or nil
+    changes[#changes + 1] = { amount = amount, t = now, at = time(), place = here, repairing = amount < 0 and plain(InRepairMode()) }
+    C_Timer.After(WAIT + 0.1, function() settle() end)
+end
+-- At logout nothing can wait.
+function Reasons.flush() settle(true) end
+function Reasons.waiting() return #changes > 0 end
+
+local windows = {}
+for kind, reason in pairs({ Merchant = "merchant", MailInfo = "mail", Auctioneer = "auction", TaxiNode = "flight", Trainer = "trainer",
+    TalentMaster = "trainer", SpecializationMaster = "trainer", ProfessionRespec = "trainer", PetUntrainer = "trainer" }) do
+    local id = Enum.PlayerInteractionType[kind]
+    if id then windows[id] = reason end
+end
+
+-- The cost of all repairs, when it falls: one item was repaired. Selling a damaged item lowers it too, but gives gold.
+local cost
+local function onDurability()
+    local now = place == "merchant" and not left and plain(GetRepairAllCost()) or nil
+    if now and cost and now < cost then hint("repair", now - cost) end
+    cost = now
+end
+
+local function onTakeMail(index)
+    local _, _, _, subject, copper = GetInboxHeaderInfo(index)
+    copper = plain(copper)
+    local kind, item, _, bid, _, deposit, cut, _, _, _, count = GetInboxInvoiceInfo(index)
+    if plain(kind) == "seller" then
+        return hint("auction", copper, SLOW,
+            { item = plain(item), count = plain(count), price = plain(bid), deposit = plain(deposit), cut = plain(cut) })
+    end
+    -- The invoice may not be there before the mail is opened: the subject says it too.
+    local sold = Read.soldItem(subject)
+    hint(sold and "auction" or "mail", copper, SLOW, sold and { item = sold })
+end
+
+local events = CreateFrame("Frame")
+local on = {}
+function on.PLAYER_INTERACTION_MANAGER_FRAME_SHOW(kind)
+    local reason = windows[plain(kind)]
+    if not reason then return end
+    place, left = reason, nil
+    cost = nil
+    onDurability()
+end
+function on.PLAYER_INTERACTION_MANAGER_FRAME_HIDE(kind)
+    if place and windows[plain(kind)] == place then left = GetTime() end
+end
+function on.PLAYER_ENTERING_WORLD() place = nil end
+on.UPDATE_INVENTORY_DURABILITY = onDurability
+function on.QUEST_TURNED_IN(_, _, copper)
+    turnedIn = GetTime()
+    hint("quest", plain(copper))
+end
+function on.CHAT_MSG_MONEY(text)
+    local copper, hidden = Read.moneyLine(text)
+    if hidden then looted = GetTime() end
+    hint("loot", copper)
+end
+local function onOffer() mine, theirs = plain(GetPlayerTradeMoney()) or 0, plain(GetTargetTradeMoney()) or 0 end
+function on.TRADE_SHOW() mine, theirs = 0, 0 end
+on.PLAYER_TRADE_MONEY, on.TRADE_MONEY_CHANGED = onOffer, onOffer
+-- Also after a cancelled trade: then no change of gold comes, and the hint dies.
+function on.TRADE_CLOSED() hint("trade", tonumber(theirs) - tonumber(mine)) end
+for name in pairs(on) do events:RegisterEvent(name) end
+events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+
+hooksecurefunc("RepairAllItems", function(guild)
+    local all = plain(GetRepairAllCost()) or 0
+    if all == 0 then all = cost or 0 end
+    cost = nil -- what falls now is this repair, not one item
+    if not guild then hint("repair", -all, WAIT, nil, true) end
+end)
+hooksecurefunc("TakeInboxMoney", onTakeMail)
+hooksecurefunc("AutoLootMailItem", onTakeMail)
+hooksecurefunc("TakeTaxiNode", function() flew = GetTime() end)
