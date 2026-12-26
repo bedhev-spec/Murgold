@@ -31,7 +31,7 @@ While you farm, a small bar shows the place, the time and the gold so far with a
 - when the last boss is dead, or after each boss in a dungeon whose last boss Murgold does not know yet;
 - when you leave the dungeon alive. A corpse run does not count.
 
-**Continuer** closes the offer and the farm goes on.
+After a new login, it also asks whether to go on with a farm that was not stopped. **Continuer** closes the question and the farm goes on.
 
 ### The gold of a session
 

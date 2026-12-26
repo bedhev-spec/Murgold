@@ -108,6 +108,7 @@ load_(true); wait(1); same(bar(), nil)
 -- The bar shows place, time and gold, and moves on with the farm
 rec(); assert(bar().shown); same(bar().place.text, "Tanaris"); same(bar().time.text, "00:01"); same(plainText(bar().gold.text), "0c"); same(offer(), nil)
 loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.text), "1g 02s"); wait(3600); same(bar().time.text, "1:02:06")
+active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}
 
 assert(bar().kids[1].blink.playing, "the dot blinks"); bar().kids[1].blink.playing = false
 
@@ -131,18 +132,22 @@ click("Continuer"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(
 wait(60); fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(false); wait(3); assert(offer():find("le dernier boss", 1, true)); same(bar().place.text, "Zul'Farrak")
 
 -- A corpse run: the ghost is not asked, and the offer of the boss stays
-dead = true; go("none", "Kalimdor", 1); assert(offer():find("Ukorz", 1, true), "a ghost"); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("Ukorz", 1, true)); click("Continuer")
+fire("BOSS_KILL", 594, "Gahz'rilla"); wait(1); assert(offer():find("^Ukorz, le dernier"), "a boss killed after the last one"); dead = true; go("none", "Kalimdor", 1); assert(offer():find("Ukorz", 1, true), "a ghost"); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("Ukorz", 1, true)); click("Continuer")
 -- The game says a little late that the player is a ghost
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); same(offer(), nil); dead = true; wait(2); same(offer(), nil, "known after a second")
 -- The spirit healer: alive outside
 dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?")
 -- Back inside the question goes; outside it comes again, once for each time
 dead = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "back as a ghost"); dead = false; go("none", "Kalimdor", 1); assert(offer()); click("Continuer"); go("none", "Royaumes de l'est", 0); same(offer(), nil, "asked once")
-fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), nil, "also after a login"); go("party", "Zul'Farrak", 209); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
+fire("PLAYER_LOGOUT"); load_(false); wait(3); same(offer(), nil, "also after a /reload"); fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"); click("Continuer"); wait(9); same(offer(), nil); go("party", "Zul'Farrak", 209); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
 -- A ghost asked before its death keeps the question; an unreadable answer asks nothing
 go("party", "Zul'Farrak", 209); hidden[false] = true; go("none", "Kalimdor", 1); same(offer(), nil, "unreadable"); hidden[false] = nil
 -- The id of the dungeon is hidden: still inside
 go("party", "Zul'Farrak", 209); hidden[209] = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "unreadable id"); hidden[209] = nil
+
+hidden[209] = true; active().instance = nil; go("party", "Zul'Farrak", 209); same(offer(), nil, "id unreadable at the start"); hidden[209] = nil; go("party", "Zul'Farrak", 209); same(offer(), nil); active().instance = 209
+-- An offer that waits is not replaced at a login
+fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("^Ukorz")); click("Continuer")
 
 -- Stop from the offer: nothing of the offers is kept in the farm
 go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not bar().shown); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)

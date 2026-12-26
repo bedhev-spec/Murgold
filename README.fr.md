@@ -31,7 +31,7 @@ Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusqu
 - quand le dernier boss est mort, ou après chaque boss dans un donjon dont Murgold ne connaît pas encore le dernier boss ;
 - quand tu sors du donjon vivant. Une course au cadavre ne compte pas.
 
-**Continuer** ferme la proposition et le farm continue.
+Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
 
 ### L'or d'une session
 

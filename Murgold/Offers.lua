@@ -1,5 +1,4 @@
--- When to offer to stop a dungeon farm. No game call here. The offer is kept in the run, so a /reload does not lose it:
--- run.offer is "last" (last boss dead), "boss" (a boss is dead, the last one is not known) or "left" (out of the dungeon).
+-- When to offer to stop a dungeon farm. No game call here. The text of the offer is kept in run.offer, so a /reload does not lose it.
 local _, ns = ...
 local Offers = {}
 ns.Offers = Offers
@@ -21,24 +20,20 @@ local LAST = {
     [3039] = { [3451] = true }, -- Krol'dok Stronghold, Mugg
 }
 
-function Offers.boss(run, id)
+function Offers.boss(run, id, name)
     if run.kind ~= "dungeon" then return end
     local last = LAST[run.instance]
-    if not last or last[id] then run.offer = last and "last" or "boss" end
+    if last and not last[id] then return end
+    run.offer = "|cffffd100" .. (name or "Le boss") .. "|r" .. (last and ", le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm."
+        or " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm.")
 end
+
+-- After a real login. An offer that still waits already asks.
+function Offers.login(run) run.offer = run.offer or "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?" end
 
 -- Asked once for each time the player leaves. Back inside, the question has no sense any more.
 function Offers.place(run, inside)
     if run.kind ~= "dungeon" or inside ~= (run.away == true) then return end
     run.away = not inside or nil
-    run.offer = run.away and "left" or nil
-end
-
-function Offers.text(run)
-    if not run.offer then return end
-    if run.offer == "left" then return "Tu es sorti du donjon.\nArrêter le farm ?" end
-    local boss = run.boss[#run.boss]
-    local name = "|cffffd100" .. (boss.name or "Le boss") .. "|r"
-    if run.offer == "last" then return name .. ", le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm." end
-    return name .. " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
+    run.offer = run.away and "Tu es sorti du donjon.\nArrêter le farm ?" or nil
 end

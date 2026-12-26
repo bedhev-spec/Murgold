@@ -78,7 +78,7 @@ end
 local function checkPlace()
     if not run then return end
     local kind, _, instance = Read.place()
-    local inside = kind == "dungeon" and (not instance or instance == run.instance)
+    local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside) end
 end
 local function onPlace() C_Timer.After(PLACE_WAIT, checkPlace) end
@@ -264,7 +264,7 @@ local function onBoss(id, name)
         if boss.id == id and t - boss.t < 30 then return end
     end
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
-    Offers.boss(run, id)
+    Offers.boss(run, id, plain(name))
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again at each loading screen and at Record.
@@ -359,7 +359,10 @@ function on.PLAYER_LOGIN()
 end
 function on.PLAYER_ENTERING_WORLD(login)
     resume()
-    if run and login then say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.") end
+    if run and login then
+        say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.")
+        Offers.login(run)
+    end
     arrive()
     onPlace()
 end

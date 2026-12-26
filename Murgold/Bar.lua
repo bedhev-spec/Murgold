@@ -1,6 +1,6 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the offer to stop.
 local _, ns = ...
-local Recorder, Offers, Run, money = ns.Recorder, ns.Offers, ns.Run, ns.Prices.money
+local Recorder, Run, money = ns.Recorder, ns.Run, ns.Prices.money
 local Bar = {}
 ns.Bar = Bar
 
@@ -58,7 +58,6 @@ local function button(parent, red, caption, click)
     b:SetScript("OnMouseUp", function() paint("normal") end)
     b:SetScript("OnEnter", function() paint("hover") end)
     b:SetScript("OnLeave", function() paint("normal") end)
-    b:SetScript("OnShow", function() paint("normal") end)
     b:SetScript("OnClick", function()
         click()
         Bar.refresh()
@@ -153,9 +152,8 @@ function Bar.refresh()
     bar.place:SetText(run.place)
     bar.time:SetText(clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
-    local text = Offers.text(run)
-    if text then
-        offer.text:SetText(text)
+    if run.offer then
+        offer.text:SetText(run.offer)
         local height = offer.text:GetStringHeight() + 65
         offer:SetSize(WIDTH, height)
         offer:ClearAllPoints()
@@ -165,7 +163,7 @@ function Bar.refresh()
             offer:SetPoint("TOP", bar, "BOTTOM", 0, -4)
         end
     end
-    offer:SetShown(text ~= nil)
+    offer:SetShown(run.offer ~= nil)
     bar:Show()
 end
 
