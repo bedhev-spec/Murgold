@@ -117,13 +117,13 @@ for theme, look in pairs({ forever = { 1, 2 }, modern = { 9, 0 } }) do
     if stone then local ground = C.box(stone); same(ground[3], box[3] - 4); same(ground[4], box[4] - 4); assert(stone.tint[1] > stone.tint[2] and stone.tint[2] > stone.tint[3], "brown") end
 end
 
--- Art that the client no longer has: the farm bar comes with its Stop button, and at the latest the second farm has its result
+-- Art that the client no longer has: the farm bar comes with its Stop button, and the farm has its result
 MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); C.wait(5)
 local made, info = CreateFrame, C_Texture.GetAtlasInfo
 CreateFrame = function(...) local frame = made(...); local texture = frame.CreateTexture; frame.CreateTexture = function(...) local one = texture(...); one.SetHorizTile = function() error("gone") end; return one end return frame end
 C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return info(name) end end
 local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop farm"); same(ns.Recorder.current(), nil) end
-farm(); pcall(C.wait, 1); farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
+farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
 CreateFrame, C_Texture.GetAtlasInfo = made, info
 
 print("ok")
