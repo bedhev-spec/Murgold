@@ -151,7 +151,8 @@ function Recorder.stop()
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
     end
     Loot.follow(nil)
-    done.repair = done.repair + Wear.read() -- a cost that could not be read at the last event
+    local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
+    if read then done.repair = done.repair + cost end
     if not done.id then return say("farm sans butin, non gardé.") end
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
