@@ -26,6 +26,14 @@ local function notes(of)
     return list
 end
 
+-- What is shown large, and small in the card.
+function DungeonPage.graph()
+    local of = Dungeons.get(State.place)
+    return { name = of.place, about = DungeonPage.about(of), title = "Farm par farm",
+        key = Blocks.key({ { "ah", "HV par heure", true }, not of.few and { "text", "Habituel" } or nil }),
+        draw = function(c, x, y, big) return ns.DungeonGraph.draw(c, x, y, of, big) end }
+end
+
 function DungeonPage.draw(c)
     local of = Dungeons.get(State.place)
     local usual = of.usual
@@ -38,6 +46,7 @@ function DungeonPage.draw(c)
         if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end
         y = y + 18
     end
+    if usual then y = Blocks.graph(c, y, DungeonPage.graph()) end
     c:text("Derniers farms", 0, y + 18, 14, "heading")
     c:text("HV par heure", WIDTH, y + 18, 12, "muted", "RIGHT")
     y = y + 30

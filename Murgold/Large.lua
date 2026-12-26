@@ -14,7 +14,7 @@ end
 function Large.draw()
     canvas.frame:SetShown(State.big)
     if not State.big then return end
-    local graph = (State.page == "ses" and ns.SessionPage or ns.FarmPage).graph()
+    local graph = (State.page == "ses" and ns.SessionPage or State.page == "places" and ns.DungeonPage or ns.FarmPage).graph()
     canvas:draw(function(c)
         local title = c:text(graph.name, 20, 31, 25, "page")
         c:text(graph.about, 34 + title:GetStringWidth(), 33, 14, "caption")

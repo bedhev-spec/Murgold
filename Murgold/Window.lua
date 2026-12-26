@@ -37,6 +37,7 @@ function Window.draw()
         local best = Dungeons.list(State.placeSort)[1]
         State.place = best and best.key
     end
+    if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
         List.draw()
         Detail.draw()
