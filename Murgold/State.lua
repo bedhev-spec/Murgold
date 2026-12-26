@@ -15,7 +15,7 @@ function State.changed() end -- the window puts its own here
 function State.set(field, value)
     State[field] = value
     if field == "page" then
-        State.at, State.big = 1, false
+        State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
         if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
