@@ -8,7 +8,7 @@ C_Texture = { GetAtlasInfo = function() return {} end }
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -101,7 +101,7 @@ local function find(frame, caption)
         end
     end
 end
-local function offer() for _, kid in ipairs(bar().kids) do if kid.kids[1] and kid.kids[1].text and not kid.scripts.OnClick then return kid.shown and plainText(kid.kids[1].text) or nil, kid end end end
+local function offer() for _, kid in ipairs(bar().kids) do if kid.kids[2] and kid.kids[2].text and not kid.scripts.OnClick then return kid.shown and plainText(kid.kids[2].text) or nil, kid end end end
 local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
@@ -115,7 +115,7 @@ loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.tex
 active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; ns.Run.changed(active()); tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}; ns.Run.changed(active())
 local totals, asked = ns.Run.totals, 0; local value = ns.Run.value; ns.Run.value = function(...) asked = asked + 1; return value(...) end; wait(1); local first = asked; wait(1); wait(1); same(asked, first, "added up again only after a change"); ns.Run.value = value
 
-assert(bar().kids[1].blink.playing, "the dot blinks"); bar().kids[1].blink.playing = false
+assert(bar().kids[2].blink.playing, "the dot blinks"); bar().kids[2].blink.playing = false
 
 -- Outside a dungeon nothing is offered
 fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
@@ -124,7 +124,7 @@ fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
 click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
 
 -- Record at the door, then a dungeon whose last boss is known
-rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(bar().kids[1].blink.playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
+rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(bar().kids[2].blink.playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.")
@@ -210,7 +210,7 @@ fire("PLAYER_LOGOUT"); load_(false); wait(1); same(bar().point[1], "LEFT"); same
 bar().scripts.OnDragStart(); bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.kids[1].point[3], -16); same(find(panel, "Stop farm").point[5], 16); mouse = 117; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 118; wait(1); same(panel.point[1], "TOP")
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.kids[2].point[3], -16); same(find(panel, "Stop farm").point[5], 16); mouse = 117; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 118; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
 local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)

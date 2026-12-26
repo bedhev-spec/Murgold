@@ -13,6 +13,7 @@ Modern.colors = {
     line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
+Modern.head = 9
 Modern.badge = { 72, 27, -22 }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
@@ -125,6 +126,7 @@ function Modern.panel(frame, kind)
 end
 
 function Modern.card() end -- the side is its ground
+function Modern.ribbon() end
 
 function Modern.window(win, front)
     local ground = shape(win, "LedgerDialogFill", 20, 0)
