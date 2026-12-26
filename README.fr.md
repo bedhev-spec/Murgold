@@ -4,7 +4,7 @@
 
 # Murgold
 
-Murgold enregistre tes farms dans World of Warcraft: Forever et te dit ce qu'ils rapportent : l'or estimé avec les prix de l'hôtel des ventes, et l'or obtenu chez un vendeur.
+Murgold enregistre tes farms dans World of Warcraft: Forever et te dit ce qu'ils rapportent : l'or estimé avec les prix de l'hôtel des ventes, et l'or obtenu chez un vendeur. Il suit aussi l'or réel de ton personnage, de la connexion à la déconnexion.
 
 C'est une première version. Elle n'a été testée que dans un client simulé, pas encore dans le jeu. Son interface est uniquement en français.
 
@@ -16,6 +16,8 @@ Les prix de l'hôtel des ventes viennent d'[Auctionator](https://www.curseforge.
 
 ## Utilisation
 
+### Un farm
+
 1. Tape `/murgold rec` pour commencer un farm. Tu peux le mettre dans une macro.
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps et le lieu.
 3. Tape encore `/murgold rec` pour arrêter. Le résultat s'affiche dans le chat : les deux totaux, l'or par heure avec les prix de l'hôtel des ventes (à partir de 5 minutes), les réparations causées par le farm (non déduites) et les trois ennemis les plus rentables.
@@ -24,9 +26,18 @@ Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne 
 
 `/murgold`, le bouton de la minicarte et la page dans **Options → AddOns** affichent dans le chat le farm en cours, ou comment en commencer un. Glisse le bouton de la minicarte pour le déplacer.
 
-Il n'y a pas encore de fenêtre : les anciens farms sont gardés, mais rien ne les affiche.
+### L'or d'une session
 
-## Comment l'or est compté
+Aucun bouton n'est nécessaire. De la connexion à la déconnexion, Murgold additionne ce que ton personnage gagne et dépense, par raison : quêtes, pièces ramassées, marchands, hôtel des ventes, réparations, courrier, entraîneurs, vols et échanges. Ce qu'il ne peut pas expliquer va dans « Autre ».
+
+- `/murgold gold` affiche la session en cours.
+- À ta prochaine connexion, une ligne donne le résultat de la dernière session.
+
+Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
+
+Il n'y a pas encore de fenêtre : les anciens farms et les anciennes sessions sont gardés, mais rien ne les affiche.
+
+## Comment l'or d'un farm est compté
 
 - Les prix de l'hôtel des ventes sont pris après la commission de 5 %. Le prix du vendeur est utilisé quand il est plus haut, ou quand l'objet ne peut pas être vendu à l'hôtel des ventes ou n'a pas de prix connu.
 - Les prix sont fixés à l'arrêt : un ancien farm garde donc son résultat.
