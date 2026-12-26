@@ -52,7 +52,7 @@ C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.
 -- A dungeon: the numbers, what the total does not say, enemies with a bar as long as their gold
 C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
-assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
+assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); assert(select(3, C.find("1g 00s")).number and not select(3, C.find("en pièces")).number, "the amount in the font of numbers, its words not"); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
 assert(at("Antu'sul × 4")[2] < at("Zombie de Zul'Farrak × 9")[2] and at("Zombie de Zul'Farrak × 9")[2] < at("Récolte et coffres")[2])
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
 same(#bars, 3); same(bars[1][3], 329, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(329 * 1400 / 105000 + .5))); same(bars[3][3], 1); for i, name in ipairs({ "Antu'sul × 4", "Zombie de Zul'Farrak × 9", "Récolte et coffres" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 9) < 1, "behind its name") end
