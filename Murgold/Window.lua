@@ -76,7 +76,7 @@ local function build()
     Large.build(wide)
     band(wide)
 
-    local bottom = Skin.fill(win:CreateTexture(nil, "BORDER"), "head")
+    local bottom = Skin.fill(win:CreateTexture(nil, "BORDER"), "foot")
     bottom:SetPoint("BOTTOMLEFT", 6, 6)
     bottom:SetPoint("BOTTOMRIGHT", -6, 6)
     bottom:SetHeight(FOOT)

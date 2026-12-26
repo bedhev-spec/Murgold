@@ -87,6 +87,17 @@ local on, edge = row("Tanaris"); same(on.on, true); same(edge, true); same(on.na
 -- What is half clear stays so: the bands of the farms in a session
 local patch = MurgoldWindow:CreateTexture(nil, "ARTWORK"); ns.Skin.fill(patch, "band"); assert(math.abs(patch.color[4] - .2) < .01); ns.Skin.fill(patch, "band", .5); same(patch.color[4], .5); ns.Skin.fill(patch, "line"); same(patch.color[4], 1); patch:Hide()
 -- A file that the client cannot read: the text keeps the client's font
-C.broken = true; local plain = ns.Skin.label(MurgoldWindow, 13, "body"); plain:SetText("lisible"); same(plain.text, "lisible"); same(plain.file, nil); C.broken = false
+for _, answer in ipairs({ function() return false end, function() end, function() error("no font") end }) do
+    C.broken = answer; local plain = ns.Skin.label(MurgoldWindow, 13, "body"); plain:SetText("lisible"); C.broken = nil
+    same(plain.text, "lisible"); same(plain.font, 13, "at the right size"); assert(not tostring(plain.file):find("ttf"), plain.file); plain:Hide()
+end
+-- Lines and grounds of the approved pictures
+local function painted(tint, w, h) local n = 0; C.each(function(t) if t.kind == "Texture" and t.color and hex(t.color) == tint then local b = C.box(t); if (not w or b[3] == w) and (not h or b[4] == h) then n = n + 1 end end end, MurgoldWindow); return n end
+local width = C.box(MurgoldWindow)[3] - 12; same(painted("242c30", width), 1, "the ground of the footer"); same(painted("b08a68", width, 1), 1, "copper above it")
+local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Texture" and kid.color and hex(kid.color) == tint and kid.shown ~= false then return true end end return false end
+local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "18292d"), "the open tab is underlined"); assert(not shown(other, "b08a68") and not shown(other, "18292d"))
+assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
+local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
+local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
 
 print("ok")

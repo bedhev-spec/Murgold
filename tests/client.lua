@@ -137,7 +137,7 @@ function A:CreateAnimation() return setmetatable({}, metas.Anim) end
 local F = kinds.FontString
 function F:GetFont() return self.file or self.number and "ARIALN" or "FRIZQT__", self.font, "" end
 function F:SetFont(file, size)
-    if C.broken then return false end -- a file that the client cannot read
+    if C.broken and tostring(file):find("%.ttf$") then return C.broken() end -- a file that the client cannot read
     self.file, self.font, self.stale = assert(file), assert(size), self.text -- the client draws a text again only when it changes
     return true
 end

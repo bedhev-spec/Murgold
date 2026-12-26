@@ -422,7 +422,7 @@ radios()[1].scripts.OnClick(); same(MurgoldDB.theme, nil); theme(true, false, fa
 load_(false); page = pages[#pages]; page.page.scripts.OnShow(); same(ns.Skin.art, ns.Modern); theme(false, true, false, "applied")
 style = 2; page.page.scripts.OnShow(); for _, w in ipairs(radios()) do assert(not w.shown, "gamepad: no choice to click") end; assert(not find("text", "Thème :").shown and not find("text", "Modern").shown)
 radios()[1].scripts.OnClick(); page.page.scripts.OnShow(); assert(not find("text", "Tape /reload pour changer de thème.").shown, "gamepad: no hint alone"); style = 0
-MurgoldDB.theme = "ancien"; load_(false); same(ns.Skin.art, ns.Forever, "a theme that no longer exists"); MurgoldDB.theme = nil
+MurgoldDB.theme = "ancien"; load_(false); same(ns.Skin.art, ns.Forever, "a theme that no longer exists"); same(MurgoldDB.theme, nil, "forgotten, so that the options do not ask for a /reload for ever")
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")

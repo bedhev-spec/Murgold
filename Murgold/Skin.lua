@@ -39,7 +39,9 @@ function Skin.dress(text, size, name)
     if text.size ~= size or text.face ~= font then
         text.size, text.face = size, font
         local file, _, flags = text:GetFont()
-        if not font or text:SetFont(font, size, "") == false then text:SetFont(file, size, flags) end
+        local ok, done
+        if font then ok, done = pcall(text.SetFont, text, font, size, "") end -- a file it cannot read: false, nothing or an error
+        if not (ok and done) then text:SetFont(file, size, flags) end
         if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
         -- The client draws nothing new for a text that stays the same, also in another font or size.
         local words = text:GetText()
@@ -87,4 +89,7 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN") -- the saved choice is there, and nothing is drawn yet
-events:SetScript("OnEvent", function() Skin.use(MurgoldDB.theme) end)
+events:SetScript("OnEvent", function()
+    Skin.use(MurgoldDB.theme)
+    MurgoldDB.theme = Skin.theme -- an unknown one is forgotten: the options would ask for a /reload for ever
+end)
