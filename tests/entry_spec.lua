@@ -55,7 +55,8 @@ fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still lo
 C.press("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
 
 -- A double click on Start farm, with the bar in the same place between the two clicks, stops nothing
-fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); local sx, sy = C.find("Start farm"); C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end; C.click(sx, sy); assert(ns.Recorder.current(), "still going")
+fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); local sx, sy = C.find("Start farm"); sy = sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
+local under = C.box(select(3, C.find("Stop farm")).parent); assert(sx > under[1] and sx < under[1] + under[3] and sy > under[2] and sy < under[2] + under[4], "the second click is on Stop farm"); C.click(sx, sy); assert(ns.Recorder.current(), "still going")
 C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put

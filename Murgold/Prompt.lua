@@ -1,4 +1,4 @@
--- A small panel that asks something and never blocks the game: a text and two buttons.
+-- A small panel that asks something and never blocks the game: a text and two buttons, with or without a name on top.
 local _, ns = ...
 local Skin, Controls = ns.Skin, ns.Controls
 local Prompt = {}
