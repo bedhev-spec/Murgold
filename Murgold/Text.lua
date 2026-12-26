@@ -37,4 +37,4 @@ function Text.item(item, bare)
 end
 
 -- The tooltip of Stop farm, on the bar and in the window.
-Text.STOP_FARM = "Termine ce farm, le garde dans la liste\net affiche l'or avec l'HV et l'or via vendeur.\nUn farm sans butin n'est pas gardé."
+Text.STOP_FARM = "Termine ce farm, le garde dans la liste\net affiche son résultat.\nUn farm sans butin n'est pas gardé."

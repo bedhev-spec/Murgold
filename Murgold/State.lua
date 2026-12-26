@@ -16,6 +16,17 @@ function State.changed() end -- the window puts its own here
 
 local function toPlace() turn(Dungeons.list(State.placeSort), function(one) return one.key == State.place end) end
 
+local function toFarm()
+    State.page, State.tab = "all", "sum"
+    turn(Farms.list("all", State.sort), function(one) return one == State.run end)
+end
+-- Shows a farm, whatever was open.
+function State.farm(run)
+    State.run, State.big, State.ask = run, false, false
+    toFarm()
+    State.changed()
+end
+
 -- Everything the player chooses goes through here.
 function State.set(field, value)
     State[field] = value
@@ -30,8 +41,7 @@ function State.set(field, value)
         State.page, State.big = "places", false
         toPlace()
     elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
-        State.page, State.tab = "all", "sum"
-        turn(Farms.list("all", State.sort), function(one) return one == value end)
+        toFarm()
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
     elseif field == "ses" then State.sesTab, State.all = "one", false end
     State.changed()

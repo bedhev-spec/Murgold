@@ -313,13 +313,13 @@ p = price(4306); same(p.usual, 400); same(p.base, true, "price of the plain item
 p = price(200); same(p.usual, nil, "bound"); local utilities = Auctionator.Utilities; Auctionator.Utilities = nil
 p = price(300); same(p.ah, 12500, "Auctionator changed inside: the price stays"); same(p.usual, nil); Auctionator.Utilities = utilities
 
--- Stop: enemies add up to the total, the run is kept with its prices, the result is in chat
+-- Stop: enemies add up to the total, the run is kept with its prices, one line in chat
 local begun, cheap = active().start, total().ah; goods[4306][6] = 820
 chat = {}; rec(); assert(not active()); same(#MurgoldDB.runs, 1); same(last().stop, time()); same(last().start, begun); same(last().guid, "Player-1"); same(last().rules, 1); same(last().path, nil, "no route in a dungeon"); same(last().id, 1); same(last().who, "Rexxar Mok'Nathal")
 local sum, vendors, ahs = ns.Run.totals(last()), 0, 0
 for _, part in pairs(sum.from) do vendors, ahs = vendors + part.vendor, ahs + part.ah end
 same(vendors, sum.vendor); same(ahs, sum.ah); assert(sum.ah > sum.vendor); assert(sum.ah > cheap, "the prices of the moment of Stop")
-assert(said("Or estimé avec HV : " .. ns.Prices.money(sum.ah):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) and said("Or via vendeur : ") and said("Antu'sul x1"), table.concat(chat, "\n"))
+same(#chat, 1); assert(said("farm terminé, Zul'Farrak, 2 h 01."), chat[1]); same(ns.Recorder.done, last(), "for the panel")
 goods[4306][6] = 999999; same(ns.Run.totals(last()).ah, sum.ah, "old runs keep their prices")
 
 -- Route in the open world, time at each group size, times of day, and repairs
@@ -340,15 +340,15 @@ wear(1, 38, 32); wear(1, 37, 39); same(farm.repair, 109, "a merchant's discount 
 wear(1, 50, 0); same(farm.repair, 109, "repaired"); wear(1, 20, 500, "old helm"); same(farm.repair, 109, "other item"); wear(1, 19, nil); same(farm.repair, 109, "cost not known yet"); wear(1, 18, 540); same(farm.repair, 149, "counted later")
 wear(1, 17, 500); same(farm.repair, 149, "more wear, read at a discount: never less")
 level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200); level = ""; wear(5, 45, 80); same(farm.repair, 229, "level-up, then a death")
-open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 2); same(last().repair, 229); assert(said("Réparations causées par ce farm : 2s 29c"))
+open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 2); same(last().repair, 229)
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
 rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, count = 1, from = { corpse(3, 1), 1 } }, { id = 200, count = 1, from = { corpse(3, 1), 1 } } })
 got(400); got(100); got(200); close(); now = now + 280; chat = {}; rec()
-assert(said("1 objet(s) sans prix HV") and not said("par heure"), table.concat(chat, "\n")); same(last().items[2].unsellable, true)
-rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec(); assert(said("par heure") and not said("sans prix HV"))
+same(last().items[2].unsellable, true)
+rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec(); assert(ns.Run.rate(1, last().seconds), "five minutes are enough")
 
 -- Another zone before the first loot; what a stopped farm still expected is not for the next one
 rec(); world.zone, world.map = "Féralas", 1444; fire("ZONE_CHANGED_NEW_AREA"); same(active().place, "Féralas"); world.zone, world.map = "Tanaris", 1449
@@ -382,7 +382,7 @@ table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { cor
 
 -- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
 loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
-assert(said("1 objet(s) sans prix") and said("Auctionator n'est pas chargé")); same(last().id, 5)
+same(last().noAH, true); same(last().id, 5)
 loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].vendor, 150, "loaded after Stop"); same(ns.Run.totals(last()).vendor, 150)
 
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
