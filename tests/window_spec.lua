@@ -31,7 +31,7 @@ load_(true); seconds(600); change(12000); change(-2000); ns.open()
 -- Sessions: the newest first, with the amounts of each
 assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
-assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s à la connexion") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
+assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s au début") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
 C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time

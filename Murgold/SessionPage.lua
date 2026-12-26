@@ -67,7 +67,7 @@ end
 function SessionPage.one(c)
     local of = State.ses
     local earned, spent = Purse.totals(of)
-    local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "à la connexion") })
+    local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
     return reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
 end
 
