@@ -1,0 +1,42 @@
+**English** · [Français](README.fr.md)
+
+<img src="logo/c.png" alt="Murgold logo: a murloc farmer with a straw hat, a gold coin and golden wheat" width="160">
+
+# Murgold
+
+Murgold records your farms in World of Warcraft: Forever and tells you what they brought in: the gold estimated with auction house prices, and the gold you would get from a vendor.
+
+This is an early version. It has only been tested in a simulated client, not in the game yet. Its interface is in French only.
+
+## Install
+
+There is no release yet. To try it, close the game and copy the `Murgold` folder of this repository into `Interface/AddOns`.
+
+Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Without it, Murgold only gives the vendor result.
+
+## Use
+
+1. Type `/murgold rec` to start a farm. You can put it in a macro.
+2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
+3. Type `/murgold rec` again to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
+
+A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm in progress.
+
+`/murgold`, the button on the minimap and the page in **Options → AddOns** show the farm in progress in chat, or how to start one. Drag the minimap button to move it.
+
+There is no window yet: past farms are saved, but nothing shows them.
+
+## How the gold is counted
+
+- Auction prices are taken after the 5% cut. The vendor price is used when it is higher, or when the item cannot be sold at the auction house or has no known price.
+- Prices are fixed when you stop, so an old farm keeps its result.
+- In a group, only your share of the coin counts.
+- Quest rewards, crafted items, purchases and sales do not count.
+
+## Feedback
+
+Report bugs or suggest improvements in [GitHub Issues](https://github.com/bedhev-spec/Murgold/issues).
+
+## Legal
+
+Murgold is an unofficial fan project. It is not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and Warcraft are trademarks of Blizzard Entertainment, Inc.
