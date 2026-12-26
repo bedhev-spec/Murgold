@@ -25,7 +25,7 @@ local function notes(run)
     end
     local list = {}
     local function add(count, text) if count > 0 then list[#list + 1] = count .. (count > 1 and " objets " or " objet ") .. text end end
-    if not run.noAH then add(missing, "sans prix HV, au prix vendeur") end
+    if Farms.priced(run) then add(missing, "sans prix HV, au prix vendeur") end
     add(chosen, "au prix vendeur, à ta demande")
     return list
 end

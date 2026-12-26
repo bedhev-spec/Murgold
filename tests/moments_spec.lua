@@ -54,4 +54,12 @@ fresh(); local mine = MurgoldDB.open["Player-1"]; ns.Sessions.delete({ guid = "P
 -- The last page disables its button under the mouse: not lit when it comes back
 for i = 4, 12 do MurgoldDB.runs[i] = farm(i, "F" .. i, "world", 90 - i, 3600, { ev = { 60, 1, 0, 10000 } }) end; C.press("Tous les farms"); local next_ = C.press("›"); same(next_.enabled, false); same(next_.over, false)
 
+-- A row pressed, the order changed by a drawing, released: the farm that was pressed
+fresh(); C.wait(5); C.press("Start farm"); C.press("Tous les farms"); C.press("Or %(HV%)"); local first = C.move(C.find("F1")); first.scripts.OnMouseDown(first); for _ = 1, 9 do coin(); C.wait(2) end
+assert(first.name.text ~= "F1", "the farm in progress is first now"); first.scripts.OnClick(first); same(ns.State.run, MurgoldDB.runs[1]); C.press("Date")
+
+-- Start farm goes away under the mouse: not lit when it comes back
+local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Start farm"); same(begin.over, false); C.wait(5)
+shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
+
 print("ok")

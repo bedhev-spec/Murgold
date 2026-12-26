@@ -16,7 +16,8 @@ local COLUMNS = {
     ses = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } },
 }
 local function row(index)
-    local b = Controls.plate(canvas.frame, WIDTH - 28, 54, function() rows[index].click() end)
+    local b = Controls.plate(canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
+    b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
     b:SetPoint("TOPLEFT", 14, -98 - (index - 1) * 56)
     b.dot = b:CreateTexture(nil, "OVERLAY")
     b.dot:SetSize(9, 9)
