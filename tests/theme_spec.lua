@@ -102,4 +102,13 @@ local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.M
 -- Forever: stone over the flat ground, and a ribbon where there is one
 panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); ns.Forever.ribbon(panel, 46); same(#panel.kids, 3); panel:Hide()
 
+-- Art that the client no longer has: the farm bar comes with its Stop button, and at the latest the second farm has its result
+MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); C.wait(5)
+local made, info = CreateFrame, C_Texture.GetAtlasInfo
+CreateFrame = function(...) local frame = made(...); local texture = frame.CreateTexture; frame.CreateTexture = function(...) local one = texture(...); one.SetHorizTile = function() error("gone") end; return one end return frame end
+C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return info(name) end end
+local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop farm"); same(ns.Recorder.current(), nil) end
+farm(); pcall(C.wait, 1); farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
+CreateFrame, C_Texture.GetAtlasInfo = made, info
+
 print("ok")
