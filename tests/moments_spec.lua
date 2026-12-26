@@ -63,4 +63,7 @@ assert(first.name.text ~= "F1", "the farm in progress is first now"); first.scri
 local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Start farm"); same(begin.over, false); C.wait(5)
 shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
 
+-- A list back to front turns round again when a farm starts: the new farm is first
+fresh(); C.press("Tous les farms"); C.press("Date"); assert(ns.State.back.sort); first = C.move(C.find("F1")); assert(first.name.text == "F1"); rec(); C.wait(5); assert(not ns.State.back.sort); assert(select(2, C.find("En cours.*")) < select(2, C.find("F1")), "on top")
+
 print("ok")
