@@ -1,0 +1,103 @@
+-- Safe reads of the client. A secret value becomes nil. Text patterns come from the client's own sentences.
+local _, ns = ...
+local Read = {}
+ns.Read = Read
+
+function Read.plain(value)
+    if issecretvalue and issecretvalue(value) then return nil end
+    return value
+end
+local plain = Read.plain
+
+-- The parts of a client sentence around its %s and %d, as a Lua pattern.
+local function pattern(sentence, text)
+    sentence = sentence:gsub("%%%d%$", "%%"):gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0")
+    return "^" .. sentence:gsub("%%s", text):gsub("%%d", "(%%d+)") .. "$"
+end
+local function match(text, name, capture)
+    local sentence = _G[name]
+    if type(sentence) == "string" then return text:match(pattern(sentence, capture)) end
+end
+
+-- A link holds the player's level: without this, the same item is another one after a level-up.
+local TO_LEVEL = "(item:" .. ("[^:]*:"):rep(8) .. ")%d*"
+function Read.link(link)
+    link = plain(link)
+    return link and (link:gsub(TO_LEVEL, "%1"))
+end
+
+-- Item link and quantity of the player's own loot line. Quest rewards, crafts and purchases use other sentences.
+function Read.lootLine(text)
+    text = plain(text)
+    if type(text) ~= "string" then return end
+    local link, count = match(text, "LOOT_ITEM_SELF_MULTIPLE", "(.+)")
+    if not link then link, count = match(text, "LOOT_ITEM_SELF", "(.+)"), 1 end
+    if link and link:find("|Hitem:%d") then return Read.link(link), tonumber(count) end
+end
+
+-- "12 Or 3 Argent" in copper, or nil.
+function Read.coins(text)
+    text = plain(text)
+    if type(text) ~= "string" then return end
+    local total
+    for name, worth in pairs({ GOLD_AMOUNT = 10000, SILVER_AMOUNT = 100, COPPER_AMOUNT = 1 }) do
+        local word = type(_G[name]) == "string" and _G[name]:match("^%%d(.+)$")
+        local at = word and text:find("%d+" .. word:gsub("%p", "%%%0"))
+        if at then total = (total or 0) + tonumber(text:match("%d+", at)) * worth end
+    end
+    return total
+end
+
+-- Copper in the player's own loot money line. Second value: the line may be one, but its text is not readable.
+-- Third: it is the player's share of a group's coin.
+function Read.moneyLine(text)
+    if plain(text) == nil then return nil, true end
+    for _, name in ipairs({ "YOU_LOOT_MONEY_GUILD", "YOU_LOOT_MONEY", "LOOT_MONEY_SPLIT_GUILD", "LOOT_MONEY_SPLIT" }) do
+        local coins = match(text, name, "(.+)")
+        if coins then
+            local copper = Read.coins(coins)
+            return copper, copper == nil, name:find("SPLIT") ~= nil
+        end
+    end
+end
+
+-- "creature" and its id, or another kind of loot source: "gather", "bag", "other".
+function Read.source(guid)
+    guid = plain(guid)
+    if type(guid) ~= "string" then return "other" end
+    local kind = guid:match("^%a+")
+    if kind == "Creature" or kind == "Vehicle" then
+        local id = tonumber(guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)"))
+        if id then return "creature", id end
+    end
+    return kind == "GameObject" and "gather" or kind == "Item" and "bag" or "other"
+end
+
+function Read.itemID(link) return tonumber(link:match("item:(%d+)")) end
+
+-- Name of a creature: learned before, then the game, DungeonJournal and Blackthornes. guid may be nil.
+function Read.npcName(id, guid)
+    local name = MurgoldDB.npc[id]
+    if name then return name end
+    if guid and plain(UnitGUID("target")) == guid then name = plain(UnitName("target")) end
+    if not name and guid and C_TooltipInfo then
+        local ok, text = pcall(function() return plain(C_TooltipInfo.GetHyperlink("unit:" .. guid).lines[1].leftText) end)
+        name = ok and text
+    end
+    if type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
+        MurgoldDB.npc[id] = name
+        return name
+    end
+    local journal, farmer = ForeverDungeonJournalDB, BlackthornesFarmer
+    return type(journal) == "table" and type(journal.runLogNames) == "table" and journal.runLogNames[id]
+        or type(farmer) == "table" and type(farmer.FOREVER_NPC_NAMES) == "table" and farmer.FOREVER_NPC_NAMES[id]
+        or type(farmer) == "table" and type(farmer.NPC_NAMES) == "table" and farmer.NPC_NAMES[id]
+        or "Créature #" .. id
+end
+
+-- "dungeon" or "world", name, instance id.
+function Read.place()
+    local name, kind, _, _, _, _, _, id = GetInstanceInfo()
+    if IsInInstance() and (plain(kind) == "party" or plain(kind) == "raid") then return "dungeon", plain(name) or "Donjon", plain(id) end
+    return "world", plain(GetRealZoneText()) or "Monde ouvert"
+end

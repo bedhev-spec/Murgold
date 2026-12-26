@@ -1,0 +1,357 @@
+-- Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local now, clock, chat, frames = 1000, 1790000000, {}, {}
+local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000, false, false, true
+
+function issecretvalue(v) return hidden[v] == true end
+-- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
+local quiet = {}
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show"):gmatch("%a+") do quiet[name] = function() end end
+local function widget(name)
+    local w = { events = {}, scripts = {}, name = name, shown = true }
+    function w:RegisterEvent(event) self.events[event] = true end
+    function w:SetScript(kind, fn) self.scripts[kind] = fn end
+    w.HookScript = w.SetScript
+    function w:SetText(text) self.text = text end
+    function w:SetPoint(...) self.point = { ... } end
+    function w:SetShown(on) assert(type(on) == "boolean"); self.shown = on end
+    function w:Hide() self.shown = false end
+    function w:IsShown() return self.shown end
+    function w:CreateTexture() self.icon = widget(); return self.icon end
+    function w:CreateFontString() local text = widget(); frames[#frames + 1] = text; return text end
+    function w:RegisterForDrag(button) self.drag = button end
+    function w:SetVertexColor(tint) self.tint = tint end
+    return setmetatable(w, { __index = quiet })
+end
+function CreateFrame(_, name) local w = widget(name); frames[#frames + 1] = w; return w end
+Minimap, GameTooltip, UIParent = widget(), widget(), widget()
+function Minimap:GetWidth() return 200 end
+function Minimap:GetHeight() return 200 end
+function Minimap:GetCenter() return 500, 400 end
+function Minimap:GetEffectiveScale() return 2 end
+math.atan2 = math.atan2 or math.atan
+C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "0.2.0" end }
+local pages, combat, unapplied, style = {}, false, false, 0
+Settings = { RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name }, "layout" end,
+    RegisterAddOnCategory = function(category, more) assert(more == nil); pages[#pages + 1] = category end }
+SettingsPanel = widget()
+function SettingsPanel:Close(quiet) assert(quiet == true); self.shown = false end
+function SettingsPanel:HasUnappliedSettings() return unapplied end
+function InCombatLockdown() return combat end
+C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
+SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
+function strtrim(text) return text:match("^%s*(.-)%s*$") end
+function GetTime() return now end
+function time() return clock + math.floor(now) end
+function GetMoney() return gold end
+function IsInGroup() return grouped end
+function IsFishingLoot() return fishing end
+function UnitGUID(unit) return unit == "player" and world.me or world.target end
+function GetUnitName() return "Rexxar Mok'Nathal" end -- both name parts; UnitName may give the first only
+function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName end
+function IsInInstance() return world.kind ~= "none" end
+function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
+function GetRealZoneText() return world.zone end
+local members, spot, taxi, tick, gear = 0, nil, false, nil, {}
+C_Map = { GetBestMapForUnit = function() return world.map end,
+    GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
+C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end }
+function GetNumGroupMembers() return members end
+function UnitOnTaxi() return taxi end
+function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot].link end
+function GetInventoryItemDurability(slot) if gear[slot] then return gear[slot].now, gear[slot].max end end
+Enum = { InputDeviceInterfaceType = { Gamepad = 2 }, LootSlotType = { None = 0, Item = 1, Money = 2, Currency = 3 }, TooltipDataLineType = { SellPrice = 11 } }
+LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE = "Vous recevez le butin : %s.", "Vous recevez le butin : %sx%d."
+YOU_LOOT_MONEY, LOOT_MONEY_SPLIT = "Vous ramassez %s", "Votre part du butin est de %s."
+GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Or", "%d Argent", "%d Cuivre"
+
+-- name, quality, sell, class, bind, auction, tooltip price when it differs
+local goods = {
+    [4306] = { "Etoffe de soie", 1, 150, 7, 0, 420 }, [100] = { "Dent", 0, 640, 15, 0, 9999 },
+    [200] = { "Heaume", 3, 9800, 4, 1, 50000 }, [300] = { "Bâton", 2, 14200, 2, 2, 12500 },
+    [11288] = { "Baguette", 2, 1535, 2, 2, nil, 1 }, [400] = { "Coffret", 1, 25, 15, 0 },
+}
+local level = "" -- of the player, in every link of the client; Murgold drops it
+local function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::" .. level .. ":::::|h[" .. goods[id][1] .. "]|h|r" end
+local function good(text) return goods[tonumber(text:match("item:(%d+)"))] end
+C_Item = {
+    GetItemInfo = function(text)
+        local g = good(text)
+        if not loaded then return end
+        return g[1], text, g[2], 1, 1, "", "", 20, "", 1, g[3], g[4], 0, g[5]
+    end,
+    RequestLoadItemDataByID = function() end,
+}
+C_TooltipInfo = { GetInventoryItem = function(_, slot) return { lines = {}, repairCost = gear[slot].cost } end, GetHyperlink = function(text)
+    if text:find("^unit:") then return world.kind == "none" and { lines = { { leftText = "Bandit" } } } or nil end
+    local g = good(text)
+    return { lines = { { type = 0 }, { type = 11, price = g[7] or g[3] } } }
+end }
+Auctionator = { API = { v1 = {
+    GetAuctionPriceByItemLink = function(who, text) assert(who == "Murgold"); return good(text)[6] end,
+    GetAuctionAgeByItemLink = function() return 2 end,
+} } }
+-- Item 300 is known by its version ("of the Bear"), 4306 has no version price, only the plain item's
+local past = { ["300"] = { 12500, 11000, 90000, 12000 }, ["4306"] = { 420, 380, 400 }, ["100"] = { 9999 } }
+Auctionator.Utilities = { DBKeyFromLink = function(text, callback)
+    local id = text:match("item:(%d+)"); callback(id == "4306" and { "gr:4306:1", id } or { id })
+end }
+Auctionator.Database = {
+    GetPrice = function(_, key) return past[key] and past[key][1] end,
+    GetPriceHistory = function(_, key) local days = {}; for i, low in ipairs(past[key]) do days[i] = { minSeen = low, maxSeen = low + 5, available = 10 * i } end; return days end,
+}
+
+function GetNumLootItems() return #slots end
+function GetLootSlotType(i) return slots[i].coin and 2 or 1 end
+function GetLootSlotInfo(i) return 1, slots[i].coin or "x", slots[i].count or 0 end
+function GetLootSlotLink(i) return slots[i].id and link(slots[i].id) end
+function GetLootSourceInfo(i) return (table.unpack or unpack)(slots[i].from or {}) end
+
+local function corpse(id, n) return "Creature-0-4621-209-76516-" .. id .. "-0000" .. n end
+local function fire(name, ...) for _, f in ipairs(frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+local function open(list) slots = list; fire("LOOT_READY", true); fire("LOOT_OPENED", true, false) end
+local function close() slots = {}; fire("LOOT_CLOSED") end
+local function got(id, n)
+    fire("CHAT_MSG_LOOT", n and n > 1 and LOOT_ITEM_SELF_MULTIPLE:gsub("%%s", (link(id):gsub("%%", "%%%%"))):gsub("%%d", n) or (LOOT_ITEM_SELF:gsub("%%s", link(id))))
+end
+local function coin(text) fire("CHAT_MSG_MONEY", (text)) end
+local function said(text) for _, line in ipairs(chat) do if line:find(text, 1, true) then return true end end end
+local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
+
+local ns
+local function load_(login)
+    ns, frames = {}, {}
+    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Recorder", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
+end
+local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
+local function active() return MurgoldDB.active[world.me] end
+local function total() return ns.Run.totals(active()) end
+local function last() return MurgoldDB.runs[#MurgoldDB.runs] end
+local function source(run, key) for i, from in ipairs(run.from) do if from.npc == key or from.kind == key then return i, from end end end
+local function goldOf(key) local run = active(); local i = source(run, key); local part = i and ns.Run.totals(run).from[i]; return part and part.vendor or 0 end
+
+world = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris", map = 1446 }
+load_(true)
+assert(MurgoldDB.v == 1 and #MurgoldDB.runs == 0)
+
+-- Nothing is recorded without Record; an empty run is not kept
+open({ { coin = "1 Or", from = { corpse(10, 1), 1 } } }); close(); assert(not active())
+rec(); assert(active(), "started"); rec()
+assert(not active() and #MurgoldDB.runs == 0 and said("non gardé"), "empty run")
+
+-- Double click
+rec(); SlashCmdList.MURGOLD("rec"); assert(active(), "the second press of a double click does nothing")
+
+-- Record outside, then walk in: the run takes the dungeon, until the first loot
+same(active().place, "Tanaris"); same(active().kind, "world")
+world.kind, world.name, world.id, world.map = "party", "Zul'Farrak", 209, 219
+now = now + 60; fire("PLAYER_ENTERING_WORLD", false, false)
+same(active().place, "Zul'Farrak"); same(active().kind, "dungeon"); same(active().instance, 209)
+same(active().zones[1446], 60, "time before the door")
+
+-- Alone: coin once, though READY and OPENED both read, and though the money line comes too
+local a = corpse(8127, 1)
+open({ { coin = "1 Argent\n20 Cuivre", from = { a, 120 } }, { id = 4306, count = 3, from = { a, 3 } } })
+coin("Vous ramassez 1 Argent, 20 Cuivre"); got(4306, 3); close()
+same(total().coin, 120, "coin once"); same(total().vendor, 120 + 450, "loot")
+same(total().ah, 120 + 399 * 3, "auction after the cut"); same(goldOf(8127), 570, "all from the corpse")
+-- Opened again: no coin twice, still one corpse
+open({ { coin = "1 Argent\n20 Cuivre", from = { a, 120 } } }); close()
+same(total().coin, 120); local _, from = source(active(), 8127); same(from.looted, 1, "one corpse")
+
+-- A level-up between two of the same item
+local rows = #active().items
+level = "41"; open({ { id = 4306, count = 1, from = { corpse(9, 1), 1 } } }); got(4306); close()
+level = "42"; open({ { id = 4306, count = 1, from = { corpse(9, 2), 1 } } }); got(4306); close(); level = ""
+same(goldOf(9), 300); same(#active().items, rows, "still one item")
+
+-- A respawn with the GUID of a corpse from half an hour ago
+local twin = corpse(7, 1)
+for _ = 1, 2 do open({ { coin = "5 Cuivre", from = { twin, 5 } } }); close(); now = now + 1800 end
+same(goldOf(7), 10); _, from = source(active(), 7); same(from.looted, 2, "two creatures")
+
+-- Pick Pocket, then the corpse of the same creature
+local thief = corpse(8, 1)
+open({ { coin = "7 Cuivre", from = { thief, 7 } } }); close(); open({ { coin = "9 Cuivre", from = { thief, 9 } } }); close()
+same(goldOf(8), 16, "pocket and corpse"); _, from = source(active(), 8); same(from.looted, 1)
+
+-- Area loot: three corpses in one slot
+local b, c, d = corpse(20, 1), corpse(20, 2), corpse(30, 1)
+open({ { coin = "60 Cuivre", from = { b, 10, c, 20, d, 30 } }, { id = 4306, count = 6, from = { b, 1, c, 2, d, 3 } } })
+got(4306, 6); close()
+same(goldOf(20), 30 + 450, "two corpses of one kind"); same(goldOf(30), 30 + 450, "the third")
+_, from = source(active(), 20); same(from.looted, 2)
+
+-- Bags full: only what was received counts; the rest later
+local e = corpse(40, 1)
+open({ { id = 300, count = 1, from = { e, 1 } } }); close(); same(goldOf(40), 0, "seen, not received")
+now = now + 200; open({ { id = 300, count = 1, from = { e, 1 } } }); got(300); close()
+same(goldOf(40), 14200, "received later, once"); same(select(2, ns.Run.value(active(), ns.Run.item(active(), link(300)), 1)), 14200, "vendor pays more than the auction house")
+
+-- A roll won four minutes later goes to its corpse; six minutes later it does not
+local f = corpse(50, 1)
+open({ { id = 200, count = 1, from = { f, 1 } } }); close(); now = now + 240; got(200); same(goldOf(50), 9800, "roll")
+local g = corpse(60, 1)
+open({ { id = 200, count = 1, from = { g, 1 } } }); close(); now = now + 360;
+got(200); same(goldOf(60), 0, "too late"); same(goldOf("other"), 9800)
+
+-- The line before its window
+now = now + 10; got(100); same(goldOf("other"), 9800 + 640)
+open({ { id = 100, count = 1, from = { corpse(70, 1), 1 } } }); close()
+same(goldOf(70), 640, "moved to its corpse"); same(goldOf("other"), 9800); _, from = source(active(), 70); same(from.looted, 1)
+
+-- Lines that are not loot, and other players' loot
+local before = total().vendor
+fire("CHAT_MSG_LOOT", "Vous recevez l'objet : " .. link(300) .. "."); fire("CHAT_MSG_LOOT", "Jaina reçoit le butin : " .. link(300) .. ".")
+coin("Jaina ramasse 5 Or"); gold = gold + 7000; fire("PLAYER_MONEY"); same(total().vendor, before, "quest, trade, sale")
+
+-- A container and a disenchant from the bags
+open({ { coin = "3 Or", from = { "Item-1-2-3", 1 } }, { id = 4306, count = 2, from = { "Item-1-2-3", 2 } } }); got(4306, 2); close()
+slots = { { id = 4306, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); got(4306); close()
+same(total().vendor, before, "from the bags")
+
+-- Chest, fishing
+open({ { id = 4306, count = 1, from = { "GameObject-0-1-2-3-4-5", 1 } } }); got(4306); close(); same(goldOf("gather"), 150)
+fishing = true; open({ { id = 4306, count = 1, from = { "GameObject-0-1-2-3-9-5", 1 } } }); got(4306); close(); fishing = false; same(goldOf("fish"), 150)
+
+-- In a group: the share of the line, not the coin of the window
+grouped = true; now = now + 100
+local h = corpse(80, 1)
+open({ { coin = "5 Argent", from = { h, 500 } } }); coin("Votre part du butin est de 1 Argent, 5 Cuivre."); close(); same(goldOf(80), 105, "share")
+now = now + 60; coin("Votre part du butin est de 2 Argent."); same(goldOf("other"), 9800 + 200, "a groupmate's corpse")
+-- The line hidden by the client: the change of gold, before or after it
+local secret = "Votre part du butin est de 9 Or."; hidden[secret] = true
+open({ { coin = "5 Argent", from = { corpse(81, 1), 500 } } }); coin(secret); gold = gold + 111; fire("PLAYER_MONEY"); close(); same(goldOf(81), 111, "line, then gold")
+open({ { coin = "5 Argent", from = { corpse(82, 1), 500 } } }); gold = gold + 222; fire("PLAYER_MONEY"); coin(secret); close(); same(goldOf(82), 222, "gold, then line")
+now = now + 30; gold = gold + 5000; fire("PLAYER_MONEY"); same(goldOf("other"), 10000, "a sale alone never counts")
+grouped = false
+
+-- What was received is not expected again, whether the window is read twice or the corpse opened again
+now = now + 400
+slots = { { id = 4306, count = 1, from = { corpse(83, 1), 1 } } }; fire("LOOT_READY"); got(4306); fire("LOOT_OPENED", true, false); close()
+now = now + 10; got(4306); same(goldOf(83), 150, "read twice"); same(goldOf("other"), 10150)
+open({ { id = 11288, count = 1, from = { corpse(84, 1), 1 } } }); close(); open({ { id = 11288, count = 1, from = { corpse(84, 1), 1 } } }); got(11288); close()
+now = now + 10; got(11288); same(goldOf(84), 1, "opened again"); same(goldOf("other"), 10151)
+-- Coin from a container, in a group, when the client names no source
+grouped, before = true, total().vendor
+slots = { { coin = "5 Argent", from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); coin("Vous ramassez 5 Argent"); same(total().vendor, before)
+coin("Votre part du butin est de 3 Cuivre."); close(); same(total().vendor, before + 3, "a share while a container is open")
+grouped = false
+
+-- Hidden sources and hidden lines do no harm
+local mask = corpse(90, 1); hidden[mask] = true
+open({ { id = 4306, count = 1, from = { mask, 1 } } }); got(4306); close(); same(goldOf("other"), 10304, "hidden corpse")
+local line = LOOT_ITEM_SELF:gsub("%%s", link(300)); hidden[line] = true; fire("CHAT_MSG_LOOT", line); same(goldOf("other"), 10304)
+
+-- Bosses: both events for one kill, a wipe, and the same boss again later
+fire("ENCOUNTER_END", 594, "Antu'sul", 1, 5, 1); fire("BOSS_KILL", 594, "Antu'sul"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); same(#active().boss, 1)
+now = now + 900; fire("BOSS_KILL", 594, "Antu'sul"); same(#active().boss, 2)
+
+-- After the first loot the place stays
+world.kind, world.name, world.id, world.map, world.zone = "none", "Kalimdor", 1, 1446, "Tanaris"
+fire("PLAYER_ENTERING_WORLD", false, false); same(active().place, "Zul'Farrak")
+
+-- /reload, then a real login after a night: offline time does not count
+local seconds, vendor = active().seconds + 10, total().vendor; now = now + 10; fire("PLAYER_LOGOUT"); same(active().seconds, seconds, "time kept at logout")
+load_(false); same(active().seconds, seconds); same(total().vendor, vendor)
+fire("PLAYER_LOGOUT"); now = now + 30000; chat = {}; load_(true); assert(said("farm en cours : Zul'Farrak")); same(active().seconds, seconds, "night")
+-- The character hidden at login: no error, nothing recorded to nobody, and the run comes back at the next loading screen
+local me = world.me; hidden[me] = true; fire("PLAYER_LOGOUT"); now = now + 500; chat = {}; load_(true); rec(); assert(said("cache encore ton personnage"))
+hidden[me] = nil; now = now + 40; fire("PLAYER_ENTERING_WORLD", false, false); same(active().seconds, seconds, "hidden time does not count"); same(total().vendor, vendor)
+now = now + 7; fire("PLAYER_LOGOUT"); seconds = seconds + 7; same(active().seconds, seconds, "recording again")
+-- Another character has its own run
+world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor)
+MurgoldDB.active["Player-2"] = nil
+
+-- Names: the game in the open world, then the other addons, then the number
+same(ns.Read.npcName(8127), "Créature #8127")
+BlackthornesFarmer = { FOREVER_NPC_NAMES = { [203139] = "New" }, NPC_NAMES = { [8127] = "Antu'sul EN" } }; same(ns.Read.npcName(203139), "New"); same(ns.Read.npcName(8127), "Antu'sul EN")
+ForeverDungeonJournalDB = { runLogNames = { [8127] = "Antu'sul" } }; same(ns.Read.npcName(8127), "Antu'sul")
+same(ns.Read.npcName(555, corpse(555, 1)), "Bandit"); same(MurgoldDB.npc[555], "Bandit", "learned")
+
+-- Prices: gray and bound items never use the auction house; the tooltip wins; no Auctionator price
+local run = active()
+for id, ah in pairs({ [100] = 640, [200] = 9800, [11288] = 1, [4306] = 399 }) do
+    local i = ns.Run.item(run, link(id)); assert(ns.Prices.read(run.items[i])); same(select(2, ns.Run.value(run, i, 1)), ah, goods[id][1])
+end
+
+-- What Auctionator will forget
+local function price(id) local item = run.items[ns.Run.item(run, link(id))]; assert(ns.Prices.read(item)); return item end
+local p = price(300); same(p.usual, 12250, "middle of four days, not the absurd one"); same(p.days, 4); same(p.listed, 10); same(p.base, nil)
+p = price(4306); same(p.usual, 400); same(p.base, true, "price of the plain item"); same(p.ah, 420)
+p = price(200); same(p.usual, nil, "bound"); local utilities = Auctionator.Utilities; Auctionator.Utilities = nil
+p = price(300); same(p.ah, 12500, "Auctionator changed inside: the price stays"); same(p.usual, nil); Auctionator.Utilities = utilities
+
+-- Stop: enemies add up to the total, the run is kept with its prices, the result is in chat
+local begun = active().start
+chat = {}; rec(); assert(not active()); same(#MurgoldDB.runs, 1); same(last().stop, time()); same(last().start, begun); same(last().guid, "Player-1"); same(last().rules, 1); same(last().path, nil, "no route in a dungeon"); same(last().id, 1); same(last().who, "Rexxar Mok'Nathal")
+local sum, vendors, ahs = ns.Run.totals(last()), 0, 0
+for _, part in pairs(sum.from) do vendors, ahs = vendors + part.vendor, ahs + part.ah end
+same(vendors, sum.vendor); same(ahs, sum.ah); assert(sum.ah > sum.vendor)
+assert(said("Or estimé avec HV : " .. ns.Prices.money(sum.ah):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) and said("Or via vendeur : ") and said("Antu'sul x1"), table.concat(chat, "\n"))
+goods[4306][6] = 999999; same(ns.Run.totals(last()).ah, sum.ah, "old runs keep their prices")
+
+-- Route in the open world, time at each group size, times of day, and repairs
+world.kind, world.zone, world.map, spot = "none", "Tanaris", 1446, { 0.5, 0.25 }
+gear = { [1] = { link = "helm", now = 40, max = 50, cost = 30 }, [2] = { link = "neck" }, [16] = { link = "axe", now = 50, max = 50, cost = 0 } }
+rec(); local farm = active(); same(farm.kind, "world"); local t0 = now
+local function step(x, y) now = now + 3; spot = x and { x, y }; tick() end
+step(0.501, 0.25); step(0.51, 0.25); step(nil); taxi = true; step(0.9, 0.9); taxi = false; world.map = 1449; step(0.1, 0.1)
+same(#farm.path, 2, "one part for each map"); same(farm.path[1].map, 1446); same(table.concat(farm.path[1], " "), "0 5000 2500 6 5100 2500"); same(table.concat(farm.path[2], " "), "15 1000 1000")
+local masked = 0.777; hidden[masked] = true; step(masked, 0.5); same(#farm.path[2], 3, "hidden position")
+world.kind = "party"; step(0.3, 0.3); world.kind = "none"; same(#farm.path[2], 3, "inside a dungeon")
+now = t0 + 60; members = 3; fire("GROUP_ROSTER_UPDATE"); now = now + 30; members = 0; fire("GROUP_ROSTER_UPDATE"); now = now + 10; fire("PLAYER_LOGOUT")
+same(farm.party[1], 70, "alone"); same(farm.party[3], 30, "three")
+now = now + 5000; load_(true); farm = active(); same(farm.clock[1], 0); same(farm.clock[2], farm.start); same(farm.clock[3], 100); same(farm.clock[4], time())
+local function wear(slot, durability, cost, name) gear[slot] = { link = name or gear[slot].link, now = durability, max = 50, cost = cost }; fire(name and "PLAYER_EQUIPMENT_CHANGED" or "UPDATE_INVENTORY_DURABILITY") end
+same(farm.repair, 0, "worn before the run"); wear(1, 38, 36); same(farm.repair, 6); wear(16, 45, 100); same(farm.repair, 106)
+wear(1, 38, 32); wear(1, 37, 39); same(farm.repair, 109, "a merchant's discount is not wear")
+wear(1, 50, 0); same(farm.repair, 109, "repaired"); wear(1, 20, 500, "old helm"); same(farm.repair, 109, "other item"); wear(1, 19, nil); same(farm.repair, 109, "cost not known yet"); wear(1, 18, 540); same(farm.repair, 149, "counted later")
+wear(1, 17, 500); same(farm.repair, 149, "more wear, read at a discount: never less")
+level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200); level = ""; wear(5, 45, 80); same(farm.repair, 229, "level-up, then a death")
+open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 2); same(last().repair, 229); assert(said("Réparations causées par ce farm : 2s 29c"))
+now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
+rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); rec()
+
+-- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
+rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, count = 1, from = { corpse(3, 1), 1 } }, { id = 200, count = 1, from = { corpse(3, 1), 1 } } })
+got(400); got(100); got(200); close(); now = now + 280; chat = {}; rec()
+assert(said("1 objet(s) sans prix HV") and not said("par heure"), table.concat(chat, "\n")); same(last().items[2].unsellable, true)
+rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec(); assert(said("par heure") and not said("sans prix HV"))
+
+-- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
+loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
+assert(said("1 objet(s) sans prix") and said("Auctionator n'est pas chargé")); same(last().id, 5)
+loaded = true
+
+same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
+same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
+same((ns.Prices.money(184005):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "18g 40s")
+-- Minimap button: opens, follows the mouse only while dragged, keeps its place
+local function find(key, value) for _, f in ipairs(frames) do if f[key] == value then return f end end end
+load_(false)
+local mini, opened = find("name", "MurgoldMinimapButton"), 0
+chat = {}; mini.scripts.OnClick(); assert(said("/murgold rec"), "opens something before the window exists")
+ns.open = function() opened = opened + 1 end
+mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
+function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2
+same(mini.drag, "LeftButton"); mini.scripts.OnDragStart(); mini.scripts.OnUpdate(); mini.scripts.OnDragStop(); same(mini.scripts.OnUpdate, nil)
+same(math.floor(MurgoldDB.minimap + 0.5), 45); same(math.floor(mini.point[5] + 0.5), 71); same(math.floor(mini.point[4] + 0.5), 71)
+load_(false); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 71, "same place after /reload")
+mini.scripts.OnEnter(); mini.scripts.OnMouseDown(); assert(mini.icon.tint < 0.9); mini.scripts.OnMouseUp(); same(mini.icon.tint, 1)
+mini.scripts.OnEnter(); assert(mini.icon.tint < 1); mini.scripts.OnLeave(); same(mini.icon.tint, 1)
+function Minimap:GetHeight() return 400 end
+Minimap.scripts.OnSizeChanged(); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 141, "follows the minimap's size")
+
+-- Page in the game's options: opens Murgold, then closes the options when that is safe
+local page, go, note = pages[#pages], find("text", "Ouvrir Murgold"), find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
+same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
+ns.open = function() opened = opened + 1 end
+local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
+press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad")
+local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
+
+print("ok")

@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Murgold
+## Version: 0.2.0
+## Notes: Enregistre tes farms : or estimé avec l'HV et or via vendeur.
+## IconTexture: Interface\AddOns\Murgold\Media\Icon
+## SavedVariables: MurgoldDB
+## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
+Read.lua
+Prices.lua
+Run.lua
+Wear.lua
+Recorder.lua
+Launcher.lua
