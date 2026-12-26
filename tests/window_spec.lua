@@ -61,6 +61,10 @@ do
         C.press(column); same(order(), "New Old None"); same(up, false); C.press(column); same(order(), "Old New None", "no number is last both ways"); same(up, true)
     end
     C.press("Date"); same(order(), "New Old None", "another column starts the usual way")
+    -- Equal amounts: the newest first, both ways. A farm opened from elsewhere is on the page that shows it
+    MurgoldDB.runs = {}; for i = 1, 9 do MurgoldDB.runs[i] = T.farm(i, "Same" .. i, "world", 100 - i, 3600, { ev = { 60, 1, 0, 100 } }) end; ns.Run.changed(saved[1])
+    C.press("Or %(HV%)"); assert(order():find("^Same9 Same8")); C.press("Or %(HV%)"); assert(order():find("^Same9 Same8"))
+    C.press("Date"); C.press("Date"); C.press("Sessions"); ns.State.farm(MurgoldDB.runs[9]); assert(has("2 sur 2")); same(order(), "Same9"); C.press("Date")
     ns.Skin.glyph, MurgoldDB.runs = turned, saved; ns.Run.changed(saved[1]); ns.State.run = nil; ns.Window.draw()
 end
 

@@ -54,6 +54,7 @@ end
 ns.Run.changed(run); ns.open(); press("Ennemis")
 same(listed(), "Antu'sul Bête9 Bête8 Bête7 Bête6 Bête5 Bête4 Bête3"); assert(has("11 ennemis") and has("1 sur 2") and has("Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite."))
 assert((C.find("Antu'sul", 2)), "the first one is open"); assert(has("8 cadavres fouillés") and not has("Résumé") and not has("Butin"))
+C.press("Or %(HV%)"); same(listed(), "Bête1 Bête2 Troll Bête3 Bête4 Bête5 Bête6 Bête7", "back to front"); C.press("Or %(HV%)"); assert((listed():find("^Antu'sul")))
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0, "nothing to delete")
 assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(has("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
 local x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
