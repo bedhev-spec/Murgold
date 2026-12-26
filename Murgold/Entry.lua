@@ -1,4 +1,4 @@
--- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off in the game's options: MurgoldDB.quiet.
+-- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off on the page of the settings: MurgoldDB.quiet.
 local _, ns = ...
 local Read, Recorder, Prompt, Controls, Skin = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin
 local plain = Read.plain
@@ -9,7 +9,7 @@ local inside -- the dungeon the player is in, or ran out of as a ghost: asked on
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
--- Not with a gamepad: its options page has no box to turn the question off.
+-- Not with a gamepad: a click on this panel was never tried with one.
 local function wanted()
     return not MurgoldDB.quiet and not Read.gamepad() and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
 end

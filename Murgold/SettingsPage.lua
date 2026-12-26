@@ -1,6 +1,6 @@
 -- The page of the player's choices, over the list and the detail: the look, the question at a dungeon, and the version.
 local _, ns = ...
-local Skin, Canvas, State = ns.Skin, ns.Canvas, ns.State
+local Read, Skin, Canvas, State = ns.Read, ns.Skin, ns.Canvas, ns.State
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
@@ -22,7 +22,8 @@ function SettingsPage.draw()
         local title = c:text("Réglages", 20, 31, 25, "page")
         c:text("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"), 34 + title:GetStringWidth(), 33, 14, "caption")
         local y = 100
-        for _, group in ipairs(GROUPS) do
+        for index = 1, Read.gamepad() and 1 or #GROUPS do -- the question is never asked with a gamepad
+            local group = GROUPS[index]
             c:text(group.title, 20, y, 14, "heading")
             for _, one in ipairs(group.choices) do
                 y = y + 32

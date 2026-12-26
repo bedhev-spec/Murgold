@@ -39,6 +39,9 @@ MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), 
 assert(chosen("Proposer un farm")); C.press("Ne rien demander"); same(MurgoldDB.quiet, true); assert(chosen("Ne rien demander") and not chosen("Proposer un farm")); open(); assert(chosen("Ne rien demander"))
 C.press("Proposer un farm"); same(MurgoldDB.quiet, nil); assert(chosen("Proposer un farm"))
 
+Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Modern") and not has("Proposer un farm") and not has("Ne rien demander"), "gamepad: never asked")
+C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("Proposer un farm"))
+
 -- Nothing below it answers: a click on what the list has there changes nothing
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 0, 600), farm(2, "Zul'Farrak", "dungeon", 90, 600) }; C.press("Tous les farms"); local run, rx, ry = ns.State.run, C.find(ns.State.run == MurgoldDB.runs[1] and "Zul'Farrak" or "Tanaris")
 local right = C.box(MurgoldWindow)[1] + 184 + 600; C.click(right, ry); assert(ns.State.run ~= run, "the row is that wide"); ns.State.set("run", run)
