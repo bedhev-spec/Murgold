@@ -17,7 +17,7 @@ function FarmPage.graph()
         draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big and Plot.BIG or Plot.SMALL) end }
 end
 
--- Under the numbers: what the auction total does not say by itself, and the repairs.
+-- Under the numbers: what the auction total does not say by itself.
 local function notes(run)
     local missing, chosen = 0, 0
     for _, item in ipairs(run.items) do
@@ -27,7 +27,6 @@ local function notes(run)
     local function add(count, text) if count > 0 then list[#list + 1] = count .. (count > 1 and " objets " or " objet ") .. text end end
     if Farms.priced(run) then add(missing, "sans prix HV, au prix vendeur") end
     add(chosen, "au prix vendeur, à ta demande")
-    if run.repair > 0 then list[#list + 1] = "Réparations " .. money(run.repair) .. ", non déduites" end
     return list
 end
 
@@ -49,6 +48,11 @@ function FarmPage.sum(c)
         c:text(text, 0, y + 9, 13, "muted")
         y = y + 18
     end
+    local extra = (usual and 1 or 0) + #about -- lines that take the place of the last enemies
+    if run.repair > 0 then
+        Blocks.repairs(c, y + 9, run)
+        y, extra = y + 18, extra + 1
+    end
     y = Blocks.graph(c, y, FarmPage.graph())
     local best = {}
     for index, part in pairs(sum.from) do
@@ -57,7 +61,7 @@ function FarmPage.sum(c)
             click = from.npc and function() State.set("mob", from.npc) end }
     end
     table.sort(best, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.name < b.name end)
-    for i = #best, 8 - math.max(0, (usual and 1 or 0) + #about - 2) + 1, -1 do best[i] = nil end
+    for i = #best, 9 - math.max(0, extra - 2), -1 do best[i] = nil end
     return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best)
 end
 

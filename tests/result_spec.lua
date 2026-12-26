@@ -85,7 +85,7 @@ fresh(); was = ns.Farms.numbers; rec(); run = ns.Recorder.current(); ns.Run.add(
 SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(not up()); C.wait(3); ns.Farms.numbers = was; farm(5000, 60); assert(up() and has(money(5000)))
 
 -- The repairs are on the page of the farm too
-farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(has("Réparations " .. money(229) .. ", non déduites"), table.concat(C.texts(), "\n"))
+farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparations " .. money(229) .. " non déduites"), table.concat(C.texts(), "\n")); assert(select(3, C.find(money(229))).number, "in the font of numbers")
 
 -- An error of another addon in the chat keeps neither the prices nor the panel away
 fresh(); local chatted, read, asked = DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read, 0
