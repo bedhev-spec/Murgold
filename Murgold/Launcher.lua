@@ -30,7 +30,9 @@ local function minimapButton()
     b:SetScript("OnMouseDown", shade(.72))
     b:SetScript("OnMouseUp", shade(1))
     b:SetScript("OnDragStart", function() b:SetScript("OnUpdate", follow) end)
-    b:SetScript("OnDragStop", function() b:SetScript("OnUpdate", nil) end)
+    local function drop() b:SetScript("OnUpdate", nil) end
+    b:SetScript("OnDragStop", drop)
+    b:SetScript("OnHide", drop) -- the interface was hidden during the drag
     b:SetScript("OnEnter", function()
         icon:SetVertexColor(.9, .9, .9)
         GameTooltip:SetOwner(b, "ANCHOR_LEFT")

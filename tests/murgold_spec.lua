@@ -395,6 +395,7 @@ ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
 function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2
 same(mini.drag, "LeftButton"); mini.scripts.OnDragStart(); mini.scripts.OnUpdate(); mini.scripts.OnDragStop(); same(mini.scripts.OnUpdate, nil)
+mini.scripts.OnDragStart(); mini.scripts.OnHide(); same(mini.scripts.OnUpdate, nil, "the interface was hidden during the drag")
 same(math.floor(MurgoldDB.minimap + 0.5), 45); same(math.floor(mini.point[5] + 0.5), 71); same(math.floor(mini.point[4] + 0.5), 71)
 load_(false); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 71, "same place after /reload")
 mini.scripts.OnEnter(); mini.scripts.OnMouseDown(); assert(mini.icon.tint < 0.9); mini.scripts.OnMouseUp(); same(mini.icon.tint, 1)

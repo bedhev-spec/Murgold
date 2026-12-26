@@ -58,4 +58,10 @@ world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop far
 C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
 C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
+-- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); same(MurgoldDB.last, "Player-1"); world.me = SECRET
+T.load(false); ns = T.ns(); C.wait(1); assert(ns.Recorder.current() and has("Stop farm"), "/reload"); C.wait(1); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); same(next(MurgoldDB.active), nil)
+-- A login may be another character: not its farm
+world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current(), nil); world.me = "Player-1"
+
 print("ok")

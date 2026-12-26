@@ -78,9 +78,10 @@ local function onBoss(id, name)
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
-local function resume()
+-- last: the character before a /reload, which does not change it.
+local function resume(last)
     if player then return end
-    player = plain(UnitGUID("player"))
+    player = plain(UnitGUID("player")) or last
     run = player and MurgoldDB.active[player]
     if not run then return end
     since = GetTime()
@@ -93,8 +94,8 @@ end
 local function status() say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". /murgold rec pour l'arrêter.") end
 
 -- After a loading screen, or as soon as the game shows the character.
-local function appear()
-    resume()
+local function appear(last)
+    resume(last)
     arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and fresh then
         status()
@@ -175,10 +176,10 @@ end
 
 local events = CreateFrame("Frame")
 local on = {}
-on.PLAYER_LOGIN = resume
-function on.PLAYER_ENTERING_WORLD(login)
+function on.PLAYER_LOGIN() resume() end
+function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
-    appear()
+    appear(reload and MurgoldDB.last or nil)
     onPlace()
 end
 on.PLAYER_UNGHOST = onPlace
