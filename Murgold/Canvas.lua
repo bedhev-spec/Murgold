@@ -87,8 +87,10 @@ local function newArea(frame)
     local wash = area:CreateTexture(nil, "HIGHLIGHT")
     wash:SetAllPoints(area)
     wash:SetColorTexture(1, 1, 1, .06)
-    area:SetScript("OnClick", function() if area.click then area.click() end end)
-    Controls.tip(area, function(tip)
+    -- What was there when the button went down: a drawing before it goes up may put another line under the mouse.
+    area:SetScript("OnMouseDown", function() area.pressed = area.click end)
+    area:SetScript("OnClick", function() if area.pressed then area.pressed() end end)
+    area.show = Controls.tip(area, function(tip)
         if not area.tip then return false end
         tip:SetText(area.tip, unpack(Skin.color.tip))
     end)
@@ -98,6 +100,10 @@ end
 function Canvas:area(x, y, width, height, click, tip)
     local area = self:take("area", newArea, x, y)
     area:SetSize(width, height)
+    local old = area.tip
     area.click, area.tip = click, tip
+    if tip ~= old and GameTooltip:IsOwned(area) then
+        if area:IsMouseOver() then area.show() else GameTooltip:Hide() end -- used again elsewhere
+    end
     return area
 end

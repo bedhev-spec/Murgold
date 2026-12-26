@@ -4,13 +4,16 @@ local Run, Recorder = ns.Run, ns.Recorder
 local Farms = {}
 ns.Farms = Farms
 
--- Auction gold of a farm, or nil when Auctionator was not there to tell the prices.
-local function auction(run, sum) return not run.noAH and sum.ah or nil end
+-- Was Auctionator there to tell the prices? In progress, only now counts.
+function Farms.priced(run)
+    if run.stop then return not run.noAH end
+    return Auctionator ~= nil
+end
 -- Totals, seconds, auction gold and auction gold per hour. Both last ones may be nil.
 function Farms.numbers(run)
     local sum, active, seconds = Run.totals(run), Recorder.current()
     seconds = run == active and seconds or run.seconds
-    local ah = auction(run, sum)
+    local ah = Farms.priced(run) and sum.ah or nil
     return sum, seconds, ah, ah and Run.rate(ah, seconds)
 end
 

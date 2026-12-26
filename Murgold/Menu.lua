@@ -21,7 +21,7 @@ end
 function Menu.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "ground", .8):SetAllPoints(frame)
     local function toggle()
-        Recorder.toggle()
+        if Recorder.current() == State.live then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
         State.changed()
     end
     start = Controls.red(frame, WIDTH - 28, 39, "Start farm", toggle)

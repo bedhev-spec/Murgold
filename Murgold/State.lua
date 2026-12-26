@@ -32,10 +32,20 @@ function State.delete()
     State.set("ask", false)
 end
 
--- A farm that started or stopped since the last drawing, from here, the bar or the macro.
+-- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown.
+function State.resume()
+    State.live = Recorder.current()
+    if State.run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
+end
+
+-- A farm that started, went into a dungeon or stopped since the last drawing, from here, the bar or the macro.
 function State.follow()
     local run = Recorder.current()
-    if run == State.live or State.ask then return end -- the question keeps its farm
+    if State.ask then return end -- the question keeps its farm
+    if run == State.live then
+        if run and State.run == run and State.page ~= "ses" and State.page ~= run.kind then State.page = "all" end
+        return
+    end
     if run then
         State.big, State.run, State.tab, State.at, State.sort = false, run, "sum", 1, "date"
         if State.page ~= run.kind then State.page = "all" end

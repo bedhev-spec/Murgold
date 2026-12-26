@@ -29,15 +29,17 @@ function Controls.movable(frame, key, first, handle)
     handle:SetScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
 end
 
--- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false.
+-- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
 function Controls.tip(frame, fill)
-    frame:HookScript("OnEnter", function()
+    local function show()
         GameTooltip:SetOwner(frame, "ANCHOR_BOTTOM")
         if fill(GameTooltip) ~= false then GameTooltip:Show() else GameTooltip:Hide() end
-    end)
+    end
+    frame:HookScript("OnEnter", show)
     local function hide() if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end
     frame:HookScript("OnLeave", hide)
     frame:HookScript("OnHide", hide)
+    return show
 end
 
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
@@ -53,7 +55,14 @@ local function states(b, paint)
         if b:IsEnabled() then paint("normal") end
     end)
     b:SetScript("OnEnable", function() paint(b.over and "hover" or "normal") end)
-    b:SetScript("OnDisable", function() paint("disabled") end)
+    b:SetScript("OnDisable", function() -- a disabled button may not be told that the mouse left
+        b.over = false
+        paint("disabled")
+    end)
+    b:SetScript("OnHide", function() -- nor a hidden one
+        b.over = false
+        if b:IsEnabled() then paint("normal") end
+    end)
     paint("normal")
 end
 

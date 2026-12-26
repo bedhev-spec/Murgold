@@ -16,7 +16,7 @@ end
 
 function Sessions.delete(of)
     for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
-    if of ~= Purse.current() and of.guid then MurgoldDB.open[of.guid] = nil end
+    if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
 end
 
 -- The farms of a session: { run, from, to }, in seconds since its start. A farm may go on in the next session.
@@ -41,8 +41,8 @@ function Sessions.farms(of)
     return found
 end
 
--- The last 30 days, oldest first: { at, up, down }, then earned and spent by reason. guid: one character, or nil for all.
-function Sessions.days(guid)
+-- The last 30 days, oldest first: { at, up, down }, then earned and spent by reason. ses: only the character of this session, or nil for all.
+function Sessions.days(ses)
     local list, by, now = {}, {}, date("*t")
     for back = 29, 0, -1 do
         local one = { at = time({ year = now.year, month = now.month, day = now.day - back, hour = 12 }), up = 0, down = 0 }
@@ -50,7 +50,7 @@ function Sessions.days(guid)
     end
     local earned, spent = {}, {}
     for _, of in ipairs(Sessions.list()) do
-        for key, day in pairs((not guid or of.guid == guid) and of.days or {}) do
+        for key, day in pairs((not ses or of == ses or ses.guid and of.guid == ses.guid) and of.days or {}) do
             local one = by[key]
             if one then
                 one.up, one.down = one.up + Purse.sum(day.earned), one.down + Purse.sum(day.spent)
