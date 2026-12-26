@@ -31,7 +31,7 @@ Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusqu
 
 Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
 
-Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Pour ne plus le voir, décoche la case sur la page de Murgold dans **Options → AddOns**.
+Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Il ne demande rien avec l'interface manette. Pour ne plus le voir, décoche la case sur la page de Murgold dans **Options → AddOns**.
 
 ### L'or d'une session
 
