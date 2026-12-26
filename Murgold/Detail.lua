@@ -19,38 +19,7 @@ function Detail.build(parent)
     pane = CreateFrame("Frame", nil, parent)
     pane:SetPoint("TOPLEFT", 11, -5)
     pane:SetPoint("BOTTOMRIGHT", -8, 5)
-    local function art(atlas, level)
-        local piece = pane:CreateTexture(nil, "BACKGROUND", nil, level)
-        piece:SetAtlas(atlas)
-        return piece
-    end
-    -- The client's card in three pieces, its grain covered with the brown stone of the list.
-    local middle = art("Legacy-Challenge-Cards-tiled-vertical-Disable", 1)
-    middle:SetPoint("TOPLEFT", 0, -10)
-    middle:SetPoint("BOTTOMRIGHT", 0, 10)
-    for _, edge in ipairs({ "top", "bottom" }) do
-        local atlas = "Legacy-Challenge-Cards-tiled-" .. edge .. "-Disable"
-        local piece = art(atlas, 2)
-        piece:SetPoint(edge:upper() .. "LEFT")
-        piece:SetPoint(edge:upper() .. "RIGHT")
-        piece:SetHeight(C_Texture.GetAtlasInfo(atlas).height)
-    end
-    local stone = pane:CreateTexture(nil, "BACKGROUND", nil, 3)
-    Skin.stone(stone)
-    stone:SetVertexColor(.92, .7, .55)
-    stone:SetPoint("TOPLEFT", 5, -5)
-    stone:SetPoint("BOTTOMRIGHT", -5, 5)
-    -- The ribbon fades out on its right: its left half, and the same half mirrored.
-    local ribbon = "Legacy-Challenge-Cards-Ribbon-Blue"
-    local size = C_Texture.GetAtlasInfo(ribbon)
-    local u, v = 2 / size.width, 2 / size.height -- its empty edge
-    local one, two = art(ribbon, 4), art(ribbon, 4)
-    one:SetTexCoord(u, .5, v, 1 - v)
-    two:SetTexCoord(.5, u, v, 1 - v)
-    one:SetPoint("TOPLEFT", 3, -4)
-    one:SetPoint("BOTTOMRIGHT", pane, "TOP", 0, -50)
-    two:SetPoint("TOPRIGHT", -3, -4)
-    two:SetPoint("BOTTOMLEFT", pane, "TOP", 0, -50)
+    Skin.art.card(pane)
 
     head = Canvas.new(CreateFrame("Frame", nil, pane))
     head.frame:SetPoint("TOPLEFT", 15, 0)
@@ -88,7 +57,7 @@ function Detail.draw()
     local live = of == Recorder.current() or of == Purse.current()
     head:draw(function(c)
         local title = onDays and "30 derniers jours" or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
-        c:text(title, 0, 26, 20, "title", "LEFT", WIDTH - 36)
+        c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - 36)
         if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
         if onDays then
             -- The character of the chosen session, or all of them.
@@ -96,7 +65,7 @@ function Detail.draw()
             for _, one in ipairs({ { true, "Tous" }, { false, Text.who(of) } }) do
                 local label = c:text(one[2], x, 67, 13, State.all == one[1] and "title" or "muted")
                 local width = math.ceil(label:GetStringWidth())
-                if State.all == one[1] then c:rect(x, 75, width, 1, "title") end
+                if State.all == one[1] then c:rect(x, 75, width, 1, "mark") end
                 c:area(x - 2, 58, width + 4, 19, function() State.set("all", one[1]) end)
                 x = x + width + 7
             end
@@ -118,7 +87,7 @@ function Detail.draw()
         if loot then
             local sum, _, ah = Farms.numbers(of)
             c:text(ah and "Total, taxe HV de 5 % déduite" or "Total au vendeur", 0, LOW - 10, 13, "muted")
-            c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "body", "RIGHT")
+            c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
     end)
     for _, one in ipairs(tabs) do

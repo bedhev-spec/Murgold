@@ -1,0 +1,83 @@
+-- The two looks: same parts, same places, each with its own art, colours and fonts. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, has, farm = T.C, T.same, T.has, T.farm
+local ns
+
+-- Both themes have every part and every colour, of the same kind
+T.load(true); ns = T.ns()
+for _, pair in ipairs({ { ns.Forever, ns.Modern }, { ns.Modern, ns.Forever }, { ns.Forever.colors, ns.Modern.colors }, { ns.Modern.colors, ns.Forever.colors } }) do
+    for name, one in pairs(pair[1]) do same(type(pair[2][name]), type(one), "in both: " .. name) end
+end
+for _, theme in ipairs({ ns.Forever, ns.Modern }) do for name, hex in pairs(theme.colors) do assert(hex:match("^%x%x%x%x%x%x$") or hex:match("^%x%x%x%x%x%x%x%x$"), name) end end
+for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Forever, "an unknown name"); same(ns.Skin.theme, nil) end
+ns.Skin.use("modern"); same(ns.Skin.art, ns.Modern); same(ns.Skin.paint("a", "title"), "|cfff2eee5a|r"); same(ns.Skin.paint("a", "band"), "|cffb08a68a|r", "no alpha inside a text"); assert(math.abs(ns.Skin.color.band[4] - .2) < .01)
+ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
+
+-- Everything the addon can show, in one theme. Returns the place of each text, and each art, font and file that was used.
+local function boss(t, id, name) return { t = t, id = id, name = name } end
+local function tour(theme)
+    UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
+    GameTooltip:Hide()
+    MurgoldDB = { v = 1, theme = theme }
+    T.load(true); ns = T.ns()
+    same(ns.Skin.theme, theme)
+    MurgoldDB.npc = { [8127] = "Antu'sul" }
+    MurgoldDB.runs = { farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 60000 }, zones = { [1446] = 3600 }, path = { { map = 1446, 0, 5000, 5000, 60, 5300, 5000, 120, 5300, 5400 } } }),
+        farm(4, "Zul'Farrak", "dungeon", 90, 3600, { ev = { 60, 1, 0, 60000 }, boss = { boss(300, 595, "Theka"), boss(3000, 600, "Ukorz Scalpessable") } }) }
+    local places, used = {}, { atlas = {}, file = {}, font = {} }
+    local function look(where)
+        C.each(function(w)
+            if w.atlas then used.atlas[w.atlas] = true end
+            if w.file then used[w.kind == "FontString" and "font" or "file"][w.file] = true end
+            if w.kind == "FontString" and w.text ~= "" then
+                assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
+                local b = C.box(w)
+                places[#places + 1] = where .. " " .. C.plain(w.text) .. " " .. math.floor(b[2] + b[4] / 2 + .5)
+            end
+        end)
+    end
+    SlashCmdList.MURGOLD(""); look("ses")
+    C.press("Dans le temps"); look("days"); C.press("Session")
+    C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
+    ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
+    ns.State.set("run", MurgoldDB.runs[1]); C.press("Trajet"); look("way"); C.press("Résumé")
+    C.press("Donjons"); C.press("Boss"); look("boss"); C.press("Ennemis"); look("mobs"); C.press("Tous les farms")
+    ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
+    SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
+    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
+    return places, used
+end
+local forever, old = tour(nil)
+local modern, new = tour("modern")
+
+-- Same words at the same heights: only the look changes
+same(#forever, #modern); for i, place in ipairs(forever) do same(modern[i], place) end
+-- Nothing of one theme in the other
+assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); same(next(new.atlas), nil, "no client art in Modern")
+for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
+for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
+local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)
+-- Every file it asks for: package_test checks that the addon has them
+local names = {}
+for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
+table.sort(names); same(table.concat(names, " "), "Gelasio-Regular.ttf Glyphs Icon LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
+
+-- Modern, in detail. The window is still loaded with it.
+local color = ns.Skin.color
+local function hex(c) return ("%02x%02x%02x"):format(math.floor(c[1] * 255 + .5), math.floor(c[2] * 255 + .5), math.floor(c[3] * 255 + .5)) end
+local function button(text, index) local _, _, label = C.find(text, index); return label.parent, label end
+local function ground(b) for _, kid in ipairs(b.kids) do if kid.kind == "Texture" and tostring(kid.file):find("LedgerFlatFill") then return kid end end end
+SlashCmdList.MURGOLD(""); C.press("Tous les farms")
+local start, label = button("Start farm"); same(hex(label.tint), "281b14"); assert(label.file:find("SemiBold")); same(label.shadow[1], 0, "no shadow")
+same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
+local back, text = button("‹"); same(back.enabled, false); same(ground(back).shown, false, "nothing before the first page"); same(hex(text.tint), "889396")
+ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")
+-- The chosen menu entry, row and tab: one at a time
+local function lit(name) return button(name).on end
+assert(lit("Tous les farms") and not lit("Sessions")); local _, entry = button("Tous les farms"); assert(entry.file:find("SemiBold")); _, entry = button("Sessions"); assert(entry.file:find("Regular"))
+local tab, words = button("Butin"); tab.scripts.OnEnter(tab); same(hex(words.tint), "f2eee5"); assert(words.file:find("Regular")); C.press("Butin"); assert(words.file:find("SemiBold")); tab.scripts.OnLeave(tab); same(hex(words.tint), "f2eee5"); C.press("Résumé"); C.move(5, 5); same(hex(words.tint), "b0bcbc"); assert(words.file:find("Regular"))
+-- A file that the client cannot read: the text keeps the client's font
+C.broken = true; local plain = ns.Skin.label(MurgoldWindow, 13, "body"); plain:SetText("lisible"); same(plain.text, "lisible"); same(plain.file, nil); C.broken = false
+
+print("ok")

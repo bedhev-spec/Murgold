@@ -59,9 +59,9 @@ local function paintRoute(self, run, map, art, from, to)
             c:glyph("dot", x - 7, y - 7, 14, "ink")
             c:glyph("dot", x - 5, y - 5, 10, color)
             if x > width - 60 then right = false elseif x < 60 then right = true end -- inside the map
-            c:text(text, x + (right and 10 or -10), y, 12, "text", right and "LEFT" or "RIGHT")
+            c:text(text, x + (right and 10 or -10), y, 12, "onMap", right and "LEFT" or "RIGHT")
         end
-        mark(first, "up", from, first[1] > last[1])
+        mark(first, "from", from, first[1] > last[1])
         mark(last, "to", to, first[1] <= last[1])
     end)
 end

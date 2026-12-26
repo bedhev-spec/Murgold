@@ -33,10 +33,10 @@ end
 local meter -- a hidden text that measures
 function Plot.width(text, size)
     if not meter then
-        meter = Skin.label(UIParent, size)
+        meter = Skin.label(UIParent, size, "body")
         meter:Hide()
     end
-    Skin.size(meter, size)
+    Skin.dress(meter, size, "body")
     meter:SetText(text)
     return meter:GetStringWidth()
 end

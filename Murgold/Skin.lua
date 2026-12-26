@@ -1,52 +1,71 @@
--- The look: colours, fonts, panels, icons and the client's art.
+-- The look that every part of the addon draws with: the colours and fonts of the theme in use, the shared colours, the addon's icons.
+-- Skin.art is the theme, Forever or Modern: it draws the buttons, panels and frames.
 local _, ns = ...
-local Skin = {}
+local Skin = { color = {} }
 ns.Skin = Skin
 
-local function rgb(hex) return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255 } end
-local color, code = {}, {}
-for name, hex in pairs({
-    title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
-    delete = "e06a52", record = "ff3b30", ground = "0e0a08", list = "120d0a", head = "2a221e", dialogLine = "8a6238",
-    line = "5e4d37", rule = "33281d", thumb = "8a6a44", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767",
-    axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", ink = "1a0f07", route = "ffd100", to = "ff6b57", paper = "a98246", tip = "f0e6d6",
-}) do color[name], code[name] = rgb(hex), "|cff" .. hex end
-Skin.color = color
+local color, code = Skin.color, {}
+local THEMES = { modern = ns.Modern }
+local SHARED = { -- what stands for something in the graphs and on the map
+    record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+}
+local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
+
+-- "ffd100", or with how solid it is: "ffd10080".
+function Skin.rgb(hex)
+    local c = {}
+    for i = 1, #hex, 2 do c[#c + 1] = tonumber(hex:sub(i, i + 1), 16) / 255 end
+    return c
+end
+
+-- name: MurgoldDB.theme. Anything unknown is the Forever look. Before the first drawing: what is drawn keeps its art.
+function Skin.use(name)
+    Skin.theme = THEMES[name] and name
+    Skin.art = THEMES[name] or ns.Forever
+    for _, list in ipairs({ SHARED, Skin.art.colors }) do
+        for key, hex in pairs(list) do color[key], code[key] = Skin.rgb(hex), "|cff" .. hex:sub(1, 6) end
+    end
+end
+Skin.use()
 
 -- "|cffbcaa90...|r": a part of a text in another colour.
 function Skin.paint(text, name) return code[name] .. text .. "|r" end
 
+-- The size and the colour of a text; the theme may also give a colour its own font. The font only when it changes: the client builds it again at every call.
+function Skin.dress(text, size, name)
+    local font = Skin.art.font(name, size)
+    if text.number then size = size + Skin.art.numbers end
+    if text.size ~= size or text.face ~= font then
+        text.size, text.face = size, font
+        local file, _, flags = text:GetFont()
+        if not font or text:SetFont(font, size, "") == false then text:SetFont(file, size, flags) end
+        if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
+        -- The client draws nothing new for a text that stays the same, also in another font or size.
+        local words = text:GetText()
+        if words and words ~= "" then
+            text:SetText("")
+            text:SetText(words)
+        end
+    end
+    text:SetTextColor(unpack(color[name]))
+end
+
 local function label(font, parent, size, name)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
-    Skin.size(text, size)
-    text:SetTextColor(unpack(color[name or "title"]))
+    text.number = font == NUMBER
+    Skin.dress(text, size, name or "title")
     text:SetWordWrap(false)
     return text
 end
 function Skin.label(...) return label("GameFontNormal", ...) end
 -- An amount or a time alone: the font the game keeps for numbers.
-function Skin.number(...) return label("NumberFont_Shadow_Med", ...) end
--- Only when it changes: the client builds the font again at every call.
-function Skin.size(text, size)
-    if text.size == size then return end
-    text.size = size
-    local file, _, flags = text:GetFont()
-    text:SetFont(file, size, flags)
-end
+function Skin.number(...) return label(NUMBER, ...) end
 
 function Skin.fill(texture, name, alpha)
     local c = color[name]
-    texture:SetColorTexture(c[1], c[2], c[3], alpha or 1)
+    texture:SetColorTexture(c[1], c[2], c[3], alpha or c[4] or 1)
     return texture
-end
-
--- Client art stretched with whole corners. Its own cut wins: margins by hand would stay on it.
-function Skin.slice(texture, atlas, x, y)
-    texture:ClearTextureSlice()
-    texture:SetAtlas(atlas)
-    local info = C_Texture.GetAtlasInfo(atlas)
-    if not (info and info.sliceData) then texture:SetTextureSliceMargins(x, y, x, y) end
 end
 
 -- One of the addon's own icons, white in the file.
@@ -58,16 +77,14 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
--- A small panel: flat ground, thin line.
-function Skin.panel(frame, alpha, line)
+-- A flat ground and a thin line, for a frame with BackdropTemplate.
+function Skin.backdrop(frame, ground, alpha, line)
+    local g, l = Skin.rgb(ground), Skin.rgb(line)
     frame:SetBackdrop({ bgFile = Skin.white, edgeFile = Skin.white, edgeSize = 1 })
-    frame:SetBackdropColor(color.ground[1], color.ground[2], color.ground[3], alpha)
-    frame:SetBackdropBorderColor(unpack(color[line]))
+    frame:SetBackdropColor(g[1], g[2], g[3], alpha)
+    frame:SetBackdropBorderColor(l[1], l[2], l[3])
 end
 
--- The game's stone, repeated both ways.
-function Skin.stone(texture)
-    texture:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
-    texture:SetHorizTile(true)
-    texture:SetVertTile(true)
-end
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN") -- the saved choice is there, and nothing is drawn yet
+events:SetScript("OnEvent", function() Skin.use(MurgoldDB.theme) end)

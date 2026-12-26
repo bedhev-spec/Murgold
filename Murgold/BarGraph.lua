@@ -9,7 +9,7 @@ local SOON, EVERY = 2, 5 -- seconds between two drawings: with new gold, and whe
 
 function BarGraph.new(bar)
     local panel = CreateFrame("Frame", nil, bar, "BackdropTemplate")
-    Skin.panel(panel, .93, "axis")
+    Skin.art.panel(panel, "bar")
     panel:SetSize(Prompt.WIDTH, BarGraph.HEIGHT)
     panel:EnableMouse(true)
     panel.canvas = Canvas.new(panel)

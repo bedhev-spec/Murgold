@@ -88,7 +88,7 @@ function Graph.session(c, x, y, of, farms, big)
     if big then top, right, rows = Plot.flags(names, length) end
     local p = Plot.new(c, x, y, size, height, top, right, low, high, length)
     Plot.times(p)
-    for _, farm in ipairs(farms) do c:rect(p.x(farm.from), p.top, p.x(farm.to) - p.x(farm.from), p.bottom - p.top, "title", 0, .09) end
+    for _, farm in ipairs(farms) do c:rect(p.x(farm.from), p.top, p.x(farm.to) - p.x(farm.from), p.bottom - p.top, "band", 0) end
     Plot.steps(p, points, 5, function(copper) return copper < 0 and "loss" or "gain" end, .14)
     if big then
         Plot.drawFlags(p, x, y, names, rows)
