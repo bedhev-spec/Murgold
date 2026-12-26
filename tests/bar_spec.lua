@@ -127,17 +127,17 @@ click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(acti
 rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(bar().kids[1].blink.playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
-fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm.")
+fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.")
 wait(600); assert(offer(), "it never leaves by itself"); local dark = find(bar(), "Continuer"); dark.scripts.OnEnter(); same(dark.kids[2].atlas, "common-button-tertiary-hover"); dark.scripts.OnLeave(); same(dark.kids[2].atlas, "common-button-tertiary-normal")
 -- Continue hides it, also when the second event of the same kill comes
 click("Continuer"); same(offer(), nil, "at once"); same(active().offer, nil); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer(), "the same boss, ten minutes later, in a new copy")
 click("Continuer"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), nil, "the other event of the same kill"); assert(active() and bar().shown)
 
 -- A /reload keeps the offer
-wait(60); fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(false); wait(3); assert(offer():find("le dernier boss", 1, true)); same(bar().place.text, "Zul'Farrak")
+wait(60); fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(false); wait(3); assert(offer():find("le boss final", 1, true)); same(bar().place.text, "Zul'Farrak")
 
 -- A corpse run: the ghost is not asked, and the offer of the boss stays
-fire("BOSS_KILL", 594, "Gahz'rilla"); wait(1); assert(offer():find("^Ukorz, le dernier"), "a boss killed after the last one"); dead = true; go("none", "Kalimdor", 1); assert(offer():find("Ukorz", 1, true), "a ghost"); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("Ukorz", 1, true)); click("Continuer")
+fire("BOSS_KILL", 594, "Gahz'rilla"); wait(1); assert(offer():find("^Ukorz, le boss final"), "a boss killed after the last one"); dead = true; go("none", "Kalimdor", 1); assert(offer():find("Ukorz", 1, true), "a ghost"); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("Ukorz", 1, true)); click("Continuer")
 -- The game says a little late that the player is a ghost
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); same(offer(), nil); dead = true; wait(2); same(offer(), nil, "known after a second")
 -- The spirit healer: alive outside
@@ -177,6 +177,17 @@ same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
 _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
+
+-- A farm of the open world that enters a dungeon: the dungeon the player is in decides, not the farm
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none", "Tanaris", 1; rec(); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "world")
+fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); go("none", "Tanaris", 1); same(offer(), nil, "a farm in the open world goes on")
+-- A second dungeon in the same farm has its own last boss; Alcaz Prison has two
+go("party", "Mortemines", 36); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "of another dungeon"); fire("BOSS_KILL", 2747, "VanCleef"); wait(1); assert(offer():find("^VanCleef, le boss final")); click("Continuer")
+go("party", "Alcaz", 2994); for id, name in pairs({ [3409] = "Zarla", [3415] = "Le Questionneur" }) do fire("BOSS_KILL", id, name); wait(1); assert(offer():find("^" .. name .. ", le boss final")); click("Continuer") end
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); go("party", "Ragefeu", 389); fire("BOSS_KILL", 2735, "Bazzalan"); wait(1); assert(offer():find("^Bazzalan, le boss final"), "a dungeon farm in another dungeon"); click("Continuer")
+-- Dead and released when the group kills it: the dungeon of the farm. Its id hidden: also
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); dead = true; go("none", "Tanaris", 1); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); dead = false; go("party", "Zul'Farrak", 209)
+wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "still the list of the farm"); hidden[209] = nil; SlashCmdList.MURGOLD("rec"); wait(2); rec()
 
 -- No loot yet, logged out at the door and back inside: the question comes for the new place
 fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70; load_(true); wait(3); same(bar().place.text, "Uldaman"); assert(offer():find("toujours en cours", 1, true)); click("Continuer"); go("none", "Kalimdor", 1); same(offer(), nil, "a farm in the open world has no dungeon to leave")

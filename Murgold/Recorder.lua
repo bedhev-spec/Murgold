@@ -74,7 +74,9 @@ local function onBoss(id, name)
         if boss.id == id and t - boss.t < 30 then return end
     end
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
-    Offers.boss(run, id, plain(name))
+    -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
+    local kind, _, instance = Read.place()
+    if kind == "dungeon" or run.kind == "dungeon" then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.

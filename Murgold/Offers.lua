@@ -3,7 +3,7 @@ local _, ns = ...
 local Offers = {}
 ns.Offers = Offers
 
--- Encounter ids of the last boss, by instance id. A dungeon that is not here gets an offer after each boss.
+-- Encounter ids of the last boss, by instance id. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
 local LAST = {
     [33] = { [2755] = true }, -- Shadowfang Keep, Arugal
     [36] = { [2747] = true }, -- The Deadmines, VanCleef
@@ -16,15 +16,15 @@ local LAST = {
     [209] = { [600] = true }, -- Zul'Farrak, Ukorz
     [389] = { [2735] = true }, -- Ragefire Chasm, Bazzalan
     [2959] = { [3303] = true }, -- City of Dalaran, Shade of the Archmage
-    [2994] = { [3415] = true }, -- Alcaz Prison, The Questioner
+    [2994] = { [3409] = true, [3415] = true }, -- Alcaz Prison, Zarla Ober and Blazeroar, or The Questioner
     [3039] = { [3451] = true }, -- Krol'dok Stronghold, Mugg
 }
 
-function Offers.boss(run, id, name)
-    if run.kind ~= "dungeon" then return end
-    local last = LAST[run.instance]
+-- instance: the dungeon where the boss died, nil when the game hides it.
+function Offers.boss(run, instance, id, name)
+    local last = LAST[instance]
     if last and not last[id] then return end
-    run.offer = "|cffffd100" .. (name or "Le boss") .. "|r" .. (last and ", le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm."
+    run.offer = "|cffffd100" .. (name or "Le boss") .. "|r" .. (last and ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm."
         or " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm.")
 end
 
