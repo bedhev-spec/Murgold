@@ -98,6 +98,8 @@ local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Te
 local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "18292d"), "the open tab is underlined"); assert(not shown(other, "b08a68") and not shown(other, "18292d"))
 assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
 local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
-local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
+local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); ns.Modern.ribbon(panel, 46); same(#panel.kids, 0); panel:Hide()
+-- Forever: stone over the flat ground, and a ribbon where there is one
+panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); ns.Forever.ribbon(panel, 46); same(#panel.kids, 3); panel:Hide()
 
 print("ok")

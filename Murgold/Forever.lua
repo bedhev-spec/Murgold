@@ -12,6 +12,7 @@ Forever.colors = {
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
+Forever.head = 1 -- where the first line of the result stands: in the middle of its ribbon
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
 Forever.badge = { 60, 25, -23 } -- size and centre
 
@@ -31,6 +32,11 @@ local function stone(texture)
     texture:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
     texture:SetHorizTile(true)
     texture:SetVertTile(true)
+end
+-- In brown: the detail and the small panels.
+local function brownStone(texture)
+    stone(texture)
+    texture:SetVertexColor(.92, .7, .55)
 end
 
 -- Each of these dresses a button and returns what paints it for a state: "normal", "hover", "pressed" or "disabled".
@@ -108,11 +114,31 @@ function Forever.tab(b)
     end
 end
 
--- A small panel: "bar" (the farm bar and its graph), "offer" or "dialog". Flat ground, thin line.
+-- A small panel: "bar" (the farm bar and its graph), "offer" or "dialog". Brown stone in a thin line, with a dark one inside it.
 local PANELS = { bar = { .93, "7a6148" }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
 function Forever.panel(frame, kind)
     local alpha, line = unpack(PANELS[kind])
     ns.Skin.backdrop(frame, "0e0a08", alpha, line)
+    local ground = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+    brownStone(ground)
+    ground:SetPoint("TOPLEFT", 2, -2)
+    ground:SetPoint("BOTTOMRIGHT", -2, 2)
+end
+
+-- The blue band behind a name. The art fades out on its right: its left half, and the same half mirrored.
+function Forever.ribbon(frame, bottom)
+    local atlas = "Legacy-Challenge-Cards-Ribbon-Blue"
+    local size = C_Texture.GetAtlasInfo(atlas)
+    local u, v = 2 / size.width, 2 / size.height -- its empty edge
+    local one, two = frame:CreateTexture(nil, "BACKGROUND", nil, 4), frame:CreateTexture(nil, "BACKGROUND", nil, 4)
+    one:SetAtlas(atlas)
+    two:SetAtlas(atlas)
+    one:SetTexCoord(u, .5, v, 1 - v)
+    two:SetTexCoord(.5, u, v, 1 - v)
+    one:SetPoint("TOPLEFT", 3, -4)
+    one:SetPoint("BOTTOMRIGHT", frame, "TOP", 0, -bottom)
+    two:SetPoint("TOPRIGHT", -3, -4)
+    two:SetPoint("BOTTOMLEFT", frame, "TOP", 0, -bottom)
 end
 
 -- The card behind the detail, in the client's three pieces, its grain covered with the brown stone of the list.
@@ -133,21 +159,10 @@ function Forever.card(pane)
         piece:SetHeight(C_Texture.GetAtlasInfo(atlas).height)
     end
     local cover = pane:CreateTexture(nil, "BACKGROUND", nil, 3)
-    stone(cover)
-    cover:SetVertexColor(.92, .7, .55)
+    brownStone(cover)
     cover:SetPoint("TOPLEFT", 5, -5)
     cover:SetPoint("BOTTOMRIGHT", -5, 5)
-    -- The ribbon fades out on its right: its left half, and the same half mirrored.
-    local ribbon = "Legacy-Challenge-Cards-Ribbon-Blue"
-    local size = C_Texture.GetAtlasInfo(ribbon)
-    local u, v = 2 / size.width, 2 / size.height -- its empty edge
-    local one, two = art(ribbon, 4), art(ribbon, 4)
-    one:SetTexCoord(u, .5, v, 1 - v)
-    two:SetTexCoord(.5, u, v, 1 - v)
-    one:SetPoint("TOPLEFT", 3, -4)
-    one:SetPoint("BOTTOMRIGHT", pane, "TOP", 0, -50)
-    two:SetPoint("TOPRIGHT", -3, -4)
-    two:SetPoint("BOTTOMLEFT", pane, "TOP", 0, -50)
+    Forever.ribbon(pane, 50)
 end
 
 -- The window's ground, frame and title strip. front, top: frames over its content.
