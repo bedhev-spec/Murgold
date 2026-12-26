@@ -64,4 +64,11 @@ T.load(false); ns = T.ns(); C.wait(1); assert(ns.Recorder.current() and has("Sto
 -- A login may be another character: not its farm
 world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current(), nil); world.me = "Player-1"
 
+-- A page that fails to make its lines: the window opened again during a farm still shows Stop farm, and it stops
+for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "list" } }) do
+    fresh(); ns.open(one[1]); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.page, ns.State.mob = one[1], nil
+    local home, was = ns[one[2]], ns[one[2]][one[3]]; home[one[3]] = function() error("broken") end
+    pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
+end
+
 print("ok")

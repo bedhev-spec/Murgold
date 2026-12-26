@@ -26,6 +26,7 @@ end
 function Window.draw()
     if not (win and win:IsShown()) then return end
     State.follow()
+    Menu.draw() -- first: an error in a page must not keep "Stop farm" away
     State.ses = State.ses or Sessions.list()[1]
     if State.page == "ses" and State.sesTab == "days" and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
@@ -36,7 +37,6 @@ function Window.draw()
         local best = Dungeons.list(State.placeSort)[1]
         State.place = best and best.key
     end
-    Menu.draw()
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
         List.draw()
         Detail.draw()
