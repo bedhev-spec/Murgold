@@ -8,12 +8,12 @@ ns.Detail = Detail
 
 local WIDTH = ns.Blocks.WIDTH
 local TOP, LOW = 122, 588 -- of the part that scrolls
-local NO_TABS = 83 -- its top for an enemy or a dungeon, that have one page
+local NO_TABS = 83 -- its top for an enemy, a dungeon or all characters, that have one page
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
 
 local pane, view, head, body, bin, gate, empty
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Évolution" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -46,18 +46,21 @@ function Detail.build(parent)
     empty:SetPoint("CENTER", 0, 60)
 end
 
--- Words side by side from x, or up to x, the chosen one underlined: what State[field] can be, and its name.
-local GAP = 9
-local function choices(c, x, field, list, before)
-    for i = before and #list or 1, before and 1 or #list, before and -1 or 1 do
-        local one = list[i]
-        local on = State[field] == one[1]
-        local width = math.ceil(Plot.width(one[2], 13))
-        if before then x = x - width end
-        c:text(one[2], x, 67, 13, on and "title" or "muted")
-        if on then c:rect(x, 75, width, 1, "mark") end
-        c:area(x - 3, 58, width + 6, 19, function() State.set(field, one[1]) end)
-        x = before and x - GAP or x + width + GAP
+-- The periods as small buttons, the last one ends where the page ends.
+local function periods(c)
+    c:text("Période", 0, 67, 13, "body")
+    local x, y, height = WIDTH, 56, 21
+    for i = #ns.History.SPANS, 1, -1 do
+        local span, name = unpack(ns.History.SPANS[i])
+        local on, width = State.span == span, math.ceil(Plot.width(name, 13)) + 14
+        x = x - width
+        if on then c:rect(x, y, width, height, "mark", 0, .2) end
+        for _, side in ipairs({ { x, y, width, 1 }, { x, y + height - 1, width, 1 }, { x, y, 1, height }, { x + width - 1, y, 1, height } }) do
+            c:rect(side[1], side[2], side[3], side[4], on and "mark" or "muted", 1, on and .9 or .45)
+        end
+        c:text(name, x + width / 2, 67, 13, on and "title" or "body", "CENTER")
+        c:area(x, y, width, height, function() State.set("span", span) end)
+        x = x - 5
     end
 end
 
@@ -65,15 +68,15 @@ local NONE = { mobs = "Choisis un ennemi dans la liste.", places = "Choisis un d
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
     local onEnemies, onPlaces, onSessions = State.page == "mobs", State.page == "places", State.page == "ses"
-    local alone = onEnemies or onPlaces -- one page: no tabs, nothing to delete
+    local alone = onEnemies or onPlaces or onSessions and State.all -- one page: no tabs, nothing to delete
     local of
     if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
     pane:SetShown(of ~= nil)
     empty:SetShown(not of)
     empty:SetText(NONE[State.page] or "Choisis un farm dans la liste.")
     if not of then return end
-    local onDays = onSessions and State.sesTab == "days"
-    local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
+    local onDays = onSessions and State.long()
+    local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
     gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
@@ -86,8 +89,8 @@ function Detail.draw()
             return c:text(DungeonPage.about(of), 0, 67, 13, "body")
         end
         if onDays then
-            choices(c, 0, "all", { { false, "Ce personnage" }, { true, "Tous" } })
-            choices(c, WIDTH, "span", ns.History.SPANS, true)
+            periods(c)
+            if alone then return end
         else
             local left, right
             if onSessions then
@@ -121,7 +124,7 @@ function Detail.draw()
     local tall
     body:draw(function(c) tall = page(c) end)
     view:Fit(tall)
-    local now = tostring(onEnemies and of.npc or onPlaces and of.key or of) .. tostring(page)
+    local now = tostring(onEnemies and of.npc or onPlaces and of.key or alone or of) .. tostring(page)
     if now ~= shown then view:Top() end
     shown = now
 end

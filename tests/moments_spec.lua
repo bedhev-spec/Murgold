@@ -33,7 +33,8 @@ Auctionator = shop; C.press("F3"); assert(has("Prix HV du .*") and select(3, ns.
 -- A character whose GUID the game hides: its own gold, not everybody's
 T.world.me = nil; fresh()
 MurgoldDB.sessions[1] = { rules = 1, guid = "Player-2", who = "Jaina", start = start - 40 * HOUR, stop = start - 38 * HOUR, gold = {}, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { auction = 50000 }, spent = {} } } }
-C.press("Évolution"); same(ns.State.all, false); same(ns.Purse.sum(ns.State.history.earned), 0); C.press("Tous"); same(ns.Purse.sum(ns.State.history.earned), 50000); T.world.me = "Player-1"
+MurgoldDB.sessions[2] = { rules = 1, guid = "Player-3", who = "Thrall", start = start - 30 * HOUR, stop = start - 29 * HOUR, gold = {}, days = {} }
+C.press("Toutes ses sessions"); same(ns.State.all, false); same(ns.Purse.sum(ns.State.history.earned), 0); C.press("Tous les personnages"); same(ns.Purse.sum(ns.State.history.earned), 50000); T.world.me = "Player-1"
 
 -- The tooltip under the mouse says what a click does now, and goes with its reason
 fresh(); MurgoldDB.runs[1] = farm(1, "Zul'Farrak", "dungeon", 5, 3600, { ev = { 600, 1, 1, 1 } }); C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); C.press("Bâton"); same(tooltip(), "Compté au prix vendeur. Clique pour revenir au prix HV."); C.press("Bâton"); same(tooltip(), "Clique pour compter cet objet au prix vendeur.")

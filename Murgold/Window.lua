@@ -14,6 +14,7 @@ local CALM = 10 -- seconds between two drawings when only the time passed
 local win, foot
 
 local function footText()
+    if State.page == "ses" and State.all then return "Or réel de tous tes personnages, ensemble." end
     if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
     if State.page == "opts" then return "Les mêmes réglages pour tous tes personnages." end
     if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
@@ -30,7 +31,8 @@ function Window.draw()
     Menu.draw()
     Question.draw()
     State.ses = State.ses or Sessions.list()[1]
-    if State.page == "ses" and State.sesTab == "days" and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
+    State.all = State.all and Sessions.several() -- the last session of the others was deleted
+    if State.page == "ses" and State.long() and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
         local best = Enemies.list(State.mobSort)[1]
         State.mob = best and best.npc

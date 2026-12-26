@@ -1,6 +1,6 @@
 -- The gold of one character, or of all, over a longer time: what they owned, what came and went, and why.
 local _, ns = ...
-local Purse, Sessions = ns.Purse, ns.Sessions
+local Purse, Sessions, Text = ns.Purse, ns.Sessions, ns.Text
 local History = {}
 ns.History = History
 
@@ -33,7 +33,8 @@ local function bars(span, first)
 end
 
 -- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, length, points: the line of
--- what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it, earned and spent by reason, count and seconds: of its sessions }.
+-- what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it, earned and spent by reason, count and seconds: of its sessions,
+-- owners: with all of them, who has the gold now { name, copper }, the richest first }.
 function History.read(ses, span)
     local list = {}
     for _, of in ipairs(Sessions.list()) do if not ses or of.guid == ses.guid then list[#list + 1] = of end end -- newest first
@@ -64,12 +65,14 @@ function History.read(ses, span)
         total, owned[who] = total + copper - owned[who], copper
         if at <= out.from then out.open = total else points[#points + 1], points[#points + 2] = at - out.from, total end
     end
+    local names = {}
     local where = {} -- the bar of a day, nil before the first
     for i = #list, 1, -1 do
         local of = list[i]
         local who, seconds = known(of), Purse.length(of)
         local stop = of.start + seconds
         if who then
+            names[who] = Text.who(of)
             put(who, of.start, of.from)
             -- What happened inside a session is only seen in a short history, or when it began before the period.
             if out.length < History.SHORT or of.start < out.from and stop > out.from then
@@ -95,5 +98,11 @@ function History.read(ses, span)
         end
     end
     out.close = out.open and total
+    if not ses then
+        local owners = {}
+        for who, copper in pairs(owned) do owners[#owners + 1] = { name = names[who], copper = copper, who = who } end
+        table.sort(owners, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.who < b.who end)
+        out.owners = owners
+    end
     return out
 end
