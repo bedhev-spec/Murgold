@@ -6,7 +6,7 @@ local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000,
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
@@ -20,10 +20,13 @@ local function widget(name)
     function w:CreateTexture() self.icon = widget(); return self.icon end
     function w:CreateFontString() local text = widget(); frames[#frames + 1] = text; return text end
     function w:RegisterForDrag(button) self.drag = button end
+    function w:GetStringWidth() return 200 end
+    function w:SetChecked(on) self.checked = on end
+    function w:GetChecked() return self.checked end
     function w:SetVertexColor(tint) self.tint = tint end
     return setmetatable(w, { __index = quiet })
 end
-function CreateFrame(_, name) local w = widget(name); frames[#frames + 1] = w; return w end
+function CreateFrame(_, name, _, template) local w = widget(name); w.template = template; frames[#frames + 1] = w; return w end
 Minimap, GameTooltip, UIParent = widget(), widget(), widget()
 function Minimap:GetWidth() return 200 end
 function Minimap:GetHeight() return 200 end
@@ -399,6 +402,8 @@ ns.open = function() opened = opened + 1 end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad")
+local tick_ = find("template", "UICheckButtonTemplate"); style = 0; page.page.scripts.OnShow(); same(tick_.checked, true, "asks at a dungeon unless told not to")
+tick_.checked = false; tick_.scripts.OnClick(); same(MurgoldDB.quiet, true); page.page.scripts.OnShow(); same(tick_.checked, false); tick_.checked = true; tick_.scripts.OnClick(); same(MurgoldDB.quiet, nil)
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")

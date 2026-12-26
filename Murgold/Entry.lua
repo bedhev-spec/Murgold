@@ -1,0 +1,65 @@
+-- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off in the game's options: MurgoldDB.quiet.
+local _, ns = ...
+local Read, Recorder, Prompt, Controls, Skin = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin
+local plain = Read.plain
+
+local WAIT = 2 -- after a loading screen, until the game knows the group and if the player is a ghost
+local panel
+local inside -- the dungeon the player is in, or ran out of as a ghost: asked once for each visit
+local screens = 0
+
+local function wanted()
+    return not MurgoldDB.quiet and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
+end
+
+local function answer(start)
+    return function()
+        panel:Hide()
+        if start and not Recorder.current() then Recorder.start() end
+    end
+end
+
+local function ask(place)
+    if not panel then
+        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { "Non merci", answer(false) })
+        panel:SetFrameStrata("MEDIUM")
+        panel:SetClampedToScreen(true)
+        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nOptions > AddOns > Murgold.", unpack(Skin.color.tip)) end)
+    end
+    Prompt.say(panel, Skin.paint(place, "title") .. "\nCommencer un farm en solo ?")
+    local at = MurgoldDB.bar or { "TOP", "TOP", 0, -14 } -- where the farm bar will be
+    panel:ClearAllPoints()
+    panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
+    panel:Show()
+end
+
+-- silent: a login or a /reload in the dungeon is not an entrance.
+local function look(silent)
+    local kind, place, instance = Read.place()
+    if kind ~= "dungeon" then
+        if plain(UnitIsDeadOrGhost("player")) == false then inside = nil end
+        return
+    end
+    local here = instance or place
+    if here == inside then return end
+    inside = here
+    if not silent and wanted() then ask(place) end
+end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("PLAYER_UNGHOST")
+local quiet = false
+events:SetScript("OnEvent", function(_, _, login, reload)
+    quiet = quiet or login or reload or false
+    screens = screens + 1
+    local mine = screens
+    C_Timer.After(WAIT, function()
+        if mine ~= screens then return end -- another loading screen came: its own look decides
+        look(quiet)
+        quiet = false
+    end)
+end)
+
+-- A farm started another way, a group, the way out: the question has no sense any more.
+C_Timer.NewTicker(.5, function() if panel and panel:IsShown() and not wanted() then panel:Hide() end end)

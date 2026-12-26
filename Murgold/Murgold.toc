@@ -25,10 +25,12 @@ State.lua
 Skin.lua
 Controls.lua
 Canvas.lua
-Bar.lua
 Plot.lua
 Graph.lua
 Blocks.lua
+Prompt.lua
+Bar.lua
+Entry.lua
 MapArt.lua
 RouteMap.lua
 FarmPage.lua

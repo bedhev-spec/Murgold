@@ -1,17 +1,17 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop. Below it, the offer to stop.
 local _, ns = ...
-local Skin, Controls, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Skin, Controls, Prompt, Recorder, Run, Text, money = ns.Skin, ns.Controls, ns.Prompt, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Bar = {}
 ns.Bar = Bar
 
-local WIDTH = 380
+local WIDTH = Prompt.WIDTH
 local bar, offer -- made at the first farm; offer: the panel below the bar
 
-local function button(parent, kind, caption, click)
-    return kind(parent, 92, 32, caption, function()
+local function acts(click)
+    return function()
         click()
         Bar.refresh()
-    end)
+    end
 end
 
 local function build()
@@ -36,7 +36,7 @@ local function build()
     bar:SetScript("OnShow", function() blink:Play() end)
     blink:Play()
 
-    local stop = button(bar, Controls.red, "Stop farm", Recorder.stop)
+    local stop = Controls.red(bar, 92, 32, "Stop farm", acts(Recorder.stop))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
@@ -51,20 +51,10 @@ local function build()
     bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
 
-    offer = CreateFrame("Frame", nil, bar, "BackdropTemplate")
-    Skin.panel(offer, .96, "thumb")
-    offer:EnableMouse(true)
-    offer.text = Skin.label(offer, 14, "tip")
-    offer.text:SetWordWrap(true)
-    offer.text:SetPoint("TOPLEFT", 15, -12)
-    offer.text:SetWidth(WIDTH - 30)
-    offer.text:SetJustifyH("LEFT")
-    local yes = button(offer, Controls.red, "Stop farm", Recorder.stop)
-    yes:SetPoint("BOTTOMRIGHT", -15, 12)
-    button(offer, Controls.dark, "Continuer", function()
+    offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { "Continuer", acts(function()
         local run = Recorder.current()
         if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
-    end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
+    end) })
 end
 
 function Bar.refresh()
@@ -79,9 +69,7 @@ function Bar.refresh()
     bar.gold:SetText(money(Run.totals(run).ah))
     if run.offer then
         offer.asked = run.offer
-        offer.text:SetText(run.offer)
-        local height = offer.text:GetStringHeight() + 65
-        offer:SetSize(WIDTH, height)
+        local height = Prompt.say(offer, run.offer)
         offer:ClearAllPoints()
         if (bar:GetBottom() or height) < height + 4 then -- no room below
             offer:SetPoint("BOTTOM", bar, "TOP", 0, 4)

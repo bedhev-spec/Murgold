@@ -8,9 +8,9 @@ function GetMoney() return gold end
 function IsInGroup() return false end
 function UnitGUID() return world.me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
-function UnitIsDeadOrGhost() return false end
+function UnitIsDeadOrGhost() return world.dead or false end
 function UnitOnTaxi() return not world.at end
-function GetNumGroupMembers() return 0 end
+function GetNumGroupMembers() return world.group or 0 end
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
 function GetRealZoneText() return world.zone end
@@ -57,7 +57,7 @@ local ns
 local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "Farms", "Enemies", "State", "Skin", "Controls", "Canvas", "Bar", "Plot", "Graph", "Blocks", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "SessionPage", "Detail", "List", "Menu", "Large", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "Farms", "Enemies", "State", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "Bar", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "SessionPage", "Detail", "List", "Menu", "Large", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
