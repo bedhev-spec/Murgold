@@ -5,6 +5,7 @@ local History = {}
 ns.History = History
 
 local DAY = 86400
+History.SHORT = 2 * DAY -- a history this short shows hours
 History.SPANS = { { "month", "30 j" }, { "quarter", "3 mois" }, { "year", "1 an" }, { "all", "Tout" } } -- as State.span has it, and as shown
 
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end
@@ -32,16 +33,17 @@ local function bars(span, first)
 end
 
 -- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, length, points: the line of
--- what was owned { time, copper... }, open and close: owned at the start and now, earned and spent by reason, count and seconds: of its sessions }.
+-- what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it, earned and spent by reason, count and seconds: of its sessions }.
 function History.read(ses, span)
     local list = {}
     for _, of in ipairs(Sessions.list()) do if not ses or of.guid == ses.guid then list[#list + 1] = of end end -- newest first
-    local first = list[#list].start
+    local now = time()
+    local first = math.min(list[#list].start, now) -- the clock of the computer may have been ahead
     local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0 }
     out.bars, out.unit = bars(span, first)
     local begin = date("*t", out.bars[1].at)
     out.from = math.max(first, time({ year = begin.year, month = begin.month, day = begin.day, hour = 0 }))
-    out.length = math.max(time() - out.from, 1)
+    out.length = math.max(now - out.from, 1)
 
     -- A character counts from the start with the first gold that is known of it: its first session is not a gain.
     -- With all of them, a session whose character the game hides is left out: its gold may already be there.
@@ -54,10 +56,11 @@ function History.read(ses, span)
             total = total + list[i].from
         end
     end
-    out.open = total
+    if next(owned) then out.open = total end
     local points = out.points
     local function put(who, at, copper)
         if copper == owned[who] then return end
+        at = math.min(at, now)
         total, owned[who] = total + copper - owned[who], copper
         if at <= out.from then out.open = total else points[#points + 1], points[#points + 2] = at - out.from, total end
     end
@@ -65,12 +68,17 @@ function History.read(ses, span)
     for i = #list, 1, -1 do
         local of = list[i]
         local who, seconds = known(of), Purse.length(of)
+        local stop = of.start + seconds
         if who then
             put(who, of.start, of.from)
-            put(who, of.start + seconds, of.to)
+            -- What happened inside a session is only seen in a short history, or when it began before the period.
+            if out.length < History.SHORT or of.start < out.from and stop > out.from then
+                for k = 1, #of.gold, 2 do put(who, of.start + of.gold[k], of.from + of.gold[k + 1]) end
+            end
+            put(who, stop, of.to)
         end
-        if of.start + seconds >= out.from then
-            out.count, out.seconds = out.count + 1, out.seconds + seconds
+        if stop >= out.from then
+            out.count, out.seconds = out.count + 1, out.seconds + math.min(seconds, stop - out.from)
             for key, day in pairs(of.days) do
                 local bar = where[key]
                 if bar == nil then
@@ -86,6 +94,6 @@ function History.read(ses, span)
             end
         end
     end
-    out.close = total
+    out.close = out.open and total
     return out
 end

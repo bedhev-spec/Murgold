@@ -106,7 +106,7 @@ function Graph.session(c, x, y, of, farms, big)
     return height
 end
 
--- What was owned over a long time. It changes at the end of each session.
+-- What was owned over a long time. It changes at the end of each session; within them too when it is short.
 function Graph.gold(c, x, y, of, big)
     local size, height, points = big and BIG or SMALL, big and BIG.height or 140, of.points
     local low, high = of.open, of.open
@@ -118,7 +118,7 @@ function Graph.gold(c, x, y, of, big)
     local marks = big and 8 or 2
     for i = 0, marks do
         local at = of.from + of.length * i / marks
-        local text = of.length < 172800 and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
+        local text = of.length < ns.History.SHORT and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
         c:text(text, p.x(of.length * i / marks), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
     end
     Plot.steps(p, points, 5, function() return "coin" end)
@@ -135,7 +135,7 @@ end
 local function barName(of, index) -- in its tooltip
     local at = of.bars[index].at
     if of.unit == "month" then return Text.month(at) end
-    return Text.date(at) .. (of.unit == "week" and " au " .. Text.date(at + 6 * 86400) or "")
+    return of.unit == "week" and "Du " .. Text.date(at) .. " au " .. Text.date(at + 6 * 86400) or Text.date(at)
 end
 function Graph.bars(c, x, y, of, big)
     local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 10000, 10000, of.bars

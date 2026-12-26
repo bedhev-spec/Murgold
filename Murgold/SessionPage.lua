@@ -22,7 +22,7 @@ end
 -- What is shown large: its title, its key and how to draw it.
 function SessionPage.graph()
     if State.sesTab == "days" then
-        local shown = LONG[State.graph](State.history)
+        local shown = LONG[State.history.open and State.graph or "bars"](State.history)
         shown.name, shown.about = whose(), "Depuis le " .. Text.date(State.history.from)
         return shown
     end
@@ -76,6 +76,7 @@ function SessionPage.days(c)
     local of, now = State.history, Purse.current()
     local y = Blocks.figures(c, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open, "au début") })
     c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, y + 9, 13, "muted")
-    y = Blocks.graph(c, y + 20, LONG.gold(of))
+    y = y + 20
+    if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
     return reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
 end
