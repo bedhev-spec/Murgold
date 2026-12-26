@@ -71,4 +71,10 @@ for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "li
     pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
 end
 
+-- The delete question goes away even when the list fails behind it: Stop farm is free again
+do
+    fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(3); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.set("ask", true); assert(has("Annuler"))
+    local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil); ns.List.draw = home
+end
+
 print("ok")
