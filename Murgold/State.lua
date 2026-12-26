@@ -14,18 +14,21 @@ local function turn(list, isIt) for index, one in ipairs(list) do if isIt(one) t
 
 function State.changed() end -- the window puts its own here
 
+local function toPlace() turn(Dungeons.list(State.placeSort), function(one) return one.key == State.place end) end
+
 -- Everything the player chooses goes through here.
 function State.set(field, value)
     State[field] = value
     if field == "page" then
         State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
         if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
+        if value == "places" then toPlace() end -- back on the page of the chosen one
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
         turn(Enemies.list(State.mobSort), function(one) return one.npc == value end)
     elseif field == "place" then -- from the list of dungeons, or from a farm
         State.page, State.big = "places", false
-        turn(Dungeons.list(State.placeSort), function(one) return one.key == value end)
+        toPlace()
     elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
         State.page, State.tab = "all", "sum"
         turn(Farms.list("all", State.sort), function(one) return one == value end)

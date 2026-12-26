@@ -7,15 +7,16 @@ ns.Dungeons = Dungeons
 local ENOUGH = 3 -- farms, before one place can be compared with another
 
 -- By key (Run.spot): { key, place, grouped, farms = all of them, counted = those that count, both the newest first, usual = Run.typical or nil,
--- few, people = how many characters made the usual }. The farm in progress is not there: its prices are fixed at its end.
+-- few, since = the start of the first one, people = how many characters made the usual }. The farm in progress is not there: its prices are fixed at its end.
 local all = Farms.kept(function()
     local by = {}
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
         if run.kind == "dungeon" then
             local key = Run.spot(run)
-            local one = by[key] or { key = key, place = run.place, grouped = Run.grouped(run), farms = {}, counted = {} }
+            local one = by[key] or { key = key, place = run.place, grouped = Run.grouped(run), since = run.start, farms = {}, counted = {} }
             by[key], one.farms[#one.farms + 1] = one, run
+            one.since = math.min(one.since, run.start) -- a farm of another character may have ended before
             if Run.counts(run) then one.counted[#one.counted + 1] = run end
         end
     end
