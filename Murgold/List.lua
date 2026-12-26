@@ -103,7 +103,8 @@ function List.draw()
             local width = text:GetStringWidth()
             if column[1] then
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
-                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.order(kind.order, column[1]) end)
+                local back = on and not State.back[kind.order] -- now: a farm that starts before the button goes up changes the order
+                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.order(kind.order, column[1], back) end)
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)

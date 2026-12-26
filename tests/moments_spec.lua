@@ -66,4 +66,7 @@ shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link 
 -- A list back to front turns round again when a farm starts: the new farm is first
 fresh(); C.press("Tous les farms"); C.press("Date"); assert(ns.State.back.sort); assert(select(2, C.find("F1")) < select(2, C.find("F3")), "the oldest first"); rec(); C.wait(5); assert(not ns.State.back.sort); assert(select(2, C.find("En cours.*")) < select(2, C.find("F1")), "on top")
 
+-- A column pressed, a farm that starts, released: the order that the column promised
+fresh(); C.press("Tous les farms"); C.press("Or %(HV%)"); local head = C.move(C.find("Date")); head.scripts.OnMouseDown(head); rec(); C.wait(5); head.scripts.OnClick(head); same(ns.State.sort, "date"); assert(not ns.State.back.sort)
+
 print("ok")

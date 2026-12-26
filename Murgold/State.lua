@@ -51,9 +51,9 @@ function State.set(field, value)
     elseif field == "ses" then State.sesTab, State.all = "one", false end
     State.changed()
 end
--- A click on the name of a column. When the list has this order already, it turns round: with few lines, two columns often give the same order.
-function State.order(field, key)
-    State.back[field] = State[field] == key and not State.back[field]
+-- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
+function State.order(field, key, back)
+    State.back[field] = back
     State.set(field, key)
 end
 -- The page over a longer time: of all characters, or of the one of the session.
