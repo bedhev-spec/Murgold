@@ -45,10 +45,10 @@ A `/reload` does not end a session. Each character has its own.
 `/murgold`, the button on the minimap or the page in **Options → AddOns** opens it. Drag its title, or the minimap button, to move it.
 
 - **Sessions**: what each session earned and spent, its result, its gold over time and by reason, and the last 30 days for one character or all.
-- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. After three farms in the same place, it also shows the usual gold per hour there.
-- In the loot of a farm, click an item to count it at the vendor price in this farm. Click again to undo.
+- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. From the fourth farm in the same place, it also shows the usual gold per hour there. Farms alone and in a group are kept apart.
+- In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
-- The bin deletes a farm or a session, after a question.
+- The bin deletes a finished farm or session, after asking you to confirm.
 
 ## How the gold of a farm is counted
 

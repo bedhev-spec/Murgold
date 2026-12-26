@@ -45,10 +45,10 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 `/murgold`, le bouton de la minicarte ou la page dans **Options → AddOns** l'ouvre. Glisse son titre, ou le bouton de la minicarte, pour le déplacer.
 
 - **Sessions** : ce que chaque session a rapporté et coûté, son résultat, son or au fil du temps et par raison, et les 30 derniers jours pour un personnage ou pour tous.
-- **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. Après trois farms au même endroit, il affiche aussi l'or par heure habituel de ce lieu.
-- Dans le butin d'un farm, clique un objet pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
+- **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. À partir du quatrième farm au même endroit, il affiche aussi l'or par heure habituel de ce lieu. Les farms seul et en groupe sont comptés à part.
+- Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
-- La corbeille supprime un farm ou une session, après une question.
+- La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## Comment l'or d'un farm est compté
 
