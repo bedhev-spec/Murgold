@@ -1,16 +1,17 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage or EnemyPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage, EnemyPage or DungeonPage.
 local _, ns = ...
 local Skin, Controls, Canvas, Plot, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
+local DungeonPage, Dungeons, Run = ns.DungeonPage, ns.Dungeons, ns.Run
 local Detail = {}
 ns.Detail = Detail
 
 local WIDTH = ns.Blocks.WIDTH
 local TOP, LOW = 122, 588 -- of the part that scrolls
-local NO_TABS = 83 -- its top for an enemy, that has one page
+local NO_TABS = 83 -- its top for an enemy or a dungeon, that have one page
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
 
-local pane, view, head, body, bin, empty
+local pane, view, head, body, bin, gate, empty
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Évolution" } }
 
@@ -27,6 +28,9 @@ function Detail.build(parent)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
     bin:SetPoint("TOPRIGHT", -13, -12)
     Controls.tip(bin, function(tip) tip:SetText("Supprimer", unpack(Skin.color.tip)) end)
+    gate = Controls.square(pane, "places", "caption", function() State.set("place", Run.spot(State.run)) end)
+    gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
+    Controls.tip(gate, function(tip) tip:SetText("Tous tes farms ici", unpack(Skin.color.tip)) end)
     for _, set in ipairs({ { "tab", RUN_TABS }, { "sesTab", SESSION_TABS } }) do
         local x = 0
         for _, one_ in ipairs(set[2]) do
@@ -57,23 +61,30 @@ local function choices(c, x, field, list, before)
     end
 end
 
+local NONE = { mobs = "Choisis un ennemi dans la liste.", places = "Choisis un donjon dans la liste." }
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
-    local onEnemies, onSessions = State.page == "mobs", State.page == "ses"
+    local onEnemies, onPlaces, onSessions = State.page == "mobs", State.page == "places", State.page == "ses"
+    local alone = onEnemies or onPlaces -- one page: no tabs, nothing to delete
     local of
-    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onSessions then of = State.ses else of = State.run end
+    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
     pane:SetShown(of ~= nil)
     empty:SetShown(not of)
-    empty:SetText(onEnemies and "Choisis un ennemi dans la liste." or "Choisis un farm dans la liste.")
+    empty:SetText(NONE[State.page] or "Choisis un farm dans la liste.")
     if not of then return end
     local onDays = onSessions and State.sesTab == "days"
-    local page = onEnemies and EnemyPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
+    local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
+    gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.get(Run.spot(of)) ~= nil)) -- a finished farm has a line
     head:draw(function(c)
         local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
-        c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - 36)
+        c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
+        if onPlaces then
+            c:text("Depuis le " .. Text.date(of.farms[#of.farms].start), WIDTH, 67, 13, "body", "RIGHT")
+            return c:text(DungeonPage.about(of), 0, 67, 13, "body")
+        end
         if onDays then
             choices(c, 0, "all", { { false, "Ce personnage" }, { true, "Tous" } })
             choices(c, WIDTH, "span", ns.History.SPANS, true)
@@ -99,18 +110,18 @@ function Detail.draw()
         end
     end)
     for _, one in ipairs(tabs) do
-        local mine = not onEnemies and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
+        local mine = not alone and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
-    bin:SetShown(not live and not onDays and not onEnemies)
-    local top = onEnemies and NO_TABS or TOP
+    bin:SetShown(not live and not onDays and not alone)
+    local top = alone and NO_TABS or TOP
     view:SetPoint("TOPLEFT", 15, -top)
     view:Size(LOW - top - (loot and 27 or 0))
     local tall
     body:draw(function(c) tall = page(c) end)
     view:Fit(tall)
-    local now = tostring(onEnemies and of.npc or of) .. tostring(page)
+    local now = tostring(onEnemies and of.npc or onPlaces and of.key or of) .. tostring(page)
     if now ~= shown then view:Top() end
     shown = now
 end

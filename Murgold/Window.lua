@@ -1,6 +1,7 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
+local Dungeons = ns.Dungeons
 local Menu, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
@@ -16,6 +17,7 @@ local function footText()
     if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
     if State.page == "opts" then return "Les mêmes réglages pour tous tes personnages." end
     if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
+    if State.page == "places" then return "D'après tes " .. ns.Run.RECENT .. " derniers farms de chaque donjon. Taxe HV de 5 % déduite." end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return "Auctionator n'était pas chargé : or via vendeur seulement." end
     return (State.run == State.live and "Prix HV du moment, fixés à Stop farm" or "Prix HV du " .. Text.day(State.run.stop) .. ", fixés à la fin de ce farm") .. ". Taxe de 5 % déduite."
@@ -29,6 +31,10 @@ function Window.draw()
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
         local best = Enemies.list(State.mobSort)[1]
         State.mob = best and best.npc
+    end
+    if State.page == "places" and not Dungeons.get(State.place) then
+        local best = Dungeons.list(State.placeSort)[1]
+        State.place = best and best.key
     end
     Menu.draw()
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them

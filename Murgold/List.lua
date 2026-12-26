@@ -1,13 +1,14 @@
 -- The middle of the window: one page of farms or sessions, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
+local Dungeons = ns.Dungeons
 local money, signed = ns.Prices.money, ns.Prices.signed
 local List = {}
 ns.List = List
 
 local WIDTH = 686
 local PER = State.PER
-local TITLES = { ses = "Sessions", all = "Tous les farms", dungeon = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
+local TITLES = { ses = "Sessions", all = "Tous les farms", places = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
 local canvas, pager
 local rows = {}
 
@@ -78,14 +79,24 @@ function ENEMIES.row(enemy)
         { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
 end
 
+local DUNGEONS = { none = "Aucun donjon. Termine un farm dans un donjon pour le voir ici.", order = "placeSort",
+    columns = { { nil, "Donjon" }, { "count", "Farms", 414 }, { "ah", "HV par farm", 526 }, { "rate", "HV par heure", 646 } } }
+function DUNGEONS.all() return Dungeons.list(State.placeSort) end
+function DUNGEONS.row(one)
+    local usual, tint = one.usual, one.few and "muted" or "body"
+    return one.key == State.place, false, one.place, (one.grouped and "En groupe" or "Seul") .. (usual and " · " .. Text.duration(usual.seconds) .. " d'habitude" or "") .. (one.few and " · trop peu de farms" or ""),
+        { { #one.farms, tint }, { usual and money(usual.ah) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
+end
+
+local KINDS = { ses = SESSIONS, mobs = ENEMIES, places = DUNGEONS } -- the other pages are farms
 function List.draw()
-    local kind = State.page == "ses" and SESSIONS or State.page == "mobs" and ENEMIES or FARMS
+    local kind = KINDS[State.page] or FARMS
     local list, order = kind.all(), kind.order and State[kind.order]
     local pages = math.max(1, math.ceil(#list / PER))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
-        c:text(#list .. kind.one .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption")
+        if kind.one then c:text(#list .. kind.one .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
         for _, column in ipairs(kind.columns) do
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")

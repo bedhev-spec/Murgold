@@ -59,7 +59,7 @@ C.press("Sessions"); ns.State.set("big", true); ns.open("opts"); assert(has("Ver
 C.press("Start farm"); assert(ns.Recorder.current()); same(ns.State.page, "all"); C.press("Réglages"); C.wait(5); same(ns.State.page, "opts"); C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Version 0.2.0"))
 C.wait(5); SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); C.wait(5); same(ns.State.page, "all"); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 -- No page left without its farm
-C.press("Réglages"); C.press("Donjons"); same(ns.State.run, MurgoldDB.runs[2]); C.press("Réglages"); C.press("Sessions"); assert(has("Or maintenant"))
+C.press("Réglages"); C.press("Monde ouvert"); same(ns.State.run, MurgoldDB.runs[1]); C.press("Réglages"); C.press("Sessions"); assert(has("Or maintenant"))
 
 -- Opened from the game's options over a delete question: the question goes, it never moves to another thing
 local runs = #MurgoldDB.runs; ns.State.set("ask", true); assert(has("Supprimer la session de .*")); ns.open("opts")

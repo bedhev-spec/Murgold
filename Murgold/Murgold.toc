@@ -41,6 +41,7 @@ RouteMap.lua
 FarmPage.lua
 WayPage.lua
 EnemyPage.lua
+DungeonPage.lua
 SessionPage.lua
 Detail.lua
 List.lua

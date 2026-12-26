@@ -27,7 +27,7 @@ function Farms.numbers(run)
     return sum, seconds, ah, ah and Run.rate(ah, seconds)
 end
 
--- The farms of a page ("all", "dungeon", "world") in the order of a column, the farm in progress included.
+-- The farms of a page ("all", "world") in the order of a column, the farm in progress included.
 -- By date nothing is added up: the list only needs the numbers of the rows it shows.
 function Farms.list(page, sort)
     local list, key, active = {}, {}, Recorder.current()
