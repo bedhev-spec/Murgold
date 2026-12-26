@@ -4,6 +4,16 @@ local Run, Recorder = ns.Run, ns.Recorder
 local Farms = {}
 ns.Farms = Farms
 
+-- fn(of) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
+function Farms.kept(fn)
+    local version, active, key, value
+    return function(of)
+        local now = Recorder.current()
+        if version ~= Run.version or active ~= now or key ~= of then version, active, key, value = Run.version, now, of, fn(of) end
+        return value
+    end
+end
+
 -- Was Auctionator there to tell the prices? In progress, only now counts.
 function Farms.priced(run)
     if run.stop then return not run.noAH end
