@@ -1,6 +1,6 @@
 -- Records the run in progress: start, stop, /reload, loot window to loot line, coin, bosses, route, time per zone and group size.
 local _, ns = ...
-local Read, Prices, Run, Wear = ns.Read, ns.Prices, ns.Run, ns.Wear
+local Read, Prices, Run, Wear, Offers = ns.Read, ns.Prices, ns.Run, ns.Wear, ns.Offers
 local plain, money = Read.plain, Prices.money
 local Recorder = {}
 ns.Recorder = Recorder
@@ -9,6 +9,7 @@ local ROLL_WAIT = 300 -- an item under a roll may arrive this long after its win
 local LINE_WAIT = 3 -- between a loot line and its window
 local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since 1.60.1 a respawn can take the old one
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
+local PLACE_WAIT = 2 -- after a loading screen, until the game says if the player is a ghost
 
 local run, player -- the run in progress of this character, and the character's GUID
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
@@ -38,6 +39,9 @@ local function mark()
 end
 local function elapsed() return run.seconds + GetTime() - since end
 
+-- The farm in progress and its seconds, for the bar.
+function Recorder.current() return run, run and elapsed() end
+
 local function forget()
     window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
 end
@@ -65,8 +69,19 @@ local function arrive()
     look()
     if #run.ev > 0 then return end
     local kind, place, instance = Read.place()
-    if place ~= "" then run.kind, run.place, run.instance = kind, place, instance end
+    if place == "" then return end
+    if instance ~= run.instance then run.offer = nil end
+    run.kind, run.place, run.instance = kind, place, instance
 end
+
+-- A ghost that runs back to its corpse has not left the dungeon.
+local function checkPlace()
+    if not run then return end
+    local kind, _, instance = Read.place()
+    local inside = kind == "dungeon" and (not instance or instance == run.instance)
+    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside) end
+end
+local function onPlace() C_Timer.After(PLACE_WAIT, checkPlace) end
 
 -- What comes out of a container or a disenchant does not count: the item itself did, when it dropped.
 local function add(key, guid, item, count)
@@ -249,6 +264,7 @@ local function onBoss(id, name)
         if boss.id == id and t - boss.t < 30 then return end
     end
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
+    Offers.boss(run, id)
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again at each loading screen and at Record.
@@ -307,6 +323,7 @@ function Recorder.stop()
     mark()
     run.stop = time()
     if run.kind == "dungeon" then run.path = nil end
+    run.offer, run.away = nil, nil
     local done, unpriced = run, 0
     run, MurgoldDB.active[player] = nil, nil
     forget()
@@ -344,7 +361,9 @@ function on.PLAYER_ENTERING_WORLD(login)
     resume()
     if run and login then say("farm en cours : " .. run.place .. ", " .. duration(run.seconds) .. ". /murgold rec pour l'arrêter.") end
     arrive()
+    onPlace()
 end
+on.PLAYER_UNGHOST = onPlace
 on.ZONE_CHANGED_NEW_AREA = arrive
 on.GROUP_ROSTER_UPDATE = onGroup
 on.UPDATE_INVENTORY_DURABILITY = onWear

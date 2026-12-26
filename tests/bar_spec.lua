@@ -1,0 +1,173 @@
+-- The farm bar and the offers to stop. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local now, clock, frames, timers, hidden, tick = 1000, 1790000000, {}, {}, {}, nil
+local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }, false, 500
+
+function issecretvalue(v) return hidden[v] == true end
+-- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
+local quiet = {}
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving"):gmatch("%a+") do quiet[name] = function() end end
+local function widget(parent)
+    local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
+    if parent then parent.kids[#parent.kids + 1] = w end
+    function w:RegisterEvent(event) self.events[event] = true end
+    function w:SetScript(kind, fn) self.scripts[kind] = fn end
+    function w:HookScript(kind, fn)
+        local before = self.scripts[kind]
+        self.scripts[kind] = function(...) if before then before(...) end fn(...) end
+    end
+    function w:SetText(text) self.text = text end
+    function w:SetAtlas(name) self.atlas = name end
+    function w:SetPoint(...) self.point = { ... } end
+    function w:GetPoint() return self.point[1], self.point[2], self.point[3], self.point[4], self.point[5] end
+    function w:GetBottom() return mouse end
+    function w:GetStringHeight() return 38 end
+    function w:GetFont() return "font", 12, "" end
+    function w:StopMovingOrSizing() if self.moved then self.point, self.moved = self.moved, nil end end
+    function w:SetShown(on)
+        assert(type(on) == "boolean")
+        local was = self.shown
+        self.shown = on
+        local fn = was ~= on and self.scripts[on and "OnShow" or "OnHide"]
+        if fn then fn(self) end
+    end
+    function w:Show() self:SetShown(true) end
+    function w:Hide() self:SetShown(false) end
+    function w:IsOwned(frame) return self.owner == frame end
+    function w:CreateTexture() return widget(self) end
+    function w:CreateFontString() return widget(self) end
+    function w:CreateAnimationGroup() self.blink = widget(); return self.blink end
+    function w:CreateAnimation() return widget() end
+    function w:Play() self.playing = true end
+    return setmetatable(w, { __index = quiet })
+end
+UIParent = widget()
+GameTooltip = widget()
+function GameTooltip:SetOwner(frame) self.owner = frame end
+function CreateFrame(_, _, parent) local w = widget(parent); frames[#frames + 1] = w; return w end
+DEFAULT_CHAT_FRAME = { AddMessage = function() end }
+SlashCmdList = {}
+C_Timer = { NewTicker = function(seconds, fn) if seconds == .5 then tick = fn end end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
+function strtrim(text) return text:match("^%s*(.-)%s*$") end
+function GetTime() return now end
+function time() return clock + math.floor(now) end
+function GetMoney() return 5 end
+function IsInGroup() return false end
+function UnitGUID() return world.me end
+function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitIsDeadOrGhost() return dead end
+function UnitOnTaxi() return true end
+function GetNumGroupMembers() return 0 end
+function IsInInstance() return world.kind ~= "none" end
+function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
+function GetRealZoneText() return world.zone end
+function GetInventoryItemLink() end
+function GetInventoryItemDurability() end
+C_Map = { GetBestMapForUnit = function() return 1446 end }
+Enum = { TooltipDataLineType = { SellPrice = 11 } }
+YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
+
+local function fire(name, ...) for _, f in ipairs(frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+local function wait(seconds)
+    now = now + seconds
+    local due = timers
+    timers = {}
+    for _, timer in ipairs(due) do if timer.at <= now then timer.fn() else timers[#timers + 1] = timer end end
+    tick()
+end
+local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
+local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+
+local ns
+local function load_(login)
+    ns, frames, timers, UIParent.kids = {}, {}, {}, {}
+    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Offers", "Recorder", "Bar" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
+end
+local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
+local function active() return MurgoldDB.active["Player-1"] end
+local function bar() return UIParent.kids[1] end
+-- Texts and buttons are found by what they say, as the player does.
+local function find(frame, caption)
+    for _, kid in ipairs(frame.kids) do
+        if kid.shown then
+            if kid.scripts.OnClick and kid.kids[#kid.kids].text == caption then return kid end
+            local found = find(kid, caption)
+            if found then return found end
+        end
+    end
+end
+local function offer() for _, kid in ipairs(bar().kids) do if kid.kids[1] and kid.kids[1].text and not kid.scripts.OnClick then return kid.shown and plainText(kid.kids[1].text) or nil, kid end end end
+local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
+local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
+local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
+
+-- No farm, no bar, and nothing made for it
+load_(true); wait(1); same(bar(), nil)
+
+-- The bar shows place, time and gold, and moves on with the farm
+rec(); assert(bar().shown); same(bar().place.text, "Tanaris"); same(bar().time.text, "00:01"); same(plainText(bar().gold.text), "0c"); same(offer(), nil)
+loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.text), "1g 02s"); wait(3600); same(bar().time.text, "1:02:06")
+
+assert(bar().kids[1].blink.playing, "the dot blinks"); bar().kids[1].blink.playing = false
+
+-- Outside a dungeon nothing is offered
+fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
+
+-- Stop from the bar: the farm is kept and the bar leaves at once
+click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
+
+-- Record at the door, then a dungeon whose last boss is known
+rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(bar().kids[1].blink.playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
+fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
+fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
+fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le dernier boss, est mort.\nRamasse ton butin, puis clique Stop farm.")
+wait(600); assert(offer(), "it never leaves by itself"); local dark = find(bar(), "Continuer"); dark.scripts.OnEnter(); same(dark.kids[1].atlas, "common-button-tertiary-hover"); dark.scripts.OnLeave(); same(dark.kids[1].atlas, "common-button-tertiary-normal")
+-- Continue hides it, also when the second event of the same kill comes
+click("Continuer"); same(offer(), nil, "at once"); same(active().offer, nil); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer(), "the same boss, ten minutes later, in a new copy")
+click("Continuer"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), nil, "the other event of the same kill"); assert(active() and bar().shown)
+
+-- A /reload keeps the offer
+wait(60); fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(false); wait(3); assert(offer():find("le dernier boss", 1, true)); same(bar().place.text, "Zul'Farrak")
+
+-- A corpse run: the ghost is not asked, and the offer of the boss stays
+dead = true; go("none", "Kalimdor", 1); assert(offer():find("Ukorz", 1, true), "a ghost"); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("Ukorz", 1, true)); click("Continuer")
+-- The game says a little late that the player is a ghost
+world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); same(offer(), nil); dead = true; wait(2); same(offer(), nil, "known after a second")
+-- The spirit healer: alive outside
+dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?")
+-- Back inside the question goes; outside it comes again, once for each time
+dead = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "back as a ghost"); dead = false; go("none", "Kalimdor", 1); assert(offer()); click("Continuer"); go("none", "Royaumes de l'est", 0); same(offer(), nil, "asked once")
+fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), nil, "also after a login"); go("party", "Zul'Farrak", 209); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
+-- A ghost asked before its death keeps the question; an unreadable answer asks nothing
+go("party", "Zul'Farrak", 209); hidden[false] = true; go("none", "Kalimdor", 1); same(offer(), nil, "unreadable"); hidden[false] = nil
+-- The id of the dungeon is hidden: still inside
+go("party", "Zul'Farrak", 209); hidden[209] = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "unreadable id"); hidden[209] = nil
+
+-- Stop from the offer: nothing of the offers is kept in the farm
+go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not bar().shown); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)
+
+-- A dungeon that is not in the list: after each boss; no name readable
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
+same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."); click("Continuer")
+hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
+-- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
+_, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
+
+-- Before the first loot the place follows the player, so an offer from the other place goes
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")
+click("Stop farm"); same(active(), nil)
+
+-- Moved, then a /reload: the bar comes back where it was; also when the farm stops in the middle of a drag
+rec(); same(bar().point[1], "TOP"); bar().scripts.OnDragStart(); bar().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
+fire("PLAYER_LOGOUT"); load_(false); wait(1); same(bar().point[1], "LEFT"); same(bar().point[2], UIParent); same(bar().point[4], 40); same(bar().point[5], 90)
+bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
+
+-- The offer goes above the bar when there is no room below
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); mouse = 106; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 107; wait(1); same(panel.point[1], "TOP")
+
+-- A tooltip left open by Stop goes with the bar
+local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
+stop.scripts.OnMouseDown(); same(stop.kids[1].atlas, "128-RedButton-Left-Pressed"); stop.scripts.OnMouseUp(); same(stop.kids[1].atlas, "128-RedButton-Left")
+
+print("ok")

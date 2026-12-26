@@ -56,7 +56,7 @@ function GetRealZoneText() return world.zone end
 local members, spot, taxi, tick, gear = 0, nil, false, nil, {}
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
-C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end }
+C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function() end }
 function GetNumGroupMembers() return members end
 function UnitOnTaxi() return taxi end
 function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot].link end
@@ -123,7 +123,7 @@ local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostr
 local ns
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Recorder", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Read", "Prices", "Run", "Wear", "Offers", "Recorder", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end

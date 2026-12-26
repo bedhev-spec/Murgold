@@ -9,7 +9,9 @@ Read.lua
 Prices.lua
 Run.lua
 Wear.lua
+Offers.lua
 Recorder.lua
 Reasons.lua
 Purse.lua
+Bar.lua
 Launcher.lua
