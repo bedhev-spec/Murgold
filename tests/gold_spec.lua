@@ -145,6 +145,10 @@ show(MAIL); TakeInboxMoney(1); wait(1); money(9700); same(news(), "auction+9700"
 local sale = MurgoldDB.sales[1]; same(sale.item, "Essence de feu"); same(sale.count, 2); same(sale.price, 10000); same(sale.deposit, 200); same(sale.cut, 500); same(sale.got, 9700); same(sale.time, time() - 3)
 AutoLootMailItem(2); wait(6); money(4000); same(news(), "auction+4000", "a slow server"); same(MurgoldDB.sales[2].item, "Cuir épais"); same(MurgoldDB.sales[2].got, 4000)
 TakeInboxMoney(3); money(5000); same(news(), "mail+5000"); TakeInboxMoney(4); money(800); same(news(), "mail+800", "a lost bid"); TakeInboxMoney(5); money(-30); same(news(), "mail-30", "postage")
+-- As the client gave it on 26 December 2026: the invoice has every amount and an empty name
+inbox[6] = mail(9729, "Vente aux enchères réussie : Lin", { "seller", "", "", 9820, 20, 400, 491, 0, 0, 0, 20 }); inbox[7] = mail(6290, "x", { "seller", "", nil, 6368, 32, 240, 318, 0, 0, 0, 32 })
+TakeInboxMoney(6); money(9729); TakeInboxMoney(7); money(6290); same(news(), "auction+16019"); local unnamed = table.remove(MurgoldDB.sales); same(unnamed.item, nil, "no name at all"); same(unnamed.count, 32)
+unnamed = table.remove(MurgoldDB.sales); same(unnamed.item, "Lin", "the subject has the name"); same(unnamed.price + unnamed.deposit - unnamed.cut, unnamed.got); same(unnamed.count, 20)
 -- A hidden amount, subject or invoice: no error, and the window explains the gold
 secret = "Vente aux enchères réussie : Secret"
 inbox[6] = mail(61, secret, { "k1" }); inbox[7] = mail(62, "x", { "seller", "i1", nil, 63, nil, 64, 65, nil, nil, nil, 66 }); inbox[8] = mail(67, "x")

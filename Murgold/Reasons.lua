@@ -103,12 +103,14 @@ local function onTakeMail(index)
     local _, _, _, subject, copper = GetInboxHeaderInfo(index)
     copper = plain(copper)
     local kind, item, _, bid, _, deposit, cut, _, _, _, count = GetInboxInvoiceInfo(index)
-    if plain(kind) == "seller" then
-        return hint("auction", copper, SLOW,
-            { item = plain(item), count = plain(count), price = plain(bid), deposit = plain(deposit), cut = plain(cut) })
-    end
-    -- The invoice may not be there before the mail is opened: the subject says it too.
     local sold = Read.soldItem(subject)
+    if plain(kind) == "seller" then
+        item = plain(item)
+        if item == "" then item = nil end -- seen in the client: the invoice has every amount, and no name
+        return hint("auction", copper, SLOW,
+            { item = item or sold, count = plain(count), price = plain(bid), deposit = plain(deposit), cut = plain(cut) })
+    end
+    -- The invoice may not be there: the subject says it too.
     hint(sold and "auction" or "mail", copper, SLOW, sold and { item = sold })
 end
 
