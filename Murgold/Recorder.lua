@@ -51,7 +51,7 @@ local function checkPlace()
     if not run then return end
     local kind, _, instance = Read.place()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
-    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside) end
+    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside, kind ~= "dungeon") end
 end
 local places = 0
 local function onPlace()
@@ -76,7 +76,7 @@ local function onBoss(id, name)
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
     -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
     local kind, _, instance = Read.place()
-    if kind == "dungeon" or run.kind == "dungeon" then Offers.boss(run, instance or run.instance, id, plain(name)) end
+    if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.

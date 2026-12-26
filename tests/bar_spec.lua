@@ -181,10 +181,15 @@ _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").script
 -- A farm of the open world that enters a dungeon: the dungeon the player is in decides, not the farm
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none", "Tanaris", 1; rec(); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "world")
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); go("none", "Tanaris", 1); same(offer(), nil, "a farm in the open world goes on")
+-- Out of the dungeon without an answer: the offer goes, a ghost keeps it, and the question of a login stays
+go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); dead = true; go("none", "Tanaris", 1); assert(offer():find("^Ukorz")); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("^Ukorz")); go("none", "Tanaris", 1); same(offer(), nil)
+fire("PLAYER_LOGOUT"); load_(true); wait(3); go("party", "Zul'Farrak", 209); go("none", "Tanaris", 1); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
 -- A second dungeon in the same farm has its own last boss; Alcaz Prison has two
 go("party", "Mortemines", 36); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "of another dungeon"); fire("BOSS_KILL", 2747, "VanCleef"); wait(1); assert(offer():find("^VanCleef, le boss final")); click("Continuer")
 go("party", "Alcaz", 2994); for id, name in pairs({ [3409] = "Zarla", [3415] = "Le Questionneur" }) do fire("BOSS_KILL", id, name); wait(1); assert(offer():find("^" .. name .. ", le boss final")); click("Continuer") end
-SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); go("party", "Ragefeu", 389); fire("BOSS_KILL", 2735, "Bazzalan"); wait(1); assert(offer():find("^Bazzalan, le boss final"), "a dungeon farm in another dungeon"); click("Continuer")
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); go("party", "Ragefeu", 389); fire("BOSS_KILL", 2735, "Bazzalan"); wait(1); assert(offer():find("^Bazzalan, le boss final"), "a dungeon farm in another dungeon")
+-- That offer stays through a loading screen in there, and goes at the way out; a boss of the open world asks nothing
+go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), nil); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "alive outside")
 -- Dead and released when the group kills it: the dungeon of the farm. Its id hidden: also
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); dead = true; go("none", "Tanaris", 1); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); dead = false; go("party", "Zul'Farrak", 209)
 wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "still the list of the farm"); hidden[209] = nil; SlashCmdList.MURGOLD("rec"); wait(2); rec()

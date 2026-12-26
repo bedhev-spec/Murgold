@@ -29,11 +29,14 @@ function Offers.boss(run, instance, id, name)
 end
 
 -- After a real login. An offer that still waits already asks.
-function Offers.login(run) run.offer = run.offer or "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?" end
+local STILL = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"
+function Offers.login(run) run.offer = run.offer or STILL end
 
 local LEFT = "Tu es sorti du donjon.\nArrêter le farm ?"
+-- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.
 -- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
-function Offers.place(run, inside)
+function Offers.place(run, inside, out)
+    if out and run.offer ~= STILL and run.offer ~= LEFT then run.offer = nil end
     if run.kind ~= "dungeon" or inside ~= (run.away == true) then return end
     run.away = not inside or nil
     if run.away then run.offer = LEFT elseif run.offer == LEFT then run.offer = nil end

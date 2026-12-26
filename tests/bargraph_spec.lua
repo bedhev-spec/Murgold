@@ -32,7 +32,7 @@ ns.Recorder.current().seconds = 7000; C.wait(30); draws = 0; for _ = 1, 38 do C.
 
 -- The next farm starts with its own graph, already open; a /reload keeps it open too
 rec(); assert(not has(TITLE)); draws = 0; rec(); assert(has(TITLE)); assert(draws > 0, "not the graph of the farm before")
-T.load(false); ns = T.ns(); C.wait(1); assert(has(TITLE))
+T.load(false); ns = T.ns(); C.wait(3); assert(has(TITLE))
 
 -- The offer to stop comes under the graph. At the bottom of the screen both go above the bar, without covering each other.
 ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); local offer = frameOf("Ukorz est mort."); graph = frameOf(TITLE); same(offer[2], graph[2] + graph[4] + 4)
