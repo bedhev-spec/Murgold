@@ -44,7 +44,7 @@ with TemporaryDirectory(prefix='murgold-package-') as output:
 
     for tag in ('v1.0.0-rc.0', '1.0.0', 'v1.0'):
         invalid = subprocess.run([*command, tag, '--output', output], capture_output=True)
-        assert invalid.returncode != 0, tag
+        assert invalid.returncode != 0 and b'Expected vMAJOR' in invalid.stderr, tag
 
     # What package.py must refuse, each in a fresh copy of the addon.
     toc = source_toc + ['']
