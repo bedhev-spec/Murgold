@@ -53,7 +53,7 @@ local function infer(change)
     end
     local reason = change.repairing and "repair"
         or amount > 0 and near(change, looted) and "loot"
-        or near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
+        or change.t >= flew and near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
         or change.place or amount < 0 and near(change, turnedIn) and "quest" or "other"
     if amount > 0 and (reason == "trainer" or reason == "flight") then reason = "other" end
     Reasons.book(reason, amount, change.at)
@@ -147,6 +147,8 @@ hooksecurefunc("RepairAllItems", function(guild)
     local all = plain(GetRepairAllCost()) or 0
     if all == 0 then all = cost or 0 end
     cost = nil -- what falls now is this repair, not one item
+    -- Asked twice, by a double click or by two addons: paid once.
+    for i = #hints, 1, -1 do if hints[i].all and hints[i].amount == -all then table.remove(hints, i) end end
     if not guild then hint("repair", -all, WAIT, nil, true) end
 end)
 hooksecurefunc("TakeInboxMoney", onTakeMail)

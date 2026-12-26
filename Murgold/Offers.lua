@@ -31,9 +31,10 @@ end
 -- After a real login. An offer that still waits already asks.
 function Offers.login(run) run.offer = run.offer or "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?" end
 
--- Asked once for each time the player leaves. Back inside, the question has no sense any more.
+local LEFT = "Tu es sorti du donjon.\nArrêter le farm ?"
+-- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
 function Offers.place(run, inside)
     if run.kind ~= "dungeon" or inside ~= (run.away == true) then return end
     run.away = not inside or nil
-    run.offer = run.away and "Tu es sorti du donjon.\nArrêter le farm ?" or nil
+    if run.away then run.offer = LEFT elseif run.offer == LEFT then run.offer = nil end
 end

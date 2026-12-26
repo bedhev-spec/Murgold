@@ -53,7 +53,7 @@ function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
 function GetRealZoneText() return world.zone end
-local members, spot, taxi, tick, gear = 0, nil, false, nil, {}
+local members, spot, taxi, tick, gear, names = 0, nil, false, nil, {}, 0
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
 C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function() end }
@@ -85,6 +85,7 @@ C_Item = {
     RequestLoadItemDataByID = function() end,
 }
 C_TooltipInfo = { GetInventoryItem = function(_, slot) return { lines = {}, repairCost = gear[slot].cost } end, GetHyperlink = function(text)
+    if text:find("^unit:") then names = names + 1 end
     if text:find("^unit:") then return world.kind == "none" and { lines = { { leftText = "Bandit" } } } or nil end
     local g = good(text)
     return { lines = { { type = 0 }, { type = 11, price = g[7] or g[3] } } }
@@ -244,7 +245,21 @@ grouped = false
 -- Hidden sources and hidden lines do no harm
 local mask = corpse(90, 1); hidden[mask] = true
 open({ { id = 4306, count = 1, from = { mask, 1 } } }); got(4306); close(); same(goldOf("other"), 10304, "hidden corpse")
-local line = LOOT_ITEM_SELF:gsub("%%s", link(300)); hidden[line] = true; fire("CHAT_MSG_LOOT", line); same(goldOf("other"), 10304)
+local line = LOOT_ITEM_SELF:gsub("%%s", link(300)); hidden[line] = true; fire("CHAT_MSG_LOOT", line); same(goldOf("other"), 10304); hidden[line] = nil
+
+-- A window that never said it closed does not block the next corpse, nor a link that came late
+local kept = total().vendor
+slots = { { coin = "10 Cuivre", from = { corpse(91, 1), 10 } } }; fire("LOOT_READY"); slots = { { coin = "20 Cuivre", from = { corpse(92, 1), 20 } }, { id = 11288, count = 1, from = { corpse(92, 1), 1 } } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, false); coin("Vous ramassez 20 Cuivre"); got(11288); close()
+same(goldOf(91), 10); same(goldOf(92), 21, "the second corpse"); same(total().vendor, kept + 31)
+slots = { { count = 1, from = { corpse(93, 1), 1 } } }; fire("LOOT_READY"); slots[1].id = 11288; fire("LOOT_OPENED", true, false); got(11288); close(); same(goldOf(93), 1, "link missing at first")
+-- A container that is empty or has no source leaves the rolls of a corpse alone
+for n, from in ipairs({ { corpse(94, 1), 1 }, {} }) do
+    now = now + 400; kept = total().vendor; open({ { id = 11288, count = 1, from = from } }); close()
+    slots = n == 1 and {} or { { id = 4306, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); close(); got(11288); same(total().vendor, kept + 1, "the roll")
+end
+-- Area loot asks the name of each corpse once
+now, names = now + 400, 0; local many = {}; for n = 1, 9 do many[#many + 1], many[#many + 2] = corpse(95, n), 1 end
+open({ { id = 4306, count = 9, from = many }, { id = 100, count = 9, from = many } }); close(); same(names, 9)
 
 -- Bosses: both events for one kill, a wipe, and the same boss again later
 fire("ENCOUNTER_END", 594, "Antu'sul", 1, 5, 1); fire("BOSS_KILL", 594, "Antu'sul"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); same(#active().boss, 1)
@@ -267,6 +282,10 @@ hidden[me] = true; load_(true); hidden[me] = nil; now = now + 500; members = 3; 
 assert(said("farm en cours : Zul'Farrak"), "Record tells the farm it found"); assert(active(), "and does not stop it")
 local tanaris = active().zones[1446]; now = now + 20; fire("PLAYER_LOGOUT"); members = 0
 same(active().zones[1446], tanaris + 20, "zone"); same(active().party[3], 20, "group size"); same(active().seconds, seconds + 20)
+-- Gold still 0 at the login: the first real amount is not a gain
+hidden[secret], grouped = true, true; fire("PLAYER_LOGOUT"); local rich = gold; gold = 0; load_(true); coin(secret); gold = rich; fire("PLAYER_MONEY"); same(total().vendor, vendor, "all the gold of the character"); grouped = false
+-- The map comes after the event of the zone
+world.map = 77; now = now + 10; local before77 = active().zones[1446]; tick(); same(active().zones[1446], before77 + 10); now = now + 4; tick(); fire("PLAYER_LOGOUT"); same(active().zones[77], 4); world.map = 1446; load_(false); seconds = active().seconds
 -- Another character has its own run
 world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor)
 MurgoldDB.active["Player-2"] = nil
@@ -291,11 +310,11 @@ p = price(200); same(p.usual, nil, "bound"); local utilities = Auctionator.Utili
 p = price(300); same(p.ah, 12500, "Auctionator changed inside: the price stays"); same(p.usual, nil); Auctionator.Utilities = utilities
 
 -- Stop: enemies add up to the total, the run is kept with its prices, the result is in chat
-local begun = active().start
+local begun, cheap = active().start, total().ah; goods[4306][6] = 820
 chat = {}; rec(); assert(not active()); same(#MurgoldDB.runs, 1); same(last().stop, time()); same(last().start, begun); same(last().guid, "Player-1"); same(last().rules, 1); same(last().path, nil, "no route in a dungeon"); same(last().id, 1); same(last().who, "Rexxar Mok'Nathal")
 local sum, vendors, ahs = ns.Run.totals(last()), 0, 0
 for _, part in pairs(sum.from) do vendors, ahs = vendors + part.vendor, ahs + part.ah end
-same(vendors, sum.vendor); same(ahs, sum.ah); assert(sum.ah > sum.vendor)
+same(vendors, sum.vendor); same(ahs, sum.ah); assert(sum.ah > sum.vendor); assert(sum.ah > cheap, "the prices of the moment of Stop")
 assert(said("Or estimé avec HV : " .. ns.Prices.money(sum.ah):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) and said("Or via vendeur : ") and said("Antu'sul x1"), table.concat(chat, "\n"))
 goods[4306][6] = 999999; same(ns.Run.totals(last()).ah, sum.ah, "old runs keep their prices")
 
@@ -319,7 +338,7 @@ wear(1, 17, 500); same(farm.repair, 149, "more wear, read at a discount: never l
 level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200); level = ""; wear(5, 45, 80); same(farm.repair, 229, "level-up, then a death")
 open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 2); same(last().repair, 229); assert(said("Réparations causées par ce farm : 2s 29c"))
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
-rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); rec()
+rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
 rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, count = 1, from = { corpse(3, 1), 1 } }, { id = 200, count = 1, from = { corpse(3, 1), 1 } } })

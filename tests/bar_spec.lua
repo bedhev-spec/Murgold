@@ -108,7 +108,8 @@ load_(true); wait(1); same(bar(), nil)
 -- The bar shows place, time and gold, and moves on with the farm
 rec(); assert(bar().shown); same(bar().place.text, "Tanaris"); same(bar().time.text, "00:01"); same(plainText(bar().gold.text), "0c"); same(offer(), nil)
 loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.text), "1g 02s"); wait(3600); same(bar().time.text, "1:02:06")
-active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}
+active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; ns.Run.changed(active()); tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}; ns.Run.changed(active())
+local totals, asked = ns.Run.totals, 0; local value = ns.Run.value; ns.Run.value = function(...) asked = asked + 1; return value(...) end; wait(1); local first = asked; wait(1); wait(1); same(asked, first, "added up again only after a change"); ns.Run.value = value
 
 assert(bar().kids[1].blink.playing, "the dot blinks"); bar().kids[1].blink.playing = false
 
@@ -148,6 +149,20 @@ go("party", "Zul'Farrak", 209); hidden[209] = true; go("party", "Zul'Farrak", 20
 hidden[209] = true; active().instance = nil; go("party", "Zul'Farrak", 209); same(offer(), nil, "id unreadable at the start"); hidden[209] = nil; go("party", "Zul'Farrak", 209); same(offer(), nil); active().instance = 209
 -- An offer that waits is not replaced at a login
 fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("^Ukorz")); click("Continuer")
+
+-- Back inside, only the question about leaving goes: not the one of a login, nor a boss that died during the 2 seconds
+go("none", "Kalimdor", 1); click("Continuer"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("toujours en cours", 1, true)); go("party", "Zul'Farrak", 209); assert(offer():find("toujours en cours", 1, true), "not answered yet"); click("Continuer")
+go("none", "Kalimdor", 1); click("Continuer"); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
+go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
+-- Continue answers what is on the screen, not what came since
+wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
+-- Two loading screens: the timer of the first says nothing, even when the ghost is not known yet
+world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); now = now + 1.5; fire("PLAYER_ENTERING_WORLD", false, false); wait(.6); same(offer(), nil, "stale timer"); dead = true; wait(3); same(offer(), nil); dead = false; go("party", "Zul'Farrak", 209)
+-- The character hidden at a real login: the question comes when the farm is found; not after a /reload
+for _, login in ipairs({ true, false }) do
+    fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; load_(login); wait(3); assert(not bar()); hidden["Player-1"] = nil; go("party", "Zul'Farrak", 209)
+    same(offer(), login and "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?" or nil); if login then click("Continuer"); go("party", "Zul'Farrak", 209); same(offer(), nil, "once") end
+end
 
 -- Stop from the offer: nothing of the offers is kept in the farm
 go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not bar().shown); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)

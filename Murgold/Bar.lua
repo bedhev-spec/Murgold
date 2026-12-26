@@ -133,7 +133,7 @@ local function build()
     yes:SetPoint("BOTTOMRIGHT", -15, 12)
     button(offer, false, "Continuer", function()
         local run = Recorder.current()
-        if run then run.offer = nil end
+        if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
     end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
 end
 
@@ -153,6 +153,7 @@ function Bar.refresh()
     bar.time:SetText(clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     if run.offer then
+        offer.asked = run.offer
         offer.text:SetText(run.offer)
         local height = offer.text:GetStringHeight() + 65
         offer:SetSize(WIDTH, height)

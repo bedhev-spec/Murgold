@@ -95,6 +95,8 @@ fire("QUEST_TURNED_IN", 3, 0, 0); money(-1000); same(news(), "quest-1000", "a qu
 money(5); wait(1.5); money(800); wait(1); fire("QUEST_TURNED_IN", 6, 0, 800); same(news(), "other+5 quest+800", "each change waits its own 2 seconds"); wait(5)
 wait(10); money(1500); same(news(), "other+1500", "an old quest explains nothing")
 
+fire("QUEST_TURNED_IN", 8, 0, 640); wait(20); money(640); same(news(), "other+640", "an announced amount that never came")
+
 -- Loot: the line gives the amount, also together with a quest in one change, or hidden
 fire("CHAT_MSG_MONEY", "Vous ramassez 3 Argent, 7 Cuivre"); money(307); same(news(), "loot+307")
 money(100); fire("CHAT_MSG_MONEY", "Votre part du butin est de 1 Argent."); same(news(), "loot+100", "a share, after its gold")
@@ -105,6 +107,9 @@ fire("QUEST_TURNED_IN", 7, 0, 500); for _, part in ipairs({ "3 Argent", "2 Argen
 local secret = "Vous ramassez 1 Or"; hidden[secret] = true; fire("CHAT_MSG_MONEY", secret); money(10000); same(news(), "loot+10000", "hidden line")
 fire("CHAT_MSG_MONEY", secret); money(-40); same(news(), "other-40", "a hidden line explains no loss")
 fire("CHAT_MSG_MONEY", "Jaina ramasse 5 Or"); money(5); same(news(), "other+5", "another player's line")
+
+-- A flight explains nothing from before it
+money(-90); wait(1); TakeTaxiNode(1); money(-110); same(news(), "flight-110 other-90"); wait(12)
 
 -- Merchant: sale, purchase, one item repaired, everything repaired, by the guild
 repair = 900; show(MERCHANT); money(400); money(-150); same(news(), "merchant+400 merchant-150")
@@ -117,6 +122,8 @@ repair = 70; fire("UPDATE_INVENTORY_DURABILITY"); repair = 0; RepairAllItems(); 
 -- Junk sold and gear repaired: in two changes, whatever the order, or in one
 repair = 300; RepairAllItems(); repair = 0; money(500); wait(0.5); money(-300); same(news(), "merchant+500 repair-300", "two changes")
 repair = 300; RepairAllItems(); repair = 0; money(200); same(news(), "merchant+500 repair-300", "one change")
+repair = 300; RepairAllItems(); RepairAllItems(); repair = 0; money(-300); money(200); same(news(), "merchant+200 repair-300", "asked twice, paid once")
+repair = 300; RepairAllItems(); repair = 100; fire("UPDATE_INVENTORY_DURABILITY"); RepairAllItems(); repair = 0; money(-300); wait(.5); money(-100); same(news(), "repair-400", "two repairs, two amounts")
 repair = 300; RepairAllItems(); money(80); same(news(), "merchant+80", "too poor: nothing was repaired"); repair = 0; wait(20)
 repair = 300; RepairAllItems(); repair = 0; money(200); money(150); same(news(), "merchant+650 repair-300", "one repair, not two")
 hide(MERCHANT); wait(5); money(5); show(MERCHANT); repair = 300; RepairAllItems(); repair = 0; wait(1); money(200); same(news(), "merchant+500 other+5 repair-300", "an earlier change does not lose the repair")
