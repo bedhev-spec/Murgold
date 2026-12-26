@@ -13,7 +13,7 @@ Forever.colors = {
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
-Forever.badge = { 60, 25, -23 } -- size and centre
+Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
