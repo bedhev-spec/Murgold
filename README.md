@@ -31,7 +31,7 @@ While you farm, a small bar shows the place, the time and the gold so far with a
 
 After a new login, it also asks whether to go on with a farm that was not stopped. **Continuer** closes the question and the farm goes on.
 
-When you enter a dungeon alone and no farm is in progress, a small panel asks whether to start one. It asks once for each visit, and never after a login or a `/reload` inside. It does not ask with the gamepad interface. To turn it off, choose **Ne rien demander** in **Réglages**.
+When you enter a dungeon alone and no farm is in progress, a small panel asks whether to start one. It asks once for each visit, and never after a login or a `/reload` inside. Drag it to move it. It does not ask with the gamepad interface. To turn it off, choose **Ne rien demander** in **Réglages**.
 
 ### The gold of a session
 
