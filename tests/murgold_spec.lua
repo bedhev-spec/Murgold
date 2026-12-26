@@ -261,6 +261,11 @@ fire("PLAYER_LOGOUT"); now = now + 30000; chat = {}; load_(true); assert(said("f
 local me = world.me; hidden[me] = true; fire("PLAYER_LOGOUT"); now = now + 500; chat = {}; load_(true); rec(); assert(said("cache encore ton personnage"))
 hidden[me] = nil; now = now + 40; fire("PLAYER_ENTERING_WORLD", false, false); same(active().seconds, seconds, "hidden time does not count"); same(total().vendor, vendor)
 now = now + 7; fire("PLAYER_LOGOUT"); seconds = seconds + 7; same(active().seconds, seconds, "recording again")
+-- Readable again with no loading screen: Record finds the farm, says so, and the time goes to its zone and group size
+hidden[me] = true; load_(true); hidden[me] = nil; now = now + 500; members = 3; chat = {}; rec()
+assert(said("farm en cours : Zul'Farrak"), "Record tells the farm it found"); assert(active(), "and does not stop it")
+local tanaris = active().zones[1446]; now = now + 20; fire("PLAYER_LOGOUT"); members = 0
+same(active().zones[1446], tanaris + 20, "zone"); same(active().party[3], 20, "group size"); same(active().seconds, seconds + 20)
 -- Another character has its own run
 world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor)
 MurgoldDB.active["Player-2"] = nil

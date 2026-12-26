@@ -255,13 +255,15 @@ local function resume()
     run = player and MurgoldDB.active[player]
     if not run then return end
     since = GetTime()
+    look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset()
 end
 
 function Recorder.start()
-    resume()
     if run then return end
+    resume()
+    if run then return ns.open() end -- a farm the hidden GUID had kept out of sight
     if not player then return say("le jeu cache encore ton personnage. Réessaie après un écran de chargement.") end
     forget()
     local kind, place, instance = Read.place()
