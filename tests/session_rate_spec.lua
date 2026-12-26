@@ -19,18 +19,18 @@ toggle(); says("1 farm", "— / h"); loot(30000); last(299); says("1 farm", "—
 -- The second one: both together, without the time between them; the line on top is only about this farm
 toggle(); C.wait(5000); toggle(); assert(has("Session, 2 farms") and has("0c")); last(10); loot(60000); last(600); says("2 farms", "env. 27g 00s / h"); assert(has("10:00") and has("6g 00s"))
 -- A price that changes in a finished farm counts at once
-local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.items[1] = { link = T.link(10, "Bâton"), vendor = 100, ah = 63158 }; done.ev[3], done.ev[4] = 1, 1; ns.Run.changed(done); C.wait(0); C.wait(1); last(602); says("2 farms", "env. 35g 94s / h")
+local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.items[1] = { link = T.link(10, "Bâton"), vendor = 100, ah = 63158 }; done.ev[3], done.ev[4] = 1, 1; ns.Run.changed(done); C.wait(0); C.wait(1); last(610); says("2 farms", "env. 35g 70s / h")
 
 -- A farm of another character that ends meanwhile, for example from another window of the game, is left out
-local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = "Player-2", time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = other; C.wait(1); assert(has("Session, 2 farms")); table.remove(MurgoldDB.runs)
+local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = "Player-2", time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = other; C.wait(10); assert(has("Session, 2 farms")); table.remove(MurgoldDB.runs)
 
 -- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: no average
-done.noAH = true; C.wait(1); last(620); says("1 farm", "env. 34g 83s / h"); done.noAH = nil; C.wait(1); assert(has("Session, 2 farms"))
-local shop = Auctionator; Auctionator = nil; C.wait(1); says("2 farms", "— / h"); Auctionator = shop; C.wait(1); assert(not has("— / h"))
+done.noAH = true; C.wait(1); last(630); says("1 farm", "env. 34g 28s / h"); done.noAH = nil; C.wait(10); assert(has("Session, 2 farms"))
+local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "— / h"); Auctionator = shop; C.wait(10); assert(not has("— / h"))
 
--- Asked twice a second: it stops at the first farm of before the login
-local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(1); assert(asked > 0); ns.Run.totals = totals
-local old = MurgoldDB.runs[1]; local ended = old.stop; old.stop = time(); C.wait(1); assert(has("Session, 2 farms"), "the ones before it are not looked at"); old.stop = ended
+-- It stops at the first farm of before the login
+local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(10); assert(asked > 0); ns.Run.totals = totals
+local old = MurgoldDB.runs[1]; local ended = old.stop; old.stop = time(); C.wait(10); assert(has("Session, 2 farms"), "the ones before it are not looked at"); old.stop = ended
 
 -- A /reload goes on with the session
 C.fire("PLAYER_LOGOUT"); login(false); assert(has("Session, 2 farms"))
@@ -44,8 +44,14 @@ toggle(); toggle(); assert(has("Session, 2 farms"))
 -- What the line says under the pointer
 local box = T.at("Session, 2 farms"); C.move(box[1] + 3, box[2] + 3); assert(tooltip():find("Le temps entre deux farms ne compte pas", 1, true))
 
+-- Calm: the same for 10 seconds of farm, also after a loot, while the gold and the time on top follow at once
+local function rate() for _, text in ipairs(C.texts()) do if text:find("^env%. .* / h$") then return text end end end
+last(20); local was = rate(); assert(was); loot(70000); assert(has("7g 00s") and has("00:21")); same(rate(), was); last(29); same(rate(), was); last(30); assert(rate() ~= was)
+-- The next farm does not wait for it
+last(35); toggle(); toggle(); assert(has("Session, 3 farms")); loot(100); toggle(); toggle(); assert(has("Session, 4 farms"), "also after one of less than 10 seconds")
+
 -- Before the session is known: the farm in progress alone
-ns.Purse.current = function() end; C.wait(1); assert(has("Session, 1 farm"))
+ns.Purse.current = function() end; C.wait(10); assert(has("Session, 1 farm"))
 -- It fails: the bar and its Stop are there all the same
 toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
 
