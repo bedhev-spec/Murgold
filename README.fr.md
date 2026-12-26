@@ -50,6 +50,7 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 - **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. Dans le monde ouvert, il montre aussi ton trajet sur la carte et le temps passé dans chaque zone ; dans un donjon, les boss tués et ce qu'ils ont donné. À partir du quatrième farm au même endroit, il affiche aussi l'or par heure habituel de ce lieu. Les farms seul et en groupe sont comptés à part.
 - **Ennemis** : tous les ennemis dont tu as ramassé le butin dans tes farms, avec leur or, le nombre de cadavres et l'or par cadavre (à partir de 10 cadavres). Le détail montre où tu les as trouvés et ce qu'ils ont donné. Un clic sur un ennemi d'un farm l'ouvre ici.
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
+- Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Options → AddOns → Murgold**, puis tape `/reload`.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
