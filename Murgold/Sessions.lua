@@ -22,6 +22,19 @@ function Sessions.list()
     return list
 end
 
+-- Sessions of two characters or more? The ones whose character the game hides do not count.
+function Sessions.several()
+    local session, first = Purse.current(), nil
+    local function another(of)
+        first = first or of.guid
+        return of.guid ~= nil and of.guid ~= first
+    end
+    if session then another(session) end
+    for _, of in pairs(MurgoldDB.open) do if of ~= session and not Purse.empty(of) and another(of) then return true end end
+    for _, of in ipairs(MurgoldDB.sessions) do if another(of) then return true end end
+    return false
+end
+
 function Sessions.delete(of)
     for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end

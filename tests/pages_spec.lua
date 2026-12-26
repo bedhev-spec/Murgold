@@ -89,7 +89,7 @@ local bands = painted("band", color.band[4]); same(#bands, 3); for _, b in ipair
 local gains, losses = painted("gain"), painted("loss"); assert(#gains > 1 and #losses > 1); local zero; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.axis[1] then zero = C.box(w)[2] end end)
 for _, b in ipairs(gains) do assert(b[2] + b[4] <= zero + 2, "gain above zero") end; for _, b in ipairs(losses) do assert(b[2] >= zero - 2 and b[2] < gy + 176, "loss below zero, inside the graph") end
 -- Per day: the last day under the right edge
-press("Évolution"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy = y; assert(over(1):find("Résultat", 1, true)); press("Évolution")
+press("Toutes ses sessions"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy = y; assert(over(1):find("Résultat", 1, true)); press("Toutes ses sessions")
 -- Another session opens on its own page
 C.press("Perte", 1); assert(has("Or à la déconnexion")); bin(); press("Supprimer"); assert(has("1 session") and has("Or maintenant")); same(#MurgoldDB.sessions, 0)
 -- A farm in progress is part of the session in progress
@@ -131,8 +131,8 @@ press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); pr
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French
 local function session(who, guid, ago, copper) return { rules = 1, guid = guid, who = who, start = start - ago * 24 * HOUR, stop = start - ago * 24 * HOUR + 600, gold = {}, days = { [tonumber(date("%Y%m%d", start - ago * 24 * HOUR))] = { earned = { loot = copper }, spent = {} } } } end
-MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Jaina", "Évolution", "30 j")
-same(ns.Purse.sum(ns.State.history.earned), 320); C.press("Tous"); same(ns.State.all, true); same(ns.Purse.sum(ns.State.history.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.press("Ce personnage")
+MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Jaina", "Toutes ses sessions", "30 j")
+same(ns.Purse.sum(ns.State.history.earned), 320); C.press("Tous les personnages"); same(ns.State.all, true); same(ns.Purse.sum(ns.State.history.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.wait(1); C.press("Revenir à la session")
 same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er janv."); same(ns.Text.day(os.time({ year = 2026, month = 1, day = 21, hour = 12 })), "21 janv.")
 
 -- A farm that starts after a session is not in it

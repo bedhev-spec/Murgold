@@ -2,7 +2,7 @@
 local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, Recorder = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all, span: whose gold over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
+-- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
 local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
 ns.State = State
 State.PER = 8 -- rows of a page
@@ -33,9 +33,20 @@ function State.set(field, value)
         State.page, State.tab = "all", "sum"
         turn(Farms.list("all", State.sort), function(one) return one == value end)
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
-    elseif field == "ses" then State.sesTab = "one" end
+    elseif field == "ses" then State.sesTab, State.all = "one", false end
     State.changed()
 end
+-- The page over a longer time: of all characters, or of the one of the session.
+function State.long() return State.all or State.sesTab == "days" end
+
+-- Two buttons take turns at one place: the second click of a double click does nothing.
+local turned = -1
+function State.everyone(on)
+    if GetTime() - turned < .5 then return end
+    turned = GetTime()
+    State.set("all", on)
+end
+
 local shrunk = -1
 function State.grow(graph)
     if State.big then shrunk = GetTime() elseif graph then State.graph = graph end

@@ -21,7 +21,7 @@ end
 
 -- What is shown large: its title, its key and how to draw it.
 function SessionPage.graph()
-    if State.sesTab == "days" then
+    if State.long() then
         local shown = LONG[State.history.open and State.graph or "bars"](State.history)
         shown.name, shown.about = whose(), "Depuis le " .. Text.date(State.history.from)
         return shown
@@ -78,5 +78,14 @@ function SessionPage.days(c)
     c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, y + 9, 13, "muted")
     y = y + 20
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
+    if State.all and #of.owners > 0 then
+        c:text("Par personnage", 0, y + 18, 14, "heading")
+        y = y + 30
+        for _, one in ipairs(of.owners) do
+            Blocks.row(c, y + 9, one.name, money(one.copper), 13)
+            y = y + 20
+        end
+        y = y - 2
+    end
     return reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
 end

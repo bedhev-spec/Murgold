@@ -9,7 +9,7 @@ ns.List = List
 local WIDTH = 686
 local PER = State.PER
 local TITLES = { ses = "Sessions", all = "Tous les farms", places = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
-local canvas, pager
+local canvas, pager, everyone
 local rows = {}
 
 local function row(index)
@@ -64,7 +64,7 @@ function SESSIONS.row(ses)
     local earned, spent = Purse.totals(ses)
     earned, spent = Purse.sum(earned), Purse.sum(spent)
     local live, with = ses == Purse.current(), #Sessions.farms(ses)
-    return ses == State.ses, live, Text.who(ses),
+    return ses == State.ses and not State.all, live, Text.who(ses),
         (live and "En cours" or Text.when(ses.start)) .. " · " .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. with .. (with > 1 and " farms" or " farm") or ""),
         { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
 end
@@ -113,14 +113,30 @@ function List.draw()
         local one = list[(State.at - 1) * PER + i]
         if one then fill(i, kind.columns, kind.row(one)) elseif rows[i] then rows[i]:Hide() end
     end
+    local offered = State.page == "ses" and Sessions.several()
+    everyone:SetShown(offered and not State.all)
+    everyone.back:SetShown(offered and State.all)
     pager.text:SetText(State.at .. " sur " .. pages)
     pager.back:SetEnabled(State.at > 1)
     pager.next:SetEnabled(State.at < pages)
 end
 
+-- At the right of the title, over the sessions.
+local function button(frame, make, caption, on, about)
+    local b = make(frame, 176, 30, caption, function() State.everyone(on) end)
+    b:SetPoint("TOPRIGHT", -20, -16)
+    Controls.tip(b, function(tip)
+        tip:SetText(caption)
+        tip:AddLine(about, unpack(Skin.color.tip))
+    end)
+    return b
+end
+
 function List.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "mid"):SetAllPoints(frame)
     canvas = Canvas.new(frame)
+    everyone = button(frame, Controls.main, "Tous les personnages", true, "L'or gagné et dépensé par tous tes personnages,\nréuni au même endroit, avec son évolution.")
+    everyone.back = button(frame, Controls.second, "Revenir à la session", false, "Montre à nouveau la session choisie dans la liste.")
     pager = { next = Controls.second(frame, 28, 28, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 28, 28, "‹", function() State.set("at", State.at - 1) end) }
     pager.next:SetPoint("BOTTOMRIGHT", -22, 9)
     pager.text = Skin.label(frame, 14, "body")
