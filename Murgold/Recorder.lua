@@ -135,7 +135,8 @@ local function readWindow()
         window.guid = window.guid or list[1][1]
         window.key = window.key or keyOf(list[1][1])
         for _, source in ipairs(list) do if source[1] then seen[source[1]] = true end end
-        if kind == Enum.LootSlotType.Money and not IsInGroup() then
+        -- With no readable source, the money line counts it: a second look or a container must add nothing.
+        if kind == Enum.LootSlotType.Money and list[1][1] and not IsInGroup() then
             local copper = Read.coins(name)
             if copper then
                 window.coin = true
@@ -265,7 +266,6 @@ function Recorder.start()
     resume()
     if run then return ns.open() end -- a farm the hidden GUID had kept out of sight
     if not player then return say("le jeu cache encore ton personnage. Réessaie après un écran de chargement.") end
-    forget()
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance)
     MurgoldDB.active[player] = run
@@ -309,12 +309,13 @@ function Recorder.stop()
     run, MurgoldDB.active[player] = nil, nil
     forget()
     if #done.ev == 0 then return say("farm sans butin, non gardé.") end
-    for _, item in ipairs(done.items) do
-        if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
-    end
+    -- Kept before the prices are read: an error there must not lose the farm.
     local last = MurgoldDB.runs[#MurgoldDB.runs]
     done.id = last and last.id + 1 or 1
     MurgoldDB.runs[#MurgoldDB.runs + 1] = done
+    for _, item in ipairs(done.items) do
+        if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
+    end
     report(done, unpriced)
 end
 

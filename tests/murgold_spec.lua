@@ -71,6 +71,7 @@ local goods = {
     [4306] = { "Etoffe de soie", 1, 150, 7, 0, 420 }, [100] = { "Dent", 0, 640, 15, 0, 9999 },
     [200] = { "Heaume", 3, 9800, 4, 1, 50000 }, [300] = { "Bâton", 2, 14200, 2, 2, 12500 },
     [11288] = { "Baguette", 2, 1535, 2, 2, nil, 1 }, [400] = { "Coffret", 1, 25, 15, 0 },
+    [500] = { "Tête", 1, 10, 12, 0, 7777 }, [600] = { "Sceau", 1, 10, 15, 4, 7777 },
 }
 local level = "" -- of the player, in every link of the client; Murgold drops it
 local function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::" .. level .. ":::::|h[" .. goods[id][1] .. "]|h|r" end
@@ -278,13 +279,13 @@ same(ns.Read.npcName(555, corpse(555, 1)), "Bandit"); same(MurgoldDB.npc[555], "
 
 -- Prices: gray and bound items never use the auction house; the tooltip wins; no Auctionator price
 local run = active()
-for id, ah in pairs({ [100] = 640, [200] = 9800, [11288] = 1, [4306] = 399 }) do
+for id, ah in pairs({ [100] = 640, [200] = 9800, [11288] = 1, [4306] = 399, [500] = 10, [600] = 10 }) do
     local i = ns.Run.item(run, link(id)); assert(ns.Prices.read(run.items[i])); same(select(2, ns.Run.value(run, i, 1)), ah, goods[id][1])
 end
 
 -- What Auctionator will forget
 local function price(id) local item = run.items[ns.Run.item(run, link(id))]; assert(ns.Prices.read(item)); return item end
-local p = price(300); same(p.usual, 12250, "middle of four days, not the absurd one"); same(p.days, 4); same(p.listed, 10); same(p.base, nil)
+local p = price(300); same(p.usual, 12250, "middle of four days, not the absurd one"); same(p.days, 4); same(p.listed, 10); same(p.base, nil); same(p.age, 2)
 p = price(4306); same(p.usual, 400); same(p.base, true, "price of the plain item"); same(p.ah, 420)
 p = price(200); same(p.usual, nil, "bound"); local utilities = Auctionator.Utilities; Auctionator.Utilities = nil
 p = price(300); same(p.ah, 12500, "Auctionator changed inside: the price stays"); same(p.usual, nil); Auctionator.Utilities = utilities
@@ -325,6 +326,29 @@ rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, c
 got(400); got(100); got(200); close(); now = now + 280; chat = {}; rec()
 assert(said("1 objet(s) sans prix HV") and not said("par heure"), table.concat(chat, "\n")); same(last().items[2].unsellable, true)
 rec(); open({ { id = 4306, count = 1, from = { corpse(3, 2), 1 } } }); got(4306); close(); now = now + 300; chat = {}; rec(); assert(said("par heure") and not said("sans prix HV"))
+
+-- Another zone before the first loot; what a stopped farm still expected is not for the next one
+rec(); world.zone, world.map = "Féralas", 1444; fire("ZONE_CHANGED_NEW_AREA"); same(active().place, "Féralas"); world.zone, world.map = "Tanaris", 1449
+open({ { id = 400, count = 1, from = { corpse(4, 1), 1 } } }); close(); rec(); rec(); got(400); same(goldOf(4), 0); same(goldOf("other"), 25, "new farm")
+-- A line moved to its corpse once, not to the next one; an old line stays; a line whose window is a container is taken back
+now = now + 10; got(100); for n = 1, 2 do open({ { id = 100, count = 1, from = { corpse(4 + n, 1), 1 } } }); close() end
+same(goldOf(5), 640, "moved once"); same(goldOf(6), 0)
+now = now + 400; got(200); now = now + 4; open({ { id = 200, count = 1, from = { corpse(6, 2), 1 } } }); close(); same(goldOf(6), 0, "too old to move")
+now = now + 10; before = total().vendor; got(4306, 2); open({ { id = 4306, count = 2, from = { "Item-1-2-3", 2 } } }); close(); same(total().vendor, before, "line, then container")
+-- Alone, coin with no readable source: only the money line counts it, and a container's never does
+local veiled = corpse(7, 7); hidden[veiled] = true
+for _ = 1, 2 do open({ { coin = "5 Argent", from = { veiled, 500 } } }); close() end
+same(total().vendor, before, "seen twice, not taken"); open({ { coin = "5 Argent", from = { veiled, 500 } } }); coin("Vous ramassez 5 Argent"); close(); same(total().vendor, before + 500, "taken")
+slots = { { coin = "5 Argent", from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); coin("Vous ramassez 5 Argent"); close(); same(total().vendor, before + 500, "container")
+-- One change of gold for one hidden line, whichever comes first, and never a later one
+grouped = true; now = now + 10; before = total().vendor
+local function rise(copper) gold = gold + copper; fire("PLAYER_MONEY") end
+rise(222); coin(secret); coin(secret); same(total().vendor, before + 222, "gold, then two lines"); now = now + 3; rise(50); same(total().vendor, before + 222, "too late")
+now = now + 10; coin(secret); rise(111); rise(70); same(total().vendor, before + 333, "line, then two changes"); grouped = false
+-- An error while the prices are read at Stop does not lose the farm
+local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
+C_Item.GetItemInfo = function() error("client") end; assert(not pcall(rec)); C_Item.GetItemInfo = info
+same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
 
 -- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
 loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
