@@ -10,7 +10,7 @@ Forever.colors = {
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navIcon = "ffd100", navOn = "ffffff", navIconOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
     onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52",
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
-    line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
+    line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
 Forever.badge = { 60, 25, -23 } -- size and centre
