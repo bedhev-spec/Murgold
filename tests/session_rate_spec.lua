@@ -18,7 +18,7 @@ toggle(); says("1 farm", "— / h"); loot(30000); last(299); says("1 farm", "—
 
 -- The second one: both together, without the time between them; the line on top is only about this farm
 toggle(); C.wait(5000); toggle(); assert(has("Session, 2 farms") and has("0c")); last(10); loot(60000); last(600); says("2 farms", "env. 27g 00s / h"); assert(has("10:00") and has("6g 00s"))
--- A price that changes in a finished farm counts at once
+-- A price that changes in a finished farm counts at the next look
 local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.items[1] = { link = T.link(10, "Bâton"), vendor = 100, ah = 63158 }; done.ev[3], done.ev[4] = 1, 1; ns.Run.changed(done); C.wait(0); C.wait(1); last(610); says("2 farms", "env. 35g 70s / h")
 
 -- A farm of another character that ends meanwhile, for example from another window of the game, is left out
@@ -54,5 +54,7 @@ last(35); toggle(); toggle(); assert(has("Session, 3 farms")); loot(100); toggle
 ns.Purse.current = function() end; C.wait(10); assert(has("Session, 1 farm"))
 -- It fails: the bar and its Stop are there all the same
 toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
+-- And the line is back as soon as it works again
+C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Sessions.farming = function() return 7, 0, 0 end; C.wait(1); assert(has("Session, 7 farms"))
 
 print("ok")
