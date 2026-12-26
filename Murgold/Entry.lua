@@ -9,8 +9,9 @@ local inside -- the dungeon the player is in, or ran out of as a ghost: asked on
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
+-- Not with a gamepad: its options page has no box to turn the question off.
 local function wanted()
-    return not MurgoldDB.quiet and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
+    return not MurgoldDB.quiet and not Read.gamepad() and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
 end
 
 local function answer(start)

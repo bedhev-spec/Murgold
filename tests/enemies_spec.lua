@@ -76,6 +76,9 @@ press("Par cadavre"); same(listed(), "Troll Antu'sul")
 -- Gold that is only the vendor's is not compared with auction gold: it goes last, and has no average
 assert(not has("46c")); MurgoldDB.runs[2] = farm(2, "Durotar", "world", 3, 3600, { from = { { npc = 101, looted = 20 } }, ev = { 60, 1, 0, 40 } }); ns.Run.changed(run)
 same(Enemies.list("ah")[1].npc, 101); same(Enemies.list("each")[1].npc, 101); same(Enemies.list("looted")[1].npc, 7272)
+-- Items worth the same: the one found most first, then always the same order
+MurgoldDB.runs[3] = farm(3, "Durotar", "world", 3, 3600, { from = { { npc = 555, looted = 9 } }, items = { { link = T.link(23, "Une"), vendor = 0 }, { link = T.link(22, "Beaucoup"), vendor = 0 }, { link = T.link(21, "Deux"), vendor = 0 } }, ev = { 1, 1, 1, 1, 2, 1, 2, 7, 3, 1, 3, 1 } }); ns.Run.changed(run)
+local even = {}; for _, one in ipairs(ns.Enemies.items(555)) do even[#even + 1] = one.item.link:match("%[(.-)%]") end; same(table.concat(even, " "), "Beaucoup Deux Une"); MurgoldDB.runs[3] = nil; ns.Run.changed(run)
 
 -- A long detail keeps its place when loot comes, and starts at its top for another enemy
 for i = 3, 40 do MurgoldDB.runs[i] = farm(i, "Lieu " .. i, "world", i, 3600, { from = { { npc = 101, looted = 20 }, { npc = 102, looted = 1 } }, ev = { 60, 1, 0, 100 * i, 70, 2, 0, 5 } }) end

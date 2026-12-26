@@ -69,12 +69,14 @@ local function build()
         local run = Recorder.current()
         if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
     end) })
+    offer:Hide() -- until it has a place
 end
 
 function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
         if bar then bar:Hide() end
+        if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
         return
     end
     if not bar then build() end

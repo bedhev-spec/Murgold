@@ -13,6 +13,7 @@ function BarGraph.new(bar)
     panel:SetSize(Prompt.WIDTH, BarGraph.HEIGHT)
     panel:EnableMouse(true)
     panel.canvas = Canvas.new(panel)
+    panel:Hide() -- until it has a place
     return panel
 end
 

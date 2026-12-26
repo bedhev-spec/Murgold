@@ -34,6 +34,7 @@ function Minimap:GetCenter() return 500, 400 end
 function Minimap:GetEffectiveScale() return 2 end
 math.atan2 = math.atan2 or math.atan
 C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "0.2.0" end }
+local later
 local pages, combat, unapplied, style = {}, false, false, 0
 Settings = { RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name }, "layout" end,
     RegisterAddOnCategory = function(category, more) assert(more == nil); pages[#pages + 1] = category end }
@@ -59,7 +60,7 @@ function GetRealZoneText() return world.zone end
 local members, spot, taxi, tick, gear, names = 0, nil, false, nil, {}, 0
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
-C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function() end }
+C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function(_, fn) later = fn end }
 function GetNumGroupMembers() return members end
 function UnitOnTaxi() return taxi end
 function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot].link end
@@ -372,10 +373,14 @@ local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
 C_Item.GetItemInfo = function() error("client") end; assert(not pcall(rec)); C_Item.GetItemInfo = info
 same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
 
+-- Auctionator fails at Stop: the prices known so far stay
+local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
+rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); shop.GetAuctionPriceByItemLink = function() error("broken") end; local known = active().items[1].ah; assert(known); rec(); same(last().items[1].ah, known); shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs)
+
 -- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
 loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
 assert(said("1 objet(s) sans prix") and said("Auctionator n'est pas chargé")); same(last().id, 5)
-loaded = true
+loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].vendor, 150, "loaded after Stop")
 
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
@@ -401,7 +406,7 @@ same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function() opened = opened + 1 end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
-page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad")
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown and not find("template", "UICheckButtonTemplate").shown, "gamepad: nothing to click")
 local tick_ = find("template", "UICheckButtonTemplate"); style = 0; page.page.scripts.OnShow(); same(tick_.checked, true, "asks at a dungeon unless told not to")
 tick_.checked = false; tick_.scripts.OnClick(); same(MurgoldDB.quiet, true); page.page.scripts.OnShow(); same(tick_.checked, false); tick_.checked = true; tick_.scripts.OnClick(); same(MurgoldDB.quiet, nil)
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")

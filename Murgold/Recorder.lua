@@ -156,6 +156,12 @@ function Recorder.stop()
         if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
     end
     Run.changed(done)
+    if unpriced > 0 then
+        C_Timer.After(5, function() -- the client was asked for these items just now
+            for _, item in ipairs(done.items) do if not item.vendor then Prices.read(item) end end
+            Run.changed(done)
+        end)
+    end
     Report.farm(done, unpriced)
 end
 

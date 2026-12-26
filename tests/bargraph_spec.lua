@@ -44,6 +44,11 @@ rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 180 }; T.load(true); ns = T.ns()
 -- Without Auctionator only the vendor's line
 Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = {}
 
+-- A farm that is over is not kept in memory by the graph
+T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
+MurgoldDB.graph = true; local paint, held = ns.BarGraph.draw, nil; ns.BarGraph.draw = function(one, ...) held = one; return paint(one, ...) end
+SlashCmdList.MURGOLD("rec"); C.wait(2); assert(held.run == ns.Recorder.current() and held.run); SlashCmdList.MURGOLD("rec"); C.wait(1); same(held.run, nil)
+
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
 ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)

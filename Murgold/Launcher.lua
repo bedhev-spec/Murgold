@@ -55,12 +55,6 @@ local function closeOptions()
     pcall(panel.Close, panel, true)
 end
 
--- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
-local function gamepad()
-    local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
-    return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad
-end
-
 local function optionsPage()
     if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
     local page = CreateFrame("Frame", nil, UIParent)
@@ -93,9 +87,12 @@ local function optionsPage()
     ask:SetHitRectInsets(0, -about:GetStringWidth() - 4, 0, 0) -- the words too
     ask:SetScript("OnClick", function() MurgoldDB.quiet = not ask:GetChecked() or nil end)
     local note = line("GameFontHighlightMedium", 40, "Ouvre Murgold avec son bouton sur la minicarte.")
+    -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces all there is to click.
     page:SetScript("OnShow", function()
-        local pad = gamepad() or false
+        local pad = ns.Read.gamepad() or false
         button:SetShown(not pad)
+        ask:SetShown(not pad)
+        about:SetShown(not pad)
         ask:SetChecked(not MurgoldDB.quiet)
         note:SetShown(pad)
     end)

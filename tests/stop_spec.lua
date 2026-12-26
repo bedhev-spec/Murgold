@@ -21,6 +21,7 @@ local function stops(why, way, setup, undo)
     pcall(WAYS[way])
     undo()
     same(ns.Recorder.current(), nil, why .. ", " .. way); same(next(MurgoldDB.active), nil, why); same(#MurgoldDB.runs, 1, why .. ": kept")
+    local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, why .. ": it receives nothing more")
     C.wait(5); assert(not has("Stop farm"), why .. ": the bar is gone"); if MurgoldWindow then MurgoldWindow:Hide() end
     SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current(), why .. ": the next one starts"); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 end

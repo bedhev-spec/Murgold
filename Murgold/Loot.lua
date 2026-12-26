@@ -18,7 +18,8 @@ local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of 
 
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
-    run, clock, gold = to, seconds, plain(GetMoney())
+    run, clock = to, seconds -- first: a farm that is over receives nothing more, even if the game refuses the next line
+    gold = plain(GetMoney())
     window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
 end
 

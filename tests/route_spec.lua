@@ -82,6 +82,10 @@ C.press("Cratère d'Un'Goro", 1); same(draws, 1); same(reads, 1); ns.MapArt.each
 local twin = farm(5, "Tanaris 2", "world", 1, 3600, { zones = { [1449] = 50 }, path = { { map = 1446, points = "" }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } } })
 MurgoldDB.runs[5] = twin; local function start() local found; C.each(function(one) if one.kind == "Line" and one.thick == 2 then found = one.from[3] end end) return math.floor(found) end
 local old = start(); C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Trajet"); assert(old ~= start()); MurgoldDB.runs[5] = nil
+-- Two zones of one farm with as many lines: each has its own
+twin.zones, twin.path = { [1446] = 90, [1449] = 80 }, { { map = 1446, 0, 1000, 1000, 3, 1500, 1000 }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } }; MurgoldDB.runs[5] = twin; ns.Run.changed(twin)
+C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Trajet"); C.press("Cratère d'Un'Goro"); old = start(); assert(ns.State.zone.run == twin); C.press("Tanaris", 2); assert(old ~= start(), "the lines of the other zone")
+C.press("Résumé"); ns.State.delete(); same(ns.State.zone, nil, "a deleted farm is not kept in memory"); assert(MurgoldDB.runs[5] == nil)
 -- The word of a place at the right edge is written to its left; the tiles are as small as the map
 MurgoldDB.runs[1].path[2] = { map = 1449, 0, 9900, 5000, 3, 9500, 5000 }; C.press("Tanaris"); C.press("Trajet"); local mx, _, mark = C.find("Entrée"); local edge = C.box(map()); assert(mx + mark:GetStringWidth() / 2 < edge[1] + edge[3])
 C.press("Tanaris", 3); local low = 0; for _, tile in ipairs(map().tiles) do local b = C.box(tile); low = math.max(low, b[2] + b[4]) end; edge = C.box(map()); assert(low <= edge[2] + edge[4] and low > edge[2] + edge[4] - 3)
@@ -96,6 +100,8 @@ world.at = { .22, .20 }; C.wait(3); world.at = { .24, .20 }; C.wait(3); C.wait(1
 C.wait(50); assert(has("1 min"), "time per zone of the farm in progress")
 local write, written = ns.Canvas.line, 0; ns.Canvas.line = function(...) written = written + 1; return write(...) end
 world.at = { .22, .20 }; C.wait(3); C.wait(10); same(written, 0, "back on the same way: no line is written again"); same(lines(), 2); world.at = { .22, .22 }; C.wait(3); C.wait(10); assert(written > 0); same(lines(), 3); ns.Canvas.line = write
+local real, veil, points = IsInInstance, {}, #ns.Recorder.current().path[1]; C.hidden[veil] = true
+IsInInstance = function() return veil end; world.at = { .30, .30 }; C.wait(6); same(#ns.Recorder.current().path[1], points, "no point while the game hides where this is"); IsInInstance = real; world.at = { .22, .22 }
 world.map, world.at = 1449, { .5, .5 }; C.wait(3); C.wait(10); assert(has("Cratère d'Un'Goro") and has("Entrée") and has("Ici"), "follows the player to the next zone")
 local mine = ns.Recorder.current(); ns.Run.add(mine, 1, ns.Run.source(mine, 8127), 0, 5); world.map, world.at = nil, nil; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10)
 same(#MurgoldDB.runs, 5); same(#mine.path[1], 0); assert(mine.path[1].points:find("^%d+,2000,2000,%d+,2200,2000"), "saved as text"); MurgoldDB.runs[5] = nil

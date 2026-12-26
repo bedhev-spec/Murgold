@@ -82,8 +82,9 @@ Enemies.items = kept(function(npc)
             end
         end
     end)
-    table.sort(list, function(a, b) 
+    table.sort(list, function(a, b)
         if a.ah ~= b.ah then return a.ah > b.ah end
+        if a.count ~= b.count then return a.count > b.count end
         return (a.item and a.item.link or "") < (b.item and b.item.link or "")
     end)
     return list

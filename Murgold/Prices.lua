@@ -46,14 +46,14 @@ function Prices.read(item)
         return false
     end
     item.vendor = tooltipPrice(item.link) or sell or 0
-    item.ah, item.age, item.usual, item.days, item.listed, item.base = nil, nil, nil, nil, nil, nil
     item.unsellable = quality == 0 or bind == 1 or bind == 4 or class == 12 or nil
     -- Gray, bound on pickup or for a quest: nobody can buy it at the auction house.
-    if item.unsellable then return true end
+    if item.unsellable then item.ah = nil return true end
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     if api then
         local ok, price = pcall(api.GetAuctionPriceByItemLink, "Murgold", item.link)
-        item.ah = ok and price or nil
+        if not ok then return true end -- an error keeps what is known
+        item.ah, item.age, item.usual, item.days, item.listed, item.base = price, nil, nil, nil, nil, nil
         local fine, age = pcall(api.GetAuctionAgeByItemLink, "Murgold", item.link)
         item.age = item.ah and fine and age or nil
         if item.ah then pcall(history, item) end
