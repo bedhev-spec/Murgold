@@ -25,7 +25,7 @@ local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.item
 local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = "Player-2", time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = other; C.wait(1); assert(has("Session, 2 farms")); table.remove(MurgoldDB.runs)
 
 -- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: no average
-done.noAH = true; C.wait(1); last(620); assert(has("Session, 1 farm")); same(has("— / h"), false); done.noAH = nil; C.wait(1); assert(has("Session, 2 farms"))
+done.noAH = true; C.wait(1); last(620); says("1 farm", "env. 34g 83s / h"); done.noAH = nil; C.wait(1); assert(has("Session, 2 farms"))
 local shop = Auctionator; Auctionator = nil; C.wait(1); says("2 farms", "— / h"); Auctionator = shop; C.wait(1); assert(not has("— / h"))
 
 -- Asked twice a second: it stops at the first farm of before the login
