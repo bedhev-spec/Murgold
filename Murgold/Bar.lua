@@ -7,6 +7,7 @@ local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
+local CALM = 10 -- seconds of farm between two looks at the gold per hour: it changes with every second
 local bar, offer, graph -- made at the first farm; the graph when it is first opened
 
 local function acts(click)
@@ -80,10 +81,14 @@ function Bar.refresh()
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     bar:Show() -- with its Stop button, before the parts that ask more from the game
-    local count, gold, spent = Sessions.farming(run, seconds)
-    local rate = Auctionator and Run.rate(gold, spent)
-    bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
-    bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+    local step = math.floor(seconds / CALM)
+    if bar.run ~= run or bar.step ~= step then
+        bar.run, bar.step = run, step
+        local count, gold, spent = Sessions.farming(run, seconds)
+        local rate = Auctionator and Run.rate(gold, spent)
+        bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
+        bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+    end
     local open, tall = MurgoldDB.graph, 0
     if open then
         graph = graph or BarGraph.new(bar)
