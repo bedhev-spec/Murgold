@@ -80,4 +80,8 @@ SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1), "the panel did fail");
     same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, count + 1)
 SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current(), "the next one"); ns.Farms.numbers = was
 
+-- Also the very first one: nothing half empty stays, and the next farm has its panel
+fresh(); was = ns.Farms.numbers; rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(3); ns.Farms.numbers = function() error("broken") end
+SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(not up()); C.wait(3); ns.Farms.numbers = was; farm(5000, 60); assert(up() and has(money(5000)))
+
 print("ok")
