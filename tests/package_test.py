@@ -1,6 +1,7 @@
 """Verify both release archive inventories, contents and version field."""
 
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -41,6 +42,24 @@ with TemporaryDirectory(prefix='murgold-package-') as output:
                     data = ('\n'.join(lines) + '\n').encode('utf-8')
                 assert package.read(name) == data, name
 
-    invalid = subprocess.run([*command, 'v1.0.0-rc.0', '--output', output], capture_output=True)
-    assert invalid.returncode != 0
+    for tag in ('v1.0.0-rc.0', '1.0.0', 'v1.0'):
+        invalid = subprocess.run([*command, tag, '--output', output], capture_output=True)
+        assert invalid.returncode != 0, tag
+
+    # What package.py must refuse, each in a fresh copy of the addon.
+    toc = source_toc + ['']
+    for case, name, text in (('Unexpected file', 'Stray.lua', ''),
+                             ('Unsupported addon media', 'Media/Stray.png', ''),
+                             ('Duplicate addon file', 'Murgold.toc', '\n'.join(toc + ['Run.lua'])),
+                             ('exactly one Version', 'Murgold.toc', '\n'.join([version_header] + toc)),
+                             ('Invalid TOC entry', 'Murgold.toc', '\n'.join(toc + ['Sub/Run.lua'])),
+                             ('Expected regular file', 'Murgold.toc', '\n'.join(toc + ['Missing.lua']))):
+        copy = Path(output) / 'copy'
+        shutil.copytree(ADDON, copy / 'Murgold')
+        shutil.copytree(ROOT / 'tools', copy / 'tools')
+        (copy / 'Murgold' / name).write_text(text, encoding='utf-8')
+        refused = subprocess.run([sys.executable, str(copy / 'tools/package.py'), 'v1.0.0'],
+                                 capture_output=True, text=True)
+        assert refused.returncode != 0 and case in refused.stderr, case
+        shutil.rmtree(copy)
 print(f'Murgold RC and production ZIPs: {len(expected)} exact entries each')
