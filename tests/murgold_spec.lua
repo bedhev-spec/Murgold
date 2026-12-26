@@ -375,12 +375,14 @@ same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(Murg
 
 -- Auctionator fails at Stop: the prices known so far stay
 local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
-rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); shop.GetAuctionPriceByItemLink = function() error("broken") end; local known = active().items[1].ah; assert(known); rec(); same(last().items[1].ah, known); shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs)
+rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); shop.GetAuctionPriceByItemLink = function() error("broken") end; local known = active().items[1].ah; assert(known); rec(); same(last().items[1].ah, known); same(last().noAH, nil);
+shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); assert(active().items[1].ah); shop.GetAuctionPriceByItemLink = function() end; rec(); same(last().items[1].ah, nil, "no longer listed"); same(last().items[1].usual, nil);
+shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); assert(active().items[1].ah); local whole = Auctionator; Auctionator = nil; rec(); same(last().noAH, true); same(last().items[1].ah, nil, "turned off before Stop"); same(ns.Run.totals(last()).ah, 150); Auctionator = whole; shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs)
 
 -- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
 loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
 assert(said("1 objet(s) sans prix") and said("Auctionator n'est pas chargé")); same(last().id, 5)
-loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].vendor, 150, "loaded after Stop")
+loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].vendor, 150, "loaded after Stop"); same(ns.Run.totals(last()).vendor, 150)
 
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")

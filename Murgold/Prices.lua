@@ -48,7 +48,8 @@ function Prices.read(item)
     item.vendor = tooltipPrice(item.link) or sell or 0
     item.unsellable = quality == 0 or bind == 1 or bind == 4 or class == 12 or nil
     -- Gray, bound on pickup or for a quest: nobody can buy it at the auction house.
-    if item.unsellable then item.ah = nil return true end
+    -- Without Auctionator at Stop the whole farm counts as unpriced (noAH): no price of an earlier session may stay in it.
+    if item.unsellable or not Auctionator then item.ah = nil return true end
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     if api then
         local ok, price = pcall(api.GetAuctionPriceByItemLink, "Murgold", item.link)
