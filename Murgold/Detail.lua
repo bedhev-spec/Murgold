@@ -82,7 +82,7 @@ function Detail.draw()
         c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
         if onPlaces then
-            c:text("Depuis le " .. Text.date(of.farms[#of.farms].start), WIDTH, 67, 13, "body", "RIGHT")
+            c:text("Depuis le " .. Text.date(of.since), WIDTH, 67, 13, "body", "RIGHT")
             return c:text(DungeonPage.about(of), 0, 67, 13, "body")
         end
         if onDays then
