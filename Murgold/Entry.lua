@@ -1,4 +1,4 @@
--- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off in the game's options: MurgoldDB.quiet.
+-- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off on the page of the settings: MurgoldDB.quiet.
 local _, ns = ...
 local Read, Recorder, Prompt, Controls, Skin = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin
 local plain = Read.plain
@@ -9,7 +9,7 @@ local inside -- the dungeon the player is in, or ran out of as a ghost: asked on
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
--- Not with a gamepad: its options page has no box to turn the question off.
+-- Not with a gamepad: a click on this panel was never tried with one.
 local function wanted()
     return not MurgoldDB.quiet and not Read.gamepad() and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
 end
@@ -23,15 +23,16 @@ end
 
 local function ask(place)
     if not panel then
-        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { "Non merci", answer(false) })
+        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { "Non merci", answer(false) }, true)
         panel:SetFrameStrata("MEDIUM")
-        panel:SetClampedToScreen(true)
-        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nOptions > AddOns > Murgold.", unpack(Skin.color.tip)) end)
+        Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
+        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nMurgold > Réglages.", unpack(Skin.color.tip)) end)
+    elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
+        local at = MurgoldDB.bar
+        panel:ClearAllPoints()
+        panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
     Prompt.say(panel, Skin.paint(place, "title") .. "\nCommencer un farm en solo ?")
-    local at = MurgoldDB.bar or { "TOP", "TOP", 0, -14 } -- where the farm bar will be
-    panel:ClearAllPoints()
-    panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     panel:Show()
 end
 

@@ -151,7 +151,7 @@ function F:GetText() return self.text end
 function F:SetTextColor(r, g, b) assert(r and g and b); self.tint = { r, g, b, 1 } end
 function F:SetWordWrap(on) self.wrap = on end
 function F:SetJustifyH(side) self.justify = side end
-function F:GetStringWidth() return (measure(self)) end
+function F:GetStringWidth() local wide = measure(self); return self.w and self.w > 0 and math.min(wide, self.w) or wide end -- never wider than it was made
 function F:GetStringHeight() return select(2, measure(self)) end
 
 local L = kinds.Line
@@ -238,6 +238,7 @@ UIParent.level = 0
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}
+C_AddOns = { GetAddOnMetadata = function(name, field) return name == "Murgold" and field == "Version" and "0.2.0" or nil end }
 C_Texture = { GetAtlasInfo = function(name) return C.atlas(name) end }
 NineSliceUtil = { ApplyLayoutByName = function(frame, name) assert(name == "PortraitFrameTemplate"); frame.nine = name end }
 function CreateFrame(kind, name, parent, template)

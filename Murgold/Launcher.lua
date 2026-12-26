@@ -1,9 +1,8 @@
--- Two ways in: the minimap button, and the page in the game's Options > AddOns. Both call ns.open().
+-- Two ways in: the minimap button, and the page in the game's Options > AddOns, that opens the settings.
 local _, ns = ...
 local plain = ns.Read.plain
 local Launcher = {}
 ns.Launcher = Launcher
-local THEMES = { { "Forever" }, { "Modern", "modern" } } -- as shown, and as saved
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
 
 local function minimapButton()
@@ -58,41 +57,6 @@ local function closeOptions()
     pcall(panel.Close, panel, true)
 end
 
--- "Thème :" and its two choices, on one line. Returns what shows it: the choice, and what to type when it is not the look in use.
--- The game does not let an addon reload the interface, even from a click.
-local function themeLine(page, above)
-    local all, radios = {}, {}
-    local function words(text)
-        local label = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium")
-        label:SetText(text)
-        all[#all + 1] = label
-        return label
-    end
-    local title, reload = words("Thème :"), words("Tape /reload pour changer de thème.")
-    title:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -20)
-    reload:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
-    reload:SetTextColor(1, .82, 0)
-    local function show(on)
-        for _, part in ipairs(all) do part:SetShown(on) end
-        for index, one in ipairs(THEMES) do radios[index]:SetChecked(one[2] == MurgoldDB.theme) end
-        reload:SetShown(on and MurgoldDB.theme ~= ns.Skin.theme)
-    end
-    local last = title
-    for index, one in ipairs(THEMES) do
-        local radio, name = CreateFrame("CheckButton", nil, page, "UIRadioButtonTemplate"), words(one[1])
-        radio:SetSize(20, 20)
-        radio:SetPoint("LEFT", last, "RIGHT", index == 1 and 12 or 20, 0)
-        name:SetPoint("LEFT", radio, "RIGHT", 5, 0)
-        radio:SetHitRectInsets(0, -name:GetStringWidth() - 5, 0, 0) -- the words too
-        radio:SetScript("OnClick", function()
-            MurgoldDB.theme = one[2]
-            show(true)
-        end)
-        radios[index], all[#all + 1], last = radio, radio, name
-    end
-    return show
-end
-
 local function optionsPage()
     if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
     local page = CreateFrame("Frame", nil, UIParent)
@@ -114,26 +78,13 @@ local function optionsPage()
     local button = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     button:SetSize(220, 40)
     button:SetPoint("TOP", above, "BOTTOM", 0, -40)
-    button:SetText("Ouvrir Murgold")
-    button:SetScript("OnClick", function() ns.open() closeOptions() end)
-    local ask = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    ask:SetSize(26, 26)
-    local about = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium")
-    about:SetPoint("TOP", button, "BOTTOM", 15, -28)
-    about:SetText("À l'entrée d'un donjon, en solo, proposer un farm")
-    ask:SetPoint("RIGHT", about, "LEFT", -4, 0)
-    ask:SetHitRectInsets(0, -about:GetStringWidth() - 4, 0, 0) -- the words too
-    ask:SetScript("OnClick", function() MurgoldDB.quiet = not ask:GetChecked() or nil end)
-    local theme = themeLine(page, about)
+    button:SetText("Ouvrir les réglages")
+    button:SetScript("OnClick", function() ns.open("opts") closeOptions() end)
     local note = line("GameFontHighlightMedium", 40, "Ouvre Murgold avec son bouton sur la minicarte.")
-    -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces all there is to click.
+    -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
     page:SetScript("OnShow", function()
         local pad = ns.Read.gamepad() or false
         button:SetShown(not pad)
-        ask:SetShown(not pad)
-        about:SetShown(not pad)
-        ask:SetChecked(not MurgoldDB.quiet)
-        theme(not pad)
         note:SetShown(pad)
     end)
     Settings.RegisterAddOnCategory((Settings.RegisterCanvasLayoutCategory(page, "Murgold")))

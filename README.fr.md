@@ -31,7 +31,7 @@ Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusqu
 
 Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
 
-Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Il ne demande rien avec l'interface manette. Pour ne plus le voir, décoche la case sur la page de Murgold dans **Options → AddOns**.
+Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Glisse-le pour le déplacer. Il ne demande rien avec l'interface manette. Pour ne plus le voir, choisis **Ne rien demander** dans **Réglages**.
 
 ### L'or d'une session
 
@@ -44,14 +44,15 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 
 ### La fenêtre
 
-`/murgold`, le bouton de la minicarte ou la page dans **Options → AddOns** l'ouvre. Glisse son titre, ou le bouton de la minicarte, pour le déplacer.
+`/murgold` ou le bouton de la minicarte l'ouvre. La page dans **Options → AddOns** l'ouvre sur **Réglages**. Glisse son titre, ou le bouton de la minicarte, pour le déplacer.
 
 - **Sessions** : ce que chaque session a rapporté et coûté, son résultat, son or au fil du temps et par raison. **Évolution** montre l'or d'un personnage, ou de tous, sur 30 jours, 3 mois, 1 an ou depuis le début : l'or possédé, et ce qui a été gagné et dépensé par jour, par semaine ou par mois.
 - **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. Dans le monde ouvert, il montre aussi ton trajet sur la carte et le temps passé dans chaque zone ; dans un donjon, les boss tués et ce qu'ils ont donné. À partir du quatrième farm au même endroit, il affiche aussi l'or par heure habituel de ce lieu. Les farms seul et en groupe sont comptés à part.
 - **Ennemis** : tous les ennemis dont tu as ramassé le butin dans tes farms, avec leur or, le nombre de cadavres et l'or par cadavre (à partir de 10 cadavres). Le détail montre où tu les as trouvés et ce qu'ils ont donné. Un clic sur un ennemi d'un farm l'ouvre ici.
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
-- Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Options → AddOns → Murgold**, puis tape `/reload`.
+- Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis tape `/reload`.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
+- **Réglages** montre aussi la version de Murgold.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## Comment l'or d'un farm est compté

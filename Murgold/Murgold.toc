@@ -45,6 +45,7 @@ Detail.lua
 List.lua
 Menu.lua
 Large.lua
+SettingsPage.lua
 Question.lua
 Window.lua
 Commands.lua

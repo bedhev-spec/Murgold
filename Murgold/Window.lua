@@ -1,7 +1,7 @@
--- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, Question.
+-- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
-local Menu, List, Detail, Large, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.Question
+local Menu, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
 
@@ -14,6 +14,7 @@ local win, foot
 
 local function footText()
     if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
+    if State.page == "opts" then return "Les mêmes réglages pour tous tes personnages." end
     if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return "Auctionator n'était pas chargé : or via vendeur seulement." end
@@ -30,12 +31,13 @@ function Window.draw()
         State.mob = best and best.npc
     end
     Menu.draw()
-    if not State.big then -- the large graph hides them
+    if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
         List.draw()
         Detail.draw()
     end
     foot:SetText(footText())
     Large.draw()
+    SettingsPage.draw()
     Question.draw()
 end
 State.changed = Window.draw
@@ -71,10 +73,17 @@ local function build()
     Skin.fill(right:CreateTexture(nil, "BACKGROUND"), "side"):SetAllPoints(right)
     Detail.build(right)
 
-    local wide = part(LEFT, MIDDLE + RIGHT)
-    wide:SetFrameLevel(win:GetFrameLevel() + 30)
-    Large.build(wide)
-    band(wide)
+    for _, page in ipairs({ Large, SettingsPage }) do -- over the list and the detail
+        local wide = part(LEFT, MIDDLE + RIGHT)
+        wide:Hide()
+        wide:SetFrameLevel(win:GetFrameLevel() + 30)
+        wide:EnableMouse(true) -- nothing below takes a click
+        wide:EnableMouseWheel(true)
+        wide:SetScript("OnMouseWheel", function() end)
+        Skin.fill(wide:CreateTexture(nil, "BACKGROUND"), "wide"):SetAllPoints(wide)
+        page.build(wide)
+        band(wide)
+    end
 
     local bottom = Skin.fill(win:CreateTexture(nil, "BORDER"), "foot")
     bottom:SetPoint("BOTTOMLEFT", 6, 6)
@@ -133,14 +142,14 @@ local function build()
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
 end
 
--- What /murgold, the minimap button and the options page open.
-function ns.open()
+-- What /murgold and the minimap button open, on the page it had; the options page opens it on the settings.
+function ns.open(page)
     if not win then build() end
     win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (HEIGHT + 30)))
     if not win:IsShown() then State.resume() end
     win:Show()
     win:Raise()
-    Window.draw()
+    if page then State.set("page", page) else Window.draw() end
 end
 
 -- What can change without a click: the farm in progress, the gold and its reason, the time.
