@@ -7,7 +7,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
-SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(has("— par heure"), "less than 5 minutes")
+SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
 C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
@@ -31,9 +31,9 @@ load_(true); seconds(600); change(12000); change(-2000); ns.open()
 -- Sessions: the newest first, with the amounts of each
 assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
-assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and has("249g 85s à la connexion") and has("+5g 94s par heure"), table.concat(C.texts(), "\n"))
+assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s à la connexion") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
-C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and has("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
+C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time
 C.press("Jaina"); assert(has("Hôtel des ventes") and has("Farm enregistré") and has("Rien"))
 
@@ -52,15 +52,15 @@ C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.
 -- A dungeon: the numbers, what the total does not say, enemies with a bar as long as their gold
 C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
-assert(has(money(AH)) and has(money(VENDOR)) and has(money(AH) .. " par heure") and has("dont 1g 00s en pièces")); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
+assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
 assert(at("Antu'sul × 4")[2] < at("Zombie de Zul'Farrak × 9")[2] and at("Zombie de Zul'Farrak × 9")[2] < at("Récolte et coffres")[2])
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
 same(#bars, 3); same(bars[1][3], 329, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(329 * 1400 / 105000 + .5))); same(bars[3][3], 1); for i, name in ipairs({ "Antu'sul × 4", "Zombie de Zul'Farrak × 9", "Récolte et coffres" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 9) < 1, "behind its name") end
 gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
 -- Less than five minutes, and Auctionator not there
-C.press("Uldaman", 2); assert(has("— par heure")); C.move(C.find("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.find("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
+C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
 -- The usual gold of a place: farms before this one, alone
-C.press("Monde ouvert"); C.press("Tanaris", 2); assert(has("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.find("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
+C.press("Monde ouvert"); C.press("Tanaris", 2); assert(C.line("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.line("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
 
 -- Loot: a click counts an item at the vendor price in this farm, another one takes it back
 C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))

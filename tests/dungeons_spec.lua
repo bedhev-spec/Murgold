@@ -71,7 +71,7 @@ runs(list); ns.Window.draw(); same(listed(), "Mara Mara Peu Vide"); assert(not h
 assert(has("En groupe · 3 farms") and has("En groupe · 1 h 00 d'habitude") and has("Seul · 1 h 00 d'habitude") and has("Seul · 1 h 02 d'habitude · trop peu de farms") and has("Seul · trop peu de farms"), table.concat(C.texts(), "\n")); same(#small(), 0, "nothing to delete here")
 C.press("Farms"); same(State.placeSort, "count"); same(listed(), "Mara Mara Peu Vide"); C.press("Mara"); assert(has("Seul · 27 farms") and has("Depuis le %d.*") and not has("Résumé") and not has("Butin"))
 -- What the figures rest on, and why the mean is another amount
-assert(has(money(1015)) and has("1 h 00 d'habitude") and has("D'habitude, sur tes 20 derniers farms.") and has("En moyenne " .. money(1015) .. " / h, coups de chance compris%.") and has("2 farms non comptés.")); assert(not has("Farms de .*"))
+assert(has(money(1015)) and C.line("1 h 00 d'habitude") and has("D'habitude, sur tes 20 derniers farms.") and has("En moyenne " .. money(1015) .. " / h, coups de chance compris%.") and has("2 farms non comptés.")); assert(not has("Farms de .*"))
 C.move(C.find("D'habitude, sur tes 20 derniers farms.")); assert(tooltip():find("^Médiane")); C.move(C.find("En moyenne .*")); assert(tooltip():find("^Tout l'or")); C.move(C.find("2 farms non comptés.")); assert(tooltip():find("^Moins de 5 minutes")); C.move(1, 1)
 -- The latest farms, those that do not count with a dash; a click opens the farm, on its page of the list; the menu comes back to the dungeon
 local rows = 0; for _, text in ipairs(C.texts()) do if text:find("^%d.* · 1 h 00$") or text:find("^%d.* · 4 min$") then rows = rows + 1 end end; same(rows, 20); assert(has("—"))

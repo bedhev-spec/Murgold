@@ -126,7 +126,7 @@ ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); p
 local crowd = farm(9, "Ici", "world", 1, 3600, { from = {}, ev = {}, items = { { link = T.link(40, "Rien"), vendor = 1 }, { link = T.link(41, "Vieux"), vendor = 1, ah = 90, atVendor = true, age = 3 }, { link = T.link(42, "Récent"), vendor = 1, ah = 90, age = 7 } } })
 for i = 1, 9 do crowd.from[i] = { npc = 900 + i, looted = i }; for _, v in ipairs({ i, i, 0, 1000 - i }) do crowd.ev[#crowd.ev + 1] = v end end; for i = 1, 3 do for _, v in ipairs({ 20, 1, i, 1 }) do crowd.ev[#crowd.ev + 1] = v end end
 MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé"); local function enemies() local n = 0; for _, text in ipairs(C.texts()) do if text:find("90%d.*×") then n = n + 1 end end return n end; same(enemies(), 8)
-MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(has("2s habituel ici")); same(enemies(), 7)
+MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(C.line("2s habituel ici")); same(enemies(), 7)
 press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); press("Résumé")
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French

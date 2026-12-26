@@ -54,8 +54,8 @@ same(listed(), "Antu'sul Bête9 Bête8 Bête7 Bête6 Bête5 Bête4 Bête3"); ass
 assert((C.find("Antu'sul", 2)), "the first one is open"); assert(has("8 cadavres fouillés") and not has("Résumé") and not has("Butin"))
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0, "nothing to delete")
 assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(has("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
-local x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
-press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and has(money(450) .. " par cadavre"))
+local x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
+press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and C.line(money(450) .. " par cadavre"))
 -- The detail starts right under the corpses: there are no tabs
 local _, corpses = C.find("20 cadavres fouillés"); local _, below = C.find("Or estimé avec HV"); assert(below - corpses < 40)
 -- Orders, pages; the chosen one stays
@@ -69,7 +69,7 @@ press("Sessions"); assert(not has(".* cadavres fouillés")); press("Ennemis"); a
 -- Without any auction price: the vendor's, and a dash where a price would be
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } }, items = { { link = T.link(10, "Bâton"), vendor = 1000 }, { link = T.link(11, "Dent"), vendor = 700 }, { link = T.link(12, "Heaume"), vendor = 50 } } }) }; ns.Run.changed(run); C.wait(10)
 press("Tous les farms", "Ennemis"); assert(has("—")); assert(C.find("Antu'sul", 2) or C.find("Troll", 2)); press("Troll"); assert(has("30 cadavres fouillés") and has("Vendeur"))
-x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
+x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
 press("Antu'sul"); assert(has("1 cadavre fouillé")); same(C.find(money(11000), 3), nil, "vendor gold and its place, never as auction gold")
 press("Par cadavre"); same(listed(), "Troll Antu'sul")
 

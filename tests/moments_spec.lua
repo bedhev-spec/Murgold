@@ -38,7 +38,7 @@ C.press("Toutes ses sessions"); same(ns.State.all, false); same(ns.Purse.sum(ns.
 
 -- The tooltip under the mouse says what a click does now, and goes with its reason
 fresh(); MurgoldDB.runs[1] = farm(1, "Zul'Farrak", "dungeon", 5, 3600, { ev = { 600, 1, 1, 1 } }); C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); C.press("Bâton"); same(tooltip(), "Compté au prix vendeur. Clique pour revenir au prix HV."); C.press("Bâton"); same(tooltip(), "Clique pour compter cet objet au prix vendeur.")
-fresh(); C.wait(200); C.move(C.find("— par heure")); assert(tooltip()); C.wait(200); assert(not has("— par heure")); same(tooltip(), nil)
+fresh(); C.wait(200); C.move(C.line("— par heure")); assert(tooltip()); C.wait(200); assert(not C.line("— par heure")); same(tooltip(), nil)
 
 -- Pressed, drawn again, released: the item that was pressed
 fresh(); C.wait(5); C.press("Start farm"); coin(); local run = ns.State.run

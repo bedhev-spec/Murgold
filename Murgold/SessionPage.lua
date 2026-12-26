@@ -1,7 +1,7 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
 local Blocks, State, Graph, Sessions, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Purse, ns.Run, ns.Text
-local money, signed, paint = ns.Prices.money, ns.Prices.signed, ns.Skin.paint
+local money, signed = ns.Prices.money, ns.Prices.signed
 local COLUMN = Blocks.COLUMN
 local SessionPage = {}
 ns.SessionPage = SessionPage
@@ -58,10 +58,10 @@ end
 local function result(net, seconds)
     local rate = Run.rate(net, seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { "Résultat", signed(net), net < 0 and "down" or "up", { perHour .. " " .. paint("par heure", "muted"), why } }
+    return { "Résultat", signed(net), net < 0 and "down" or "up", { perHour, "par heure", why } }
 end
 local function owned(live, now, before, when)
-    return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { (before and money(before) or "—") .. " " .. paint(when, "muted") } }
+    return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { before and money(before) or "—", when } }
 end
 
 function SessionPage.one(c)

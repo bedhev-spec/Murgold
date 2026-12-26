@@ -37,12 +37,12 @@ function FarmPage.sum(c)
     local usual, count = Run.usual(MurgoldDB.runs, run)
     local perHour, why = Blocks.average(rate)
     if not ah then perHour, why = "—", NO_AH end
-    local first = { "Or estimé avec HV", ah and money(ah) or "—", "text", { perHour .. " " .. paint("par heure", "muted"), why } }
+    local first = { "Or estimé avec HV", ah and money(ah) or "—", "text", { perHour, "par heure", why } }
     if usual then
-        first[5] = { money(usual) .. " " .. paint("habituel ici", "muted"),
+        first[5] = { money(usual), "habituel ici",
             "Médiane de tes " .. count .. " farms précédents ici, " .. (Run.grouped(run) and "en groupe" or "seul") .. "." }
     end
-    local y = Blocks.figures(c, { first, { "Or via vendeur", money(sum.vendor), "text", { paint("dont ", "muted") .. money(sum.coin) .. paint(" en pièces", "muted") } } })
+    local y = Blocks.figures(c, { first, { "Or via vendeur", money(sum.vendor), "text", { money(sum.coin), "en pièces", nil, "dont" } } })
     local about = notes(run)
     for _, text in ipairs(about) do
         c:text(text, 0, y + 9, 13, "muted")
