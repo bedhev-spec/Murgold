@@ -30,6 +30,16 @@ fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 minutes : trop peu pour un
 fresh(USUAL); farm(5000, 300); assert(has("Par heure") and has("40 % de moins que d'habitude ici") and has(money(60000)))
 fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("Auctionator n'est pas chargé : pas de prix HV") and not has("Par heure")); Auctionator = {}
 
+-- The colour of the answer, the auction gold and not the vendor one, and the space under the last line, with or without repairs
+local function color(text) local _, _, w = C.find(text, 1, MurgoldResult); return table.concat(w.tint, " ", 1, 3) end
+local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
+fresh(USUAL); farm(122000, 3600); same(color("22 %% de mieux.*"), table.concat(ns.Skin.color.up, " ", 1, 3)); local gap = space("22 %% de mieux.*"); local p, b = C.box(MurgoldResult), C.box(select(3, C.find("Fermer")).parent); assert(math.abs(p[2] + p[4] - b[2] - b[4] - 24) < .01)
+fresh(USUAL); rec(); local two = ns.Recorder.current(); C.wait(3600); two.items = { { link = T.link(10, "Dent"), vendor = 5000, ah = 82000 } }; ns.Run.add(two, 1, ns.Run.source(two, 8127), 1, 1); two.repair = 229; local read = ns.Prices.read; ns.Prices.read = function() return true end; SlashCmdList.MURGOLD("rec"); C.wait(1); ns.Prices.read = read
+same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(has(money(77900)) and not has(money(5000)), "less the 5 % of the auction house"); assert(math.abs(space("non déduites") - gap) < 8, "the buttons go down with the repairs")
+
+-- Where the bar was put
+fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
+
 -- Items the game had not loaded: said, then the panel follows their price
 fresh(USUAL); rec(); local run = ns.Recorder.current(); C.wait(3600); run.items = { { link = T.link(10, "Dent") }, { link = T.link(11, "Bâton") } }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1)
 SlashCmdList.MURGOLD("rec"); C.wait(1); assert(has("2 objets sans prix, non comptés"))
@@ -49,6 +59,8 @@ farm(5000, 60); T.load(false); ns = T.ns(); C.wait(5); assert(not has("Voir le f
 -- The second click of a double click on Stop farm presses nothing
 fresh(); farm(5000, 60); C.press("Voir le farm"); C.press("Fermer"); assert(up() and not MurgoldWindow); C.wait(1); assert(up()); C.press("Fermer"); assert(not up())
 farm(5000, 60); C.wait(1); C.press("Voir le farm"); assert(not up()); assert(MurgoldWindow:IsShown()); same(ns.State.run, MurgoldDB.runs[#MurgoldDB.runs]); same(ns.State.page, "all"); same(ns.State.tab, "sum")
+-- Also when a graph was large, or a question open, at the last look in the window
+C.escape(); farm(5000, 60); ns.State.big, ns.State.ask = true, true; C.wait(1); C.press("Voir le farm"); assert(not ns.State.big and not ns.State.ask); assert(has("Or au cours du farm"))
 
 -- The window is open. On this farm: no panel. Elsewhere its page stays, and the panel comes when it is closed
 farm(5000, 60); same(ns.State.page, "all"); C.wait(3); C.escape(); C.wait(3); assert(not up(), "seen in the window")
