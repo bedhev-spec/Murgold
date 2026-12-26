@@ -30,7 +30,9 @@ local function minimapButton()
     b:SetScript("OnMouseDown", shade(.72))
     b:SetScript("OnMouseUp", shade(1))
     b:SetScript("OnDragStart", function() b:SetScript("OnUpdate", follow) end)
-    b:SetScript("OnDragStop", function() b:SetScript("OnUpdate", nil) end)
+    local function drop() b:SetScript("OnUpdate", nil) end
+    b:SetScript("OnDragStop", drop)
+    b:SetScript("OnHide", drop) -- the interface was hidden during the drag
     b:SetScript("OnEnter", function()
         icon:SetVertexColor(.9, .9, .9)
         GameTooltip:SetOwner(b, "ANCHOR_LEFT")
@@ -53,12 +55,6 @@ local function closeOptions()
     if not panel or plain(InCombatLockdown()) ~= false or not plain(panel:IsShown()) then return end
     if panel.HasUnappliedSettings and plain(panel:HasUnappliedSettings()) ~= false then return end
     pcall(panel.Close, panel, true)
-end
-
--- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
-local function gamepad()
-    local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
-    return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad
 end
 
 local function optionsPage()
@@ -84,10 +80,22 @@ local function optionsPage()
     button:SetPoint("TOP", above, "BOTTOM", 0, -40)
     button:SetText("Ouvrir Murgold")
     button:SetScript("OnClick", function() ns.open() closeOptions() end)
+    local ask = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+    ask:SetSize(26, 26)
+    local about = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium")
+    about:SetPoint("TOP", button, "BOTTOM", 15, -28)
+    about:SetText("À l'entrée d'un donjon, en solo, proposer un farm")
+    ask:SetPoint("RIGHT", about, "LEFT", -4, 0)
+    ask:SetHitRectInsets(0, -about:GetStringWidth() - 4, 0, 0) -- the words too
+    ask:SetScript("OnClick", function() MurgoldDB.quiet = not ask:GetChecked() or nil end)
     local note = line("GameFontHighlightMedium", 40, "Ouvre Murgold avec son bouton sur la minicarte.")
+    -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces all there is to click.
     page:SetScript("OnShow", function()
-        local pad = gamepad() or false
+        local pad = ns.Read.gamepad() or false
         button:SetShown(not pad)
+        ask:SetShown(not pad)
+        about:SetShown(not pad)
+        ask:SetChecked(not MurgoldDB.quiet)
         note:SetShown(pad)
     end)
     Settings.RegisterAddOnCategory((Settings.RegisterCanvasLayoutCategory(page, "Murgold")))

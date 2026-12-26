@@ -48,5 +48,6 @@ function Farms.newest(page)
 end
 
 function Farms.delete(run)
-    for index, one in ipairs(MurgoldDB.runs) do if one == run then return table.remove(MurgoldDB.runs, index) end end
+    for index, one in ipairs(MurgoldDB.runs) do if one == run then table.remove(MurgoldDB.runs, index) break end end
+    Run.changed(run)
 end

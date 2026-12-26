@@ -1,6 +1,6 @@
 -- The detail of one farm: summary, loot, its graph.
 local _, ns = ...
-local Blocks, State, Graph, Farms, Run, Read, Text, money = ns.Blocks, ns.State, ns.Graph, ns.Farms, ns.Run, ns.Read, ns.Text, ns.Prices.money
+local Blocks, State, Plot, Graph, Farms, Run, Read, Text, money = ns.Blocks, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
 local FarmPage = {}
 ns.FarmPage = FarmPage
@@ -14,7 +14,7 @@ function FarmPage.graph()
     if Farms.priced(run) then table.insert(parts, 1, { "ah", "HV" }) end
     if #run.boss > 0 and not State.big then parts[#parts + 1] = { nil, "Boss", "boss" } end
     return { title = "Or au cours du farm", key = Blocks.key(parts), name = run.place, about = Text.when(run.start) .. " · " .. Text.duration(seconds),
-        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big) end }
+        draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big and Plot.BIG or Plot.SMALL) end }
 end
 
 -- Under the numbers: what the auction total does not say by itself.
@@ -49,21 +49,15 @@ function FarmPage.sum(c)
         y = y + 18
     end
     y = Blocks.graph(c, y, FarmPage.graph())
-    c:text("Ennemis les plus rentables", 0, y + 18, 14, "title")
-    c:text(ah and "HV" or "Vendeur", WIDTH, y + 18, 12, "muted", "RIGHT")
-    y = y + 30
     local best = {}
     for index, part in pairs(sum.from) do
         local from = run.from[index]
-        best[#best + 1] = { name = from.npc and Read.npcName(from.npc) .. " " .. paint("× " .. from.looted, "muted") or KINDS[from.kind] or KINDS.other, ah = part.ah }
+        best[#best + 1] = { name = from.npc and Read.npcName(from.npc) .. " " .. paint("× " .. from.looted, "muted") or KINDS[from.kind] or KINDS.other, ah = part.ah,
+            click = from.npc and function() State.set("mob", from.npc) end }
     end
     table.sort(best, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.name < b.name end)
-    if #best == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end
-    for i = 1, math.min(#best, usual and #about > 1 and 7 or 8) do
-        Blocks.row(c, y + 9, best[i].name, money(best[i].ah), 13, best[1].ah > 0 and best[i].ah / best[1].ah or 0)
-        y = y + 20
-    end
-    return y - 2
+    for i = #best, (usual and #about > 1 and 7 or 8) + 1, -1 do best[i] = nil end
+    return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best)
 end
 
 function FarmPage.loot(c)

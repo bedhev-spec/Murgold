@@ -1,0 +1,56 @@
+-- The graph under the farm bar: opened and closed, kept, drawn only when something is new. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, has, tooltip, world = T.C, T.same, T.has, T.tooltip, T.world
+T.load(true)
+local ns = T.ns()
+local TITLE = "Or au cours du farm"
+local function rec() C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(1) end
+local function button() local found; C.each(function(w) if w.kind == "Button" and w.icon then found = w end end) return found end
+local function toggle() local b = C.box(button()); C.click(b[1] + 12, b[2] + 12) end
+local function frameOf(text) return C.box(select(3, C.find(text)).parent) end
+local function find(copper, at) local run = ns.Recorder.current(); ns.Run.add(run, at, ns.Run.source(run, 8127), 0, copper) end
+
+-- Closed at first; the button opens it under the bar, and says what it does
+rec(); assert(has("Stop farm") and not has(TITLE)); local b = C.box(button()); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Afficher le graphique")
+toggle(); assert(has(TITLE) and has("HV") and has("Vendeur")); same(MurgoldDB.graph, true); assert(button().icon.coord[3] > button().icon.coord[4], "arrow up")
+local bar, graph = frameOf("Tanaris"), frameOf(TITLE); same(graph[1], bar[1]); same(graph[3], bar[3]); same(graph[2], bar[2] + bar[4] + 4, "just below"); assert(C.find("0") and C.find("1g"))
+same(tooltip(), "Masquer le graphique", "at once")
+
+-- Values under the mouse; a click there opens nothing
+find(20000, 30); C.wait(60)
+C.move(graph[1] + 6 + 38 + 300, graph[2] + 80); assert(tooltip():find("HV = 2g 00s", 1, true), tooltip()); C.click(graph[1] + 6 + 38 + 300, graph[2] + 80); same(ns.State.big, false); C.move(1, 1)
+
+-- Drawn when gold comes, else every five seconds; nothing at all when closed
+local draw, draws = ns.Graph.run, 0
+ns.Graph.run = function(...) draws = draws + 1; return draw(...) end
+C.wait(5); draws = 0; for _ = 1, 10 do C.wait(.5) end; same(draws, 1, "five seconds"); C.wait(.5); draws = 0; find(500, 70); C.wait(.5); find(500, 71); C.wait(.5); same(draws, 0); C.wait(1); same(draws, 1, "gold came: within two seconds"); C.wait(.5); same(draws, 1)
+toggle(); assert(not has(TITLE)); same(MurgoldDB.graph, nil); draws = 0; find(500, 80); C.wait(20); same(draws, 0, "closed"); toggle(); same(draws, 1, "up to date at once")
+
+-- A long farm: a pixel is many seconds, so it is drawn less often
+ns.Recorder.current().seconds = 7000; C.wait(30); draws = 0; for _ = 1, 38 do C.wait(.5) end; same(draws, 0, "19 seconds are less than a pixel"); C.wait(.5); C.wait(.5); C.wait(.5); same(draws, 1)
+
+-- The next farm starts with its own graph, already open; a /reload keeps it open too
+rec(); assert(not has(TITLE)); draws = 0; rec(); assert(has(TITLE)); assert(draws > 0, "not the graph of the farm before")
+T.load(false); ns = T.ns(); C.wait(1); assert(has(TITLE))
+
+-- The offer to stop comes under the graph. At the bottom of the screen both go above the bar, without covering each other.
+ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); local offer = frameOf("Ukorz est mort."); graph = frameOf(TITLE); same(offer[2], graph[2] + graph[4] + 4)
+rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 100 }; T.load(true); ns = T.ns(); rec(); graph = frameOf(TITLE); bar = frameOf("Tanaris"); same(graph[2] + graph[4], bar[2] - 4, "above")
+ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); offer = frameOf("Ukorz est mort."); same(offer[2] + offer[4], graph[2] - 4)
+-- Room for the graph alone, not for the offer too
+rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 180 }; T.load(true); ns = T.ns(); rec(); bar = frameOf("Tanaris"); assert(frameOf(TITLE)[2] > bar[2]); ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); assert(frameOf(TITLE)[2] < bar[2] and frameOf("Ukorz est mort.")[2] < frameOf(TITLE)[2])
+
+-- Without Auctionator only the vendor's line
+Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = {}
+
+-- A farm that is over is not kept in memory by the graph
+T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
+MurgoldDB.graph = true; local paint, held = ns.BarGraph.draw, nil; ns.BarGraph.draw = function(one, ...) held = one; return paint(one, ...) end
+SlashCmdList.MURGOLD("rec"); C.wait(2); assert(held.run == ns.Recorder.current() and held.run); SlashCmdList.MURGOLD("rec"); C.wait(1); same(held.run, nil)
+
+-- The graph fails: the bar and its Stop are there all the same
+T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
+ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
+
+print("ok")

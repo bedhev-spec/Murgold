@@ -1,16 +1,18 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage or SessionPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage or EnemyPage.
 local _, ns = ...
-local Skin, Controls, Canvas, State, FarmPage, SessionPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.SessionPage
-local Farms, Purse, Recorder, Text, money = ns.Farms, ns.Purse, ns.Recorder, ns.Text, ns.Prices.money
+local Skin, Controls, Canvas, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
+local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
 local Detail = {}
 ns.Detail = Detail
 
 local WIDTH = ns.Blocks.WIDTH
 local TOP, LOW = 122, 588 -- of the part that scrolls
+local NO_TABS = 83 -- its top for an enemy, that has one page
+local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
 
 local pane, view, head, body, bin, empty
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Session" }, { "days", "Dans le temps" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Session" }, { "days", "Dans le temps" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -61,31 +63,33 @@ function Detail.build(parent)
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
             b:SetPoint("TOPLEFT", 15 + x, -84)
-            x = x + b:GetWidth()
-            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
+            if one_[3] ~= "world" then x = x + b:GetWidth() end -- the next one takes the same place
+            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1], kind = one_[3] }
         end
     end
     view = Controls.scroll(pane, WIDTH, 100)
-    view:SetPoint("TOPLEFT", 15, -TOP)
     body = Canvas.new(view.child)
     empty = Skin.label(parent, 14, "muted")
     empty:SetPoint("CENTER", 0, 60)
-    empty:SetText("Choisis un farm dans la liste.")
 end
 
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
-    local of = State.page == "ses" and State.ses or State.page ~= "ses" and State.run
-    pane:SetShown(of ~= nil and of ~= false)
+    local onEnemies, onSessions = State.page == "mobs", State.page == "ses"
+    local of
+    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onSessions then of = State.ses else of = State.run end
+    pane:SetShown(of ~= nil)
     empty:SetShown(not of)
+    empty:SetText(onEnemies and "Choisis un ennemi dans la liste." or "Choisis un farm dans la liste.")
     if not of then return end
-    local onDays = State.page == "ses" and State.sesTab == "days"
-    local page = State.page == "ses" and SessionPage[State.sesTab] or State.page ~= "ses" and FarmPage[State.tab]
+    local onDays = onSessions and State.sesTab == "days"
+    local page = onEnemies and EnemyPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
     head:draw(function(c)
-        local title = onDays and "30 derniers jours" or State.page == "ses" and Text.who(of) or of.place
+        local title = onDays and "30 derniers jours" or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
         c:text(title, 0, 26, 20, "title", "LEFT", WIDTH - 36)
+        if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
         if onDays then
             -- The character of the chosen session, or all of them.
             local x = 0
@@ -98,7 +102,7 @@ function Detail.draw()
             end
         else
             local left, right
-            if State.page == "ses" then
+            if onSessions then
                 left = Text.when(of.start) .. " à " .. (live and "maintenant" or Text.hour(of.stop)) .. " · " .. Text.duration(Purse.length(of))
             else
                 local _, seconds = Farms.numbers(of)
@@ -118,16 +122,18 @@ function Detail.draw()
         end
     end)
     for _, one in ipairs(tabs) do
-        local mine = (one.field == "sesTab") == (State.page == "ses")
+        local mine = not onEnemies and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
-    bin:SetShown(not live and not onDays)
-    view:Size(LOW - TOP - (loot and 27 or 0))
+    bin:SetShown(not live and not onDays and not onEnemies)
+    local top = onEnemies and NO_TABS or TOP
+    view:SetPoint("TOPLEFT", 15, -top)
+    view:Size(LOW - top - (loot and 27 or 0))
     local tall
     body:draw(function(c) tall = page(c) end)
     view:Fit(tall)
-    local now = tostring(of) .. tostring(page)
+    local now = tostring(onEnemies and of.npc or of) .. tostring(page)
     if now ~= shown then view:Top() end
     shown = now
 end

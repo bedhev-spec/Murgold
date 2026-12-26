@@ -1,10 +1,13 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Sessions, Recorder = ns.Farms, ns.Sessions, ns.Recorder
+local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses: the chosen farm and session. live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
-local State = { page = "ses", sort = "date", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
+-- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map { run, map } of a route. live: the farm in progress when the window was last drawn. big: the large graph. ask: the question before a delete.
+local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = true, big = false, ask = false }
 ns.State = State
+State.PER = 8 -- rows of a page
+
+local function ofFarms(page) return page ~= "ses" and page ~= "mobs" end
 
 function State.changed() end -- the window puts its own here
 
@@ -13,21 +16,31 @@ function State.set(field, value)
     State[field] = value
     if field == "page" then
         State.at, State.big = 1, false
-        if value ~= "ses" and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
-    elseif field == "sort" then State.at = 1
+        if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
+    elseif field == "mob" then -- from the list of enemies, or from a farm
+        State.page, State.big = "mobs", false
+        for index, one in ipairs(Enemies.list(State.mobSort)) do if one.npc == value then State.at = math.ceil(index / State.PER) end end
+    elseif field == "sort" or field == "mobSort" then State.at = 1
     elseif field == "ses" then State.sesTab = "one" end
     State.changed()
 end
-function State.grow() State.set("big", not State.big) end
+local shrunk = -1
+function State.grow()
+    if State.big then shrunk = GetTime() end
+    State.set("big", not State.big)
+end
 
-function State.confirm() State.set("ask", true) end
+-- The delete button is under "Réduire": the second click of a double click there asks nothing.
+function State.confirm()
+    if GetTime() - shrunk >= .5 then State.set("ask", true) end
+end
 function State.delete()
     if State.page == "ses" then
         Sessions.delete(State.ses)
         State.ses = nil
     else
         Farms.delete(State.run)
-        State.run = Farms.newest(State.page)
+        State.run, State.zone = Farms.newest(State.page), nil
     end
     State.set("ask", false)
 end
@@ -35,15 +48,17 @@ end
 -- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown.
 function State.resume()
     State.live = Recorder.current()
-    if State.run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
+    if not State.run or State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
 end
 
 -- A farm that started, went into a dungeon or stopped since the last drawing, from here, the bar or the macro.
 function State.follow()
     local run = Recorder.current()
     if State.ask then return end -- the question keeps its farm
+    -- A click held on the row of a farm that was dropped meanwhile.
+    if State.run and State.run ~= run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
     if run == State.live then
-        if run and State.run == run and State.page ~= "ses" and State.page ~= run.kind then State.page = "all" end
+        if run and State.run == run and ofFarms(State.page) and State.page ~= run.kind then State.page = "all" end
         return
     end
     if run then

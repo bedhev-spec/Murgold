@@ -5,7 +5,7 @@ local Menu = {}
 ns.Menu = Menu
 
 local WIDTH = 184
-local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "dungeon", "Donjons" }, { "world", "Monde ouvert" } }
+local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "dungeon", "Donjons" }, { "world", "Monde ouvert" }, { "mobs", "Ennemis" } }
 local TIP_START = "Note ton farm jusqu'à Stop farm :\nbutin, pièces, ennemis, boss, durée, lieu et trajet.\nÀ la fin : or estimé avec l'HV et or via vendeur.\n\nL'or de ta session est suivi sans ce bouton."
 
 local start
@@ -21,7 +21,7 @@ end
 function Menu.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "ground", .8):SetAllPoints(frame)
     local function toggle()
-        if Recorder.current() == State.live then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
+        if (Recorder.current() ~= nil) == start.stop:IsShown() then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
         State.changed()
     end
     start = Controls.red(frame, WIDTH - 28, 39, "Start farm", toggle)
@@ -57,6 +57,7 @@ function Menu.draw()
         one.text:SetTextColor(unpack(Skin.color[tint]))
         Skin.glyph(one.icon, one.page, tint)
     end
-    start:SetShown(not State.live)
-    start.stop:SetShown(State.live ~= nil)
+    local run = Recorder.current() -- not State.live: it waits while the delete question is open
+    start:SetShown(not run)
+    start.stop:SetShown(run ~= nil)
 end

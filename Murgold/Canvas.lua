@@ -1,7 +1,7 @@
 -- A frame that is drawn again as a whole: texts, rectangles, lines and click areas are used again in the same order.
 -- Nothing is hidden before it is known to be too much, so a button under the mouse keeps its click.
 local _, ns = ...
-local Skin, Controls = ns.Skin, ns.Controls
+local Read, Skin, Controls = ns.Read, ns.Skin, ns.Controls
 local Canvas = {}
 Canvas.__index = Canvas
 ns.Canvas = Canvas
@@ -73,12 +73,12 @@ function Canvas:glyph(name, x, y, size, tint)
 end
 
 local function newLine(frame) return frame:CreateLine(nil, "OVERLAY") end
-function Canvas:line(x1, y1, x2, y2, name)
+function Canvas:line(x1, y1, x2, y2, name, thick, alpha)
     local line = self:take("line", newLine)
-    line:SetThickness(1.5)
+    line:SetThickness(thick or 1.5)
     line:SetStartPoint("TOPLEFT", self.frame, x1, -y1)
     line:SetEndPoint("TOPLEFT", self.frame, x2, -y2)
-    line:SetColorTexture(unpack(Skin.color[name]))
+    Skin.fill(line, name, alpha)
 end
 
 local function newArea(frame)
@@ -102,7 +102,7 @@ function Canvas:area(x, y, width, height, click, tip)
     local old = area.tip
     area.click, area.tip = click, tip
     if tip ~= old and GameTooltip:IsOwned(area) then
-        if area:IsMouseOver() then area.show() else GameTooltip:Hide() end -- used again elsewhere
+        if Read.plain(area:IsMouseOver()) then area.show() else GameTooltip:Hide() end -- used again elsewhere, or the game hides where the mouse is
     end
     return area
 end

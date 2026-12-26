@@ -84,7 +84,7 @@ local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", 
 local ns
 local function load_(login)
     ns, frames, timers, UIParent.kids = {}, {}, {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Report", "Recorder", "Skin", "Controls", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end

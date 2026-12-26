@@ -24,12 +24,14 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
-While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. In a dungeon, it also offers to stop:
+While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
 
 - when the last boss is dead, or after each boss in a dungeon whose last boss Murgold does not know yet;
 - when you leave the dungeon alive. A corpse run does not count.
 
 After a new login, it also asks whether to go on with a farm that was not stopped. **Continuer** closes the question and the farm goes on.
+
+When you enter a dungeon alone and no farm is in progress, a small panel asks whether to start one. It asks once for each visit, and never after a login or a `/reload` inside. It does not ask with the gamepad interface. To turn it off, untick the box on Murgold's page in **Options → AddOns**.
 
 ### The gold of a session
 
@@ -45,7 +47,8 @@ A `/reload` does not end a session. Each character has its own.
 `/murgold`, the button on the minimap or the page in **Options → AddOns** opens it. Drag its title, or the minimap button, to move it.
 
 - **Sessions**: what each session earned and spent, its result, its gold over time and by reason, and the last 30 days for one character or all.
-- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. From the fourth farm in the same place, it also shows the usual gold per hour there. Farms alone and in a group are kept apart.
+- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. In the open world it also shows your route on the map and the time spent in each zone; in a dungeon, the bosses you killed and what they gave. From the fourth farm in the same place, it also shows the usual gold per hour there. Farms alone and in a group are kept apart.
+- **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave. A click on an enemy of a farm opens it here.
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
 - The bin deletes a finished farm or session, after asking you to confirm.

@@ -6,7 +6,7 @@ local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000,
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
@@ -20,10 +20,13 @@ local function widget(name)
     function w:CreateTexture() self.icon = widget(); return self.icon end
     function w:CreateFontString() local text = widget(); frames[#frames + 1] = text; return text end
     function w:RegisterForDrag(button) self.drag = button end
+    function w:GetStringWidth() return 200 end
+    function w:SetChecked(on) self.checked = on end
+    function w:GetChecked() return self.checked end
     function w:SetVertexColor(tint) self.tint = tint end
     return setmetatable(w, { __index = quiet })
 end
-function CreateFrame(_, name) local w = widget(name); frames[#frames + 1] = w; return w end
+function CreateFrame(_, name, _, template) local w = widget(name); w.template = template; frames[#frames + 1] = w; return w end
 Minimap, GameTooltip, UIParent = widget(), widget(), widget()
 function Minimap:GetWidth() return 200 end
 function Minimap:GetHeight() return 200 end
@@ -31,6 +34,7 @@ function Minimap:GetCenter() return 500, 400 end
 function Minimap:GetEffectiveScale() return 2 end
 math.atan2 = math.atan2 or math.atan
 C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "0.2.0" end }
+local later
 local pages, combat, unapplied, style = {}, false, false, 0
 Settings = { RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name }, "layout" end,
     RegisterAddOnCategory = function(category, more) assert(more == nil); pages[#pages + 1] = category end }
@@ -56,7 +60,7 @@ function GetRealZoneText() return world.zone end
 local members, spot, taxi, tick, gear, names = 0, nil, false, nil, {}, 0
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
-C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function() end }
+C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function(_, fn) later = fn end }
 function GetNumGroupMembers() return members end
 function UnitOnTaxi() return taxi end
 function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot].link end
@@ -124,7 +128,7 @@ local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostr
 local ns
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Wear", "Offers", "Loot", "Report", "Recorder", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -323,8 +327,8 @@ world.kind, world.zone, world.map, spot = "none", "Tanaris", 1446, { 0.5, 0.25 }
 gear = { [1] = { link = "helm", now = 40, max = 50, cost = 30 }, [2] = { link = "neck" }, [16] = { link = "axe", now = 50, max = 50, cost = 0 } }
 rec(); local farm = active(); same(farm.kind, "world"); local t0 = now
 local function step(x, y) now = now + 3; spot = x and { x, y }; tick() end
-step(0.501, 0.25); step(0.51, 0.25); step(nil); taxi = true; step(0.9, 0.9); taxi = false; world.map = 1449; step(0.1, 0.1)
-same(#farm.path, 2, "one part for each map"); same(farm.path[1].map, 1446); same(table.concat(farm.path[1], " "), "0 5000 2500 6 5100 2500"); same(table.concat(farm.path[2], " "), "15 1000 1000")
+step(0.511, 0.25); step(0.52, 0.25); step(nil); taxi = true; step(0.9, 0.9); taxi = false; world.map = 1449; step(0.1, 0.1)
+same(#farm.path, 2, "one part for each map"); same(farm.path[1].map, 1446); same(table.concat(farm.path[1], " "), "0 5000 2500 6 5200 2500"); same(table.concat(farm.path[2], " "), "15 1000 1000")
 local masked = 0.777; hidden[masked] = true; step(masked, 0.5); same(#farm.path[2], 3, "hidden position")
 world.kind = "party"; step(0.3, 0.3); world.kind = "none"; same(#farm.path[2], 3, "inside a dungeon")
 now = t0 + 60; members = 3; fire("GROUP_ROSTER_UPDATE"); now = now + 30; members = 0; fire("GROUP_ROSTER_UPDATE"); now = now + 10; fire("PLAYER_LOGOUT")
@@ -369,10 +373,17 @@ local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
 C_Item.GetItemInfo = function() error("client") end; assert(not pcall(rec)); C_Item.GetItemInfo = info
 same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
 
+-- Auctionator fails at Stop: the prices known so far stay
+local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
+rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); shop.GetAuctionPriceByItemLink = function() error("broken") end; local known = active().items[1].ah; assert(known); rec(); same(last().items[1].ah, known); same(last().noAH, nil);
+shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); assert(active().items[1].ah); shop.GetAuctionPriceByItemLink = function() end; rec(); same(last().items[1].ah, nil, "no longer listed"); same(last().items[1].usual, nil);
+shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); assert(active().items[1].ah); local whole = Auctionator; Auctionator = nil; rec(); same(last().noAH, true); same(last().items[1].ah, nil, "turned off before Stop"); same(ns.Run.totals(last()).ah, 150); Auctionator = whole;
+table.remove(MurgoldDB.runs); rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); assert(active().items[1].ah); loaded = false; Auctionator = nil; rec(); same(last().items[1].ah, nil, "turned off, and the item not loaded"); Auctionator, loaded = whole, true; shop.GetAuctionPriceByItemLink = ask_; table.remove(MurgoldDB.runs)
+
 -- An item the client has not loaded yet at Stop is told, and nothing breaks; no Auctionator either
 loaded = false; Auctionator = nil; rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); chat = {}; rec()
 assert(said("1 objet(s) sans prix") and said("Auctionator n'est pas chargé")); same(last().id, 5)
-loaded = true
+loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].vendor, 150, "loaded after Stop"); same(ns.Run.totals(last()).vendor, 150)
 
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
@@ -385,6 +396,7 @@ ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
 function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2
 same(mini.drag, "LeftButton"); mini.scripts.OnDragStart(); mini.scripts.OnUpdate(); mini.scripts.OnDragStop(); same(mini.scripts.OnUpdate, nil)
+mini.scripts.OnDragStart(); mini.scripts.OnHide(); same(mini.scripts.OnUpdate, nil, "the interface was hidden during the drag")
 same(math.floor(MurgoldDB.minimap + 0.5), 45); same(math.floor(mini.point[5] + 0.5), 71); same(math.floor(mini.point[4] + 0.5), 71)
 load_(false); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 71, "same place after /reload")
 mini.scripts.OnEnter(); mini.scripts.OnMouseDown(); assert(mini.icon.tint < 0.9); mini.scripts.OnMouseUp(); same(mini.icon.tint, 1)
@@ -398,7 +410,9 @@ same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function() opened = opened + 1 end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
-page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad")
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown and not find("template", "UICheckButtonTemplate").shown, "gamepad: nothing to click")
+local tick_ = find("template", "UICheckButtonTemplate"); style = 0; page.page.scripts.OnShow(); same(tick_.checked, true, "asks at a dungeon unless told not to")
+tick_.checked = false; tick_.scripts.OnClick(); same(MurgoldDB.quiet, true); page.page.scripts.OnShow(); same(tick_.checked, false); tick_.checked = true; tick_.scripts.OnClick(); same(MurgoldDB.quiet, nil)
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")

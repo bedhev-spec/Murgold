@@ -1,20 +1,16 @@
 -- The middle of the window: one page of farms or sessions, its columns and its pager.
 local _, ns = ...
-local Skin, Controls, Canvas, State, Farms, Sessions, Purse, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Sessions, ns.Purse, ns.Text
+local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local money, signed = ns.Prices.money, ns.Prices.signed
 local List = {}
 ns.List = List
 
 local WIDTH = 686
-local PER = 8 -- rows of a page
-local TITLES = { ses = "Sessions", all = "Tous les farms", dungeon = "Donjons", world = "Monde ouvert" }
+local PER = State.PER
+local TITLES = { ses = "Sessions", all = "Tous les farms", dungeon = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
 local canvas, pager
 local rows = {}
 
-local COLUMNS = {
-    farms = { { "date", "Date" }, { "ah", "Or (HV)", 434 }, { nil, "Or vendeur", 546 }, { "rate", "HV par heure", 646 } },
-    ses = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } },
-}
 local function row(index)
     local b = Controls.plate(canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
@@ -32,7 +28,7 @@ local function row(index)
     return b
 end
 -- cells: three of { text, colour }.
-local function fill(index, on, live, name, sub, cells, columns, click)
+local function fill(index, columns, on, live, name, sub, cells, click)
     local b = rows[index] or row(index)
     b:Select(on)
     b.dot:SetShown(live)
@@ -51,44 +47,59 @@ local function fill(index, on, live, name, sub, cells, columns, click)
     b:Show()
 end
 
+-- What the list shows: the word for one, what to say when there is none, the field of its order, its columns { key of the order, name,
+-- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
+local FARMS = { one = " farm", none = "Aucun farm. Appuie sur Start farm pour commencer.", order = "sort",
+    columns = { { "date", "Date" }, { "ah", "Or (HV)", 434 }, { nil, "Or vendeur", 546 }, { "rate", "HV par heure", 646 } } }
+function FARMS.all() return Farms.list(State.page, State.sort) end
+function FARMS.row(run)
+    local live, sum, seconds, ah, rate = run == State.live, Farms.numbers(run)
+    return run == State.run, live, run.place, (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
+        { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, function() State.set("run", run) end
+end
+
+local SESSIONS = { one = " session", none = "", columns = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } }, all = Sessions.list }
+function SESSIONS.row(ses)
+    local earned, spent = Purse.totals(ses)
+    earned, spent = Purse.sum(earned), Purse.sum(spent)
+    local live, with = ses == Purse.current(), #Sessions.farms(ses)
+    return ses == State.ses, live, Text.who(ses),
+        (live and "En cours" or Text.when(ses.start)) .. " · " .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. with .. (with > 1 and " farms" or " farm") or ""),
+        { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
+end
+
+local ENEMIES = { one = " ennemi", none = "Aucun ennemi. Ils viennent des farms que tu notes.", order = "mobSort",
+    columns = { { nil, "Ennemi" }, { "ah", "Or (HV)", 444 }, { "looted", "Fouillés", 534 }, { "each", "Par cadavre", 646 } } }
+function ENEMIES.all() return Enemies.list(State.mobSort) end
+function ENEMIES.row(enemy)
+    local places = {}
+    for index, place in ipairs(enemy.places) do places[index] = place[1] end
+    return enemy.npc == State.mob, false, Read.npcName(enemy.npc), table.concat(places, ", "),
+        { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
+end
+
 function List.draw()
-    local onSessions = State.page == "ses"
-    local list, columns = onSessions and Sessions.list() or Farms.list(State.page, State.sort), COLUMNS[onSessions and "ses" or "farms"]
+    local kind = State.page == "ses" and SESSIONS or State.page == "mobs" and ENEMIES or FARMS
+    local list, order = kind.all(), kind.order and State[kind.order]
     local pages = math.max(1, math.ceil(#list / PER))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "title")
-        c:text(#list .. (onSessions and " session" or " farm") .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption")
-        for _, column in ipairs(columns) do
-            local on, right = column[1] == State.sort, column[3] and column[3] + 14
+        c:text(#list .. kind.one .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption")
+        for _, column in ipairs(kind.columns) do
+            local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "title" or "caption", right and "RIGHT" or "LEFT")
             local width = text:GetStringWidth()
             if column[1] then
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title") end
-                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.set("sort", column[1]) end)
+                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.set(kind.order, column[1]) end)
             end
         end
-        if #list == 0 then c:text("Aucun farm. Appuie sur Start farm pour commencer.", WIDTH / 2, 190, 14, "muted", "CENTER") end
+        if #list == 0 then c:text(kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
     for i = 1, PER do
         local one = list[(State.at - 1) * PER + i]
-        if not one then
-            if rows[i] then rows[i]:Hide() end
-        elseif onSessions then
-            local earned, spent = Purse.totals(one)
-            earned, spent = Purse.sum(earned), Purse.sum(spent)
-            local live, with = one == Purse.current(), #Sessions.farms(one)
-            fill(i, one == State.ses, live, Text.who(one),
-                (live and "En cours" or Text.when(one.start)) .. " · " .. Text.duration(Purse.length(one)) .. (with > 0 and " · " .. with .. (with > 1 and " farms" or " farm") or ""),
-                { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, columns,
-                function() State.set("ses", one) end)
-        else
-            local run, live, sum, seconds, ah, rate = one, one == State.live, Farms.numbers(one)
-            fill(i, run == State.run, live, run.place,
-                (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
-                { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, columns,
-                function() State.set("run", run) end)
-        end
+        if one then fill(i, kind.columns, kind.row(one)) elseif rows[i] then rows[i]:Hide() end
     end
     pager.text:SetText(State.at .. " sur " .. pages)
     pager.back:SetEnabled(State.at > 1)

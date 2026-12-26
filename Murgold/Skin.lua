@@ -9,7 +9,7 @@ for name, hex in pairs({
     title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     delete = "e06a52", record = "ff3b30", ground = "0e0a08", list = "120d0a", head = "2a221e", dialogLine = "8a6238",
     line = "5e4d37", rule = "33281d", thumb = "8a6a44", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767",
-    axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", tip = "f0e6d6",
+    axis = "7a6148", grid = "3a2d22", flag = "8a6d4a", ink = "1a0f07", route = "ffd100", to = "ff6b57", paper = "a98246", tip = "f0e6d6",
 }) do color[name], code[name] = rgb(hex), "|cff" .. hex end
 Skin.color = color
 Skin.white = "Interface\\Buttons\\WHITE8X8"
@@ -50,11 +50,11 @@ function Skin.slice(texture, atlas, x, y)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7 }
-function Skin.glyph(texture, name, tint)
-    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 2
+local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8 }
+function Skin.glyph(texture, name, tint, upsideDown)
+    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
-    texture:SetTexCoord(x, x + .25, y, y + .5)
+    texture:SetTexCoord(x, x + .25, upsideDown and y + .25 or y, upsideDown and y or y + .25)
     texture:SetVertexColor(unpack(color[tint]))
 end
 

@@ -7,6 +7,7 @@ ns.Large = Large
 local canvas
 
 function Large.build(frame)
+    frame:Hide()
     frame:EnableMouse(true) -- nothing below takes a click
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function() end)

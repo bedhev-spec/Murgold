@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Prices, Run, Loot, Wear, Offers, Report = ns.Read, ns.Prices, ns.Run, ns.Loot, ns.Wear, ns.Offers, ns.Report
+local Read, Prices, Run, Path, Loot, Wear, Offers, Report = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers, ns.Report
 local plain, say, duration = Read.plain, ns.Text.say, ns.Text.duration
 local Recorder = {}
 ns.Recorder = Recorder
@@ -65,21 +65,6 @@ local function onWear()
     if run then run.repair = run.repair + Wear.read() end
 end
 
-local function walk()
-    if not run then return end
-    local map = plain(C_Map.GetBestMapForUnit("player"))
-    if map and map ~= zone then -- the map may come later than the event of the zone
-        mark()
-        look()
-    end
-    if IsInInstance() or UnitOnTaxi("player") then return end
-    local spot = map and C_Map.GetPlayerMapPosition(map, "player")
-    if not spot then return end
-    local x, y = spot:GetXY()
-    x, y = plain(x), plain(y)
-    if x and y then Run.point(run, elapsed(), map, x, y) end
-end
-
 -- One kill can send both boss events. The same boss may die again in a new copy of the dungeon.
 local function onBoss(id, name)
     id = plain(id)
@@ -92,10 +77,11 @@ local function onBoss(id, name)
     Offers.boss(run, id, plain(name))
 end
 
--- The game may hide the character's own GUID at a login inside a dungeon: asked again at each loading screen and at Record.
-local function resume()
+-- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
+-- last: the character before a /reload, which does not change it.
+local function resume(last)
     if player then return end
-    player = plain(UnitGUID("player"))
+    player = plain(UnitGUID("player")) or last
     run = player and MurgoldDB.active[player]
     if not run then return end
     since = GetTime()
@@ -107,11 +93,36 @@ end
 
 local function status() say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". /murgold rec pour l'arrêter.") end
 
+-- After a loading screen, or as soon as the game shows the character.
+local function appear(last)
+    resume(last)
+    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
+    if run and fresh then
+        status()
+        Offers.login(run)
+    end
+    if player then fresh = nil end
+end
+
+local function walk()
+    if not player then appear() end
+    if not run then return end
+    mark() -- the time per zone is shown while the farm runs
+    local map = plain(C_Map.GetBestMapForUnit("player"))
+    if map and map ~= zone then look() end -- the map may come later than the event of the zone
+    if plain(IsInInstance()) ~= false or plain(UnitOnTaxi("player")) ~= false then return end
+    local spot = map and C_Map.GetPlayerMapPosition(map, "player")
+    if not spot then return end
+    local x, y = spot:GetXY()
+    x, y = plain(x), plain(y)
+    if x and y then Path.add(run, elapsed(), map, x, y) end
+end
+
 function Recorder.start()
     if run then return end
     resume()
     if run then return status() end -- a farm the hidden GUID had kept out of sight
-    if not player then return say("le jeu cache encore ton personnage. Réessaie après un écran de chargement.") end
+    if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance)
     MurgoldDB.active[player] = run
@@ -126,22 +137,32 @@ end
 function Recorder.stop()
     if not run then return end
     mark()
-    onWear() -- a cost that could not be read at the last event
-    run.stop, run.noAH = time(), not Auctionator or nil
-    if run.kind == "dungeon" then run.path = nil end
-    run.offer, run.away = nil, nil
+    -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
+    -- cannot be stopped, nor lose it.
     local done, unpriced = run, 0
     run, MurgoldDB.active[player] = nil, nil
+    done.stop, done.noAH = time(), not Auctionator or nil
+    done.offer, done.away = nil, nil
+    if #done.ev > 0 then
+        local last = MurgoldDB.runs[#MurgoldDB.runs]
+        done.id = last and last.id + 1 or 1
+        MurgoldDB.runs[#MurgoldDB.runs + 1] = done
+    end
     Loot.follow(nil)
-    if #done.ev == 0 then return say("farm sans butin, non gardé.") end
-    -- Kept before the prices are read: an error there must not lose the farm.
-    local last = MurgoldDB.runs[#MurgoldDB.runs]
-    done.id = last and last.id + 1 or 1
-    MurgoldDB.runs[#MurgoldDB.runs + 1] = done
+    done.repair = done.repair + Wear.read() -- a cost that could not be read at the last event
+    if not done.id then return say("farm sans butin, non gardé.") end
+    if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
+    Run.changed(done)
     for _, item in ipairs(done.items) do
         if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
     end
     Run.changed(done)
+    if unpriced > 0 then
+        C_Timer.After(5, function() -- the client was asked for these items just now
+            for _, item in ipairs(done.items) do if not item.vendor then Prices.read(item) end end
+            Run.changed(done)
+        end)
+    end
     Report.farm(done, unpriced)
 end
 
@@ -155,16 +176,10 @@ end
 
 local events = CreateFrame("Frame")
 local on = {}
-on.PLAYER_LOGIN = resume
-function on.PLAYER_ENTERING_WORLD(login)
+function on.PLAYER_LOGIN() resume() end
+function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
-    resume()
-    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
-    if run and fresh then
-        status()
-        Offers.login(run)
-    end
-    if player then fresh = nil end
+    appear(reload and MurgoldDB.last or nil)
     onPlace()
 end
 on.PLAYER_UNGHOST = onPlace

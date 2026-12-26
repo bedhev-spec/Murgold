@@ -76,7 +76,7 @@ C.escape(); assert(MurgoldWindow:IsShown() and not has("Réduire")); grow(); C.p
 
 -- Delete: asks first, and nothing behind takes a click
 C.press("Donjons"); C.press("Zul'Farrak")
-local function bin() for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
+local function bin() C.now = C.now + 1; for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
 assert(bin()); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.click(C.find("Gnomeregan")); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.press("Annuler"); assert(not has("Annuler")); same(#MurgoldDB.runs, 9)
 bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("3 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
 C.press("Sessions"); C.press("Rexxar Mok'Nathal"); assert(not bin(), "not the session in progress"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
@@ -107,5 +107,21 @@ C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.b
 -- The place of the window is kept
 local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w:IsVisible() and w.parent == MurgoldWindow then handle = w end end
 handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; handle.scripts.OnDragStop(); same(MurgoldDB.window[1], "TOPLEFT"); C.fire("PLAYER_LOGOUT"); load_(false); ns.open(); same(C.box(MurgoldWindow)[1], 40); same(C.box(MurgoldWindow)[2], 30)
+
+-- The first farm starts while the window is closed on an empty page: it is open when the window comes back
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Ennemis les plus rentables") and not T.has("Choisis un farm dans la liste."))
+
+-- A double click on "Réduire", which is over the delete button, asks nothing; a click later does
+C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")
+T.ns().State.grow(); local rx, ry = C.find("Réduire"); C.click(rx + 24, ry); C.click(rx + 24, ry); assert(not T.has("Supprimer le farm.*") and not T.has("Réduire")); C.wait(1); C.click(rx + 24, ry); assert(T.has("Supprimer le farm.*"))
+-- A farm starts and stops while the question is open: the menu says what is true
+C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm", 2) and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop farm")); C.press("Annuler")
+-- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
+SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
+C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
+-- The mouse button goes down on the row of a farm that is dropped before it goes up
+C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
+-- The first drawing fails: nothing stays over the window
+T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire"))
 
 print("ok")

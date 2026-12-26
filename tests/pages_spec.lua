@@ -22,7 +22,7 @@ local function listed()
     return table.concat(names, " ")
 end
 local function press(...) for _, one in ipairs({ ... }) do C.press(one) end end
-local function bin() C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13) end end) end
+local function bin() C.now = C.now + 1; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13) end end) end
 local function toggle() C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10) end
 
 local coin = { ev = { 60, 1, 0, 10000 } }
@@ -141,5 +141,12 @@ MurgoldDB.runs = { farm(1, "X", "world", 0, 120, { guid = "Player-2", start = la
 -- No auction prices: one line and one name, in the small graph and in the large one
 MurgoldDB.runs = { farm(1, "Sans", "dungeon", 5, 3600, { noAH = true }) }; press("Donjons", "Sans"); same(#painted("ah"), 0); assert(#painted("vendor") > 0 and not has("HV"))
 x, y = C.find("Or au cours du farm"); C.move(x + 100, y + 60); assert(tooltip():find("Vendeur", 1, true)); same(#painted("ah"), 0); C.click(x + 100, y + 60); assert(ns.State.big and not has("HV") and has("Vendeur")); same(#painted("ah"), 0); C.escape()
+
+-- The game may hide where the mouse is in a dungeon: the tooltip that changes goes away, and nothing breaks
+local frame = CreateFrame("Frame", nil, UIParent); frame:SetPoint("TOPLEFT", 1500, -900); frame:SetSize(50, 50)
+local canvas, area = ns.Canvas.new(frame), nil
+local function draw(tip) canvas:draw(function(c) area = c:area(0, 0, 50, 50, nil, tip) end) end
+draw("un"); C.move(1520, 920); same(tooltip(), "un"); draw("deux"); same(tooltip(), "deux")
+local secret = {}; C.hidden[secret] = true; rawset(area, "IsMouseOver", function() return secret end); draw("trois"); same(tooltip(), nil)
 
 print("ok")

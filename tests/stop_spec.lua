@@ -1,0 +1,67 @@
+-- A farm can always be stopped, and the next one started: whatever the game hides or refuses, at any moment. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, has, world = T.C, T.same, T.has, T.world
+local ns
+local SECRET = {}
+C.hidden[SECRET] = true
+
+local function fresh() world.kind, world.zone, world.name, world.id, world.dead, world.group, world.me, MurgoldDB = "none", "Tanaris", "Kalimdor", 1, nil, nil, "Player-1", nil; T.load(true); ns = T.ns(); C.wait(5) end
+local function loot() local run = ns.Recorder.current(); run.items[1] = { link = T.link(10, "Bâton"), vendor = 1000, ah = 5000 }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1) end
+local WAYS = {
+    macro = function() SlashCmdList.MURGOLD("rec") end,
+    bar = function() C.press("Stop farm") end,
+    window = function() ns.open(); C.press("Stop farm", 2) end,
+}
+-- Stops in this way while the client is as set up; an error may be reported, but the farm must be over, and kept.
+local function stops(why, way, setup, undo)
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5)
+    setup()
+    pcall(C.wait, 3)
+    pcall(WAYS[way])
+    undo()
+    same(ns.Recorder.current(), nil, why .. ", " .. way); same(next(MurgoldDB.active), nil, why); same(#MurgoldDB.runs, 1, why .. ": kept")
+    local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, why .. ": it receives nothing more")
+    C.wait(5); assert(not has("Stop farm"), why .. ": the bar is gone"); if MurgoldWindow then MurgoldWindow:Hide() end
+    SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current(), why .. ": the next one starts"); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
+end
+
+-- Every moment: a loading screen, a fight, a group that starts, a ghost, another map
+local moments = {
+    ["loading screen"] = function() world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false) end,
+    ["group starts"] = function() world.group = 5; C.fire("GROUP_ROSTER_UPDATE") end,
+    ["raid, dead"] = function() world.group, world.dead, world.kind = 20, true, "raid"; C.fire("GROUP_ROSTER_UPDATE"); C.fire("PLAYER_ENTERING_WORLD", false, false) end,
+    ["boss dies"] = function() world.kind, world.id = "party", 209; C.fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); C.fire("BOSS_KILL", 600, "Ukorz") end,
+    ["everything about the boss is hidden"] = function() C.fire("ENCOUNTER_END", SECRET, SECRET, SECRET, SECRET, SECRET); C.fire("BOSS_KILL", SECRET, SECRET) end,
+    ["Auctionator turned off"] = function() Auctionator = nil end,
+}
+for why, setup in pairs(moments) do for way in pairs(WAYS) do stops(why, way, setup, function() Auctionator = {} end) end end
+
+-- Every call to the game that hides its answer, or fails
+local CALLS = { "GetMoney", "IsInGroup", "UnitGUID", "GetUnitName", "UnitIsDeadOrGhost", "UnitOnTaxi", "GetNumGroupMembers", "IsInInstance", "GetInstanceInfo", "GetRealZoneText", "GetInventoryItemLink", "GetInventoryItemDurability", "GetRepairAllCost", "InRepairMode" }
+local INSIDE = { { C_Map, "GetBestMapForUnit" }, { C_Map, "GetPlayerMapPosition" }, { C_Item, "GetItemInfo" }, { C_Item, "RequestLoadItemDataByID" }, { C_TooltipInfo, "GetHyperlink" } }
+for _, name in ipairs(CALLS) do INSIDE[#INSIDE + 1] = { _G, name } end
+for _, call in ipairs(INSIDE) do
+    local home, name = call[1], call[2]
+    local real = home[name]
+    local function undo() home[name] = real end
+    stops(name .. " hidden", "macro", function() home[name] = function() return SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET end end, undo)
+    stops(name .. " fails", "bar", function() home[name] = function() error("refused by the game") end end, undo)
+end
+local api = { API = { v1 = { GetAuctionPriceByItemLink = function() error("broken") end, GetAuctionAgeByItemLink = function() error("broken") end } } }
+stops("Auctionator broken", "bar", function() Auctionator = api end, function() Auctionator = {} end)
+
+-- The character is hidden after a login in a dungeon: its farm comes back by itself, and can be stopped
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
+T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop farm"))
+world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop farm"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
+C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
+C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
+
+-- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); same(MurgoldDB.last, "Player-1"); world.me = SECRET
+T.load(false); ns = T.ns(); C.wait(1); assert(ns.Recorder.current() and has("Stop farm"), "/reload"); C.wait(1); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); same(next(MurgoldDB.active), nil)
+-- A login may be another character: not its farm
+world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current(), nil); world.me = "Player-1"
+
+print("ok")

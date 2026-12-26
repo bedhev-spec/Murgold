@@ -38,21 +38,6 @@ function Run.add(run, t, from, item, count)
     return #ev - 2 -- where the source is, for a loot line that came before its window
 end
 
-local STEP = 40 -- smallest move worth a point: 0.4 % of the map
-
--- A point of the route, x and y from 0 to 1. Another map starts another part.
-function Run.point(run, t, map, x, y)
-    local part = run.path[#run.path]
-    if not part or part.map ~= map then
-        part = { map = map }
-        run.path[#run.path + 1] = part
-    end
-    local n = #part
-    x, y = math.floor(x * 10000 + 0.5), math.floor(y * 10000 + 0.5)
-    if n > 0 and (x - part[n - 1]) ^ 2 + (y - part[n]) ^ 2 < STEP ^ 2 then return end
-    part[n + 1], part[n + 2], part[n + 3] = math.floor(t), x, y
-end
-
 -- What an item brings at the auction house after the cut, or nil: no price, or the player wants the vendor price for this farm.
 function Run.auction(item) return item.ah and not item.atVendor and math.floor(item.ah * CUT) or nil end
 
@@ -68,11 +53,15 @@ local function part(list, key)
     return list[key]
 end
 
+Run.version = 0 -- raised at every change in any farm
 local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
 -- To call after any change of a price or of an event made outside Run.add.
-function Run.changed(run) known[run] = nil end
+function Run.changed(run)
+    known[run] = nil
+    Run.version = Run.version + 1
+end
 
--- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah } and per item items[index] (0 for coin) = { vendor, ah, count }.
+-- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah, gave = { [item] = count } } and per item items[index] (0 for coin) = { vendor, ah, count }.
 function Run.totals(run)
     if known[run] then return known[run] end
     local sum = { vendor = 0, ah = 0, coin = 0, from = {}, items = {} }
@@ -86,6 +75,8 @@ function Run.totals(run)
         end
         local source, kind = sum.from[from] or part(sum.from, from), sum.items[item] or part(sum.items, item)
         source.vendor, source.ah = source.vendor + unit[1] * count, source.ah + unit[2] * count
+        source.gave = source.gave or {}
+        source.gave[item] = (source.gave[item] or 0) + count
         kind.count = kind.count + count
     end
     for item, one in pairs(sum.items) do

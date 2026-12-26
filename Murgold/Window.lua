@@ -1,6 +1,6 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, Question.
 local _, ns = ...
-local Read, Reasons, Skin, Controls, State, Farms, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Sessions, ns.Recorder, ns.Text
+local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
 local Menu, List, Detail, Large, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.Question
 local Window = {}
 ns.Window = Window
@@ -14,6 +14,7 @@ local win, foot
 
 local function footText()
     if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
+    if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return "Auctionator n'était pas chargé : or via vendeur seulement." end
     return (State.run == State.live and "Prix HV du moment, fixés à Stop farm" or "Prix HV du " .. Text.day(State.run.stop) .. ", fixés à la fin de ce farm") .. ". Taxe de 5 % déduite."
@@ -24,6 +25,10 @@ function Window.draw()
     State.follow()
     State.ses = State.ses or Sessions.list()[1]
     if State.page == "ses" and State.sesTab == "days" and State.ses then State.days, State.earned, State.spent = Sessions.days(not State.all and State.ses or nil) end
+    if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
+        local best = Enemies.list(State.mobSort)[1]
+        State.mob = best and best.npc
+    end
     Menu.draw()
     if not State.big then -- the large graph hides them
         List.draw()
