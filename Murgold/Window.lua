@@ -25,8 +25,10 @@ function Window.draw()
     State.ses = State.ses or Sessions.list()[1]
     if State.page == "ses" and State.sesTab == "days" and State.ses then State.days, State.earned, State.spent = Sessions.days(not State.all and State.ses or nil) end
     Menu.draw()
-    List.draw()
-    Detail.draw()
+    if not State.big then -- the large graph hides them
+        List.draw()
+        Detail.draw()
+    end
     foot:SetText(footText())
     Large.draw()
     Question.draw()

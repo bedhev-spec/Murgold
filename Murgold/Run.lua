@@ -64,20 +64,15 @@ function Run.value(run, item, count)
 end
 
 local function part(list, key)
-    local one = list[key]
-    if not one then
-        one = { vendor = 0, ah = 0, count = 0 }
-        list[key] = one
-    end
-    return one
+    list[key] = { vendor = 0, ah = 0, count = 0 }
+    return list[key]
 end
-local function add(to, vendor, ah, count) to.vendor, to.ah, to.count = to.vendor + vendor, to.ah + ah, to.count + count end
 
 local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
 -- To call after any change of a price or of an event made outside Run.add.
 function Run.changed(run) known[run] = nil end
 
--- Totals in copper: vendor, ah, coin, and per source from[index] and per item items[index] (0 for coin) = { vendor, ah, count }.
+-- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah } and per item items[index] (0 for coin) = { vendor, ah, count }.
 function Run.totals(run)
     if known[run] then return known[run] end
     local sum = { vendor = 0, ah = 0, coin = 0, from = {}, items = {} }
@@ -89,11 +84,14 @@ function Run.totals(run)
             unit = { Run.value(run, item, 1) }
             units[item] = unit
         end
-        local vendor, ah = unit[1] * count, unit[2] * count
-        add(part(sum.from, from), vendor, ah, count)
-        add(part(sum.items, item), vendor, ah, count)
+        local source, kind = sum.from[from] or part(sum.from, from), sum.items[item] or part(sum.items, item)
+        source.vendor, source.ah = source.vendor + unit[1] * count, source.ah + unit[2] * count
+        kind.count = kind.count + count
     end
-    for _, item in pairs(sum.items) do sum.vendor, sum.ah = sum.vendor + item.vendor, sum.ah + item.ah end
+    for item, one in pairs(sum.items) do
+        one.vendor, one.ah = units[item][1] * one.count, units[item][2] * one.count
+        sum.vendor, sum.ah = sum.vendor + one.vendor, sum.ah + one.ah
+    end
     sum.coin = sum.items[0] and sum.items[0].count or 0
     known[run] = sum
     return sum

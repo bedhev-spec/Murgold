@@ -30,8 +30,7 @@ function Canvas:take(kind, make, x, y)
         pool[pool.used] = thing
     end
     if x then
-        thing:ClearAllPoints()
-        thing:SetPoint("TOPLEFT", self.frame, "TOPLEFT", x, -y)
+        thing:SetPoint("TOPLEFT", self.frame, "TOPLEFT", x, -y) -- its only point: the old one is replaced
     end
     thing:Show()
     return thing

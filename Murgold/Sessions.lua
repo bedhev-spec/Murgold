@@ -24,7 +24,7 @@ function Sessions.farms(of)
     local found, length = {}, Purse.length(of)
     local active, seconds = Recorder.current()
     local function look(run, total)
-        if run.guid ~= of.guid then return end
+        if run.guid ~= of.guid or run.start >= of.start + length or run.stop and run.stop <= of.start then return end
         local farm
         for i = 1, #run.clock, 2 do
             local from = run.clock[i + 1] - of.start

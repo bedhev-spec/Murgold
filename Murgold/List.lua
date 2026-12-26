@@ -82,10 +82,10 @@ function List.draw()
                 { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, columns,
                 function() State.set("ses", one) end)
         else
-            local run, live = one.run, one.run == State.live
+            local run, live, sum, seconds, ah, rate = one, one == State.live, Farms.numbers(one)
             fill(i, run == State.run, live, run.place,
-                (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(one.seconds) .. " · " .. Text.who(run),
-                { { one.ah and money(one.ah) or "—" }, { money(one.sum.vendor) }, { one.rate and money(one.rate) or "—" } }, columns,
+                (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
+                { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, columns,
                 function() State.set("run", run) end)
         end
     end

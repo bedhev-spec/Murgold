@@ -66,7 +66,8 @@ function Plot.times(p)
     end
 end
 
--- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one.
+-- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one, and rises
+-- under a pixel wait for the next: a long farm has thousands.
 -- paint(copper) names the colour; wash: how strong the ground between the line and zero is.
 function Plot.steps(p, points, level, paint, wash)
     local c, zero = p.c, p.y(0)
@@ -85,7 +86,7 @@ function Plot.steps(p, points, level, paint, wash)
         local x = p.x(points[i])
         while points[i + 2] and p.x(points[i + 2]) - x < LINE do i = i + 2 end
         local new = points[i + 1]
-        if new ~= value then
+        if new ~= value and (not points[i + 2] or math.abs(p.y(new) - p.y(value)) >= 1) then
             flat(x)
             if value < 0 and new > 0 or value > 0 and new < 0 then
                 rise(x, value, 0)

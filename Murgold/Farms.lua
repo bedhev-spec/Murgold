@@ -18,19 +18,23 @@ function Farms.numbers(run)
 end
 
 -- The farms of a page ("all", "dungeon", "world") in the order of a column, the farm in progress included.
+-- By date nothing is added up: the list only needs the numbers of the rows it shows.
 function Farms.list(page, sort)
-    local list, active = {}, Recorder.current()
+    local list, key, active = {}, {}, Recorder.current()
     local function add(run)
         if page ~= "all" and run.kind ~= page then return end
-        local sum, seconds, ah, rate = Farms.numbers(run)
-        list[#list + 1] = { run = run, sum = sum, seconds = seconds, ah = ah, rate = rate, date = run.start }
+        list[#list + 1] = run
+        if sort == "date" then return end
+        local _, _, ah, rate = Farms.numbers(run)
+        key[run] = sort == "ah" and ah or sort == "rate" and rate or -1
     end
     for _, run in ipairs(MurgoldDB.runs) do add(run) end
     if active then add(active) end
     -- What has no number is last; the newest first when equal.
     table.sort(list, function(a, b)
-        local one, two = a[sort] or -1, b[sort] or -1
-        return one > two or one == two and a.date > b.date
+        local one, two = key[a], key[b]
+        if one == two then return a.start > b.start end
+        return one > two
     end)
     return list
 end

@@ -8,12 +8,13 @@ ns.Graph = Graph
 function Graph.run(c, x, y, run, seconds, big)
     local size, height = big and BIG or SMALL, big and BIG.height or 142
     local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
+    local least = Run.totals(run).ah * .04 -- smaller finds are never named
     for i = 1, #run.ev, 4 do
         local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
         local atVendor, atAuction = Run.value(run, item, count)
         a, v = a + atAuction, v + atVendor
         ah[#ah + 1], ah[#ah + 2], vendor[#vendor + 1], vendor[#vendor + 2] = t, a, t, v
-        if item > 0 then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
+        if item > 0 and atAuction > least then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
     end
     local length, names = math.max(seconds, 1), {}
     for index, boss in ipairs(run.boss) do names[index] = { t = math.min(boss.t, length), name = boss.name or "Boss" } end
@@ -37,7 +38,6 @@ function Graph.run(c, x, y, run, seconds, big)
         local boxes = {}
         for index = 1, math.min(6, #finds) do
             local find = finds[index]
-            if find.gold <= a * .04 then break end
             local text = Text.item(find.item, true) .. " +" .. money(find.gold)
             local fx, fy = p.x(find.t), p.y(find.total)
             local left, free = fx - 9 - Plot.width(text, BIG.font), true

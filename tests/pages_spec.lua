@@ -61,10 +61,20 @@ assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip
 C.click(left + 100, gy + 60); assert(math.abs(at("Archaedas")[2] - at("Ironaya")[2]) >= 17, "one above the other")
 local wide = select(3, C.find("Réduire")).parent.parent.level
 C.each(function(w) if w.atlas == "Legacy-Tree-Frame-divider-Vertical" then assert(w.parent.level < wide, "no divider over the large graph") end end)
-local foot = at("0", 2)[2]; for _, b in ipairs(painted("flag")) do assert(b[2] + b[4] > foot - 20, "a boss line goes down to the axis") end; same(#painted("flag"), 4, "two here, two in the small graph below"); press("Réduire")
+local foot = at("0", 2)[2]; for _, b in ipairs(painted("flag")) do assert(b[2] + b[4] > foot - 20, "a boss line goes down to the axis") end; same(#painted("flag"), 4, "two here, two in the small graph below")
+local drawn, listed_ = 0, ns.List.draw; ns.List.draw = function() drawn = drawn + 1; listed_() end; ns.Window.draw(); same(drawn, 0, "nothing is drawn under the large graph"); press("Réduire"); same(drawn, 1); ns.List.draw = listed_
 -- A long farm: finds at the same place of the graph are one rise
 local many = farm(20, "Longue", "dungeon", 1, 3600, { ev = {} }); for i = 1, 3000 do for _, v in ipairs({ i * 1.2, 1, 0, 100 }) do many.ev[#many.ev + 1] = v end end
 MurgoldDB.runs[#MurgoldDB.runs + 1] = many; press("Tous les farms", "Donjons", "Longue"); same(#painted("vendor") < 400, true); assert(#painted("ah") < 400, #painted("ah"))
+local x, y = C.find("Or au cours du farm"); left, gy = x - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2, y; assert(over(1):find("HV = 30g 00s", 1, true), tooltip())
+-- Finds that are too small to see one by one still raise the line, up to the last one
+local tiny = farm(21, "Fine", "dungeon", .5, 3600, { ev = { 10, 1, 0, 1000000 } }); for i = 1, 200 do for _, v in ipairs({ 20 + i * 17, 1, 0, 500 }) do tiny.ev[#tiny.ev + 1] = v end end
+MurgoldDB.runs[#MurgoldDB.runs + 1] = tiny; press("Tous les farms", "Donjons", "Fine"); local tops = {}; for _, b in ipairs(painted("ah")) do if b[4] == 2 and b[3] > 2 then tops[#tops + 1] = b end end
+assert(#tops > 5 and #tops < 40, #tops); table.sort(tops, function(a, b) return a[1] < b[1] end); for i = 2, #tops do assert(tops[i][2] < tops[i - 1][2], "it only rises") end
+local grid = painted("axis")[1]; local pixel = (grid[2] - tops[1][2] - 1) / 1000000; assert(math.abs(grid[2] - tops[#tops][2] - 1 - pixel * 1100000) < 1, "the end of the line is the total")
+-- By date only the farms that are shown are added up
+local asked, numbers = 0, ns.Farms.numbers; ns.Farms.numbers = function(run) asked = asked + 1; return numbers(run) end; for i = 1, 30 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(100 + i, "P" .. i, "world", 500 + i, 3600, coin) end
+press("Tous les farms"); assert(asked < 14, asked); ns.Farms.numbers = numbers
 
 -- Sessions: colours, a graph that crosses zero, farms of that character and time only
 MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = 100000, to = 60000, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
