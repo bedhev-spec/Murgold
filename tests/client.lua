@@ -336,6 +336,24 @@ function C.click(x, y)
     return top
 end
 -- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
+-- A line made of several texts side by side, 4 px apart: its middle, or nothing.
+function C.line(text, w)
+    local all, x, y = {}, nil, nil
+    C.each(function(one) if one.kind == "FontString" and one.text and one.text ~= "" then all[#all + 1] = { plainText(one.text), C.box(one) } end end, w)
+    for _, first in ipairs(all) do
+        local words, last = first[1], first
+        repeat
+            local after
+            for _, one in ipairs(all) do
+                local a, b = last[2], one[2]
+                if math.abs(a[1] + a[3] + 4 - b[1]) < .01 and math.abs(a[2] + a[4] / 2 - b[2] - b[4] / 2) < .01 then after = one end
+            end
+            if after then words, last = words .. " " .. after[1], after end
+        until not after
+        if last ~= first and (words == text or words:find("^" .. text .. "$")) then x, y = (first[2][1] + last[2][1] + last[2][3]) / 2, first[2][2] + first[2][4] / 2 end
+    end
+    return x, y
+end
 function C.find(text, index, w)
     local left = index or 1
     local at

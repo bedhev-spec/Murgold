@@ -79,8 +79,8 @@ local order = {}; for i, of in ipairs(ns.Sessions.list()) do order[i] = of.days[
 -- In the window: the character first, its whole history; then all of them, and a shorter time
 at(today, session("Player-2", today - 400 * DAY, 30000, 0, 0), session(ME, today - 70 * DAY, 200000, 300000, 0), session(ME, today - 3 * DAY, 500000, 100000, 20000))
 ns.open(); C.press("Toutes ses sessions"); local State = ns.State
-assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+38g 00s") and has("%+19g 00s par heure") and has("Or maintenant") and has("20g 00s au début"), table.concat(C.texts(), "\n"))
-C.press("30 j"); assert(has("Par jour") and has("%+8g 00s") and has("2 sessions · 1 h 00 de jeu") and has("50g 00s au début")); C.press("Tout")
+assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+38g 00s") and C.line("%+19g 00s par heure") and has("Or maintenant") and C.line("20g 00s au début"), table.concat(C.texts(), "\n"))
+C.press("30 j"); assert(has("Par jour") and has("%+8g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); C.press("Tout")
 C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); C.press("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); C.press("3 mois"); assert(has("Par semaine")); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
 -- The periods: they do not touch the word before them nor each other, the last one ends where the page ends, a click counts on the whole button
 local function box(text) return C.box(select(3, C.find(text))) end

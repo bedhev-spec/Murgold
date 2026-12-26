@@ -38,8 +38,8 @@ function DungeonPage.draw(c)
     local of = Dungeons.get(State.place)
     local usual = of.usual
     local y = Blocks.figures(c, {
-        { "HV par heure", usual and money(usual.rate) or "—", "text", usual and { money(usual.vendor) .. " " .. paint("via vendeur", "muted") } },
-        { "HV par farm", usual and money(usual.ah) or "—", "text", usual and { Text.duration(usual.seconds) .. " " .. paint("d'habitude", "muted") } },
+        { "HV par heure", usual and money(usual.rate) or "—", "text", usual and { money(usual.vendor), "via vendeur" } },
+        { "HV par farm", usual and money(usual.ah) or "—", "text", usual and { Text.duration(usual.seconds), "d'habitude" } },
     })
     for _, note in ipairs(notes(of)) do
         c:text(note[1], 0, y + 9, 13, "muted")
