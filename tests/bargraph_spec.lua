@@ -39,6 +39,6 @@ ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); offer = frameOf("Uko
 rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 180 }; T.load(true); ns = T.ns(); rec(); bar = frameOf("Tanaris"); assert(frameOf(TITLE)[2] > bar[2]); ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); assert(frameOf(TITLE)[2] < bar[2] and frameOf("Ukorz est mort.")[2] < frameOf(TITLE)[2])
 
 -- Without Auctionator only the vendor's line
-Auctionator = nil; C.wait(6); assert(not has("HV")); Auctionator = {}
+Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = {}
 
 print("ok")

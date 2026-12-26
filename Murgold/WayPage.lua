@@ -5,11 +5,11 @@ local WIDTH, money = Blocks.WIDTH, ns.Prices.money
 local WayPage = {}
 ns.WayPage = WayPage
 
--- The zone the player chose. Else the one where the player is, or the one that lasted longest.
+-- The zone the player chose in this farm. Else the one where the player is, or the one that lasted longest.
 local function chosen(run, maps)
-    local best
+    local best, picked = nil, State.zone and State.zone.run == run and State.zone.map
     for _, map in ipairs(maps) do
-        if map == State.zone then return map end
+        if map == picked then return map end
         if not best or (run.zones[map] or 0) > (run.zones[best] or 0) then best = map end
     end
     return run == State.live and #maps > 0 and run.path[#run.path].map or best
@@ -28,7 +28,7 @@ local function route(c, run)
                 label:SetPoint("LEFT", c.frame, "TOPLEFT", x, -y - 10)
             end
             if one == map then c:rect(x, y + 18, width, 1, "title") end
-            c:area(x - 2, y + 1, width + 4, 19, function() State.set("zone", one) end)
+            c:area(x - 2, y + 1, width + 4, 19, function() State.set("zone", { run = run, map = one }) end)
             x = x + width + 7
         end
         y = y + 26

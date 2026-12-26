@@ -43,6 +43,10 @@ world.dead = true; world.kind = "none"; screen(); C.wait(2); world.dead = nil; C
 -- From one dungeon straight into another
 into("Uldaman", 70); C.wait(2); assert(has("Uldaman\n" .. QUESTION) and not has("Zul'Farrak\n.*"))
 
+-- Two screens in a row: one look, after the last one. Two copies of a name are two dungeons.
+fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still loading"); C.wait(1); assert(asked())
+C.press("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
+
 -- Where the farm bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find("Zul'Farrak\n" .. QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
 local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Options > AddOns > Murgold", 1, true))

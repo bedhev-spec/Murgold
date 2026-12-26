@@ -31,8 +31,12 @@ MurgoldDB.runs[2].from[2].looted = 4; ns.Run.changed(MurgoldDB.runs[1]); assert(
 local items = Enemies.items(8127)
 same(#items, 2); same(items[1].count, 3); same(items[1].ah, first + second + first); same(items[2].item, nil); same(items[2].ah, 3 * coin)
 
+-- What came out of a container is not listed, and an item keeps one line when its place in the farm differs
+MurgoldDB.runs[2].items = { { link = T.link(12, "Heaume"), vendor = 50 }, MurgoldDB.runs[2].items[2], MurgoldDB.runs[2].items[1] }; for i = 3, 16, 4 do if MurgoldDB.runs[2].ev[i] == 1 then MurgoldDB.runs[2].ev[i] = 3 end end
+for _, v in ipairs({ 1600, 1, 1, 0 }) do table.insert(MurgoldDB.runs[2].ev, v) end; ns.Run.changed(MurgoldDB.runs[2]); same(#Enemies.items(8127), 2); same(Enemies.items(8127)[1].count, 3)
+
 -- Kept until a farm changes: a new farm, its loot, its end, a deletion
-local totals, reads = ns.Run.totals, 0
+Enemies.get(8127); local totals, reads = ns.Run.totals, 0
 ns.Run.totals = function(...) reads = reads + 1; return totals(...) end
 Enemies.get(8127); Enemies.list("ah"); same(reads, 0); Enemies.list("each"); same(reads, 0, "another order adds nothing up again")
 ns.Farms.delete(MurgoldDB.runs[1]); same(Enemies.get(8127).looted, 8); same(#MurgoldDB.runs, 2); ns.Run.totals = totals
@@ -52,17 +56,30 @@ local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 t
 assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(has("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
 local x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
 press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and has(money(450) .. " par cadavre"))
+-- The detail starts right under the corpses: there are no tabs
+local _, corpses = C.find("20 cadavres fouillés"); local _, below = C.find("Or estimé avec HV"); assert(below - corpses < 40)
 -- Orders, pages; the chosen one stays
 press("Fouillés"); assert(has("20 cadavres fouillés") and has("Bête9")); same(listed():match("^%S+"), "Bête1"); press("›"); same(listed(), "Bête9 Antu'sul Troll"); press("Par cadavre"); same(listed():match("^%S+"), "Bête9"); assert(has("1 sur 2"))
 press("Or %(HV%)")
 -- From a farm: its enemy, on the page of the list that has it
 press("Monde ouvert", "›", "Lieu 1", "Bête1 × 20"); assert(has("2 sur 2") and not has("1 sur 2") and C.find("Bête1", 2)); same(listed(), "Troll Bête2 Bête1")
 -- Another page and back: the same enemy
+press("Tous les farms", "›"); press("Zul'Farrak", "Antu'sul × 4"); assert(has("1 sur 2"), "back to the first page"); same(listed():match("^%S+"), "Antu'sul"); press("Tous les farms", "Lieu 9", "Bête9 × 20"); assert(has("1 sur 2"), "the first page"); same(listed():match("Bête9"), "Bête9"); press("Monde ouvert", "›", "Lieu 1", "Bête1 × 20")
 press("Sessions"); assert(not has(".* cadavres fouillés")); press("Ennemis"); assert(has("Bête1") and has("1 sur 2"))
 -- Without any auction price: the vendor's, and a dash where a price would be
-MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } } }) }; ns.Run.changed(run); C.wait(10)
+MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } }, items = { { link = T.link(10, "Bâton"), vendor = 1000 }, { link = T.link(11, "Dent"), vendor = 700 }, { link = T.link(12, "Heaume"), vendor = 50 } } }) }; ns.Run.changed(run); C.wait(10)
 press("Tous les farms", "Ennemis"); assert(has("—")); assert(C.find("Antu'sul", 2) or C.find("Troll", 2)); press("Troll"); assert(has("30 cadavres fouillés") and has("Vendeur"))
 x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
-press("Antu'sul"); assert(has("1 cadavre fouillé"))
+press("Antu'sul"); assert(has("1 cadavre fouillé")); same(C.find(money(11000), 3), nil, "vendor gold and its place, never as auction gold")
+press("Par cadavre"); same(listed(), "Troll Antu'sul")
+
+-- Gold that is only the vendor's is not compared with auction gold: it goes last, and has no average
+assert(not has("46c")); MurgoldDB.runs[2] = farm(2, "Durotar", "world", 3, 3600, { from = { { npc = 101, looted = 20 } }, ev = { 60, 1, 0, 40 } }); ns.Run.changed(run)
+same(Enemies.list("ah")[1].npc, 101); same(Enemies.list("each")[1].npc, 101); same(Enemies.list("looted")[1].npc, 7272)
+
+-- A long detail keeps its place when loot comes, and starts at its top for another enemy
+for i = 3, 40 do MurgoldDB.runs[i] = farm(i, "Lieu " .. i, "world", i, 3600, { from = { { npc = 101, looted = 20 }, { npc = 102, looted = 1 } }, ev = { 60, 1, 0, 100 * i, 70, 2, 0, 5 } }) end
+ns.Run.changed(run); C.wait(10); press("Or %(HV%)", "Bête1"); local bar; C.each(function(w) if w.kind == "Slider" then bar = w end end)
+bar:SetValue(100); ns.Run.changed(run); C.wait(10); same(bar:GetValue(), 100); press("Bête2"); same(bar:GetValue(), 0)
 
 print("ok")

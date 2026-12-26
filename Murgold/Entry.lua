@@ -15,7 +15,7 @@ end
 local function answer(start)
     return function()
         panel:Hide()
-        if start and not Recorder.current() then Recorder.start() end
+        if start then Recorder.start() end
     end
 end
 
