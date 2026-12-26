@@ -24,12 +24,14 @@ Les prix de l'hôtel des ventes viennent d'[Auctionator](https://www.curseforge.
 
 Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne ne compte pas. Un farm sans butin n'est pas gardé. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage fait donc perdre le farm et la session d'or en cours.
 
-Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là avec les prix de l'hôtel des ventes. Glisse-la pour la déplacer. Dans un donjon, elle propose aussi d'arrêter :
+Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là avec les prix de l'hôtel des ventes. Glisse-la pour la déplacer. Sa flèche ouvre un petit graphique de l'or du farm. Dans un donjon, elle propose aussi d'arrêter :
 
 - quand le dernier boss est mort, ou après chaque boss dans un donjon dont Murgold ne connaît pas encore le dernier boss ;
 - quand tu sors du donjon vivant. Une course au cadavre ne compte pas.
 
 Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
+
+Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Pour ne plus le voir, décoche la case sur la page de Murgold dans **Options → AddOns**.
 
 ### L'or d'une session
 
@@ -45,7 +47,8 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 `/murgold`, le bouton de la minicarte ou la page dans **Options → AddOns** l'ouvre. Glisse son titre, ou le bouton de la minicarte, pour le déplacer.
 
 - **Sessions** : ce que chaque session a rapporté et coûté, son résultat, son or au fil du temps et par raison, et les 30 derniers jours pour un personnage ou pour tous.
-- **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. À partir du quatrième farm au même endroit, il affiche aussi l'or par heure habituel de ce lieu. Les farms seul et en groupe sont comptés à part.
+- **Tous les farms**, **Donjons**, **Monde ouvert** : tes farms, triés par date, par or ou par or par heure. Un farm affiche son or aux prix de l'hôtel des ventes et du vendeur, son or au fil du temps, les ennemis les plus rentables et son butin. Dans le monde ouvert, il montre aussi ton trajet sur la carte et le temps passé dans chaque zone ; dans un donjon, les boss tués et ce qu'ils ont donné. À partir du quatrième farm au même endroit, il affiche aussi l'or par heure habituel de ce lieu. Les farms seul et en groupe sont comptés à part.
+- **Ennemis** : tous les ennemis dont tu as ramassé le butin dans tes farms, avec leur or, le nombre de cadavres et l'or par cadavre (à partir de 10 cadavres). Le détail montre où tu les as trouvés et ce qu'ils ont donné. Un clic sur un ennemi d'un farm l'ouvre ici.
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
