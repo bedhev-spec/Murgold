@@ -67,7 +67,7 @@ local function box() return C.box(select(3, C.find(".*" .. QUESTION)).parent) en
 local function middle(what, why) local b = C.box(select(3, C.find(what)).parent); return b[1] + b[3] / 2 end
 fresh(); into("Uldaman", 70); C.wait(2); local b = box(); assert(b[3] >= 222 and b[3] < 300, b[3]); local mid = b[1] + b[3] / 2
 same(math.floor(mid - middle("Non merci") + .5), 50); same(math.floor(middle("Start farm") - mid + .5), 50)
-into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH)
+into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH); same(C.box(select(3, C.find(".*" .. QUESTION)))[3], ns.Prompt.WIDTH - 30, "the text stays inside")
 into("Uldaman", 70); C.wait(2); same(box()[3], b[3], "narrow again")
 
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
