@@ -41,9 +41,7 @@ local function draw(c)
     c:text(text, 0, 99, tint == "muted" and 14 or 16, tint) -- larger when it answers
     local y = 107
     if run.repair > 0 then
-        local x = c:text("Réparations", 0, y + 15, 13, "muted"):GetStringWidth() + 4
-        x = x + c:number(money(run.repair), x, y + 15, 14, "body"):GetStringWidth()
-        c:text("non déduites", x + 4, y + 15, 13, "muted")
+        Blocks.repairs(c, y + 15, run)
         y = y + 22
     end
     panel:SetHeight(EDGE + y + 20 + 32 + EDGE)

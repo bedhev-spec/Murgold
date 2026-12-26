@@ -34,6 +34,13 @@ function Blocks.figures(c, columns)
     return 52 + lines * 18
 end
 
+-- What the farm cost in repairs, on one line.
+function Blocks.repairs(c, y, run)
+    local x = c:text("Réparations", 0, y, 13, "muted"):GetStringWidth() + SPACE
+    x = x + c:number(money(run.repair), x, y, 14, "body"):GetStringWidth() + SPACE
+    c:text("non déduites", x, y, 13, "muted")
+end
+
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
 function Blocks.graph(c, y, shown)
     local title = c:text(shown.title, 0, y + 18, 14, "heading")
