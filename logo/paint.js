@@ -2,8 +2,6 @@
 // Colours are 0..1 sRGB floats, images are straight-alpha RGBA, y points down, z points at the viewer.
 const fs = require("fs"), zlib = require("zlib"), path = require("path");
 
-// The murloc comes from WhoWho: its checkout must be in ../addon.
-const MEDIA = path.resolve(__dirname, "../../addon/WhoWho/Media");
 const N = 1024; // working size
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -17,7 +15,7 @@ const image = (w = N, h = w) => ({ w, h, d: new Float32Array(w * h * 4) });
 const plane = (w = N, h = w) => ({ w, h, d: new Float32Array(w * h) });
 
 function readTGA(name) {
-  const b = fs.readFileSync(path.join(MEDIA, name)), w = b.readUInt16LE(12), h = b.readUInt16LE(14);
+  const b = fs.readFileSync(path.join(__dirname, name)), w = b.readUInt16LE(12), h = b.readUInt16LE(14);
   if (b[2] !== 2 || b[16] !== 32) throw new Error(name + ": expected an uncompressed 32-bit TGA");
   const im = image(w, h), top = b[17] & 32, o = 18 + b[0];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
