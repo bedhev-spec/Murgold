@@ -49,6 +49,21 @@ assert(not has("Theka")); C.press("›"); assert(has("2 sur 2")); assert(not C.p
 -- By gold, by gold per hour: what has no number is last
 C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.press("HV par heure"); assert(has("1 sur 2"), "a new order starts at the first page"); C.press("›"); same(select(2, C.find("Uldaman")) ~= nil, true); C.press("Date")
 
+-- Two farms with the same order by date, gold and gold per hour: a second click on a column turns the list round, and its arrow
+do
+    local saved, names, turned = MurgoldDB.runs, nil, ns.Skin.glyph
+    local function order() names = {}; C.each(function(w) if w.kind == "Button" and w.cells then names[#names + 1] = w.name.text end end) return table.concat(names, " ") end
+    local up; ns.Skin.glyph = function(texture, name, tint, upsideDown) if name == "down" and tint == "title" then up = upsideDown or false end return turned(texture, name, tint, upsideDown) end
+    MurgoldDB.runs = { T.farm(1, "Old", "world", 50, 3600, { ev = { 60, 1, 0, 100 } }), T.farm(2, "New", "world", 40, 3600, { ev = { 60, 1, 0, 900 } }), T.farm(3, "None", "world", 60, 3600, { noAH = true }) }
+    ns.Run.changed(saved[1]); C.press("Sessions"); C.press("Tous les farms"); same(order(), "New Old None"); same(up, false)
+    C.press("Date"); same(order(), "None Old New"); same(up, true); C.press("Date"); same(order(), "New Old None"); same(up, false)
+    for _, column in ipairs({ "Or %(HV%)", "HV par heure" }) do
+        C.press(column); same(order(), "New Old None"); same(up, false); C.press(column); same(order(), "Old New None", "no number is last both ways"); same(up, true)
+    end
+    C.press("Date"); same(order(), "New Old None", "another column starts the usual way")
+    ns.Skin.glyph, MurgoldDB.runs = turned, saved; ns.Run.changed(saved[1]); ns.State.run = nil; ns.Window.draw()
+end
+
 -- A dungeon: the numbers, what the total does not say, enemies with a bar as long as their gold
 C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end

@@ -46,15 +46,15 @@ function Dungeons.has(run)
     return false
 end
 
--- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last.
-Dungeons.list = Farms.kept(function(sort)
+-- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last, also back to front.
+Dungeons.list = Farms.kept(function(sort, back)
     local list = {}
     for _, one in pairs(all()) do list[#list + 1] = one end
     local function rank(one) return sort == "count" and 0 or not one.usual and 2 or one.few and 1 or 0 end
     local function amount(one) return sort == "count" and #one.farms or one.usual and one.usual[sort] or 0 end
     table.sort(list, function(a, b)
         if rank(a) ~= rank(b) then return rank(a) < rank(b) end
-        if amount(a) ~= amount(b) then return amount(a) > amount(b) end
+        if amount(a) ~= amount(b) then return (amount(a) > amount(b)) ~= (back or false) end
         return a.key < b.key
     end)
     return list

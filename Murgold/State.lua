@@ -2,8 +2,8 @@
 local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, Recorder = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.Recorder
 
--- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
-local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
+-- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
+local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
 ns.State = State
 State.PER = 8 -- rows of a page
 
@@ -14,11 +14,16 @@ local function turn(list, isIt) for index, one in ipairs(list) do if isIt(one) t
 
 function State.changed() end -- the window puts its own here
 
-local function toPlace() turn(Dungeons.list(State.placeSort), function(one) return one.key == State.place end) end
+-- The three lists, in the order the player chose.
+function State.farms(page) return Farms.list(page, State.sort, State.back.sort) end
+function State.mobs() return Enemies.list(State.mobSort, State.back.mobSort) end
+function State.places() return Dungeons.list(State.placeSort, State.back.placeSort) end
+
+local function toPlace() turn(State.places(), function(one) return one.key == State.place end) end
 
 local function toFarm()
     State.page, State.tab = "all", "sum"
-    turn(Farms.list("all", State.sort), function(one) return one == State.run end)
+    turn(State.farms("all"), function(one) return one == State.run end)
 end
 -- Shows a farm, whatever was open.
 function State.farm(run)
@@ -36,7 +41,7 @@ function State.set(field, value)
         if value == "places" then toPlace() end -- back on the page of the chosen one
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
-        turn(Enemies.list(State.mobSort), function(one) return one.npc == value end)
+        turn(State.mobs(), function(one) return one.npc == value end)
     elseif field == "place" then -- from the list of dungeons, or from a farm
         State.page, State.big = "places", false
         toPlace()
@@ -45,6 +50,11 @@ function State.set(field, value)
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
     elseif field == "ses" then State.sesTab, State.all = "one", false end
     State.changed()
+end
+-- A click on the name of a column. When the list has this order already, it turns round: with few lines, two columns often give the same order.
+function State.order(field, key)
+    State.back[field] = State[field] == key and not State.back[field]
+    State.set(field, key)
 end
 -- The page over a longer time: of all characters, or of the one of the session.
 function State.long() return State.all or State.sesTab == "days" end
@@ -95,7 +105,7 @@ function State.follow()
         return
     end
     if run then
-        State.big, State.run, State.tab, State.at, State.sort = false, run, "sum", 1, "date"
+        State.big, State.run, State.tab, State.at, State.sort, State.back.sort = false, run, "sum", 1, "date", false
         if State.page ~= run.kind then State.page = "all" end
     elseif State.run == State.live then
         State.tab = "sum"

@@ -52,7 +52,7 @@ end
 -- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
 local FARMS = { one = " farm", none = "Aucun farm. Appuie sur Start farm pour commencer.", order = "sort",
     columns = { { "date", "Date" }, { "ah", "Or (HV)", 434 }, { nil, "Or vendeur", 546 }, { "rate", "HV par heure", 646 } } }
-function FARMS.all() return Farms.list(State.page, State.sort) end
+function FARMS.all() return State.farms(State.page) end
 function FARMS.row(run)
     local live, sum, seconds, ah, rate = run == State.live, Farms.numbers(run)
     return run == State.run, live, run.place, (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
@@ -71,7 +71,7 @@ end
 
 local ENEMIES = { one = " ennemi", none = "Aucun ennemi. Ils viennent des farms que tu notes.", order = "mobSort",
     columns = { { nil, "Ennemi" }, { "ah", "Or (HV)", 444 }, { "looted", "Fouillés", 534 }, { "each", "Par cadavre", 646 } } }
-function ENEMIES.all() return Enemies.list(State.mobSort) end
+ENEMIES.all = State.mobs
 function ENEMIES.row(enemy)
     local places = {}
     for index, place in ipairs(enemy.places) do places[index] = place[1] end
@@ -81,7 +81,7 @@ end
 
 local DUNGEONS = { none = "Aucun donjon. Termine un farm dans un donjon pour le voir ici.", order = "placeSort",
     columns = { { nil, "Donjon" }, { "count", "Farms", 414 }, { "ah", "HV par farm", 526 }, { "rate", "HV par heure", 646 } } }
-function DUNGEONS.all() return Dungeons.list(State.placeSort) end
+DUNGEONS.all = State.places
 function DUNGEONS.row(one)
     local usual, tint = one.usual, one.few and "muted" or "body"
     return one.key == State.place, false, one.place, (one.grouped and "En groupe" or "Seul") .. (usual and " · " .. Text.duration(usual.seconds) .. " d'habitude" or "") .. (one.few and " · trop peu de farms" or ""),
@@ -102,8 +102,8 @@ function List.draw()
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
             local width = text:GetStringWidth()
             if column[1] then
-                if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title") end
-                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.set(kind.order, column[1]) end)
+                if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
+                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.order(kind.order, column[1]) end)
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
