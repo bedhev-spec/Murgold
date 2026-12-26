@@ -1,6 +1,6 @@
 [English](README.md) · **Français**
 
-<img src="logo/c.png" alt="Logo de Murgold : un murloc fermier avec un chapeau de paille et du blé doré" width="160">
+<img src="logo/c.png" alt="Logo de Murgold : un murloc fermier avec un chapeau de paille, une pièce d'or et du blé doré" width="160">
 
 # Murgold
 
@@ -17,12 +17,12 @@ Les prix de l'hôtel des ventes viennent d'[Auctionator](https://www.curseforge.
 ## Utilisation
 
 1. Tape `/murgold rec` pour commencer un farm. Tu peux le mettre dans une macro.
-2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis que tu fouilles, les boss, le temps et le lieu.
-3. Tape encore `/murgold rec` pour arrêter. Le résultat s'affiche dans le chat : les deux totaux, l'or par heure avec les prix de l'hôtel des ventes, les réparations causées par le farm et les ennemis les plus rentables.
+2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps et le lieu.
+3. Tape encore `/murgold rec` pour arrêter. Le résultat s'affiche dans le chat : les deux totaux, l'or par heure avec les prix de l'hôtel des ventes (à partir de 5 minutes), les réparations causées par le farm (non déduites) et les trois ennemis les plus rentables.
 
 Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne ne compte pas. Un farm sans butin n'est pas gardé. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage fait donc perdre le farm en cours.
 
-`/murgold`, le bouton de la minicarte et la page dans **Options → AddOns** affichent le farm en cours dans le chat. Glisse le bouton de la minicarte pour le déplacer.
+`/murgold`, le bouton de la minicarte et la page dans **Options → AddOns** affichent dans le chat le farm en cours, ou comment en commencer un. Glisse le bouton de la minicarte pour le déplacer.
 
 Il n'y a pas encore de fenêtre : les anciens farms sont gardés, mais rien ne les affiche.
 
