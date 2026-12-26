@@ -153,7 +153,6 @@ function Recorder.stop()
     Loot.follow(nil)
     done.repair = done.repair + Wear.read() -- a cost that could not be read at the last event
     if not done.id then return say("farm sans butin, non gardé.") end
-    say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
     Run.changed(done)
@@ -167,6 +166,8 @@ function Recorder.stop()
             Run.changed(done)
         end)
     end
+    -- Last: another addon that listens to the chat may raise an error.
+    say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
 end
 
 -- For the button and the macro. A second press within a second is a double click.

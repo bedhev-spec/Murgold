@@ -87,4 +87,10 @@ SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(not up()); C.w
 -- The repairs are on the page of the farm too
 farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(has("Réparations " .. money(229) .. ", non déduites"), table.concat(C.texts(), "\n"))
 
+-- An error of another addon in the chat keeps neither the prices nor the panel away
+fresh(); local chatted, read, asked = DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read, 0
+rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.items[1] = run.items[1] or { link = "item:1" }; C.wait(3)
+DEFAULT_CHAT_FRAME.AddMessage = function() error("chat") end; ns.Prices.read = function(...) asked = asked + 1; return read(...) end
+assert(not pcall(SlashCmdList.MURGOLD, "rec")); DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read = chatted, read; C.wait(1); assert(up()); assert(asked > 0, "the prices were read")
+
 print("ok")
