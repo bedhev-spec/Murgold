@@ -18,13 +18,11 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 ### A farm
 
-1. Type `/murgold rec` to start a farm. You can put it in a macro.
+1. Click **Start farm** in the window, or type `/murgold rec`. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
-3. Type `/murgold rec` again, or click **Stop farm** on the bar, to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
+3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
-
-`/murgold`, the button on the minimap and the page in **Options → AddOns** show the farm in progress in chat, or how to start one. Drag the minimap button to move it.
 
 While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. In a dungeon, it also offers to stop:
 
@@ -42,7 +40,15 @@ This needs no button. From login to logout, Murgold adds up what your character 
 
 A `/reload` does not end a session. Each character has its own.
 
-There is no window yet: past farms and sessions are saved, but nothing shows them.
+### The window
+
+`/murgold`, the button on the minimap or the page in **Options → AddOns** opens it. Drag its title, or the minimap button, to move it.
+
+- **Sessions**: what each session earned and spent, its result, its gold over time and by reason, and the last 30 days for one character or all.
+- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. After three farms in the same place, it also shows the usual gold per hour there.
+- In the loot of a farm, click an item to count it at the vendor price in this farm. Click again to undo.
+- Click a graph to enlarge it, and move the mouse over it for the exact values.
+- The bin deletes a farm or a session, after a question.
 
 ## How the gold of a farm is counted
 
