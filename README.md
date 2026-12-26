@@ -20,7 +20,7 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 1. Click **Start farm** in the window, or type `/murgold rec`. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
-3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
+3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window or start another farm; chat only keeps one line.
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
