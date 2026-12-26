@@ -43,10 +43,13 @@ end
 
 -- The plot of a graph of this size at x, y of the canvas. low and high in copper, length in seconds or days.
 function Plot.new(c, x, y, size, height, top, right, low, high, length)
-    local p = { c = c, size = size, top = y + top, bottom = y + height - size.bottom, left = x + size.left, right = x + size.width - right, foot = y + height - 8, length = length }
+    local p = { c = c, size = size, x0 = x, top = y + top, bottom = y + height - size.bottom, right = x + size.width - right, foot = y + height - 8, length = length }
+    local marks, left = ticks(low, high, size.marks + (low > 0 and 2 or low < 0 and high > 0 and 1 or 0)), size.left
+    for _, v in ipairs(marks) do left = math.max(left, Plot.width(gold(v), size.font) + 6) end -- "2499,95g" needs more room than "40g"
+    p.left = x + left
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
-    for _, v in ipairs(ticks(low, high, size.marks + (low > 0 and 2 or low < 0 and high > 0 and 1 or 0))) do
+    for _, v in ipairs(marks) do
         c:rect(p.left, p.y(v), p.right - p.left, 1, v == 0 and "axis" or "grid", 1)
         c:text(gold(v), p.left - 5, p.y(v), size.font, "muted", "RIGHT")
     end
@@ -167,7 +170,7 @@ end
 
 -- Exact values under the mouse. info(t, add) writes the tooltip; returns where the cross stands and its dots { copper, colour }.
 function Plot.hover(p, info)
-    local x = p.left - p.size.left
+    local x = p.x0
     local f = p.c:take("hover", newHover, x, p.top)
     f:SetSize(p.size.width, p.foot + 8 - p.top)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil

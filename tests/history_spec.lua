@@ -141,4 +141,13 @@ for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     State.set("big", false)
 end
 
+-- Thousands of gold that hardly move: the amounts of the axis need room, and the mouse still finds its place
+for _, owned in ipairs({ 24999500, 50001000, 123456789 }) do
+    at(today, session(ME, today - 9 * DAY, owned, 900, 0)); ns.Purse.current().from, ns.Purse.current().to = owned + 900, owned + 900; ns.open(); C.press("Évolution")
+    local tx, ty, label = C.find("Or du personnage"); local left, seen, axis = tx - label:GetStringWidth() / 2, 0, nil
+    C.each(function(w) if w.kind == "FontString" and w.text:find("^%d[%d,]*g$") and w.font == 11 then local b = C.box(w); if b[2] > ty and b[2] < ty + 160 then seen, axis = seen + 1, b[1] + b[3]; assert(b[1] >= left, w.text .. " is cut") end end end)
+    assert(seen >= 3); local line = 1e9; for _, b in ipairs(yellow()) do line = math.min(line, b[1]) end; assert(line >= axis, "the line starts after them")
+    C.move(line + 1, ty + 60); assert(tooltip():find("17 déc. 2026", 1, true), tooltip()); C.move(5, 5); C.move(left + 2, ty + 60); assert(tooltip() and tooltip():find("17 déc. 2026", 1, true), "the whole graph answers")
+end
+
 print("ok")
