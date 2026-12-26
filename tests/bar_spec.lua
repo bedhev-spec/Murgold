@@ -192,6 +192,7 @@ SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party"
 go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), nil); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "alive outside")
 -- Dead and released when the group kills it: the dungeon of the farm. Its id hidden: also
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); dead = true; go("none", "Tanaris", 1); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); dead = false; go("party", "Zul'Farrak", 209)
+go("none", "Tanaris", 1); go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?", "not answered: it stays through another loading screen"); go("party", "Zul'Farrak", 209)
 wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "still the list of the farm"); hidden[209] = nil; SlashCmdList.MURGOLD("rec"); wait(2); rec()
 
 -- No loot yet, logged out at the door and back inside: the question comes for the new place
