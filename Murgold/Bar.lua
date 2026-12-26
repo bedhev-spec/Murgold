@@ -57,7 +57,7 @@ local function build()
     bar.farms:SetPoint("LEFT", 41, -10)
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
-    Controls.tip(bar, function(tip)
+    bar.about = Controls.tip(bar, function(tip)
         tip:SetText("Or par heure de ta session")
         tip:AddLine(" ")
         tip:AddLine("Moyenne de tes farms depuis la connexion, aux prix HV.\nLe temps entre deux farms ne compte pas.", unpack(Skin.color.tip))
@@ -116,7 +116,11 @@ function Bar.refresh()
         local rate = Auctionator and Run.rate(gold, spent)
         bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
         bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
-        bar.known = rate ~= nil
+        local known = rate ~= nil
+        if known ~= bar.known then
+            bar.known = known
+            if GameTooltip:IsOwned(bar) then bar.about() end -- it says why there is no amount
+        end
         bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
     end
 end

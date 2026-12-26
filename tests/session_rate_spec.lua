@@ -16,7 +16,7 @@ login(true); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 5, 1800), T.farm(2
 -- The first farm: no average before 5 minutes, then the one of this farm
 local function about() C.move(1, 1); local box = T.at("Session, 1 farm"); C.move(box[1] + 3, box[2] + 3); return tooltip() end
 local ABOUT = "Or par heure de ta session |   | Moyenne de tes farms depuis la connexion, aux prix HV.\nLe temps entre deux farms ne compte pas."
-toggle(); says("1 farm", "— / h"); same(about(), ABOUT .. " |   | Moins de 5 minutes : trop peu pour une moyenne."); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); same(about(), ABOUT, "nothing to explain"); C.move(1, 1); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("Session, 1 farms")); last(595) -- 600 once stopped
+toggle(); says("1 farm", "— / h"); same(about(), ABOUT .. " |   | Moins de 5 minutes : trop peu pour une moyenne."); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); same(tooltip(), ABOUT, "nothing to explain any more, with the mouse still there"); C.move(1, 1); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("Session, 1 farms")); last(595) -- 600 once stopped
 
 -- The second one: both together, without the time between them; the line on top is only about this farm
 toggle(); C.wait(5000); toggle(); assert(has("Session, 2 farms") and has("0c")); last(10); loot(60000); last(600); says("2 farms", "env. 27g 00s / h"); assert(has("10:00") and has("6g 00s"))
