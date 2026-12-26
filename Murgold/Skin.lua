@@ -71,7 +71,7 @@ function Skin.fill(texture, name, alpha)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8 }
+local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10 }
 function Skin.glyph(texture, name, tint, upsideDown)
     local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")

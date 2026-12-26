@@ -26,7 +26,7 @@ local function ask(place)
         panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { "Non merci", answer(false) })
         panel:SetFrameStrata("MEDIUM")
         panel:SetClampedToScreen(true)
-        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nOptions > AddOns > Murgold.", unpack(Skin.color.tip)) end)
+        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nMurgold > Réglages.", unpack(Skin.color.tip)) end)
     end
     Prompt.say(panel, Skin.paint(place, "title") .. "\nCommencer un farm en solo ?")
     local at = MurgoldDB.bar or { "TOP", "TOP", 0, -14 } -- where the farm bar will be

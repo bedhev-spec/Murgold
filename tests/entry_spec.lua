@@ -60,6 +60,6 @@ C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find("Zul'Farrak\n" .. QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
-local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Options > AddOns > Murgold", 1, true))
+local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages.", 1, true))
 
 print("ok")

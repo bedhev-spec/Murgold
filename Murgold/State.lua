@@ -7,7 +7,7 @@ local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum"
 ns.State = State
 State.PER = 8 -- rows of a page
 
-local function ofFarms(page) return page ~= "ses" and page ~= "mobs" end
+local function ofFarms(page) return page ~= "ses" and page ~= "mobs" and page ~= "opts" end
 
 function State.changed() end -- the window puts its own here
 
