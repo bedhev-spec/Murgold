@@ -1,0 +1,47 @@
+-- The dungeons farmed: one line for each, alone and in a group apart, with what a farm there gives. Nothing is saved: it all comes from the farms.
+local _, ns = ...
+local Run, Farms = ns.Run, ns.Farms
+local Dungeons = {}
+ns.Dungeons = Dungeons
+
+local ENOUGH = 3 -- farms, before one place can be compared with another
+
+-- By key (Run.spot): { key, place, grouped, farms = all of them, counted = those that count, both the newest first, usual = Run.typical or nil,
+-- few, people = how many characters made the usual }. The farm in progress is not there: its prices are fixed at its end.
+local all = Farms.kept(function()
+    local by = {}
+    for i = #MurgoldDB.runs, 1, -1 do
+        local run = MurgoldDB.runs[i]
+        if run.kind == "dungeon" then
+            local key = Run.spot(run)
+            local one = by[key] or { key = key, place = run.place, grouped = Run.grouped(run), farms = {}, counted = {} }
+            by[key], one.farms[#one.farms + 1] = one, run
+            if Run.counts(run) then one.counted[#one.counted + 1] = run end
+        end
+    end
+    for _, one in pairs(by) do
+        one.usual, one.few, one.people = Run.typical(one.counted), #one.counted < ENOUGH, 0
+        local seen = {}
+        for i = 1, one.usual and one.usual.count or 0 do
+            local guid = one.counted[i].guid
+            if not seen[guid] then seen[guid], one.people = true, one.people + 1 end
+        end
+    end
+    return by
+end)
+
+function Dungeons.get(key) return all()[key] end
+
+-- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last.
+Dungeons.list = Farms.kept(function(sort)
+    local list = {}
+    for _, one in pairs(all()) do list[#list + 1] = one end
+    local function rank(one) return sort == "count" and 0 or not one.usual and 2 or one.few and 1 or 0 end
+    local function amount(one) return sort == "count" and #one.farms or one.usual and one.usual[sort] or 0 end
+    table.sort(list, function(a, b)
+        if rank(a) ~= rank(b) then return rank(a) < rank(b) end
+        if amount(a) ~= amount(b) then return amount(a) > amount(b) end
+        return a.key < b.key
+    end)
+    return list
+end)
