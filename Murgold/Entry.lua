@@ -27,6 +27,10 @@ local function ask(place)
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
         Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nMurgold > Réglages.", unpack(Skin.color.tip)) end)
+    elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
+        local at = MurgoldDB.bar
+        panel:ClearAllPoints()
+        panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
     Prompt.say(panel, Skin.paint(place, "title") .. "\nCommencer un farm en solo ?")
     panel:Show()

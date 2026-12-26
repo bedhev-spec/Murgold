@@ -75,6 +75,8 @@ local function panel() return select(3, C.find(".*" .. QUESTION)).parent end
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()
 C.press("Non merci"); same(MurgoldDB.bar[3], 100); outside(); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
 outside(); T.load(false); C.wait(2); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
+-- Never moved: it follows the farm bar, also one moved since the last question
+fresh(); into(); C.wait(2); C.press("Non merci"); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 300, -400 }; outside(); into(); C.wait(2); same(box()[1], 300); same(box()[2], 400); same(MurgoldDB.ask, nil)
 -- Gone in the middle of a drag: the place is kept
 panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 70, -50 }; world.group = 2; C.wait(1); assert(not has(".*" .. QUESTION)); same(MurgoldDB.ask[3], 70); world.group = nil
 
