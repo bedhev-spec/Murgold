@@ -76,7 +76,7 @@ function Detail.draw()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onSessions and SessionPage[State.sesTab] or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
     local live = of == Recorder.current() or of == Purse.current()
-    gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.get(Run.spot(of)) ~= nil)) -- a finished farm has a line
+    gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
     head:draw(function(c)
         local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
         c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
