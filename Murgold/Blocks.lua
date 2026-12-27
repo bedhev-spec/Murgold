@@ -1,6 +1,6 @@
 -- The parts that the pages of the detail share: figures, title of a graph, key, one line, one item.
 local _, ns = ...
-local Skin, State, Plot, Read, Text, money, signed = ns.Skin, ns.State, ns.Plot, ns.Read, ns.Text, ns.Prices.money, ns.Prices.signed
+local Skin, State, Plot, Read, Text, money, signed, L = ns.Skin, ns.State, ns.Plot, ns.Read, ns.Text, ns.Prices.money, ns.Prices.signed, ns.L
 local Blocks = {}
 ns.Blocks = Blocks
 
@@ -11,11 +11,24 @@ Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
 
 -- An amount per hour, or a dash and the reason in a tooltip.
 function Blocks.average(gold, text)
-    if not gold then return "—", "Moins de 5 minutes : trop peu pour une moyenne." end
+    if not gold then return "—", L("Under 5 minutes: too short for an average.") end
     return text or money(gold)
 end
 
--- One or two amounts side by side from y, at one size: the name above, what goes with it below. Each column: name, amount, colour, then lines { amount, words, tooltip, words before }. Returns the y below.
+-- A sentence and its amounts, in two fonts: "incl. %1 in coin", amounts. y: the middle of the line. A space of the sentence is SPACE wide.
+function Blocks.sentence(c, x, y, text, ...)
+    for words, index in (text .. "%0"):gmatch("(.-)%%(%d)") do
+        local bare, amount = strtrim(words), select(tonumber(index) + 1, "", ...)
+        if bare ~= "" then
+            if words:find("^ ") then x = x + SPACE end
+            x = x + c:text(bare, x, y, 13, "muted"):GetStringWidth()
+        end
+        if words:find(" $") then x = x + SPACE end
+        if index ~= "0" then x = x + c:number(amount, x, y, 14, "body"):GetStringWidth() end
+    end
+end
+
+-- One or two amounts side by side from y, at one size: the name above, what goes with it below. Each column: name, amount, colour, then lines { sentence, its amount, tooltip }. Returns the y below.
 function Blocks.figures(c, y, columns)
     local lines = 0
     for index, column in ipairs(columns) do
@@ -23,10 +36,8 @@ function Blocks.figures(c, y, columns)
         c:text(column[1], x, y + 11, 13, "caption")
         c:number(column[2], x, y + 34, Skin.art.figure, column[3] or "text")
         for i = 4, #column do
-            local low, at, line = y + 48 + (i - 4) * 18, x, column[i]
-            if line[4] then at = at + c:text(line[4], at, low + 9, 13, "muted"):GetStringWidth() + SPACE end
-            at = at + c:number(line[1], at, low + 9, 14, "body"):GetStringWidth() + SPACE
-            c:text(line[2], at, low + 9, 13, "muted")
+            local low, line = y + 48 + (i - 4) * 18, column[i]
+            Blocks.sentence(c, x, low + 9, line[1], line[2])
             if line[3] then c:area(x, low, 155, 18, nil, line[3]) end
             lines = math.max(lines, i - 3)
         end
@@ -36,10 +47,7 @@ end
 
 -- What the farm cost in repairs, on one line. left: the gold without them, or nil.
 function Blocks.repairs(c, y, run, left)
-    local x = c:text("Réparations", 0, y, 13, "muted"):GetStringWidth() + SPACE
-    x = x + c:number(money(run.repair), x, y, 14, "body"):GetStringWidth() + SPACE
-    x = x + c:text(left and ", il reste" or "non déduites", left and x - SPACE or x, y, 13, "muted"):GetStringWidth()
-    if left then c:number(left < 0 and signed(left) or money(left), x, y, 14, "body") end
+    Blocks.sentence(c, 0, y, left and L("Repairs %1, leaves %2") or L("Repairs %1 not deducted"), money(run.repair), left and (left < 0 and signed(left) or money(left)))
 end
 
 -- A few small buttons in a row, one of them chosen. list: { name, chosen, click }. middle: of their height. right: x is where they end.
@@ -67,7 +75,7 @@ function Blocks.graph(c, y, shown)
     local title = c:text(shown.title, 0, y + 18, 14, "heading")
     local x = math.ceil(title:GetStringWidth()) + 7
     c:glyph("grow", x, y + 11, 14, "caption")
-    c:area(x - 3, y + 8, 20, 20, function() State.grow(shown.id) end, "Agrandir le graphique")
+    c:area(x - 3, y + 8, 20, 20, function() State.grow(shown.id) end, L("Enlarge the graph"))
     shown.key(c, WIDTH, y + 18)
     return y + 30 + shown.draw(c, 0, y + 30, false)
 end
@@ -121,7 +129,7 @@ end
 local function times(count) return count > 1 and "× " .. count or nil end
 -- The name of a find and its number, or nil. one: as in Finds.items.
 function Blocks.words(one)
-    if not one.item then return Skin.paint("Pièces", "coin") end
+    if not one.item then return Skin.paint(L("Coin"), "coin") end
     return Text.item(one.item), times(one.count)
 end
 
@@ -165,7 +173,7 @@ function Blocks.finds(c, y, title, unit, list, most, none)
         end
     end
     if top then return y end
-    c:text(none or "Rien pour l'instant", 0, y + 10, 13, "muted")
+    c:text(none or L("Nothing yet"), 0, y + 10, 13, "muted")
     return y + 24
 end
 
@@ -184,10 +192,10 @@ function Blocks.source(c, y, one, share)
         left = 23
     end
     local count = one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil
-    if one.rare then count = "rare" .. (count and " " .. count or "") end
-    Blocks.named(c, one.name or "Autre", count, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
+    if one.rare then count = L("rare") .. (count and " " .. count or "") end
+    Blocks.named(c, one.name or L("Other"), count, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
     local click = one.npc and function() State.set("mob", one.npc) end
-    local tip = one.boss and #one.items == 0 and "Aucun butin noté pour ce boss." or nil
+    local tip = one.boss and #one.items == 0 and L("No loot noted for this boss.") or nil
     if click or tip then c:area(0, y, WIDTH, 22, click, tip) end
     return y + 24
 end

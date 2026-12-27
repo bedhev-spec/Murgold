@@ -1,18 +1,18 @@
 -- The detail of one farm: summary with its graph, loot.
 local _, ns = ...
 local Blocks, WayPage, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.WayPage, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
-local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
+local paint, WIDTH, L, P = ns.Skin.paint, ns.Blocks.WIDTH, ns.L, ns.P
 local FarmPage = {}
 ns.FarmPage = FarmPage
 
-local NO_AH = "Auctionator n'était pas chargé : pas de prix HV."
+local NO_AH = L("Auctionator was not loaded: no AH prices.")
 
 -- Its title, its key and how to draw it, small or large.
 function FarmPage.graph()
     local run, _, seconds = State.run, Farms.numbers(State.run)
-    local parts = { { "vendor", "Vendeur" } }
-    if Farms.priced(run) then table.insert(parts, 1, { "ah", "HV" }) end
-    return { title = "Or au cours du farm", key = Blocks.key(parts), name = run.place, about = Text.when(run.start) .. " · " .. Text.duration(seconds),
+    local parts = { { "vendor", L("Vendor") } }
+    if Farms.priced(run) then table.insert(parts, 1, { "ah", L("AH") }) end
+    return { title = L("Gold during the farm"), key = Blocks.key(parts), name = Text.place(run.place), about = Text.when(run.start) .. " · " .. Text.duration(seconds),
         draw = function(c, x, y, big) return Graph.run(c, x, y, run, seconds, Farms.priced(run), big and Plot.BIG or Plot.SMALL) end }
 end
 
@@ -24,9 +24,8 @@ local function notes(run)
         if item.atVendor then chosen = chosen + 1 elseif item.vendor and not item.ah and not item.unsellable then missing = missing + 1 end
     end
     local list = {}
-    local function add(count, text) if count > 0 then list[#list + 1] = count .. (count > 1 and " objets " or " objet ") .. text end end
-    if Farms.priced(run) then add(missing, "sans prix HV, au prix vendeur") end
-    add(chosen, "au prix vendeur, à ta demande")
+    if missing > 0 and Farms.priced(run) then list[1] = P(missing, "%1 item without AH price, at vendor price", "%1 items without AH price, at vendor price") end
+    if chosen > 0 then list[#list + 1] = P(chosen, "%1 item at vendor price, your choice", "%1 items at vendor price, your choice") end
     return list
 end
 
@@ -37,15 +36,15 @@ function FarmPage.figures(c, y)
     local usual, count = Run.usual(MurgoldDB.runs, run)
     local perHour, why = Blocks.average(rate)
     if not ah then perHour, why = "—", NO_AH end
-    local first, last = { "Or estimé avec HV", ah and money(ah) or "—", "text", { perHour, "par heure", why } }, nil
+    local first, last = { L("Estimated gold with AH"), ah and money(ah) or "—", "text", { L("%1 per hour"), perHour, why } }, nil
     for _, other in ipairs(Farms.others(run)) do if other.start < run.start and Run.counts(other) then last = last or other end end
     if usual then
-        first[5] = { money(usual), "habituel ici",
-            "Médiane de tes " .. count .. " farms précédents ici, " .. (Run.grouped(run) and "en groupe" or "seul") .. "." }
+        first[5] = { L("%1 usual here"), money(usual),
+            Run.grouped(run) and L("Median of your %1 previous farms here, in a group.", count) or L("Median of your %1 previous farms here, solo.", count) }
     elseif last then
-        first[5] = { money(Run.rate(Run.totals(last).ah, last.seconds)), "/ h la dernière fois" }
+        first[5] = { L("%1 / h last time"), money(Run.rate(Run.totals(last).ah, last.seconds)) }
     end
-    y = Blocks.figures(c, y, { first, { "Or via vendeur", money(sum.vendor), "text", sum.coin > 0 and { money(sum.coin), "en pièces", nil, "dont" } or nil } })
+    y = Blocks.figures(c, y, { first, { L("Gold at vendor"), money(sum.vendor), "text", sum.coin > 0 and { L("incl. %1 in coin"), money(sum.coin) } or nil } })
     for _, text in ipairs(notes(run)) do
         c:text(text, 0, y + 9, 13, "muted")
         y = y + 18
@@ -54,8 +53,8 @@ function FarmPage.figures(c, y)
         Blocks.repairs(c, y + 9, run, (ah or sum.vendor) - run.repair)
         y = y + 18
     end
-    local state, deaths = { run.level and "Niveau " .. run.level }, run.deaths or 0
-    if deaths > 0 then state[#state + 1] = deaths .. (deaths > 1 and " morts" or " mort") end
+    local state, deaths = { run.level and L("Level %1", run.level) }, run.deaths or 0
+    if deaths > 0 then state[#state + 1] = P(deaths, "%1 death", "%1 deaths") end
     if #state > 0 then
         c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
         y = y + 18
@@ -63,7 +62,7 @@ function FarmPage.figures(c, y)
     return y
 end
 
-local WHO = { gather = "Récolte ou coffre", fish = "Pêche" }
+local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
 local LEFT = 80 -- where the words of a moment start
 
 -- One moment of the farm, as in Finds.story: when, the picture of the best find, who gave it, what it was, the gold.
@@ -79,13 +78,13 @@ local function moment(c, y, one, share)
         c:badge(x - 2, y - 1, 18, boss.rare)
         x = x + 18
     end
-    Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or "Autre", boss and boss.rare and "rare" or nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
+    Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or L("Other"), boss and boss.rare and L("rare") or nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
     if best then
         local name, count = Blocks.words(best)
-        local more = #finds > 1 and "et " .. #finds - 1 .. (#finds > 2 and " autres" or " autre")
+        local more = #finds > 1 and P(#finds - 1, "and %1 other", "and %1 others")
         Blocks.named(c, name, count and more and count .. " " .. more or count or more or nil, LEFT, y + 23, 12, WIDTH - 5 - LEFT)
     else
-        c:text(one.ah ~= 0 and "Seulement des pièces" or "Pas ouvert, ou rien dessus", LEFT, y + 23, 12, "muted")
+        c:text(one.ah ~= 0 and L("Only coin") or L("Not opened, or empty"), LEFT, y + 23, 12, "muted")
     end
     local click = from.npc and function() State.set("mob", from.npc) end
     if click or best then c:area(0, y, WIDTH, 32, click, nil, best and best.item.link) end
@@ -98,10 +97,10 @@ local function story(c, y, low, bosses)
     local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)), bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
-    y = Blocks.title(c, y, "Ton farm, dans l'ordre", Farms.priced(run) and "HV" or "Vendeur") - 2
+    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor")) - 2
     for _, one in ipairs(list) do y = moment(c, y, one, one.ah / top) end
     if rest > 0 then
-        c:text("Pièces et petits objets", LEFT, y + 10, 13, "muted")
+        c:text(L("Coin and small items"), LEFT, y + 10, 13, "muted")
         c:number(money(rest), WIDTH - 5, y + 10, 14, "muted", "RIGHT")
         y = y + 18
     end
@@ -111,19 +110,19 @@ end
 -- A farm without a boss or a rare: its best finds, three to six, down to low.
 local function best(c, y, low)
     local run = State.run
-    return Blocks.finds(c, y, "Meilleures trouvailles", Farms.priced(run) and "HV" or "Vendeur", Finds.items(run), math.max(3, math.min(6, math.floor((low - y - 30) / 27))), run.stop and "Rien trouvé")
+    return Blocks.finds(c, y, L("Best finds"), Farms.priced(run) and L("AH") or L("Vendor"), Finds.items(run), math.max(3, math.min(6, math.floor((low - y - 30) / 27))), run.stop and L("Nothing found"))
 end
 
 -- The end of the page: this farm among the others of its place, down to low. For the first one an empty place that says what comes.
 local function here(c, y, low, others)
     local run = State.run
-    y = Blocks.title(c, y, "Tes farms ici" .. (#others > 0 and paint(" · " .. #others + 1, "muted") or ""), #others > 0 and "HV par heure")
+    y = Blocks.title(c, y, L("Your farms here") .. (#others > 0 and paint(" · " .. #others + 1, "muted") or ""), #others > 0 and L("AH per hour"))
     if #others == 0 then
         local height, _, seconds = math.max(64, low - y - 2), Farms.numbers(run)
         c:dashes(0, y, WIDTH, height)
         local open = Run.open(run)
-        c:text(open and "Aile encore inconnue" or "Premier farm ici", WIDTH / 2, y + height / 2 - 9, 14, "body", "CENTER")
-        c:text(open and "Son dernier boss dira laquelle." or not Run.rate(0, seconds) and "Trop court pour comparer : il faut 5 minutes." or Farms.priced(run) and "Le prochain sera comparé à celui-ci." or "Sans prix HV, il ne sera pas comparé.", WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
+        c:text(open and L("Wing not known yet") or L("First farm here"), WIDTH / 2, y + height / 2 - 9, 14, "body", "CENTER")
+        c:text(open and L("Its last boss will tell which one.") or not Run.rate(0, seconds) and L("Too short to compare: it takes 5 minutes.") or Farms.priced(run) and L("The next one will be compared with it.") or L("Without AH prices, it will not be compared."), WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
         return y + height
     end
     local list, rate, top = { run }, {}, 1
@@ -135,7 +134,7 @@ local function here(c, y, low, others)
     end
     for _, one in ipairs(list) do
         local mine, when = one == run, Text.when(one.start)
-        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
+        local more = " · " .. (mine and L("this farm") or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
         Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", 13, (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
         y = y + 20
@@ -153,14 +152,14 @@ end
 
 -- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.
 local function advice(item, count)
-    local each, own, ah = count > 1 and " l'unité" or "", item.vendor or 0, Run.auction(item)
-    local vendor = "vendeur " .. money(own)
-    if not ah then return vendor .. each .. (item.unsellable and "" or item.atVendor and ", HV ignoré" or ", pas de prix HV") end
-    if own >= ah then return vendor .. each .. ", mieux qu'à l'HV (" .. money(ah) .. ")" end
-    local text = "HV " .. money(ah) .. each
-    if (item.age or 0) > 7 then text = text .. paint(", prix de " .. item.age .. " j", "old")
-    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then return text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old") end
-    return text .. (own > 0 and " · " .. vendor or "")
+    local own, ah = item.vendor or 0, Run.auction(item)
+    local function each(copper) return count > 1 and L("%1 each", money(copper)) or money(copper) end
+    if not ah then return L(item.unsellable and "vendor %1" or item.atVendor and "vendor %1, AH ignored" or "vendor %1, no AH price", each(own)) end
+    if own >= ah then return L("vendor %1, better than AH (%2)", each(own), money(ah)) end
+    local text = L("AH %1", each(ah))
+    if (item.age or 0) > 7 then text = text .. paint(", " .. L("price %1 days old", item.age), "old")
+    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then return text .. paint(", " .. L("usually %1", money(Run.auction({ ah = item.usual }))), "old") end
+    return text .. (own > 0 and " · " .. L("vendor %1", money(own)) or "")
 end
 
 -- The items of one part of the loot, from y. Returns the y below.
@@ -172,7 +171,7 @@ local function rows(c, y, part)
             Run.swap(run, item)
             State.changed()
         end
-        if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and "Compté au prix vendeur. Clique pour revenir au prix HV." or "Clique pour compter cet objet au prix vendeur."), item.link) end
+        if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and L("Counted at vendor price. Click to go back to the AH price.") or L("Click to count this item at vendor price.")), item.link) end
         y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count))
     end
     return y
@@ -182,7 +181,7 @@ local LINES = 10 -- of enemies and bosses together; a boss or a rare is never le
 local function sources(c, y)
     local list, left = Finds.sources(State.run), LINES
     if #list == 0 then return y end
-    y = Blocks.title(c, y, "Qui a rapporté", Farms.priced(State.run) and "HV" or "Vendeur")
+    y = Blocks.title(c, y, L("Who gave the gold"), Farms.priced(State.run) and L("AH") or L("Vendor"))
     for _, one in ipairs(list) do if one.boss then left = left - 1 end end
     for _, one in ipairs(list) do
         if not one.boss then left = left - 1 end
@@ -195,10 +194,10 @@ function FarmPage.loot(c)
     local mine, rest = ns.Gathered.split(State.run)
     local y, ah, taken, killed = sources(c, State.run.kind == "world" and WayPage.draw(c) or -4), Farms.priced(State.run), next(mine.items), next(rest.items)
     local function part(y, text, of, alone) return rows(c, Blocks.title(c, y, text, nil, not alone and money(ah and of.ah or of.vendor)), of) end
-    if taken then y = part(y, "Récolte et coffres", mine) + 4 end
-    if killed then y = part(y, taken and "Ennemis et autres" or "Tout le butin", rest, not taken) end
+    if taken then y = part(y, L("Gathering and chests"), mine) + 4 end
+    if killed then y = part(y, taken and L("Enemies and others") or L("All loot"), rest, not taken) end
     if not taken and not killed then
-        c:text("Rien pour l'instant", 0, y + 18, 13, "muted")
+        c:text(L("Nothing yet"), 0, y + 18, 13, "muted")
         y = y + 28
     end
     return y

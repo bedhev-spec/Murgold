@@ -63,13 +63,14 @@ function Prices.read(item)
     return true
 end
 
+local GOLD, SILVER, COPPER = "|cffffd100g|r", "|cffd5d9dfs|r", "|cffe09a5a" .. ns.L("c") .. "|r"
 function Prices.money(copper)
     copper = math.floor(copper)
     local gold, silver = math.floor(copper / 10000), math.floor(copper / 100) % 100
     local text = {}
-    if gold > 0 then text[1] = gold .. "|cffffd100g|r" end
-    if silver > 0 or gold > 0 then text[#text + 1] = (gold > 0 and "%02d" or "%d"):format(silver) .. "|cffd5d9dfs|r" end
-    if gold == 0 and (copper % 100 > 0 or silver == 0) then text[#text + 1] = copper % 100 .. "|cffe09a5ac|r" end
+    if gold > 0 then text[1] = gold .. GOLD end
+    if silver > 0 or gold > 0 then text[#text + 1] = (gold > 0 and "%02d" or "%d"):format(silver) .. SILVER end
+    if gold == 0 and (copper % 100 > 0 or silver == 0) then text[#text + 1] = copper % 100 .. COPPER end
     return table.concat(text, " ")
 end
 function Prices.signed(copper) return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper)) end

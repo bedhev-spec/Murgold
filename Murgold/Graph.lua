@@ -1,7 +1,7 @@
 -- The graphs, small in the detail and large over the window (the one of a farm also under its bar): gold of a farm, gold of a session,
 -- gold owned over a long time, and earned and spent by day, week or month.
 local _, ns = ...
-local Plot, Run, Purse, Text, money, signed = ns.Plot, ns.Run, ns.Purse, ns.Text, ns.Prices.money, ns.Prices.signed
+local Plot, Run, Purse, Text, money, signed, L = ns.Plot, ns.Run, ns.Purse, ns.Text, ns.Prices.money, ns.Prices.signed, ns.L
 local SMALL, BIG = Plot.SMALL, Plot.BIG
 local Graph = {}
 ns.Graph = Graph
@@ -51,8 +51,8 @@ function Graph.run(c, x, y, run, seconds, priced, size)
             end
         end
         local low = p.y(v)
-        if priced then Plot.tail(p, "HV", money(a), math.min(p.y(a), low - 34)) end
-        Plot.tail(p, "Vendeur", money(v), low)
+        if priced then Plot.tail(p, L("AH"), money(a), math.min(p.y(a), low - 34)) end
+        Plot.tail(p, L("Vendor"), money(v), low)
     end
     Plot.hover(p, function(t, add)
         for _, boss in ipairs(names) do
@@ -69,9 +69,9 @@ function Graph.run(c, x, y, run, seconds, priced, size)
             end
         end
         local nowAh, nowVendor = Plot.at(ah, t), Plot.at(vendor, t)
-        add("Temps", Text.duration(t))
-        if priced then add("HV", money(nowAh)) end
-        add("Vendeur", money(nowVendor))
+        add(L("Time"), Text.duration(t))
+        if priced then add(L("AH"), money(nowAh)) end
+        add(L("Vendor"), money(nowVendor))
         return t, { { nowVendor, "vendor" }, priced and { nowAh, "ah" } or nil }
     end)
     return height
@@ -85,7 +85,7 @@ function Graph.session(c, x, y, of, farms, big)
     high = high + pad
     if low < 0 then low = low - pad end
     local names, top, right, rows = {}, 10, size.right, 0
-    for index, farm in ipairs(farms) do names[index] = { t = farm.from, name = farm.run.place } end
+    for index, farm in ipairs(farms) do names[index] = { t = farm.from, name = Text.place(farm.run.place) } end
     if big then top, right, rows = Plot.flags(names, length) end
     local p = Plot.new(c, x, y, size, height, top, right, low, high, length)
     Plot.times(p)
@@ -94,13 +94,13 @@ function Graph.session(c, x, y, of, farms, big)
     if big then
         Plot.drawFlags(p, x, y, names, rows)
         local last = points[#points] or 0
-        Plot.tail(p, "Résultat", signed(last), p.y(last))
+        Plot.tail(p, L("Result"), signed(last), p.y(last))
     end
     Plot.hover(p, function(t, add)
         local copper = Plot.at(points, t)
-        add("Heure", date("%H:%M", of.start + t))
-        add("Depuis la connexion", signed(copper))
-        for _, farm in ipairs(farms) do if t >= farm.from and t <= farm.to then add("Farm", farm.run.place) end end
+        add(L("Clock"), date("%H:%M", of.start + t))
+        add(L("Since login"), signed(copper))
+        for _, farm in ipairs(farms) do if t >= farm.from and t <= farm.to then add("Farm", Text.place(farm.run.place)) end end
         return t, { { copper, copper < 0 and "loss" or "gain" } }
     end)
     return height
@@ -122,11 +122,11 @@ function Graph.gold(c, x, y, of, big)
         c:text(text, p.x(of.length * i / marks), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
     end
     Plot.steps(p, points, 5, function() return "coin" end)
-    if big then Plot.tail(p, "Or", money(of.close), p.y(of.close)) end
+    if big then Plot.tail(p, L("Gold"), money(of.close), p.y(of.close)) end
     Plot.hover(p, function(t, add)
         local copper = t < (points[1] or t + 1) and of.open or Plot.at(points, t)
         GameTooltip:AddLine(Text.date(of.from + t))
-        add("Or", money(copper))
+        add(L("Gold"), money(copper))
         return t, { { copper, "coin" } }
     end)
     return height
@@ -135,7 +135,7 @@ end
 local function barName(of, index) -- in its tooltip
     local at = of.bars[index].at
     if of.unit == "month" then return Text.month(at) end
-    return of.unit == "week" and "Du " .. Text.date(at) .. " au " .. Text.date(at + 6 * 86400) or Text.date(at)
+    return of.unit == "week" and L("From %1 to %2", Text.date(at), Text.date(at + 6 * 86400)) or Text.date(at)
 end
 function Graph.bars(c, x, y, of, big)
     local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 0, 0, of.bars
@@ -163,9 +163,9 @@ function Graph.bars(c, x, y, of, big)
         local index = math.min(#bars, math.floor(t) + 1)
         local one = bars[index]
         GameTooltip:AddLine(barName(of, index))
-        add("Gagné", money(one.up))
-        add("Dépensé", money(one.down))
-        add("Résultat", signed(one.up - one.down))
+        add(L("Earned"), money(one.up))
+        add(L("Spent"), money(one.down))
+        add(L("Result"), signed(one.up - one.down))
         return index - .5
     end)
     return height

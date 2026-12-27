@@ -2,12 +2,12 @@
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search, Dungeons, DungeonGraph = ns.Search, ns.Dungeons, ns.DungeonGraph
-local money, signed = ns.Prices.money, ns.Prices.signed
+local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
 
 local WIDTH = 686
-local TITLES = { ses = "Sessions", all = "Tous les farms", places = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
+local TITLES = { ses = "Sessions", all = L("All farms"), places = L("Dungeons"), world = L("Open world"), mobs = L("Enemies") }
 local canvas, pager, everyone
 local rows = {}
 
@@ -47,43 +47,44 @@ local function fill(index, columns, on, live, name, sub, cells, click)
     b:Show()
 end
 
--- What the list shows: the word for one, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
+-- What the list shows: how many there are, in words, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
 -- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
-local FARMS = { one = " farm", none = "Aucun farm. Appuie sur Start farm pour commencer.", order = "sort",
-    columns = { { "date", "Date" }, { "ah", "Or (HV)", 434 }, { nil, "Or vendeur", 546 }, { "rate", "HV par heure", 646 } } }
+local FARMS = { count = Text.farms, none = L("No farm. Press Start farm to begin."), order = "sort",
+    columns = { { "date", L("Date") }, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
 function FARMS.all() return State.farms(State.page) end
 function FARMS.row(run)
     local live, sum, seconds, ah, rate = run == State.live, Farms.numbers(run)
-    return run == State.run, live, run.place, (live and "En cours" or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
+    return run == State.run, live, Text.place(run.place), (live and L("In progress") or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
         { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, function() State.set("run", run) end
 end
 
-local SESSIONS = { one = " session", none = "", lost = "Aucun personnage trouvé.", columns = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } }, all = State.sessions }
+local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No character found."),
+    columns = { { nil, L("Character") }, { nil, L("Earned"), 430 }, { nil, L("Spent"), 534 }, { nil, L("Result"), 646 } }, all = State.sessions }
 function SESSIONS.row(ses)
     local earned, spent = Purse.totals(ses)
     earned, spent = Purse.sum(earned), Purse.sum(spent)
     local live, with = ses == Purse.current(), #Sessions.farms(ses)
     return ses == State.ses and not State.all, live, Text.who(ses),
-        (live and "En cours" or Text.when(ses.start)) .. " · " .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. with .. (with > 1 and " farms" or " farm") or ""),
+        (live and L("In progress") or Text.when(ses.start)) .. " · " .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
         { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
 end
 
-local ENEMIES = { one = " ennemi", none = "Aucun ennemi. Ils viennent des farms que tu notes.", order = "mobSort",
-    columns = { { nil, "Ennemi" }, { "ah", "Or (HV)", 444 }, { "looted", "Fouillés", 534 }, { "each", "Par cadavre", 646 } } }
+local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemy. They come from the farms you record."), order = "mobSort",
+    columns = { { nil, L("Enemy") }, { "ah", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
 ENEMIES.all = State.mobs
 function ENEMIES.row(enemy)
     local places = {}
-    for index, place in ipairs(enemy.places) do places[index] = place[1] end
+    for index, place in ipairs(enemy.places) do places[index] = Text.place(place[1]) end
     return enemy.npc == State.mob, false, Read.npcName(enemy.npc), table.concat(places, ", "),
         { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
 end
 
-local DUNGEONS = { lost = "Aucun donjon trouvé.", none = "Aucun donjon. Termine un farm dans un donjon pour le voir ici.", order = "placeSort",
-    columns = { { nil, "Donjon" }, { "count", "Farms", 414 }, { "ah", "HV par farm", 526 }, { "rate", "HV par heure", 646 } } }
+local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeon. Finish a farm in a dungeon to see it here."), order = "placeSort",
+    columns = { { nil, L("Dungeon") }, { "count", "Farms", 414 }, { "ah", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } } }
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
     local usual, tint = one.usual, one.few and "muted" or "body"
-    return one.key == State.place, false, one.place, (one.grouped and "En groupe" or "Seul") .. (usual and " · " .. Text.duration(usual.seconds) .. " d'habitude" or "") .. (one.few and " · trop peu de farms" or ""),
+    return one.key == State.place, false, one.place, (one.grouped and L("In a group") or L("Solo")) .. (usual and " · " .. L("%1 usually", Text.duration(usual.seconds)) or "") .. (one.few and " · " .. L("too few farms") or ""),
         { { #one.farms, tint }, { usual and money(usual.ah) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
 end
 
@@ -96,7 +97,7 @@ function List.draw()
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
-        if kind.one then c:text(#list .. kind.one .. (#list > 1 and "s" or ""), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
+        if kind.count then c:text(kind.count(#list), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
         for _, column in ipairs(kind.columns) do
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
@@ -119,7 +120,7 @@ function List.draw()
     everyone:SetShown(offered and not State.all)
     everyone.back:SetShown(offered and State.all)
     Search.place(offered and 186 or 0)
-    pager.text:SetText(State.at .. " sur " .. pages)
+    pager.text:SetText(L("%1 of %2", State.at, pages))
     pager.back:SetEnabled(State.at > 1)
     pager.next:SetEnabled(State.at < pages)
 end
@@ -139,8 +140,8 @@ function List.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "mid"):SetAllPoints(frame)
     canvas = Canvas.new(frame)
     Skin.try(DungeonGraph.build, frame)
-    everyone = button(frame, Controls.main, "Tous les personnages", true, "L'or gagné et dépensé par tous tes personnages,\nréuni au même endroit, avec son évolution.")
-    everyone.back = button(frame, Controls.second, "Revenir à la session", false, "Montre à nouveau la session choisie dans la liste.")
+    everyone = button(frame, Controls.main, L("All characters"), true, L("The gold earned and spent by all your characters,\ntogether in one place, and how it changed."))
+    everyone.back = button(frame, Controls.second, L("Back to the session"), false, L("Shows the session chosen in the list again."))
     Search.build(frame)
     pager = { next = Controls.second(frame, 22, 22, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 22, 22, "‹", function() State.set("at", State.at - 1) end) }
     pager.next:SetPoint("BOTTOMRIGHT", -22, 12)

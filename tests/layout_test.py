@@ -1,4 +1,5 @@
-"""Check the order of the files: each one uses only files above it in the TOC, and the specs load them in the same order."""
+"""Check the order of the files: each one uses only files above it in the TOC, and the specs load them in the same order.
+Check the languages: each text of the code is in every table, with the same values."""
 
 from pathlib import Path
 import re
@@ -40,3 +41,56 @@ for path in sorted((ROOT / 'tests').glob('*.lua')):
 assert found == SPEC_LISTS, f'{found} lists of files in the specs instead of {SPEC_LISTS}'
 
 print(f'Order of {len(order)} files: ok')
+
+# The texts: L("English", ...) and P(count, "one", "several", ...).
+TEXT = re.compile(r'"((?:\\.|[^"\\\n])*)"')
+LANGUAGES = ('LocaleFr',)
+# French on purpose: saved words, the letters of the search and of the fonts.
+FRENCH = {'Read', 'Text', 'Offers', 'Skin'}
+
+
+def arguments(source, at):
+    """The arguments of the call whose bracket opens just before at."""
+    found, start, depth = [], at, 0
+    while True:
+        text = TEXT.match(source, at)
+        if text:
+            at = text.end()
+            continue
+        sign = source[at]
+        if sign in '({[':
+            depth += 1
+        elif sign in ')}]' and depth:
+            depth -= 1
+        elif sign == ')' or sign == ',' and not depth:
+            found.append(source[start:at])
+            start = at + 1
+            if sign == ')':
+                return found
+        at += 1
+
+
+texts = set()
+for name in order:
+    if name.startswith('Locale'):
+        continue
+    source = '\n'.join(re.sub(r'^((?:"(?:\\.|[^"\\])*"|[^"])*?)--.*', r'\1', line) for line in (ADDON / f'{name}.lua').read_text(encoding='utf-8').splitlines())
+    for call in re.finditer(r'\b([LP])\(', source):
+        given = arguments(source, call.end())
+        keys = [text for part in (given[:1] if call[1] == 'L' else given[1:3]) for text in TEXT.findall(part)]
+        assert keys, f'{name}.lua: a text that this check cannot read: {call[0]}{", ".join(given)})'
+        texts.update(keys)
+    if name not in FRENCH:
+        for text in TEXT.findall(source):
+            assert not re.search('[À-ÖØ-öø-ÿŒœ]', text), f'{name}.lua: not in English: {text}'
+for name in LANGUAGES:
+    lines = (ADDON / f'{name}.lua').read_text(encoding='utf-8').splitlines()
+    pairs = [re.fullmatch(r'    \["(.*)"\] = "(.*)",', line) for line in lines if line.startswith('    [')]
+    assert all(pairs), f'{name}.lua: one text on each line'
+    table = {pair[1]: pair[2] for pair in pairs}
+    assert len(table) == len(pairs), f'{name}.lua has a text twice'
+    assert set(table) == texts, f'{name}.lua: missing {sorted(texts - set(table))}; not used {sorted(set(table) - texts)}'
+    for key, text in table.items():
+        assert sorted(re.findall(r'%\d', key)) == sorted(re.findall(r'%\d', text)), f'{name}.lua: other values: {text}'
+
+print(f'{len(texts)} texts in {len(LANGUAGES) + 1} languages: ok')

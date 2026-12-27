@@ -1,15 +1,15 @@
 -- How Murgold writes things: chat lines, times, dates, names.
 local _, ns = ...
-local Read = ns.Read
+local Read, L, P = ns.Read, ns.L, ns.P
 local Text = {}
 ns.Text = Text
 
 -- An error of another addon in the chat must not stop what comes after the message. The game is told of it.
-function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, DEFAULT_CHAT_FRAME, "|cffffd100Murgold|r : " .. text) end
+function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, DEFAULT_CHAT_FRAME, L("%1: %2", "|cffffd100Murgold|r", text)) end
 
 function Text.duration(seconds)
     local minutes = math.floor(seconds / 60 + 0.5)
-    return minutes < 60 and minutes .. " min" or ("%d h %02d"):format(math.floor(minutes / 60), minutes % 60)
+    return minutes < 60 and L("%1 min", minutes) or L("%1h %2m", math.floor(minutes / 60), ("%02d"):format(minutes % 60))
 end
 
 -- 09:36, or 1:09:36.
@@ -18,24 +18,30 @@ function Text.clock(seconds)
     return hours > 0 and hours .. ":" .. rest or rest
 end
 
-local MONTHS = { "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc." }
+local MONTHS = { L("Jan"), L("Feb"), L("Mar"), L("Apr"), L("May"), L("Jun"), L("Jul"), L("Aug"), L("Sep"), L("Oct"), L("Nov"), L("Dec") }
 function Text.day(at)
     local day = tonumber(date("%d", at))
-    return (day == 1 and "1er" or day) .. " " .. MONTHS[tonumber(date("%m", at))]
+    return L("%1 %2", day == 1 and L("1") or day, MONTHS[tonumber(date("%m", at))]) -- "1er" in French
 end
 function Text.date(at) return Text.day(at) .. date(" %Y", at) end -- where another year may be shown
 function Text.month(at) return MONTHS[tonumber(date("%m", at))] .. date(" %Y", at) end
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 
-function Text.who(of) return of.who or "Ton personnage" end
+function Text.who(of) return of.who or L("Your character") end
+
+-- The name of a place. Without one it was saved with these words, whatever the language.
+local NAMELESS = { ["Donjon"] = L("Dungeon"), ["Monde ouvert"] = L("Open world") }
+function Text.place(name) return NAMELESS[name] or name end
+
+function Text.farms(count) return P(count, "%1 farm", "%1 farms") end
 
 -- How long a farm was, and the level it was made at.
-function Text.length(run) return Text.duration(run.seconds) .. (run.level and " · niv. " .. run.level or "") end
+function Text.length(run) return Text.duration(run.seconds) .. (run.level and " · " .. L("level %1", run.level) or "") end
 
 -- For a search: small letters without accents.
 local PLAIN = {}
-for plain, letters in pairs({ a = "àâäáãåÀÂÄÁÃÅ", c = "çÇ", e = "éèêëÉÈÊË", i = "îïíìÎÏÍÌ", n = "ñÑ", o = "ôöóòõøÔÖÓÒÕØ", u = "ùûüúÙÛÜÚ", y = "ÿýŸÝ", ae = "æÆ", oe = "œŒ", ["'"] = "’" }) do
+for plain, letters in pairs({ a = "àâäáãåÀÂÄÁÃÅ", c = "çÇ", e = "éèêëÉÈÊË", i = "îïíìÎÏÍÌ", n = "ñÑ", o = "ôöóòõøÔÖÓÒÕØ", ss = "ß", u = "ùûüúÙÛÜÚ", y = "ÿýŸÝ", ae = "æÆ", oe = "œŒ", ["'"] = "’" }) do
     for letter in letters:gmatch("[\194-\244][\128-\191]+") do PLAIN[letter] = plain end
 end
 function Text.plain(text) return (text:gsub("[\194-\244][\128-\191]+", PLAIN):lower()) end
@@ -43,9 +49,9 @@ function Text.plain(text) return (text:gsub("[\194-\244][\128-\191]+", PLAIN):lo
 -- Name of an item in its quality colour, or bare. The link has both.
 function Text.item(item, bare)
     local name = item.link:match("|H.-|h%[(.-)%]|h")
-    if not name or name == "" then return "Objet #" .. (Read.itemID(item.link) or "?") end
+    if not name or name == "" then return L("Item #%1", Read.itemID(item.link) or "?") end
     return bare and name or "|cff" .. Read.tint(item.link) .. name .. "|r"
 end
 
 -- The tooltip of Stop farm, on the bar and in the window.
-Text.STOP_FARM = "Termine ce farm, le garde dans la liste\net affiche son résultat.\nUn farm sans butin n'est pas gardé."
+Text.STOP_FARM = L("Ends this farm, keeps it in the list\nand shows its result.\nA farm without loot is not kept.")

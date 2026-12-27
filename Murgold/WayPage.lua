@@ -1,6 +1,6 @@
 -- The way of a farm in the open world, over its loot: the zones with their time, and the map of one of them.
 local _, ns = ...
-local State, Path, MapArt, RouteMap, Text = ns.State, ns.Path, ns.MapArt, ns.RouteMap, ns.Text
+local State, Path, MapArt, RouteMap, Text, L = ns.State, ns.Path, ns.MapArt, ns.RouteMap, ns.Text, ns.L
 local WIDTH, paint = ns.Blocks.WIDTH, ns.Skin.paint
 local WayPage = {}
 ns.WayPage = WayPage
@@ -38,5 +38,5 @@ function WayPage.draw(c)
         y = y + 26
     end
     local live, last = run == State.live, run.path[#run.path].map -- in a dungeon: none of the maps
-    return y + c:take("map", RouteMap.new, 0, y):show(run, map, map == run.path[1].map and "Départ" or "Entrée", map ~= last and "Sortie" or live and "Ici" or "Fin", live)
+    return y + c:take("map", RouteMap.new, 0, y):show(run, map, map == run.path[1].map and L("Start") or L("Entry"), map ~= last and L("Exit") or live and L("Here") or L("End"), live)
 end

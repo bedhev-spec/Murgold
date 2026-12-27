@@ -141,10 +141,10 @@ end
 -- A farm in progress in a dungeon with wings, before its last boss: nobody knows yet which wing it is.
 function Run.open(run) return not run.stop and ns.Offers.wing(run) == false end
 
--- The name of that place.
+-- The name of that place, for the screen.
 function Run.where(run)
     local wing, boss = ns.Offers.wing(run)
-    return run.place .. (wing == nil and "" or ", " .. (wing and (boss or "boss inconnu") or "autres farms"))
+    return ns.Text.place(run.place) .. (wing == nil and "" or ", " .. (wing and (boss or ns.L("unknown boss")) or ns.L("other farms")))
 end
 
 local function median(list)

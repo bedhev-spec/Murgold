@@ -1,6 +1,6 @@
 -- The small graph the farm bar can open: the gold of the farm so far.
 local _, ns = ...
-local Skin, Canvas, Plot, Graph, Blocks, Farms, Run, Prompt = ns.Skin, ns.Canvas, ns.Plot, ns.Graph, ns.Blocks, ns.Farms, ns.Run, ns.Prompt
+local Skin, Canvas, Plot, Graph, Blocks, Farms, Run, Prompt, L = ns.Skin, ns.Canvas, ns.Plot, ns.Graph, ns.Blocks, ns.Farms, ns.Run, ns.Prompt, ns.L
 local BarGraph = {}
 ns.BarGraph = BarGraph
 BarGraph.HEIGHT = 136
@@ -23,9 +23,9 @@ function BarGraph.draw(panel, run, seconds)
     if run == panel.run and priced == panel.priced and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph
     panel.run, panel.sum, panel.priced, panel.at = run, sum, priced, seconds
     panel.canvas:draw(function(c)
-        c:text("Or au cours du farm", 12, 15, 12, "muted")
-        local parts = { { "vendor", "Vendeur" } }
-        if priced then table.insert(parts, 1, { "ah", "HV" }) end
+        c:text(L("Gold during the farm"), 12, 15, 12, "muted")
+        local parts = { { "vendor", L("Vendor") } }
+        if priced then table.insert(parts, 1, { "ah", L("AH") }) end
         Blocks.key(parts)(c, Prompt.WIDTH - 12, 15)
         Graph.run(c, 6, 24, run, seconds, priced, Plot.BAR)
     end)

@@ -7,7 +7,7 @@ ns.Large = Large
 local canvas
 
 function Large.build(frame)
-    Controls.second(frame, 76, 30, "Réduire", State.grow):SetPoint("TOPRIGHT", -20, -15)
+    Controls.second(frame, 76, 30, ns.L("Shrink"), State.grow):SetPoint("TOPRIGHT", -20, -15)
     canvas = Canvas.new(frame)
 end
 

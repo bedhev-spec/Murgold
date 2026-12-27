@@ -2,7 +2,7 @@
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
-local Sessions, Blocks, Wear = ns.Sessions, ns.Blocks, ns.Wear
+local Sessions, Blocks, Wear, Offers, L = ns.Sessions, ns.Blocks, ns.Wear, ns.Offers, ns.L
 local Bar = {}
 ns.Bar = Bar
 
@@ -20,7 +20,7 @@ end
 
 -- The second line. "Session" gives its room to the armor when the line is too long.
 local function fit()
-    bar.farms:SetText("Session, " .. bar.count)
+    bar.farms:SetText(L("Session, %1", bar.count))
     local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10
     if bar.low then wide = wide + 12 + bar.armor:GetWidth() end
     if wide > ROOM then bar.farms:SetText(bar.count) end
@@ -33,7 +33,7 @@ local function dress(low, item)
     if low then
         local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
         Skin.glyph(bar.armor.icon, "armor", tint)
-        bar.armor.left:SetText(low .. " %")
+        bar.armor.left:SetText(L("%1%", low))
         bar.armor.left:SetTextColor(unpack(Skin.color[tint]))
         bar.armor:SetWidth(19 + math.ceil(bar.armor.left:GetStringWidth()))
     end
@@ -66,7 +66,7 @@ local function build()
     more:SetSize(24, 24)
     more:SetPoint("RIGHT", stop, "LEFT", -6, 0)
     more.icon:SetSize(10, 10)
-    more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and "Masquer le graphique" or "Afficher le graphique", unpack(Skin.color.tip)) end)
+    more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and L("Hide the graph") or L("Show the graph"), unpack(Skin.color.tip)) end)
     bar.more = more
     bar.gold = Skin.number(bar, 15, "text")
     bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 8)
@@ -81,15 +81,15 @@ local function build()
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.about = Controls.tip(bar, function(tip)
-        tip:SetText("Or par heure de ta session")
+        tip:SetText(L("Gold per hour of your session"))
         tip:AddLine(" ")
-        tip:AddLine("Moyenne de tes farms depuis la connexion, aux prix HV.\nLe temps entre deux farms ne compte pas.", unpack(Skin.color.tip))
+        tip:AddLine(L("Average of your farms since login, at AH prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
         if bar.known then return end
         tip:AddLine(" ")
-        tip:AddLine(Auctionator and select(2, Blocks.average()) or "Il faut Auctionator.", unpack(Skin.color.muted))
+        tip:AddLine(Auctionator and select(2, Blocks.average()) or L("Auctionator is needed."), unpack(Skin.color.muted))
     end)
 
-    offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { "Continuer", acts(function()
+    offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { L("Continue"), acts(function()
         local run = Recorder.current()
         if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
     end) })
@@ -107,9 +107,9 @@ local function build()
     armor.left = Skin.number(armor, 12, "muted")
     armor.left:SetPoint("LEFT", 19, 0)
     armor.about = Controls.tip(armor, function(tip)
-        tip:SetText("Usure de l'équipement")
+        tip:SetText(L("Equipment wear"))
         tip:AddLine(" ")
-        tip:AddLine("Pièce la plus usée : " .. (bar.item and Text.item({ link = bar.item }) .. ", " or "") .. bar.low .. " %", unpack(Skin.color.tip))
+        tip:AddLine(bar.item and L("Most worn piece: %1, %2%", Text.item({ link = bar.item }), bar.low) or L("Most worn piece: %1%", bar.low), unpack(Skin.color.tip))
     end)
     armor:Hide()
     bar.armor = armor
@@ -129,7 +129,7 @@ function Bar.refresh()
     end
     if not bar then build() end
     bar:Show() -- with its Stop button, before anything that can fail
-    bar.place:SetText(run.place)
+    bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
     local open, tall = MurgoldDB.graph, 0
@@ -141,7 +141,7 @@ function Bar.refresh()
     if graph then graph:SetShown(open or false) end
     if run.offer then
         offer.asked = run.offer
-        tall = tall + Prompt.say(offer, run.offer) + 4
+        tall = tall + Prompt.say(offer, Offers.text(run.offer)) + 4
     end
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.
@@ -165,8 +165,8 @@ function Bar.refresh()
     if bar.run ~= run or bar.step ~= step then
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Auctionator and Run.rate(gold, spent)
-        bar.count = count .. (count > 1 and " farms" or " farm")
-        bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+        bar.count = Text.farms(count)
+        bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
         local known = rate ~= nil
         if known ~= bar.known then
             bar.known = known

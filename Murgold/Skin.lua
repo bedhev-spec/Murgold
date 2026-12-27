@@ -96,7 +96,7 @@ end
 
 -- The client builds the letters of a font in a size when a text on the screen first asks for them, and that text can stay blank. So they are
 -- all drawn once at login, too faint to see. Hidden texts would build nothing.
-local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz0123456789\nÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœ +-#?!.,:;/%()'\"<>·…–—×‹›«»"
+local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz0123456789\nÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœÄÖÜäöß +-#?!.,:;/%()'\"<>·…–—×‹›«»“”„"
 local function load()
     if not next(Skin.art.fonts) then return end
     local frame, drawn = CreateFrame("Frame", nil, UIParent), 0

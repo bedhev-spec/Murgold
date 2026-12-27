@@ -1,6 +1,6 @@
 -- The question before a delete, over the whole window.
 local _, ns = ...
-local Skin, Controls, State, Text = ns.Skin, ns.Controls, ns.State, ns.Text
+local Skin, Controls, State, Text, L = ns.Skin, ns.Controls, ns.State, ns.Text, ns.L
 local Question = {}
 ns.Question = Question
 
@@ -28,17 +28,17 @@ function Question.build(win)
     text:SetWordWrap(true)
     local note = Skin.label(box, 13, "muted")
     note:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -4)
-    note:SetText("Cette action est définitive.")
-    local yes = Controls.danger(box, 100, 32, "Supprimer", State.delete)
+    note:SetText(L("This cannot be undone."))
+    local yes = Controls.danger(box, 100, 32, L("Delete"), State.delete)
     yes:SetPoint("BOTTOMRIGHT", -20, 16)
-    Controls.second(box, 92, 32, "Annuler", function() State.set("ask", false) end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
+    Controls.second(box, 92, 32, L("Cancel"), function() State.set("ask", false) end):SetPoint("RIGHT", yes, "LEFT", -8, 0)
 end
 
 function Question.draw()
     if State.ask then -- first, and not asked after an error in it: the words would be those of an older question
         State.ask = false
-        text:SetText(State.page == "ses" and "Supprimer la session de " .. Text.who(State.ses) .. " du " .. Text.day(State.ses.start) .. " ?"
-            or "Supprimer le farm « " .. State.run.place .. " » du " .. Text.day(State.run.start) .. " ?")
+        text:SetText(State.page == "ses" and L("Delete the session of %1 from %2?", Text.who(State.ses), Text.day(State.ses.start))
+            or L("Delete the farm “%1” from %2?", Text.place(State.run.place), Text.day(State.run.start)))
         State.ask = true
     end
     shade:SetShown(State.ask)

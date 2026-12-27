@@ -1,11 +1,15 @@
 ## Interface: 16001
 ## Title: Murgold
 ## Version: 0.2.0
-## Notes: Enregistre tes farms : or estimé avec l'HV et or via vendeur.
+## Notes: Records your farms: estimated gold with AH and gold at vendor.
+## Notes-frFR: Enregistre tes farms : or estimé avec l'HV et or via vendeur.
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
 ## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
 
+# Languages: the texts of each one, English is in the code
+LocaleFr.lua
+Locale.lua
 # Reading: the save, the game, texts and prices
 Save.lua
 Read.lua

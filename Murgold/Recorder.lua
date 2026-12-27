@@ -1,7 +1,7 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
 local Read, Prices, Run, Path, Loot, Wear, Offers = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
-local plain, say, duration = Read.plain, ns.Text.say, ns.Text.duration
+local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
 
@@ -127,7 +127,7 @@ local function resume(last)
     onPlace() -- the check of the loading screen had no farm yet
 end
 
-local function status() say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". /murgold rec pour l'arrêter.") end
+local function status() say(L("farm in progress: %1, %2. /murgold rec to stop it.", named(run.place), duration(elapsed()))) end
 
 -- After a loading screen, or as soon as the game shows the character.
 local function appear(last)
@@ -165,7 +165,7 @@ function Recorder.start()
         fresh = nil
         return status()
     end
-    if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
+    if not player then return say(L("the game still hides your character. Try again in a few seconds.")) end
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
     MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
@@ -174,7 +174,7 @@ function Recorder.start()
     look()
     Wear.reset()
     walk()
-    say("farm commencé, " .. place .. ".")
+    say(L("farm started, %1.", named(place)))
 end
 
 function Recorder.stop()
@@ -195,11 +195,11 @@ function Recorder.stop()
     xpcall(Loot.follow, CallErrorHandler) -- of nothing
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
     if read then done.repair = done.repair + cost end
-    if not done.id then return say("farm sans butin, non gardé.") end
+    if not done.id then return say(L("farm without loot, not kept.")) end
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     price(done, function() return true end)
-    say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
+    say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
 end
 
 -- For the button and the macro. A second press within a second is a double click.
