@@ -183,6 +183,23 @@ local function entries(theme)
     same(count, 6, theme)
 end
 entries("forever"); entries("modern")
+-- The button from a dungeon farm to its dungeon has the picture of that page in the menu: the game's in Forever, the icon of the addon in Modern. The bin keeps its icon.
+local function drawn(b)
+    local art, count = nil, 0
+    for _, kid in ipairs(b.kids) do
+        if kid.mask then C.box(kid) end -- it has a place
+        if kid.shown ~= false and (kid.mask or tostring(kid.file):find("Glyphs")) then art, count = kid.mask and (kid.atlas or kid.file) or table.concat(kid.coord, " "), count + 1 end
+    end
+    same(count, 1, "one picture"); return art
+end
+for _, theme in ipairs({ "forever", "modern" }) do
+    MurgoldDB.theme = theme; T.load(true); ns = T.ns(); ns.open(); C.press("Tous les farms"); ns.State.set("run", MurgoldDB.runs[2]); local squares = {}
+    C.each(function(w) if w.kind == "Button" and w.icon and w.w == 27 then squares[#squares + 1] = w end end, MurgoldWindow); same(#squares, 2)
+    table.sort(squares, function(a, b) return C.box(a)[1] < C.box(b)[1] end)
+    same(drawn(squares[1]), drawn(select(3, C.find("Donjons", 1, MurgoldWindow)).parent), theme); same(drawn(squares[1]) == "Dungeon", theme == "forever", theme); same(squares[2].icon.shown ~= false, true, "bin")
+    squares[1].scripts.OnMouseDown(squares[1]); same(squares[1].kids[2].atlas, theme == "forever" and "common-button-square-gray-down" or nil, "pressed"); squares[1].scripts.OnMouseUp(squares[1])
+    squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
+end
 -- The edges of a button in Forever are never wider than the button
 MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms"); local cut = 0
 C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
