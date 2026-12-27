@@ -16,11 +16,11 @@ Installiere auch [Auctionator](https://www.curseforge.com/wow/addons/auctionator
 
 1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro.
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort und deine Tode.
-3. Klicke auf **Stop farm** oder benutze noch einmal denselben Kurzbefehl.
+3. Klicke auf **Stop farm** oder benutze noch einmal denselben Klick oder Befehl.
 
 Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses, das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
-Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot, wie stark dein am meisten abgenutztes Ausrüstungsteil abgenutzt ist. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
+Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
 
 In einem Dungeon schlägt die Leiste vor, die Farm zu beenden, wenn der Endboss tot ist oder wenn du den Dungeon lebend verlässt. Kennt Murgold den Endboss eines Dungeons nicht, fragt es nach jedem Boss. Mit **Weiter** läuft die Farm weiter.
 
@@ -35,7 +35,7 @@ Gib `/murgold gold` ein, um die laufende Session zu sehen. Beim nächsten Login 
 ## Finden, was sich lohnt
 
 - **Alle Farms** und **Offene Welt** listen deine Farms nach Datum, Gold oder Gold pro Stunde auf. **Übersicht** erzählt eine Farm der Reihe nach, mit dem, was jeder Boss oder seltene Gegner hinterlassen hat. **Beute** zeigt, woher das Gold stammt, dann jeden Gegenstand und wo er sich am besten verkauft.
-- In der offenen Welt zeigt eine Karte deinen Weg, wo das Gold gefallen ist und deine besten Funde.
+- In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast und deine besten Funde.
 - **Dungeons** stellt den Dungeon mit dem meisten Gold pro Stunde an den Anfang. Solo-Farms und Farms in einer Gruppe werden getrennt gezählt, und jeder Flügel des Scharlachroten Klosters hat eine eigene Zeile. Unter der Liste vergleicht ein Diagramm die Farms des gewählten Dungeons: das Gold im Lauf der letzten zehn oder das Gold pro Stunde jeder einzelnen.
 - **Gegner** listet alle Gegner auf, die du geplündert hast, mit ihrem Gold und ab 10 Leichen auch dem Gold pro Leiche.
 
@@ -88,11 +88,11 @@ In einer Gruppe zählt nur dein Anteil an den Münzen. Questbelohnungen, hergest
 
 ### Was heißt „üblich“ bei einem Dungeon?
 
-Es ist der Median des Goldes pro Stunde deiner 20 letzten Farms dort, die mindestens 5 Minuten gedauert haben, mit Auctionator. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunde.
+Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindestens 5 Minuten gedauert haben, mit Auctionator. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunden.
 
 ### Übersteht eine Farm ein `/reload` oder einen Logout?
 
-Ja, und die Zeit offline zählt nicht. Nach einem neuen Login fragt die Leiste, ob eine nicht beendete Farm weiterlaufen soll. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht behalten.
+Ja, und die Zeit offline zählt nicht. Nach einem neuen Login fragt die Leiste, ob eine nicht beendete Farm weiterlaufen soll. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht gespeichert.
 
 ### Warum gibt es nur ein Bild über Kräutern und Erzen?
 

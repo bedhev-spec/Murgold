@@ -20,7 +20,7 @@ Install [Auctionator](https://www.curseforge.com/wow/addons/auctionator) too if 
 
 A panel then shows the gold with auction prices, the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
-While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows how worn your most worn item is, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
+While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
 In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
 
@@ -34,7 +34,7 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 
 ## Find what pays
 
-- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows who gave the gold, then each item and where it sells best.
+- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows where the gold came from, then each item and where it sells best.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
@@ -47,8 +47,8 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
-- **Offer a farm at the entrance of a dungeon** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
-- **Show a picture over plants and ore** shows a picture over the plant or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
+- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
+- **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
 ## Screenshots
 
@@ -94,7 +94,7 @@ It is the median gold per hour of your 20 latest farms there that lasted 5 minut
 
 Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm you did not stop. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
 
-### Why is there only one picture over plants and ore?
+### Why is there only one picture over herbs and ore?
 
 The game tells addons about one object only, the one its interact key would pick. You see one picture at a time, about 15 yards away at most.
 
