@@ -270,6 +270,9 @@ C.reported = {}
 function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
 UIParent = new("Frame")
 UIParent.level = 0
+Minimap = new("Frame")
+Minimap:SetSize(200, 200)
+Minimap:SetPoint("TOPRIGHT", UIParent)
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}

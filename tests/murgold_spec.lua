@@ -405,12 +405,13 @@ function Minimap:GetHeight() return 400 end
 Minimap.scripts.OnSizeChanged(); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 141, "follows the minimap's size")
 
 -- Page in the game's options: opens Murgold on its settings, then closes the options when that is safe
-local page, go, note = pages[#pages], find("text", "Ouvrir les réglages"), find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
+local page, go = pages[#pages], find("text", "Ouvrir les réglages"); page.page.scripts.OnShow(); local note = find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
 same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function(page_) opened = opened + 1; same(page_, "opts") end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
-page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click"); style = 0
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
+MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")

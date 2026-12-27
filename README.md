@@ -60,7 +60,7 @@ While it is on, Murgold turns on the game's interact key and its icons, and lets
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
 - Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then click **Recharger** there, out of combat.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
-- **Réglages** also shows the version of Murgold.
+- **Réglages** can also hide the minimap button (**Masquer**), and shows the version of Murgold.
 - The bin deletes a finished farm or session, after asking you to confirm.
 
 ## How the gold of a farm is counted

@@ -39,14 +39,24 @@ local REFUSED = "Impossible en combat. Réessaie après."
 assert(not has("Recharger")); C.press("Modern"); assert(has("Recharger")); C.press("Recharger"); same(reloads, 0); assert(has(REFUSED) and not has(HINT) and has("Recharger"))
 C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
 local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
+local plate = C.box(select(3, C.find("Recharger")).parent); assert(plate[2] + plate[4] <= T.at("Bouton de la minicarte")[2], "clear of the next choice")
 C.press("Forever"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
 MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), "a theme that no longer exists")
+
+-- The minimap button: there unless hidden, at once and after a login. Without it /murgold opens the window
+local function mini() return MurgoldMinimapButton:IsVisible() end
+same(MurgoldDB.noMinimap, nil); assert(chosen("Afficher") and not chosen("Masquer") and mini())
+C.press("Masquer"); same(MurgoldDB.noMinimap, true); assert(chosen("Masquer") and not chosen("Afficher") and not mini(), "at once")
+open(); assert(chosen("Masquer") and not mini(), "after a login"); C.escape(); same(MurgoldWindow:IsShown(), false); SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has("Masquer"))
+C.press("Afficher"); same(MurgoldDB.noMinimap, nil); assert(chosen("Afficher") and mini(), "back at once"); open(); assert(mini())
+-- The last line of the page stays above the bottom line of the window
+local low, whole = T.at(".*Tes réglages reviennent ensuite%."), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
 
 -- The question at a dungeon: asked unless told not to
 assert(chosen("Proposer un farm")); C.press("Ne rien demander"); same(MurgoldDB.quiet, true); assert(chosen("Ne rien demander") and not chosen("Proposer un farm")); open(); assert(chosen("Ne rien demander"))
 C.press("Proposer un farm"); same(MurgoldDB.quiet, nil); assert(chosen("Proposer un farm"))
 
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Modern") and not has("Proposer un farm") and not has("Ne rien demander"), "gamepad: never asked")
+Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Modern") and has("Masquer") and not has("Proposer un farm") and not has("Ne rien demander"), "gamepad: never asked")
 C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("Proposer un farm"))
 
 -- Nothing below it answers: a click on what the list has there changes nothing

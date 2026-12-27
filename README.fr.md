@@ -60,7 +60,7 @@ Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses ic�
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
 - Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis clique **Recharger** au même endroit, hors combat.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
-- **Réglages** montre aussi la version de Murgold.
+- **Réglages** permet aussi de cacher le bouton de la minicarte (**Masquer**), et montre la version de Murgold.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## Comment l'or d'un farm est compté
