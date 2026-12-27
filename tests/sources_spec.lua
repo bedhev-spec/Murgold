@@ -180,6 +180,13 @@ for materials = 1, 5 do
 end
 -- Each frame of the reading is drawn: the total has what is known by now
 addons({ ["Auc-Advanced"] = {} }); login(); start((table.unpack or unpack)(many)); frames(9); for id = 1, 19 do prices["Auc-Advanced"][id] = 100 end; farm = stop(); for i = 1, 4 do same(ns.Run.totals(farm).ah, 95 * 3 * i + (function() local v = 0; for id = 3 * i + 1, 19 do v = v + id end; return v end)(), "frame " .. i); C.wait(.01) end
+-- A roll won after Stop is tried again too
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [1] = 5, [21] = 6, [SHARD] = 3000 } }); do
+    local blue = link(21, "Objet 21", "0070dd"); goods[SHARD].away = true
+    function GetNumLootItems() return 1 end function GetLootSourceInfo() return "Creature-0-1-1-1-7272-0000000003", 1 end function GetLootSlotType() return 1 end function GetLootSlotInfo() return 1, "x", 1 end function GetLootSlotLink() return blue end function IsFishingLoot() return false end
+    login(); start(1); C.fire("LOOT_READY", true); C.fire("LOOT_OPENED", true, false); C.fire("LOOT_CLOSED"); farm = stop(); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(blue)); same(told(farm), "auctioneer 5 6"); same(#farm.items[2].de, 0); goods[SHARD].away = nil; C.wait(6); same(table.concat(farm.items[2].de, " "), "100 1 903 3000")
+    function GetNumLootItems() return 0 end
+end
 -- The age of Profiteer that is no number loses only itself
 addons({ ForeverProfiteer = { [1] = 5 } }); ForeverProfiteer.Market.Current = function() return 5, 7, "old" end; login(); start(1); farm = stop(); same(told(farm), "profiteer 5"); same(farm.items[1].listed, 7); same(farm.items[1].age, nil)
 -- A material that comes with two counts is one question
