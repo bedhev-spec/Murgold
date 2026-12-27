@@ -142,6 +142,21 @@ local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture
 at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
 at(today); C.wait(7200); ns.open(); C.press("Toutes ses sessions"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
+-- Days of a few silver fill the graph too, with silver on the axis; from 1g on the axis is in gold
+do
+    local function tallest(up, down)
+        at(today, session(ME, today - DAY, 100000, up, down)); ns.open(); C.press("Toutes ses sessions"); local high, marks = 0, {}
+        C.each(function(w) if w.kind == "Texture" and w.color and w.h ~= 9 and w.w == 7 and (w.color[1] == color.gain[1] and w.color[2] == color.gain[2] or w.color[1] == color.loss[1] and w.color[2] == color.loss[2]) then high = math.max(high, w.h) end end, MurgoldWindow)
+        C.each(function(w) if w.kind == "FontString" and w.text:find("^%-?%d+[gs]$") then marks[w.text] = true end end, MurgoldWindow)
+        return high, marks
+    end
+    local full = tallest(10000, 0); assert(full > 50, full)
+    for _, one in ipairs({ { 3000, 0 }, { 0, 3000 }, { 150, 20 } }) do assert(math.abs(tallest(one[1], one[2]) - full) < 1, one[1]) end
+    local _, marks = tallest(3000, 3000); assert(marks["20s"] or marks["25s"] or marks["30s"], "silver"); assert(tallest(20, 0) < full / 2 and tallest(20, 0) > 0, "a few copper stay small")
+    local high; high, marks = tallest(0, 0); same(high, 0); assert(marks["1g"], "nothing yet")
+    high, marks = tallest(50000, 100); assert(marks["5g"] or marks["4g"], "gold")
+end
+
 -- Everything is inside its graph, for young and old saves, small and large; no two names of an axis touch
 for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     local list, gold = {}, 0

@@ -138,8 +138,11 @@ local function barName(of, index) -- in its tooltip
     return of.unit == "week" and "Du " .. Text.date(at) .. " au " .. Text.date(at + 6 * 86400) or Text.date(at)
 end
 function Graph.bars(c, x, y, of, big)
-    local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 10000, 10000, of.bars
+    local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 0, 0, of.bars
     for _, one in ipairs(bars) do high, low = math.max(high, one.up), math.max(low, one.down) end
+    local least = math.max(high, low) -- of each side: 1g, or less when no bar reaches it
+    least = least > 0 and math.max(100, math.min(10000, least)) or 10000
+    high, low = math.max(high, least), math.max(low, least)
     local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #bars)
     local bar, zero = math.min(big and 20 or 7, (p.right - p.left) / #bars * .75), p.y(0)
     p.thick, p.id = bar + 2, "bars"
