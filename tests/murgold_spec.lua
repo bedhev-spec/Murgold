@@ -45,6 +45,7 @@ function InCombatLockdown() return combat end
 C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
+ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
 local shift = false
@@ -81,7 +82,7 @@ local goods = {
     [500] = { "Tête", 1, 10, 12, 0, 7777 }, [600] = { "Sceau", 1, 10, 15, 4, 7777 },
 }
 local level = "" -- of the player, in every link of the client; Murgold drops it
-local function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::" .. level .. ":::::|h[" .. goods[id][1] .. "]|h|r" end
+local function link(id) return ITEM_QUALITY_COLORS[goods[id][2]].hex .. "|Hitem:" .. id .. "::::::::" .. level .. ":::::|h[" .. goods[id][1] .. "]|h|r" end
 local function good(text) return goods[tonumber(text:match("item:(%d+)"))] end
 C_Item = {
     GetItemInfo = function(text)
@@ -346,6 +347,24 @@ level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200);
 open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 3, "two maps, then the dungeon"); same(last().path[3].map, 0); same(last().repair, 229)
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
+
+-- Stop while a roll is open: the item still goes to that farm, to its corpse, also when the next farm has started. Not what is common, not after five minutes, not twice
+do
+    local function goldOf_(run, key) local i = source(run, key); return i and (ns.Run.totals(run).from[i] or { vendor = 0 }).vendor or 0 end
+    local function ended(n, ...) rec(); open({ { coin = "5 Cuivre", from = { corpse(80, n), 5 } }, ... }); close(); now = now + 60; rec(); return last() end
+    local function roll(id, n) return { id = id, count = 1, from = { corpse(80, n), 1 } } end
+    local farm = ended(1, roll(200, 1), roll(4306, 1), roll(100, 1)); local seconds, version = farm.seconds, ns.Run.version; same(goldOf_(farm, 80), 5)
+    now = now + 40; got(4306); got(100); same(#farm.ev, 4, "white and gray"); got(200); same(goldOf_(farm, 80), 5 + 9800); same(farm.ev[5], math.floor(seconds), "at the end of the farm"); assert(ns.Run.version > version)
+    local _, from = source(farm, 80); same(from.looted, 1, "one corpse"); got(200); same(#farm.ev, 8, "once"); same(active(), nil); same(farm.seconds, seconds)
+    farm = ended(2, roll(200, 2)); now = now + 241; got(200); same(#farm.ev, 4, "too late")
+    -- The next farm has its own items first
+    farm = ended(3, roll(200, 3)); rec(); open({ { id = 200, count = 1, from = { corpse(81, 1), 1 } } }); close(); got(200); same(goldOf(81), 9800); same(#farm.ev, 4)
+    got(200); same(goldOf(81), 9800); same(goldOf("other"), 0); same(goldOf_(farm, 80), 5 + 9800, "the roll of the farm before"); got(200); same(goldOf("other"), 9800, "from nowhere"); rec()
+    -- An item that is only on the corpse of the roll counts that corpse; a container of the farm still counts nothing
+    rec(); coin("Vous ramassez 5 Cuivre"); open({ roll(300, 4) }); close(); slots = { { id = 200, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); close(); rec(); farm = last()
+    got(200); same(#farm.ev, 4, "a container"); got(300); _, from = source(farm, 80); same(from.looted, 1); same(goldOf_(farm, 80), 14200)
+    for _ = 1, 5 do table.remove(MurgoldDB.runs) end
+end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
 rec(); open({ { id = 400, count = 1, from = { corpse(3, 1), 1 } }, { id = 100, count = 1, from = { corpse(3, 1), 1 } }, { id = 200, count = 1, from = { corpse(3, 1), 1 } } })
