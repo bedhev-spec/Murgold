@@ -44,10 +44,10 @@ local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     bar:SetSize(WIDTH, 42)
     bar:SetFrameStrata("MEDIUM")
-    pcall(Skin.art.panel, bar, "bar") -- this and the light are only a look: an error there must not keep Stop away
+    Skin.panel(bar, "bar")
     Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
 
-    pcall(function() Skin.art.light(bar):SetPoint("CENTER", bar, "LEFT", 17, 0) end)
+    pcall(function() Skin.art.light(bar):SetPoint("CENTER", bar, "LEFT", 17, 0) end) -- only a look too
 
     local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
         local _, seconds = Recorder.current()

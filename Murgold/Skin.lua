@@ -30,6 +30,9 @@ function Skin.use(name)
 end
 Skin.use()
 
+-- The ground of a small panel. Only a look: an error there must not keep away what stands on it, such as Stop farm.
+function Skin.panel(frame, kind) pcall(Skin.art.panel, frame, kind) end
+
 -- "|cffbcaa90...|r": a part of a text in another colour.
 function Skin.paint(text, name) return code[name] .. text .. "|r" end
 
