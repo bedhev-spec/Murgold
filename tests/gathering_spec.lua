@@ -110,7 +110,7 @@ same(many(9, 9), "3 3"); assert(has("Objet 9 × 1") and not has("Objet 6 × 1") 
 local priced = {}; for i = 1, 9 do priced[i] = { link = T.link(i, "Objet " .. i), vendor = 1, ah = i > 1 and i * 100 or nil, atVendor = i == 2 or nil } end
 same(many(9, 9, { repair = 50 }), "3 3"); same(many(9, 9, { repair = 50, items = priced }), "3 2", "three lines above the graph take the place of one below")
 -- Without auction prices: the vendor ones
-saved({ { 1, HERB, 3 }, { 4, SWORD, 1 } }, { noAH = true, items = { { link = T.link(HERB, "Objet 765"), vendor = 10 }, { link = T.link(SWORD, "Objet 100"), vendor = 640 } } }); assert(has(money(30)) and has("Vendeur")); tab("loot"); assert(has(money(30)) and has(money(640)))
+saved({ { 1, HERB, 3 }, { 4, SWORD, 1 } }, { noAH = true, items = { { link = T.link(HERB, "Objet 765"), vendor = 10 }, { link = T.link(SWORD, "Objet 100"), vendor = 640 } } }); assert(has(money(30)) and not has("HV")); tab("loot"); assert(has(money(30)) and has(money(640)))
 -- The client says nothing about an item: the beast keeps its hide, and every page is there
 local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function() error("client") end
 saved({ { 1, HERB, 1 }, { 4, HIDE, 1 } }); assert(has("Objet 765 × 1") and has("Bête 1 × 1") and not has("Objet 2318 × 1")); tab("loot"); assert(has("Ennemis et autres") and has("Objet 2318"))
@@ -119,4 +119,7 @@ C_Item.GetItemInfoInstant = info
 -- The line of the result, and the one of the repairs below it
 C.wait(2); SlashCmdList.MURGOLD("rec"); loot(BEAST .. "F", { HIDE, 1 }); ns.Recorder.current().repair = 229; SlashCmdList.MURGOLD("rec"); C.wait(1); result(money(285))
 assert(at("Récolte et coffres")[2] < at("Réparations")[2]); assert(math.abs(space("Réparations") - gap) < .01, "the buttons go down with both")
+-- An error in the split keeps only its line away
+C.wait(2); SlashCmdList.MURGOLD("rec"); loot(BEAST .. "G", { HIDE, 1 }); local split = ns.Gathered.split; ns.Gathered.split = function() error("split") end; SlashCmdList.MURGOLD("rec"); C.wait(1)
+assert(MurgoldResult:IsShown() and has("Voir le farm", MurgoldResult) and not has("Récolte et coffres", MurgoldResult)); ns.Gathered.split = split
 print("ok")

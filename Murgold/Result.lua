@@ -40,8 +40,8 @@ local function draw(c)
     end
     c:text(text, 0, 99, tint == "muted" and 14 or 16, tint) -- larger when it answers
     local y = 107
-    local mine = ns.Gathered.split(run)
-    if next(mine.items) then
+    local ok, mine = pcall(ns.Gathered.split, run) -- one line more: an error here must not keep the result away
+    if ok and next(mine.items) then
         local x = c:text("Récolte et coffres", 0, y + 15, 13, "muted"):GetStringWidth() + 4
         c:number(money(ah and mine.ah or mine.vendor), x, y + 15, 14, "body")
         y = y + 22
