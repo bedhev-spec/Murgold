@@ -116,7 +116,7 @@ local function here(c, y, low, others)
         c:dashes(0, y, WIDTH, height)
         local open = Run.open(run)
         c:text(open and "Aile encore inconnue" or "Premier farm ici", WIDTH / 2, y + height / 2 - 9, 14, "body", "CENTER")
-        c:text(open and "Son dernier boss dira laquelle." or Run.rate(0, seconds) and "Le prochain sera comparé à celui-ci." or "Trop court pour comparer : il faut 5 minutes.", WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
+        c:text(open and "Son dernier boss dira laquelle." or not Run.rate(0, seconds) and "Trop court pour comparer : il faut 5 minutes." or Farms.priced(run) and "Le prochain sera comparé à celui-ci." or "Sans prix HV, il ne sera pas comparé.", WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
         return y + height
     end
     local list, rate, top = { run }, {}, 1
@@ -128,7 +128,7 @@ local function here(c, y, low, others)
     end
     for _, one in ipairs(list) do
         local mine, when = one == run, Text.when(one.start)
-        local more = " · " .. (mine and "ce farm" or Text.duration(one.seconds)) .. (one.guid ~= run.guid and " · " .. Text.who(one) or "")
+        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.duration(one.seconds)) -- no room for both
         Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", 13, (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
         y = y + 20

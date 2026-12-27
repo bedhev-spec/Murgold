@@ -63,5 +63,14 @@ State.set("ses", MurgoldDB.sessions[1]); assert(not has("Sessions précédentes"
 -- The farms of the session, the one in progress too
 local run = farm(4, "Uldaman", "dungeon", 30, 600); run.clock = { 0, MurgoldDB.sessions[1].start + 60 }; run.start, run.stop = MurgoldDB.sessions[1].start + 60, MurgoldDB.sessions[1].start + 660; MurgoldDB.runs = { run }; ns.Run.changed(run); ns.Window.draw(); assert(has("Farms de cette session") and right("Uldaman · 10 min") and right(money(T.AH))); C.press("Uldaman · 10 min"); same(State.run, run)
 MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed(run); SlashCmdList.MURGOLD("rec"); C.wait(3); State.set("page", "ses"); State.set("ses", ns.Purse.current()); assert(has("Farms de cette session") and right("Tanaris · 0 min") and has("Pas d'or gagné ni dépensé%.") and not has("Tes derniers farms"))
+MurgoldDB.runs = { farm(1, "Durotar", "world", 30, 600) }; ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); assert(has("Farms de cette session") and not has("Tes derniers farms"), "a farm of its own is enough")
+
+-- As many lines as fill the page, without scrolling: farms, then sessions
+C.press("Stop farm"); same(ns.Recorder.current(), nil)
+local function at_page() local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 700 then view = w end end, MurgoldWindow); return view end
+local function low(pattern) local count, last = 0, 0; for index = 1, 99 do local _, _, w = C.find(pattern, index); if not w then break end; if C.box(w)[1] > C.box(MurgoldWindow)[1] + 700 then count, last = count + 1, math.max(last, C.box(w)[2] + C.box(w)[4]) end end return count, last end
+local function full(pattern) local count, last = low(pattern); local page = C.box(at_page()); local free = page[2] + page[4] - last; assert(count > 3 and free >= 0 and free < 40, pattern .. " " .. count .. " " .. free) end
+MurgoldDB.sessions, MurgoldDB.runs = {}, {}; for index = 1, 40 do MurgoldDB.runs[index] = farm(index, "Tanaris", "world", 90 - index, 600) end; ns.Run.changed(MurgoldDB.runs[1]); State.set("page", "ses"); State.set("ses", ns.Purse.current()); full("Tanaris · 10 min")
+now = ns.Purse.current().start; for index = 1, 40 do MurgoldDB.sessions[index] = session(90 - index, 100, 0) end; ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); full(".* · 30 min"); assert(not has("Tes derniers farms"))
 
 print("ok")

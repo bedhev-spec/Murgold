@@ -59,7 +59,7 @@ do
     same(#boss.items, 3); same(boss.items[1].index, 1); same(boss.items[2].index .. "x" .. boss.items[2].count, "2x3"); same(boss.items[2].ah, 2100); same(boss.ah, 95000 + 2100 + 50)
     -- His hide was gathered: it is in that part only
     local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function(link) return 1, "", "", "", 1, link:find("Dent", 1, true) and 7 or 2, 6 end
-    local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); same(select(2, ns.Finds.story(beast, 9)), 700); C_Item.GetItemInfoInstant = info
+    local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); local rows, rest = ns.Finds.story(beast, 9); same(#rows, 2, "the hide is a find of its own"); same(rows[2].ah, 700); same(rest, 0); C_Item.GetItemInfoInstant = info
 end
 
 -- A rare is told like a boss, once, with all its corpses gave and from its first loot; without its hide, and not when it was the boss
@@ -69,6 +69,7 @@ do
     local list = ns.Finds.bosses(run({ herod(500, "Hérode") }, { 2, 1, 1 }, ev)); same(#list, 2); local rare = list[2]; same(rare.rare, true); same(rare.name, "Zombie"); same(rare.t, 10); same(rare.kills, 2); same(rare.ah, 5 + 95000 + 700); same(#rare.items, 3); same(list[1].rare, nil)
     same(who({ herod(500, "Hérode") }, { 2, 1, 1 }, ev), "*Zombie x2 95705 3 7272, *Hérode x1 7 1 3975, Chef x1 3 0 4543"); same(ns.Finds.sources(run({}, { 2, 1, 1 }, ev))[1].rare, true)
     local rows, rest = ns.Finds.story(run({ herod(500, "Hérode") }, { 2, 1, 1 }, ev), 9); same(#rows, 2, "its items are not told again"); same(rows[1].boss.rare, true); same(rows[2].boss.name, "Hérode"); same(rest, 3)
+    MurgoldDB.rare[4543] = true; same(who({}, { 2, 1, 1 }, ev), "*Zombie x2 95705 3 7272, Herod x1 7 0 3975, *Chef x1 3 1 4543", "two rares are two lines"); MurgoldDB.rare[4543] = nil
     local one = run({}, { 1, 0, 0 }, { 10, TRASH, 1, 1 }); local _, both = ns.Finds.together({ one, one }); same(#both, 1); same(both[1].rare, true); same(both[1].kills, 2)
     same(#ns.Finds.bosses(run({}, { 1, 0, 0 }, { 10, HEROD, 0, 1 })), 0, "nothing noted for it"); MurgoldDB.rare[3975] = true; same(#ns.Finds.bosses(run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 7 })), 1, "the boss")
     -- On both pages: the silver dragon and the word, the gold one for the boss

@@ -147,7 +147,7 @@ local function largest(run, most, bosses)
     for i = 1, #run.ev, 4 do
         local t, from, item, count = run.ev[i], run.ev[i + 1], run.ev[i + 2], run.ev[i + 3]
         local mine = item > 0 and count > 0 and sum.items[item].count > 0 -- 0: it came out of a container
-        for _, boss in ipairs(bosses) do
+        for _, boss in ipairs(mine and not Read.isHide(run.items[item].link) and bosses or {}) do -- a hide is not in what he left
             if boss.from and boss.from[from] and t >= boss.t - BEFORE then mine = false end
         end
         if mine then
