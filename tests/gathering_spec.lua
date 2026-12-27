@@ -110,7 +110,7 @@ same(many(9, 9), "3 3"); assert(has("Objet 9 × 1") and not has("Objet 6 × 1") 
 local priced = {}; for i = 1, 9 do priced[i] = { link = T.link(i, "Objet " .. i), vendor = 1, ah = i > 1 and i * 100 or nil, atVendor = i == 2 or nil } end
 same(many(9, 9, { repair = 50 }), "3 3"); same(many(9, 9, { repair = 50, items = priced }), "3 2", "three lines above the graph take the place of one below")
 -- Without auction prices: the vendor ones
-saved({ { 1, HERB, 3 }, { 4, SWORD, 1 } }, { noAH = true, items = { { link = T.link(HERB, "Objet 765"), vendor = 10 }, { link = T.link(SWORD, "Objet 100"), vendor = 640 } } }); assert(has(money(30)) and not has("HV")); tab("loot"); assert(has(money(30)) and has(money(640)))
+saved({ { 1, HERB, 3 }, { 4, SWORD, 1 } }, { noAH = true, items = { { link = T.link(HERB, "Objet 765"), vendor = 10 }, { link = T.link(SWORD, "Objet 100"), vendor = 640 } } }); assert(has(money(30)) and has("Vendeur") and not has("HV")); tab("loot"); assert(has(money(30)) and has(money(640)))
 -- The client says nothing about an item: the beast keeps its hide, and every page is there
 local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function() error("client") end
 saved({ { 1, HERB, 1 }, { 4, HIDE, 1 } }); assert(has("Objet 765 × 1") and has("Bête 1 × 1") and not has("Objet 2318 × 1")); tab("loot"); assert(has("Ennemis et autres") and has("Objet 2318"))
