@@ -103,17 +103,8 @@ end
 
 -- Any other farm: its best finds, three to six, down to low.
 local function best(c, y, low)
-    local run, list = State.run, {}
-    for _, one in ipairs(Finds.items(run)) do if one.item then list[#list + 1] = one end end
-    y = Blocks.title(c, y, "Meilleures trouvailles", Farms.priced(run) and "HV" or "Vendeur")
-    for i = 1, math.min(#list, math.max(3, math.min(6, math.floor((low - y) / 27)))) do
-        y = Blocks.find(c, y, list[i], list[1].ah > 0 and list[i].ah / list[1].ah or 0)
-    end
-    if #list == 0 then
-        c:text(run.stop and "Rien trouvé" or "Rien pour l'instant", 0, y + 10, 13, "muted")
-        y = y + 24
-    end
-    return y
+    local run = State.run
+    return Blocks.finds(c, y, "Meilleures trouvailles", Farms.priced(run) and "HV" or "Vendeur", Finds.items(run), math.max(3, math.min(6, math.floor((low - y - 30) / 27))), run.stop and "Rien trouvé")
 end
 
 -- The end of the page: this farm among the others of its place, down to low. For the first one an empty place that says what comes.

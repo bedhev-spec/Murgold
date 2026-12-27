@@ -1,6 +1,6 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
-local Blocks, State, Graph, Sessions, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Purse, ns.Run, ns.Text
+local Blocks, State, Graph, Sessions, Farms, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Purse, ns.Run, ns.Text
 local money, signed = ns.Prices.money, ns.Prices.signed
 local COLUMN = Blocks.COLUMN
 local SessionPage = {}
@@ -64,11 +64,58 @@ local function owned(live, now, before, when)
     return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { before and money(before) or "—", when } }
 end
 
-function SessionPage.one(c)
-    local of = State.ses
+-- Farms with their gold; a click opens one.
+local function farms(c, y, title, list)
+    local top = 1
+    for _, run in ipairs(list) do top = math.max(top, select(3, Farms.numbers(run)) or 0) end
+    y = Blocks.title(c, y, title, "HV")
+    for _, run in ipairs(list) do
+        local _, seconds, ah = Farms.numbers(run)
+        y = Blocks.line(c, y, run.place, Text.duration(seconds), ah and money(ah) or "—", (ah or 0) / top, function() State.farm(run) end)
+    end
+    return y
+end
+
+-- The sessions of this character before this one where gold moved, as many as there is room for.
+local function before(c, y, low)
+    local list, top, room = {}, 1, math.floor((low - y - 30) / 20)
+    for _, other in ipairs(Sessions.list()) do
+        if #list < room and other.guid == State.ses.guid and other.start < State.ses.start then
+            local earned, spent = Purse.totals(other)
+            local net = Purse.sum(earned) - Purse.sum(spent)
+            if net ~= 0 then list[#list + 1], top = { other, net }, math.max(top, math.abs(net)) end
+        end
+    end
+    if #list == 0 then return y end
+    y = Blocks.title(c, y, "Sessions précédentes", "Résultat")
+    for _, one in ipairs(list) do
+        local other, net = unpack(one)
+        y = Blocks.line(c, y, Text.when(other.start), Text.duration(Purse.length(other)), signed(net), math.abs(net) / top, function() State.set("ses", other) end, net < 0 and "loss" or "gain")
+    end
+    return y
+end
+
+-- low: where the page ends without scrolling.
+function SessionPage.one(c, low)
+    local of, mine, last = State.ses, {}, {}
     local earned, spent = Purse.totals(of)
     local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
-    return reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
+    local quiet = Purse.sum(earned) + Purse.sum(spent) == 0
+    if quiet then
+        c:text("Pas d'or gagné ni dépensé.", 0, y + 11, 13, "muted")
+        y = y + 24
+    else
+        y = reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
+    end
+    for index, farm in ipairs(Sessions.farms(of)) do mine[index] = farm.run end
+    if #mine > 0 then y = farms(c, y, "Farms de cette session", mine) end
+    y = before(c, y, low)
+    if not quiet or #mine > 0 then return y end
+    for i = #MurgoldDB.runs, 1, -1 do
+        local run = MurgoldDB.runs[i]
+        if run.guid == of.guid and #last < math.floor((low - y - 30) / 20) then last[#last + 1] = run end
+    end
+    return #last > 0 and farms(c, y, "Tes derniers farms", last) or y
 end
 
 -- All the sessions of the character, or of all of them, as one.

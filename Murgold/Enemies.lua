@@ -1,6 +1,6 @@
 -- The enemies of all farms together: what each gave, how many corpses, where. Nothing is saved: it all comes from the farms.
 local _, ns = ...
-local Run, Farms, Recorder = ns.Run, ns.Farms, ns.Recorder
+local Run, Farms, Finds, Recorder = ns.Run, ns.Farms, ns.Finds, ns.Recorder
 local Enemies = {}
 ns.Enemies = Enemies
 local kept = Farms.kept
@@ -54,30 +54,20 @@ Enemies.list = kept(function(sort, back)
     return list
 end)
 
--- What it gave, the best first: { item (nil for coin), count, ah }. The same item of two farms is one line, each at the price of its farm.
+-- What it gave, the best first: { item (nil for coin), count, ah }.
 Enemies.items = kept(function(npc)
-    local by, list = {}, {}
+    local list = {}
     eachFarm(function(run)
         local mine
         for index, source in ipairs(run.from) do if source.npc == npc then mine = index end end
         local part = mine and Run.totals(run).from[mine]
         for index, count in pairs(part and part.gave or {}) do
             if count > 0 then -- 0: it came out of a container
-                local item = run.items[index]
-                local key, _, ah = item and item.link or 0, Run.value(run, index, count)
-                local one = by[key]
-                if not one then
-                    one = { item = item, count = 0, ah = 0 }
-                    by[key], list[#list + 1] = one, one
-                end
-                one.count, one.ah = one.count + count, one.ah + ah
+                local _, ah = Run.value(run, index, count)
+                Finds.add(list, run.items[index], count, ah)
             end
         end
     end)
-    table.sort(list, function(a, b)
-        if a.ah ~= b.ah then return a.ah > b.ah end
-        if a.count ~= b.count then return a.count > b.count end
-        return (a.item and a.item.link or "") < (b.item and b.item.link or "")
-    end)
+    table.sort(list, Finds.first)
     return list
 end)

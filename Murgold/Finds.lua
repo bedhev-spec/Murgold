@@ -4,6 +4,14 @@ local Run, Read, Path = ns.Run, ns.Read, ns.Path
 local Finds = {}
 ns.Finds = Finds
 
+-- The order of the items of several farms.
+function Finds.first(a, b)
+    if a.ah ~= b.ah then return a.ah > b.ah end
+    if a.count ~= b.count then return a.count > b.count end
+    return (a.item and a.item.link or "") < (b.item and b.item.link or "")
+end
+local function richer(a, b) return a.ah > b.ah or a.ah == b.ah and (a.name or "") < (b.name or "") end
+
 -- The items of a farm, or of a part of it (Gathered.split), the best first: { index (in run.items, 0 for coin), item (nil for coin), count, vendor, ah }.
 function Finds.items(run, part)
     local list = {}
@@ -19,6 +27,7 @@ local function add(items, index, count, vendor, ah)
     items[index], one.count, one.vendor, one.ah = one, one.count + count, one.vendor + vendor, one.ah + ah
 end
 
+local NAMELESS = "Boss" -- the game may hide the name
 local BEFORE, AFTER = 2, 90 -- seconds around a kill in which its corpse is opened
 
 -- The loot sources of each boss, { [index in run.from] = true } by encounter id. Its name first. Else the first creature opened after the kill, if the farm never opened one of its kind
@@ -51,7 +60,7 @@ end
 function Finds.bosses(run)
     local list, source = {}, corpses(run)
     for index, boss in ipairs(run.boss) do
-        local one = { t = boss.t, id = boss.id, name = boss.name or "Boss", from = source[boss.id], vendor = 0, ah = 0 }
+        local one = { t = boss.t, id = boss.id, name = boss.name or NAMELESS, from = source[boss.id], vendor = 0, ah = 0 }
         list[index] = one
         local till = math.huge
         for later = #run.boss, index + 1, -1 do if run.boss[later].id == boss.id then till = run.boss[later].t end end
@@ -69,11 +78,11 @@ function Finds.bosses(run)
     return list
 end
 
--- Who gave the gold, without what was gathered, the best first: { name (nil when not known), npc, kills, ah, boss, items = what a boss left }. A boss killed twice is one line.
+-- Who gave the gold, without what was gathered, the best first: { id (of a boss), name (nil when not known), npc, kills, ah, boss, items = what a boss left }. A boss killed twice is one line.
 function Finds.sources(run)
     local list, by, theirs, _, rest = {}, {}, {}, ns.Gathered.split(run)
     for _, kill in ipairs(Finds.bosses(run)) do
-        local one = by[kill.id] or { name = kill.name, kills = 0, ah = 0, boss = true, gave = {} }
+        local one = by[kill.id] or { id = kill.id, name = kill.name, kills = 0, ah = 0, boss = true, gave = {} }
         if not by[kill.id] then by[kill.id], list[#list + 1] = one, one end
         one.kills, one.ah = one.kills + 1, one.ah + kill.ah
         for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
@@ -84,8 +93,36 @@ function Finds.sources(run)
         local from = run.from[index]
         if not theirs[index] then list[#list + 1] = { name = from.npc and Read.npcName(from.npc), npc = from.npc, kills = from.looted or 0, ah = part.ah, items = {} } end
     end
-    table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and (a.name or "") < (b.name or "") end)
+    table.sort(list, richer)
     return list
+end
+
+-- The same item of two farms is one line, each at the price of its farm.
+function Finds.add(list, item, count, ah)
+    local key = item and item.link or "" -- "": coin
+    local one = list[key] or { item = item, count = 0, ah = 0 }
+    if not list[key] then list[key], list[#list + 1] = one, one end
+    one.count, one.ah = one.count + count, one.ah + ah
+end
+
+-- Several farms as one, the best first: their items, { item (nil for coin), count, ah }, and who gave the gold, as in Finds.sources.
+function Finds.together(runs)
+    local items, sources, by = {}, {}, {}
+    for _, run in ipairs(runs) do
+        for _, one in ipairs(Finds.items(run)) do Finds.add(items, one.item, one.count, one.ah) end
+        for _, one in ipairs(Finds.sources(run)) do
+            local key = one.id and "boss " .. one.id or one.npc or ""
+            local got = by[key] or { id = one.id, name = one.name, npc = one.npc, boss = one.boss, kills = 0, ah = 0, items = {} }
+            if not by[key] then by[key], sources[#sources + 1] = got, got end
+            if got.name == NAMELESS then got.name = one.name end
+            got.npc, got.kills, got.ah = got.npc or one.npc, got.kills + one.kills, got.ah + one.ah
+            for _, find in ipairs(one.items) do Finds.add(got.items, find.item, find.count, find.ah) end
+        end
+    end
+    table.sort(items, Finds.first)
+    table.sort(sources, richer)
+    for _, one in ipairs(sources) do table.sort(one.items, Finds.first) end
+    return items, sources
 end
 
 local ONCE, LEAST = 30, .02 -- the same item again within these seconds is one find; below this part of the farm, a find is not told

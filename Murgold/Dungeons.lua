@@ -1,6 +1,6 @@
 -- The dungeons farmed: one line for each, alone and in a group apart, with what a farm there gives. Nothing is saved: it all comes from the farms.
 local _, ns = ...
-local Run, Farms = ns.Run, ns.Farms
+local Run, Farms, Finds = ns.Run, ns.Farms, ns.Finds
 local Dungeons = {}
 ns.Dungeons = Dungeons
 
@@ -34,6 +34,17 @@ local all = Farms.kept(function()
 end)
 
 function Dungeons.get(key) return key and all()[key] end
+
+-- What its latest farms gave together: { items, sources (both as in Finds.together), priced (one farm had auction prices) }.
+Dungeons.gave = Farms.kept(function(key)
+    local runs, gave = {}, {}
+    for i = 1, math.min(#all()[key].farms, Run.RECENT) do
+        runs[i] = all()[key].farms[i]
+        gave.priced = gave.priced or Farms.priced(runs[i])
+    end
+    gave.items, gave.sources = Finds.together(runs)
+    return gave
+end)
 
 -- Is there a line for the farm in progress? Without adding anything up: its card asks after each loot.
 function Dungeons.has(run)

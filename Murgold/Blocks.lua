@@ -81,18 +81,21 @@ end
 function Blocks.bars(c, y, title, unit, list)
     y = Blocks.title(c, y, title, unit)
     if #list == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end
-    for _, one in ipairs(list) do
-        Blocks.row(c, y + 9, one.name, money(one.ah), 13, list[1].ah > 0 and one.ah / list[1].ah or 0)
-        if one.click then c:area(0, y, WIDTH, 18, one.click) end
-        y = y + 20
-    end
+    for _, one in ipairs(list) do y = Blocks.line(c, y, one.name, nil, money(one.ah), list[1].ah > 0 and one.ah / list[1].ah or 0, one.click) end
     return y - 2
 end
 
+-- One line of a list: its name, what matters less, its amount. share, tint: of its bar, as in Blocks.row. Returns the y below.
+function Blocks.line(c, y, name, more, amount, share, click, tint)
+    Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, 13, share, nil, tint)
+    if click then c:area(0, y, WIDTH, 18, click) end
+    return y + 20
+end
+
 -- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.
-function Blocks.row(c, y, name, amount, size, share, alpha)
+function Blocks.row(c, y, name, amount, size, share, alpha, tint)
     local edge = share and 5 or 0
-    if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, "ah", 0, alpha or .32) end
+    if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, tint or "ah", 0, alpha or .32) end
     c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
     c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
 end
@@ -137,6 +140,21 @@ function Blocks.find(c, y, one, share)
     Blocks.named(c, name, count, 30, y + 13, 13, WIDTH - 30 - 5 - math.ceil(gold:GetStringWidth()) - 8)
     if one.item then c:area(0, y, WIDTH, 26, nil, nil, one.item.link) end
     return y + 27
+end
+
+-- A title and finds, the best first. most: no more than that, and no coin. none: the words when there are none. Returns the y below.
+function Blocks.finds(c, y, title, unit, list, most, none)
+    local top, left = nil, most or #list
+    y = Blocks.title(c, y, title, unit)
+    for _, one in ipairs(list) do
+        if left > 0 and (one.item or not most) then
+            top, left = top or one.ah, left - 1
+            y = Blocks.find(c, y, one, top > 0 and one.ah / top or 0)
+        end
+    end
+    if top then return y end
+    c:text(none or "Rien pour l'instant", 0, y + 10, 13, "muted")
+    return y + 24
 end
 
 -- Who gave gold, as in Finds.sources: a boss with its dragon and the pictures of its three best finds. share: as in Blocks.row. Returns the y below.

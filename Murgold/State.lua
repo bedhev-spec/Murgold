@@ -166,5 +166,5 @@ function State.settle()
         local best = State.firstPlace()
         State.place = best and best.key
     end
-    if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone
+    if State.page == "places" and State.big and not (State.place and not Dungeons.get(State.place).few) then State.big = false end -- too few farms are left for a graph
 end

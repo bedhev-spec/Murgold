@@ -62,12 +62,13 @@ local first = open(place(1, 50, 1000)); assert(has("Premier farm ici") and has("
 local second, third, group, other = place(2, 40, 2000), place(3, 30, 4000), place(4, 20, 9000), farm(5, "Tanaris", "world", 10, 3600); group.party = { 0, 3600 }
 MurgoldDB.runs = { first, second, third, group, other }; ns.Run.changed(first); ns.State.farm(second); assert(has("Tes farms ici · 3") and has("HV par heure") and not has("Premier farm ici")); local when = function(run) return C.plain(ns.Text.when(run.start)) end
 assert(has(when(third) .. " · 1 h 00") and has(when(second) .. " · ce farm") and has(when(first) .. " · 1 h 00") and not has(when(group) .. " · 1 h 00"), table.concat(C.texts(MurgoldWindow), "\n"))
+local function height(run) return at(when(run) .. " · " .. (run == second and "ce farm" or "1 h 00"))[2] end; assert(height(third) < height(second) and height(second) < height(first), "the newest first")
 -- The last farm before this one, while there is no usual gold yet; not one after it, nor one too short or without prices
 assert(C.line(money(1000) .. " / h la dernière fois")); first.seconds = 299; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.seconds, first.noAH = 3600, true; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.noAH = nil; ns.Run.changed(first)
 C.press(when(third) .. " · 1 h 00"); same(ns.State.run, third); assert(C.line(money(2000) .. " / h la dernière fois"))
 local fourth = place(6, 5, 100); MurgoldDB.runs[6] = fourth; ns.State.farm(fourth); assert(C.line(money(2000) .. " habituel ici") and not has(".*la dernière fois"))
 -- Another character is named
-first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(has(when(first) .. " · 1 h 00 · Jaina"), table.concat(C.texts(MurgoldWindow), "\n"))
+first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(C.find(when(first) .. " · 1 h 00 · Jaina", 2), table.concat(C.texts(MurgoldWindow), "\n"))
 
 -- The repairs are taken off, below nothing too; the coin is said only when there is some
 open(made({ 60, TROLL, 1, 1 }, {}, { repair = 40 })); assert(C.line(", il reste " .. money(60)) and not has("en pièces")); open(made({ 60, TROLL, 0, 100 }, {}, { repair = 140 })); assert(C.line(", il reste " .. C.plain(ns.Prices.signed(-40))) and has("en pièces"))

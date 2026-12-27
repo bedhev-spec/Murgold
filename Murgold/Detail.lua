@@ -86,7 +86,10 @@ function Detail.draw()
         local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
         c:text(title, 0, at.name, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if at.line then c:rect(0, at.line, WIDTH, 1, "line") end
-        if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body") end
+        if onEnemies then
+            if #of.places == 1 then c:text(of.places[1][1], WIDTH, at.about, 13, "body", "RIGHT") end
+            return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
+        end
         if onPlaces then
             c:text("Depuis le " .. Text.date(of.since), WIDTH, at.about, 13, "body", "RIGHT")
             return c:text(DungeonPage.about(of), 0, at.about, 13, "body")
