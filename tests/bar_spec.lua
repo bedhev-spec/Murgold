@@ -8,7 +8,7 @@ C_Texture = { GetAtlasInfo = function() return {} end }
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -25,6 +25,8 @@ local function widget(parent)
     function w:GetPoint() return self.point[1], self.point[2], self.point[3], self.point[4], self.point[5] end
     function w:GetBottom() return mouse end
     function w:GetStringHeight() return 38 end
+    function w:GetStringWidth() return 40 end
+    function w:GetWidth() return 47 end
     function w:GetFont() return "font", 12, "" end
     function w:GetText() return self.text end
     function w:StopMovingOrSizing() if self.moved then self.point, self.moved = self.moved, nil end end

@@ -2,11 +2,12 @@
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
-local Sessions, Blocks = ns.Sessions, ns.Blocks
+local Sessions, Blocks, Wear = ns.Sessions, ns.Blocks, ns.Wear
 local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
+local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
 local CALM = 10 -- seconds of farm between two looks at the gold per hour: it changes with every second
 local bar, offer, graph -- made at the first farm; the graph when it is first opened
 
@@ -15,6 +16,28 @@ local function acts(click)
         click()
         Bar.refresh()
     end
+end
+
+-- The second line. "Session" gives its room to the armor when the line is too long.
+local function fit()
+    bar.farms:SetText("Session, " .. bar.count)
+    local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10
+    if bar.low then wide = wide + 12 + bar.armor:GetWidth() end
+    if wide > ROOM then bar.farms:SetText(bar.count) end
+end
+
+-- The icon and the percent of the most worn item.
+local function dress(low)
+    bar.low = low
+    bar.armor:SetShown(low ~= nil)
+    if low then
+        local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
+        Skin.glyph(bar.armor.icon, "armor", tint)
+        bar.armor.left:SetText(low .. " %")
+        bar.armor.left:SetTextColor(unpack(Skin.color[tint]))
+        bar.armor:SetWidth(19 + math.ceil(bar.armor.left:GetStringWidth()))
+    end
+    if bar.count then fit() end
 end
 
 local function build()
@@ -55,6 +78,23 @@ local function build()
     bar.place:SetJustifyH("LEFT")
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
+    local armor = CreateFrame("Frame", nil, bar)
+    armor:SetSize(19, 18)
+    armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
+    armor:EnableMouse(true)
+    armor:SetMouseClickEnabled(false) -- the bar is dragged from here too
+    armor.icon = armor:CreateTexture(nil, "ARTWORK")
+    armor.icon:SetSize(15, 15)
+    armor.icon:SetPoint("LEFT")
+    armor.left = Skin.number(armor, 12, "muted")
+    armor.left:SetPoint("LEFT", 19, 0)
+    armor.about = Controls.tip(armor, function(tip)
+        tip:SetText("Usure de l'équipement")
+        tip:AddLine(" ")
+        tip:AddLine("Pièce la plus usée : " .. (Wear.item and Text.item({ link = Wear.item }) .. ", " or "") .. Wear.low .. " %", unpack(Skin.color.tip))
+    end)
+    armor:Hide()
+    bar.armor = armor
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.about = Controls.tip(bar, function(tip)
@@ -71,6 +111,11 @@ local function build()
         if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
     end) })
     offer:Hide() -- until it has a place
+end
+
+-- An open tooltip that says something else now.
+local function rewrite(frame)
+    if GameTooltip:IsOwned(frame) and GameTooltip:IsShown() then frame.about() end
 end
 
 function Bar.refresh()
@@ -109,17 +154,22 @@ function Bar.refresh()
             last = panel
         end
     end
+    if Wear.low ~= bar.low then
+        dress(Wear.low)
+        rewrite(bar.armor)
+    end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step = math.floor(seconds / CALM)
     if bar.run ~= run or bar.step ~= step then
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Auctionator and Run.rate(gold, spent)
-        bar.farms:SetText("Session, " .. count .. (count > 1 and " farms" or " farm"))
+        bar.count = count .. (count > 1 and " farms" or " farm")
         bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
+        fit()
         local known = rate ~= nil
         if known ~= bar.known then
             bar.known = known
-            if GameTooltip:IsOwned(bar) and GameTooltip:IsShown() then bar.about() end -- it says why there is no amount
+            rewrite(bar) -- it says why there is no amount
         end
         bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
     end

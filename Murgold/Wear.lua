@@ -1,4 +1,4 @@
--- What the damage taken during a run will cost to repair. The game gives the cost of each worn item away from a merchant too.
+-- The wear of the equipment: what the damage taken during a run will cost to repair, and the item closest to breaking. The game gives the cost of each worn item away from a merchant too.
 local _, ns = ...
 local plain = ns.Read.plain
 local Wear = {}
@@ -7,11 +7,16 @@ ns.Wear = Wear
 local worn = {} -- [slot] = { link, durability, cost }
 
 -- Copper added by wear since the last call. A repair or a change of equipment adds nothing.
+-- Wear.low, Wear.item: the durability of the most worn item, in percent, and its link. Nil when nothing worn can break.
 function Wear.read()
-    local rise = 0
+    local rise, low, item = 0, nil, nil
     for slot = 1, 18 do
         local link, now, max = ns.Read.link(GetInventoryItemLink("player", slot)), GetInventoryItemDurability(slot)
         now, max = plain(now), plain(max)
+        if now and max and max > 0 then
+            local left = math.floor(now * 100 / max)
+            if not low or left < low then low, item = left, link end
+        end
         local before = worn[slot]
         local same = before and before.link == link
         -- Same durability: nothing to add, and a merchant's discount must not look like a change.
@@ -28,6 +33,7 @@ function Wear.read()
             end
         end
     end
+    Wear.low, Wear.item = low, item
     return rise
 end
 
