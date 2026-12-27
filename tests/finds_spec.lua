@@ -28,7 +28,7 @@ for at, found in pairs({ [497] = "-", [498] = "70", [590] = "70", [591] = "-" })
 -- Not a creature opened more often than the boss died, nor one opened before, nor a chest
 same(gold({ herod(500, "Hérode") }, { 2, 0, 0 }, { 510, TRASH, 0, 5, 530, TRASH, 0, 5 }), "-"); same(gold({ herod(500, "Hérode") }, { 1, 0, 0 }, { 10, TRASH, 0, 5, 510, TRASH, 0, 5 }), "-"); same(gold({ herod(500, "Hérode") }, { 0, 0, 0 }, { 510, CHEST, 0, 5 }), "-")
 -- The first of two that could be his
-same(gold({ herod(500, "Hérode") }, { 0, 1, 1 }, { 510, OTHER, 0, 8, 520, HEROD, 0, 70 }), "8")
+same(gold({ herod(500, "Hérode") }, { 0, 1, 1 }, { 510, OTHER, 0, 8, 520, HEROD, 0, 70 }), "8"); same(gold({ herod(500, "Hérode") }, { 0, 1, 1 }, { 510, HEROD, 0, 70, 520, OTHER, 0, 8 }), "70")
 -- Killed twice: each kill has its own loot, also while the second corpse is still closed
 same(gold({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 0, 70, 1499, HEROD, 0, 9 }), "70 9"); same(gold({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 70 }), "70 0")
 -- A name that is the same is sure, at any time, and that corpse is no one else's
