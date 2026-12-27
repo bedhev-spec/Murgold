@@ -93,17 +93,23 @@ local function read(item, farm) -- after an error the other items still get thei
     local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
     return there or not ok
 end
+local FEW = 3 -- items in one frame, when each price is computed
+local function pass(farm, list, done)
+    local missing, source = {}, Sources.of(farm)
+    local step = source and source.estimate and FEW or #list
+    local function part(first)
+        for i = first, math.min(first + step - 1, #list) do if not read(list[i], farm) then missing[#missing + 1] = list[i] end end
+        Run.changed(farm)
+        if first + step <= #list then C_Timer.After(0, function() part(first + step) end) elseif done then done(missing) end
+    end
+    part(1)
+end
 -- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
 local function price(farm, wanted)
-    local waiting = {}
-    for _, item in ipairs(farm.items) do
-        if wanted(item) and not read(item, farm) then waiting[#waiting + 1] = item end
-    end
-    Run.changed(farm)
-    if #waiting == 0 then return end
-    C_Timer.After(5, function()
-        for _, item in ipairs(waiting) do read(item, farm) end
-        Run.changed(farm)
+    local list = {}
+    for _, item in ipairs(farm.items) do if wanted(item) then list[#list + 1] = item end end
+    pass(farm, list, function(missing)
+        if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
     end)
 end
 -- The farm in progress: who tells its prices now, and those that miss.

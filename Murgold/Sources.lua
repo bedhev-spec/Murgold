@@ -1,5 +1,6 @@
 -- The auction prices come from another addon: which one, and what it says. No other file names it. Each of its updates may change something, so an error in it only loses a price.
 local _, ns = ...
+local Read = ns.Read
 local Sources = {}
 ns.Sources = Sources
 
@@ -25,8 +26,12 @@ local function history(item)
     item.days, item.listed = #days, days[1].available
 end
 
--- The addons, the first one that can be used first. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut.
--- more: what else it knows, written in the item: age (in days) and the ones of history.
+local function number(item) return type(item) == "number" and item or Read.itemID(item) end
+-- For an addon with one price for all versions of an item: the seventh number of the link is the one of "of the Bear".
+local function plain(item) item.base = (item.link:match("item:" .. ("[^:]*:"):rep(6) .. "(%-?%d+)") or "0") ~= "0" or nil end
+
+-- The addons, in the order they are taken. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut.
+-- more: what else it knows, written in the item: age (in days) and the ones of history. estimate: its price is computed at each question, from old scans: not the lowest of now, and slow.
 local LIST = {
     { key = "auctionator", folder = "Auctionator", name = "Auctionator",
         call = function() return Auctionator.API.v1.GetAuctionPriceByItemLink end,
@@ -34,6 +39,26 @@ local LIST = {
         more = function(item)
             item.age = Auctionator.API.v1.GetAuctionAgeByItemLink("Murgold", item.link)
             history(item)
+        end },
+    { key = "tsm", folder = "TradeSkillMaster", name = "TSM", more = plain,
+        call = function() return TSM_API.GetCustomPriceValue end,
+        price = function(item)
+            local text = type(item) == "number" and "i:" .. item or TSM_API.ToItemString(item)
+            return text and TSM_API.GetCustomPriceValue("DBMinBuyout", text)
+        end },
+    { key = "auctioneer", folder = "Auc-Advanced", name = "Auctioneer", estimate = true,
+        call = function() return AucAdvanced.API.GetMarketValue end,
+        price = function(item)
+            local link = type(item) == "number" and select(2, C_Item.GetItemInfo(item)) or item
+            return type(link) == "string" and AucAdvanced.API.GetMarketValue(link) or nil
+        end },
+    { key = "profiteer", folder = "ForeverProfiteer", name = "Profiteer",
+        call = function() return ForeverProfiteer.Market.Current end,
+        price = function(item) return (ForeverProfiteer.Market.Current(number(item))) end,
+        more = function(item)
+            plain(item)
+            local _, listed, seconds = ForeverProfiteer.Market.Current(number(item.link))
+            item.listed, item.age = listed, math.floor(seconds / 86400)
         end },
 }
 local AUCTIONATOR = LIST[1]

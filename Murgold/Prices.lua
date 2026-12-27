@@ -57,7 +57,7 @@ function Prices.read(item, farm)
     local ok, price = Sources.price(source, item.link)
     if not ok then return true end -- it keeps what is known
     item.ah, item.age, item.usual, item.days, item.listed, item.base = price, nil, nil, nil, nil, nil
-    if price then pcall(source.more, item) end
+    if price and source.more then pcall(source.more, item) end
     return true
 end
 

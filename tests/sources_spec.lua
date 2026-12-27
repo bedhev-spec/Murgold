@@ -1,0 +1,125 @@
+-- The addons that tell the auction prices: which one a farm takes, and that it never has prices of two. Run from the repository root: python tests/run_tests.py
+-- Simulated addons, as their pages and code describe them: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, has, world, link = T.C, T.same, T.has, T.world, T.link
+local ns
+LOOT_ITEM_SELF, Enum.LootSlotType = "Vous recevez le butin : %s.", { Item = 1, Money = 2 }
+
+-- By id: class, quality, level, bind, vendor price. away: the client has not loaded it
+local goods = {}
+for id = 1, 40 do goods[id] = { 7, 1, 10, 0, id } end
+goods[20] = { 4, 3, 40, 1, 500 } -- bound
+goods[21] = { 4, 3, 40, 2, 100 } -- blue armor, that gives a shard
+local SHARD = 903; goods[SHARD] = { 7, 3, 40, 0, 0 }
+local function idof(item) return tonumber(tostring(item):match("item:(%d+)") or item) end
+C_Item.GetItemInfo = function(item) local g = goods[idof(item)]; if g and not g.away then return "Objet", link(idof(item), "Objet"), g[2], g[3], 1, "", "", 1, "", 1, g[5], g[1], 0, g[4] end end
+
+-- Each addon with its prices by id. asked: how many questions it had
+local asked, prices = {}, {}
+local function answer(name, item) asked[name] = (asked[name] or 0) + 1; return prices[name][idof(item)] end
+local MAKE = {
+    Auctionator = function() Auctionator = { API = { v1 = { GetAuctionPriceByItemLink = function(_, item) return answer("Auctionator", item) end, GetAuctionPriceByItemID = function(_, id) return answer("Auctionator", id) end, GetAuctionAgeByItemLink = function() return 2 end } },
+        Constants = { DisenchantingProbability = { [4] = { [3] = { { 1, 65, 100, 1, SHARD } } } } } } end,
+    TradeSkillMaster = function() TSM_API = { ToItemString = function(item) assert(type(item) == "string"); return idof(item) ~= 30 and "i:" .. idof(item) or nil end, GetCustomPriceValue = function(source, text) assert(source == "DBMinBuyout"); return answer("TradeSkillMaster", tostring(text):gsub("^i:", "")) end } end,
+    ["Auc-Advanced"] = function() AucAdvanced = { API = { GetMarketValue = function(item) assert(item:find("|Hitem:")); return answer("Auc-Advanced", item), 5 end } } end,
+    ForeverProfiteer = function() ForeverProfiteer = { Market = { Current = function(id) assert(type(id) == "number"); return answer("ForeverProfiteer", id), 7, 3 * 86400 + 5 end } } end,
+}
+local GLOBAL = { Auctionator = "Auctionator", TradeSkillMaster = "TSM_API", ["Auc-Advanced"] = "AucAdvanced", ForeverProfiteer = "ForeverProfiteer" }
+local ORDER, KEY = { "Auctionator", "TradeSkillMaster", "Auc-Advanced", "ForeverProfiteer" }, { TradeSkillMaster = "tsm", ["Auc-Advanced"] = "auctioneer", ForeverProfiteer = "profiteer" }
+-- Only these addons, each with its prices.
+local function addons(list)
+    asked, prices, C.addons = {}, {}, {}
+    for folder, name in pairs(GLOBAL) do _G[name] = nil; if list[folder] then prices[folder], C.addons[folder] = list[folder], true; MAKE[folder]() end end
+end
+
+local function login(save) MurgoldDB = save; T.load(true); ns = T.ns(); C.wait(5) end
+local function reload() C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3) end
+local function got(...) for _, id in ipairs({ ... }) do C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(link(id, "Objet " .. id))) end end
+local function run() return ns.Recorder.current() end
+local function start(...) SlashCmdList.MURGOLD("rec"); got(...); C.wait(1); return run() end
+local function frames(n) for _ = 1, n do C.wait(.1) end end
+local function stop() local farm = run(); C.wait(2); SlashCmdList.MURGOLD("rec"); same(run(), nil); same(MurgoldDB.runs[#MurgoldDB.runs], farm); return farm end
+-- The addon of a farm and its prices, in the order of its loot.
+local function told(farm) local list = {}; for i, item in ipairs(farm.items) do list[i] = tostring(item.ah or "-") end; return (farm.noAH and "none" or farm.source or "first") .. " " .. table.concat(list, " ") end
+
+-- The first of those that are there, and a farm of Auctionator is saved as before
+for i, folder in ipairs(ORDER) do
+    local list = {}; for j = i, 4 do list[ORDER[j]] = { [1] = j * 100, [2] = j * 100 + 1 } end
+    addons(list); login(); start(1, 2); local want = (KEY[folder] or "first") .. " " .. i * 100 .. " " .. i * 100 + 1; same(told(run()), want, "in progress"); local farm = stop(); frames(5); same(told(farm), want, folder); same(farm.source, KEY[folder]); same(farm.noAH, nil)
+    for j = i + 1, 4 do same(asked[ORDER[j]], nil, ORDER[j] .. " is not asked") end
+end
+addons({}); login(); start(1); same(told(run()), "none -"); same(told(stop()), "none -"); same(ns.Farms.priced(MurgoldDB.runs[1]), false)
+-- One that has no price for this loot leaves it to the next one; a bound item does not decide. When nobody has any, the first one
+addons({ Auctionator = {}, TradeSkillMaster = {}, ForeverProfiteer = { [2] = 50 } }); login(); start(1, 2); same(told(run()), "profiteer - 50"); same(told(stop()), "profiteer - 50")
+addons({ Auctionator = { [20] = 9 }, TradeSkillMaster = { [1] = 5 } }); login(); start(20, 1); same(told(run()), "tsm - 5"); same(told(stop()), "tsm - 5")
+addons({ TradeSkillMaster = {}, ForeverProfiteer = {} }); login(); start(1); local farm = stop(); same(told(farm), "tsm -"); same(ns.Farms.priced(farm), true)
+-- One before it has a price for something new: all the prices are its own now, also where it has none
+addons({ Auctionator = { [2] = 70 }, TradeSkillMaster = { [1] = 5, [2] = 6, [3] = 7 } }); login(); start(1); same(told(run()), "tsm 5"); got(3); same(told(run()), "tsm 5 7"); got(2); same(told(run()), "first - - 70"); got(3); same(told(run()), "first - - 70"); same(told(stop()), "first - - 70")
+addons({ TradeSkillMaster = { [1] = 5 }, ForeverProfiteer = { [2] = 9 } }); login(); start(1, 2); same(told(run()), "tsm 5 -", "one after it is not asked"); same(asked.ForeverProfiteer, nil); same(told(stop()), "tsm 5 -")
+-- TSM has its prices a moment after the login: they are all back with the next loot
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1); local ready = prices.TradeSkillMaster; prices.TradeSkillMaster = {}; reload(); same(told(run()), "first -"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
+-- What it says at Stop is what counts, not what it said before
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2] = 80; same(told(stop()), "first - 80"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "first - 80", "a finished farm keeps its own")
+
+-- Another addon, or none, after a /reload in the middle of a farm. The same one: the prices stay until Stop
+local WAYS = { { { TradeSkillMaster = { [1] = 5 } }, "tsm 5 -" }, { { ForeverProfiteer = { [2] = 9 } }, "profiteer - 9" }, { {}, "none - -" }, { { Auctionator = {} }, "first 30 31", "first - -" }, { { Auctionator = { [1] = 40, [2] = 41 } }, "first 30 31", "first 40 41" } }
+for _, way in ipairs(WAYS) do
+    addons({ Auctionator = { [1] = 30, [2] = 31 } }); login(); start(1, 2); same(told(run()), "first 30 31"); addons(way[1]); reload(); same(told(run()), way[2]); same(ns.Farms.priced(run()), next(way[1]) ~= nil)
+    if not way[3] then for _, item in ipairs(run().items) do same(item.age, item.ah and way[2]:find("^prof") and 3 or nil, "nothing of the other one") end end
+    same(told(stop()), way[3] or way[2])
+end
+addons({ TradeSkillMaster = { [1] = 5 } }); login(); start(1); addons({ Auctionator = { [1] = 40 } }); reload(); same(told(run()), "first 40"); same(run().source, nil)
+addons({}); login(); start(1); addons({ TradeSkillMaster = { [1] = 5 } }); reload(); same(told(run()), "tsm 5", "none before"); same(told(stop()), "tsm 5")
+
+-- An item that the client loads after Stop has the price of the addon of its farm. So has one that a roll gives later
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1); goods[2].away = true; got(2); farm = stop(); same(farm.items[2].vendor, nil); prices.Auctionator[2], goods[2].away = 90, nil; C.wait(6); same(told(farm), "tsm 5 6"); same(farm.items[2].vendor, 2)
+goods[2].away = true; addons({}); login(); start(2); farm = stop(); addons({ Auctionator = { [2] = 90 } }); goods[2].away = nil; C.wait(6); same(told(farm), "none -"); same(farm.items[1].vendor, 2)
+do
+    addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [21] = 6 } }); login(); start(1); local corpse, blue = "Creature-0-1-1-1-7272-0000000001", link(21, "Objet", "0070dd")
+    function IsFishingLoot() return false end; function GetNumLootItems() return 1 end; function GetLootSourceInfo() return corpse, 1 end; function GetLootSlotType() return 1 end; function GetLootSlotInfo() return 1, "x", 1 end; function GetLootSlotLink() return blue end
+    C.fire("LOOT_READY", true); C.fire("LOOT_OPENED", true, false); C.fire("LOOT_CLOSED"); farm = stop(); prices.Auctionator[21] = 90; C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(blue)); same(told(farm), "tsm 5 6", "won after Stop"); function GetNumLootItems() return 0 end
+end
+
+-- Not the addon itself: another one under its global name, or one that has lost the function. Nobody asks it
+for _, folder in ipairs(ORDER) do
+    addons({ [folder] = { [1] = 5 } }); C.addons = {}; login(); start(1); same(told(stop()), "none -", folder); same(asked[folder], nil)
+    for _, broken in ipairs({ {}, { API = {}, Market = {} }, 5, false }) do addons({ [folder] = {}, ForeverProfiteer = folder ~= "ForeverProfiteer" and { [1] = 8 } or nil }); _G[GLOBAL[folder]] = broken or nil; login(); start(1); same(told(stop()), folder == "ForeverProfiteer" and "none -" or "profiteer 8", folder); C.addons.ForeverProfiteer = folder == "ForeverProfiteer"; C.wait(3); start(1); same(told(stop()), "none -", folder) end
+end
+-- An error at every question: the farm, Stop, the window and the bar go on, and the next addon is taken. An error at Stop only keeps the prices it told
+for _, folder in ipairs(ORDER) do
+    addons({ [folder] = {} }); setmetatable(prices[folder], { __index = function() error("broken") end }); login(); C.reported = {}; start(1, 21); ns.open("all"); C.wait(10); assert(has("Tanaris") and has("Stop farm")); MurgoldWindow:Hide(); farm = stop(); frames(5); same(told(farm), (KEY[folder] or "first") .. " - -", folder); assert(MurgoldResult:IsShown()); same(#C.reported, 0, folder)
+    if folder ~= "ForeverProfiteer" then prices.ForeverProfiteer, C.addons.ForeverProfiteer = { [1] = 8 }, true; MAKE.ForeverProfiteer(); C.wait(3); start(1); same(told(stop()), "profiteer 8", folder) end
+    addons({ [folder] = { [1] = 5 } }); login(); start(1); prices[folder] = setmetatable({}, { __index = function() error("broken") end }); farm = stop(); frames(5); same(told(farm), (KEY[folder] or "first") .. " 5", folder)
+end
+
+-- Only a positive number is a price, in whole copper
+for _, bad in ipairs({ 0, -5, .4, "12", 0 / 0, math.huge, true, {} }) do addons({ TradeSkillMaster = { [1] = bad, [2] = 12.7 } }); login(); start(1, 2); same(told(stop()), "tsm - 12", tostring(bad)) end
+-- What else each one knows. One price for all versions of an item is marked
+local BEAR = "|cff1eff00|Hitem:5::::::1205:77:42::::::|h[Objet de l'ours]|h|r"
+for _, folder in ipairs(ORDER) do
+    addons({ [folder] = { [1] = 5, [5] = 6 } }); login(); start(1); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(BEAR)); farm = stop(); frames(5); local one, bear = farm.items[1], farm.items[2]; same(told(farm), (KEY[folder] or "first") .. " 5 6")
+    same(one.age, ({ Auctionator = 2, ForeverProfiteer = 3 })[folder], folder); same(one.listed, folder == "ForeverProfiteer" and 7 or nil, folder); same(one.base, nil, folder); same(bear.base, (folder == "TradeSkillMaster" or folder == "ForeverProfiteer") and true or nil, folder)
+end
+-- TSM does not know this link: no question
+addons({ TradeSkillMaster = { [30] = 5 } }); login(); start(30); same(told(stop()), "tsm -"); same(asked.TradeSkillMaster, nil)
+
+-- Disenchant: only Auctionator knows the chances, the prices of the materials are of the addon of the farm
+local function de() local list = MurgoldDB.runs[1].items[1].de; return list and table.concat(list, " ") end
+addons({ Auctionator = { [SHARD] = 1000 }, TradeSkillMaster = { [21] = 5, [SHARD] = 2000 } }); login(); start(21); stop(); same(told(MurgoldDB.runs[1]), "tsm 5"); same(de(), "100 1 903 2000")
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); login(); start(21); stop(); same(de(), "100 1 903 3000", "by the link of the material")
+addons({ Auctionator = {}, TradeSkillMaster = { [21] = 5, [SHARD] = 2000 } }); C.addons.Auctionator = nil; login(); start(21); stop(); same(de(), "", "a stand-in has none")
+
+-- Auctioneer computes each price: never more than three items in one frame at Stop. The others all at once
+for _, folder in ipairs(ORDER) do
+    local list, ids = {}, {}; for id = 1, 10 do list[id], ids[id] = 100 + id, id end
+    addons({ [folder] = list }); login(); start((table.unpack or unpack)(ids)); for id = 1, 10 do list[id] = 200 + id end; asked = {}; farm = stop()
+    if folder == "Auc-Advanced" then
+        same(asked[folder], 3); same(told(farm), "auctioneer 201 202 203 104 105 106 107 108 109 110"); assert(T.chat[#T.chat]:find("farm terminé")); for i = 1, 3 do C.wait(.01); same(asked[folder], math.min(10, 3 + 3 * i)) end
+    end
+    same(told(farm), (KEY[folder] or "first") .. " 201 202 203 204 205 206 207 208 209 210"); same(ns.Run.totals(farm).ah, 1945, "the totals know"); C.wait(9); same(asked[folder], folder == "ForeverProfiteer" and 20 or 10)
+end
+
+-- A farm of an older version is one of Auctionator, or of nobody; a name that this version does not know changes nothing
+for _, one in ipairs({ { {}, "Auctionator" }, { { source = "tsm" }, "TSM" }, { { noAH = true } }, { { source = "other" } } }) do local of = ns.Sources.of(T.farm(1, "Tanaris", "world", 9, 3600, one[1])); same(of and of.name, one[2]) end
+
+print("ok")
