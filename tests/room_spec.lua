@@ -102,12 +102,20 @@ local function tour(language, theme)
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
     open(keep(13, 5, { items = {}, ev = { 1, 1, 0, 500 }, party = { [5] = 3600 } })); see("first in a group"); open(farm(14, "Uldaman", "dungeon", 4, 3600)); see("first here"); open(farm(15, "Uldaman", "dungeon", 3, 100, { ev = {} })); see("short")
     open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
+    -- The gear: each best one, each reason, and amounts as wide as they get
+    local de, gear, taken = { 40, 1, 901, 12345, 35, 2, 901, 12345, 20, 1, 902, 234567, 5, 1, 903, 987654 }, {}, {}
+    for i, one in ipairs({ { ah = 2345678, vendor = 123456, de = de }, { vendor = 222222, de = de }, { vendor = 88888, unsellable = true, de = de }, { vendor = 100000, de = de }, { vendor = 12345, ah = 54321, de = {} }, { vendor = 12345, ah = 54321, de = { 100, 1, 901, 0 } }, { vendor = 11111, ah = 9999, de = de },
+        { vendor = 23456, ah = 34567, de = de }, { vendor = 1234, ah = 54321, de = { 100, 1, 903, 987654 } }, { vendor = 12, ah = 99, de = { 50, 1, 901, 9, 50, 1, 902, 8888 } } }) do
+        one.link = T.link(30 + i, "Heaume", "0070dd"); gear[i] = one; for _, v in ipairs({ 60 * i, 1, i, i }) do taken[#taken + 1] = v end
+    end
+    open(keep(17, 1.5, { items = gear, ev = taken, enchanter = false }), "compare"); see("compare"); press("See the chances"); see("chances"); press("Back"); C.wait(1)
+    for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
 
     -- In progress: the bar, each offer, the graph
-    press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); C.escape()
+    press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Compare"); see("compare, in progress"); press("Summary"); C.escape()
     for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
         run.offer = offer; C.wait(1); see("offer " .. i)
     end

@@ -61,6 +61,7 @@ PlaceArt.lua
 RouteMap.lua
 WayPage.lua
 FarmPage.lua
+ComparePage.lua
 EnemyPage.lua
 DungeonGraph.lua
 DungeonPage.lua

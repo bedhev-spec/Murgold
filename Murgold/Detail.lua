@@ -1,8 +1,8 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, SessionPage, EnemyPage or DungeonPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, ComparePage, SessionPage, EnemyPage or DungeonPage.
 local _, ns = ...
 local Skin, Controls, Canvas, Plot, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
-local DungeonPage, Dungeons, Run, PlaceArt, L = ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt, ns.L
+local ComparePage, DungeonPage, Dungeons, Run, PlaceArt, L = ns.ComparePage, ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt, ns.L
 local Detail = {}
 ns.Detail = Detail
 
@@ -10,12 +10,12 @@ local WIDTH, COLUMN = ns.Blocks.WIDTH, ns.Blocks.COLUMN
 local INSET = 10 -- of the amounts, in a frame
 local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
-local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
+local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = ComparePage.tab }
 
 local pane, view, head, sums, body, bin, gate, empty
 local at -- sizes of the theme
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
+local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Compare") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -73,7 +73,8 @@ function Detail.draw()
     if not of then return end
     local onDays = onSessions and State.long()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
-    local loot = page == FarmPage.loot
+    local compare = page == ComparePage.tab
+    local loot = compare or page == FarmPage.loot -- without the amounts, and with a line at the bottom
     local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or FarmPage.figures
     local live = of == Recorder.current() or of == Purse.current()
     gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
@@ -116,7 +117,9 @@ function Detail.draw()
             c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - 24)
         end
         c:rect(0, at.tabs + 30, WIDTH, 1, "line")
-        if loot then
+        if compare then
+            c:text(L("Never counted in the gold of this farm."), 0, LOW - 10, 13, "muted")
+        elseif loot then
             local sum, _, ah = Farms.numbers(of)
             c:text(ah and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
             c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
@@ -134,7 +137,7 @@ function Detail.draw()
     if not loot then top = low + 6 end
     Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
-        local mine = not alone and (one.field == "sesTab") == onSessions
+        local mine = not alone and (one.field == "sesTab") == onSessions and not (one.value == "compare" and MurgoldDB.noCompare)
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
