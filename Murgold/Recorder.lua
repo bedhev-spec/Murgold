@@ -44,7 +44,10 @@ local function checkPlace()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if left and place == "" then return onPlace() end -- until the zone has its name
-    if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then run.kind, run.place, run.instance, left = kind, place, instance, nil end
+    if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
+        run.kind, run.place, run.instance, left = kind, place, instance, nil
+        Run.changed(run) -- it may have loot already: the lists show where
+    end
     Offers.place(run, inside, kind ~= "dungeon")
 end
 function onPlace()

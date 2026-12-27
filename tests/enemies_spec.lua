@@ -88,4 +88,12 @@ for i = 3, 40 do MurgoldDB.runs[i] = farm(i, "Lieu " .. i, "world", i, 3600, { f
 ns.Run.changed(run); C.wait(10); press("Or %(HV%)", "Bête1"); local bar; C.each(function(w) if w.kind == "Slider" then bar = w end end)
 bar:SetValue(100); ns.Run.changed(run); C.wait(10); same(bar:GetValue(), 100); press("Bête2"); same(bar:GetValue(), 0)
 
+-- Out of a dungeon without loot, then loot before the game tells the place: the enemy is where the farm is
+do
+    local world = T.world
+    MurgoldDB.runs = {}; ns.Run.changed(run); world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1)
+    local now = ns.Recorder.current(); same(now.place, "Uldaman"); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false)
+    ns.Run.add(now, 1, ns.Run.source(now, 7272), 0, 50); same(Enemies.get(7272).places[1][1], "Uldaman"); C.wait(3); same(now.place, "Tanaris"); same(Enemies.get(7272).places[1][1], "Tanaris")
+end
+
 print("ok")
