@@ -51,6 +51,10 @@ end
 local forever, old = tour(nil)
 local modern, new = tour("modern")
 
+-- Forever: the coin of the logo fills the ring of the client's frame. Its place in the art of 256: centre 118, 148, radius 101. The ring, measured on a screenshot: centre 25, 21, radius 24 inside, 29 outside.
+local size, x, y = unpack(ns.Forever.badge); local cx, cy, radius = x + (118.2 / 256 - .5) * size, -y + (147.7 / 256 - .5) * size, 100.6 / 256 * size
+assert(math.abs(cx - 24.8) < .5 and math.abs(cy - 20.8) < .5 and radius > 24.4 and radius < 28.9, cx .. " " .. cy .. " " .. radius)
+
 -- Same words at the same heights: only the look changes
 same(#forever, #modern); for i, place in ipairs(forever) do same(modern[i], place) end
 -- Nothing of one theme in the other
