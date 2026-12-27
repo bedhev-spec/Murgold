@@ -70,7 +70,14 @@ function Sessions.farms(of)
         end
         found[#found + 1] = farm
     end
-    for _, run in ipairs(MurgoldDB.runs) do look(run, run.seconds) end
+    local runs, first = MurgoldDB.runs, 1 -- in order of their end: the ones before the session are not read
+    for i = #runs, 1, -1 do
+        if runs[i].stop <= of.start then
+            first = i + 1
+            break
+        end
+    end
+    for i = first, #runs do look(runs[i], runs[i].seconds) end
     if active then look(active, seconds) end
     return found
 end

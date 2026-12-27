@@ -139,6 +139,7 @@ same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er 
 MurgoldDB.sessions = { session("Jaina", "Player-2", 5, 300) }; local last = MurgoldDB.sessions[1]
 local function clocked(from) return farm(1, "X", "world", 0, 60, { guid = "Player-2", start = last.start + from, stop = last.start + from + 60, clock = { 0, last.start + from } }) end
 MurgoldDB.runs = { clocked(-100), clocked(10), clocked(700) }; same(#ns.Sessions.farms(last), 1); MurgoldDB.runs[1] = clocked(-30); same(#ns.Sessions.farms(last), 2)
+local unread = setmetatable({ stop = last.start }, { __index = function(_, key) error("read: " .. key) end }); MurgoldDB.runs = { unread, unread, clocked(10) }; same(#ns.Sessions.farms(last), 1, "older farms are not read")
 MurgoldDB.runs = { farm(1, "X", "world", 0, 120, { guid = "Player-2", start = last.start + 10, stop = last.start + 5060, clock = { 0, last.start + 10, 60, last.start + 5000 } }) }; same(ns.Sessions.farms(last)[1].to, 70, "the part played after a new login is not in it")
 
 -- No auction prices: one line and one name, in the small graph and in the large one
