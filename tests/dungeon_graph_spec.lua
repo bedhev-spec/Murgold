@@ -107,8 +107,8 @@ show(flat(5, 50000)); local calls, real = 0, ns.Plot.new; ns.Plot.new = function
 ns.Window.draw(); Run.version = Run.version + 1; ns.Window.draw(); same(calls, 0); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(calls, 1); C.press("Farm par farm"); same(calls, 2); C.press("Sessions"); calls = 0; C.press("Donjons"); same(calls, 0); ns.Plot.new = real
 -- The loot of the farm in progress adds nothing up again for the dungeons; its end does, and so does a price changed in a finished farm
 do
-    show(flat(5, 50000)); T.C.wait(6); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("places"); ns.Window.draw(); local typical, sums = Run.typical, 0; Run.typical = function(...) sums = sums + 1; return typical(...) end
-    for _ = 1, 5 do C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3) end; same(sums, 0, "at each loot"); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(sums, 1, "a finished farm"); SlashCmdList.MURGOLD("rec"); ns.open("places"); ns.Window.draw(); assert(sums > 1, "the end"); Run.typical = typical
+    show(flat(5, 50000)); T.C.wait(6); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("places"); ns.Window.draw(); local typical, together, sums = Run.typical, ns.Finds.together, 0; Run.typical = function(...) sums = sums + 1; return typical(...) end; ns.Finds.together = function(...) sums = sums + 1; return together(...) end
+    for _ = 1, 5 do C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3) end; same(sums, 0, "at each loot"); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(sums, 2, "a finished farm"); SlashCmdList.MURGOLD("rec"); ns.open("places"); ns.Window.draw(); assert(sums > 1, "the end"); Run.typical, ns.Finds.together = typical, together
 end
 -- Thousands of loots: the graph keeps no more points than it has pixels, and the last amount is right
 do

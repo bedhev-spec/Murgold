@@ -110,8 +110,10 @@ local function readWindow()
                 seen[guid] = true
                 local _, id = Read.source(guid)
                 if id then -- learned now, while the corpse is there
+                    local name, rare = MurgoldDB.npc[id], MurgoldDB.rare[id]
                     Read.npcName(id, guid)
                     Read.learnRare(id, guid)
+                    if name ~= MurgoldDB.npc[id] or rare ~= MurgoldDB.rare[id] then Run.past = Run.past + 1 end -- a finished farm may have it without its name
                 end
             end
         end

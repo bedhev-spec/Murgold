@@ -86,9 +86,12 @@ function Detail.draw()
         c:text(title, 0, at.name, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if at.line then c:rect(0, at.line, WIDTH, 1, "line") end
         if onEnemies then
-            c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
+            local count = c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
             local place = #of.places == 1 and of.places[1][1]
-            if place then c:text(place, math.min(second, WIDTH - Plot.width(place, 13)), at.about, 13, "body") end -- a long name starts more to the left
+            if place then -- a long name starts more to the left
+                local x = math.max(math.ceil(count:GetStringWidth()) + 10, math.min(second, WIDTH - math.ceil(Plot.width(place, 13))))
+                c:text(place, x, at.about, 13, "body", "LEFT", WIDTH - x)
+            end
             return
         end
         if onPlaces then
