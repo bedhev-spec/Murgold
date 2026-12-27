@@ -1,0 +1,71 @@
+-- The picture of the place behind the top of the card, and the amounts that stay over it. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, has, at, farm = T.C, T.same, T.has, T.at, T.farm
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open()
+local ns = T.ns()
+local State = ns.State
+MurgoldDB.npc = { [1] = "Troll" }
+local FROM = { { npc = 1, looted = 5 } }
+local function made(id, place, kind, more)
+    local run = farm(id, place, kind, 100 - id, 3600, { ev = { 60, 1, 0, 1000 * id }, from = FROM, items = {}, boss = {} })
+    for key, value in pairs(more or {}) do run[key] = value end
+    return run
+end
+local monastery, unknown = made(1, "Monastère", "dungeon", { instance = 189 }), made(2, "Alcaz", "dungeon", { instance = 2994 })
+local wide, bare = made(3, "Tanaris", "world", { zones = { [1449] = 50, [1446] = 300, [5] = 20 } }), made(4, "Ailleurs", "world", { zones = { [5] = 300 } })
+MurgoldDB.runs = { monastery, unknown, wide, bare }; ns.Run.changed(monastery)
+
+-- What is drawn there: the pieces that fade, and the flat ground
+local plot = ns.Skin.color.plot
+local function seen()
+    local art, ground, mask = {}, nil, nil
+    C.each(function(w)
+        if w.kind == "Texture" and w.layer == "BACKGROUND" and C.box(w)[1] > C.box(MurgoldWindow)[1] + 600 then
+            if w.mask then art[#art + 1], mask = w, w.mask elseif w.color and w.color[1] == plot[1] and w.color[2] == plot[2] and w.sub == 4 then ground = w end
+        end
+    end, MurgoldWindow)
+    return art, ground, mask
+end
+local function open(run, tab) State.farm(run); C.press(tab or "Résumé") end
+
+-- A dungeon: its picture, over the ground of the card, from the title to below the amounts
+open(monastery); local art, ground, mask = seen(); same(#art, 1); same(art[1].file, "Interface\\LFGFrame\\UI-LFG-BACKGROUND-ScarletMonastery"); same(ground, nil)
+same(mask.file, "Interface\\AddOns\\Murgold\\Media\\Fade"); local box, fade = C.box(art[1]), C.box(mask)
+local function under(text, index) local b = C.box(select(3, C.find(text, index))); return b[2] + b[4] end
+assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au cours du farm")[2], "ends between the amounts and the page"); assert(box[1] <= fade[1] and box[1] + box[3] >= fade[1] + fade[3] and box[2] <= fade[2] and box[2] + box[4] >= fade[2] + fade[4], "fills all that the fade shows")
+-- The other tab: the same picture in the same place, only shorter
+C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); for i = 1, 4 do same(C.box(art[1])[i], box[i]) end; assert(C.box(mask)[4] < fade[4] and C.box(mask)[2] + C.box(mask)[4] <= at("Qui a rapporté")[2])
+
+-- Every line there can be under the amounts: the fade still ends inside the picture
+local before = made(0, "Monastère", "dungeon", { instance = 189 }); MurgoldDB.runs = { before, monastery, unknown, wide, bare }
+monastery.items, monastery.repair = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, 40; ns.Run.changed(monastery); open(monastery); assert(has("1 objet sans prix HV, au prix vendeur") and has("1 objet au prix vendeur, à ta demande") and has("Réparations") and has("/ h la dernière fois"))
+art, ground, mask = seen(); assert(under("Réparations") > C.box(art[1])[2] + C.box(art[1])[4], "the lines go lower than the picture"); same(C.box(mask)[4], C.box(art[1])[4]); MurgoldDB.runs = { monastery, unknown, wide, bare }; monastery.items, monastery.repair = {}, 0; ns.Run.changed(monastery)
+
+-- A dungeon without a picture, or an old farm that does not know which one: a flat ground behind the amounts, nothing over the loot
+for _, instance in ipairs({ 2994, false }) do
+    unknown.instance = instance or nil; open(unknown); art, ground = seen(); same(#art, 0); local flat = C.box(ground); assert(flat[2] <= at("Or estimé avec HV")[2] and flat[2] + flat[4] >= under("par heure") and flat[2] + flat[4] < at("Or au cours du farm")[2]); C.press("Butin"); art, ground = seen(); same(#art, 0); same(ground, nil)
+end
+
+-- The open world: the map of the zone that lasted longest, wider than the card. Drawn once, also when the page is drawn again
+local each, drawn = ns.MapArt.each, {}; ns.MapArt.each = function(map, ...) drawn[#drawn + 1] = map; return each(map, ...) end
+open(wide); art, ground, mask = seen(); same(#art, 12); same(ground, nil); same(table.concat(drawn, " "), "1446"); ns.Window.draw(); ns.Window.draw(); same(#drawn, 1); same(art[1].file, 144601)
+local left, right, low = math.huge, 0, 0; for _, tile in ipairs(art) do local b = C.box(tile); left, right, low = math.min(left, b[1]), math.max(right, b[1] + b[3]), math.max(low, b[2] + b[4]); assert(tile.sub >= 4 and tile.tint[1] < 1) end; fade = C.box(mask); assert(left <= fade[1] and right >= fade[1] + fade[3] and low >= fade[2] + fade[4])
+wide.zones = { [1449] = 300, [1446] = 300 }; ns.Window.draw(); same(#drawn, 1, "of two that lasted as long, always the same one")
+-- A zone without a picture; a farm just begun
+open(bare); art, ground = seen(); same(#art, 0); assert(ground); bare.zones = {}; ns.Window.draw(); art, ground = seen(); same(#art, 0); assert(ground)
+-- An error of the game there: told once, the page is whole
+C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each
+
+-- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
+State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))
+State.set("page", "places"); State.set("place", ns.Run.spot(unknown)); art, ground = seen(); same(#art, 0); assert(ground); State.set("place", ns.Run.spot(monastery)); art = seen(); same(#art, 1)
+C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); C.press("Toutes ses sessions"); art, ground = seen(); same(#art, 0); assert(ground)
+
+-- The amounts do not scroll with the page, and what explains them still answers
+for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name = "Chef " .. index } end; monastery.seconds = 100; ns.Run.changed(monastery); open(monastery)
+local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 600 then view = w end end, MurgoldWindow)
+local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
+C.move(C.find("par heure")); assert(T.tooltip():find("5 minutes"), T.tooltip())
+
+print("ok")

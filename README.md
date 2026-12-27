@@ -18,9 +18,9 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 ### A farm
 
-1. Click **Start farm** in the window, or type `/murgold rec`. You can put it in a macro.
+1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
-3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window, start another farm or are asked at the entrance of a dungeon; chat only keeps one line.
+3. Click **Stop farm** in the window or on the bar, Shift+click the minimap button again, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, what you gathered, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window, start another farm or are asked at the entrance of a dungeon; chat only keeps one line.
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
@@ -31,7 +31,7 @@ While you farm, a small bar shows the place, the time and the gold so far with a
 
 After a new login, it also asks whether to go on with a farm that was not stopped. **Continuer** closes the question and the farm goes on.
 
-When you enter a dungeon alone and no farm is in progress, a small panel asks whether to start one. It asks once for each visit, and never after a login or a `/reload` inside. Drag it to move it. It does not ask with the gamepad interface. To turn it off, choose **Ne rien demander** in **Réglages**.
+When you enter a dungeon alone and no farm is in progress, a small panel asks whether to start one. It asks once for each visit, and never after a login or a `/reload` inside. Drag it to move it. It does not ask with the gamepad interface. To turn it off, clear **Proposer un farm à l'entrée d'un donjon** in **Réglages**.
 
 ### The gold of a session
 
@@ -42,19 +42,25 @@ This needs no button. From login to logout, Murgold adds up what your character 
 
 A `/reload` does not end a session. Each character has its own.
 
+### A picture over plants and ore
+
+Check **Montrer une image sur les plantes et les minerais** in **Réglages** to see a medallion over the plant or the ore near you. It is off by default. The game tells addons about one object only, the one its interact key would pick: so there is one picture at a time, about 15 yards away at most, and it is no radar.
+
+While it is on, Murgold turns on the game's interact key and its icons, and lets it search further, all around you. These are temporary values: your own settings are never written. They wait for the end of a fight, and give way while you fish or channel a spell, for the addons that help with fishing. With the gamepad interface, or when the sparkles, beams or one-key fishing of Blackthornes_Farmer are on, Murgold does nothing.
+
 ### The window
 
 `/murgold` or the button on the minimap opens it. The page in **Options → AddOns** opens it on **Réglages**. Drag its title, or the minimap button, to move it.
 
-- **Sessions**: what each session earned and spent, its result, its gold over time and by reason. **Toutes ses sessions** shows the gold of this character over 30 days, 3 months, 1 year or everything: the gold owned, and what was earned and spent per day, week or month. The button **Tous les personnages**, over the list, shows the same for all your characters together, and who has the gold. **Revenir à la session** or a click on a session goes back.
+- **Sessions**: what each session earned and spent, its result, its gold over time and by reason, its farms, and the sessions before it: click one to open it. **Toutes ses sessions** shows the gold of this character over 30 days, 3 months, 1 year or everything: the gold owned, and what was earned and spent per day, week or month. The button **Tous les personnages**, over the list, shows the same for all your characters together, and who has the gold. **Revenir à la session** or a click on a session goes back.
 - **Sessions** and **Donjons** have a search over the list, for a character or a dungeon: any part of the name, without capitals or accents. The cross empties it, Escape leaves the field.
-- **Tous les farms**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour; a second click on a column turns the list round. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. In the open world it also shows your route on the map and the time spent in each zone; in a dungeon, the bosses you killed and what they gave. From the fourth farm in the same place, it also shows the usual gold per hour there, from the 20 latest farms before it. Farms alone and in a group are kept apart.
-- **Donjons**: one line for each dungeon you farmed, the best gold per hour first, so you see which one is worth it. Alone and in a group are two lines. Each wing of Scarlet Monastery has its own, named after its last boss. The amounts are the usual ones of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. The detail also shows the average, lucky finds included, a graph with one bar per farm, and the latest farms: click one to open it. The small dungeon button on a farm goes the other way.
-- **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave. A click on an enemy of a farm opens it here.
+- **Tous les farms**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour; a second click on a column turns the list round. A farm shows its gold with auction and vendor prices, and its gold over time. With a boss or a rare, **Résumé** tells it in order: each boss or rare with what it left, and the other large finds. Otherwise it shows your best finds. At the bottom, your farms in the same place. **Butin** shows who gave the gold, then each item and where it sells best. In these lists, a gold dragon marks a boss, a silver one a rare; a rare is recognised when its corpse is your target, or under the mouse, as you open it. **Récolte et coffres** holds plants, ore, fish, hides and chests, with their total. In the open world a map shows your route, where the gold fell and the best finds, and the time spent in each zone when there are several. From the fourth farm in the same place, it also shows the usual gold per hour there, from the 20 latest farms before it. Farms alone and in a group are kept apart.
+- **Donjons**: one line for each dungeon you farmed, the best gold per hour first, so you see which one is worth it. Alone and in a group are two lines. Each wing of Scarlet Monastery has its own, named after its last boss. The amounts are the usual ones of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. The detail also shows the average, lucky finds included, a graph with one bar per counted farm, once there are three, the best finds, who brings in the gold, and the latest farms: click one to open it. The small dungeon button on a farm goes the other way.
+- **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave, its hide included. A click on an enemy of a farm opens it here.
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
-- Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then click **Recharger** there, out of combat.
+- Two themes: **Murgold**, flat and dark, the default one, and **Forever**, like the game. Choose one in **Réglages**, then click **Recharger** there, out of combat.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
-- **Réglages** also shows the version of Murgold.
+- **Réglages** can also hide the minimap button (clear **Afficher le bouton de la minicarte**), and shows the version of Murgold and its commands.
 - The bin deletes a finished farm or session, after asking you to confirm.
 
 ## How the gold of a farm is counted

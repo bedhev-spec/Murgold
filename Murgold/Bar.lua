@@ -44,10 +44,10 @@ local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     bar:SetSize(WIDTH, 42)
     bar:SetFrameStrata("MEDIUM")
-    Skin.art.panel(bar, "bar")
+    Skin.panel(bar, "bar")
     Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
 
-    Skin.art.light(bar):SetPoint("CENTER", bar, "LEFT", 17, 0)
+    Skin.try(function() Skin.art.light(bar):SetPoint("CENTER", bar, "LEFT", 17, 0) end)
 
     local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
         local _, seconds = Recorder.current()
@@ -128,10 +128,10 @@ function Bar.refresh()
         return
     end
     if not bar then build() end
+    bar:Show() -- with its Stop button, before anything that can fail
     bar.place:SetText(run.place)
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))
-    bar:Show() -- with its Stop button, before the parts that ask more from the game
     local open, tall = MurgoldDB.graph, 0
     if open then
         graph = graph or BarGraph.new(bar)

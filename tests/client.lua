@@ -110,9 +110,14 @@ end
 function R:Show() self:SetShown(true) end
 function R:Hide() self:SetShown(false) end
 function R:GetParent() return self.parent end
+function R:SetParent(parent)
+    for i, kid in ipairs(self.parent.kids) do if kid == self then table.remove(self.parent.kids, i) break end end
+    self.parent = parent; parent.kids[#parent.kids + 1] = self
+end
 
 local T = kinds.Texture
 function T:SetTexture(file) self.file, self.atlas, self.color = file, nil, nil end
+function T:GetTextureFilePath() return self.file end
 function T:SetAtlas(name, sized)
     self.atlas, self.file, self.color, self.coord = assert(name), nil, nil, nil
     if sized then self.w, self.h = C.atlas(name).width, C.atlas(name).height end
@@ -125,6 +130,7 @@ function T:SetTextureSliceMargins(...) self.slice = { ... } end
 function T:ClearTextureSlice() self.slice = nil end
 function T:SetBlendMode(mode) self.blend = mode end
 function T:SetHorizTile() end
+function T:AddMaskTexture(mask) assert(mask.kind == "Texture" and mask.parent == self.parent); self.mask = mask end
 function T:SetVertTile() end
 function T:SetDesaturated() end
 function T:SetSnapToPixelGrid(on) self.snap = on end
@@ -163,6 +169,7 @@ function L:SetColorTexture(r, g, b, a) self.color = { r, g, b, a or 1 } end
 
 local W = kinds.Frame
 function W:CreateTexture(name, layer, template, sub) assert(not name and not template); return new("Texture", self, layer or "ARTWORK", sub) end
+function W:CreateMaskTexture() return new("Texture", self, "ARTWORK") end
 function W:CreateLine(name, layer) assert(not name); return new("Line", self, layer or "ARTWORK") end
 function W:CreateFontString(name, layer, font)
     assert(not name)
@@ -173,6 +180,8 @@ function W:CreateFontString(name, layer, font)
 end
 function W:RegisterEvent(name) self.events[name] = true end
 function W:UnregisterAllEvents() self.events = {} end
+function W:RegisterUnitEvent(name, unit) assert(unit == "player"); self.events[name] = true end
+function W:UnregisterEvent(name) self.events[name] = nil end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)
     local before = self.scripts[name]
@@ -249,6 +258,7 @@ function G:SetOwner(w) self.owner, self.lines = w, {} end
 function G:IsOwned(w) return self.owner == w and self.shown end
 function G:ClearLines() self.lines = {} end
 function G:SetText(text, r, g, b) assert(text and (not r or g and b)); self.lines = { text } end
+function G:SetHyperlink(link) self.lines = { "[" .. assert(link:match("|h%[(.-)%]|h")) .. "]" } end
 function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
 function G:AddDoubleLine(a, b) self.lines[#self.lines + 1] = a .. " = " .. plainText(assert(b)) end
 
@@ -259,8 +269,13 @@ function C.atlas(name)
     return ART[name] or { width = 40, height = 40 }
 end
 
+C.reported = {}
+function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
 UIParent = new("Frame")
 UIParent.level = 0
+Minimap = new("Frame")
+Minimap:SetSize(200, 200)
+Minimap:SetPoint("TOPRIGHT", UIParent)
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}
@@ -275,6 +290,7 @@ function CreateFrame(kind, name, parent, template)
 end
 C_Timer = { NewTicker = function(seconds, fn) C.tickers[#C.tickers + 1] = { every = seconds, fn = fn } end, After = function(seconds, fn) C.timers[#C.timers + 1] = { at = C.now + seconds, fn = fn } end }
 function GetTime() return C.now end
+function IsShiftKeyDown() return C.shift or false end
 function time(of) return of and os.time(of) or C.clock + math.floor(C.now) end
 function date(form, at) return os.date(form, math.floor(at or time())) end
 function GetCursorPosition() return C.mouse[1], 1080 - C.mouse[2] end
@@ -333,7 +349,7 @@ local function strata(w) while w do if w.strata then return STRATA[w.strata] end
 function C.under(x, y)
     local list = {}
     C.each(function(w)
-        if w.level and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
+        if w.level and w.mouse ~= false and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
             local b, inside, up = C.box(w), true, w.parent
             if x < b[1] or x > b[1] + b[3] or y < b[2] or y > b[2] + b[4] then inside = false end
             while up do -- a scroll view cuts what is outside

@@ -22,14 +22,14 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     for index, boss in ipairs(run.boss) do names[index] = { t = math.min(boss.t, length), name = boss.name or "Boss" } end
     local top, right, rows = 14, size.right, 0
     if big then top, right, rows = Plot.flags(names, length) end
-    local p = Plot.new(c, x, y, size, height, top, right, 0, math.max(a, 10000) * 1.06, length)
+    local p = Plot.new(c, x, y, size, height, top, right, 0, (a > 0 and math.max(a, 100) or 10000) * 1.06, length)
     Plot.times(p)
     if big then
         Plot.drawFlags(p, x, y, names, rows)
     else
         for _, boss in ipairs(names) do
             c:rect(p.x(boss.t), p.top, 1, p.bottom - p.top, "flag", 2)
-            c:glyph("down", p.x(boss.t) - 4, p.top - 9, 8, "caption")
+            c:badge(p.x(boss.t) - 7, p.top - 14, 14)
         end
     end
     Plot.steps(p, vendor, 4, function() return "vendor" end)

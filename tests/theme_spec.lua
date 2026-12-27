@@ -1,7 +1,7 @@
 -- The two looks: same parts, same places, each with its own art, colours and fonts. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
-local C, same, has, farm = T.C, T.same, T.has, T.farm
+local C, same, has, at, farm = T.C, T.same, T.has, T.at, T.farm
 local ns
 
 -- Both themes have every part and every colour, of the same kind
@@ -10,9 +10,22 @@ for _, pair in ipairs({ { ns.Forever, ns.Modern }, { ns.Modern, ns.Forever }, { 
     for name, one in pairs(pair[1]) do same(type(pair[2][name]), type(one), "in both: " .. name) end
 end
 for _, theme in ipairs({ ns.Forever, ns.Modern }) do for name, hex in pairs(theme.colors) do assert(hex:match("^%x%x%x%x%x%x$") or hex:match("^%x%x%x%x%x%x%x%x$"), name) end end
-for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Forever, "an unknown name"); same(ns.Skin.theme, nil) end
+for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Modern, "an unknown name"); same(ns.Skin.theme, nil) end
 ns.Skin.use("modern"); same(ns.Skin.art, ns.Modern); same(ns.Skin.paint("a", "title"), "|cfff2eee5a|r"); same(ns.Skin.paint("a", "band"), "|cffb08a68a|r", "no alpha inside a text"); assert(math.abs(ns.Skin.color.band[4] - .2) < .01)
-ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
+ns.Skin.use(); same(ns.Skin.art, ns.Modern, "a new player"); ns.Skin.use("forever"); same(ns.Skin.art, ns.Forever); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
+
+-- Where a text stands: in its scroll view, in the list below the head of the window, or on the screen. Nil in the head, the menu, the top of the detail and the dialog, which each theme places.
+local function height(w, dialog)
+    local b, up, win = C.box(w), w, MurgoldWindow and MurgoldWindow:IsShown() and C.box(MurgoldWindow)
+    local y = b[2] + b[4] / 2
+    while up and up ~= MurgoldWindow do
+        if up.scrollOf then return math.floor(y - C.box(up.scrollOf)[2] + .5) end
+        up = up.parent
+    end
+    if up ~= MurgoldWindow or not win then return math.floor(y + .5) end
+    y = y - win[2] - ns.Skin.art.top
+    return not dialog and y > 0 and b[1] > win[1] + 190 and b[1] < win[1] + 870 and math.floor(y + .5) or nil
+end
 
 -- Everything the addon can show, in one theme. Returns the place of each text, and each art, font and file that was used.
 local function boss(t, id, name) return { t = t, id = id, name = name } end
@@ -31,19 +44,26 @@ local function tour(theme)
             if w.atlas then used.atlas[w.atlas] = true end
             if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
             if w.kind == "FontString" and w.text ~= "" and w.file then used.words[#used.words + 1] = w.text end
-            if w.kind == "FontString" and w.text ~= "" then
+            if w.kind == "FontString" and w.text ~= "" and not (w.text:find("^Premier farm ici") or w.text:find("^Le prochain sera") or w.text:find("^Trop court pour")) then -- in the middle of what is left of the page
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
-                local b = C.box(w)
-                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. math.floor(b[2] + b[4] / 2 + .5)) -- a small panel has another title in each theme
+                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. tostring((height(w, where == "ask")))) -- a small panel has another title in each theme
             end
         end)
     end
     T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
+    -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
+    local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
+    local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
+    next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
+    last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 329 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
+    table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
+    next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
-    ns.State.set("run", MurgoldDB.runs[1]); C.press("Trajet"); look("way"); C.press("Résumé")
-    ns.State.set("run", MurgoldDB.runs[2]); C.press("Boss"); look("boss"); C.press("Donjons"); look("places"); ns.State.grow(); look("bigplaces"); C.wait(1); ns.State.grow(); C.wait(1); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
+    ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
+    ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss"); C.press("Résumé"); C.press("Donjons"); look("places"); ns.State.grow(); look("bigplaces"); C.wait(1); ns.State.grow(); C.wait(1); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
     C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
@@ -52,10 +72,11 @@ local function tour(theme)
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop farm"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
     local was = { T.world.kind, T.world.name }; T.world.kind, T.world.name = "party", "Uldaman"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Non merci")); look("entry", true); T.world.kind, T.world.name = unpack(was)
     MurgoldDB.runs, used.size = saved, C.fonts; ns.Run.changed(saved); T.gold(-5000)
+    same(C.reported[1], nil, "no part of the look fails")
     return places, used
 end
-local forever, old = tour(nil)
-local modern, new = tour("modern")
+local forever, old = tour("forever")
+local modern, new = tour(nil)
 
 -- Forever: the coin of the logo fills the ring of the client's frame. Its place in the art of 256: centre 118, 148, radius 101. The ring, measured on a screenshot: centre 25, 21, radius 24 inside, 29 outside.
 local size, x, y = unpack(ns.Forever.badge); local cx, cy, radius = x + (118.2 / 256 - .5) * size, -y + (147.7 / 256 - .5) * size, 100.6 / 256 * size
@@ -64,7 +85,7 @@ assert(math.abs(cx - 24.8) < .5 and math.abs(cy - 20.8) < .5 and radius > 24.4 a
 -- Same words at the same heights: only the look changes
 same(#forever, #modern); for i, place in ipairs(forever) do same(modern[i], place) end
 -- Nothing of one theme in the other
-assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); same(next(new.atlas), nil, "no client art in Modern")
+assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); assert(new.atlas["nameplates-icon-elite-gold"]); new.atlas["nameplates-icon-elite-gold"] = nil; same(next(new.atlas), nil, "no other client art in Modern")
 for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
 for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
 local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)
@@ -77,11 +98,11 @@ end
 local loaded = first("modern"); local missing = {}; for key in pairs(new.size) do if not loaded[key] then missing[#missing + 1] = key end end; table.sort(missing); same(table.concat(missing, ", "), "", "not loaded")
 local without = {}; for letter in table.concat(new.words):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do if letter ~= "\n" and not loaded.text:find(letter, 1, true) then without[letter] = true end end; for letter in pairs(without) do missing[#missing + 1] = letter end; same(table.concat(missing, " "), "", "letters not loaded")
 assert(loaded.box:IsVisible()); C.frame(); C.frame(); assert(loaded.box:IsVisible(), "two drawings"); C.frame(); assert(not loaded.box:IsVisible() and not loaded.box.scripts.OnUpdate); same(first("forever").box, nil)
-C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour("modern")
+C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour(nil)
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
-table.sort(names); same(table.concat(names, " "), "Gelasio-Regular.ttf Glyphs Icon LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
+table.sort(names); same(table.concat(names, " "), "Fade Gelasio-Regular.ttf Glyphs Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
 
 -- Modern, in detail. The window is still loaded with it.
 local color = ns.Skin.color
@@ -93,6 +114,9 @@ local start, label = button("Start farm"); same(hex(label.tint), "281b14"); asse
 same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
 local back, text = button("‹"); same(back.enabled, false); same(ground(back).shown, false, "nothing before the first page"); same(hex(text.tint), "889396")
 ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")
+local box = CreateFrame("Frame", nil, MurgoldWindow); box:SetSize(18, 18); local check = ns.Modern.check(box)
+for _, one in ipairs({ { true, true, "b08a68" }, { true, false, "465055" }, { false, true, "1c2428" }, { false, false, "1c2428" } }) do check(one[1], one[2]); same(hex(ground(box).tint), one[3], "the box of a setting") end; box:Hide()
+box = CreateFrame("Frame", nil, MurgoldWindow); check = ns.Forever.check(box); local tick = box.kids[2]; check(true, true); same(tick.atlas, "checkmark-minimal"); same(box.alpha, 1); check(true, false); same(tick.atlas, "checkmark-minimal-disabled", "grey in Forever too"); assert(tick.shown and box.alpha < 1); check(false, false); same(tick.shown, false); box:Hide()
 -- The chosen menu entry, row and tab: one at a time
 local function lit(name) return button(name).on end
 assert(lit("Tous les farms") and not lit("Sessions")); local _, entry = button("Tous les farms"); assert(entry.file:find("SemiBold")); _, entry = button("Sessions"); assert(entry.file:find("Regular"))
@@ -145,5 +169,27 @@ C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return i
 local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop farm"); same(ns.Recorder.current(), nil) end
 farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
 CreateFrame, C_Texture.GetAtlasInfo = made, info
+
+-- The menu of Forever has the game's pictures, round, one for each entry; the one of Modern has the icons of the addon
+local function entries(theme)
+    MurgoldDB.theme = theme; T.load(true); T.ns().open(); local seen, count = {}, 0
+    for _, name in ipairs({ "Sessions", "Tous les farms", "Donjons", "Monde ouvert", "Ennemis", "Réglages" }) do
+        for _, kid in ipairs(select(3, C.find(name, 1, MurgoldWindow)).parent.kids) do
+            local round, glyph = kid.mask, tostring(kid.file):find("Glyphs")
+            local art = round and (kid.file or kid.atlas) or glyph and table.concat(kid.coord, " ")
+            if art then assert(not seen[art], name); seen[art], count = true, count + 1; same(round ~= nil, theme == "forever", name) end
+        end
+    end
+    same(count, 6, theme)
+end
+entries("forever"); entries("modern")
+-- The edges of a button in Forever are never wider than the button
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms"); local cut = 0
+C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
+-- One that cannot be drawn: its name is there and opens its page
+do
+    MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home
+    same(#C.reported, told + 6, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
+end
 
 print("ok")

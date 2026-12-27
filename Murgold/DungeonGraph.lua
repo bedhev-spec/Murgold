@@ -16,10 +16,10 @@ local function best(run)
     if gold > sum.ah / 4 then return Text.item(run.items[top]), gold end
 end
 
--- of: a line of Dungeons. Its farms that count are the newest first.
+-- of: a line of Dungeons with enough farms to compare. Those that count are the newest first.
 function DungeonGraph.draw(c, x, y, of, big)
     local size, height, farms = big and Plot.BIG or Plot.SMALL, big and Plot.BIG.height or 142, of.counted
-    local count, usual = math.min(#farms, big and BIG or SMALL), not of.few and of.usual.rate
+    local count, usual = math.min(#farms, big and BIG or SMALL), of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
     local rates, top, several = {}, 0, false
     for i = 1, count do
@@ -27,7 +27,7 @@ function DungeonGraph.draw(c, x, y, of, big)
         top = math.max(top, rates[i])
         several = several or at(i).guid ~= at(1).guid
     end
-    if usual and usual > 0 then top = math.min(top, usual * CUT) end
+    if usual > 0 then top = math.min(top, usual * CUT) end
     local p = Plot.new(c, x, y, size, height, 12, size.right, 0, math.max(top, 100) * 1.04, count)
     local bar = math.min(big and 20 or 7, (p.right - p.left) / count * .75)
     local first = count - of.usual.count + 1 -- of those that make the usual amount
@@ -44,7 +44,7 @@ function DungeonGraph.draw(c, x, y, of, big)
             named = name
         end
     end
-    if usual then c:rect(p.x(math.max(first, 1) - 1), p.y(usual) - 1, p.right - p.x(math.max(first, 1) - 1), 2, "text", 5) end
+    c:rect(p.x(math.max(first, 1) - 1), p.y(usual) - 1, p.right - p.x(math.max(first, 1) - 1), 2, "text", 5)
     Plot.hover(p, function(t, add)
         local index = math.min(count, math.floor(t) + 1)
         local run = at(index)

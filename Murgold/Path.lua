@@ -4,7 +4,7 @@ local _, ns = ...
 local Path = {}
 ns.Path = Path
 
-local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 pixels when it is drawn
+local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 to 12 units when it is drawn
 local CELL = 120 -- places closer than this are drawn as one, so hours of turning round in circles add no lines
 local JUMP = 600 -- farther than a mount goes between two points: a flight, a portal, a hearthstone
 
@@ -37,15 +37,16 @@ end
 
 local function each(part, fn)
     if part.points then
-        for x, y in part.points:gmatch("%d+,(%-?%d+),(%-?%d+)") do fn(tonumber(x), tonumber(y)) end
+        for t, x, y in part.points:gmatch("(%d+),(%-?%d+),(%-?%d+)") do fn(tonumber(x), tonumber(y), tonumber(t)) end
     else
-        for i = 1, #part, 3 do fn(part[i + 1], part[i + 2]) end
+        for i = 1, #part, 3 do fn(part[i + 1], part[i + 2], part[i]) end
     end
 end
 
--- The route on one map: its lines { from, to }, the first place and the last one. A place is { x, y }.
+-- The route on one map: its lines { from, to }, the first place, the last one, and the box around all places, { left, top, right, bottom }. A place is { x, y }.
 function Path.lines(run, map)
     local lines, spots, first, last = {}, {}, nil, nil
+    local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
     for _, part in ipairs(run.path) do
         local before, px, py
         if part.map == map then
@@ -60,9 +61,24 @@ function Path.lines(run, map)
                 end
                 before, px, py = spot, x, y
                 first = first or { x, y }
+                if x < left then left = x end
+                if x > right then right = x end
+                if y < top then top = y end
+                if y > bottom then bottom = y end
             end)
             if px then last = { px, py } end
         end
     end
-    return lines, first, last
+    return lines, first, last, { left, top, right, bottom }
+end
+
+-- Where the character was: a function that gives the map, x and y at a time; quick when the times rise. Before the first point: that point.
+function Path.walk(run)
+    local list, at = {}, 1
+    for _, part in ipairs(run.path or {}) do each(part, function(x, y, t) list[#list + 1] = { t, part.map, x, y } end) end
+    return function(t)
+        if list[at] and t < list[at][1] then at = 1 end
+        while list[at + 1] and list[at + 1][1] <= t do at = at + 1 end
+        if list[at] then return unpack(list[at], 2, 4) end
+    end
 end

@@ -1,32 +1,35 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage, EnemyPage or DungeonPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, SessionPage, EnemyPage or DungeonPage.
 local _, ns = ...
-local Skin, Controls, Canvas, Plot, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
+local Skin, Controls, Canvas, Plot, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
-local DungeonPage, Dungeons, Run = ns.DungeonPage, ns.Dungeons, ns.Run
+local DungeonPage, Dungeons, Run, PlaceArt = ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt
 local Detail = {}
 ns.Detail = Detail
 
 local WIDTH = ns.Blocks.WIDTH
-local TOP, LOW = 122, 588 -- of the part that scrolls
-local NO_TABS = 83 -- its top for an enemy, a dungeon or all characters, that have one page
-local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
+local LOW = 588 -- of the part that scrolls
+local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
+local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
 
 local pane, view, head, body, bin, gate, empty
+local at -- heights of the theme
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
+    at = Skin.art.page
     pane = CreateFrame("Frame", nil, parent)
     pane:SetPoint("TOPLEFT", 11, -5)
     pane:SetPoint("BOTTOMRIGHT", -8, 5)
     Skin.art.card(pane)
+    Skin.try(PlaceArt.build, pane)
 
     head = Canvas.new(CreateFrame("Frame", nil, pane))
     head.frame:SetPoint("TOPLEFT", 15, 0)
-    head.frame:SetSize(WIDTH, 120)
+    head.frame:SetSize(WIDTH, 240)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
-    bin:SetPoint("TOPRIGHT", -13, -12)
+    bin:SetPoint("TOPRIGHT", -13, -at.bin)
     Controls.tip(bin, function(tip) tip:SetText("Supprimer", unpack(Skin.color.tip)) end)
     gate = Controls.square(pane, "places", "caption", function() State.set("place", Run.spot(State.run)) end)
     gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
@@ -35,9 +38,9 @@ function Detail.build(parent)
         local x = 0
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
-            b:SetPoint("TOPLEFT", 15 + x, -84)
-            if one_[3] ~= "world" then x = x + b:GetWidth() end -- the next one takes the same place
-            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1], kind = one_[3] }
+            b:SetPoint("TOPLEFT", 15 + x, -at.tabs)
+            x = x + b:GetWidth()
+            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
         end
     end
     view = Controls.scroll(pane, WIDTH, 100)
@@ -48,8 +51,8 @@ end
 
 -- The periods as small buttons, the last one ends where the page ends.
 local function periods(c)
-    c:text("Période", 0, 67, 13, "body")
-    local x, y, height = WIDTH, 56, 21
+    c:text("Période", 0, at.about, 13, "body")
+    local x, y, height = WIDTH, at.about - 11, 21
     for i = #ns.History.SPANS, 1, -1 do
         local span, name = unpack(ns.History.SPANS[i])
         local on, width = State.span == span, math.ceil(Plot.width(name, 13)) + 14
@@ -58,7 +61,7 @@ local function periods(c)
         for _, side in ipairs({ { x, y, width, 1 }, { x, y + height - 1, width, 1 }, { x, y, 1, height }, { x + width - 1, y, 1, height } }) do
             c:rect(side[1], side[2], side[3], side[4], on and "mark" or "muted", 1, on and .9 or .45)
         end
-        c:text(name, x + width / 2, 67, 13, on and "title" or "body", "CENTER")
+        c:text(name, x + width / 2, at.about, 13, on and "title" or "body", "CENTER")
         c:area(x, y, width, height, function() State.set("span", span) end)
         x = x - 5
     end
@@ -78,15 +81,20 @@ function Detail.draw()
     local onDays = onSessions and State.long()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
+    local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or not loot and FarmPage.figures
     local live = of == Recorder.current() or of == Purse.current()
     gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
-    head:draw(function(c)
+    local function words(c)
         local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
-        c:text(title, 0, 26, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
-        if onEnemies then return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, 67, 13, "body") end
+        c:text(title, 0, at.name, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
+        if at.line then c:rect(0, at.line, WIDTH, 1, "line") end
+        if onEnemies then
+            if #of.places == 1 then c:text(of.places[1][1], WIDTH, at.about, 13, "body", "RIGHT") end
+            return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
+        end
         if onPlaces then
-            c:text("Depuis le " .. Text.date(of.since), WIDTH, 67, 13, "body", "RIGHT")
-            return c:text(DungeonPage.about(of), 0, 67, 13, "body")
+            c:text("Depuis le " .. Text.date(of.since), WIDTH, at.about, 13, "body", "RIGHT")
+            return c:text(DungeonPage.about(of), 0, at.about, 13, "body")
         end
         if onDays then
             periods(c)
@@ -100,29 +108,35 @@ function Detail.draw()
                 left = (of.kind == "world" and "Monde ouvert" or "Donjon") .. " · " .. Text.duration(seconds) .. " · " .. Text.who(of)
                 right = Text.when(of.start)
             end
-            local label = (live or right) and c:text(live and "En cours" or right, WIDTH, 67, 13, "body", "RIGHT")
+            local label = (live or right) and c:text(live and "En cours" or right, WIDTH, at.about, 13, "body", "RIGHT")
             local width = label and math.ceil(label:GetStringWidth()) or 0
-            if live then c:glyph("dot", WIDTH - width - 16, 62.5, 9, "record") end
-            c:text(left, 0, 67, 13, "body", "LEFT", WIDTH - width - 24)
+            if live then c:glyph("dot", WIDTH - width - 16, at.about - 4.5, 9, "record") end
+            c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - 24)
         end
-        c:rect(0, 114, WIDTH, 1, "line")
+        c:rect(0, at.tabs + 30, WIDTH, 1, "line")
         if loot then
             local sum, _, ah = Farms.numbers(of)
             c:text(ah and "Total, taxe HV de 5 % déduite" or "Total au vendeur", 0, LOW - 10, 13, "muted")
             c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
+    end
+    local top = alone and at.about + NO_TABS or at.tabs + TABS
+    head:draw(function(c)
+        words(c)
+        if figures then top = figures(c, top) end
     end)
+    local under = alone and (at.line or at.picture[3]) + 1 or at.tabs + 31 -- the title, or the tabs
+    Skin.try(PlaceArt.show, onEnemies and of.places[1][3] or onPlaces and of.farms[1] or not onSessions and of or nil, figures and top + 8 or under, under)
     for _, one in ipairs(tabs) do
-        local mine = not alone and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
+        local mine = not alone and (one.field == "sesTab") == onSessions
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
     bin:SetShown(not live and not onDays and not alone)
-    local top = alone and NO_TABS or TOP
     view:SetPoint("TOPLEFT", 15, -top)
     view:Size(LOW - top - (loot and 27 or 0))
     local tall
-    body:draw(function(c) tall = page(c) end)
+    body:draw(function(c) tall = page(c, LOW - top - (loot and 27 or 0)) end)
     view:Fit(tall)
     local now = tostring(onEnemies and of.npc or onPlaces and of.key or alone or of) .. tostring(page)
     if now ~= shown then view:Top() end

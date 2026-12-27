@@ -42,21 +42,26 @@ bin(); press("Supprimer"); assert(has("1 sur 1")); same(listed(), "F9 F8 F7 F6 F
 press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
 -- It is then followed; in the list it is in progress. Without loot it leaves nothing on the screen.
 assert(has("En cours") and has("En cours · .*") and has("Prix HV du moment, .*")); toggle(); assert(not has("En cours · .*") and has("Prix HV du %d.*") and not has("Rien pour l'instant")); same(#MurgoldDB.runs, 7)
-press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Ennemis les plus rentables")); toggle()
+press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Meilleures trouvailles"), "on its first page"); toggle()
 -- Started and still going while the window was closed: the page stays
 press("Monde ouvert", "F8"); C.escape(); toggle(); ns.open(); assert(C.find("F8", 2)); toggle()
 
 -- Loot: an item out of a container is not listed, an old price says its age, and the total follows a click
 MurgoldDB.runs[1] = farm(1, "Uldaman", "dungeon", 5, 3600); local run = MurgoldDB.runs[1]
-run.items[1].age, run.items[4], run.boss = 12, { link = T.link(13, "Sac"), vendor = 5, ah = 50000 }, { { t = 1700, name = "Archaedas" }, { t = 1710, name = "Ironaya" } }
+run.items[1].age, run.items[4], run.boss = 12, { link = T.link(13, "Sac"), vendor = 5, ah = 50000 }, { { t = 1700, id = 1, name = "Archaedas" }, { t = 1710, id = 2, name = "Ironaya" } }
 for _, v in ipairs({ 1600, 1, 4, 1, 1601, 1, 4, -1 }) do run.ev[#run.ev + 1] = v end
-press("Tous les farms", "Uldaman", "Butin"); assert(not has("Sac.*")); assert(has("HV 9g 50s, prix de 12 j · vendeur 10s")); assert(has(money(AH))); press("Bâton"); assert(not has(money(AH)) and has("HV ignoré · vendeur 10s")); press("Bâton"); assert(has(money(AH)))
-press("Résumé"); assert(not has(".* vendeur 10s"), "nothing is left of the other tab")
+press("Tous les farms", "Uldaman", "Butin"); assert(not has("Sac.*")); assert(has("HV 9g 50s, prix de 12 j · vendeur 10s")); assert(has(money(AH))); press("Bâton"); assert(not has(money(AH)) and has("vendeur 10s, HV ignoré")); press("Bâton"); assert(has(money(AH)))
+press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the other tab")
 
 -- The graph of a farm: values before and after a find, at both ends
 local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2
 local function over(t) C.move(left + 38 + t * (329 - 38 - 8), gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)
+-- Its scale is the gold of the farm, in silver below 1g; an empty farm keeps an axis of 1g
+local plain = run.ev; local function scale(copper) run.ev = copper and { 60, 1, 0, copper } or {}; ns.Run.changed(run); ns.Window.draw() end
+local function high(mark) return (at("0")[2] - at(mark)[2]) / (at("0")[2] - at("Or au cours du farm")[2]) end
+scale(794); assert(high("5s") > .4 and not has("1g") and not has("0,5g"), "8 silver"); scale(150); assert(high("1s") > .4); scale(3); assert(high("1s") > .6, "not less than 1s"); scale(5000); assert(has("20s") and high("40s") > .5); scale(9000); assert(high("50s") > .4 and not has("0,5g")); scale(9999); assert(has("0,5g") and high("1g") > .6)
+scale(20000); assert(high("2g") > .6 and has("1g")); scale(); assert(high("1g") > .6 and has("0,5g")); run.ev = plain; ns.Run.changed(run); ns.Window.draw()
 -- Two bosses close to each other: their names on two rows of the large view
 C.click(left + 100, gy + 60); assert(math.abs(at("Archaedas")[2] - at("Ironaya")[2]) >= 17, "one above the other")
 local wide = select(3, C.find("Réduire")).parent.parent.level
@@ -120,13 +125,13 @@ runs[5] = farm(5, "Ici", "world", 5, 3600, { ev = { 60, 1, 0, 90000 } }); same(n
 local long_ = {}; for i = 1, 24 do long_[i] = i <= 4 and 90000 or 100 + i end; runs, now = usual(unpack(long_)); local gold, count = ns.Run.usual(runs, now); same(count, 20); same(gold, 114.5)
 for i = 5, 24 do runs[i].seconds = i <= 14 and 299 or 3600 end; ns.Run.changed(now); gold, count = ns.Run.usual(runs, now); same(count, 14, "a short one takes no place"); same(gold, 121.5)
 
--- Gold per hour is not gold: a short farm can be the best. Eight enemies, seven when two notes and the usual gold take their place.
+-- Gold per hour is not gold: a short farm can be the best.
 MurgoldDB.runs = { farm(1, "Long", "dungeon", 90, 7200, { ev = { 60, 1, 0, 30000 } }), farm(2, "Court", "dungeon", 80, 600, { ev = { 60, 1, 0, 10000 } }) }
 ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); press("HV par heure"); same(listed(), "Court Long"); press("Date")
 local crowd = farm(9, "Ici", "world", 1, 3600, { from = {}, ev = {}, items = { { link = T.link(40, "Rien"), vendor = 1 }, { link = T.link(41, "Vieux"), vendor = 1, ah = 90, atVendor = true, age = 3 }, { link = T.link(42, "Récent"), vendor = 1, ah = 90, age = 7 } } })
 for i = 1, 9 do crowd.from[i] = { npc = 900 + i, looted = i }; for _, v in ipairs({ i, i, 0, 1000 - i }) do crowd.ev[#crowd.ev + 1] = v end end; for i = 1, 3 do for _, v in ipairs({ 20, 1, i, 1 }) do crowd.ev[#crowd.ev + 1] = v end end
-MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé"); local function enemies() local n = 0; for _, text in ipairs(C.texts()) do if text:find("90%d.*×") then n = n + 1 end end return n end; same(enemies(), 8)
-MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(C.line("2s habituel ici")); same(enemies(), 7)
+MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé")
+MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(C.line("2s habituel ici"))
 press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); press("Résumé")
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French

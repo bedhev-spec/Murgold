@@ -81,6 +81,25 @@ end
 
 function Read.itemID(link) return tonumber(link:match("item:(%d+)")) end
 
+-- The picture of an item; the game's question mark when it has none.
+function Read.icon(link)
+    local ok, file = pcall(C_Item.GetItemIconByID, Read.itemID(link))
+    return ok and plain(file) or 134400
+end
+
+-- The colour of its quality, "1eff00". A link names the quality, "|cnIQ2:", or holds the colour itself, "|cff1eff00".
+function Read.tint(link)
+    local quality = ITEM_QUALITY_COLORS[tonumber(link:match("^|cnIQ(%d+):"))]
+    local hex = (quality and quality.hex or link):lower():match("^|cff(%x%x%x%x%x%x)") or "ffffff"
+    return hex == "0070dd" and "4aa0ff" or hex -- the game's blue is hard to read on the grounds of the window
+end
+
+-- Leather and hides: the trade goods (7) of that kind (6).
+function Read.isHide(link)
+    local ok, _, _, _, _, _, class, sub = pcall(C_Item.GetItemInfoInstant, link)
+    return ok and class == 7 and sub == 6
+end
+
 -- Name of a creature: learned before, then the game, DungeonJournal and Blackthornes. guid may be nil.
 function Read.npcName(id, guid)
     local name = MurgoldDB.npc[id]
@@ -99,6 +118,14 @@ function Read.npcName(id, guid)
         or type(farmer) == "table" and type(farmer.FOREVER_NPC_NAMES) == "table" and farmer.FOREVER_NPC_NAMES[id]
         or type(farmer) == "table" and type(farmer.NPC_NAMES) == "table" and farmer.NPC_NAMES[id]
         or "Créature #" .. id
+end
+
+-- Is this creature a rare one? The game only tells it for a target, or what is under the mouse. Learned for good, as { [id] = true }.
+function Read.learnRare(id, guid)
+    for _, unit in ipairs({ "target", "mouseover" }) do
+        local kind = plain(UnitGUID(unit)) == guid and plain(UnitClassification(unit))
+        if kind == "rare" or kind == "rareelite" then MurgoldDB.rare[id] = true end
+    end
 end
 
 -- "dungeon" or "world", name, instance id.

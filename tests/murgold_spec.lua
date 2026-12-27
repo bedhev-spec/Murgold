@@ -6,7 +6,7 @@ local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000,
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
@@ -47,11 +47,14 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gs
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
+local shift = false
+function IsShiftKeyDown() return shift end
 function time() return clock + math.floor(now) end
 function GetMoney() return gold end
 function IsInGroup() return grouped end
 function IsFishingLoot() return fishing end
-function UnitGUID(unit) return unit == "player" and world.me or world.target end
+function UnitGUID(unit) if unit == "player" then return world.me elseif unit == "mouseover" then return world.mouse end; assert(unit == "target"); return world.target end
+function UnitClassification(unit) assert(UnitGUID(unit), unit); return world.class end
 function GetUnitName() return "Rexxar Mok'Nathal" end -- both name parts; UnitName may give the first only
 function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName end
 function IsInInstance() return world.kind ~= "none" end
@@ -128,7 +131,7 @@ local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostr
 local ns
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -394,6 +397,10 @@ load_(false)
 local mini, opened = find("name", "MurgoldMinimapButton"), 0
 ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
+-- Shift+click starts a farm and stops it, as the macro does, and opens nothing; a plain click only opens
+local function click(held) shift = held; mini.scripts.OnClick(); shift = false end
+now = now + 5; click(true); assert(active(), "starts"); click(true); assert(active(), "a double click"); now = now + 5; click(false); assert(active(), "a plain click stops nothing"); same(opened, 3)
+click(true); assert(not active(), "stops"); same(opened, 3); rec(); click(true); assert(active(), "the macro, then the button at once: one press"); rec(); assert(not active())
 function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2
 same(mini.drag, "LeftButton"); mini.scripts.OnDragStart(); mini.scripts.OnUpdate(); mini.scripts.OnDragStop(); same(mini.scripts.OnUpdate, nil)
 mini.scripts.OnDragStart(); mini.scripts.OnHide(); same(mini.scripts.OnUpdate, nil, "the interface was hidden during the drag")
@@ -405,12 +412,22 @@ function Minimap:GetHeight() return 400 end
 Minimap.scripts.OnSizeChanged(); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 141, "follows the minimap's size")
 
 -- Page in the game's options: opens Murgold on its settings, then closes the options when that is safe
-local page, go, note = pages[#pages], find("text", "Ouvrir les réglages"), find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
+local page, go = pages[#pages], find("text", "Ouvrir les réglages"); page.page.scripts.OnShow(); local note = find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
 same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function(page_) opened = opened + 1; same(page_, "opts") end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
-page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click"); style = 0
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
+MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
+
+-- A rare: learned when its corpse is opened, if it is the target or under the mouse. Not from another creature, nor from an answer the game hides
+if not active() then rec() end; local many = 0
+local function opened(class, target, mouse)
+    many = many + 1; local guid = corpse(777, many); MurgoldDB.rare[777], world.class = nil, class; world.target, world.mouse = target and (target == true and guid or target), mouse and guid
+    open({ { id = 100, count = 1, from = { guid, 1 } } }); close(); world.target, world.mouse = nil, nil; return MurgoldDB.rare[777]
+end
+same(opened("rare", true), true); same(opened("rareelite", nil, true), true); same(opened("elite", true, true), nil); same(opened("rare"), nil); same(opened("rare", corpse(778, 1)), nil, "the target is another creature"); hidden.rare = true; same(opened("rare", true), nil, "hidden"); hidden.rare = nil
+MurgoldDB.rare[777] = true; load_(false); same(MurgoldDB.rare[777], true, "kept")
 
 print("ok")

@@ -71,6 +71,39 @@ function Canvas:glyph(name, x, y, size, tint, upsideDown)
     return icon
 end
 
+-- An item of the game, in a thin line of the colour of its quality.
+local function newEdge(frame) return frame:CreateTexture(nil, "ARTWORK", nil, 6) end
+local function newIcon(frame)
+    local icon = frame:CreateTexture(nil, "ARTWORK", nil, 7)
+    icon:SetTexCoord(.07, .93, .07, .93) -- without the grey border of the file
+    return icon
+end
+function Canvas:icon(file, x, y, size, tint)
+    local edge, icon = self:take("edge", newEdge, x, y), self:take("icon", newIcon, x + 1, y + 1)
+    edge:SetSize(size, size)
+    edge:SetColorTexture(tint[1], tint[2], tint[3])
+    icon:SetSize(size - 2, size - 2)
+    icon:SetTexture(file)
+end
+
+-- The dragon of the game's nameplates: gold for a boss, silver for a rare.
+local function newBadge(frame) return frame:CreateTexture(nil, "OVERLAY") end
+function Canvas:badge(x, y, size, rare)
+    local badge = self:take("badge", newBadge, x, y)
+    badge:SetSize(size, size)
+    badge:SetAtlas(rare and "nameplates-icon-elite-silver" or "nameplates-icon-elite-gold")
+end
+
+-- An empty place: dashes around it.
+function Canvas:dashes(x, y, width, height)
+    for at = 0, width - 4, 7 do
+        for _, side in ipairs({ y, y + height - 1 }) do self:rect(x + at, side, 4, 1, "line", 0) end
+    end
+    for at = 0, height - 4, 7 do
+        for _, side in ipairs({ x, x + width - 1 }) do self:rect(side, y + at, 1, 4, "line", 0) end
+    end
+end
+
 local function newLine(frame) return frame:CreateLine(nil, "OVERLAY") end
 function Canvas:line(x1, y1, x2, y2, name, thick, alpha)
     local line = self:take("line", newLine)
@@ -89,18 +122,19 @@ local function newArea(frame)
     area:SetScript("OnMouseDown", function() area.pressed = area.click end)
     area:SetScript("OnClick", function() if area.pressed then area.pressed() end end)
     area.show = Controls.tip(area, function(tip)
-        if not area.tip then return false end
-        tip:SetText(area.tip, unpack(Skin.color.tip))
+        local item = area.link and pcall(tip.SetHyperlink, tip, area.link)
+        if area.tip then tip[item and "AddLine" or "SetText"](tip, area.tip, unpack(Skin.color.tip)) end
+        return item or area.tip ~= nil
     end)
     return area
 end
--- A part that reacts to the mouse: click and tip may be nil.
-function Canvas:area(x, y, width, height, click, tip)
+-- A part that reacts to the mouse: a click, a text in a tooltip, the link of an item for its own tooltip with the text below. Each may be nil.
+function Canvas:area(x, y, width, height, click, tip, link)
     local area = self:take("area", newArea, x, y)
     area:SetSize(width, height)
-    local old = area.tip
-    area.click, area.tip = click, tip
-    if tip ~= old and GameTooltip:IsOwned(area) then
+    local other = tip ~= area.tip or link ~= area.link
+    area.click, area.tip, area.link = click, tip, link
+    if other and GameTooltip:IsOwned(area) then
         if Read.plain(area:IsMouseOver()) then area.show() else GameTooltip:Hide() end -- used again elsewhere, or the game hides where the mouse is
     end
     return area

@@ -1,13 +1,13 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
 local _, ns = ...
-local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
-local Dungeons = ns.Dungeons
+local Read, Reasons, Skin, Controls, State, Farms, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Recorder, ns.Text
 local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
 
-local WIDTH, HEIGHT = 1260, 670
-local LEFT, MIDDLE, RIGHT, FOOT = 184, 686, 378, 30 -- widths of the three parts, height of the bottom line
+local WIDTH = 1260
+local LEFT, MIDDLE, RIGHT = 184, 686, 378 -- widths of the three parts
+local BODY, FOOT = 610, 30 -- height of the parts and of the bottom line; the one of the head is in the theme
 local LIVE = 2 -- seconds between two looks at what is in progress
 local CALM = 10 -- seconds between two drawings when only the time passed
 
@@ -27,22 +27,11 @@ end
 function Window.draw()
     if not (win and win:IsShown()) then return end
     State.follow()
-    -- First these two: an error in a page must not keep "Stop farm" away, nor leave the question over it.
+    -- First these: an error in a page, or in what it shows, must not keep "Stop farm" away, nor leave the question over it.
     Menu.draw()
     Question.draw()
     Search.draw()
-    State.ses = State.ses or State.firstSession()
-    State.all = State.all and Sessions.several() -- the last session of the others was deleted
-    if State.page == "ses" and State.long() and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
-    if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
-        local best = State.mobs()[1]
-        State.mob = best and best.npc
-    end
-    if State.page == "places" and not Dungeons.get(State.place) then
-        local best = State.firstPlace()
-        State.place = best and best.key
-    end
-    if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone
+    State.settle()
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
         List.draw()
         Detail.draw()
@@ -53,10 +42,11 @@ function Window.draw()
 end
 State.changed = Window.draw
 
+local function height() return Skin.art.top + BODY + FOOT + 6 end
 local function part(x, width)
     local frame = CreateFrame("Frame", nil, win)
-    frame:SetPoint("TOPLEFT", 6 + x, -24)
-    frame:SetSize(width, HEIGHT - 24 - 6 - FOOT)
+    frame:SetPoint("TOPLEFT", 6 + x, -Skin.art.top)
+    frame:SetSize(width, BODY)
     return frame
 end
 local function band(frame) -- behind the title of a page
@@ -72,10 +62,18 @@ end
 local function build()
     win = CreateFrame("Frame", "MurgoldWindow", UIParent)
     win:Hide()
-    win:SetSize(WIDTH, HEIGHT)
+    win:SetSize(WIDTH, height())
     win:SetFrameStrata("HIGH")
     win:SetToplevel(true)
     win:EnableMouse(true)
+    -- Before any art: after an error in it the window still has its place, and closes.
+    local top = CreateFrame("Frame", nil, win) -- over the frame's art: title, badge, close. Dragging it moves the window.
+    top:SetFrameLevel(win:GetFrameLevel() + 51)
+    top:SetPoint("TOPLEFT")
+    top:SetPoint("TOPRIGHT")
+    top:SetHeight(Skin.art.top - 2)
+    Controls.movable(win, "window", { "CENTER", "CENTER", 0, 0 }, top)
+    UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
     Menu.build(part(0, LEFT))
     local middle = part(LEFT, MIDDLE)
     List.build(middle)
@@ -117,24 +115,19 @@ local function build()
     for _, x in ipairs({ LEFT, LEFT + MIDDLE }) do
         local divider = between:CreateTexture(nil, "BACKGROUND")
         Skin.art.divider(divider)
-        divider:SetPoint("TOP", win, "TOPLEFT", 6 + x, -24)
+        divider:SetPoint("TOP", win, "TOPLEFT", 6 + x, -Skin.art.top)
         divider:SetPoint("BOTTOM", win, "BOTTOMLEFT", 6 + x, 6 + FOOT)
     end
-    local top = CreateFrame("Frame", nil, win) -- over the frame's art: title, badge, close. Dragging it moves the window.
-    top:SetFrameLevel(win:GetFrameLevel() + 51)
-    top:SetPoint("TOPLEFT")
-    top:SetPoint("TOPRIGHT")
-    top:SetHeight(22)
     Skin.art.window(win, front, top)
-    local title = Skin.label(top, 13, "page")
-    title:SetPoint("CENTER", win, "TOP", 0, -12)
-    title:SetText("Murgold")
     local badge = top:CreateTexture(nil, "ARTWORK")
     badge:SetTexture("Interface\\AddOns\\Murgold\\Media\\Icon")
     local size, x, y = unpack(Skin.art.badge)
     badge:SetSize(size, size)
     badge:SetPoint("CENTER", win, "TOPLEFT", x, y)
-    Controls.movable(win, "window", { "CENTER", "CENTER", 0, 0 }, top)
+    local letters, point, to, right, up = unpack(Skin.art.title)
+    local title = Skin.label(top, letters, "page")
+    title:SetPoint(point, win, to, right, up)
+    title:SetText("Murgold")
     local close = CreateFrame("Button", nil, top)
     Skin.art.close(close)
     close:SetScript("OnClick", function()
@@ -150,13 +143,12 @@ local function build()
         win:Show()
         Window.draw()
     end)
-    UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
 end
 
 -- What /murgold and the minimap button open, on the page it had; the options page opens it on the settings.
 function ns.open(page)
     if not win then build() end
-    win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (HEIGHT + 30)))
+    win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (height() + 30)))
     if not win:IsShown() then State.resume() end
     win:Show()
     win:Raise()

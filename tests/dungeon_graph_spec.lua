@@ -40,12 +40,13 @@ end
 local function faint(bars) local count = 0; for _, bar in ipairs(bars) do if bar[5] then count = count + 1 end end return count end
 local function over(bar) C.move(bar[1] + bar[3] / 2, bar[2] + bar[4] - 1); return tooltip() end
 
--- How many bars: all of a few, the 40 latest, large the 200 latest. The line from three farms on, over the 20 that make it; the older ones are faint.
-for _, one in ipairs({ { 1, 1, 1 }, { 2, 2, 2 }, { 3, 3, 3 }, { 5, 5, 5 }, { 21, 21, 21 }, { 40, 40, 40 }, { 300, 40, 200 } }) do
+-- No graph of one or two farms: they say nothing. How many bars: the 40 latest, large the 200 latest. The line is over the 20 that make it; the older ones are faint.
+for count = 1, 2 do show(flat(count, 50000)); assert(not has("Farm par farm") and has("Derniers farms")) end
+for _, one in ipairs({ { 3, 3, 3 }, { 5, 5, 5 }, { 21, 21, 21 }, { 40, 40, 40 }, { 300, 40, 200 } }) do
     show(flat(one[1], 50000))
     for _, big in ipairs({ false, true }) do
         State.set("big", big); local bars, lines = read(); local shown = one[big and 3 or 2]
-        same(#bars, shown, one[1] .. (big and " large" or "")); same(faint(bars), math.max(0, shown - 20)); same(#lines, one[1] > 2 and 1 or 0); same(has("Habituel"), one[1] > 2)
+        same(#bars, shown, one[1] .. (big and " large" or "")); same(faint(bars), math.max(0, shown - 20)); same(#lines, 1); assert(has("Habituel"))
         assert(bars[1][3] <= (big and 20 or 7) and bars[1][3] > 1); for i = 2, #bars do assert(bars[i][1] > bars[i - 1][1] + bars[i - 1][3], "bars do not touch") end
         if lines[1] then local first = bars[math.max(1, shown - 19)]; assert(lines[1][1] <= first[1] and (shown <= 20 or lines[1][1] >= bars[shown - 20][1] + bars[shown - 20][3])); assert(math.abs(lines[1][2] + 1 - first[2]) < 1, "on the usual amount") end
         if shown > 20 then assert(bars[shown - 20][5] and not bars[shown - 19][5]) end
@@ -61,9 +62,8 @@ assert(over(bars[1]):find("Personnage = Jaina", 1, true) and not tooltip():find(
 
 show(flat(25, 50000), function(i) return i < 4 and { who = "Jaina", guid = "Player-2" } or { who = "Rexxar" } end); bars = read(); assert(over(bars[1]):find("Personnage = Jaina", 1, true), "also when the other one made only old farms")
 
--- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount under the mouse. Two farms are never cut.
+-- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount under the mouse.
 show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and C.box(w)[2] < bars[3][2] and C.box(w)[2] > bars[3][2] - 14 then marks = marks + 1 end end); same(marks, 1)
-show({ 10000, 900000 }); bars = read(); assert(bars[2][4] > bars[1][4] * 50)
 -- Farms that gave nothing
 show({ 0, 0, 0 }); bars = read(); same(#bars, 0); assert(has("Farm par farm"))
 

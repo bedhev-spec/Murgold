@@ -34,7 +34,7 @@ local function field(frame, page, about)
     box:SetTextInsets(30, 30, 0, 0)
     box:SetFontObject("GameFontNormal")
     Skin.dress(box, 13, "text")
-    local ok, paint = pcall(Skin.art.field, box) -- only a look: an error here must not keep the window away
+    local ok, paint = Skin.try(Skin.art.field, box)
     if not ok then paint = function() end end
     local lens = box:CreateTexture(nil, "ARTWORK")
     lens:SetSize(14, 14)

@@ -18,7 +18,7 @@ local function at(moment_, ...)
     UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
     GameTooltip:Hide()
     C.clock = moment_ - C.now
-    MurgoldDB = nil
+    MurgoldDB = { v = 1, theme = "forever" } -- the places below are the ones of this theme
     T.load(true); ns = T.ns(); now = time()
     T.gold(1000000 - GetMoney()); ns.Purse.current().from, ns.Purse.current().to = 1000000, 1000000
     MurgoldDB.sessions = { ... }
@@ -158,7 +158,7 @@ for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
                 assert(b[1] + b[3] <= right + 1, days .. " " .. graph .. ": past the right side " .. tostring(w.text))
                 if w.kind == "FontString" and w.text:find("%a%a") and not w.text:find("|c") and b[2] > high + (big and 460 or 125) then names[#names + 1] = b end
             end
-        end)
+        end, label.parent)
         table.sort(names, function(p, q) return p[1] < q[1] end)
         for i = 2, #names do if math.abs(names[i][2] - names[i - 1][2]) < 5 then assert(names[i - 1][1] + names[i - 1][3] + 3 <= names[i][1], days .. " " .. graph .. (big and " large" or "") .. ": names touch") end end
     end end

@@ -50,6 +50,17 @@ function Farms.list(page, sort, back)
     return list
 end
 
+-- The other farms that can be compared with this one, the newest first. None while its wing is not known.
+function Farms.others(run)
+    local list, spot = {}, Run.spot(run)
+    if Run.open(run) then return list end
+    for i = #MurgoldDB.runs, 1, -1 do
+        local other = MurgoldDB.runs[i]
+        if other ~= run and other.place == run.place and Run.spot(other) == spot then list[#list + 1] = other end
+    end
+    return list
+end
+
 function Farms.newest(page)
     local best = Recorder.current()
     if best and (page == "all" or best.kind == page) then return best end

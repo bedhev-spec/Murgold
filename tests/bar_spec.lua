@@ -6,6 +6,7 @@ local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", 
 unpack = unpack or table.unpack -- the game has Lua 5.1
 C_Texture = { GetAtlasInfo = function() return {} end }
 function issecretvalue(v) return hidden[v] == true end
+CallErrorHandler = error
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
 for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetDesaturated SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
@@ -87,7 +88,7 @@ local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", 
 local ns
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
@@ -108,8 +109,8 @@ local function click(caption, frame) assert(find(frame or bar(), caption), "no b
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
 
--- No farm, no bar, and nothing made for it
-load_(true); wait(1); same(bar(), nil)
+-- No farm, no bar, and nothing made for it. In Forever: this small client has no fonts to load
+MurgoldDB = { v = 1, theme = "forever" }; load_(true); wait(1); same(bar(), nil)
 
 -- The bar shows place, time and gold, and moves on with the farm
 rec(); assert(bar().shown); same(bar().place.text, "Tanaris"); same(bar().time.text, "00:01"); same(plainText(bar().gold.text), "0c"); same(offer(), nil)

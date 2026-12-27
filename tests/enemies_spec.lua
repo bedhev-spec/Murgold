@@ -56,7 +56,7 @@ same(listed(), "Antu'sul Bête9 Bête8 Bête7 Bête6 Bête5 Bête4 Bête3"); ass
 assert((C.find("Antu'sul", 2)), "the first one is open"); assert(has("8 cadavres fouillés") and not has("Résumé") and not has("Butin"))
 C.press("Or %(HV%)"); same(listed(), "Bête1 Bête2 Troll Bête3 Bête4 Bête5 Bête6 Bête7", "back to front"); C.press("Or %(HV%)"); assert((listed():find("^Antu'sul")))
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0, "nothing to delete")
-assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(has("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
+assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(C.line("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
 local x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
 press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and C.line(money(450) .. " par cadavre"))
 -- The detail starts right under the corpses: there are no tabs
@@ -65,9 +65,9 @@ local _, corpses = C.find("20 cadavres fouillés"); local _, below = C.find("Or 
 press("Fouillés"); assert(has("20 cadavres fouillés") and has("Bête9")); same(listed():match("^%S+"), "Bête1"); press("›"); same(listed(), "Bête9 Antu'sul Troll"); press("Par cadavre"); same(listed():match("^%S+"), "Bête9"); assert(has("1 sur 2"))
 press("Or %(HV%)")
 -- From a farm: its enemy, on the page of the list that has it
-press("Monde ouvert", "›", "Lieu 1", "Bête1 × 20"); assert(has("2 sur 2") and not has("1 sur 2") and C.find("Bête1", 2)); same(listed(), "Troll Bête2 Bête1")
+press("Monde ouvert", "›", "Lieu 1", "Butin", "Bête1"); assert(has("2 sur 2") and not has("1 sur 2") and C.find("Bête1", 2)); same(listed(), "Troll Bête2 Bête1")
 -- Another page and back: the same enemy
-press("Tous les farms", "›"); press("Zul'Farrak", "Antu'sul × 4"); assert(has("1 sur 2"), "back to the first page"); same(listed():match("^%S+"), "Antu'sul"); press("Tous les farms", "Lieu 9", "Bête9 × 20"); assert(has("1 sur 2"), "the first page"); same(listed():match("Bête9"), "Bête9"); press("Monde ouvert", "›", "Lieu 1", "Bête1 × 20")
+press("Tous les farms", "›"); press("Zul'Farrak", "Antu'sul"); assert(has("1 sur 2"), "back to the first page"); same(listed():match("^%S+"), "Antu'sul"); press("Tous les farms", "Lieu 9", "Bête9"); assert(has("1 sur 2"), "the first page"); same(listed():match("Bête9"), "Bête9"); press("Monde ouvert", "›", "Lieu 1", "Bête1")
 press("Sessions"); assert(not has(".* cadavres fouillés")); press("Ennemis"); assert(has("Bête1") and has("1 sur 2"))
 -- Without any auction price: the vendor's, and a dash where a price would be
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } }, items = { { link = T.link(10, "Bâton"), vendor = 1000 }, { link = T.link(11, "Dent"), vendor = 700 }, { link = T.link(12, "Heaume"), vendor = 50 } } }) }; ns.Run.changed(run); C.wait(10)

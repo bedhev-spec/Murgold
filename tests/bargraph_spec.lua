@@ -2,7 +2,8 @@
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has, tooltip, world = T.C, T.same, T.has, T.tooltip, T.world
-T.load(true)
+-- In Forever, where no other ground has the colour of the one behind a graph
+MurgoldDB = { v = 1, theme = "forever" }; T.load(true)
 local ns = T.ns()
 local TITLE = "Or au cours du farm"
 local function rec() C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(1) end

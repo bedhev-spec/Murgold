@@ -5,47 +5,61 @@
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
 ## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
+
+# Reading: the save, the game, texts and prices
 Save.lua
 Read.lua
 Text.lua
 Prices.lua
+# One farm, without any call to the game
+Offers.lua
 Run.lua
 Path.lua
+# Recording the farm and the gold
 Wear.lua
-Offers.lua
 Loot.lua
 Reasons.lua
 Purse.lua
 Report.lua
 Recorder.lua
+# Lists for the screen, and what is shown
 Sessions.lua
 History.lua
 Farms.lua
+Gathered.lua
+Finds.lua
 Dungeons.lua
 Enemies.lua
 State.lua
+# The look
 Forever.lua
 Modern.lua
 Skin.lua
 Controls.lua
 Canvas.lua
+# Shared drawing
 Plot.lua
 Graph.lua
 Blocks.lua
+# On the screen, without the window
 Prompt.lua
 BarGraph.lua
 Bar.lua
 Result.lua
 Entry.lua
+Nodes.lua
+# The pages of the window
 MapArt.lua
+PlaceArt.lua
 RouteMap.lua
-FarmPage.lua
 WayPage.lua
+FarmPage.lua
 EnemyPage.lua
 DungeonGraph.lua
 DungeonPage.lua
 SessionPage.lua
 Detail.lua
+# The other parts of the window
 Search.lua
 List.lua
 Menu.lua
@@ -53,5 +67,6 @@ Large.lua
 SettingsPage.lua
 Question.lua
 Window.lua
+# Ways in
 Commands.lua
 Launcher.lua

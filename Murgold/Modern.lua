@@ -1,4 +1,4 @@
--- The Modern look: flat grounds, thin lines, copper, and its own fonts. Same functions as Forever, where each one is explained.
+-- The look of Murgold, for a new player too: flat grounds, thin lines, copper, and its own fonts. Same functions as Forever, where each one is explained.
 local _, ns = ...
 local Modern = {}
 ns.Modern = Modern
@@ -7,18 +7,22 @@ local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
 Modern.colors = {
     title = "f2eee5", text = "f2eee5", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
-    tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navIcon = "b0bcbc", navOn = "f2eee5", navIconOn = "b08a68", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
-    onMain = "281b14", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279",
+    tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
+    section = "b0bcbc", option = "f2eee5",
+    onMain = "281b14", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
     rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
     line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
 Modern.head = 9
-Modern.badge = { 72, 27, -22 }
+Modern.badge = { 58, 53, -36 }
+Modern.top, Modern.menu = 72, 20
+Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
+Modern.page = { name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 378, 0 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }
-Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16 }, [BOLD] = { 12, 13, 14, 16, 20 }, [BRAND] = { 13, 18, 20, 25 } } -- theme_spec checks that no size is missing
+Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16 }, [BOLD] = { 12, 13, 14, 16, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
 local function tint(texture, hex, alpha)
@@ -87,6 +91,12 @@ function Modern.plate(b)
         glow:SetShown(not on)
     end
 end
+function Modern.entry(b, page)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(18, 18)
+    icon:SetPoint("LEFT", 16, 0)
+    return function(on) ns.Skin.glyph(icon, page, on and "mark" or "muted") end
+end
 function Modern.row(b)
     local ground, glow = plate(b, "131719")
     fill(ground, "23363a")
@@ -135,19 +145,68 @@ end
 function Modern.card() end -- the side is its ground
 function Modern.ribbon() end
 
-function Modern.window(win, front)
-    local ground = shape(win, "LedgerDialogFill", 20, 0)
-    tint(ground, "1c2225")
-    local rim = shape(front, "LedgerRim", 20, 0)
-    for _, piece in ipairs({ ground, rim }) do
-        piece:ClearAllPoints()
-        piece:SetPoint("TOPLEFT", 0, 6)
-        piece:SetPoint("BOTTOMRIGHT")
+function Modern.window(win, front, top)
+    local case = win:CreateTexture(nil, "BACKGROUND")
+    case:SetTexture(MEDIA .. "LedgerCase")
+    case:SetTextureSliceMargins(16, 72, 16, 40) -- its first 72 rows are the head, with the line below it
+    case:SetAllPoints(win)
+    shape(front, "LedgerRim", 20, 0)
+    local line = fill(top:CreateTexture(nil, "BORDER"), "465055") -- before the cross
+    line:SetPoint("TOPRIGHT", -57, -21)
+    line:SetSize(1, 30)
+end
+
+function Modern.section(band)
+    fill(band:CreateTexture(nil, "BACKGROUND"), "1c2428"):SetAllPoints(band)
+    for _, side in ipairs({ "TOP", "BOTTOM" }) do
+        local rule = fill(band:CreateTexture(nil, "BORDER"), "343f44")
+        rule:SetPoint(side .. "LEFT")
+        rule:SetPoint(side .. "RIGHT")
+        rule:SetHeight(1)
     end
-    local line = fill(win:CreateTexture(nil, "BORDER"), "465055")
-    line:SetPoint("TOPLEFT", 5, -23)
-    line:SetPoint("TOPRIGHT", -5, -23)
-    line:SetHeight(1)
+end
+
+function Modern.option(b)
+    local ground, glow = plate(b, "060809")
+    fill(ground, "465055")
+    local face = fill(b:CreateTexture(nil, "BACKGROUND", nil, 1), "242c30")
+    face:SetPoint("TOPLEFT", 1, -1)
+    face:SetPoint("BOTTOMRIGHT", -1, 1)
+    return function(on) glow:SetShown(not on) end
+end
+
+function Modern.check(box)
+    local ground, line = slab(box)
+    local mark = {}
+    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
+        local stroke = box:CreateLine(nil, "ARTWORK")
+        stroke:SetThickness(2)
+        stroke:SetStartPoint("TOPLEFT", box, way[1], -way[2])
+        stroke:SetEndPoint("TOPLEFT", box, way[3], -way[4])
+        mark[index] = stroke
+    end
+    return function(on, usable)
+        tint(ground, on and (usable and "b08a68" or "465055") or "1c2428")
+        tint(line, usable and (on and "8e6c50" or "68777c") or "465055")
+        for _, stroke in ipairs(mark) do
+            stroke:SetShown(on)
+            fill(stroke, usable and "281b14" or "889396")
+        end
+    end
+end
+
+function Modern.switch(both)
+    local ground, line = slab(both)
+    tint(ground, "1c2428")
+    tint(line, "68777c")
+    return function(b)
+        local lit = shape(b, "LedgerFlatFill", 5, 0)
+        tint(lit, "b08a68")
+        return function(on)
+            lit:SetShown(on)
+            ns.Skin.dress(b.text, 14, on and "onMain" or "nav")
+        end
+    end
 end
 
 function Modern.divider(texture)
@@ -163,16 +222,16 @@ function Modern.light(bar)
 end
 
 function Modern.close(b)
-    b:SetSize(28, 26)
-    b:SetPoint("TOPRIGHT", -14, 2)
+    b:SetSize(36, 36)
+    b:SetPoint("TOPRIGHT", -12, -18)
     local wash = b:CreateTexture(nil, "HIGHLIGHT")
     wash:SetAllPoints(b)
     fill(wash, "ffffff", .075)
-    for _, way in ipairs({ { 9, 19 }, { 19, 9 } }) do
+    for _, way in ipairs({ { 10.5, 25.5 }, { 25.5, 10.5 } }) do
         local line = b:CreateLine(nil, "ARTWORK")
-        line:SetThickness(1.8)
-        line:SetStartPoint("TOPLEFT", b, way[1], -8)
-        line:SetEndPoint("TOPLEFT", b, way[2], -18)
+        line:SetThickness(2)
+        line:SetStartPoint("TOPLEFT", b, way[1], -10.5)
+        line:SetEndPoint("TOPLEFT", b, way[2], -25.5)
         fill(line, "d5dbd9")
     end
 end

@@ -1,7 +1,7 @@
 -- The detail of one dungeon: what a farm there usually gives, and the latest ones.
 local _, ns = ...
 local Blocks, State, Dungeons, Run, Text, money = ns.Blocks, ns.State, ns.Dungeons, ns.Run, ns.Text, ns.Prices.money
-local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
+local WIDTH = ns.Blocks.WIDTH
 local DungeonPage = {}
 ns.DungeonPage = DungeonPage
 
@@ -26,36 +26,45 @@ local function notes(of)
     return list
 end
 
--- What is shown large, and small in the card.
+-- What is shown large, and small in the card. Only when there are enough farms to compare.
 function DungeonPage.graph()
     local of = Dungeons.get(State.place)
     return { name = of.place, about = DungeonPage.about(of), title = "Farm par farm",
-        key = Blocks.key({ { "ah", "HV par heure", true }, not of.few and { "text", "Habituel" } or nil }),
+        key = Blocks.key({ { "ah", "HV par heure", true }, { "text", "Habituel" } }),
         draw = function(c, x, y, big) return ns.DungeonGraph.draw(c, x, y, of, big) end }
 end
 
-function DungeonPage.draw(c)
-    local of = Dungeons.get(State.place)
-    local usual = of.usual
-    local y = Blocks.figures(c, {
+function DungeonPage.figures(c, y)
+    local usual = Dungeons.get(State.place).usual
+    return Blocks.figures(c, y, {
         { "HV par heure", usual and money(usual.rate) or "—", "text", usual and { money(usual.vendor), "via vendeur" } },
         { "HV par farm", usual and money(usual.ah) or "—", "text", usual and { Text.duration(usual.seconds), "d'habitude" } },
     })
+end
+
+local MOST = 6 -- finds, and who gave them
+function DungeonPage.draw(c)
+    local of, y = Dungeons.get(State.place), 0
     for _, note in ipairs(notes(of)) do
         c:text(note[1], 0, y + 9, 13, "muted")
         if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end
         y = y + 18
     end
-    if usual then y = Blocks.graph(c, y, DungeonPage.graph()) end
-    c:text("Derniers farms", 0, y + 18, 14, "heading")
-    c:text("HV par heure", WIDTH, y + 18, 12, "muted", "RIGHT")
-    y = y + 30
-    for i = 1, math.min(#of.farms, Run.RECENT) do
+    if not of.few then y = Blocks.graph(c, y, DungeonPage.graph()) end
+    local gave, last, rate, top = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1
+    local unit = gave.priced and "HV" or "Vendeur"
+    y = Blocks.finds(c, y, "Meilleures trouvailles ici", unit, gave.items, MOST, "Rien trouvé")
+    if #gave.sources > 0 then y = Blocks.title(c, y, "Qui rapporte ici", unit) end
+    for i = 1, math.min(#gave.sources, MOST) do y = Blocks.source(c, y, gave.sources[i], gave.sources[1].ah > 0 and gave.sources[i].ah / gave.sources[1].ah or 0) end
+    y = Blocks.title(c, y, "Derniers farms", "HV par heure")
+    for i = 1, last do
         local run = of.farms[i]
-        local rate = Run.counts(run) and Run.rate(Run.totals(run).ah, run.seconds)
-        Blocks.row(c, y + 9, Text.when(run.start) .. " " .. paint("· " .. Text.duration(run.seconds), "muted"), rate and money(rate) or "—", 13)
-        c:area(0, y, WIDTH, 18, function() State.set("run", run) end)
-        y = y + 20
+        rate[i] = Run.counts(run) and Run.rate(Run.totals(run).ah, run.seconds) or 0
+        top = math.max(top, rate[i])
+    end
+    for i = 1, last do
+        local run = of.farms[i]
+        y = Blocks.line(c, y, Text.when(run.start), Text.duration(run.seconds), Run.counts(run) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
     end
     return y - 2
 end

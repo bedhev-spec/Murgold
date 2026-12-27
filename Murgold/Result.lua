@@ -40,6 +40,12 @@ local function draw(c)
     end
     c:text(text, 0, 99, tint == "muted" and 14 or 16, tint) -- larger when it answers
     local y = 107
+    local ok, mine = pcall(ns.Gathered.split, run) -- one line more: an error here must not keep the result away
+    if ok and next(mine.items) then
+        local x = c:text("Récolte et coffres", 0, y + 15, 13, "muted"):GetStringWidth() + 4
+        c:number(money(ah and mine.ah or mine.vendor), x, y + 15, 14, "body")
+        y = y + 22
+    end
     if run.repair > 0 then
         Blocks.repairs(c, y + 15, run)
         y = y + 22
@@ -67,7 +73,7 @@ local function build()
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
-    pcall(ns.Skin.art.ribbon, panel, 46) -- only a look: an error here must not keep the result away
+    ns.Skin.try(ns.Skin.art.ribbon, panel, 46)
 end
 
 local function show()

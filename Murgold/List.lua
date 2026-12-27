@@ -1,4 +1,4 @@
--- The middle of the window: one page of farms or sessions, its columns and its pager.
+-- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search = ns.Search
@@ -140,8 +140,8 @@ function List.build(frame)
     everyone = button(frame, Controls.main, "Tous les personnages", true, "L'or gagné et dépensé par tous tes personnages,\nréuni au même endroit, avec son évolution.")
     everyone.back = button(frame, Controls.second, "Revenir à la session", false, "Montre à nouveau la session choisie dans la liste.")
     Search.build(frame)
-    pager = { next = Controls.second(frame, 28, 28, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 28, 28, "‹", function() State.set("at", State.at - 1) end) }
-    pager.next:SetPoint("BOTTOMRIGHT", -22, 9)
+    pager = { next = Controls.second(frame, 22, 22, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 22, 22, "‹", function() State.set("at", State.at - 1) end) }
+    pager.next:SetPoint("BOTTOMRIGHT", -22, 12)
     pager.text = Skin.label(frame, 14, "body")
     pager.text:SetPoint("RIGHT", pager.next, "LEFT", -12, 0)
     pager.back:SetPoint("RIGHT", pager.text, "LEFT", -12, 0)

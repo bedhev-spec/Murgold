@@ -7,8 +7,9 @@ ns.Controls = Controls
 -- Dragged by handle, the frame itself by default. Its place is kept in MurgoldDB[key].
 function Controls.movable(frame, key, first, handle)
     handle = handle or frame
-    local at = MurgoldDB[key] or first
-    frame:SetPoint(at[1], UIParent, at[2], at[3], at[4])
+    local function put(at) frame:SetPoint(at[1], UIParent, at[2], at[3], at[4]) end
+    if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
+    if not MurgoldDB[key] then put(first) end
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     handle:EnableMouse(true)
@@ -44,6 +45,7 @@ end
 
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
 local function states(b, paint)
+    paint("normal") -- first: when it fails, nothing below calls it again
     b:SetScript("OnMouseDown", function() if b:IsEnabled() then paint("pressed") end end)
     b:SetScript("OnMouseUp", function() if b:IsEnabled() then paint(b.over and "hover" or "normal") end end)
     b:SetScript("OnEnter", function()
@@ -63,7 +65,11 @@ local function states(b, paint)
         b.over = false
         if b:IsEnabled() then paint("normal") end
     end)
-    paint("normal")
+end
+
+-- The theme draws the button, which works without it too. Returns false after an error.
+local function look(b, kind, ...)
+    return Skin.try(function(...) states(b, Skin.art[kind](b, ...)) end, ...)
 end
 
 -- kind: "main", "danger" or "second", as the theme draws it.
@@ -75,7 +81,7 @@ local function button(kind, tint)
         b.text:SetPoint("CENTER")
         b.text:SetText(caption)
         b:SetScript("OnClick", click)
-        states(b, Skin.art[kind](b, width, height))
+        if not look(b, kind, width, height) then b.text:SetTextColor(unpack(Skin.color.text)) end -- its own colour is for its own ground
         return b
     end
 end
@@ -105,7 +111,7 @@ function Controls.square(parent, glyph, tint, click)
     icon:SetPoint("CENTER")
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
-    states(b, Skin.art.square(b))
+    look(b, "square")
     b:SetScript("OnClick", click)
     return b
 end

@@ -8,7 +8,7 @@ Prompt.WIDTH = 410 -- of the farm bar too
 -- yes, no: { caption, click }. named: centred, a name over the text, and only as wide as its content.
 function Prompt.new(parent, yes, no, named)
     local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    Skin.art.panel(panel, "offer")
+    Skin.panel(panel, "offer")
     panel:EnableMouse(true)
     panel.text = Skin.label(panel, 14, "ask")
     if named then

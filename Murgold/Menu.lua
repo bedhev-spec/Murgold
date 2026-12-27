@@ -27,7 +27,7 @@ function Menu.build(frame)
     start = Controls.main(frame, WIDTH - 28, 39, "Start farm", toggle)
     start.stop = Controls.main(frame, WIDTH - 28, 39, "Stop farm", toggle)
     for _, one in ipairs({ { start, "dot" }, { start.stop, "square" } }) do
-        one[1]:SetPoint("TOPLEFT", 14, -44)
+        one[1]:SetPoint("TOPLEFT", 14, -Skin.art.menu)
         one[1].text:SetPoint("CENTER", 7, 0)
         local mark = one[1]:CreateTexture(nil, "ARTWORK")
         mark:SetSize(7, 7)
@@ -38,10 +38,9 @@ function Menu.build(frame)
     tipOf(start.stop, "Stop farm", Text.STOP_FARM)
     for index, one in ipairs(MENUS) do
         local b = Controls.plate("plate", frame, WIDTH - 28, 39, function() State.set("page", one[1]) end)
-        b:SetPoint("TOPLEFT", 14, -105 - (index - 1) * 47)
-        b.icon = b:CreateTexture(nil, "ARTWORK")
-        b.icon:SetSize(18, 18)
-        b.icon:SetPoint("LEFT", 16, 0)
+        b:SetPoint("TOPLEFT", 14, -Skin.art.menu - 61 - (index - 1) * 47)
+        local drawn, paint = Skin.try(Skin.art.entry, b, one[1])
+        b.paint = drawn and paint or nil
         b.text = Skin.label(b, 14, "nav")
         b.text:SetPoint("LEFT", 46, 0)
         b.text:SetText(one[2])
@@ -54,7 +53,7 @@ function Menu.draw()
     for _, one in ipairs(entries) do
         one:Select(one.page == State.page)
         Skin.dress(one.text, 14, one.on and "navOn" or "nav")
-        Skin.glyph(one.icon, one.page, one.on and "navIconOn" or "navIcon")
+        if one.paint then one.paint(one.on) end
     end
     local run = Recorder.current() -- not State.live: it waits while the delete question is open
     start:SetShown(not run)

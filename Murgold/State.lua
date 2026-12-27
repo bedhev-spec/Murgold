@@ -1,6 +1,6 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Dungeons, Enemies, Sessions, Recorder, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
+local Farms, Dungeons, Enemies, Sessions, History, Recorder, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Text
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
 local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
@@ -151,4 +151,20 @@ function State.follow()
         end
     end
     State.live = run
+end
+
+-- Before the list and the detail are drawn: what the page shows when nothing is chosen, or when the chosen one is gone.
+function State.settle()
+    State.ses = State.ses or State.firstSession()
+    State.all = State.all and Sessions.several() -- the last session of the others was deleted
+    if State.page == "ses" and State.long() and State.ses then State.history = History.read(not State.all and State.ses or nil, State.span) end
+    if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
+        local best = State.mobs()[1]
+        State.mob = best and best.npc
+    end
+    if State.page == "places" and not Dungeons.get(State.place) then
+        local best = State.firstPlace()
+        State.place = best and best.key
+    end
+    if State.page == "places" and State.big and not (State.place and not Dungeons.get(State.place).few) then State.big = false end -- too few farms are left for a graph
 end

@@ -38,9 +38,9 @@ function Text.plain(text) return (text:gsub("[\194-\244][\128-\191]+", PLAIN):lo
 
 -- Name of an item in its quality colour, or bare. The link has both.
 function Text.item(item, bare)
-    local tint, name = item.link:match("^(|c.-)|H.-|h%[(.-)%]|h")
+    local name = item.link:match("|H.-|h%[(.-)%]|h")
     if not name or name == "" then return "Objet #" .. (Read.itemID(item.link) or "?") end
-    return bare and name or tint .. name .. "|r"
+    return bare and name or "|cff" .. Read.tint(item.link) .. name .. "|r"
 end
 
 -- The tooltip of Stop farm, on the bar and in the window.

@@ -12,6 +12,7 @@ local WAYS = {
     macro = function() SlashCmdList.MURGOLD("rec") end,
     bar = function() C.press("Stop farm") end,
     window = function() ns.open(); C.press("Stop farm", 2) end,
+    minimap = function() C.shift = true; MurgoldMinimapButton.scripts.OnClick(); C.shift = nil end,
 }
 -- Stops in this way while the client is as set up; an error may be reported, but the farm must be over, and kept.
 local function stops(why, way, setup, undo)
@@ -69,6 +70,45 @@ for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "li
     fresh(); ns.open(one[1]); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.page, ns.State.mob = one[1], nil
     local home, was = ns[one[2]], ns[one[2]][one[3]]; home[one[3]] = function() error("broken") end
     pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
+end
+
+-- The look of the bar fails, or a text of it: Stop farm is there, for this farm and for the next one
+-- late: it fails only when it paints, after it was made
+local function broken() error("broken") end
+local function text(words) local at; C.each(function(w) if w.kind == "FontString" and w.text == words then at = at or w end end); return at end
+for _, one in ipairs({ { "art", "panel" }, { "art", "light" }, { "art", "main" }, { "art", "main", "late" }, { "art", "second" }, { "art", "square" }, { "art", "square", "late" }, { "Text", "clock" } }) do for _, theme in ipairs({ "forever", "modern" }) do
+    fresh(); MurgoldDB.theme, MurgoldDB.graph = theme, true; ns.Skin.use(theme); local reported = #C.reported; local home = one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = one[3] and function() return broken end or broken
+    for farm = 1, 2 do
+        SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm
+        assert(has("Stop farm"), why); loot()
+        if one[1] == "art" then -- nothing else goes either: the graph, the offer, the gold per hour, and no new frame at each look
+            C.wait(3); assert(has("Or au cours du farm") and has("Session, .*") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
+            assert(#C.reported > reported, why .. ": the game is told")
+            if one[2] == "main" then same(table.concat(text("Stop farm").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
+            local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide()
+        end
+        pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop farm"), why .. ": gone")
+    end
+    same(#MurgoldDB.runs, 2); home[one[2]] = was
+end end
+
+-- A part of the look of the window fails while it is made: opened again it has its place, its Stop farm, and Escape closes it
+for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plate", "entry", "divider", "window", "close", "card", "tab" }) do
+    fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); SlashCmdList.MURGOLD("rec"); C.wait(3); local was = ns.Skin.art[name]; ns.Skin.art[name] = broken
+    pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme
+    assert(has("Stop farm", MurgoldWindow), why); local box = C.box(MurgoldWindow); assert(box[1] > 0 and box[2] > 0, why .. ": in the middle of the screen"); assert(C.escape() and not MurgoldWindow:IsShown(), why .. ": Escape")
+    C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
+end end
+
+-- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten
+for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
+    fresh(); MurgoldDB.bar, MurgoldDB.window = bad, bad; local make = CreateFrame
+    CreateFrame = function(...)
+        local w = make(...); local put = w.SetPoint
+        w.SetPoint = function(self, point, ...) if point == "NOWHERE" or point == nil then error("refused by the game") end return put(self, point, ...) end
+        return w
+    end
+    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop farm")); same(MurgoldDB.bar, nil); local at = text("Stop farm").parent.parent.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop farm"); same(ns.Recorder.current(), nil); CreateFrame = make
 end
 
 -- The delete question goes away even when the list fails behind it: Stop farm is free again
