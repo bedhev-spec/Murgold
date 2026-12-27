@@ -55,28 +55,30 @@ local function corpses(run)
     return source
 end
 
--- Adds what the sources of one gave between two times, and npc, the first of them. Without the hide: the player gathered it. by: where the events of each source are in run.ev.
+-- Adds what the sources of one gave between two times, and npc, the one that gave first (nil when none did). Without the hide: the player gathered it.
+-- by: where the events of each source are in run.ev.
 local function fill(run, one, by, since, till)
-    local gave, lead = {}, nil
+    local gave, first = {}, nil
     one.vendor, one.ah = 0, 0
     for index in pairs(one.from or {}) do
-        lead = math.min(lead or index, index)
         for _, i in ipairs(by[index] or {}) do
             local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
             if t >= since and t < till and not (item > 0 and Read.isHide(run.items[item].link)) then
                 local vendor, ah = Run.value(run, item, count)
                 add(gave, item, count, vendor, ah)
+                first = math.min(first or i, i)
                 one.t, one.vendor, one.ah = one.t or t, one.vendor + vendor, one.ah + ah
             end
         end
     end
-    one.items, one.npc = Finds.items(run, { items = gave }), lead and run.from[lead].npc
+    one.items, one.npc = Finds.items(run, { items = gave }), first and run.from[run.ev[first + 1]].npc
 end
 
 -- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, npc, vendor, ah,
--- items = as Finds.items }. Then the rares, each once: rare = true, no id, kills = its corpses, t = of the first loot.
+-- items = as Finds.items }. One npc for all the kills of a boss: others may have his name.
+-- Then the rares, each once: rare = true, no id, kills = its corpses, t = of the first loot.
 function Finds.bosses(run)
-    local list, source, taken, by = {}, corpses(run), {}, {}
+    local list, source, taken, by, npc = {}, corpses(run), {}, {}, {}
     for i = 1, #run.ev, 4 do -- once: a dungeon farmed for hours has a hundred bosses and thousands of events
         local index = run.ev[i + 1]
         by[index] = by[index] or {}
@@ -87,7 +89,12 @@ function Finds.bosses(run)
         for later = #run.boss, index + 1, -1 do if run.boss[later].id == boss.id then till = run.boss[later].t end end
         fill(run, one, by, boss.t - BEFORE, till - BEFORE)
         for from in pairs(one.from or {}) do taken[from] = true end
-        list[index] = one
+        list[index], npc[boss.id] = one, npc[boss.id] or one.npc
+    end
+    for _, one in ipairs(list) do
+        local first -- when no kill left anything
+        for index in pairs(one.from or {}) do first = math.min(first or index, index) end
+        one.npc = npc[one.id] or first and run.from[first].npc
     end
     for index, from in ipairs(run.from) do
         if from.npc and MurgoldDB.rare[from.npc] and not taken[index] then

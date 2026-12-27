@@ -106,11 +106,26 @@ do
     C.press("Chef 1%."); same(ns.State.page, "mobs"); same(ns.State.mob, 201); C.escape()
 end
 
--- Two creatures of his name, whichever was looted first: the same one from both pages
+-- Two creatures of his name: both pages open the one looted first after a kill
 MurgoldDB.npc[3975], MurgoldDB.npc[4543] = "Chef", "Chef"
 for _, first in ipairs({ HEROD, OTHER }) do
     MurgoldDB.runs = { run({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, first, 0, 8, 503, HEROD + OTHER - first, 0, 70 }) }; ns.Run.changed(MurgoldDB.runs[1])
-    for _, tab in ipairs({ "Résumé", "Butin" }) do ns.open(); ns.State.farm(MurgoldDB.runs[1]); C.press(tab); C.press("Chef"); same(ns.State.mob, 3975, tab); C.escape() end
+    for _, tab in ipairs({ "Résumé", "Butin" }) do ns.open(); ns.State.farm(MurgoldDB.runs[1]); C.press(tab); C.press("Chef"); same(ns.State.mob, first == HEROD and 3975 or 4543, tab); C.escape() end
+end
+do
+    local function chief(t) return { t = t, id = 2, name = "Chef" } end
+    local function creatures(...)
+        local list, out = run(...), {}
+        for index, boss in ipairs(ns.Finds.bosses(list)) do out[index] = boss.npc or "-" end
+        for _, one in ipairs(ns.Finds.sources(list)) do if one.boss then out[#out + 1] = one.npc or "-" end end
+        return table.concat(out, " ")
+    end
+    same(creatures({ chief(500) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70 }), "4543 4543", "a guard of his name, looted before the kill")
+    same(creatures({ chief(500) }, { 0, 2, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70, 520, HEROD, 0, 8 }), "4543 4543", "and another one after it")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70 }), "4543 4543 4543", "nothing from the second kill")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "nothing from the first kill")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 2 }, { 510, OTHER, 0, 70, 905, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "a guard before him at the second kill")
+    same(creatures({ chief(500) }, { 0, 1, 1 }, { 5, OTHER, 0, 8 }), "3975 3975", "nothing from him: the first source of his name")
 end
 MurgoldDB.npc[3975], MurgoldDB.npc[4543] = nil, nil
 
