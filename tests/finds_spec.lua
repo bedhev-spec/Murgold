@@ -67,6 +67,8 @@ end
 do
     local boss = ns.Finds.sources(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1, 1510, HEROD, 1, 1, 1511, HEROD, 2, 2 }))[1]
     same(#boss.items, 3); same(boss.items[1].index, 1); same(boss.items[2].index .. "x" .. boss.items[2].count, "2x3"); same(boss.items[2].ah, 2100); same(boss.ah, 95000 + 2100 + 50)
+    -- In the story what he left is not told again as a find of its own, from his first kill on
+    local rows, rest = ns.Finds.story(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 1, 1, 1510, HEROD, 2, 1 }), 9); same(#rows, 2); same(rows[1].t .. " " .. rows[1].ah, "500 95000"); same(rows[2].t .. " " .. rows[2].ah, "1500 700"); same(rest, 0)
     -- His hide was gathered: it is in that part only
     local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function(link) return 1, "", "", "", 1, link:find("Dent", 1, true) and 7 or 2, 6 end
     local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); local rows, rest = ns.Finds.story(beast, 9); same(#rows, 2, "the hide is a find of its own"); same(rows[2].ah, 700); same(rest, 0); C_Item.GetItemInfoInstant = info

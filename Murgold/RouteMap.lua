@@ -106,9 +106,9 @@ end
 
 -- Drawn again only when the farm, the zone, the route, the loot, a price or the picture changed. live: the farm is in progress.
 local function show(self, run, map, from, to, live)
-    local art, part = MapArt.key(map), run.path[#run.path]
-    local route = table.concat({ tostring(run), art, #run.path, #part, #run.ev, Run.version, from, to, tostring(live) }, " ")
-    if route == self.route then return self:GetHeight() end
+    local art, part, sum = MapArt.key(map), run.path[#run.path], Run.totals(run) -- another table after each change
+    local route = table.concat({ tostring(run), art, #run.path, #part, #run.ev, from, to, tostring(live) }, " ")
+    if route == self.route and sum == self.sum then return self:GetHeight() end
     if not self.route then self.painted, self.drawn = nil, nil end -- an error broke off the drawing before
     self.route = nil
     local lines, first, last, box = Path.lines(run, map)
@@ -119,7 +119,7 @@ local function show(self, run, map, from, to, live)
     if painted ~= self.painted then paintPicture(self, map) end
     self.painted = painted
     paintRoute(self, run, map, from, to, lines, first, last)
-    self.route = route
+    self.route, self.sum = route, sum
     return self:GetHeight()
 end
 

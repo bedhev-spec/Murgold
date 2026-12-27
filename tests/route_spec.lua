@@ -270,7 +270,15 @@ rich.items[6] = { link = T.link(30, "Ailleurs"), vendor = 4500 }; for _, v in ip
 local spots, most, best = ns.Finds.places(rich, 1446); same(#spots, 2); same(spots[1][3], 400 + 10000); same(spots[2][3], 5000); same(most, 10400)
 same(#best, 2, "the third one is on the other map"); same(best[1][3].item, rich.items[5]); same(best[2][3].item, rich.items[4]); same(best[1][1] .. " " .. best[1][2], "9900 9900")
 MurgoldDB.rare[8127] = true; same(#select(3, ns.Finds.places(rich, 1446)), 2, "what a rare left is on the map too"); MurgoldDB.rare[8127] = nil
+-- What was found in a dungeon on the way is on no map, and takes no picture from the others
+rich.path[3], rich.path[4] = { map = 0, points = "420,0,0" }, { map = 1449, points = "440,5000,5000" }; rich.items[7] = { link = T.link(31, "Dedans"), vendor = 9999 }; for _, v in ipairs({ 430, 1, 7, 1 }) do rich.ev[#rich.ev + 1] = v end; ns.Run.changed(rich)
+same(#select(3, ns.Finds.places(rich, 1446)), 2); same(#select(3, ns.Finds.places(rich, 1449)), 1); rich.path[3], rich.path[4], rich.items[7] = nil, nil, nil; for _ = 1, 4 do table.remove(rich.ev) end; ns.Run.changed(rich)
 MurgoldDB.runs[#MurgoldDB.runs + 1] = rich; ns.State.farm(rich); C.press("Butin"); C.press("Tanaris 5 min"); local ground = C.box(map())
+-- The map is worked out again after a change of this farm, not after the loot of another one
+do
+    local real, count = Path.lines, 0; Path.lines = function(...) count = count + 1; return real(...) end
+    ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(count, 0, "another farm"); ns.Run.changed(rich); ns.Window.draw(); same(count, 1, "this farm"); Path.lines = real
+end
 local function pins() local list = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 6 and C.box(w)[3] == 22 and C.box(w)[4] == 22 and C.box(w)[2] < ground[2] + ground[4] then list[#list + 1] = C.box(w) end end, map()); return list end
 local list = pins(); same(#list, 2); for i, pin in ipairs(list) do
     assert(pin[1] >= ground[1] and pin[2] >= ground[2] and pin[1] + 22 <= ground[1] + ground[3] and pin[2] + 22 <= ground[2] + ground[4], "inside the map"); assert(i == 1 or math.abs(pin[1] - list[1][1]) >= 22 or math.abs(pin[2] - list[1][2]) >= 22)
