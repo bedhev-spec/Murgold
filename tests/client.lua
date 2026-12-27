@@ -185,6 +185,7 @@ function W:GetFrameLevel() return self.level end
 function W:SetScale(scale) assert(scale > 0); self.scale = scale end
 for name in ("SetToplevel Raise SetClampedToScreen SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
 function W:EnableMouse(on) self.mouse = on end
+function W:SetMouseClickEnabled(on) self.clicks = on end
 function W:StopMovingOrSizing() if self.moved then self.points = { [self.moved[1]] = { rel = UIParent, to = self.moved[2], x = self.moved[3], y = self.moved[4] } } end end
 function W:SetBackdrop(b) assert(self.template == "BackdropTemplate", "no backdrop without its template"); self.backdrop = b end
 function W:SetBackdropColor(...) self.ground = { ... } end

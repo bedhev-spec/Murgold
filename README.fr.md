@@ -24,7 +24,7 @@ Les prix de l'hôtel des ventes viennent d'[Auctionator](https://www.curseforge.
 
 Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne ne compte pas. Un farm sans butin n'est pas gardé. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage fait donc perdre le farm et la session d'or en cours.
 
-Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là avec les prix de l'hôtel des ventes. En dessous, l'or par heure de tous tes farms depuis la connexion : leur or divisé par le temps passé dedans, à partir de 5 minutes, avec Auctionator. Un farm repris d'une session d'avant compte en entier. Glisse-la pour la déplacer. Sa flèche ouvre un petit graphique de l'or du farm. Dans un donjon, elle propose aussi d'arrêter :
+Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là avec les prix de l'hôtel des ventes. En dessous, l'or par heure de tous tes farms depuis la connexion : leur or divisé par le temps passé dedans, à partir de 5 minutes, avec Auctionator. Un farm repris d'une session d'avant compte en entier. Un petit plastron montre l'état de ta pièce d'équipement la plus usée : vert à partir de 70 %, orange à partir de 40 %, orange foncé à partir de 20 %, puis rouge. Glisse la barre pour la déplacer. Sa flèche ouvre un petit graphique de l'or du farm. Dans un donjon, elle propose aussi d'arrêter :
 
 - quand le boss final est mort, ou après chaque boss dans un donjon dont Murgold ne connaît pas encore le boss final. D'autres boss peuvent être encore en vie : **Continuer** laisse le farm en cours.
 - quand tu sors du donjon vivant. Une course au cadavre ne compte pas.

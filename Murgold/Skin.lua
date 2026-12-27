@@ -8,6 +8,7 @@ local color, code = Skin.color, {}
 local THEMES = { modern = ns.Modern }
 local SHARED = { -- what stands for something in the graphs and on the map
     record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
@@ -71,7 +72,7 @@ function Skin.fill(texture, name, alpha)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10 }
+local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11 }
 function Skin.glyph(texture, name, tint, upsideDown)
     local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")

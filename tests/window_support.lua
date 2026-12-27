@@ -14,8 +14,8 @@ function GetNumGroupMembers() return world.group or 0 end
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
 function GetRealZoneText() return world.zone end
-function GetInventoryItemLink() end
-function GetInventoryItemDurability() end
+function GetInventoryItemLink(_, slot) return world.gear and world.gear[slot] and world.gear[slot][1] end
+function GetInventoryItemDurability(slot) if world.gear and world.gear[slot] then return world.gear[slot][2], world.gear[slot][3] end end
 function GetRepairAllCost() return 0, false end
 function InRepairMode() return false end
 function RepairAllItems() end
