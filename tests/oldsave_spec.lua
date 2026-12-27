@@ -190,14 +190,16 @@ same(ns.Recorder.current(), nil)
 
 -- The very first version saved these four parts only.
 MurgoldDB = { v = 1, npc = {}, active = {}, runs = { old().runs[1] } }
+MurgoldDB.runs[1].path = { { map = 1446, 0, 5000, 5000, 60, 5200, 5100, 120, 5400, 5300 } } -- a route was not packed then
 T.load(true)
 ns = T.ns()
 C.wait(5)
 for _, part in ipairs({ "npc", "active", "runs", "open", "sessions", "sales" }) do same(type(MurgoldDB[part]), "table", part) end
 ns.open("all")
 page("Tous les farms", "10g 64s")
+ns.State.farm(MurgoldDB.runs[1])
+page("Trajet", "Tanaris")
 for _, name in ipairs({ "Donjons", "Monde ouvert", "Ennemis", "Sessions", "Réglages" }) do page(name) end
-C.fire("PLAYER_LOGOUT")
 assert(MurgoldDB.open["Player-1"], "its gold is followed from now on")
 
 print("ok")
