@@ -12,6 +12,7 @@ local WAYS = {
     macro = function() SlashCmdList.MURGOLD("rec") end,
     bar = function() C.press("Stop farm") end,
     window = function() ns.open(); C.press("Stop farm", 2) end,
+    minimap = function() C.shift = true; MurgoldMinimapButton.scripts.OnClick(); C.shift = nil end,
 }
 -- Stops in this way while the client is as set up; an error may be reported, but the farm must be over, and kept.
 local function stops(why, way, setup, undo)

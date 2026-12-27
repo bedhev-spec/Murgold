@@ -49,6 +49,7 @@ same(MurgoldDB.noMinimap, nil); assert(chosen("Afficher") and not chosen("Masque
 C.press("Masquer"); same(MurgoldDB.noMinimap, true); assert(chosen("Masquer") and not chosen("Afficher") and not mini(), "at once")
 open(); assert(chosen("Masquer") and not mini(), "after a login"); C.escape(); same(MurgoldWindow:IsShown(), false); SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has("Masquer"))
 C.press("Afficher"); same(MurgoldDB.noMinimap, nil); assert(chosen("Afficher") and mini(), "back at once"); open(); assert(mini())
+MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
 -- The last line of the page stays above the bottom line of the window
 local low, whole = T.at(".*Tes réglages reviennent ensuite%."), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
 
