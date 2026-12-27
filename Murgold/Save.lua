@@ -17,9 +17,14 @@ events:SetScript("OnEvent", function(_, _, name)
         for guid, one in pairs(MurgoldDB[part]) do if type(one) ~= "table" then MurgoldDB[part][guid] = nil end end
     end
     for _, part in ipairs({ "runs", "sessions", "open" }) do -- the pages sort by these times
-        for _, one in pairs(MurgoldDB[part]) do
-            one.start = number(one.start) or number(one.stop) or 0
-            one.stop = number(one.stop) or one.start
+        for key, one in pairs(MurgoldDB[part]) do
+            if type(one) ~= "table" then
+                MurgoldDB[part][key] = nil
+            else
+                one.start = number(one.start) or number(one.stop) or 0
+                one.stop = number(one.stop) or one.start
+                if part ~= "runs" and type(one.gold) ~= "table" then one.gold = {} end
+            end
         end
     end
 end)

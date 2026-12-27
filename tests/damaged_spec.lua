@@ -57,6 +57,13 @@ for _, bad in ipairs({ "gone", "x" }) do
     T.load(true); ns = T.ns(); C.wait(3); for _, page in ipairs({ "all", "world", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
     same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(#MurgoldDB.sessions, 1, "kept")
 end
+-- What is no farm or session, behind a hole or under a name: it goes, and the others get their times. A session without its line of gold has an empty one
+do
+    fresh(); local two = T.farm(2, "Tanaris", "world", 5, 3600); two.start = nil; MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600), nil, 7, two, x = 7 }
+    MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = 5, stop = 4000, days = { { earned = { loot = 4 }, spent = {} } }, from = 5, to = 9 }, x = 7 }; C.fire("PLAYER_LOGOUT"); C.reported = {}
+    T.load(true); ns = T.ns(); C.wait(3); same(MurgoldDB.runs.x, nil); same(two.start, two.stop); for _, page in ipairs({ "all", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown()); C.wait(3); MurgoldWindow:Hide() end
+    local bare; for _, one in ipairs(MurgoldDB.sessions) do if one.start == 5 then bare = one end end; ns.open("ses"); ns.State.set("ses", bare); C.wait(3); assert(has("Leeroy.*", MurgoldWindow)); C.press("Toutes ses sessions"); C.wait(3); MurgoldWindow:Hide(); same(#C.reported, 0)
+end
 -- A damaged session in progress: the gold of the new one is right from the first change, after a login and after a /reload
 for _, bad in ipairs({ {}, { start = 1, stop = "x", days = {}, gold = {} }, { start = 1, stop = 1, gold = {} }, { start = 1, stop = 1, days = { 7 }, gold = {} }, { start = 1, stop = 1, days = {} } }) do for _, login in ipairs({ true, false }) do
     fresh(); T.change(1000); C.fire("PLAYER_LOGOUT"); if bad.stop == 1 then bad.stop = time() end; MurgoldDB.open["Player-1"] = bad; C.reported = {}
