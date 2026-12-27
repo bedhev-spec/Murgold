@@ -21,6 +21,7 @@ home = {part: name for name in order for part in re.findall(r'(?:^|\n)\s*(?:func
 
 used = set()
 for name in order:
+    assert not re.search(r'=\s*ns\b(?!\.)|\bns\[', code[name]), f'{name}.lua reaches ns by another name: this check cannot follow it'
     for part in set(re.findall(r'\bns\.(\w+)', code[name])):
         assert part in home, f'{name}.lua uses ns.{part}, which no file makes'
         if place[home[part]] > place[name]:
