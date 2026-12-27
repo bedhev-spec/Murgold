@@ -14,11 +14,14 @@ Modern.colors = {
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
 Modern.head = 9
-Modern.badge = { 72, 27, -22 }
+Modern.badge = { 58, 53, -36 }
+Modern.top, Modern.menu = 72, 20
+Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
+Modern.page = { name = 22, about = 58, tabs = 73, bin = 8, line = 41 }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }
-Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16 }, [BOLD] = { 12, 13, 14, 16, 20 }, [BRAND] = { 13, 18, 20, 25 } } -- theme_spec checks that no size is missing
+Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16 }, [BOLD] = { 12, 13, 14, 16, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
 local function tint(texture, hex, alpha)
@@ -135,19 +138,15 @@ end
 function Modern.card() end -- the side is its ground
 function Modern.ribbon() end
 
-function Modern.window(win, front)
-    local ground = shape(win, "LedgerDialogFill", 20, 0)
-    tint(ground, "1c2225")
-    local rim = shape(front, "LedgerRim", 20, 0)
-    for _, piece in ipairs({ ground, rim }) do
-        piece:ClearAllPoints()
-        piece:SetPoint("TOPLEFT", 0, 6)
-        piece:SetPoint("BOTTOMRIGHT")
-    end
-    local line = fill(win:CreateTexture(nil, "BORDER"), "465055")
-    line:SetPoint("TOPLEFT", 5, -23)
-    line:SetPoint("TOPRIGHT", -5, -23)
-    line:SetHeight(1)
+function Modern.window(win, front, top)
+    local case = win:CreateTexture(nil, "BACKGROUND")
+    case:SetTexture(MEDIA .. "LedgerCase")
+    case:SetTextureSliceMargins(16, 72, 16, 40) -- its first 72 rows are the head, with the line below it
+    case:SetAllPoints(win)
+    shape(front, "LedgerRim", 20, 0)
+    local line = fill(top:CreateTexture(nil, "BORDER"), "465055") -- before the cross
+    line:SetPoint("TOPRIGHT", -57, -21)
+    line:SetSize(1, 30)
 end
 
 function Modern.divider(texture)
@@ -163,16 +162,16 @@ function Modern.light(bar)
 end
 
 function Modern.close(b)
-    b:SetSize(28, 26)
-    b:SetPoint("TOPRIGHT", -14, 2)
+    b:SetSize(36, 36)
+    b:SetPoint("TOPRIGHT", -12, -18)
     local wash = b:CreateTexture(nil, "HIGHLIGHT")
     wash:SetAllPoints(b)
     fill(wash, "ffffff", .075)
-    for _, way in ipairs({ { 9, 19 }, { 19, 9 } }) do
+    for _, way in ipairs({ { 10.5, 25.5 }, { 25.5, 10.5 } }) do
         local line = b:CreateLine(nil, "ARTWORK")
-        line:SetThickness(1.8)
-        line:SetStartPoint("TOPLEFT", b, way[1], -8)
-        line:SetEndPoint("TOPLEFT", b, way[2], -18)
+        line:SetThickness(2)
+        line:SetStartPoint("TOPLEFT", b, way[1], -10.5)
+        line:SetEndPoint("TOPLEFT", b, way[2], -25.5)
         fill(line, "d5dbd9")
     end
 end

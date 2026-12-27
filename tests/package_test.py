@@ -32,7 +32,7 @@ for name in (path for path in expected if path.endswith('.ttf')):
     assert b'SIL Open Font License' in expected[f"{name.split('-')[0]}-LICENSE.txt"], name
 # Every file is used, and these are the ones that theme_spec sees asked for.
 stems = {Path(path).stem for path in expected if path.startswith('Murgold/Media/')} - {'Gelasio-LICENSE', 'NotoSans-LICENSE'}
-assert stems == {'Gelasio-Regular', 'NotoSans-Regular', 'NotoSans-SemiBold', 'Glyphs', 'Icon', 'Minimap', 'Medal', 'LedgerDialogFill',
+assert stems == {'Gelasio-Regular', 'NotoSans-Regular', 'NotoSans-SemiBold', 'Glyphs', 'Icon', 'Minimap', 'Medal', 'LedgerCase', 'LedgerDialogFill',
                  'LedgerFlatEdge', 'LedgerFlatFill', 'LedgerRim', 'LedgerRimThin'}
 
 command = [sys.executable, str(ROOT / 'tools/package.py')]

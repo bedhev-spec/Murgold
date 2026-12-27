@@ -1,7 +1,7 @@
 -- The two looks: same parts, same places, each with its own art, colours and fonts. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
-local C, same, has, farm = T.C, T.same, T.has, T.farm
+local C, same, has, at, farm = T.C, T.same, T.has, T.at, T.farm
 local ns
 
 -- Both themes have every part and every colour, of the same kind
@@ -13,6 +13,19 @@ for _, theme in ipairs({ ns.Forever, ns.Modern }) do for name, hex in pairs(them
 for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Forever, "an unknown name"); same(ns.Skin.theme, nil) end
 ns.Skin.use("modern"); same(ns.Skin.art, ns.Modern); same(ns.Skin.paint("a", "title"), "|cfff2eee5a|r"); same(ns.Skin.paint("a", "band"), "|cffb08a68a|r", "no alpha inside a text"); assert(math.abs(ns.Skin.color.band[4] - .2) < .01)
 ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
+
+-- Where a text stands: in its scroll view, in the list below the head of the window, or on the screen. Nil in the head, the menu, the top of the detail and the dialog, which each theme places.
+local function height(w, dialog)
+    local b, up, win = C.box(w), w, MurgoldWindow and MurgoldWindow:IsShown() and C.box(MurgoldWindow)
+    local y = b[2] + b[4] / 2
+    while up and up ~= MurgoldWindow do
+        if up.scrollOf then return math.floor(y - C.box(up.scrollOf)[2] + .5) end
+        up = up.parent
+    end
+    if up ~= MurgoldWindow or not win then return math.floor(y + .5) end
+    y = y - win[2] - ns.Skin.art.top
+    return not dialog and y > 0 and b[1] > win[1] + 190 and b[1] < win[1] + 870 and math.floor(y + .5) or nil
+end
 
 -- Everything the addon can show, in one theme. Returns the place of each text, and each art, font and file that was used.
 local function boss(t, id, name) return { t = t, id = id, name = name } end
@@ -33,12 +46,19 @@ local function tour(theme)
             if w.kind == "FontString" and w.text ~= "" and w.file then used.words[#used.words + 1] = w.text end
             if w.kind == "FontString" and w.text ~= "" then
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
-                local b = C.box(w)
-                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. math.floor(b[2] + b[4] / 2 + .5)) -- a small panel has another title in each theme
+                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. tostring((height(w, where == "ask")))) -- a small panel has another title in each theme
             end
         end)
     end
     T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
+    -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
+    local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client")
+    local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
+    next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
+    last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 329 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 2 or 1, "a line below the name in Modern, and one below the tabs")
+    table.sort(lines, function(a, b) return a[2] < b[2] end); if theme then next_(lines[1], "line") end
+    next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
@@ -82,7 +102,7 @@ C.broken = function() error("no font") end; assert(first("modern").box); C.broke
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
-table.sort(names); same(table.concat(names, " "), "Gelasio-Regular.ttf Glyphs Icon LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
+table.sort(names); same(table.concat(names, " "), "Gelasio-Regular.ttf Glyphs Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
 
 -- Modern, in detail. The window is still loaded with it.
 local color = ns.Skin.color
