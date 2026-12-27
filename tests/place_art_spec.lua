@@ -34,6 +34,13 @@ open(monastery); local art, ground, mask = seen(); same(#art, 1); same(art[1].fi
 same(mask.file, "Interface\\AddOns\\Murgold\\Media\\Fade"); local box, fade = C.box(art[1]), C.box(mask)
 local function under(text, index) local b = C.box(select(3, C.find(text, index))); return b[2] + b[4] end
 assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au cours du farm")[2], "ends between the amounts and the page"); assert(box[1] <= fade[1] and box[1] + box[3] >= fade[1] + fade[3] and box[2] <= fade[2] and box[2] + box[4] >= fade[2] + fade[4], "fills all that the fade shows")
+-- A line across where the picture ends, with room at both sides: the notes below it are no part of the amounts. None over the loot, nor in a frame
+local function ruled(above, below, count)
+    local low, top, lines = under(above), at(below)[2], {}
+    C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top then lines[#lines + 1] = b end end end, MurgoldWindow)
+    same(#lines, count or 1, below); if lines[1] then local _, _, m = seen(); assert(lines[1][2] - low >= 2 and top - lines[1][2] >= 5, below); assert(math.abs(C.box(m)[2] + C.box(m)[4] - lines[1][2]) <= 1, "the picture ends there") end
+end
+ruled("par heure", "Or au cours du farm"); State.set("place", ns.Run.spot(monastery)); ruled("d'habitude", "%d farms? : trop peu.*"); open(unknown); ruled("par heure", "Or au cours du farm", 0); open(monastery)
 -- The other tab: the same picture in the same place, only shorter
 C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); for i = 1, 4 do same(C.box(art[1])[i], box[i]) end; assert(C.box(mask)[4] < fade[4] and C.box(mask)[2] + C.box(mask)[4] <= at("Qui a rapporté")[2])
 

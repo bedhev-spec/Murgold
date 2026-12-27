@@ -124,10 +124,11 @@ function Detail.draw()
     sums:draw(function(c)
         if not figures then return end
         top = figures(c, framed and top + 5 or top)
-        low = top + 8
+        low = top + 6
+        if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end -- the picture ends here
+        top = top + 12
     end)
-    Skin.try(PlaceArt.fit, low, framed and { from, top + 6 - from } or nil)
-    if framed then top = top + 12 end
+    Skin.try(PlaceArt.fit, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
         local mine = not alone and (one.field == "sesTab") == onSessions
         one.b:SetShown(mine)
