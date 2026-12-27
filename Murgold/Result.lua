@@ -18,7 +18,7 @@ local function verdict(rate, ah)
     local unknown = 0
     for _, one in ipairs(Finds.items(run)) do if one.item and not one.item.vendor then unknown = unknown + 1 end end
     if unknown > 0 then return P(unknown, "%1 item without a price, not counted", "%1 items without a price, not counted"), "muted" end
-    if not ah then return L("Auctionator is not loaded: no AH prices"), "muted" end
+    if not ah then return L("The price addon is not loaded: no AH prices"), "muted" end
     if not rate then return L("Under 5 minutes: too short for an average"), "muted" end
     local usual = Run.usual(MurgoldDB.runs, run)
     if not usual or usual <= 0 then return L("Not enough farms here to compare yet"), "muted" end

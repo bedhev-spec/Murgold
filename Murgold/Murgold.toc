@@ -6,7 +6,7 @@
 ## Notes-deDE: Zeichnet deine Farms auf: geschätztes Gold zu AH-Preisen und Gold beim Händler.
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
-## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
+## OptionalDeps: Auctionator, TradeSkillMaster, Auc-Advanced, ForeverProfiteer, ForeverDungeonJournal, Blackthornes_Farmer
 
 # Languages: the texts of each one, English is in the code
 LocaleFr.lua
@@ -16,6 +16,7 @@ Locale.lua
 Save.lua
 Read.lua
 Text.lua
+Sources.lua
 Prices.lua
 # One farm, without any call to the game
 Offers.lua

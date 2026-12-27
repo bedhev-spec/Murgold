@@ -43,7 +43,7 @@ ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); offer = frameOf("Uko
 rec(); MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 180 }; T.load(true); ns = T.ns(); rec(); bar = frameOf("Tanaris"); assert(frameOf(TITLE)[2] > bar[2]); ns.Recorder.current().offer = "Ukorz est mort."; C.wait(1); assert(frameOf(TITLE)[2] < bar[2] and frameOf("Ukorz est mort.")[2] < frameOf(TITLE)[2])
 
 -- Without Auctionator only the vendor's line
-Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = {}
+Auctionator = nil; C.wait(.5); assert(not has("HV"), "at once"); Auctionator = T.shop
 
 -- A farm that is over is not kept in memory by the graph
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end

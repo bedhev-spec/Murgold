@@ -33,7 +33,7 @@ function Minimap:GetHeight() return 200 end
 function Minimap:GetCenter() return 500, 400 end
 function Minimap:GetEffectiveScale() return 2 end
 math.atan2 = math.atan2 or math.atan
-C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "0.2.0" end }
+C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "0.2.0" end, IsAddOnLoaded = function(folder) return folder == "Auctionator" end }
 local later
 local pages, combat, unapplied, style = {}, false, false, 0
 Settings = { RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name }, "layout" end,
@@ -136,7 +136,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end

@@ -72,7 +72,7 @@ press("Sessions"); assert(not has(".* cadavres fouillés")); press("Ennemis"); a
 -- Without any auction price: the vendor's, and a dash where a price would be
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } }, items = { { link = T.link(10, "Bâton"), vendor = 1000 }, { link = T.link(11, "Dent"), vendor = 700 }, { link = T.link(12, "Heaume"), vendor = 50 } } }) }; ns.Run.changed(run); C.wait(10)
 press("Tous les farms", "Ennemis"); assert(has("—")); assert(C.find("Antu'sul", 2) or C.find("Troll", 2)); press("Troll"); assert(has("30 cadavres fouillés") and has("Vendeur"))
-x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
+x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "L'addon de prix n'était pas chargé : pas de prix HV.")
 press("Antu'sul"); assert(has("1 cadavre fouillé")); same(C.find(money(11000), 3), nil, "vendor gold and its place, never as auction gold")
 press("Par cadavre"); same(listed(), "Troll Antu'sul")
 

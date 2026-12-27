@@ -1,6 +1,6 @@
 -- What a farm receives: from the loot window to the loot line, and coin. Every item and coin goes to the corpse it came from.
 local _, ns = ...
-local Read, Prices, Run = ns.Read, ns.Prices, ns.Run
+local Read, Sources, Prices, Run = ns.Read, ns.Sources, ns.Prices, ns.Run
 local plain = Read.plain
 local Loot = {}
 ns.Loot = Loot
@@ -17,6 +17,52 @@ local pending, early = {}, {} -- items seen in a window and not received yet; li
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
+
+local function read(item, farm) -- after an error the other items still get theirs
+    local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
+    return there or not ok
+end
+-- In one go, or over several frames when each price is computed.
+local function pass(farm, list, done)
+    local missing = {}
+    local function part(first)
+        for i = first, #list do
+            if Sources.full(farm, list[i]) then
+                Run.changed(farm)
+                return C_Timer.After(0, function() part(i) end)
+            end
+            if not read(list[i], farm) then missing[#missing + 1] = list[i] end
+        end
+        Run.changed(farm)
+        if done then done(missing) end
+    end
+    part(1)
+end
+-- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
+function Loot.price(farm, wanted)
+    local list = {}
+    for _, item in ipairs(farm.items) do if wanted(item) then list[#list + 1] = item end end
+    pass(farm, list, function(missing)
+        if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
+    end)
+end
+
+local open = setmetatable({}, { __mode = "k" }) -- the farms whose choice goes on in the next frame: from, as in Sources.choose
+-- Settles who tells the prices, from this item on. from: of a choice that goes on. True when all the items must be read again.
+function Loot.settle(farm, first, from)
+    local waits, all = open[farm], nil
+    if waits and first >= waits.slow then return false end
+    for _, item in ipairs(farm.items) do if not item.vendor then pcall(Prices.look, item) end end
+    all, open[farm] = Sources.settle(farm, from or { start = waits and math.min(first, waits.start) or first, quick = first, slow = first })
+    if open[farm] then
+        C_Timer.After(0, function()
+            local next = open[farm]
+            open[farm] = nil
+            if next and Loot.settle(farm, next.start, next) then Loot.price(farm, function() return true end) end
+        end)
+    end
+    return all
+end
 
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
@@ -168,7 +214,11 @@ local function onLoot(text)
         return function(key, guid, n)
             if key == "bag" then return end
             item = item or Run.item(farm, link)
-            if not farm.items[item].vendor then Prices.read(farm.items[item]) end
+            local this = farm.items[item]
+            if not this.vendor then
+                local all = not old and Loot.settle(farm, item)
+                if old or all or Sources.full(farm, this) then Loot.price(farm, function(one) return all or one == this end) else Prices.read(this, farm) end
+            end
             return add(key, guid, item, n, old)
         end
     end

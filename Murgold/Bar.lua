@@ -86,7 +86,7 @@ local function build()
         tip:AddLine(L("Average of your farms since login, at AH prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
         if bar.known then return end
         tip:AddLine(" ")
-        tip:AddLine(Auctionator and select(2, Blocks.average()) or L("Auctionator is needed."), unpack(Skin.color.muted))
+        tip:AddLine(ns.Sources.now() and select(2, Blocks.average()) or L("A price addon is needed."), unpack(Skin.color.muted))
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { L("Continue"), acts(function()
@@ -164,7 +164,7 @@ function Bar.refresh()
     local step = math.floor(seconds / CALM)
     if bar.run ~= run or bar.step ~= step then
         local count, gold, spent = Sessions.farming(run, seconds)
-        local rate = Auctionator and Run.rate(gold, spent)
+        local rate = ns.Sources.now() and Run.rate(gold, spent)
         bar.count = Text.farms(count)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
         local known = rate ~= nil

@@ -90,7 +90,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end

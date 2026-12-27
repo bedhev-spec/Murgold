@@ -1,6 +1,6 @@
 -- The farms as the window asks for them: their numbers, a page of them in order, the newest one.
 local _, ns = ...
-local Run, Recorder = ns.Run, ns.Recorder
+local Run, Recorder, Sources = ns.Run, ns.Recorder, ns.Sources
 local Farms = {}
 ns.Farms = Farms
 
@@ -16,10 +16,10 @@ function Farms.kept(fn, past)
     end
 end
 
--- Was Auctionator there to tell the prices? In progress, only now counts.
+-- Was there an addon to tell the prices? In progress, only now counts.
 function Farms.priced(run)
     if run.stop then return not run.noAH end
-    return Auctionator ~= nil
+    return Sources.now() ~= nil
 end
 -- Totals, seconds, auction gold and auction gold per hour. Both last ones may be nil.
 function Farms.numbers(run)

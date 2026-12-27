@@ -36,7 +36,7 @@ local moments = {
     ["everything about the boss is hidden"] = function() C.fire("ENCOUNTER_END", SECRET, SECRET, SECRET, SECRET, SECRET); C.fire("BOSS_KILL", SECRET, SECRET) end,
     ["Auctionator turned off"] = function() Auctionator = nil end,
 }
-for why, setup in pairs(moments) do for way in pairs(WAYS) do stops(why, way, setup, function() Auctionator = {} end) end end
+for why, setup in pairs(moments) do for way in pairs(WAYS) do stops(why, way, setup, function() Auctionator = T.shop end) end end
 
 -- Every call to the game that hides its answer, or fails
 local CALLS = { "GetMoney", "IsInGroup", "UnitGUID", "GetUnitName", "UnitIsDeadOrGhost", "UnitOnTaxi", "GetNumGroupMembers", "IsInInstance", "GetInstanceInfo", "GetRealZoneText", "GetInventoryItemLink", "GetInventoryItemDurability", "GetRepairAllCost", "InRepairMode" }
@@ -50,7 +50,7 @@ for _, call in ipairs(INSIDE) do
     stops(name .. " fails", "bar", function() home[name] = function() error("refused by the game") end end, undo)
 end
 local api = { API = { v1 = { GetAuctionPriceByItemLink = function() error("broken") end, GetAuctionAgeByItemLink = function() error("broken") end } } }
-stops("Auctionator broken", "bar", function() Auctionator = api end, function() Auctionator = {} end)
+stops("Auctionator broken", "bar", function() Auctionator = api end, function() Auctionator = T.shop end)
 
 -- The character is hidden after a login in a dungeon: its farm comes back by itself, and can be stopped
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET

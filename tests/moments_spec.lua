@@ -26,7 +26,7 @@ ns.Recorder.stop(); C.now = C.now + 1.2; C.press("Stop farm"); same(ns.Recorder.
 
 -- No Auctionator: no auction result, during the farm as after it
 local shop = Auctionator; Auctionator = nil
-fresh(); C.wait(5); C.press("Start farm"); coin(); C.wait(400); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("Auctionator n'était pas chargé : .*")); C.press("Stop farm"); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("Auctionator n'était pas chargé : .*") and not has("Prix HV du .*"))
+fresh(); C.wait(5); C.press("Start farm"); coin(); C.wait(400); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("L'addon de prix n'était pas chargé : .*")); C.press("Stop farm"); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("L'addon de prix n'était pas chargé : .*") and not has("Prix HV du .*"))
 local x, y = C.find("Or au cours du farm"); C.move(x + 180, y + 60); assert(tooltip():find("Vendeur = 1g 02s", 1, true) and not tooltip():find("HV", 1, true), tooltip()); assert(not has("HV") and has("Vendeur", nil)); C.press("Butin"); assert(has("Total au vendeur") and not has("Total, taxe .*")); C.press("Résumé")
 Auctionator = shop; C.press("F3"); assert(has("Prix HV du .*") and select(3, ns.Farms.numbers(ns.State.run)) == 10000)
 
