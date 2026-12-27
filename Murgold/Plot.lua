@@ -25,9 +25,10 @@ local function ticks(low, high, want)
     for i = math.ceil(low / step), math.floor(high / step + 1e-6) do list[#list + 1] = i * step end
     return list
 end
-local function gold(copper)
+-- On an axis: in gold, or in silver when it does not reach 1g.
+local function amount(copper, silver)
     if copper == 0 then return "0" end
-    return (("%.4f"):format(copper / 10000):gsub("%.?0+$", ""):gsub("%.", ",")) .. "g"
+    return (("%.4f"):format(copper / (silver and 100 or 10000)):gsub("%.?0+$", ""):gsub("%.", ",")) .. (silver and "s" or "g")
 end
 
 local meter -- a hidden text that measures
@@ -45,14 +46,15 @@ end
 function Plot.new(c, x, y, size, height, top, right, low, high, length)
     local p = { c = c, size = size, x0 = x, top = y + top, bottom = y + height - size.bottom, right = x + size.width - right, foot = y + height - 8, length = length }
     local marks, left = ticks(low, high, size.marks + (low > 0 and 2 or low < 0 and high > 0 and 1 or 0)), size.left
-    for _, v in ipairs(marks) do left = math.max(left, Plot.width(gold(v), size.font) + 6) end -- "2499,95g" needs more room than "40g"
+    local silver = math.max(high, -low) < 10000
+    for _, v in ipairs(marks) do left = math.max(left, Plot.width(amount(v, silver), size.font) + 6) end -- "2499,95g" needs more room than "40g"
     p.left = x + left
     if size ~= BIG then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, "plot", -1) end -- the large one has a dark ground already
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
     for _, v in ipairs(marks) do
         c:rect(p.left, p.y(v), p.right - p.left, 1, v == 0 and "axis" or "grid", 1)
-        c:text(gold(v), p.left - 5, p.y(v), size.font, "muted", "RIGHT")
+        c:text(amount(v, silver), p.left - 5, p.y(v), size.font, "muted", "RIGHT")
     end
     return p
 end

@@ -33,7 +33,7 @@ assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); 
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
 assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s au début") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
-C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
+C.press("Rexxar Mok'Nathal", 2); do local of = ns.State.ses; local gold = of.gold; of.gold = { 60, -20000 }; ns.Window.draw(); assert(has("%-2g"), "the axis of a loss alone is in gold too"); of.gold = gold; ns.Window.draw() end assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time
 C.press("Jaina"); assert(has("Hôtel des ventes") and has("Farm enregistré") and has("Rien"))
 
