@@ -29,6 +29,10 @@ MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal"
 MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = start - 41 * HOUR, stop = start - 38 * HOUR, from = 0, to = 50000, gold = { 60, 50000 }, days = { [day(41)] = { earned = { auction = 50000 }, spent = {} } } }
 MurgoldDB.open["Player-1"] = nil
 load_(true); seconds(600); change(12000); change(-2000); ns.open()
+do -- what was earned and spent, side by side, over the whole width
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.h == 1 and (w.w == ns.Blocks.WIDTH or w.w == 180) and w.layer ~= "BACKGROUND" then local b = C.box(w); lines[w.w] = lines[w.w] or {}; table.insert(lines[w.w], { b[1], b[1] + b[3] }) end end, MurgoldWindow)
+    same(#lines[180], 2); same(lines[180][1][1], lines[385][1][1]); same(lines[180][2][2], lines[385][1][2]); assert(lines[180][2][1] > lines[180][1][2] + 20)
+end
 
 -- Sessions: the newest first, with the amounts of each
 assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)

@@ -117,7 +117,12 @@ same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné 
 -- Large: the one that was clicked, with the button or on the graph
 local function grow(title) local x, y, label = C.find(title); C.click(x + label:GetStringWidth() / 2 + 14, y) end
 local function large(title) local found = false; C.each(function(w) if w.text == title and C.box(w)[1] < C.box(MurgoldWindow)[1] + 300 then found = true end end); return has("Réduire") and found end -- the small ones stay behind it, further right
-grow("Par semaine"); assert(large("Par semaine") and not large("Or du personnage") and has("Depuis le 17 oct. 2026")); C.wait(1); C.press("Réduire"); same(State.big, false); C.wait(1)
+grow("Par semaine"); assert(large("Par semaine") and not large("Or du personnage") and has("Depuis le 17 oct. 2026"))
+do -- its key and its plot end below the button
+    local button, key, wide = select(3, C.find("Réduire")).parent, 0, 0; local b = C.box(button)
+    C.each(function(w) if w.text == "Résultat" then key = math.max(key, C.box(w)[1] + C.box(w)[3]) elseif w.kind == "Texture" and w.h == 1 and (w.w or 0) > 900 then wide = math.max(wide, C.box(w)[1] + C.box(w)[3]) end end, button.parent); same(key, b[1] + b[3]); assert(wide > b[1] + b[3] - 15 and wide <= b[1] + b[3], wide - b[1] - b[3])
+end
+C.wait(1); C.press("Réduire"); same(State.big, false); C.wait(1)
 grow("Or du personnage"); assert(large("Or du personnage") and not large("Par semaine") and has("100g 00s")); C.wait(1); C.press("Réduire"); C.wait(1)
 local x, y = C.find("Par semaine"); C.click(x + 100, y + 70); assert(large("Par semaine")); C.wait(1); C.press("Réduire"); C.wait(1); x, y = C.find("Or du personnage"); C.click(x + 100, y + 70); assert(large("Or du personnage")); C.wait(1); C.press("Réduire")
 -- Another character through one of its sessions; its last known gold

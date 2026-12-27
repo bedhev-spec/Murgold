@@ -33,7 +33,7 @@ local function open(run, tab) State.farm(run); C.press(tab or "Résumé") end
 open(monastery); local art, ground, mask = seen(); same(#art, 1); same(art[1].file, "Interface\\LFGFrame\\UI-LFG-BACKGROUND-ScarletMonastery"); same(ground, nil)
 same(mask.file, "Interface\\AddOns\\Murgold\\Media\\Fade"); local box, fade = C.box(art[1]), C.box(mask)
 local function under(text, index) local b = C.box(select(3, C.find(text, index))); return b[2] + b[4] end
-assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au cours du farm")[2], "ends between the amounts and the page"); assert(box[1] <= fade[1] and box[1] + box[3] >= fade[1] + fade[3] and box[2] <= fade[2] and box[2] + box[4] >= fade[2] + fade[4], "fills all that the fade shows")
+assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au cours du farm")[2], "ends between the amounts and the page"); assert(box[1] <= fade[1] and box[1] + box[3] >= fade[1] + fade[3] and box[2] <= fade[2] and box[2] + box[4] >= fade[2] + fade[4], "fills all that the fade shows"); same(fade[3], 418)
 -- A line across where the picture ends, with room at both sides: the notes below it are no part of the amounts. None over the loot, nor in a frame
 local function ruled(above, below, count)
     local low, top, lines = under(above), at(below)[2], {}
@@ -89,5 +89,7 @@ for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name =
 local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 600 then view = w end end, MurgoldWindow)
 local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
 C.move(C.find("par heure")); assert(T.tooltip():find("5 minutes"), T.tooltip())
+-- In Forever it ends with the ribbon, before the edge of the card
+MurgoldDB.theme = "forever"; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse = {}, {}, {}, {}, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot; ns.open("all"); open(MurgoldDB.runs[1]); same(C.box(select(3, seen()))[3], 407)
 
 print("ok")

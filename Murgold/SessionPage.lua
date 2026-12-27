@@ -2,7 +2,6 @@
 local _, ns = ...
 local Blocks, State, Graph, Sessions, Farms, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Purse, ns.Run, ns.Text
 local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
-local COLUMN = Blocks.COLUMN
 local SessionPage = {}
 ns.SessionPage = SessionPage
 
@@ -36,17 +35,17 @@ end
 local function reasons(c, y, earned, spent)
     c:text(L("Where the gold comes from"), 0, y + 18, 14, "heading")
     y = y + 30
-    local low = y
+    local low, wide = y, (Blocks.WIDTH - 25) / 2
     for index, side in ipairs({ { L("Earned"), earned }, { L("Spent"), spent } }) do
-        local x, at = (index - 1) * COLUMN, y + 22
+        local x, at = (index - 1) * (wide + 25), y + 22
         c:text(side[1], x, y + 10, 13, "caption")
-        c:number(money(Purse.sum(side[2])), x + 156, y + 10, 14, "total", "RIGHT")
-        c:rect(x, y + 20, 156, 1, "line", 0)
+        c:number(money(Purse.sum(side[2])), x + wide, y + 10, 14, "total", "RIGHT")
+        c:rect(x, y + 20, wide, 1, "line", 0)
         local rows = Purse.rows(side[2], index)
         if #rows == 0 then rows[1] = { name = L("Nothing") } end
         for _, one in ipairs(rows) do
             c:text(one.name, x, at + 11, 12, "muted")
-            if one.copper then c:number(money(one.copper), x + 156, at + 11, 13, "part", "RIGHT") end
+            if one.copper then c:number(money(one.copper), x + wide, at + 11, 13, "part", "RIGHT") end
             at = at + 18
         end
         low = math.max(low, at)
