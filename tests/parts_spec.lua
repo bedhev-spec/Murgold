@@ -12,6 +12,7 @@ for quality, tint in pairs({ [0] = "9d9d9d", [1] = "ffffff", [2] = "1eff00", [3]
     same(Read.common(named(quality)), quality < 2, "quality " .. quality); same(Read.common(link(10, "Objet", tint)), quality < 2, tint)
 end
 do local kept = ITEM_QUALITY_COLORS[1]; ITEM_QUALITY_COLORS[1] = { hex = "|cffabcdef" }; same(Read.common(named(1)), true); ITEM_QUALITY_COLORS[1] = kept end
+same(Read.common(nil), false, "a damaged save")
 
 -- Every item goes to one of the two parts, so they add up to the auction gold of the farm
 local function told(run)

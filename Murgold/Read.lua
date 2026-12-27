@@ -97,6 +97,7 @@ end
 
 -- Gray or white. By the quality that a link names, as the player can change the colours of the game; else by the colour it holds.
 function Read.common(link)
+    if type(link) ~= "string" then return false end -- a damaged save
     local quality = tonumber(link:match("^|cnIQ(%d+):"))
     if quality then return quality < 2 end
     local hex = Read.tint(link)
