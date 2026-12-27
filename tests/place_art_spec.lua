@@ -47,7 +47,11 @@ C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); 
 -- Every line there can be under the amounts: the fade still ends inside the picture
 local before = made(0, "Monastère", "dungeon", { instance = 189 }); MurgoldDB.runs = { before, monastery, unknown, wide, bare }
 monastery.items, monastery.repair = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, 40; monastery.ev = { 60, 1, 0, 1000, 70, 1, 1, 1, 80, 1, 2, 1 }; ns.Run.changed(monastery); open(monastery); assert(has("1 objet sans prix HV, au prix vendeur") and has("1 objet au prix vendeur, à ta demande") and has("Réparations") and has("/ h la dernière fois"))
-art, ground, mask = seen(); assert(under("Réparations") > C.box(art[1])[2] + C.box(art[1])[4], "the lines go lower than the picture"); same(C.box(mask)[4], C.box(art[1])[4]); MurgoldDB.runs = { monastery, unknown, wide, bare }; monastery.items, monastery.repair, monastery.ev = {}, 0, { 60, 1, 0, 1000 }; ns.Run.changed(monastery)
+local function tall(run) -- the picture goes down to the line, whatever is above it, and is the same on the other tab
+    open(run); ruled("Niveau 40", "Or au cours du farm"); local art, _, mask = seen(); local left, right, low = math.huge, 0, 0; for _, one in ipairs(art) do local b = C.box(one); left, right, low = math.min(left, b[1]), math.max(right, b[1] + b[3]), math.max(low, b[2] + b[4]) end
+    local m, first = C.box(mask), C.box(art[1]); assert(m[2] + m[4] - C.box(MurgoldWindow)[2] > 290, "lower than the plain picture"); assert(left <= m[1] and right >= m[1] + m[3] and low >= m[2] + m[4] - .01, "it fills all that the fade shows"); C.press("Butin"); for i = 1, 4 do assert(math.abs(C.box(seen()[1])[i] - first[i]) < .01, "the same on the other tab") end; assert(not has("Réparations"))
+end
+monastery.level = 40; tall(monastery); wide.level, wide.repair, wide.items, wide.ev = 40, 40, monastery.items, monastery.ev; ns.Run.changed(wide); tall(wide); wide.level, wide.repair, wide.items, wide.ev, monastery.level = nil, 0, {}, { 60, 1, 0, 3000 }, nil; ns.Run.changed(wide) MurgoldDB.runs = { monastery, unknown, wide, bare }; monastery.items, monastery.repair, monastery.ev = {}, 0, { 60, 1, 0, 1000 }; ns.Run.changed(monastery)
 
 -- A dungeon without a picture, or an old farm that does not know which one: a flat ground behind the amounts, nothing over the loot
 for _, instance in ipairs({ 2994, false }) do

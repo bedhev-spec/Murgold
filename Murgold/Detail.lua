@@ -74,11 +74,11 @@ function Detail.draw()
     local onDays = onSessions and State.long()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local loot = page == FarmPage.loot
-    local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or not loot and FarmPage.figures
+    local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or FarmPage.figures
     local live = of == Recorder.current() or of == Purse.current()
     gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
     local ok, art = Skin.try(PlaceArt.show, onEnemies and of.places[1][3] or onPlaces and of.farms[1] or not onSessions and of or nil)
-    local framed = figures and not (ok and art)
+    local framed = not loot and not (ok and art)
     local inset = framed and INSET or 0
     local second = COLUMN + inset -- where the second amount starts
     local function words(c)
@@ -119,16 +119,15 @@ function Detail.draw()
     end
     local top = alone and at.about + NO_TABS or at.tabs + TABS
     head:draw(words)
-    local from, low = top - 1, at.tabs + 31 -- of the frame; where the picture has faded out, here without amounts
+    local from, low = top - 1, top + 6 -- of the frame; where the picture ends
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
-    sums:draw(function(c)
-        if not figures then return end
-        top = figures(c, framed and top + 5 or top)
-        low = top + 6
-        if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end -- the picture ends here
-        top = top + 12
+    sums.frame:SetShown(not loot) -- drawn there too: they give the picture its size
+    Skin.try(sums.draw, sums, function(c)
+        low = figures(c, framed and top + 5 or top) + 6
+        if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end
     end)
-    Skin.try(PlaceArt.fit, low, framed and { from, low - from } or nil)
+    if not loot then top = low + 6 end
+    Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
         local mine = not alone and (one.field == "sesTab") == onSessions
         one.b:SetShown(mine)
