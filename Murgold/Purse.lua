@@ -104,7 +104,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     end
     keep()
     local now = plain(GetMoney())
-    if now ~= 0 then return onGold(now) end
+    if now and now ~= 0 then return onGold(now) end
     -- 0 may only mean that the game is not ready. After a while it is true.
     C_Timer.After(5, function() onGold(plain(GetMoney())) end)
 end
@@ -121,7 +121,7 @@ events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 -- Reasons as rows, the largest first. index: 1 earned, 2 spent.
 function Purse.rows(list, index)
     local rows = {}
-    for reason, copper in pairs(list) do rows[#rows + 1] = { name = NAMES[reason][index], copper = copper } end
+    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper } end
     table.sort(rows, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.name < b.name end)
     return rows
 end

@@ -15,4 +15,10 @@ T.change(500); SlashCmdList.MURGOLD("rec"); C.wait(2); C.fire("CHAT_MSG_MONEY", 
 DEFAULT_CHAT_FRAME.AddMessage = add; C.reported = {}
 same(#MurgoldDB.sessions, 1, "yesterday, once"); local today = ns.Purse.totals(MurgoldDB.open["Player-1"]); same(ns.Purse.sum(today), 500, "today")
 
+-- An unknown reason in the save has a name
+same(ns.Purse.rows({ later = 5 }, 1)[1].name, "Autre")
+
+-- The gold of the character cannot be read at login: asked again, without waiting for a change
+MurgoldDB = nil; local read = GetMoney; GetMoney = function() end; T.load(true); ns = T.ns(); GetMoney = read; C.wait(6); same(ns.Purse.current().from, GetMoney())
+
 print("ok")
