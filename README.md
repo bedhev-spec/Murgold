@@ -6,7 +6,7 @@
 
 Murgold records your farms in World of Warcraft: Forever and tells you what they brought in: the gold estimated with auction house prices, and the gold you would get from a vendor. It also follows your character's real gold from login to logout.
 
-This is an early version. It has only been tested in a simulated client, not in the game yet. Its interface is in French only.
+This is an early version. Part of it has been tested in the game, the rest only in a simulated client. Its interface is in French only.
 
 ## Install
 
