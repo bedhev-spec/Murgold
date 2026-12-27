@@ -61,7 +61,7 @@ for why, change in pairs({
     ["no constants"] = function() Auctionator.Constants = nil end, ["no table"] = function() Auctionator.Constants.DisenchantingProbability = nil end,
     ["no armor"] = function() chances[ARMOR] = nil end, ["no quality"] = function() chances[ARMOR][BLUE] = nil end, ["no row"] = function() chances[ARMOR][BLUE] = {} end,
     ["other order"] = function() chances[ARMOR][BLUE] = { { 11, 65, SHARD, 100, 1 } } end, ["parts of one"] = function() chances[ARMOR][BLUE] = { { 11, 65, 1, 1, SHARD } } end,
-    ["pairs"] = function() chances[ARMOR][BLUE] = { { 11, 65, 100, { 1, 2 }, SHARD } } end, ["names"] = function() chances[ARMOR][BLUE] = { { low = 11, high = 65 } } end, ["row twice"] = function() chances[ARMOR][BLUE][3] = { 11, 65, 100, 1, SHARD } end,
+    ["pairs"] = function() chances[ARMOR][BLUE] = { { 11, 65, 100, { 1, 2 }, SHARD } } end, ["text"] = function() chances[ARMOR][BLUE] = { { 11, 65, "100", 1, SHARD } } end, ["names"] = function() chances[ARMOR][BLUE] = { { low = 11, high = 65 } } end, ["row twice"] = function() chances[ARMOR][BLUE][3] = { 11, 65, 100, 1, SHARD } end,
     ["no price by number"] = function() api.GetAuctionPriceByItemID = nil end, ["price fails"] = function() api.GetAuctionPriceByItemID = function() error("broken") end end,
 }) do
     shop(); change(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }); same(#run.items[1].de, 0, why); same(run.items[1].ah, 200, why); same(run.items[1].vendor, 100, why); same(ns.Compare.items(run)[1].guess.note, "unknown", why); same(#C.reported, 0, why)
