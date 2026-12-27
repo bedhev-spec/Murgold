@@ -41,7 +41,8 @@ local function checkPlace()
     local kind, place, instance = Read.place()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
-    if left and place ~= "" then run.kind, run.place, run.instance, left = kind, place, instance, nil end
+    if left and place == "" then return end -- asked again when the zone has its name
+    if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then run.kind, run.place, run.instance, left = kind, place, instance, nil end
     Offers.place(run, inside, kind ~= "dungeon")
 end
 local places = 0
@@ -95,6 +96,7 @@ local function resume(last)
     look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset()
+    onPlace() -- the check of the loading screen had no farm yet
 end
 
 local function status() say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". /murgold rec pour l'arrêter.") end
@@ -193,7 +195,10 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     appear(reload and MurgoldDB.last or nil)
     onPlace()
 end
-on.PLAYER_UNGHOST = onPlace
+function on.PLAYER_UNGHOST()
+    if run and #run.ev > 0 then left = nil end -- a ghost opens nothing: this came from the dungeon, by a roll
+    onPlace()
+end
 on.ZONE_CHANGED_NEW_AREA = arrive
 on.GROUP_ROSTER_UPDATE = onGroup
 on.UPDATE_INVENTORY_DURABILITY = onWear
