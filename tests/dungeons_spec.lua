@@ -98,10 +98,10 @@ do
     Run.add(run, 1, Run.source(run, 8127), 0, 500); C.wait(10); same(#small(), 1); same(asked, 0); Dungeons.get = get; SlashCmdList.MURGOLD("rec"); C.wait(3)
 end
 -- More dungeons than a page: from a farm, the list turns to the line
-list = {}; for i = 1, 12 do list[i] = gave("Lieu" .. i, 1000 - i, 60) end; runs(list); C.press("Tous les farms"); State.set("run", list[12]); State.set("place", Run.spot(list[12])); assert(has("2 sur 2") and has("Lieu12"))
+list = {}; for i = 1, 12 do list[i] = gave("Lieu" .. i, 1000 - i, 60) end; runs(list); C.press("Tous les farms"); State.set("run", list[12]); State.set("place", Run.spot(list[12])); assert(has("3 sur 3") and has("Lieu12"))
 -- Back to the page: the list shows the chosen one again
 local function chosen() local name; C.each(function(w) if w.kind == "Button" and w.cells and w.on then name = w.name.text end end) return name end
-C.press("Tous les farms"); C.press("Donjons"); assert(has("2 sur 2")); same(chosen(), "Lieu12"); State.set("page", "opts"); State.set("page", "places"); same(chosen(), "Lieu12")
+C.press("Tous les farms"); C.press("Donjons"); assert(has("3 sur 3")); same(chosen(), "Lieu12"); State.set("page", "opts"); State.set("page", "places"); same(chosen(), "Lieu12")
 -- A farm that began first and ended last: the page says since then
 list[12].start = list[12].start - 40 * 86400; list[1].place = "Lieu12"; MurgoldDB.runs = { list[1], list[12] }; Run.changed(list[12]); ns.Window.draw(); assert(has("Depuis le " .. ns.Text.date(list[12].start)), table.concat(C.texts(), "\n"))
 

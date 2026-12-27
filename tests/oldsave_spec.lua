@@ -159,7 +159,7 @@ for _, session in ipairs({ MurgoldDB.sessions[1], MurgoldDB.sessions[2], Murgold
     page("Cette session")
 end
 ns.State.set("ses", MurgoldDB.sessions[1])
-assert(has("%+5g 50s") and has("Hôtel des ventes") and has("Réparations"), "gold by reason")
+assert(has("%+5g 50s") and has("Ventes HV") and has("Frais et achats HV") and has("Réparations"), "gold by reason")
 local earned, spent = ns.Purse.totals(MurgoldDB.sessions[1])
 same(ns.Purse.sum(earned) - ns.Purse.sum(spent), 71500 - 16500)
 page("Tous les personnages", "Par personnage", "Jaina Portvaillant")

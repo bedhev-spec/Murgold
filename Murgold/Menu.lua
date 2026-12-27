@@ -50,12 +50,12 @@ function Menu.build(frame)
 end
 
 function Menu.draw()
+    local run = Recorder.current() -- not State.live: it waits while the delete question is open. First: an error in an entry must not keep Stop farm away
+    start:SetShown(not run)
+    start.stop:SetShown(run ~= nil)
     for _, one in ipairs(entries) do
         one:Select(one.page == State.page)
         Skin.dress(one.text, 14, one.on and "navOn" or "nav")
-        if one.paint then one.paint(one.on) end
+        if one.paint then Skin.try(one.paint, one.on) end
     end
-    local run = Recorder.current() -- not State.live: it waits while the delete question is open
-    start:SetShown(not run)
-    start.stop:SetShown(run ~= nil)
 end

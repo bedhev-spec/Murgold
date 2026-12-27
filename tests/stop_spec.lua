@@ -100,6 +100,15 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plat
     C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
 end end
 
+-- An entry of the menu fails only when it is painted, or its text: Stop farm is there all the same
+for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "paint", "text" }) do
+    fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); local entry, dress, bad = ns.Skin.art.entry, ns.Skin.dress, false; local why = part .. ", " .. theme
+    ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
+    ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
+    ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too")
+    pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
+end end
+
 -- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten
 for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
     fresh(); MurgoldDB.bar, MurgoldDB.window = bad, bad; local make = CreateFrame
@@ -116,5 +125,41 @@ do
     fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(3); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.set("ask", true); assert(has("Annuler"))
     local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil); ns.List.draw = home
 end
+
+-- Hidden at a login without a farm: the one started later is new, so no loading screen asks about it
+fresh(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
+C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "a new farm"); C.press("Stop farm"); same(ns.Recorder.current(), nil)
+
+-- Started while the zone has no name, and no event when it has one
+fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.Recorder.current().place, ""); world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(has("Durotar")); world.zone = "Tanaris"; C.wait(3); same(ns.Recorder.current().place, "Durotar", "then only an event moves it"); C.press("Stop farm")
+-- Its first loot came before the name: the farm takes the name all the same, and keeps it. The time stays on the last known map meanwhile
+fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); local map = C_Map.GetBestMapForUnit; C_Map.GetBestMapForUnit = function() end; for _ = 1, 10 do C.wait(3) end; same(next(ns.Recorder.current().zones), 1446); assert(ns.Recorder.current().zones[1446] >= 27, "hidden map"); C_Map.GetBestMapForUnit = map
+ns.open("all"); local version = ns.Run.version; world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(ns.Run.version > version, "the lists are told"); assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(3); same(ns.Recorder.current().place, "Durotar"); C.press("Stop farm"); same(MurgoldDB.runs[1].place, "Durotar"); MurgoldWindow:Hide()
+-- Loot in a dungeon that never told its name: the zone outside is not its place
+fresh(); world.kind, world.name = "party", ""; SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current().place, ""); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.kind, world.name = "none", "Kalimdor"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); same(ns.Recorder.current().kind, "dungeon"); same(ns.Recorder.current().place, ""); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
+-- The new name shows in an open window at its next look
+fresh(); world.zone = "Durotar"; SlashCmdList.MURGOLD("rec"); C.wait(9); ns.open("all"); while GetTime() % 10 < 2 or GetTime() % 10 > 3 do C.wait(.5) end; assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); local late = 0; while not has("Tanaris", MurgoldWindow) and late < 20 do C.wait(.5); late = late + .5 end; assert(late <= 4, late); SlashCmdList.MURGOLD("rec"); MurgoldWindow:Hide()
+-- Nor is another dungeon
+fresh(); world.kind, world.name, world.id = "party", "", 36; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.name, world.id = "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); assert(ns.Recorder.current().place == "" and ns.Recorder.current().instance == 36); SlashCmdList.MURGOLD("rec"); world.kind, world.name, world.id = "none", "Kalimdor", 1
+-- The client loads two items after Stop, and the first one raises an error: the second gets its price all the same
+do
+    fresh(); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); run.items = { { link = T.link(1, "Dent") }, { link = T.link(2, "Robe") } }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1); ns.Run.add(run, 1, ns.Run.source(run, 8127), 2, 1)
+    local read, late = ns.Prices.read, nil; ns.Prices.read = function(item) if late == false then return false end; if item == run.items[1] then error("no tooltip") end; item.vendor = 7; return true end
+    late = false; C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); late = true; C.wait(6); ns.Prices.read = read; same(run.items[2].vendor, 7); same(ns.Run.totals(run).vendor, 7); C.reported = {}
+end
+-- A dungeon whose name and number the game had hidden at Start keeps its name after the first loot: the next dungeon may be another one
+for _, name in ipairs({ "", SECRET }) do
+    fresh(); world.kind, world.name, world.id = "party", name, SECRET; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); local run = ns.Recorder.current(); local place = run.place
+    world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6)
+    assert(ns.Recorder.current() == run and run.place ~= "Uldaman" and run.instance == nil, run.place); C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); world.kind, world.name, world.id = "none", "Kalimdor", 1
+end
+-- The gold cannot be read at Stop: it goes to its end all the same
+do
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(3); local read = GetMoney; GetMoney = function() error("no gold") end; T.chat[#T.chat + 1] = "before"; SlashCmdList.MURGOLD("rec"); GetMoney = read
+    same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); assert(ns.Recorder.done == MurgoldDB.runs[1], "the result shows"); C.reported = {}
+end
+-- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen
+fresh(); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
+C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop farm")
 
 print("ok")

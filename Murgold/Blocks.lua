@@ -4,8 +4,8 @@ local Skin, State, Plot, Read, Text, money, signed = ns.Skin, ns.State, ns.Plot,
 local Blocks = {}
 ns.Blocks = Blocks
 
-local WIDTH = 329 -- of the text, inside the card
-local COLUMN = 173 -- where the second column starts
+local WIDTH = Plot.SMALL.width -- of the text, inside the card
+local COLUMN = 181 -- where the second column starts
 local SPACE = 4 -- between an amount and its words: two texts, as they have two fonts
 Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
 
@@ -40,6 +40,26 @@ function Blocks.repairs(c, y, run, left)
     x = x + c:number(money(run.repair), x, y, 14, "body"):GetStringWidth() + SPACE
     x = x + c:text(left and ", il reste" or "non déduites", left and x - SPACE or x, y, 13, "muted"):GetStringWidth()
     if left then c:number(left < 0 and signed(left) or money(left), x, y, 14, "body") end
+end
+
+-- A few small buttons in a row, one of them chosen. list: { name, chosen, click }. middle: of their height. right: x is where they end.
+function Blocks.choices(c, x, middle, list, right)
+    local y, height, widths, all = middle - 11, 21, {}, -5
+    for index, one in ipairs(list) do
+        widths[index] = math.ceil(Plot.width(one[1], 13)) + 14
+        all = all + widths[index] + 5
+    end
+    if right then x = x - all end
+    for index, one in ipairs(list) do
+        local on, width = one[2], widths[index]
+        if on then c:rect(x, y, width, height, "mark", 0, .2) end
+        for _, side in ipairs({ { x, y, width, 1 }, { x, y + height - 1, width, 1 }, { x, y, 1, height }, { x + width - 1, y, 1, height } }) do
+            c:rect(side[1], side[2], side[3], side[4], on and "mark" or "muted", 1, on and .9 or .45)
+        end
+        c:text(one[1], x + width / 2, middle, 13, on and "title" or "body", "CENTER")
+        c:area(x, y, width, height, one[3])
+        x = x + width + 5
+    end
 end
 
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.

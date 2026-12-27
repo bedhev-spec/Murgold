@@ -111,7 +111,7 @@ function Controls.square(parent, glyph, tint, click)
     icon:SetPoint("CENTER")
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
-    look(b, "square")
+    look(b, "square", glyph)
     b:SetScript("OnClick", click)
     return b
 end

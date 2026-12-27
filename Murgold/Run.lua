@@ -9,10 +9,31 @@ Run.RECENT = 20 -- the farms that make the usual gold of a place
 
 -- rules: version of the recording rules, raised when a change makes older runs not comparable.
 -- clock: seconds of the run and time of day, at the start and at every login. party: seconds spent at each group size.
-function Run.new(who, guid, start, kind, place, instance)
+-- level: at the start, nil when the game hides it. The oldest farms have no level and no deaths.
+function Run.new(who, guid, start, kind, place, instance, level)
     return { rules = 1, who = who, guid = guid, start = start, seconds = 0, kind = kind, place = place, instance = instance,
-        clock = { 0, start }, party = {}, repair = 0,
+        clock = { 0, start }, party = {}, repair = 0, level = level, deaths = 0,
         zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {} }
+end
+
+local INSIDE = { items = "table", from = "table", boss = "table", path = "table", clock = "number" } -- what each list holds
+-- A farm in progress from a damaged save: a part that is gone or of another type is made new, else the farm cannot be stopped.
+function Run.mend(run, guid, now)
+    local new = Run.new(nil, guid, now, "world", "")
+    local function bad(key)
+        if type(run[key]) ~= type(new[key]) then return true end
+        for _, one in ipairs(INSIDE[key] and run[key] or {}) do if type(one) ~= INSIDE[key] then return true end end
+    end
+    -- They point to each other. The totals read them all, and are kept for the bar.
+    if bad("items") or bad("from") or bad("ev") or not pcall(Run.totals, run) then run.items, run.from, run.ev = nil, nil, nil end
+    if bad("deaths") then run.deaths, new.deaths = nil, nil end -- none in an older farm
+    for key, value in pairs(new) do if bad(key) then run[key] = value end end
+    if not (run.seconds >= 0 and run.seconds < math.huge) then run.seconds = 0 end
+    if type(run.who) ~= "string" then run.who = nil end
+    if type(run.level) ~= "number" then run.level = nil end
+    for _, times in ipairs({ run.zones, run.party }) do
+        for key, value in pairs(times) do if type(key) ~= "number" or type(value) ~= "number" then times[key] = nil end end
+    end
 end
 
 -- Index of a loot source: a creature id, or "gather", "fish", "other".
@@ -56,11 +77,13 @@ local function part(list, key)
 end
 
 Run.version = 0 -- raised at every change in any farm
+Run.past = 0 -- only for a finished one
 local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
 -- To call after any change of a price or of an event made outside Run.add.
 function Run.changed(run)
     known[run] = nil
     Run.version = Run.version + 1
+    if not MurgoldDB or MurgoldDB.active[run.guid or 0] ~= run then Run.past = Run.past + 1 end
 end
 
 -- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah, gave = { [item] = count } } and per item items[index] (0 for coin) = { vendor, ah, count }.

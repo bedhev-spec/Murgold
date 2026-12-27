@@ -9,18 +9,21 @@ local ROLL_WAIT = 300 -- an item under a roll may arrive this long after its win
 local LINE_WAIT = 3 -- between a loot line and its window
 local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since 1.60.1 a respawn can take the old one
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
+local COMMON = { ffffff = true, ["9d9d9d"] = true } -- white and gray
 
 local run, clock -- the run in progress, and the function that tells its seconds
 local window -- last loot window: { open, closed, key, guid, coin, part }
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
+local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
-    run, clock = to, seconds -- first: a farm that is over receives nothing more, even if the game refuses the next line
-    gold = plain(GetMoney())
+    if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
+    run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
     window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
+    gold = plain(GetMoney())
 end
 
 local function first(seen, key)
@@ -30,14 +33,15 @@ local function first(seen, key)
     return true
 end
 
--- What comes out of a container or a disenchant does not count: the item itself did, when it dropped.
-local function add(key, guid, item, count)
+-- What comes out of a container or a disenchant does not count: the item itself did, when it dropped. old: the farm that ended, as in late.
+local function add(key, guid, item, count, old)
     if key == "bag" then return end
-    if type(key) == "number" and guid and first(counted, guid) then
-        local from = run.from[Run.source(run, key)]
+    local farm = old and old.run or run
+    if type(key) == "number" and guid and first(old and old.counted or counted, guid) then
+        local from = farm.from[Run.source(farm, key)]
         from.looted = from.looted + 1
     end
-    return Run.add(run, clock(), Run.source(run, key), item, count)
+    return Run.add(farm, old and farm.seconds or clock(), Run.source(farm, key), item, count)
 end
 
 -- Who a slot comes from: a list of { guid, quantity }. Area loot puts several corpses in one slot.
@@ -69,15 +73,16 @@ local function takeCoin(copper, list)
     end
 end
 
--- Takes up to count of an item from the newest windows that showed it. each(key, guid, n) for every corpse; returns the rest.
-local function claim(id, count, each)
-    for i = #pending, 1, -1 do
-        local wait = pending[i]
+-- Takes up to count of an item from the newest windows of a list that showed it. each(key, guid, n) for every corpse; returns the rest.
+local function claim(list, id, count, each)
+    for i = #list, 1, -1 do
+        local wait = list[i]
         if count == 0 then break end
-        if wait.id == id and GetTime() - wait.t <= ROLL_WAIT then
+        local shut = wait.key == "bag" and wait.window.closed -- nobody rolls for what is in a container
+        if wait.id == id and GetTime() - wait.t <= ROLL_WAIT and not (shut and GetTime() - shut > LINE_WAIT) then
             local n = math.min(count, wait.left)
             wait.left, count = wait.left - n, count - n
-            if wait.left == 0 then table.remove(pending, i) end
+            if wait.left == 0 then table.remove(list, i) end
             each(wait.key, wait.guid, n)
         end
     end
@@ -105,8 +110,10 @@ local function readWindow()
                 seen[guid] = true
                 local _, id = Read.source(guid)
                 if id then -- learned now, while the corpse is there
+                    local name, rare = MurgoldDB.npc[id], MurgoldDB.rare[id]
                     Read.npcName(id, guid)
                     Read.learnRare(id, guid)
+                    if name ~= MurgoldDB.npc[id] or rare ~= MurgoldDB.rare[id] then Run.past = Run.past + 1 end -- a finished farm may have it without its name
                 end
             end
         end
@@ -135,7 +142,7 @@ local function readWindow()
     for _, wait in ipairs(fresh) do pending[#pending + 1] = wait end
     for _, line in ipairs(early) do
         if now - line.t <= LINE_WAIT then
-            claim(line.id, line.count, function(key, guid, n)
+            claim(pending, line.id, line.count, function(key, guid, n)
                 if key == "bag" then
                     run.ev[line.at + 2] = run.ev[line.at + 2] - n
                     return
@@ -154,16 +161,22 @@ end
 
 local function onLoot(text)
     local link, count = Read.lootLine(text)
-    if not run or not link then return end
-    local id, item = Read.itemID(link), nil
-    local function received(key, guid, n)
-        if key == "bag" then return end
-        item = item or Run.item(run, link)
-        if not run.items[item].vendor then Prices.read(run.items[item]) end
-        return add(key, guid, item, n)
+    if not link then return end
+    local id = Read.itemID(link)
+    local function received(old)
+        local farm, item = old and old.run or run, nil
+        return function(key, guid, n)
+            if key == "bag" then return end
+            item = item or Run.item(farm, link)
+            if not farm.items[item].vendor then Prices.read(farm.items[item]) end
+            return add(key, guid, item, n, old)
+        end
     end
-    local rest = claim(id, count, received)
-    if rest > 0 then early[#early + 1] = { at = received("other", nil, rest), id = id, count = rest, t = GetTime() } end
+    local rest = run and claim(pending, id, count, received()) or count
+    -- Only what is rolled for, uncommon or better: cloth left on a corpse of that farm is not the cloth of the next one.
+    while late[1] and GetTime() - late[1].t > ROLL_WAIT do table.remove(late, 1) end
+    for i = COMMON[Read.tint(link)] and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
+    if run and rest > 0 then early[#early + 1] = { at = received()("other", nil, rest), id = id, count = rest, t = GetTime() } end
 end
 
 local function addCoin(copper, shared)

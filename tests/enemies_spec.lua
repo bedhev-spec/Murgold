@@ -88,4 +88,22 @@ for i = 3, 40 do MurgoldDB.runs[i] = farm(i, "Lieu " .. i, "world", i, 3600, { f
 ns.Run.changed(run); C.wait(10); press("Or %(HV%)", "Bête1"); local bar; C.each(function(w) if w.kind == "Slider" then bar = w end end)
 bar:SetValue(100); ns.Run.changed(run); C.wait(10); same(bar:GetValue(), 100); press("Bête2"); same(bar:GetValue(), 0)
 
+-- Out of a dungeon without loot, then loot before the game tells the place: the enemy is where the farm is
+do
+    local world = T.world
+    MurgoldDB.runs = {}; ns.Run.changed(run); world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1)
+    local now = ns.Recorder.current(); same(now.place, "Uldaman"); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false)
+    ns.Run.add(now, 1, ns.Run.source(now, 7272), 0, 50); same(Enemies.get(7272).places[1][1], "Uldaman"); C.wait(3); same(now.place, "Tanaris"); same(Enemies.get(7272).places[1][1], "Tanaris")
+end
+
+-- The place of an enemy: over the second amount, or more to the left when its name is long; never cut
+do
+    local short, long = "ZF", "Le cratère d'Un'Goro, bien trop long"
+    for _, place in ipairs({ short, long }) do
+        MurgoldDB.runs = { T.farm(1, place, "world", 2, 3600) }; ns.Run.changed(MurgoldDB.runs[1]); ns.State.mob = nil; ns.open("mobs"); ns.Window.draw()
+        local second, edge, name = T.at("Or via vendeur"), T.at("Ce qu'il a donné")[1], nil; C.each(function(w) if w.kind == "FontString" and w.text == place and w:IsVisible() and C.box(w)[1] > edge then name = w end end, MurgoldWindow); local b = C.box(name)
+        local count = T.at("%d+ cadavres? fouillés?"); assert(count[1] + count[3] + 6 <= b[1], "clear of the count"); assert(b[1] + name:GetStringWidth() <= edge + ns.Blocks.WIDTH + 1, place); if place == short then assert(math.abs(b[1] - second[1]) < 1, "over the second amount") else assert(b[1] < second[1]) end
+    end
+end
+
 print("ok")

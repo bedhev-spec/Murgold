@@ -4,14 +4,15 @@ local Skin, State, Text = ns.Skin, ns.State, ns.Text
 local Plot = {}
 ns.Plot = Plot
 
--- Room around the plot, and how many marks it wants on the gold axis.
-local SMALL = { width = 329, left = 38, right = 8, bottom = 18, marks = 3, font = 11 }
+-- Room around the plot, and how many marks it wants on the gold axis. left: at least; the amounts of the axis make their own room, so a small graph starts under its title.
+local SMALL = { width = 345, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = 1024, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
-local BAR = { width = 398, left = 38, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
+local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
+local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 200, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
-Plot.SMALL, Plot.BIG, Plot.BAR, Plot.NAMED = SMALL, BIG, BAR, NAMED
+Plot.SMALL, Plot.BIG, Plot.BAR, Plot.WIDE, Plot.NAMED = SMALL, BIG, BAR, WIDE, NAMED
 
 -- Round amounts between low and high.
 local function ticks(low, high, want)
@@ -60,9 +61,9 @@ function Plot.new(c, x, y, size, height, top, right, low, high, length)
 end
 
 function Plot.times(p)
-    local length, marks = p.length, { 0, .5, 1 }
+    local length, marks = p.length, p.size.times or { 0, .5, 1 }
     if p.size == BIG then
-        local step = 28800
+        local step = math.ceil(length / 288000) * 28800 -- ten at most: a clock that was wrong can make a session of years
         for _, minutes in ipairs({ 240, 120, 60, 30, 20, 15, 10, 5 }) do if length / (minutes * 60) <= 10 then step = minutes * 60 end end
         marks = {}
         for i = 0, math.floor(length / step) do marks[#marks + 1] = i * step / length end
@@ -75,17 +76,19 @@ end
 -- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one, and rises
 -- under a pixel wait for the next: a long farm has thousands.
 -- p.start: what it has before the first point. paint(copper) names the colour; wash: how strong the ground between the line and zero is.
-function Plot.steps(p, points, level, paint, wash)
+-- look: { thick, alpha, stop = the time where the line ends }, each may be nil.
+function Plot.steps(p, points, level, paint, wash, look)
     local c, zero = p.c, p.y(0)
+    local thick, alpha = look and look.thick or LINE, look and look.alpha
     local at, value = p.left, p.start or 0
     local function flat(to)
         local y = p.y(value)
-        c:rect(at, y - LINE / 2, to - at, LINE, paint(value), level)
+        c:rect(at, y - thick / 2, to - at, thick, paint(value), level, alpha)
         if wash then c:rect(at, math.min(y, zero), to - at, math.abs(y - zero), paint(value), 3, wash) end
     end
     local function rise(x, from, to)
         local y1, y2 = p.y(math.max(from, to)), p.y(math.min(from, to))
-        c:rect(x - LINE / 2, y1 - LINE / 2, LINE, y2 - y1 + LINE, paint(from + to), level)
+        c:rect(x - thick / 2, y1 - thick / 2, thick, y2 - y1 + thick, paint(from + to), level, alpha)
     end
     local i = 1
     while points[i] do
@@ -104,7 +107,7 @@ function Plot.steps(p, points, level, paint, wash)
         end
         i = i + 2
     end
-    flat(p.x(p.length))
+    flat(p.x(look and look.stop or p.length))
 end
 
 -- Value of a line at a time.
@@ -157,7 +160,7 @@ local function newHover(frame)
                 dot:ClearAllPoints()
                 dot:SetPoint("CENTER", f, "TOPLEFT", p.x(at) - f.x, p.top - p.y(one[1]))
             end
-            dot:SetShown(one ~= nil)
+            dot:SetShown(one and true or false)
         end
     end
     f:SetScript("OnEnter", function()
@@ -179,7 +182,8 @@ function Plot.hover(p, info)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil
 end
 
--- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher.
+-- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher; above
+-- the eighth row it keeps only its line (row nil): the graph needs the room.
 -- names: { t, name } in order of time. Returns the room they take above and at the right.
 function Plot.flags(names, length)
     local right = NAMED
@@ -193,17 +197,17 @@ function Plot.flags(names, length)
         local one = names[i]
         one.x, one.row = BIG.left + one.t / length * (room - right), 0
         for j = i + 1, #names do
-            if names[j].x < one.x + one.width + 14 then one.row = math.max(one.row, names[j].row + 1) end
+            if names[j].row and names[j].x < one.x + one.width + 14 then one.row = math.max(one.row, names[j].row + 1) end
         end
-        rows = math.max(rows, one.row + 1)
+        if one.row < 8 then rows = math.max(rows, one.row + 1) else one.row = nil end
     end
     return rows * 18 + 12, right, rows
 end
 function Plot.drawFlags(p, x, y, names, rows)
     for _, one in ipairs(names) do
-        local line = (rows - one.row) * 18
-        p.c:rect(x + one.x, y + line - 12, 1, p.bottom - y - line + 12, "flag", 2)
-        p.c:text(one.name, x + one.x + 6, y + line - 5, BIG.font, "caption")
+        local top = one.row and y + (rows - one.row) * 18 - 12 or p.top
+        p.c:rect(x + one.x, top, 1, p.bottom - top, "flag", 2)
+        if one.row then p.c:text(one.name, x + one.x + 6, top + 7, BIG.font, "caption") end
     end
 end
 

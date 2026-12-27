@@ -1,6 +1,6 @@
 -- The farm bar and the offers to stop. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
-local now, clock, frames, timers, hidden, tick = 1000, 1790000000, {}, {}, {}, nil
+local now, clock, frames, timers, hidden, tick, walk = 1000, 1790000000, {}, {}, {}, nil, nil -- walk: every three seconds, run by hand
 local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }, false, 500
 
 unpack = unpack or table.unpack -- the game has Lua 5.1
@@ -54,7 +54,7 @@ function GameTooltip:SetOwner(frame) self.owner = frame end
 function CreateFrame(_, _, parent) local w = widget(parent); frames[#frames + 1] = w; return w end
 DEFAULT_CHAT_FRAME = { AddMessage = function() end }
 SlashCmdList = {}
-C_Timer = { NewTicker = function(seconds, fn) if seconds == .5 then tick = fn end end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
+C_Timer = { NewTicker = function(seconds, fn) if seconds == .5 then tick = fn elseif seconds == 3 then walk = fn end end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
 function time() return clock + math.floor(now) end
@@ -62,6 +62,7 @@ function GetMoney() return 5 end
 function IsInGroup() return false end
 function UnitGUID() return world.me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitLevel() return 42 end
 function UnitIsDeadOrGhost() return dead end
 function UnitOnTaxi() return true end
 function GetNumGroupMembers() return 0 end
@@ -180,6 +181,35 @@ same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
 _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
+
+-- A death before any loot: the farm keeps its dungeon and its offer. Out alive, it follows the player
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz"))
+dead = true; go("none", "Kalimdor", 1); fire("ZONE_CHANGED_NEW_AREA"); wait(1); assert(offer():find("^Ukorz"), "a ghost"); same(active().place, "Zul'Farrak"); same(active().kind, "dungeon")
+go("party", "Zul'Farrak", 209); dead = false; fire("PLAYER_UNGHOST"); wait(3); assert(offer():find("^Ukorz")); same(active().instance, 209)
+world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); dead = true; wait(3); assert(offer():find("^Ukorz"), "a ghost, known after a second"); same(active().kind, "dungeon")
+dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), nil, "alive outside"); same(active().place, "Tanaris"); same(active().kind, "world"); same(active().instance, nil); same(active().away, nil)
+go("party", "Zul'Farrak", 209); same(active().place, "Zul'Farrak"); go("party", "Uldaman", 70); same(active().place, "Uldaman"); same(active().instance, 70); same(offer(), nil)
+-- The question of a login stays when the farm takes the place outside
+go("party", "Zul'Farrak", 209); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; load_(true); wait(3); same(active().place, "Tanaris"); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
+
+-- Out alive without loot: loot right after the loading screen, or a zone whose name comes late, does not keep the farm in the dungeon
+local function out() world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false) end
+local function again() SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); same(active().kind, "dungeon") end
+again(); out(); wait(1); loot(); wait(3); same(active().kind, "world", "loot in the first seconds outside"); same(active().place, "Tanaris")
+again(); local zoneName = GetRealZoneText; GetRealZoneText = function() return "" end; out(); wait(3); same(active().kind, "dungeon", "no name yet"); loot(); GetRealZoneText = zoneName; fire("ZONE_CHANGED_NEW_AREA"); wait(3); same(active().kind, "world"); same(active().place, "Tanaris")
+again(); loot(); out(); wait(3); same(active().kind, "dungeon", "with loot from inside it stays"); same(active().place, "Zul'Farrak")
+again(); out(); wait(1); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "dungeon", "back in before the answer")
+-- A roll won as a ghost is from the dungeon, also when the player comes back to life outside
+again(); dead = true; out(); wait(3); loot(); wait(9); fire("ZONE_CHANGED_NEW_AREA"); wait(3); dead = false; fire("PLAYER_UNGHOST"); wait(3); same(active().kind, "dungeon", "won as a ghost"); same(active().place, "Zul'Farrak"); assert(offer():find("^Tu es sorti du donjon"))
+-- The question waits for the name of the zone, then the farm has moved and there is none
+again(); GetRealZoneText = function() return "" end; out(); wait(3); same(offer(), nil, "no name yet"); GetRealZoneText = zoneName; fire("ZONE_CHANGED_NEW_AREA"); wait(3); same(active().place, "Tanaris"); same(offer(), nil)
+again(); GetRealZoneText = function() return "" end; out(); wait(3); wait(9); same(active().kind, "dungeon"); GetRealZoneText = zoneName; wait(3); same(active().place, "Tanaris", "without any event"); same(offer(), nil)
+-- A farm of the open world takes a name that comes late too, without any event
+GetRealZoneText = function() return "" end; fire("PLAYER_ENTERING_WORLD", false, false); world.zone = "Desolace"; GetRealZoneText = zoneName; wait(3); same(active().place, "Desolace"); world.zone = "Tanaris"
+-- Back inside at a login that hides the character for a while: the question about leaving goes
+again(); loot(); out(); wait(3); assert(offer():find("^Tu es sorti du donjon")); fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; load_(true); wait(4); assert(not bar()); hidden["Player-1"] = nil; walk(); wait(1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?"); wait(3); assert(not (offer() or ""):find("^Tu es sorti"), "inside again")
+-- What the farm before was waiting for is not for the next one
+again(); out(); SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Uldaman", 70; rec(); loot(); out(); wait(3); same(active().place, "Uldaman")
 
 -- A farm of the open world that enters a dungeon: the dungeon the player is in decides, not the farm
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none", "Tanaris", 1; rec(); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "world")

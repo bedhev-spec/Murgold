@@ -18,7 +18,7 @@ Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is adde
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
 Forever.title = { 13, "CENTER", "TOP", 0, -12 } -- the name in the head: its size, its point, the one of the window, x, y
-Forever.page = { name = 26, about = 67, tabs = 84, bin = 12, picture = { 2, 356, 45 } } -- heights in the detail; line: the one below the name, where the theme has one; picture: x, width and top of the one behind the head
+Forever.page = { side = { 5, -3, 13 }, name = 26, about = 67, tabs = 84, bin = 12, picture = { 2, 367, 45 } } -- side: left and right of the card in its part of the window, and of the text in the card; heights in the detail; line: the one below the name, where the theme has one; picture: x, width and top of the one behind the head
 
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
@@ -108,9 +108,36 @@ function Forever.field(box)
     return function(on) for _, piece in ipairs(light) do piece:SetShown(on) end end
 end
 
-function Forever.square(b)
+-- The picture of a page: one of the game's, round, in the gold ring of its map. size: of the ring, which is returned to be placed.
+local ICONS = "Interface\\Icons\\INV_Misc_"
+local PICTURES = { ses = "Coin_01", all = "Bag_10", world = "Map_01", mobs = "Bone_HumanSkull_01", opts = "Gear_01" }
+local function medal(b, page, size)
+    local picture, ring, mask = b:CreateTexture(nil, "ARTWORK"), b:CreateTexture(nil, "OVERLAY"), b:CreateMaskTexture()
+    ring:SetAtlas("Map_Faction_Ring")
+    ring:SetSize(size, size)
+    if PICTURES[page] then
+        picture:SetTexture(ICONS .. PICTURES[page])
+        picture:SetTexCoord(.07, .93, .07, .93)
+    else
+        picture:SetAtlas("Dungeon")
+    end
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    for _, piece in ipairs({ picture, mask }) do
+        piece:SetSize(size * 21 / 26, size * 21 / 26)
+        piece:SetPoint("CENTER", ring)
+    end
+    picture:AddMaskTexture(mask)
+    return ring
+end
+
+-- glyph: "places" opens a page of the menu, so it has the picture of that entry.
+function Forever.square(b, glyph)
     local plate = b:CreateTexture(nil, "BACKGROUND")
     plate:SetAllPoints()
+    if glyph == "places" then
+        medal(b, glyph, 22):SetPoint("CENTER")
+        b.icon:Hide()
+    end
     return function(state) plate:SetAtlas("common-button-square-gray-" .. (state == "pressed" and "down" or "up")) end
 end
 
@@ -129,26 +156,9 @@ function Forever.plate(b)
 end
 Forever.row = Forever.plate
 
--- The picture of a menu entry: one of the game's, round, in the gold ring of its map. Returns what paints it, open or not.
-local ICONS = "Interface\\Icons\\INV_Misc_"
-local PICTURES = { ses = "Coin_01", all = "Bag_10", world = "Map_01", mobs = "Bone_HumanSkull_01", opts = "Gear_01" }
+-- A menu entry. Returns what paints it, open or not.
 function Forever.entry(b, page)
-    local picture, ring, mask = b:CreateTexture(nil, "ARTWORK"), b:CreateTexture(nil, "OVERLAY"), b:CreateMaskTexture()
-    ring:SetAtlas("Map_Faction_Ring")
-    ring:SetSize(26, 26)
-    ring:SetPoint("CENTER", b, "LEFT", 25, 0)
-    if PICTURES[page] then
-        picture:SetTexture(ICONS .. PICTURES[page])
-        picture:SetTexCoord(.07, .93, .07, .93)
-    else
-        picture:SetAtlas("Dungeon")
-    end
-    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    for _, piece in ipairs({ picture, mask }) do
-        piece:SetSize(21, 21)
-        piece:SetPoint("CENTER", ring)
-    end
-    picture:AddMaskTexture(mask)
+    medal(b, page, 26):SetPoint("CENTER", b, "LEFT", 25, 0)
     return function() end -- its plate is enough
 end
 

@@ -4,7 +4,8 @@ local Read = ns.Read
 local Text = {}
 ns.Text = Text
 
-function Text.say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Murgold|r : " .. text) end
+-- An error of another addon in the chat must not stop what comes after the message. The game is told of it.
+function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, DEFAULT_CHAT_FRAME, "|cffffd100Murgold|r : " .. text) end
 
 function Text.duration(seconds)
     local minutes = math.floor(seconds / 60 + 0.5)
@@ -28,6 +29,9 @@ function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 
 function Text.who(of) return of.who or "Ton personnage" end
+
+-- How long a farm was, and the level it was made at.
+function Text.length(run) return Text.duration(run.seconds) .. (run.level and " · niv. " .. run.level or "") end
 
 -- For a search: small letters without accents.
 local PLAIN = {}

@@ -1,7 +1,7 @@
--- The graph of a dungeon: one bar for each farm that counts. Run from the repository root: python tests/run_tests.py
+-- The two graphs of a dungeon under the list: the gold during its latest farms, and one bar for each farm that counts. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
-local C, same, has, tooltip, farm = T.C, T.same, T.has, T.tooltip, T.farm
+local C, same, has, at, tooltip, farm = T.C, T.same, T.has, T.at, T.tooltip, T.farm
 T.load(true)
 local ns = T.ns()
 local State, Run = ns.State, ns.Run
@@ -14,65 +14,111 @@ local function show(rates, more)
         for key, value in pairs(more and more(i) or {}) do all[key] = value end
         list[i] = farm(i, "ZF", "dungeon", (#rates - i) * 24 + 2, 3600, all)
     end
-    MurgoldDB.runs = list; Run.changed(list); State.page, State.place, State.big = "places", nil, false; ns.open("places"); ns.Window.draw()
+    MurgoldDB.runs = list; Run.changed(list); State.page, State.place = "places", nil; ns.open("places"); ns.Window.draw()
 end
 local function changed() for _, run in ipairs(MurgoldDB.runs) do Run.changed(run) end end
 local function flat(count, rate) local list = {}; for i = 1, count do list[i] = rate end return list end
 
--- The bars on the screen from the left, small or large: { x, y, width, height, faint }. Then the line { x, y, width }, and the marks of cut bars.
-local ah, white = ns.Skin.color.ah, ns.Skin.color.text
+-- The bars on the screen from the left: { x, y, width, height, alpha }. Then the line { x, y, width }, and where the graph starts.
+local ah, gain, white, thin = ns.Skin.color.ah, ns.Skin.color.gain, ns.Skin.color.text, ns.Skin.color.caption
 local function is(w, color) return w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[3] == color[3] end
+local root, wide = MurgoldWindow, ns.Plot.WIDE.width
+local function edge() return C.box(select(3, C.find(".*erniers? farms?", 1, root)).parent)[1] + 14 end
+local function each(fn) C.each(function(w) local b = w.kind == "Texture" and w.color and w:IsVisible() and C.box(w); if b and b[1] >= edge() - 1 and b[1] < edge() + wide and b[2] > at("Farm par farm")[2] + 14 then fn(w, b) end end, root) end
 local function read()
-    local root = MurgoldWindow; if State.big then root = select(3, C.find("Réduire")).parent.parent end -- the small one stays behind the large one
-    local title = C.box(select(3, C.find("Farm par farm", 1, root)))
-    local left, top = title[1], title[2]
-    local wide, tall = State.big and 1024 or 329, State.big and 520 or 175
     local bars, lines = {}, {}
-    C.each(function(w)
-        local b = w.kind == "Texture" and w.color and C.box(w)
-        if not b or b[1] < left - 1 or b[1] > left + wide or b[2] < top + 15 or b[2] > top + tall then return end
-        if is(w, ah) and w.w ~= 9 then assert(b[1] + b[3] <= left + wide and b[2] + b[4] <= top + tall); bars[#bars + 1] = { b[1], b[2], b[3], b[4], (w.color[4] or 1) < .9 } end
-        if is(w, white) and w.h == 2 then lines[#lines + 1] = b end
-    end, root)
+    each(function(w, b)
+        assert(b[1] + b[3] <= edge() + wide + 1, "inside")
+        if is(w, ah) then bars[#bars + 1] = { b[1], b[2], b[3], b[4], w.color[4] or 1 } end
+        if is(w, white) and b[4] == 2 then lines[#lines + 1] = b end
+    end)
     table.sort(bars, function(a, b) return a[1] < b[1] end)
-    return bars, lines, left, top
+    return bars, lines
 end
-local function faint(bars) local count = 0; for _, bar in ipairs(bars) do if bar[5] then count = count + 1 end end return count end
+local function faint(bars) local count = 0; for _, bar in ipairs(bars) do if bar[5] < .5 then count = count + 1 end end return count end
 local function over(bar) C.move(bar[1] + bar[3] / 2, bar[2] + bar[4] - 1); return tooltip() end
 
--- No graph of one or two farms: they say nothing. How many bars: the 40 latest, large the 200 latest. The line is over the 20 that make it; the older ones are faint.
-for count = 1, 2 do show(flat(count, 50000)); assert(not has("Farm par farm") and has("Derniers farms")) end
-for _, one in ipairs({ { 3, 3, 3 }, { 5, 5, 5 }, { 21, 21, 21 }, { 40, 40, 40 }, { 300, 40, 200 } }) do
-    show(flat(one[1], 50000))
-    for _, big in ipairs({ false, true }) do
-        State.set("big", big); local bars, lines = read(); local shown = one[big and 3 or 2]
-        same(#bars, shown, one[1] .. (big and " large" or "")); same(faint(bars), math.max(0, shown - 20)); same(#lines, 1); assert(has("Habituel"))
-        assert(bars[1][3] <= (big and 20 or 7) and bars[1][3] > 1); for i = 2, #bars do assert(bars[i][1] > bars[i - 1][1] + bars[i - 1][3], "bars do not touch") end
-        if lines[1] then local first = bars[math.max(1, shown - 19)]; assert(lines[1][1] <= first[1] and (shown <= 20 or lines[1][1] >= bars[shown - 20][1] + bars[shown - 20][3])); assert(math.abs(lines[1][2] + 1 - first[2]) < 1, "on the usual amount") end
-        if shown > 20 then assert(bars[shown - 20][5] and not bars[shown - 19][5]) end
-    end
+-- The gold during a farm comes first; the other graph with its button, and the choice is kept, also after a /reload
+show(flat(5, 50000)); same(MurgoldDB.byFarm, nil); assert(has("5 derniers farms") and has("Dernier") and not has("Habituel")); C.press("Farm par farm"); same(MurgoldDB.byFarm, true); assert(has("Habituel") and not has("Dernier")); C.press("5 derniers farms"); same(MurgoldDB.byFarm, nil); assert(has("Dernier") and not has("Habituel"))
+C.press("Farm par farm"); T.load(true); ns = T.ns(); State, Run, root = ns.State, ns.Run, MurgoldWindow; show(flat(5, 50000)); assert(has("Habituel")); same(#read(), 5)
+
+-- From the first farm on. How many bars: the 40 latest. The line is over the 20 that make it, from three farms on; the older ones are faint, the last one is full.
+for _, one in ipairs({ { 1, 1 }, { 2, 2 }, { 3, 3 }, { 5, 5 }, { 21, 21 }, { 40, 40 }, { 300, 40 } }) do
+    show(flat(one[1], 50000)); local bars, lines = read(); local shown = one[2]
+    same(#bars, shown, one[1]); same(faint(bars), math.max(0, shown - 20)); same(bars[#bars][5], 1); same(#lines, one[1] < 3 and 0 or 1); same(has("Habituel"), one[1] >= 3)
+    assert(bars[1][3] <= 46 and bars[1][3] > 4); for i = 2, #bars do assert(bars[i][1] > bars[i - 1][1] + bars[i - 1][3], "bars do not touch") end
+    if lines[1] then local first = bars[math.max(1, shown - 19)]; assert(lines[1][1] <= first[1] and (shown <= 20 or lines[1][1] >= bars[shown - 20][1] + bars[shown - 20][3])); assert(lines[1][1] + lines[1][3] >= bars[#bars][1] + bars[#bars][3]); assert(math.abs(lines[1][2] + 1 - first[2]) < 1, "on the usual amount") end
+    local above = 0; C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.font == 12 + ns.Skin.art.numbers and C.plain(w.text) == "5g 00s" and C.box(w)[2] > at("Farm par farm")[2] and C.box(w)[1] < edge() + wide then above = above + 1 end end, root); same(above, one[1] <= 12 and one[1] or 0, "the amounts above, when there is room"); assert(one[1] == 1 and has("Dernier farm") or has(math.min(10, one[1]) .. " derniers farms"))
 end
+-- The names of the days do not touch
+show(flat(40, 50000)); local days = {}; C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text:find("^%d+ %a") and w.font == 12 and C.box(w)[1] < edge() + wide and C.box(w)[2] > at("Farm par farm")[2] then days[#days + 1] = C.box(w) end end, root); table.sort(days, function(a, b) return a[1] < b[1] end); assert(#days > 5, #days); for i = 2, #days do assert(days[i][1] > days[i - 1][1] + days[i - 1][3]) end
 
 -- The mouse: the newest at the right, day and hour, amounts; who, only when there are two; the item when it is over a quarter of the farm
 show({ 10000, 20000, 30000 }); local bars = read(); assert(bars[3][4] > bars[2][4] and bars[2][4] > bars[1][4]); assert(math.abs(bars[2][4] / bars[1][4] - 2) < .05, "from zero")
-assert(over(bars[3]):find(ns.Text.when(MurgoldDB.runs[3].start), 1, true) == 1, tooltip()); same(tooltip(), ns.Text.when(MurgoldDB.runs[3].start) .. " | HV par heure = " .. money(30000) .. " | Or (HV) = " .. money(30000) .. " | Durée = 1 h 00")
-assert(over(bars[1]):find("HV par heure = " .. money(10000), 1, true))
+same(over(bars[3]), ns.Text.when(MurgoldDB.runs[3].start) .. " | HV par heure = " .. money(30000) .. " | Or (HV) = " .. money(30000) .. " | Durée = 1 h 00")
+assert(over(bars[1]):find("HV par heure = " .. money(10000), 1, true)); C.click(bars[1][1] + 2, bars[1][2] + 5); same(State.big, false, "it is large already")
 show({ 10000, 20000, 30000 }, function(i) return { who = i == 1 and "Jaina" or "Rexxar", guid = "Player-" .. (i == 1 and 2 or 1), ev = i == 2 and { 60, 1, 1, 1, 70, 1, 0, 1 } or { 60, 1, 0, 20000, 70, 1, 2, 1 } } end); bars = read()
 assert(over(bars[1]):find("Personnage = Jaina", 1, true) and not tooltip():find("Meilleur"), tooltip()); assert(over(bars[2]):find("Personnage = Rexxar", 1, true)); assert(tooltip():find("Meilleur objet = %[?Bâton%]? " .. money(95000) .. "$"), tooltip())
-
 show(flat(25, 50000), function(i) return i < 4 and { who = "Jaina", guid = "Player-2" } or { who = "Rexxar" } end); bars = read(); assert(over(bars[1]):find("Personnage = Jaina", 1, true), "also when the other one made only old farms")
 
--- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount under the mouse.
-show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and C.box(w)[2] < bars[3][2] and C.box(w)[2] > bars[3][2] - 14 then marks = marks + 1 end end); same(marks, 1)
+-- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount above it and under the mouse.
+show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = {}; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w:IsVisible() and C.box(w)[1] > edge() and C.box(w)[2] > at("Farm par farm")[2] then marks[#marks + 1] = C.box(w) end end); same(#marks, 1); local told = at("90g 00s"); assert(marks[1][2] + 8 <= told[2] + 2 and told[2] + told[4] <= bars[3][2] + 3, "the mark, the amount, the bar")
+-- The line of the usual amount does not run through an amount
+MurgoldDB.byFarm = true; show({ 99000, 93000, 107000, 102000 }); bars, lines = read(); same(#lines, 1); for _, rate in ipairs({ 99000, 93000, 107000, 102000 }) do local b = at(money(rate)); assert(b[2] + b[4] <= lines[1][2] + 3 or b[2] >= lines[1][2] - 1, money(rate) .. " is struck through") end
 -- Farms that gave nothing
 show({ 0, 0, 0 }); bars = read(); same(#bars, 0); assert(has("Farm par farm"))
+-- Several farms of one day: its name once
+show(flat(5, 50000)); for i, run in ipairs(MurgoldDB.runs) do run.start = MurgoldDB.runs[5].start - (5 - i) * 60 end; changed(); ns.Window.draw(); local names, day = 0, ns.Text.day(MurgoldDB.runs[5].start); C.each(function(w) if w.kind == "FontString" and w.text == day and w.font == 12 then names = names + 1 end end, root); same(names, 1)
 
--- Several farms of one day: its name once. The names stay inside.
-show(flat(5, 50000)); for i, run in ipairs(MurgoldDB.runs) do run.start = MurgoldDB.runs[5].start - (5 - i) * 60 end; changed(); ns.Window.draw(); local names, day = 0, ns.Text.day(MurgoldDB.runs[5].start); C.each(function(w) if w.kind == "FontString" and w.text == day and w.font == 11 then names = names + 1 end end); same(names, 1)
+-- The gold during a farm. Each farm ends at its own time and gold; the last one in front, the best one when it is another, the others thin
+MurgoldDB.byFarm = nil
+local function ends(color, alpha) -- the right end of the line of a colour, and its height there
+    local x, y = 0, nil
+    each(function(w, b) if is(w, color) and (w.color[4] or 1) == alpha and b[1] + b[3] > x + .01 then x, y = b[1] + b[3], b[2] + b[4] / 2 end end)
+    return x, y
+end
+local function during(list) show(flat(#list, 1), function(i) return { seconds = list[i][1], ev = list[i][2], boss = list[i][3] } end) end
+during({ { 1000, { 100, 1, 0, 10000 } }, { 2000, { 100, 1, 0, 40000 } }, { 4000, { 100, 1, 0, 30000 } }, { 3000, { 100, 1, 0, 10000, 1500, 1, 0, 10000 }, { { t = 1500, id = 1, name = "Ukorz" }, { t = 9000, id = 2 } } } })
+local plot; each(function(w, b) if w.sub == -1 then plot = b end end); same(plot[1] + plot[3], edge() + wide)
+local function x(t) return plot[1] + plot[3] * t / 4000 end
+local function near(a, b, why) assert(math.abs(a - b) < 1.6, (why or "") .. ": " .. a .. " instead of " .. b) end
+local lastX, lastY = ends(ah, 1); local bestX, bestY = ends(gain, 1); near(lastX, x(3000), "the last"); near(bestX, x(2000), "the best"); near(ends(thin, .38), x(4000), "the others"); near((plot[2] + plot[4] - bestY) / (plot[2] + plot[4] - lastY), 2, "twice the gold")
+assert(has("Dernier") and has("Meilleur") and has("Les autres") and has("4 derniers farms") and not has("Habituel"))
+C.move(x(1000), plot[2] + 60); same(tooltip(), "Temps = 17 min | Dernier, " .. ns.Text.day(MurgoldDB.runs[4].start) .. " = " .. money(10000) .. " | Meilleur, " .. ns.Text.day(MurgoldDB.runs[2].start) .. " = " .. money(40000)); C.move(x(1510), plot[2] + 60); assert(tooltip():find("^Ukorz | ") and tooltip():find("= " .. money(20000), 1, true), tooltip()); C.move(x(3999), plot[2] + 60); assert(tooltip():find("^Boss | "), "a boss of a later moment stays inside")
+local badges = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > at("Farm par farm")[2] and C.box(w)[1] < edge() + wide then badges = badges + 1; assert(C.box(w)[1] + C.box(w)[3] / 2 <= plot[1] + plot[3] + 1) end end, root); same(badges, 2)
+-- After the end of a farm its line has no dot
+local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 14 then n = n + 1 end end, root); return n end
+for t, count in pairs({ [1000] = 2, [2500] = 1, [3500] = 0 }) do C.move(x(t), plot[2] + 60); same(dots(), count, t) end
+-- The legend names only what is drawn
+during({ { 1000, { 100, 1, 0, 10000 } } }); assert(has("Dernier farm") and has("Dernier") and not has("Meilleur") and not has("Les autres") and not has("L'autre")); C.move(plot[1] + 200, plot[2] + 60); assert(not tooltip():find("Meilleur"), tooltip())
+during({ { 1000, { 100, 1, 0, 10000 } }, { 1000, { 100, 1, 0, 20000 } } }); assert(has("L'autre") and not has("Meilleur")); during({ { 1000, { 100, 1, 0, 20000 } }, { 1000, { 100, 1, 0, 10000 } } }); assert(has("Meilleur") and not has("L'autre") and not has("Les autres"))
+-- Ten farms at most, of a dungeon with more
+show(flat(30, 50000), function(i) return { seconds = i <= 20 and 9000 or 3600 } end); assert(has("10 derniers farms") and has("1 h 00") and not has("2 h 30"))
 
--- Large with the button or a click on the graph; small again with Réduire or Escape. The name of the dungeon stands over it.
-show(flat(5, 50000)); bars = read(); C.click(bars[1][1], bars[1][2] + 5); same(State.big, true); assert(has("ZF") and has("Seul · 5 farms") and has("Réduire")); C.wait(1); C.press("Réduire"); same(State.big, false); C.wait(1); State.set("big", true); C.escape(); same(State.big, false); same(State.page, "places")
--- The last farm that counts is gone while it is large
-State.set("big", true); for _, run in ipairs(MurgoldDB.runs) do run.noAH = true end; changed(); ns.Window.draw(); same(State.big, false); assert(not has("Farm par farm") and has("Il faut un farm de 5 minutes ou plus, avec Auctionator.")); MurgoldDB.runs = {}; Run.changed({}); State.big = true; ns.Window.draw(); same(State.big, false)
+-- Four dungeons on a page, with the graph below them; eight lines on the other pages
+local function rows() local n = 0; C.each(function(w) if w.kind == "Button" and w.w == 658 and w.h == 54 and w:IsVisible() then n = n + 1; assert(State.page ~= "places" or C.box(w)[2] + 54 < at("Farm par farm")[2]) end end, root); return n end
+local many = {}; for i = 1, 10 do many[i] = farm(i, "Lieu" .. i, "dungeon", i, 3600, { ev = { 60, 1, 0, 1000 * i } }) end; MurgoldDB.runs = many; Run.changed(many[1]); State.place = nil; ns.open("places"); same(rows(), 4); assert(has("1 sur 3")); assert(has("Lieu10") and not has("Lieu6"))
+State.set("place", Run.spot(many[1])); assert(has("3 sur 3"), "the page of the chosen one"); same(rows(), 2); C.press("Tous les farms"); same(rows(), 8); assert(has("1 sur 2") and not has("Farm par farm")); C.press("Donjons"); same(rows(), 2)
+-- A dungeon without a farm that counts, and none at all
+many[1].noAH = true; Run.changed(many[1]); ns.Window.draw(); assert(has("Pas encore de graphique pour ce donjon.") and not has("Farm par farm")); MurgoldDB.runs = {}; Run.changed(many[1]); State.place = nil; ns.Window.draw(); assert(not has("Pas encore de graphique.*") and not has("Farm par farm"))
+
+-- Drawn again only when one of its farms changed: not at each loot of the farm in progress
+show(flat(5, 50000)); local calls, real = 0, ns.Plot.new; ns.Plot.new = function(...) calls = calls + 1; return real(...) end
+ns.Window.draw(); Run.version = Run.version + 1; ns.Window.draw(); same(calls, 0); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(calls, 1); C.press("Farm par farm"); same(calls, 2); C.press("Sessions"); calls = 0; C.press("Donjons"); same(calls, 0); ns.Plot.new = real
+-- The loot of the farm in progress adds nothing up again for the dungeons; its end does, and so does a price changed in a finished farm
+do
+    show(flat(5, 50000)); T.C.wait(6); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("places"); ns.Window.draw(); local typical, together, sums = Run.typical, ns.Finds.together, 0; Run.typical = function(...) sums = sums + 1; return typical(...) end; ns.Finds.together = function(...) sums = sums + 1; return together(...) end
+    for _ = 1, 5 do C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3) end; same(sums, 0, "at each loot"); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(sums, 2, "a finished farm"); SlashCmdList.MURGOLD("rec"); ns.open("places"); ns.Window.draw(); assert(sums > 1, "the end"); Run.typical, ns.Finds.together = typical, together
+end
+-- Thousands of loots: the graph keeps no more points than it has pixels, and the last amount is right
+do
+    MurgoldDB.byFarm = nil; local ev = {}; for i = 1, 4000 do ev[#ev + 1], ev[#ev + 2], ev[#ev + 3], ev[#ev + 4] = i, 1, 0, 10 end
+    local steps, most, final = ns.Plot.steps, 0, nil; ns.Plot.steps = function(p, points, ...) most, final = math.max(most, #points / 2), points[#points]; return steps(p, points, ...) end
+    during({ { 4000, ev } }); ns.Plot.steps = steps; assert(most > 300 and most <= wide + 2, most); same(final, 40000)
+end
+-- An error in it is told once, and the list and the detail are there all the same
+C.reported[1] = nil; ns.Plot.new = function() error("no graph") end; Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; ns.Plot.new = real; assert(has("Derniers farms")); same(rows(), 1)
+-- An error in the lines of another page: the graph does not stay over them
+show(flat(5, 50000)); assert(has("Farm par farm")); local numbers = ns.Farms.numbers; ns.Farms.numbers = function() error("no numbers") end; C.press("Tous les farms"); assert(not has("Farm par farm")); ns.Farms.numbers = numbers; C.reported = {}
 
 print("ok")

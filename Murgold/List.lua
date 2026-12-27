@@ -1,13 +1,12 @@
 -- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
-local Search = ns.Search
+local Search, Dungeons, DungeonGraph = ns.Search, ns.Dungeons, ns.DungeonGraph
 local money, signed = ns.Prices.money, ns.Prices.signed
 local List = {}
 ns.List = List
 
 local WIDTH = 686
-local PER = State.PER
 local TITLES = { ses = "Sessions", all = "Tous les farms", places = "Donjons", world = "Monde ouvert", mobs = "Ennemis" }
 local canvas, pager, everyone
 local rows = {}
@@ -92,7 +91,8 @@ local KINDS = { ses = SESSIONS, mobs = ENEMIES, places = DUNGEONS } -- the other
 function List.draw()
     local kind = KINDS[State.page] or FARMS
     local list, order = kind.all(), kind.order and State[kind.order]
-    local pages = math.max(1, math.ceil(#list / PER))
+    local per = State.per()
+    local pages = math.max(1, math.ceil(#list / per))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
@@ -110,8 +110,9 @@ function List.draw()
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
         if #list == 0 then c:text(State.find[State.page] and kind.lost or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
-    for i = 1, PER do
-        local one = list[(State.at - 1) * PER + i]
+    Skin.try(DungeonGraph.show, State.page == "places" and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
+    for i = 1, math.max(per, #rows) do
+        local one = i <= per and list[(State.at - 1) * per + i]
         if one then fill(i, kind.columns, kind.row(one)) elseif rows[i] then rows[i]:Hide() end
     end
     local offered = State.page == "ses" and Sessions.several()
@@ -137,6 +138,7 @@ end
 function List.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "mid"):SetAllPoints(frame)
     canvas = Canvas.new(frame)
+    Skin.try(DungeonGraph.build, frame)
     everyone = button(frame, Controls.main, "Tous les personnages", true, "L'or gagné et dépensé par tous tes personnages,\nréuni au même endroit, avec son évolution.")
     everyone.back = button(frame, Controls.second, "Revenir à la session", false, "Montre à nouveau la session choisie dans la liste.")
     Search.build(frame)

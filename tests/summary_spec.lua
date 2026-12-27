@@ -59,6 +59,13 @@ local two = { 6, OGRE, 0, 1, 7, CHIEF, 0, 1 }; for _, v in ipairs(ev) do two[#tw
 local function finds(boss, ...) for _, npc in ipairs({ ... }) do MurgoldDB.rare[npc] = true end; open(farm(1, "Tanaris", "world", 9, 3600, { ev = two, from = FROM, items = many, boss = boss })); assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); MurgoldDB.rare = {}; return rows("^Trouvaille") end
 same(finds({}, 2), 3); same(finds({}, 2, 3), 3); same(finds({ CHIEFS[1] }, 2), 1)
 
+-- A chest that was opened is not in the loot: no word about its price either
+do
+    local dent, chest = { link = link(51, "Dent."), vendor = 5 }, { link = link(52, "Coffre."), vendor = 0 }
+    open(farm(1, "Tanaris", "world", 9, 3600, { ev = { 60, TROLL, 1, 1, 70, TROLL, 2, 1, 80, TROLL, 2, -1 }, from = FROM, items = { dent, chest } })); assert(has("1 objet sans prix HV, au prix vendeur"))
+    dent.atVendor, chest.atVendor = true, true; ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); assert(has("1 objet au prix vendeur, à ta demande"))
+end
+
 -- Without another farm in this place: what comes next. Not after a farm too short
 local function place(id, ago, copper) return farm(id, "Durotar", "world", ago, 3600, { ev = { 60, 1, 0, copper }, from = FROM }) end
 local first = open(place(1, 50, 1000)); assert(has("Premier farm ici") and has("Le prochain sera comparé à celui%-ci%.") and not has(".*la dernière fois")); first.seconds = 299; ns.Run.changed(first); ns.Window.draw(); assert(has("Trop court pour comparer : il faut 5 minutes%.")); first.seconds, first.noAH = 3600, true; ns.Run.changed(first); ns.Window.draw(); assert(has("Sans prix HV, il ne sera pas comparé%.") and not has("Le prochain sera.*")); first.noAH = nil
@@ -70,6 +77,11 @@ local function height(run) return at(when(run) .. " · " .. (run == second and "
 -- The last farm before this one, while there is no usual gold yet; not one after it, nor one too short or without prices
 assert(C.line(money(1000) .. " / h la dernière fois")); first.seconds = 299; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.seconds, first.noAH = 3600, true; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.noAH = nil; ns.Run.changed(first)
 C.press(when(third) .. " · 1 h 00"); same(ns.State.run, third); assert(C.line(money(2000) .. " / h la dernière fois"))
+-- A farm on another page of the list: the list goes there
+for id = 6, 14 do MurgoldDB.runs[id] = farm(id, "Ailleurs", "world", 35, 60) end; ns.Run.changed(third); ns.State.farm(third); same(ns.State.at, 1); C.press(when(first) .. " · 1 h 00"); same(ns.State.run, first); same(ns.State.at, 2); assert(has("2 sur 2"))
+for id = 6, 14 do MurgoldDB.runs[id] = nil end; ns.Run.changed(first)
+-- Before the last boss of the Monastery, in progress: its wing is not known, so nothing to compare
+do local kept, wing = MurgoldDB.runs, farm(1, "Monastère écarlate", "dungeon", 1, 600, { instance = 189, boss = {} }); wing.stop = nil; open(wing); assert(has("Aile encore inconnue") and has("Son dernier boss dira laquelle%.") and not has("Premier farm ici")); MurgoldDB.runs = kept; ns.Run.changed(wing) end
 local fourth = place(6, 5, 100); MurgoldDB.runs[6] = fourth; ns.State.farm(fourth); assert(C.line(money(2000) .. " habituel ici") and not has(".*la dernière fois"))
 -- Another character is named
 first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(C.find(when(first) .. " · Jaina"), table.concat(C.texts(MurgoldWindow), "\n"))

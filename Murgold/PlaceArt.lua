@@ -1,4 +1,4 @@
--- The picture of a place behind the top of the card: the game's own for a dungeon, the map of the zone for the open world. A flat ground when there is none.
+-- The picture of a place behind the top of the card: the game's own for a dungeon, the map of the zone for the open world. When there is none, a frame around the amounts.
 local _, ns = ...
 local Skin, MapArt = ns.Skin, ns.MapArt
 local PlaceArt = {}
@@ -11,12 +11,14 @@ local NAMES = {
     [229] = "BlackrockSpire", [230] = "BlackrockDepths", [289] = "Scholomance", [309] = "ZulGurub", [329] = "Stratholme", [349] = "Maraudon",
     [389] = "RagefireChasm", [409] = "MoltenCore", [429] = "DireMaul", [469] = "BlackwingLair", [509] = "AQRuins", [531] = "AQTemple", [533] = "Naxxramas",
 }
-local WIDE, HIGH = 420, 210 -- of the picture of a dungeon, always the same: it must not move from one tab to the other
-local MAP = 490 -- the width of a map
+local HIGH = 210 -- of a picture, at least; as many lines under the amounts ask for
+local ABOVE = 60 -- how much of a map is over the top of the card
 local LEVEL = 4 -- over the ground of the card
 
 local pane, box, picture, flat, mask -- box: where the theme has its picture, { x, width, top }
+local rim = {}
 local tiles, shown, found = {}, nil, nil
+local high, name, map = HIGH, nil, nil -- of what is painted
 
 local function make()
     local piece = pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL)
@@ -30,9 +32,8 @@ function PlaceArt.build(parent)
     mask:SetTexture("Interface\\AddOns\\Murgold\\Media\\Fade", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetPoint("TOPLEFT", box[1], -box[3])
     picture = make()
-    picture:SetPoint("TOPLEFT", box[1] + (box[2] - WIDE) / 2, -box[3])
-    picture:SetSize(WIDE, HIGH)
     picture:SetVertexColor(.85, .85, .85)
+    for i = 1, 4 do rim[i] = Skin.fill(pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL + 1), "line") end
     flat = Skin.fill(pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL), "plot")
 end
 
@@ -45,27 +46,52 @@ local function zone(run)
     return best
 end
 
-local function paint(name, map)
+local function paint()
     picture:SetShown(name ~= nil)
     if name then picture:SetTexture("Interface\\LFGFrame\\UI-LFG-BACKGROUND-" .. name) end
-    found = MapArt.paint(pane, tiles, map, box[1] + (box[2] - MAP) / 2, box[3] - 60, MAP, LEVEL, function()
+    picture:SetPoint("TOPLEFT", box[1] + box[2] / 2 - high, -box[3])
+    picture:SetSize(2 * high, high)
+    local wide = (high + ABOVE) * 1.5 + 85 -- the maps are 3 by 2, and end a little below the fade
+    found = MapArt.paint(pane, tiles, map, box[1] + (box[2] - wide) / 2, box[3] - ABOVE, wide, LEVEL, function()
         local tile = make()
         tile:SetVertexColor(.45, .45, .45)
         return tile
     end) or name
 end
 
--- run: a farm in that place, or nil. low: where the picture has faded out. from: where the flat ground starts, when there is no picture.
-function PlaceArt.show(run, low, from)
+-- run: a farm in that place, or nil. Returns if there is a picture.
+function PlaceArt.show(run)
     if not flat then return end -- build failed, and said so
-    local name, map = run and NAMES[run.instance], run and run.kind == "world" and zone(run) or nil
-    local key = map and MapArt.key(map) or name or ""
+    local dungeon, world = run and NAMES[run.instance], run and run.kind == "world" and zone(run) or nil
+    local key = world and MapArt.key(world) or dungeon or ""
     if key ~= shown then
-        shown, found = key, nil -- first: an error is told once
-        paint(name, map)
+        shown, found, name, map = key, nil, dungeon, world -- first: an error is told once
+        paint()
     end
-    mask:SetSize(box[2], math.min(HIGH, low - box[3])) -- many lines under the amounts: never past the picture
-    flat:SetShown(not found and low > from)
-    flat:SetPoint("TOPLEFT", box[1], -from)
-    flat:SetSize(box[2], math.max(1, low - 10 - from)) -- it does not fade: it stops above the next line
+    return found ~= nil
+end
+
+-- low: where the picture has faded out. tall: where it would with the amounts: its size must not change from one tab to the other.
+-- frame: { y, height } of the one around the amounts, or nothing.
+function PlaceArt.fit(low, tall, frame)
+    if not flat then return end
+    local need = math.max(HIGH, tall - box[3])
+    if need ~= high then
+        high = need
+        if found then paint() end
+    end
+    mask:SetSize(box[2], low - box[3])
+    flat:SetShown(frame ~= nil)
+    for i = 1, 4 do rim[i]:SetShown(frame ~= nil) end
+    if not frame then return end
+    local x, width, y, height = Skin.art.page.side[3], ns.Blocks.WIDTH, frame[1], frame[2]
+    local function put(piece, dx, dy, w, h)
+        piece:SetPoint("TOPLEFT", x + dx, -y - dy)
+        piece:SetSize(w, h)
+    end
+    put(flat, 0, 0, width, height)
+    put(rim[1], 0, 0, width, 1)
+    put(rim[2], 0, height - 1, width, 1)
+    put(rim[3], 0, 0, 1, height)
+    put(rim[4], width - 1, 0, 1, height)
 end

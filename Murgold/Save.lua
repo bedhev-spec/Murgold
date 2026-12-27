@@ -1,8 +1,30 @@
 -- MurgoldDB: made at the first login, completed when a version adds a part.
+local function number(value) return type(value) == "number" and value or nil end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(_, _, name)
     if name ~= "Murgold" then return end
-    MurgoldDB = MurgoldDB or { v = 1 }
-    for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales" }) do MurgoldDB[part] = MurgoldDB[part] or {} end
+    if type(MurgoldDB) ~= "table" then MurgoldDB = { v = 1 } end
+    for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales" }) do
+        if type(MurgoldDB[part]) ~= "table" then MurgoldDB[part] = {} end
+    end
+    -- In a damaged save: what is no farm, session or sale would stop everything that reads the list.
+    for _, part in ipairs({ "runs", "sessions", "sales" }) do
+        local list = MurgoldDB[part]
+        for i = #list, 1, -1 do if type(list[i]) ~= "table" then table.remove(list, i) end end
+    end
+    for _, part in ipairs({ "active", "open" }) do
+        for guid, one in pairs(MurgoldDB[part]) do if type(one) ~= "table" then MurgoldDB[part][guid] = nil end end
+    end
+    for _, part in ipairs({ "runs", "sessions", "open" }) do -- the pages sort by these times
+        for key, one in pairs(MurgoldDB[part]) do
+            if type(one) ~= "table" then
+                MurgoldDB[part][key] = nil
+            else
+                one.start = number(one.start) or number(one.stop) or 0
+                one.stop = number(one.stop) or one.start
+                if part ~= "runs" and type(one.gold) ~= "table" then one.gold = {} end
+            end
+        end
+    end
 end)

@@ -10,6 +10,8 @@ local PLACE_WAIT = 2 -- after a loading screen, until the game says if the playe
 local run, player -- the run in progress of this character, and the character's GUID
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
 local pressed = -1
+local left -- the farm had no loot when the character came out of its dungeon, maybe as a ghost
+local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
 -- Adds the time since the last call to the run and to its zone.
@@ -34,31 +36,39 @@ local function onGroup()
     look()
 end
 
--- The place follows the player until the first loot, so Record can be pressed at the dungeon's door.
-local function arrive()
-    if not run then return end
-    mark()
-    look()
-    if #run.ev > 0 then return end
-    local kind, place, instance = Read.place()
-    if place == "" then return end
-    if instance ~= run.instance then run.offer = nil end
-    run.kind, run.place, run.instance = kind, place, instance
-end
-
+local places, onPlace = 0, nil
 -- A ghost that runs back to its corpse has not left the dungeon.
 local function checkPlace()
     if not run then return end
-    local kind, _, instance = Read.place()
+    local kind, place, instance = Read.place()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
-    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside, kind ~= "dungeon") end
+    if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    if left and place == "" then return onPlace() end -- until the zone has its name
+    if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
+        run.kind, run.place, run.instance, left = kind, place, instance, nil
+        Run.changed(run) -- it may have loot already: the lists show where
+    end
+    Offers.place(run, inside, kind ~= "dungeon")
 end
-local places = 0
-local function onPlace()
+function onPlace()
     places = places + 1
     local mine = places
     -- Only the last loading screen counts: a timer from before it may run while the game does not yet say "ghost".
     C_Timer.After(PLACE_WAIT, function() if mine == places then checkPlace() end end)
+end
+
+-- The place follows the player until the first loot, or until it has a name, so Record can be pressed at the dungeon's door. Out of its dungeon, checkPlace changes it.
+local function arrive()
+    if not run then return end
+    mark()
+    look()
+    local kind, place, instance = Read.place()
+    left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
+    if left then return onPlace() end
+    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
+    if instance ~= run.instance then run.offer = nil end
+    run.kind, run.place, run.instance = kind, place, instance
+    Run.changed(run)
 end
 
 local function onWear()
@@ -79,6 +89,24 @@ local function onBoss(id, name)
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
+local function read(item) -- after an error the other items still get theirs
+    local ok, there = xpcall(Prices.read, CallErrorHandler, item)
+    return there or not ok
+end
+-- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
+local function price(farm, wanted)
+    local waiting = {}
+    for _, item in ipairs(farm.items) do
+        if wanted(item) and not read(item) then waiting[#waiting + 1] = item end
+    end
+    Run.changed(farm)
+    if #waiting == 0 then return end
+    C_Timer.After(5, function()
+        for _, item in ipairs(waiting) do read(item) end
+        Run.changed(farm)
+    end)
+end
+
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
 -- last: the character before a /reload, which does not change it.
 local function resume(last)
@@ -86,11 +114,17 @@ local function resume(last)
     player = plain(UnitGUID("player")) or last
     run = player and MurgoldDB.active[player]
     if not run then return end
+    Run.mend(run, player, time())
+    xpcall(price, CallErrorHandler, run, function(item) -- with Auctionator the prices that miss; without it none of before the /reload, as at Stop
+        if not Auctionator then item.ah = nil end
+        return Auctionator and not item.ah and not item.unsellable
+    end)
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset()
+    onPlace() -- the check of the loading screen had no farm yet
 end
 
 local function status() say("farm en cours : " .. run.place .. ", " .. duration(elapsed()) .. ". /murgold rec pour l'arrêter.") end
@@ -107,12 +141,16 @@ local function appear(last)
 end
 
 local function walk()
+    down = down and plain(UnitIsDeadOrGhost("player"))
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
+    if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
-    if plain(IsInInstance()) ~= false or plain(UnitOnTaxi("player")) ~= false then return end
+    local inside = plain(IsInInstance())
+    if inside then Path.leave(run, elapsed()) end
+    if inside ~= false or plain(UnitOnTaxi("player")) ~= false then return end
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
     if not spot then return end
     local x, y = spot:GetXY()
@@ -123,11 +161,14 @@ end
 function Recorder.start()
     if run then return end
     resume()
-    if run then return status() end -- a farm the hidden GUID had kept out of sight
+    if run then -- a farm the hidden GUID had kept out of sight
+        fresh = nil
+        return status()
+    end
     if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
     local kind, place, instance = Read.place()
-    run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance)
-    MurgoldDB.active[player] = run
+    run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
+    MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
@@ -138,36 +179,26 @@ end
 
 function Recorder.stop()
     if not run then return end
-    mark()
+    pcall(mark) -- a wrong time in a damaged save only loses this part
     -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
-    local done, unpriced = run, false
-    run, MurgoldDB.active[player] = nil, nil
+    local done = run
+    run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop, done.noAH = time(), not Auctionator or nil
     done.offer, done.away = nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
-        done.id = last and last.id + 1 or 1
+        done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
+        Run.changed(done)
     end
-    Loot.follow(nil)
+    xpcall(Loot.follow, CallErrorHandler) -- of nothing
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
     if read then done.repair = done.repair + cost end
     if not done.id then return say("farm sans butin, non gardé.") end
     Recorder.done = done -- for Result, that looks for it
-    if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
-    Run.changed(done)
-    for _, item in ipairs(done.items) do
-        if not Prices.read(item) and not item.vendor then unpriced = true end
-    end
-    Run.changed(done)
-    if unpriced then
-        C_Timer.After(5, function() -- the client was asked for these items just now
-            for _, item in ipairs(done.items) do if not item.vendor then Prices.read(item) end end
-            Run.changed(done)
-        end)
-    end
-    -- Last: another addon that listens to the chat may raise an error.
+    if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
+    price(done, function() return true end)
     say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
 end
 
@@ -186,8 +217,19 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
     appear(reload and MurgoldDB.last or nil)
     onPlace()
+    down = down or plain(UnitIsDeadOrGhost("player"))
 end
-on.PLAYER_UNGHOST = onPlace
+-- It may come again for the same death. A farm older than this count has none: half a count would mislead.
+function on.PLAYER_DEAD()
+    if run and run.deaths and not down then run.deaths = run.deaths + 1 end
+    down = true
+end
+function on.PLAYER_ALIVE() down = down and plain(UnitIsDeadOrGhost("player")) end -- also sent when a corpse becomes a ghost
+function on.PLAYER_UNGHOST()
+    down = nil
+    if run and #run.ev > 0 then left = nil end -- a ghost opens nothing: this came from the dungeon, by a roll
+    onPlace()
+end
 on.ZONE_CHANGED_NEW_AREA = arrive
 on.GROUP_ROSTER_UPDATE = onGroup
 on.UPDATE_INVENTORY_DURABILITY = onWear

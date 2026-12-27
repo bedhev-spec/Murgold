@@ -55,8 +55,15 @@ press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the ot
 
 -- The graph of a farm: values before and after a find, at both ends
 local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2
-local function over(t) C.move(left + 38 + t * (329 - 38 - 8), gy + 60); return tooltip() end
+local graph = "Or au cours du farm"
+local function over(t) local p = T.plot(graph); C.move(p[1] + t * p[3], gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)
+-- It starts under its title and ends where the page ends: the amounts of the axis take only the room they need
+do
+    local p, first = T.plot(graph), nil
+    C.each(function(w) local b = w.kind == "FontString" and w.font == 11 and tostring(w.text):find("^[%d,]+[gs]?$") and C.box(w); if b and b[1] < p[1] and b[2] > gy and b[2] < gy + 142 then first = math.min(first or b[1], b[1]) end end, MurgoldWindow)
+    assert(first and math.abs(first - left - 1) <= 1, "under the title: " .. tostring(first) .. ", " .. left); same(p[1] + p[3], left + ns.Blocks.WIDTH, "to the end")
+end
 -- Its scale is the gold of the farm, in silver below 1g; an empty farm keeps an axis of 1g
 local plain = run.ev; local function scale(copper) run.ev = copper and { 60, 1, 0, copper } or {}; ns.Run.changed(run); ns.Window.draw() end
 local function high(mark) return (at("0")[2] - at(mark)[2]) / (at("0")[2] - at("Or au cours du farm")[2]) end
@@ -88,13 +95,13 @@ local function during(id, place, from, to, guid) return farm(id, place, "world",
 MurgoldDB.runs = { during(1, "Avant", -42, -39), during(2, "Dedans", -36, -35), during(3, "Après", -31, -28), during(4, "Autre", -36, -35, "Player-2") }
 press("Sessions"); assert(not has("Vide")); assert(has("2 sessions") and has(".* · 3 farms")); press("Perte")
 same(tint("%-4g 00s")[1], color.down[1], "a loss in the list and in the detail"); same(tint("%-4g 00s", 2)[1], color.down[1])
-local x, y = C.find("Depuis la connexion"); left = x - select(3, C.find("Depuis la connexion")):GetStringWidth() / 2; gy = y
+local x, y = C.find("Depuis la connexion"); left = x - select(3, C.find("Depuis la connexion")):GetStringWidth() / 2; gy, graph = y, "Depuis la connexion"
 assert(over(.05):find("Farm = Avant", 1, true)); assert(not over(.25):find("Farm", 1, true), tooltip()); assert(over(.45):find("Farm = Dedans", 1, true) and not tooltip():find("Autre", 1, true)); assert(over(.95):find("Farm = Après", 1, true))
-local bands = painted("band", color.band[4]); same(#bands, 3); for _, b in ipairs(bands) do assert(b[1] >= left + 37 and b[1] + b[3] <= left + 329 - 7, "inside the plot") end
+local bands = painted("band", color.band[4]); same(#bands, 3); for _, b in ipairs(bands) do local p = T.plot(graph); assert(b[1] >= p[1] - .01 and b[1] + b[3] <= p[1] + p[3] + .01, "inside the plot") end
 local gains, losses = painted("gain"), painted("loss"); assert(#gains > 1 and #losses > 1); local zero; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.axis[1] then zero = C.box(w)[2] end end)
 for _, b in ipairs(gains) do assert(b[2] + b[4] <= zero + 2, "gain above zero") end; for _, b in ipairs(losses) do assert(b[2] >= zero - 2 and b[2] < gy + 176, "loss below zero, inside the graph") end
 -- Per day: the last day under the right edge
-press("Toutes ses sessions"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy = y; assert(over(1):find("Résultat", 1, true)); press("Toutes ses sessions")
+press("Toutes ses sessions"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy, graph = y, "Par jour"; assert(over(1):find("Résultat", 1, true)); press("Toutes ses sessions")
 -- Another session opens on its own page
 C.press("Perte", 1); assert(has("Or à la déconnexion")); bin(); press("Supprimer"); assert(has("1 session") and has("Or maintenant")); same(#MurgoldDB.sessions, 0)
 -- A farm in progress is part of the session in progress
@@ -157,5 +164,26 @@ local canvas, area = ns.Canvas.new(frame), nil
 local function draw(tip) canvas:draw(function(c) area = c:area(0, 0, 50, 50, nil, tip) end) end
 draw("un"); C.move(1520, 920); same(tooltip(), "un"); draw("deux"); same(tooltip(), "deux")
 local secret = {}; C.hidden[secret] = true; rawset(area, "IsMouseOver", function() return secret end); draw("trois"); same(tooltip(), nil)
+
+-- A boss at the very end of the farm: his picture is not cut at the edge of the panel
+do
+    local run = T.farm(1, "ZF", "dungeon", 2, 1500); run.boss = { { t = 1499, id = 1, name = "Ukorz" } }; MurgoldDB.runs = { run }; ns.Run.changed(run); ns.State.farm(run); ns.open("all"); ns.State.set("tab", "sum"); ns.Window.draw()
+    local title, seen = T.at("Or au cours du farm"), 0; local edge = title[1] + ns.Blocks.WIDTH; title = title[2]
+    C.each(function(w) if w.kind == "Texture" and w.w == 14 and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > title then seen = seen + 1; assert(C.box(w)[1] + 14 <= edge, C.box(w)[1] + 14 .. " of " .. edge) end end, MurgoldWindow); same(seen, 1)
+end
+
+-- The clock of the computer was a year behind when the session began: the large graph keeps to a few names of times
+do
+    local now, texts = time(), 0; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = now - 365 * 86400, stop = now, days = { { earned = { loot = 900 }, spent = {} } }, gold = { 60, 900 }, from = 0, to = 900 } }
+    ns.open("ses"); ns.State.set("ses", MurgoldDB.sessions[1]); ns.State.set("big", true); ns.Window.draw(); assert(ns.State.big and has("Depuis la connexion"))
+    C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text and w.text:find("^%d+ h") then texts = texts + 1 end end, MurgoldWindow); assert(texts >= 5 and texts <= 12, texts); ns.State.set("big", false)
+end
+-- Many farms of one place in a session: their names leave the large graph its room, and each keeps its line
+do
+    local names, lines, texts, short = {}, 0, 0, 0; for i = 1, 60 do names[i] = { t = i * 900, name = "Monastère écarlate" } end
+    local top, _, rows = ns.Plot.flags(names, 60 * 900); same(rows, 8); assert(top <= 160, top)
+    local c = {}; function c.rect(_, _, y) lines = lines + 1; if y == top then short = short + 1 end end; function c.text() texts = texts + 1 end
+    ns.Plot.drawFlags({ c = c, top = top, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
+end
 
 print("ok")

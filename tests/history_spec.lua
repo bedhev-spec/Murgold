@@ -107,10 +107,10 @@ MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les per
 MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.open["Player-3"] = nil
 MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()
 -- From one long page to the other: at its top, and the line under the tabs goes with them
-local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 329 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
+local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 345 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
 same(under(), 1); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Tous les personnages"); same(view.offset, 0); same(under(), 0); C.wait(1); C.press("Revenir à la session"); same(State.sesTab, "days"); C.wait(1)
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
-local function over(title, part, down) local x, y, label = C.find(title); C.move(x - label:GetStringWidth() / 2 + 38 + part * 283, y + down); return tooltip() end
+local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
 C.press("30 j"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); C.press("Tout")
 same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 10g 00s | Dépensé = 2g 00s | Résultat = +8g 00s"); C.press("Tous les personnages"); assert(over("Par mois", .999, 60):find("^déc%. 2026 | Gagné = 10g 00s"), tooltip()); C.wait(1); C.press("Revenir à la session")
@@ -142,6 +142,22 @@ local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture
 at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
 at(today); C.wait(7200); ns.open(); C.press("Toutes ses sessions"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
+-- Days of a few silver fill the graph too, with silver on the axis; from 1g on the axis is in gold
+do
+    local function tallest(up, down)
+        at(today, session(ME, today - DAY, 100000, up, down)); ns.open(); C.press("Toutes ses sessions"); local high, marks = 0, {}
+        C.each(function(w) if w.kind == "Texture" and w.color and w.h ~= 9 and w.w == 7 and (w.color[1] == color.gain[1] and w.color[2] == color.gain[2] or w.color[1] == color.loss[1] and w.color[2] == color.loss[2]) then high = math.max(high, w.h) end end, MurgoldWindow)
+        C.each(function(w) if w.kind == "FontString" and w.text:find("^%-?%d+[gs]$") then marks[w.text] = true end end, MurgoldWindow)
+        return high, marks
+    end
+    local full = tallest(10000, 0); assert(full > 50, full)
+    for _, one in ipairs({ { 3000, 0 }, { 0, 3000 }, { 150, 20 } }) do assert(math.abs(tallest(one[1], one[2]) - full) < 1, one[1]) end
+    local _, marks = tallest(3000, 3000); assert(marks["20s"] or marks["25s"] or marks["30s"], "silver"); assert(tallest(20, 0) < full / 2 and tallest(20, 0) > 0, "a few copper stay small")
+    local high; high, marks = tallest(0, 0); same(high, 0); assert(marks["1g"], "nothing yet")
+    assert(tallest(500000, 0) > full * 1.5, "with much gold the empty side stays small")
+    high, marks = tallest(50000, 100); assert(marks["5g"] or marks["4g"], "gold")
+end
+
 -- Everything is inside its graph, for young and old saves, small and large; no two names of an axis touch
 for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     local list, gold = {}, 0
@@ -150,7 +166,7 @@ for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     for _, graph in ipairs({ "gold", "bars" }) do for _, big in ipairs({ false, true }) do
         State = ns.State; State.graph = graph; State.set("big", big)
         local title = graph == "gold" and "Or du personnage" or C.find("Par jour") and "Par jour" or C.find("Par semaine") and "Par semaine" or "Par mois"
-        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1024 or 329), big and 490 or 160, ty
+        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1024 or 345), big and 490 or 160, ty
         local names = {}
         C.each(function(w)
             local b = (w.kind == "Texture" and w.color or w.kind == "FontString" and w.text ~= "") and C.box(w)

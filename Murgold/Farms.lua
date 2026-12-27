@@ -5,11 +5,13 @@ local Farms = {}
 ns.Farms = Farms
 
 -- fn(of, back) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
-function Farms.kept(fn)
+-- past: fn reads only finished farms, so the loot of the one in progress changes nothing.
+function Farms.kept(fn, past)
     local version, active, key, way, value
     return function(of, back)
         local now = Recorder.current()
-        if version ~= Run.version or active ~= now or key ~= of or way ~= back then version, active, key, way, value = Run.version, now, of, back, fn(of, back) end
+        local latest = past and Run.past or Run.version
+        if version ~= latest or active ~= now or key ~= of or way ~= back then version, active, key, way, value = latest, now, of, back, fn(of, back) end
         return value
     end
 end

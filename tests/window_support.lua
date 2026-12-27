@@ -8,6 +8,7 @@ function GetMoney() return gold end
 function IsInGroup() return false end
 function UnitGUID() return world.me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitLevel() return world.level or 42 end
 function UnitIsDeadOrGhost() return world.dead or false end
 function UnitOnTaxi() return not world.at end
 function GetNumGroupMembers() return world.group or 0 end
@@ -48,6 +49,16 @@ local function checked(name)
     end, card(name))
     same(boxes, 1, name)
     return marks > 0
+end
+-- The ground of the small graph under a title: x, y, width, height.
+local function plot(title)
+    local _, y = C.find(title, 1, MurgoldWindow)
+    local best
+    C.each(function(w)
+        local b = w.kind == "Texture" and w.sub == -1 and w.color and C.box(w)
+        if b and b[2] > y and b[4] > 80 and (not best or b[2] < best[2]) then best = b end
+    end, MurgoldWindow)
+    return best
 end
 local function tooltip() return GameTooltip.shown and C.plain(table.concat(GameTooltip.lines, " | ")) or nil end
 
@@ -90,5 +101,5 @@ end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
 
-return { C = C, same = same, has = has, at = at, card = card, checked = checked, tooltip = tooltip, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+return { C = C, same = same, has = has, at = at, card = card, checked = checked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

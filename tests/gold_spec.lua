@@ -11,6 +11,7 @@ function CreateFrame()
     frames[#frames + 1] = f
     return f
 end
+CallErrorHandler = error
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList = {}
 C_Timer = { NewTicker = function() end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
@@ -21,6 +22,8 @@ function date(format, at) assert(format == "%Y%m%d"); return tostring(20260900 +
 function GetMoney() return gold end
 function UnitGUID() return me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitLevel() return 42 end
+function UnitIsDeadOrGhost() return false end
 function IsInInstance() return false end
 function GetRepairAllCost() return repair, repair > 0 end
 function InRepairMode() return repairing end
@@ -187,7 +190,7 @@ same(#line, n + 4); same(line[n + 2], gold - 1 - open().from); same(line[n + 4],
 -- /murgold gold waits for a change that has no reason yet
 chat = {}; fire("QUEST_TURNED_IN", 9, 0, 0); money(123); SlashCmdList.MURGOLD(" Gold "); same(#chat, 0); wait(3)
 assert(chat[1]:find("Session en cours : +", 1, true) and chat[2]:find("Gagné ", 1, true) and chat[2]:find("Pièces ramassées 1g", 1, true) and chat[2]:find("Ventes marchand", 1, true) and chat[3]:find("Dépensé ", 1, true) and chat[3]:find("Achats marchand", 1, true), table.concat(chat, "\n"))
-same(#chat, 3); assert(chat[2]:find("Hôtel des ventes.-Pièces ramassées.-Ventes marchand"), "sorted by amount"); news()
+same(#chat, 3); assert(chat[2]:find("Ventes HV.-Pièces ramassées.-Ventes marchand"), "sorted by amount"); news()
 
 -- /reload: the same session; a change that waited is booked at logout, one made meanwhile is found again
 local start = open().start; money(11); fire("PLAYER_LOGOUT"); same(open().stop, time()); same(open().to, gold); now = now + 20; gold = gold + 6; chat = {}; load_(false)

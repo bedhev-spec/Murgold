@@ -5,7 +5,7 @@ local Farms, Dungeons, Enemies, Sessions, History, Recorder, Text = ns.Farms, ns
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
 local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
 ns.State = State
-State.PER = 8 -- rows of a page
+function State.per() return State.page == "places" and 4 or 8 end -- rows of a page: under the dungeons there is a graph
 
 local function ofFarms(page) return page == "all" or page == "world" end
 
@@ -13,7 +13,7 @@ local function ofFarms(page) return page == "all" or page == "world" end
 local function turn(list, isIt)
     for index, one in ipairs(list) do
         if isIt(one) then
-            State.at = math.ceil(index / State.PER)
+            State.at = math.ceil(index / State.per())
             return true
         end
     end
@@ -80,10 +80,12 @@ function State.set(field, value)
             State.find.places = nil -- the search would hide it
             toPlace()
         end
-    elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
-        toFarm()
+    elseif field == "run" then -- the list always has what the detail shows
+        if State.page == "places" then toFarm() else turn(State.farms(State.page), function(one) return one == value end) end
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
-    elseif field == "ses" then State.sesTab, State.all = "one", false end
+    elseif field == "ses" then State.sesTab, State.all = "one", false
+        turn(State.sessions(), function(one) return one == value end)
+    end
     State.changed()
 end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
@@ -166,5 +168,4 @@ function State.settle()
         local best = State.firstPlace()
         State.place = best and best.key
     end
-    if State.page == "places" and State.big and not (State.place and not Dungeons.get(State.place).few) then State.big = false end -- too few farms are left for a graph
 end

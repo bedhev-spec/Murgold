@@ -91,5 +91,5 @@ const wheat = (x, y, z) => {
 const wg = P.march(wheat, [620, 700, 1010, 1024], 120, -20), gw = P.ink(P.goldLayer(wg, { lift: .2, ink: .7 }), 3);
 P.tint(out, P.blur(P.shift(wg.a, 10, 15), 8), hex("#3a1a0a"), .8, "multiply");
 P.over(out, gw);
-P.over(out, P.fang(...M([[616, 684], [686, 694], [662, 634]])));
+P.over(out, only(murloc, P.shape([[588, 750, 1], [612, 734], [624, 720], [631, 716], [638, 722], [643, 738], [648, 752], [648, 764, 1], [642, 766, 1], [618, 762]], .8))); // his own lower tooth holds the stalk
 P.save("c.png", out, [36, 74, 960, 960]);

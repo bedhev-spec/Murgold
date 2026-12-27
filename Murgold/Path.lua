@@ -7,6 +7,7 @@ ns.Path = Path
 local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 to 12 units when it is drawn
 local CELL = 120 -- places closer than this are drawn as one, so hours of turning round in circles add no lines
 local JUMP = 600 -- farther than a mount goes between two points: a flight, a portal, a hearthstone
+Path.NOWHERE = 0 -- the map of a stay without a place, in a dungeon: what falls there is on no map
 
 -- x and y from 0 to 1. Another map starts another part.
 function Path.add(run, t, map, x, y)
@@ -21,18 +22,25 @@ function Path.add(run, t, map, x, y)
     part[n + 1], part[n + 2], part[n + 3] = math.floor(t), x, y
 end
 
+-- The character is in a dungeon since t. Nothing before the first place.
+function Path.leave(run, t)
+    local part = run.path[#run.path]
+    if part and part.map ~= Path.NOWHERE then run.path[#run.path + 1] = { map = Path.NOWHERE, math.floor(t), 0, 0 } end
+end
+
 function Path.pack(run)
     for index, part in ipairs(run.path) do run.path[index] = { map = part.map, points = table.concat(part, ",") } end
 end
 
--- The maps of the route, in the order of the first visit.
+-- The maps of the route, in the order of the first visit. Second value: the latest one.
 function Path.maps(run)
-    local list, seen = {}, {}
+    local list, seen, latest = {}, { [Path.NOWHERE] = true }, nil
     for _, part in ipairs(run.path or {}) do
+        if part.map ~= Path.NOWHERE then latest = part.map end
         if not seen[part.map] then list[#list + 1] = part.map end
         seen[part.map] = true
     end
-    return list
+    return list, latest
 end
 
 local function each(part, fn)

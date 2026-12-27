@@ -53,10 +53,22 @@ same(who({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 9, 2, 1 }, { 10, T
 same(who({ herod(500, "Hérode") }, { 2, 0, 0 }, { 10, TRASH, 0, 50 }), "Zombie x2 50 0 7272, *Hérode x1 0 0 -", "a boss without loot is there too"); same(who({}, { 0, 0, 0 }, { 10, CHEST, 0, 900 }), "")
 MurgoldDB.npc[4543] = "Chef"; same(who({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, TRASH, 0, 4 }), "*Chef x1 8 1 4543, Zombie x0 4 0 7272")
 
+-- What a creature of his name gave before him (a pocket picked, a guard) is not lost: another line, and the lines add up to the farm
+do
+    local function chief(t) return { t = t, id = 2, name = "Chef" } end
+    same(who({ chief(500) }, { 0, 0, 3 }, { 10, OTHER, 0, 40, 20, OTHER, 0, 60, 510, OTHER, 0, 7 }), "Chef x2 100 0 4543, *Chef x1 7 1 4543")
+    same(who({ chief(500) }, { 0, 0, 0 }, { 497, OTHER, 0, 40, 510, OTHER, 0, 7 }), "Chef x0 40 0 4543, *Chef x1 7 1 4543", "a pocket has no corpse")
+    local first, again = run({ chief(500), chief(1500) }, { 1, 0, 3 }, { 10, OTHER, 0, 40, 20, TRASH, 0, 5, 510, OTHER, 0, 7, 1510, OTHER, 0, 8 }), run({ chief(500) }, { 0, 0, 2 }, { 10, OTHER, 0, 1, 510, OTHER, 0, 2 })
+    local sum = 0; for _, one in ipairs(ns.Finds.sources(first)) do sum = sum + one.ah end; same(sum, ns.Run.totals(first).ah)
+    local _, both = ns.Finds.together({ first, again }); same(#both, 3, "in several farms too"); same(both[1].ah .. " " .. both[1].kills .. " " .. tostring(both[1].boss), "41 2 nil"); same(both[2].ah .. " " .. both[2].kills .. " " .. tostring(both[2].boss), "17 3 true")
+end
+
 -- Killed twice: his best three of both kills, the same item once
 do
     local boss = ns.Finds.sources(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1, 1510, HEROD, 1, 1, 1511, HEROD, 2, 2 }))[1]
     same(#boss.items, 3); same(boss.items[1].index, 1); same(boss.items[2].index .. "x" .. boss.items[2].count, "2x3"); same(boss.items[2].ah, 2100); same(boss.ah, 95000 + 2100 + 50)
+    -- In the story what he left is not told again as a find of its own, from his first kill on
+    local rows, rest = ns.Finds.story(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 1, 1, 1510, HEROD, 2, 1 }), 9); same(#rows, 2); same(rows[1].t .. " " .. rows[1].ah, "500 95000"); same(rows[2].t .. " " .. rows[2].ah, "1500 700"); same(rest, 0)
     -- His hide was gathered: it is in that part only
     local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function(link) return 1, "", "", "", 1, link:find("Dent", 1, true) and 7 or 2, 6 end
     local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); local rows, rest = ns.Finds.story(beast, 9); same(#rows, 2, "the hide is a find of its own"); same(rows[2].ah, 700); same(rest, 0); C_Item.GetItemInfoInstant = info
@@ -93,6 +105,40 @@ do
     C.move(C.find("Chef 3%.")); same(T.tooltip(), "Aucun butin noté pour ce boss."); C.move(C.find("Chef 1%.")); same(T.tooltip(), nil)
     C.press("Chef 1%."); same(ns.State.page, "mobs"); same(ns.State.mob, 201); C.escape()
 end
+
+-- Two creatures of his name: both pages open the one looted first after a kill
+MurgoldDB.npc[3975], MurgoldDB.npc[4543] = "Chef", "Chef"
+for _, first in ipairs({ HEROD, OTHER }) do
+    MurgoldDB.runs = { run({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, first, 0, 8, 503, HEROD + OTHER - first, 0, 70 }) }; ns.Run.changed(MurgoldDB.runs[1])
+    for _, tab in ipairs({ "Résumé", "Butin" }) do ns.open(); ns.State.farm(MurgoldDB.runs[1]); C.press(tab); C.press("Chef"); same(ns.State.mob, first == HEROD and 3975 or 4543, tab); C.escape() end
+end
+do
+    local function chief(t) return { t = t, id = 2, name = "Chef" } end
+    local function creatures(...)
+        local list, out = run(...), {}
+        for index, boss in ipairs(ns.Finds.bosses(list)) do out[index] = boss.npc or "-" end
+        for _, one in ipairs(ns.Finds.sources(list)) do if one.boss then out[#out + 1] = one.npc or "-" end end
+        return table.concat(out, " ")
+    end
+    same(creatures({ chief(500) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70 }), "4543 4543", "a guard of his name, looted before the kill")
+    same(creatures({ chief(500) }, { 0, 2, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70, 520, HEROD, 0, 8 }), "4543 4543", "and another one after it")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 510, OTHER, 0, 70 }), "4543 4543 4543", "nothing from the second kill")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "nothing from the first kill")
+    same(creatures({ chief(500), chief(900) }, { 0, 1, 2 }, { 510, OTHER, 0, 70, 905, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "a guard before him at the second kill")
+    same(creatures({ chief(500) }, { 0, 1, 1 }, { 5, OTHER, 0, 8 }), "3975 3975", "nothing from him: the first source of his name")
+    same(who({ chief(500) }, { 0, 1, 1 }, { 5, HEROD, 0, 40, 510, OTHER, 0, 7 }), "Chef x1 40 0 3975, *Chef x1 7 1 4543", "the line of the guard opens the guard")
+    same(who({ chief(500) }, { 0, 2, 1 }, { 5, HEROD, 0, 40, 510, OTHER, 0, 7, 600, HEROD, 0, 1 }), "Chef x2 40 0 3975, *Chef x1 8 1 4543", "also when a guard is looted again after him")
+    local older, newer = run({ chief(500) }, { 0, 0, 1 }, { 510, OTHER, 0, 70 }), run({ chief(500) }, { 0, 1, 0 }, { 5, HEROD, 0, 8 })
+    local function chosen(...)
+        local _, sources = ns.Finds.together({ ... })
+        for _, one in ipairs(sources) do if one.boss then return one.npc end end
+    end
+    same(chosen(newer, older), 4543, "several farms: the creature that left something"); same(chosen(older, newer), 4543)
+    same(chosen(run({ chief(500) }, { 0, 1, 0 }, { 510, HEROD, 0, 70 }), older), 3975, "both left something: the newest farm")
+    local hidden = run({ { t = 500, id = 2 } }, { 0, 0, 0 }, {})
+    same(chosen(hidden, newer), 3975, "his name hidden and nothing opened in the newest farm"); same(chosen(newer, hidden), 3975, "or in an older one")
+end
+MurgoldDB.npc[3975], MurgoldDB.npc[4543] = nil, nil
 
 -- On the screen: his gold beside his name as the game wrote it
 MurgoldDB.runs = { run({ herod(500, "Hérode") }, { 9, 1, 0 }, { 10, TRASH, 0, 5, 512, HEROD, 0, 7000 }) }

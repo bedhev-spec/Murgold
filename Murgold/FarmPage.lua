@@ -19,7 +19,8 @@ end
 -- Under the numbers: what the auction total does not say by itself.
 local function notes(run)
     local missing, chosen = 0, 0
-    for _, item in ipairs(run.items) do
+    for _, one in ipairs(Finds.items(run)) do
+        local item = one.item or {}
         if item.atVendor then chosen = chosen + 1 elseif item.vendor and not item.ah and not item.unsellable then missing = missing + 1 end
     end
     local list = {}
@@ -53,6 +54,12 @@ function FarmPage.figures(c, y)
         Blocks.repairs(c, y + 9, run, (ah or sum.vendor) - run.repair)
         y = y + 18
     end
+    local state, deaths = { run.level and "Niveau " .. run.level }, run.deaths or 0
+    if deaths > 0 then state[#state + 1] = deaths .. (deaths > 1 and " morts" or " mort") end
+    if #state > 0 then
+        c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
+        y = y + 18
+    end
     return y
 end
 
@@ -63,7 +70,7 @@ local LEFT = 80 -- where the words of a moment start
 local function moment(c, y, one, share)
     local boss, finds = one.boss, {}
     for _, find in ipairs(boss and boss.items or { one }) do if find.item then finds[#finds + 1] = find end end
-    local best, from = finds[1], boss and boss.from and State.run.from[next(boss.from)] or one.from or {}
+    local best, from = finds[1], boss or one.from or {}
     c:rect(LEFT - 5, y, math.max(1, (WIDTH - LEFT + 5) * share), 31, "ah", 0, .28)
     c:text(Text.duration(one.t), 0, y + 16, 12, "muted")
     local gold, x = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 9, 14, "text", "RIGHT"), LEFT
@@ -86,9 +93,9 @@ local function moment(c, y, one, share)
 end
 
 -- A farm with a boss or a rare in order of time, with as many other finds as there is room down to low: at least one, or three without a boss. The gold of the lines adds up to the farm.
-local function story(c, y, low)
+local function story(c, y, low, bosses)
     local run = State.run
-    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)))
+    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)), bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
     y = Blocks.title(c, y, "Ton farm, dans l'ordre", Farms.priced(run) and "HV" or "Vendeur") - 2
@@ -128,7 +135,7 @@ local function here(c, y, low, others)
     end
     for _, one in ipairs(list) do
         local mine, when = one == run, Text.when(one.start)
-        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.duration(one.seconds)) -- no room for both
+        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
         Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", 13, (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
         y = y + 20
@@ -140,7 +147,8 @@ end
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
     local y, below = Blocks.graph(c, 0, FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
-    return here(c, (#Finds.bosses(run) > 0 and story or best)(c, y, room - below), room, others)
+    local bosses = Finds.bosses(run)
+    return here(c, (#bosses > 0 and story or best)(c, y, room - below, bosses), room, others)
 end
 
 -- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.
