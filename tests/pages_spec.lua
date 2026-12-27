@@ -42,7 +42,7 @@ bin(); press("Supprimer"); assert(has("1 sur 1")); same(listed(), "F9 F8 F7 F6 F
 press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
 -- It is then followed; in the list it is in progress. Without loot it leaves nothing on the screen.
 assert(has("En cours") and has("En cours · .*") and has("Prix HV du moment, .*")); toggle(); assert(not has("En cours · .*") and has("Prix HV du %d.*") and not has("Rien pour l'instant")); same(#MurgoldDB.runs, 7)
-press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Ennemis les plus rentables")); toggle()
+press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Meilleures trouvailles"), "on its first page"); toggle()
 -- Started and still going while the window was closed: the page stays
 press("Monde ouvert", "F8"); C.escape(); toggle(); ns.open(); assert(C.find("F8", 2)); toggle()
 
@@ -125,13 +125,13 @@ runs[5] = farm(5, "Ici", "world", 5, 3600, { ev = { 60, 1, 0, 90000 } }); same(n
 local long_ = {}; for i = 1, 24 do long_[i] = i <= 4 and 90000 or 100 + i end; runs, now = usual(unpack(long_)); local gold, count = ns.Run.usual(runs, now); same(count, 20); same(gold, 114.5)
 for i = 5, 24 do runs[i].seconds = i <= 14 and 299 or 3600 end; ns.Run.changed(now); gold, count = ns.Run.usual(runs, now); same(count, 14, "a short one takes no place"); same(gold, 121.5)
 
--- Gold per hour is not gold: a short farm can be the best. Eight enemies, seven when two notes and the usual gold take their place.
+-- Gold per hour is not gold: a short farm can be the best.
 MurgoldDB.runs = { farm(1, "Long", "dungeon", 90, 7200, { ev = { 60, 1, 0, 30000 } }), farm(2, "Court", "dungeon", 80, 600, { ev = { 60, 1, 0, 10000 } }) }
 ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); press("HV par heure"); same(listed(), "Court Long"); press("Date")
 local crowd = farm(9, "Ici", "world", 1, 3600, { from = {}, ev = {}, items = { { link = T.link(40, "Rien"), vendor = 1 }, { link = T.link(41, "Vieux"), vendor = 1, ah = 90, atVendor = true, age = 3 }, { link = T.link(42, "Récent"), vendor = 1, ah = 90, age = 7 } } })
 for i = 1, 9 do crowd.from[i] = { npc = 900 + i, looted = i }; for _, v in ipairs({ i, i, 0, 1000 - i }) do crowd.ev[#crowd.ev + 1] = v end end; for i = 1, 3 do for _, v in ipairs({ 20, 1, i, 1 }) do crowd.ev[#crowd.ev + 1] = v end end
-MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé"); local function enemies() local n = 0; for _, text in ipairs(C.texts()) do if text:find("90%d.*×") then n = n + 1 end end return n end; same(enemies(), 8)
-MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(C.line("2s habituel ici")); same(enemies(), 7)
+MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé")
+MurgoldDB.runs = usual(600, 100, 200); MurgoldDB.runs[4] = crowd; ns.Window.draw(); assert(C.line("2s habituel ici"))
 press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); press("Résumé")
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French

@@ -1,6 +1,6 @@
 -- The parts that the pages of the detail share: figures, title of a graph, key, one line, one item.
 local _, ns = ...
-local Skin, State, Plot, Read, Text, money = ns.Skin, ns.State, ns.Plot, ns.Read, ns.Text, ns.Prices.money
+local Skin, State, Plot, Read, Text, money, signed = ns.Skin, ns.State, ns.Plot, ns.Read, ns.Text, ns.Prices.money, ns.Prices.signed
 local Blocks = {}
 ns.Blocks = Blocks
 
@@ -34,11 +34,12 @@ function Blocks.figures(c, columns)
     return 52 + lines * 18
 end
 
--- What the farm cost in repairs, on one line.
-function Blocks.repairs(c, y, run)
+-- What the farm cost in repairs, on one line. left: the gold without them, or nil.
+function Blocks.repairs(c, y, run, left)
     local x = c:text("Réparations", 0, y, 13, "muted"):GetStringWidth() + SPACE
     x = x + c:number(money(run.repair), x, y, 14, "body"):GetStringWidth() + SPACE
-    c:text("non déduites", x, y, 13, "muted")
+    x = x + c:text(left and ", il reste" or "non déduites", left and x - SPACE or x, y, 13, "muted"):GetStringWidth()
+    if left then c:number(left < 0 and signed(left) or money(left), x, y, 14, "body") end
 end
 
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
@@ -57,10 +58,7 @@ function Blocks.key(parts)
         for i = #parts, 1, -1 do
             local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT")
             local x = right - math.ceil(label:GetStringWidth())
-            if parts[i][3] == "boss" then
-                c:glyph("down", x - 10, y - 3, 6, "caption")
-                x = x - 10
-            elseif parts[i][3] then
+            if parts[i][3] then
                 c:rect(x - 14, y - 4, 9, 9, parts[i][1], 1, parts[i][4])
                 x = x - 14
             else
@@ -91,10 +89,10 @@ function Blocks.bars(c, y, title, unit, list)
     return y - 2
 end
 
--- share: of the best line, 0 to 1, as a bar behind the line.
-function Blocks.row(c, y, name, amount, size, share)
+-- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.
+function Blocks.row(c, y, name, amount, size, share, alpha)
     local edge = share and 5 or 0
-    if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, "ah", 0, .32) end
+    if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, "ah", 0, alpha or .32) end
     c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
     c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
 end
@@ -106,6 +104,11 @@ function Blocks.named(c, name, after, x, y, size, width, tint)
     if after then c:text(after, x + math.min(label:GetStringWidth(), width) + SPACE, y, size, "muted") end
 end
 local function times(count) return count > 1 and "× " .. count or nil end
+-- The name of a find and its number, or nil. one: as in Finds.items.
+function Blocks.words(one)
+    if not one.item then return Skin.paint("Pièces", "coin") end
+    return Text.item(one.item), times(one.count)
+end
 
 local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
 function Blocks.picture(c, item, x, y, size)
@@ -118,10 +121,22 @@ function Blocks.item(c, y, one, share, price)
     c:rect(0, y + 1, math.max(1, WIDTH * share), 37, "ah", 0, .2)
     Blocks.picture(c, one.item, 4, y + 4, 31)
     local gold = c:number(money(one.ah), WIDTH - 5, middle, 15, "text", "RIGHT")
-    Blocks.named(c, one.item and Text.item(one.item) or Skin.paint("Pièces", "coin"), one.item and times(one.count), 43, middle, 14, WIDTH - 43 - 5 - math.ceil(gold:GetStringWidth()) - 8)
+    local name, count = Blocks.words(one)
+    Blocks.named(c, name, count, 43, middle, 14, WIDTH - 43 - 5 - math.ceil(gold:GetStringWidth()) - 8)
     if price then c:text(price, 43, y + 29, 12, "muted", "LEFT", WIDTH - 48) end
     c:rect(0, y + 39, WIDTH, 1, "rule", 0)
     return y + 41
+end
+
+-- One find on one line, with the tooltip of the item. share: as in Blocks.row. Returns the y below.
+function Blocks.find(c, y, one, share)
+    c:rect(26, y + 1, math.max(1, (WIDTH - 26) * share), 24, "ah", 0, .28)
+    Blocks.picture(c, one.item, 0, y + 2, 22)
+    local gold = c:number(money(one.ah), WIDTH - 5, y + 13, 14, "text", "RIGHT")
+    local name, count = Blocks.words(one)
+    Blocks.named(c, name, count, 30, y + 13, 13, WIDTH - 30 - 5 - math.ceil(gold:GetStringWidth()) - 8)
+    if one.item then c:area(0, y, WIDTH, 26, nil, nil, one.item.link) end
+    return y + 27
 end
 
 -- Who gave gold, as in Finds.sources: a boss with its dragon and the pictures of its three best finds. share: as in Blocks.row. Returns the y below.

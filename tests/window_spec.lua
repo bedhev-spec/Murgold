@@ -72,10 +72,10 @@ end
 C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
 assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); local seen = 0; for i = 1, 9 do local _, _, w = C.find("1g 00s", i); if w then seen = seen + 1; assert(w.number, "in the font of numbers") end end; assert(seen > 0 and not select(3, C.find("en pièces")).number, "its words not"); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
-assert(at("Heaume × 1")[2] < at("Ennemis les plus rentables")[2] and at("Ennemis les plus rentables")[2] < at("Antu'sul × 4")[2] and at("Antu'sul × 4")[2] < at("Zombie de Zul'Farrak × 9")[2])
+assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
+C.press("Butin"); assert(at("Qui a rapporté")[2] < at("Antu'sul")[2] and at("Antu'sul")[2] < at("Zombie de Zul'Farrak")[2] and at("Zombie de Zul'Farrak")[2] < at("Récolte et coffres")[2] and C.line("Zombie de Zul'Farrak × 9"))
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
-same(#bars, 3); same(bars[1][3], 329, "the only one gathered"); same(bars[2][3], 329, "the best one fills the line"); same(math.floor(bars[3][3] + .5), math.max(1, math.floor(329 * 1400 / 105000 + .5))); for i, name in ipairs({ "Heaume × 1", "Antu'sul × 4", "Zombie de Zul'Farrak × 9" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 9) < 1, "behind its name") end
-gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
+same(#bars, 4); same(bars[1][3], 329, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(329 * 1400 / 105000 + .5))); same(bars[3][3], 1, "a boss without loot"); for i, name in ipairs({ "Antu'sul", "Zombie de Zul'Farrak", "Theka", "Ukorz Scalpessable" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 11) < 1, "behind its name") end; C.press("Résumé")
 -- Less than five minutes, and Auctionator not there
 C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
 -- The usual gold of a place: farms before this one, alone
@@ -128,7 +128,7 @@ local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w:IsV
 handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; handle.scripts.OnDragStop(); same(MurgoldDB.window[1], "TOPLEFT"); C.fire("PLAYER_LOGOUT"); load_(false); ns.open(); same(C.box(MurgoldWindow)[1], 40); same(C.box(MurgoldWindow)[2], 30)
 
 -- The first farm starts while the window is closed on an empty page: it is open when the window comes back
-MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Ennemis les plus rentables") and not T.has("Choisis un farm dans la liste."))
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Meilleures trouvailles") and not T.has("Choisis un farm dans la liste."))
 
 -- A double click on "Réduire", which is over the delete button, asks nothing; a click later does
 C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")

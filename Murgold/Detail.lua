@@ -125,7 +125,7 @@ function Detail.draw()
     view:SetPoint("TOPLEFT", 15, -top)
     view:Size(LOW - top - (loot and 27 or 0))
     local tall
-    body:draw(function(c) tall = page(c) end)
+    body:draw(function(c) tall = page(c, LOW - top - (loot and 27 or 0)) end)
     view:Fit(tall)
     local now = tostring(onEnemies and of.npc or onPlaces and of.key or alone or of) .. tostring(page)
     if now ~= shown then view:Top() end

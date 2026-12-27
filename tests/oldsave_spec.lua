@@ -139,7 +139,7 @@ end
 SlashCmdList.MURGOLD("")
 page("Tous les farms", "Tanaris", "Monastère écarlate", "Durotar", "10g 64s", "4g 15s")
 ns.State.farm(MurgoldDB.runs[1])
-page("Résumé", "1g 24s", "Récolte et coffres")
+page("Résumé", "1g 24s", "Meilleures trouvailles")
 page("Butin", "Bâton", "Dent", "Heaume"); assert(C.line("Dent × 2"))
 ns.State.farm(MurgoldDB.runs[2])
 page("Butin", "Robe", "Anneau", "vendeur 5s, HV ignoré", "Loksey", "Doan")

@@ -85,7 +85,7 @@ fresh(); was = ns.Farms.numbers; rec(); run = ns.Recorder.current(); ns.Run.add(
 SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(not up()); C.wait(3); ns.Farms.numbers = was; farm(5000, 60); assert(up() and has(money(5000)))
 
 -- The repairs are on the page of the farm too
-farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparations " .. money(229) .. " non déduites"), table.concat(C.texts(), "\n")); assert(select(3, C.find(money(229))).number, "in the font of numbers")
+farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparations " .. money(229)) and C.line(", il reste " .. money(4771)), table.concat(C.texts(), "\n")); assert(select(3, C.find(money(229))).number, "in the font of numbers")
 
 -- An error of another addon in the chat keeps neither the prices nor the panel away
 fresh(); local chatted, read, asked = DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read, 0
@@ -96,11 +96,5 @@ assert(not pcall(SlashCmdList.MURGOLD, "rec")); DEFAULT_CHAT_FRAME.AddMessage, n
 -- Nor does an error while reading the repairs
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end
 SlashCmdList.MURGOLD("rec"); C.wait(2); assert(up() and has(money(40))); C.press("Fermer")
-
--- On the page of the farm, the repairs, a note and the usual gold take the place of the last enemies
-fresh(USUAL); rec(); run = ns.Recorder.current(); for i = 1, 12 do MurgoldDB.npc[i] = "Foe" .. i; ns.Run.add(run, 1, ns.Run.source(run, i), 0, 1000 * i) end
-C.wait(400); SlashCmdList.MURGOLD("rec"); C.wait(1); C.wait(1); C.press("Voir le farm"); run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }
-local function foes() ns.Run.changed(run); ns.Window.draw(); local count = 0; for _, text in ipairs(C.texts()) do if text:find("^Foe") then count = count + 1 end end return count end
-run.repair = 0; same(foes(), 8); run.repair = 40; same(foes(), 7)
 
 print("ok")

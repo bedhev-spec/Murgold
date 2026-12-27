@@ -29,7 +29,7 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     else
         for _, boss in ipairs(names) do
             c:rect(p.x(boss.t), p.top, 1, p.bottom - p.top, "flag", 2)
-            c:glyph("down", p.x(boss.t) - 4, p.top - 9, 8, "caption")
+            c:badge(p.x(boss.t) - 7, p.top - 14, 14)
         end
     end
     Plot.steps(p, vendor, 4, function() return "vendor" end)

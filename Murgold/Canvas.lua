@@ -94,6 +94,16 @@ function Canvas:badge(x, y, size)
     badge:SetAtlas("nameplates-icon-elite-gold")
 end
 
+-- An empty place: dashes around it.
+function Canvas:dashes(x, y, width, height)
+    for at = 0, width - 4, 7 do
+        for _, side in ipairs({ y, y + height - 1 }) do self:rect(x + at, side, 4, 1, "line", 0) end
+    end
+    for at = 0, height - 4, 7 do
+        for _, side in ipairs({ x, x + width - 1 }) do self:rect(side, y + at, 1, 4, "line", 0) end
+    end
+end
+
 local function newLine(frame) return frame:CreateLine(nil, "OVERLAY") end
 function Canvas:line(x1, y1, x2, y2, name, thick, alpha)
     local line = self:take("line", newLine)
