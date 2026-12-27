@@ -202,6 +202,7 @@ again(); out(); wait(1); loot(); go("party", "Zul'Farrak", 209); same(active().k
 again(); dead = true; out(); wait(3); loot(); wait(9); fire("ZONE_CHANGED_NEW_AREA"); wait(3); dead = false; fire("PLAYER_UNGHOST"); wait(3); same(active().kind, "dungeon", "won as a ghost"); same(active().place, "Zul'Farrak"); assert(offer():find("^Tu es sorti du donjon"))
 -- The question waits for the name of the zone, then the farm has moved and there is none
 again(); GetRealZoneText = function() return "" end; out(); wait(3); same(offer(), nil, "no name yet"); GetRealZoneText = zoneName; fire("ZONE_CHANGED_NEW_AREA"); wait(3); same(active().place, "Tanaris"); same(offer(), nil)
+again(); GetRealZoneText = function() return "" end; out(); wait(3); wait(9); same(active().kind, "dungeon"); GetRealZoneText = zoneName; wait(3); same(active().place, "Tanaris", "without any event"); same(offer(), nil)
 -- A farm of the open world takes a name that comes late too, without any event
 GetRealZoneText = function() return "" end; fire("PLAYER_ENTERING_WORLD", false, false); world.zone = "Desolace"; GetRealZoneText = zoneName; wait(3); same(active().place, "Desolace"); world.zone = "Tanaris"
 -- Back inside at a login that hides the character for a while: the question about leaving goes
