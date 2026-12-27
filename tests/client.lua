@@ -130,6 +130,7 @@ function T:SetTextureSliceMargins(...) self.slice = { ... } end
 function T:ClearTextureSlice() self.slice = nil end
 function T:SetBlendMode(mode) self.blend = mode end
 function T:SetHorizTile() end
+function T:AddMaskTexture(mask) assert(mask.kind == "Texture" and mask.parent == self.parent); self.mask = mask end
 function T:SetVertTile() end
 function T:SetDesaturated() end
 function T:SetSnapToPixelGrid(on) self.snap = on end
@@ -168,6 +169,7 @@ function L:SetColorTexture(r, g, b, a) self.color = { r, g, b, a or 1 } end
 
 local W = kinds.Frame
 function W:CreateTexture(name, layer, template, sub) assert(not name and not template); return new("Texture", self, layer or "ARTWORK", sub) end
+function W:CreateMaskTexture() return new("Texture", self, "ARTWORK") end
 function W:CreateLine(name, layer) assert(not name); return new("Line", self, layer or "ARTWORK") end
 function W:CreateFontString(name, layer, font)
     assert(not name)

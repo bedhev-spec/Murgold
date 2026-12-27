@@ -92,7 +92,7 @@ for _, one in ipairs({ { "art", "panel" }, { "art", "light" }, { "art", "main" }
 end end
 
 -- A part of the look of the window fails while it is made: opened again it has its place, its Stop farm, and Escape closes it
-for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plate", "divider", "window", "close", "card", "tab" }) do
+for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plate", "entry", "divider", "window", "close", "card", "tab" }) do
     fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); SlashCmdList.MURGOLD("rec"); C.wait(3); local was = ns.Skin.art[name]; ns.Skin.art[name] = broken
     pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme
     assert(has("Stop farm", MurgoldWindow), why); local box = C.box(MurgoldWindow); assert(box[1] > 0 and box[2] > 0, why .. ": in the middle of the screen"); assert(C.escape() and not MurgoldWindow:IsShown(), why .. ": Escape")

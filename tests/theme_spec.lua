@@ -167,4 +167,23 @@ local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Rec
 farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
 CreateFrame, C_Texture.GetAtlasInfo = made, info
 
+-- The menu of Forever has the game's pictures, round, one for each entry; the one of Modern has the icons of the addon
+local function entries(theme)
+    MurgoldDB.theme = theme; T.load(true); T.ns().open(); local seen, count = {}, 0
+    for _, name in ipairs({ "Sessions", "Tous les farms", "Donjons", "Monde ouvert", "Ennemis", "Réglages" }) do
+        for _, kid in ipairs(select(3, C.find(name, 1, MurgoldWindow)).parent.kids) do
+            local round, glyph = kid.mask, tostring(kid.file):find("Glyphs")
+            local art = round and (kid.file or kid.atlas) or glyph and table.concat(kid.coord, " ")
+            if art then assert(not seen[art], name); seen[art], count = true, count + 1; same(round ~= nil, theme == "forever", name) end
+        end
+    end
+    same(count, 6, theme)
+end
+entries("forever"); entries("modern")
+-- One that cannot be drawn: its name is there and opens its page
+do
+    MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home
+    same(#C.reported, told + 6, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
+end
+
 print("ok")
