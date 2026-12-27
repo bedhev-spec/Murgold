@@ -366,10 +366,11 @@ do
     -- A farm started by mistake and stopped without loot does not take its place. Nor does one whose only item is still under a roll: it is not kept, so the next farm gets the item
     farm = ended(6, roll(200, 6)); rec(); rec(); got(200); same(goldOf_(farm, 80), 5 + 9800, "after an empty farm")
     rec(); open({ roll(200, 7) }); close(); rec(); same(last(), farm, "not kept"); rec(); got(200); same(goldOf("other"), 9800, "not lost"); rec()
-    -- After five minutes nothing of it is kept in memory
-    local after, release = C_Timer.After; C_Timer.After = function(seconds, fn) if seconds == 300 then release = fn else after(seconds, fn) end end
-    farm = ended(8, roll(200, 8)); C_Timer.After = after; release(); got(200); same(#farm.ev, 4, "released")
-    for _ = 1, 8 do table.remove(MurgoldDB.runs) end
+    -- Nor does a kept farm that left something on a corpse. Two farms that wait for the same item: the latest first
+    farm = ended(8, roll(200, 8)); local after = ended(9, roll(100, 9)); got(200); same(goldOf_(farm, 80), 5 + 9800, "after a farm with leftovers"); same(#after.ev, 4)
+    farm = ended(10, roll(200, 10)); after = ended(11, roll(200, 11)); got(200); same(#farm.ev, 4); same(goldOf_(after, 80), 5 + 9800); got(200); same(goldOf_(farm, 80), 5 + 9800)
+    farm = ended(12, roll(200, 12)); now = now + 301; got(200); same(#farm.ev, 4, "five minutes later")
+    for _ = 1, 12 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes

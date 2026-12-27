@@ -15,16 +15,12 @@ local run, clock -- the run in progress, and the function that tells its seconds
 local window -- last loot window: { open, closed, key, guid, coin, part }
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
-local late -- the last farm that ended with an item to come: { run, pending, counted }. A roll that was open then still gives it its item
+local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
-    if not to and #pending > 0 and #run.ev > 0 then -- a farm without loot is not kept: the one before it still waits
-        local mine = { run = run, pending = pending, counted = counted }
-        late = mine
-        C_Timer.After(ROLL_WAIT, function() if late == mine then late = nil end end)
-    end
+    if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
     window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
     gold = plain(GetMoney())
@@ -175,7 +171,8 @@ local function onLoot(text)
     end
     local rest = run and claim(pending, id, count, received()) or count
     -- Only what is rolled for, uncommon or better: cloth left on a corpse of that farm is not the cloth of the next one.
-    if rest > 0 and late and not COMMON[Read.tint(link)] then rest = claim(late.pending, id, rest, received(late)) end
+    while late[1] and GetTime() - late[1].t > ROLL_WAIT do table.remove(late, 1) end
+    for i = COMMON[Read.tint(link)] and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
     if run and rest > 0 then early[#early + 1] = { at = received()("other", nil, rest), id = id, count = rest, t = GetTime() } end
 end
 
