@@ -47,6 +47,8 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gs
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
+local shift = false
+function IsShiftKeyDown() return shift end
 function time() return clock + math.floor(now) end
 function GetMoney() return gold end
 function IsInGroup() return grouped end
@@ -394,6 +396,10 @@ load_(false)
 local mini, opened = find("name", "MurgoldMinimapButton"), 0
 ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
+-- Shift+click starts a farm and stops it, as the macro does, and opens nothing; a plain click only opens
+local function click(held) shift = held; mini.scripts.OnClick(); shift = false end
+now = now + 5; click(true); assert(active(), "starts"); click(true); assert(active(), "a double click"); now = now + 5; click(false); assert(active(), "a plain click stops nothing"); same(opened, 3)
+click(true); assert(not active(), "stops"); same(opened, 3); rec(); click(true); assert(active(), "the macro, then the button at once: one press"); rec(); assert(not active())
 function GetCursorPosition() return 1200, 1000 end -- up and to the right of the center, at scale 2
 same(mini.drag, "LeftButton"); mini.scripts.OnDragStart(); mini.scripts.OnUpdate(); mini.scripts.OnDragStop(); same(mini.scripts.OnUpdate, nil)
 mini.scripts.OnDragStart(); mini.scripts.OnHide(); same(mini.scripts.OnUpdate, nil, "the interface was hidden during the drag")
@@ -405,12 +411,13 @@ function Minimap:GetHeight() return 400 end
 Minimap.scripts.OnSizeChanged(); same(math.floor(find("name", "MurgoldMinimapButton").point[5] + 0.5), 141, "follows the minimap's size")
 
 -- Page in the game's options: opens Murgold on its settings, then closes the options when that is safe
-local page, go, note = pages[#pages], find("text", "Ouvrir les réglages"), find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
+local page, go = pages[#pages], find("text", "Ouvrir les réglages"); page.page.scripts.OnShow(); local note = find("text", "Ouvre Murgold avec son bouton sur la minicarte.")
 same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function(page_) opened = opened + 1; same(page_, "opts") end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
-page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click"); style = 0
+page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
+MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 print("ok")

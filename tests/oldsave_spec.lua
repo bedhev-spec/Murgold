@@ -117,6 +117,10 @@ assert(active, "the farm in progress is found again")
 same(ns.Run.totals(active).coin, 777)
 assert(has("Stop farm") and has("7s 77c"), "on the bar")
 
+-- Saved before it could be hidden: the minimap button is there, where it was.
+assert(MurgoldMinimapButton:IsVisible())
+same(math.floor(MurgoldMinimapButton.points.CENTER.x + .5), -100)
+
 -- The gold of each farm, with auction and vendor prices.
 local function sums(index)
     local all = ns.Run.totals(MurgoldDB.runs[index])

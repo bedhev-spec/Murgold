@@ -18,9 +18,9 @@ Les prix de l'hôtel des ventes viennent d'[Auctionator](https://www.curseforge.
 
 ### Un farm
 
-1. Clique **Start farm** dans la fenêtre, ou tape `/murgold rec`. Tu peux le mettre dans une macro.
+1. Clique **Start farm** dans la fenêtre, fais Maj+clic sur le bouton de la minicarte, ou tape `/murgold rec`. Tu peux le mettre dans une macro.
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps et le lieu.
-3. Clique **Stop farm** dans la fenêtre ou sur la barre, ou tape encore `/murgold rec`, pour arrêter. Un panneau montre le résultat à la place de la barre : l'or avec les prix de l'hôtel des ventes, l'or par heure (à partir de 5 minutes), la comparaison avec ton farm habituel à cet endroit, ce que tu as récolté et les réparations causées par le farm (non déduites). **Voir le farm** ouvre sa page. Le panneau reste jusqu'à ce que tu le fermes, appuies sur Échap, ouvres la fenêtre, commences un autre farm ou reçoives la question à l'entrée d'un donjon ; le chat ne garde qu'une ligne.
+3. Clique **Stop farm** dans la fenêtre ou sur la barre, refais Maj+clic sur le bouton de la minicarte, ou tape encore `/murgold rec`, pour arrêter. Un panneau montre le résultat à la place de la barre : l'or avec les prix de l'hôtel des ventes, l'or par heure (à partir de 5 minutes), la comparaison avec ton farm habituel à cet endroit, ce que tu as récolté et les réparations causées par le farm (non déduites). **Voir le farm** ouvre sa page. Le panneau reste jusqu'à ce que tu le fermes, appuies sur Échap, ouvres la fenêtre, commences un autre farm ou reçoives la question à l'entrée d'un donjon ; le chat ne garde qu'une ligne.
 
 Un farm continue après un `/reload` ou une reconnexion, et le temps hors ligne ne compte pas. Un farm sans butin n'est pas gardé. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage fait donc perdre le farm et la session d'or en cours.
 
@@ -60,7 +60,7 @@ Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses ic�
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
 - Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis clique **Recharger** au même endroit, hors combat.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
-- **Réglages** montre aussi la version de Murgold.
+- **Réglages** permet aussi de cacher le bouton de la minicarte (**Masquer**), et montre la version de Murgold.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## Comment l'or d'un farm est compté

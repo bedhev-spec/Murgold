@@ -7,7 +7,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / 'Murgold'
 # Uses of a later file, on purpose: only while drawing, or at a click.
-LATER = {('Forever', 'Skin'), ('Modern', 'Skin'), ('Result', 'open')}
+LATER = {('Forever', 'Skin'), ('Modern', 'Skin'), ('Result', 'open'), ('SettingsPage', 'Launcher')}
 SPEC_LISTS = 4  # window_support, bar, gold and murgold: each names the files it loads
 
 lines = (ADDON / 'Murgold.toc').read_text(encoding='utf-8').splitlines()
@@ -35,7 +35,7 @@ for path in sorted((ROOT / 'tests').glob('*.lua')):
         found += 1
         assert names == sorted(names, key=place.__getitem__), f'{path.name} loads the files in another order than the TOC'
         if path.name == 'window_support.lua':
-            missing = set(order) - set(names) - {'Launcher'}  # murgold_spec loads that one
+            missing = set(order) - set(names)
             assert not missing, f'{path.name} does not load {sorted(missing)}'
 assert found == SPEC_LISTS, f'{found} lists of files in the specs instead of {SPEC_LISTS}'
 
