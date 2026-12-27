@@ -71,6 +71,16 @@ for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "li
     pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
 end
 
+-- The look of the bar fails, or a text of it: Stop farm is there, for this farm and for the next one
+for _, one in ipairs({ { "art", "panel" }, { "art", "light" }, { "Text", "clock" } }) do
+    fresh(); local home = one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = function() error("broken") end
+    for farm = 1, 2 do
+        SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = one[2] .. ", farm " .. farm
+        assert(has("Stop farm"), why); loot(); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop farm"), why .. ": gone")
+    end
+    same(#MurgoldDB.runs, 2); home[one[2]] = was
+end
+
 -- The delete question goes away even when the list fails behind it: Stop farm is free again
 do
     fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(3); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.set("ask", true); assert(has("Annuler"))
