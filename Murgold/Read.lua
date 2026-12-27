@@ -97,8 +97,9 @@ end
 
 -- Gray or white. By the quality that a link names, as the player can change the colours of the game; else by the colour it holds.
 function Read.common(link)
-    local quality, hex = tonumber(link:match("^|cnIQ(%d+):")), Read.tint(link)
+    local quality = tonumber(link:match("^|cnIQ(%d+):"))
     if quality then return quality < 2 end
+    local hex = Read.tint(link)
     return hex == "ffffff" or hex == "9d9d9d"
 end
 
