@@ -17,8 +17,10 @@ end
 
 function EnemyPage.draw(c)
     local of, y = Enemies.get(State.mob), 0
-    local unit, places = of.priced and "HV" or "Vendeur", {}
-    for index, place in ipairs(of.places) do places[index] = { name = place[1], ah = place[2] } end
-    if #places > 1 then y = Blocks.bars(c, y, "Où", unit, places) + 2 end -- one is in the head
+    local unit, places = of.priced and "HV" or "Vendeur", of.places
+    if #places > 1 then -- one is in the head
+        y = Blocks.title(c, y, "Où", unit)
+        for _, place in ipairs(places) do y = Blocks.line(c, y, place[1], nil, money(place[2]), places[1][2] > 0 and place[2] / places[1][2] or 0) end
+    end
     return Blocks.finds(c, y, "Ce qu'il a donné", unit, Enemies.items(State.mob))
 end

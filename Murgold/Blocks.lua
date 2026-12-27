@@ -77,14 +77,6 @@ function Blocks.title(c, y, text, unit, amount)
     return y + 30
 end
 
--- A title and lines { name, ah, click }, the best first, each with a bar for its part of the best one. Returns the y below.
-function Blocks.bars(c, y, title, unit, list)
-    y = Blocks.title(c, y, title, unit)
-    if #list == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end
-    for _, one in ipairs(list) do y = Blocks.line(c, y, one.name, nil, money(one.ah), list[1].ah > 0 and one.ah / list[1].ah or 0, one.click) end
-    return y - 2
-end
-
 -- One line of a list: its name, what matters less, its amount. share, tint: of its bar, as in Blocks.row. Returns the y below.
 function Blocks.line(c, y, name, more, amount, share, click, tint)
     Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, 13, share, nil, tint)
