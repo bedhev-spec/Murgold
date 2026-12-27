@@ -31,7 +31,7 @@ Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusqu
 
 Après une reconnexion, elle demande aussi s'il faut continuer un farm qui n'a pas été arrêté. **Continuer** ferme la question et le farm continue.
 
-Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Glisse-le pour le déplacer. Il ne demande rien avec l'interface manette. Pour ne plus le voir, choisis **Ne rien demander** dans **Réglages**.
+Quand tu entres seul dans un donjon sans farm en cours, un petit panneau propose d'en commencer un. Il le demande une fois par visite, et jamais après une connexion ou un `/reload` à l'intérieur. Glisse-le pour le déplacer. Il ne demande rien avec l'interface manette. Pour ne plus le voir, décoche **Proposer un farm à l'entrée d'un donjon** dans **Réglages**.
 
 ### L'or d'une session
 
@@ -44,7 +44,7 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 
 ### Une image au-dessus des plantes et des minerais
 
-Choisis **Montrer une image** dans **Réglages** pour voir un médaillon au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut. Le jeu ne signale aux addons qu'un seul objet, celui que sa touche d'interaction choisirait : il y a donc une seule image à la fois, à une quinzaine de mètres au plus, et ce n'est pas un radar.
+Coche **Montrer une image sur les plantes et les minerais** dans **Réglages** pour voir un médaillon au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut. Le jeu ne signale aux addons qu'un seul objet, celui que sa touche d'interaction choisirait : il y a donc une seule image à la fois, à une quinzaine de mètres au plus, et ce n'est pas un radar.
 
 Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses icônes, et la fait chercher plus loin, tout autour de toi. Ce sont des valeurs temporaires : tes propres réglages ne sont jamais écrits. Elles attendent la fin d'un combat, et s'effacent pendant que tu pêches ou canalises un sort, pour les addons qui aident à pêcher. Avec l'interface manette, ou quand les étincelles, les faisceaux ou la pêche à une touche de Blackthornes_Farmer sont allumés, Murgold ne fait rien.
 
@@ -60,7 +60,7 @@ Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses ic�
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
 - Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis clique **Recharger** au même endroit, hors combat.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
-- **Réglages** permet aussi de cacher le bouton de la minicarte (**Masquer**), et montre la version de Murgold.
+- **Réglages** permet aussi de cacher le bouton de la minicarte (décoche **Afficher le bouton de la minicarte**), et montre la version de Murgold et ses commandes.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## Comment l'or d'un farm est compté
