@@ -6,12 +6,13 @@ local DungeonPage, Dungeons, Run, PlaceArt = ns.DungeonPage, ns.Dungeons, ns.Run
 local Detail = {}
 ns.Detail = Detail
 
-local WIDTH = ns.Blocks.WIDTH
+local WIDTH, COLUMN = ns.Blocks.WIDTH, ns.Blocks.COLUMN
+local INSET = 10 -- of the amounts, in a frame
 local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
 
-local pane, view, head, body, bin, gate, empty
+local pane, view, head, sums, body, bin, gate, empty
 local at -- sizes of the theme
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
@@ -28,6 +29,8 @@ function Detail.build(parent)
     head = Canvas.new(CreateFrame("Frame", nil, pane))
     head.frame:SetPoint("TOPLEFT", at.side[3], 0)
     head.frame:SetSize(WIDTH, 240)
+    sums = Canvas.new(CreateFrame("Frame", nil, pane))
+    sums.frame:SetSize(WIDTH, 240)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
     bin:SetPoint("TOPRIGHT", pane, "TOPLEFT", at.side[3] + WIDTH, -at.bin)
     Controls.tip(bin, function(tip) tip:SetText("Supprimer", unpack(Skin.color.tip)) end)
@@ -39,7 +42,7 @@ function Detail.build(parent)
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
             b:SetPoint("TOPLEFT", at.side[3] + x, -at.tabs)
-            x = x + b:GetWidth()
+            x = x + b:GetWidth() + 4
             tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
         end
     end
@@ -84,16 +87,20 @@ function Detail.draw()
     local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or not loot and FarmPage.figures
     local live = of == Recorder.current() or of == Purse.current()
     gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
+    local ok, art = Skin.try(PlaceArt.show, onEnemies and of.places[1][3] or onPlaces and of.farms[1] or not onSessions and of or nil)
+    local framed = figures and not (ok and art)
+    local inset = framed and INSET or 0
+    local second = COLUMN + inset -- where the second amount starts
     local function words(c)
         local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
         c:text(title, 0, at.name, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if at.line then c:rect(0, at.line, WIDTH, 1, "line") end
         if onEnemies then
-            if #of.places == 1 then c:text(of.places[1][1], WIDTH, at.about, 13, "body", "RIGHT") end
+            if #of.places == 1 then c:text(of.places[1][1], second, at.about, 13, "body", "LEFT", WIDTH - second) end
             return c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
         end
         if onPlaces then
-            c:text("Depuis le " .. Text.date(of.since), WIDTH, at.about, 13, "body", "RIGHT")
+            c:text("Depuis le " .. Text.date(of.since), second, at.about, 13, "body")
             return c:text(DungeonPage.about(of), 0, at.about, 13, "body")
         end
         if onDays then
@@ -121,12 +128,16 @@ function Detail.draw()
         end
     end
     local top = alone and at.about + NO_TABS or at.tabs + TABS
-    head:draw(function(c)
-        words(c)
-        if figures then top = figures(c, top) end
+    head:draw(words)
+    local from, low = top - 1, at.tabs + 31 -- of the frame; where the picture has faded out, here without amounts
+    sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
+    sums:draw(function(c)
+        if not figures then return end
+        top = figures(c, framed and top + 5 or top)
+        low = top + 8
     end)
-    local under = alone and (at.line or at.picture[3]) + 1 or at.tabs + 31 -- the title, or the tabs
-    Skin.try(PlaceArt.show, onEnemies and of.places[1][3] or onPlaces and of.farms[1] or not onSessions and of or nil, figures and top + 8 or under, under)
+    Skin.try(PlaceArt.fit, low, framed and { from, top + 6 - from } or nil)
+    if framed then top = top + 12 end
     for _, one in ipairs(tabs) do
         local mine = not alone and (one.field == "sesTab") == onSessions
         one.b:SetShown(mine)

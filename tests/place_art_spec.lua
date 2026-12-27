@@ -47,6 +47,16 @@ for _, instance in ipairs({ 2994, false }) do
     unknown.instance = instance or nil; open(unknown); art, ground = seen(); same(#art, 0); local flat = C.box(ground); assert(flat[2] <= at("Or estimé avec HV")[2] and flat[2] + flat[4] >= under("par heure") and flat[2] + flat[4] < at("Or au cours du farm")[2]); C.press("Butin"); art, ground = seen(); same(#art, 0); same(ground, nil)
 end
 
+-- That ground is a frame, as wide as the lines and the tabs: the amounts inside, room around them, the page below it. On a picture the amounts start at the edge
+local function framed(first, below, second, index)
+    local _, ground = seen(); local f, one = C.box(ground), at(first, index); local rims = {}
+    C.each(function(w) if w.kind == "Texture" and w.layer == "BACKGROUND" and w.sub == 5 and w.color and w:IsVisible() then rims[#rims + 1] = C.box(w) end end, MurgoldWindow)
+    same(#rims, 4); for _, r in ipairs(rims) do assert(r[1] >= f[1] and r[2] >= f[2] and r[1] + r[3] <= f[1] + f[3] and r[2] + r[4] <= f[2] + f[4] and (r[3] == 1 and r[4] == f[4] or r[4] == 1 and r[3] == f[3])) end
+    same(f[3], ns.Blocks.WIDTH); same(one[1] - f[1], 10); assert(one[2] - f[2] >= 6 and at(below)[2] - f[2] - f[4] >= 5, below); if second then same(at(second)[1], f[1] + 10 + ns.Blocks.COLUMN) end
+    return f
+end
+open(unknown); local f = framed("Or estimé avec HV", "Or au cours du farm", "Or via vendeur"); same(f[1], C.box(select(3, C.find("Résumé")).parent)[1], "from the edge of the tabs"); open(monastery); same(at("Or estimé avec HV")[1], f[1])
+
 -- The open world: the map of the zone that lasted longest, wider than the card. Drawn once, also when the page is drawn again
 local each, drawn = ns.MapArt.each, {}; ns.MapArt.each = function(map, ...) drawn[#drawn + 1] = map; return each(map, ...) end
 open(wide); art, ground, mask = seen(); same(#art, 12); same(ground, nil); same(table.concat(drawn, " "), "1446"); ns.Window.draw(); ns.Window.draw(); same(#drawn, 1); same(art[1].file, 144601)
@@ -60,7 +70,8 @@ C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monas
 -- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))
 State.set("page", "places"); State.set("place", ns.Run.spot(unknown)); art, ground = seen(); same(#art, 0); assert(ground); State.set("place", ns.Run.spot(monastery)); art = seen(); same(#art, 1)
-C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); C.press("Toutes ses sessions"); art, ground = seen(); same(#art, 0); assert(ground)
+same(at("Depuis le .*")[1], at("HV par farm", 2)[1], "over the second amount"); State.set("place", ns.Run.spot(unknown)); framed("HV par heure", "Derniers farms", nil, 2); same(at("Depuis le .*")[1], at("HV par farm", 2)[1], "also in a frame"); State.set("page", "mobs"); local all = MurgoldDB.runs; MurgoldDB.runs = { monastery }; ns.Run.changed(monastery); ns.Window.draw(); same(at("Monastère", 2)[1], at("Or via vendeur")[1], "the only place of an enemy"); MurgoldDB.runs = all; ns.Run.changed(monastery)
+C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); C.press("Toutes ses sessions"); art, ground = seen(); same(#art, 0); assert(ground); framed("Résultat", "1 session .*", nil, 2)
 
 -- The amounts do not scroll with the page, and what explains them still answers
 for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name = "Chef " .. index } end; monastery.seconds = 100; ns.Run.changed(monastery); open(monastery)

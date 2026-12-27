@@ -56,10 +56,13 @@ local function tour(theme)
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
     next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
-    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 345 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 345 and w.layer ~= "BACKGROUND" and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
     table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
     do -- the same room at both sides of the text, in the right part of the window
         local side, text, from = ns.Skin.art.page.side, C.box(select(3, C.find(".* à maintenant · .*"))), 6 + 184 + 686
+        -- A closed tab has a plate of its own, a little apart from the open one
+        local one, two = select(3, C.find("Cette session")).parent, select(3, C.find("Toutes ses sessions")).parent; same(C.box(two)[1] - C.box(one)[1] - C.box(one)[3], 4)
+        if not theme then local function plate(b) for _, w in ipairs(b.kids) do if w.layer == "BACKGROUND" then return table.concat(w.color, " ") end end end; assert(plate(two) and plate(one) ~= plate(two)); local open, closed = plate(one), plate(two); C.press("Toutes ses sessions"); same(plate(two), open); same(plate(one), closed); C.press("Cette session") end
         same(text[1] - win[1] - from, side[1] + side[3], "left"); assert(math.abs(378 - side[1] - side[3] - ns.Blocks.WIDTH - side[1] - side[3]) <= 3, "right")
     end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
@@ -143,7 +146,7 @@ end
 local function painted(tint, w, h) local n = 0; C.each(function(t) if t.kind == "Texture" and t.color and hex(t.color) == tint then local b = C.box(t); if (not w or b[3] == w) and (not h or b[4] == h) then n = n + 1 end end end, MurgoldWindow); return n end
 local width = C.box(MurgoldWindow)[3] - 12; same(painted("242c30", width), 1, "the ground of the footer"); same(painted("b08a68", width, 1), 1, "copper above it")
 local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Texture" and kid.color and hex(kid.color) == tint and kid.shown ~= false then return true end end return false end
-local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "18292d"), "the open tab is underlined"); assert(not shown(other, "b08a68") and not shown(other, "18292d"))
+local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "1d3a40"), "the open tab is underlined"); assert(not shown(other, "b08a68") and shown(other, "14191b") and shown(other, "465055"), "a plate behind a closed one")
 assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
 local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
 local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); ns.Modern.ribbon(panel, 46); same(#panel.kids, 0); panel:Hide()

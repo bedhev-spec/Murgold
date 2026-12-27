@@ -116,15 +116,22 @@ function Modern.row(b)
     end
 end
 
+-- A closed one has a dark plate of its own: its words are read over any picture.
 function Modern.tab(b)
-    local ground, line = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BORDER")
-    fill(ground, "18292d"):SetAllPoints(b)
+    local ground, line = b:CreateTexture(nil, "BACKGROUND"), b:CreateTexture(nil, "BORDER", nil, 1)
+    ground:SetAllPoints(b)
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", "SetHeight" }, { "TOPLEFT", "BOTTOMLEFT", "SetWidth" }, { "TOPRIGHT", "BOTTOMRIGHT", "SetWidth" } }) do
+        local rim = fill(b:CreateTexture(nil, "BORDER"), "465055")
+        rim:SetPoint(side[1])
+        rim:SetPoint(side[2])
+        rim[side[3]](rim, 1)
+    end
     fill(line, "b08a68")
     line:SetPoint("BOTTOMLEFT")
     line:SetPoint("BOTTOMRIGHT")
     line:SetHeight(2)
     return function(on, over)
-        ground:SetShown(on)
+        fill(ground, on and "1d3a40" or "14191b", on and 1 or .88)
         line:SetShown(on)
         ns.Skin.dress(b.text, 14, on and "tabOn" or over and "tabOver" or "tab")
     end
