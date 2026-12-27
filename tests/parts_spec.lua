@@ -51,6 +51,11 @@ ns.open()
 run = made({ 60, 1, 0, 10000, 70, 1, 2, 3, 80, 1, 1, 1 }); run.seconds = 1800 -- 1g 57s and 9g 50s in half an hour
 local ah, gain = show(run); same(ah[1] + ah[3] + 2, gain[1]); same(gain[1] + gain[3], ah[1] + WIDTH); assert(math.abs(ah[3] / (WIDTH - 2) - 15700 / 110700) < .002)
 line("Pièces, gris et blancs", 15700, Run.rate(15700, 1800)); line("Verts et mieux × 1", 95000, 190000)
+-- Each line has the square of its colour, and the bar is over both
+for name, at in pairs({ ah = T.at("Pièces, gris et blancs"), gain = T.at("Verts et mieux × 1") }) do
+    local found; C.each(function(w) if w.kind == "Texture" and w.color and w:IsVisible() and w.w == 9 and w.h == 9 then local b = C.box(w); if b[1] < at[1] and b[1] > at[1] - 20 and b[2] >= at[2] and b[2] + 9 <= at[2] + at[4] then found = w.color end end end, MurgoldWindow)
+    assert(found and found[1] == color[name][1] and found[2] == color[name][2], name); assert(ah[2] + 8 <= at[2])
+end
 -- One part only: one colour, and the other line says 0
 ah, gain = show(made({ 60, 1, 0, 10000 })); same(ah[3], WIDTH); same(gain, nil); line("Verts et mieux", 0); ah, gain = show(made({ 60, 1, 1, 1 })); same(ah, nil); same(gain[3], WIDTH); line("Pièces, gris et blancs", 0)
 -- A very small part is still seen

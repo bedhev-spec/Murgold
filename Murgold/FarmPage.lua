@@ -149,7 +149,7 @@ local function parts(c, y)
     local _, seconds, ah = Farms.numbers(run)
     if (ah or 0) <= 0 then return y end
     local base, good, count = Farms.parts(run)
-    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * base / ah + .5)))
+    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * (base / ah) + .5)))
     local gap = cut > 0 and 2 or 0
     c:rect(0, y + 4, cut, 8, "ah", 1)
     c:rect(cut + gap, y + 4, WIDTH - cut - gap, 8, "gain", 1)
