@@ -8,15 +8,15 @@ local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
 local SIDE = 378 -- as wide as the detail
 
 local function aboutNodes()
-    if Nodes.rival() then return { "Blackthornes_Farmer change déjà ces réglages du jeu :", "Murgold ne montre rien, pour ne pas le gêner." } end
-    return { "Au-dessus du plus proche, à quelques mètres. Tant que c'est coché, Murgold allume", "la touche d'interaction du jeu et ses icônes, et la fait chercher plus loin, tout autour", "de toi. Tes réglages reviennent ensuite." }
+    if Nodes.rival() then return "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien." end
+    return "À quelques mètres. Active la touche d'interaction du jeu tant que c'est coché."
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
--- about: the lines below the name, 3 at most. done: what to do after a choice.
-local THEME = { name = "Thème", field = "theme", about = { "Comme les fenêtres du jeu, ou plat et sombre." } }
+-- about: the line below the name. done: what to do after a choice.
+local THEME = { name = "Thème", field = "theme", about = "Plat et sombre, ou comme les fenêtres du jeu." }
 local SECTIONS = {
-    { "Apparence", THEME, { name = "Afficher le bouton de la minicarte", field = "noMinimap", about = { "Sans lui, la fenêtre s'ouvre toujours avec /murgold." }, done = function() ns.Launcher.show() end } },
-    { "En jeu", { name = "Proposer un farm à l'entrée d'un donjon", field = "quiet", about = { "En solo : un petit panneau, une fois par visite." } },
+    { "Apparence", THEME, { name = "Afficher le bouton de la minicarte", field = "noMinimap", about = "Sans lui, la fenêtre s'ouvre toujours avec /murgold.", done = function() ns.Launcher.show() end } },
+    { "En jeu", { name = "Proposer un farm à l'entrée d'un donjon", field = "quiet", about = "En solo : un petit panneau, une fois par visite." },
         { name = "Montrer une image sur les plantes et les minerais", field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
 }
 local SHORTCUTS = {
@@ -44,9 +44,9 @@ local function themeChoice(card)
     local both = CreateFrame("Frame", nil, card)
     both:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
     local dress, x = Skin.art.switch(both), 2
-    for index, name in ipairs({ "Forever", "Modern" }) do
+    for index, name in ipairs({ "Murgold", "Forever" }) do
         local b = CreateFrame("Button", nil, both)
-        b.value = index == 2 and "modern" or nil
+        b.value = index == 2 and "forever" or nil
         b.text = Skin.label(b, 14, "tabOn")
         b.text:SetPoint("CENTER")
         b.text:SetText(name)
@@ -63,19 +63,17 @@ local function themeChoice(card)
         if refused then return State.changed() end
         ReloadUI()
     end)
-    reload:SetPoint("LEFT", card.lines[1], "RIGHT", 14, 0)
+    reload:SetPoint("LEFT", card.about, "RIGHT", 14, 0)
 end
 
 local function newCard(parent, one)
     local card = CreateFrame("Button", nil, parent)
-    card:SetSize(WIDTH, 78)
+    local high = one == THEME -- its buttons are higher than a line
+    card:SetSize(WIDTH, high and 78 or 56)
     Skin.art.option(card)(false)
-    local first, step = 19, 19
-    if one == THEME then first, step = 23, 32 end -- its buttons are higher than a line
-    card.title, card.lines = label(card, 14, "option", PAD, first), {}
+    card.title, card.about = label(card, 14, "option", PAD, high and 23 or 19), label(card, 13, "muted", PAD, high and 55 or 38)
     card.title:SetText(one.name)
-    for line = 1, 3 do card.lines[line] = label(card, 13, "muted", PAD, first + line * step) end
-    if one == THEME then
+    if high then
         card:EnableMouse(false) -- only its two names take a click
         themeChoice(card)
         return card
@@ -132,9 +130,8 @@ end
 
 local function drawCard(one, about, usable)
     local card = one.card
-    for line, text in ipairs(card.lines) do text:SetText(about[line] or "") end
+    card.about:SetText(about)
     if not card.check then return end
-    card:SetHeight(37 + 19 * #about)
     card:EnableMouse(usable)
     card.check(not MurgoldDB[one.field] == not one.on, usable)
     Skin.dress(card.title, 14, usable and "option" or "muted")
@@ -173,7 +170,7 @@ function SettingsPage.draw()
     for _, b in ipairs(themes) do b.paint(MurgoldDB.theme == b.value) end
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
-    if other then THEME.card.lines[1]:SetText(refused and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.") end
+    if other then THEME.card.about:SetText(refused and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.") end
     reload:SetShown(other)
     side:draw(shortcuts)
 end

@@ -108,7 +108,7 @@ C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wa
 -- A question on the screen is not drawn over while the time goes
 bin(); C.wait(2); assert(has("Annuler")); C.escape(); C.escape(); assert(not MurgoldWindow:IsShown()); ns.open(); assert(not has("Annuler"))
 -- Closed with the button while the large graph is open: closed at once, and small at the next opening
-grow(); local close; C.each(function(w) if w.normal == "RedButton-Exit" then close = C.box(w) end end); C.click(close[1] + 12, close[2] + 12); assert(not MurgoldWindow:IsShown()); ns.open(); assert(not has("Réduire"))
+grow(); local close; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then close = C.box(w) end end); C.click(close[1] + 12, close[2] + 12); assert(not MurgoldWindow:IsShown()); ns.open(); assert(not has("Réduire"))
 
 -- Open but quiet: drawn at a change, or once in ten seconds for the time. Closed: never.
 local drawn, draw = 0, ns.Window.draw

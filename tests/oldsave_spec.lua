@@ -163,8 +163,8 @@ assert(has("%+5g 50s") and has("Hôtel des ventes") and has("Réparations"), "go
 local earned, spent = ns.Purse.totals(MurgoldDB.sessions[1])
 same(ns.Purse.sum(earned) - ns.Purse.sum(spent), 71500 - 16500)
 page("Tous les personnages", "Par personnage", "Jaina Portvaillant")
-page("Réglages", "Modern")
-same(ns.Skin.theme, "modern", "the choices of the player are kept")
+page("Réglages", "Forever")
+same(ns.Skin.art, ns.Modern, "the choices of the player are kept"); same(MurgoldDB.theme, nil, "under its name of now")
 
 -- A save from before the rares: none is known.
 assert(next(MurgoldDB.rare) == nil)
@@ -174,7 +174,7 @@ local first = old()
 first.sessions[3] = first.open["Player-1"]
 same(MurgoldDB.open["Player-1"], ns.Purse.current(), "a new session took its place")
 MurgoldDB.open["Player-1"], first.open["Player-1"] = nil, nil
-for _, part in ipairs({ "v", "runs", "sessions", "open", "sales", "npc", "bar", "ask", "window", "minimap", "theme", "graph", "quiet" }) do
+for _, part in ipairs({ "v", "runs", "sessions", "open", "sales", "npc", "bar", "ask", "window", "minimap", "graph", "quiet" }) do
     local found = differs(MurgoldDB[part], first[part], part)
     assert(not found, found)
 end

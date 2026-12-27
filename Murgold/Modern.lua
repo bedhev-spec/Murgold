@@ -1,4 +1,4 @@
--- The Modern look: flat grounds, thin lines, copper, and its own fonts. Same functions as Forever, where each one is explained.
+-- The look of Murgold, for a new player too: flat grounds, thin lines, copper, and its own fonts. Same functions as Forever, where each one is explained.
 local _, ns = ...
 local Modern = {}
 ns.Modern = Modern

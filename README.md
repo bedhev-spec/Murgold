@@ -58,7 +58,7 @@ While it is on, Murgold turns on the game's interact key and its icons, and lets
 - **Donjons**: one line for each dungeon you farmed, the best gold per hour first, so you see which one is worth it. Alone and in a group are two lines. Each wing of Scarlet Monastery has its own, named after its last boss. The amounts are the usual ones of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. The detail also shows the average, lucky finds included, a graph with one bar per counted farm, once there are three, the best finds, who brings in the gold, and the latest farms: click one to open it. The small dungeon button on a farm goes the other way.
 - **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave, its hide included. A click on an enemy of a farm opens it here.
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
-- Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then click **Recharger** there, out of combat.
+- Two themes: **Murgold**, flat and dark, the default one, and **Forever**, like the game. Choose one in **Réglages**, then click **Recharger** there, out of combat.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
 - **Réglages** can also hide the minimap button (clear **Afficher le bouton de la minicarte**), and shows the version of Murgold and its commands.
 - The bin deletes a finished farm or session, after asking you to confirm.

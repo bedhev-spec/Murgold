@@ -13,31 +13,36 @@ local function open()
     ns.open(); C.press("Réglages")
 end
 local MINI, QUIET, PICTURE = "Afficher le bouton de la minicarte", "Proposer un farm à l'entrée d'un donjon", "Montrer une image sur les plantes et les minerais"
--- The chosen theme is lit.
-local function chosen(name)
+-- One of the two themes. The name of the window is also the one of a theme: the second one is the button.
+local function nth(name) return name == "Murgold" and 2 or 1 end
+local function pick(name) C.press(name, nth(name)) end
+local function chosen(name) -- lit
     local lit = false
-    for _, kid in ipairs(card(name).kids) do lit = lit or kid.kind == "Texture" and kid.shown end
+    for _, kid in ipairs(select(3, C.find(name, nth(name))).parent.kids) do lit = lit or kid.kind == "Texture" and kid.shown end
     return lit
 end
 
 MurgoldDB = nil; open()
 assert(has("Version 0.2.0") and has("Les mêmes réglages pour tous tes personnages.") and has("Réglages", MurgoldWindow), table.concat(C.texts(), "\n"))
 
--- The theme: Forever until another is chosen; the page says how to apply it, and only while it must be
-same(MurgoldDB.theme, nil); assert(chosen("Forever") and not chosen("Modern") and not has(HINT)); same(ns.Skin.art, ns.Forever)
-C.press("Modern"); same(MurgoldDB.theme, "modern"); assert(chosen("Modern") and not chosen("Forever") and has(HINT)); same(ns.Skin.art, ns.Forever, "nothing changes before /reload")
-C.press("Modern"); same(MurgoldDB.theme, "modern", "twice"); C.press("Forever"); same(MurgoldDB.theme, nil); assert(chosen("Forever") and not has(HINT), "back: nothing to apply")
-C.press("Modern"); open(); same(ns.Skin.art, ns.Modern); assert(chosen("Modern") and not chosen("Forever") and not has(HINT), "applied"); assert(checked(MINI) and checked(QUIET) and not checked(PICTURE)); C.press(MINI); assert(not checked(MINI)); C.press(MINI); C.press("Forever"); assert(has(HINT)); open(); same(ns.Skin.art, ns.Forever); assert(not has(HINT))
+-- The theme: the one of Murgold until the other is chosen, and first; the page says how to apply it, and only while it must be
+same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not chosen("Forever") and not has(HINT) and not has("Modern")); same(ns.Skin.art, ns.Modern); assert(T.at("Murgold", 2)[1] < T.at("Forever")[1])
+pick("Forever"); same(MurgoldDB.theme, "forever"); assert(chosen("Forever") and not chosen("Murgold") and has(HINT)); same(ns.Skin.art, ns.Modern, "nothing changes before /reload")
+pick("Forever"); same(MurgoldDB.theme, "forever", "twice"); pick("Murgold"); same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not has(HINT), "back: nothing to apply")
+for _, name in ipairs({ "Forever", "Murgold" }) do
+    pick(name); assert(has(HINT)); open(); same(ns.Skin.art, name == "Forever" and ns.Forever or ns.Modern); assert(chosen(name) and not chosen(name == "Forever" and "Murgold" or "Forever") and not has(HINT), "applied")
+    assert(checked(MINI) and checked(QUIET) and not checked(PICTURE)); C.press(MINI); assert(not checked(MINI)); C.press(MINI)
+end
 -- The button beside it reloads the interface, from the click and never in combat
 local reloads, combat = 0, true; function ReloadUI() reloads = reloads + 1 end; function InCombatLockdown() return combat end
 local REFUSED = "Impossible en combat. Réessaie après."
-local low = T.at(MINI)[2]; assert(not has("Recharger")); C.press("Modern"); assert(has("Recharger")); same(T.at(MINI)[2], low, "nothing below moves"); C.press("Recharger"); same(reloads, 0); assert(has(REFUSED) and not has(HINT) and has("Recharger"))
-C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
+local low = T.at(MINI)[2]; assert(not has("Recharger")); pick("Forever"); assert(has("Recharger")); same(T.at(MINI)[2], low, "nothing below moves"); C.press("Recharger"); same(reloads, 0); assert(has(REFUSED) and not has(HINT) and has("Recharger"))
+pick("Forever"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
 local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
 local plate = C.box(select(3, C.find("Recharger")).parent); assert(plate[2] + plate[4] <= C.box(card(MINI))[2], "clear of the next card")
-local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "modern", "only its two names take a click"); same(reloads, 1); same(C.move(wide[1] + 20, wide[2] + 20), card("Thème").parent.parent, "and it stays dark under the mouse")
-C.press("Forever"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
-MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), "a theme that no longer exists")
+local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "forever", "only its two names take a click"); same(reloads, 1); same(C.move(wide[1] + 20, wide[2] + 20), card("Thème").parent.parent, "and it stays dark under the mouse")
+pick("Murgold"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
+for _, old in ipairs({ "modern", "ancien" }) do MurgoldDB.theme = old; open(); assert(chosen("Murgold") and not has(HINT), "its name in older saves, or one that no longer exists"); same(MurgoldDB.theme, nil); same(ns.Skin.art, ns.Modern) end
 
 -- The minimap button: there unless hidden, at once and after a login. Without it /murgold opens the window
 local function mini() return MurgoldMinimapButton:IsVisible() end
@@ -49,8 +54,8 @@ C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), 
 assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))
 MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
--- The last line of the page stays above the bottom line of the window
-local low, whole = T.at(".*Tes réglages reviennent ensuite%."), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
+-- The last card of the page stays above the bottom line of the window
+local low, whole = C.box(card(PICTURE)), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
 
 -- The question at a dungeon: asked unless told not to
 assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not checked(QUIET)); open(); assert(not checked(QUIET))
@@ -59,7 +64,7 @@ C.press(QUIET); same(MurgoldDB.quiet, nil); assert(checked(QUIET))
 local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
 C.press(QUIET); same(MurgoldDB.quiet, nil); MurgoldDB.quiet = false; ns.Window.draw(); assert(checked(QUIET), "as the question reads it"); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Modern") and has(MINI) and not has("En jeu") and not has(QUIET) and not has(PICTURE), "gamepad: never asked")
+Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Forever") and has(MINI) and not has("En jeu") and not has(QUIET) and not has(PICTURE), "gamepad: never asked")
 C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIET) and has(PICTURE))
 
 -- Nothing below it answers: a click on what the list has there changes nothing
