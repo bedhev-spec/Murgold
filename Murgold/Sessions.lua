@@ -58,7 +58,7 @@ function Sessions.farms(of)
     local found, length = {}, Purse.length(of)
     local active, seconds = Recorder.current()
     local function look(run, total)
-        if run.guid ~= of.guid or run.start >= of.start + length or run.stop and run.stop <= of.start then return end
+        if run.guid ~= of.guid then return end
         local farm
         for i = 1, #run.clock, 2 do
             local from = run.clock[i + 1] - of.start
@@ -70,14 +70,10 @@ function Sessions.farms(of)
         end
         found[#found + 1] = farm
     end
-    local runs, first = MurgoldDB.runs, 1 -- in order of their end: the ones before the session are not read
-    for i = #runs, 1, -1 do
-        if runs[i].stop <= of.start then
-            first = i + 1
-            break
-        end
+    local first, last = of.start, of.start + length
+    for _, run in ipairs(MurgoldDB.runs) do -- all of them: a clock that was wrong leaves them out of order
+        if run.stop > first and run.start < last then look(run, run.seconds) end
     end
-    for i = first, #runs do look(runs[i], runs[i].seconds) end
     if active then look(active, seconds) end
     return found
 end
