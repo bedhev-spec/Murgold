@@ -36,10 +36,10 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 
 - **Tous les farms** (all farms) and **Monde ouvert** (open world) list your farms by date, gold or gold per hour. **Résumé** (summary) tells a farm in order, with what each boss or rare left. **Butin** (loot) shows who gave the gold, then each item and where it sells best.
 - In the open world, a map shows your route, where the gold fell and your best finds.
-- **Donjons** (dungeons) puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line.
+- **Donjons** (dungeons) puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Two graphs below the list compare the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
 - **Ennemis** (enemies) lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
-Click a graph to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
+Click a graph on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
 
 ## Make it yours
 
@@ -72,7 +72,7 @@ The addon's text is translated into English for these pictures. The characters, 
 
 ### Dungeons
 
-![Dungeons sorted by gold per hour, with a graph of every Zul'Farrak farm and the best finds](.github/readme/dungeons.png)
+![Dungeons sorted by gold per hour, with the gold during the last ten Zul'Farrak farms and the best finds there](.github/readme/dungeons.png)
 
 ### Forever theme
 
