@@ -59,6 +59,7 @@ local function load_(login)
     GameTooltip.owner, GameTooltip.shown = nil, false
     for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "History", "Farms", "Dungeons", "Enemies", "State", "Forever", "Modern", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "BarGraph", "Bar", "Result", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail", "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
+    for _ = 1, 3 do C.frame() end
 end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end

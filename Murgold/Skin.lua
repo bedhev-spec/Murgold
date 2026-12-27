@@ -88,9 +88,35 @@ function Skin.backdrop(frame, ground, alpha, line)
     frame:SetBackdropBorderColor(l[1], l[2], l[3])
 end
 
+-- The client builds the letters of a font in a size when a text on the screen first asks for them, and that text can stay blank. So they are
+-- all drawn once at login, too faint to see. Hidden texts would build nothing.
+local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœ +-?!.,:;/%()'\"<>·…–—×‹›«»"
+local function load()
+    if not next(Skin.art.fonts) then return end
+    local frame, drawn = CreateFrame("Frame", nil, UIParent), 0
+    frame:SetSize(1, 1)
+    frame:SetPoint("TOPLEFT")
+    frame:SetAlpha(.01)
+    for file, sizes in pairs(Skin.art.fonts) do
+        for _, size in ipairs(sizes) do
+            local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            text:SetPoint("TOPLEFT")
+            pcall(text.SetFont, text, file, size, "")
+            text:SetText(LETTERS)
+        end
+    end
+    frame:SetScript("OnUpdate", function() -- before each drawing: the third one comes after two of them
+        drawn = drawn + 1
+        if drawn < 3 then return end
+        frame:SetScript("OnUpdate", nil)
+        frame:Hide()
+    end)
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN") -- the saved choice is there, and nothing is drawn yet
 events:SetScript("OnEvent", function()
     Skin.use(MurgoldDB.theme)
+    load()
     MurgoldDB.theme = Skin.theme -- an unknown one is forgotten: the options would ask for a /reload for ever
 end)

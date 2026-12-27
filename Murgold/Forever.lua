@@ -18,6 +18,7 @@ Forever.badge = { 60, 25, -23 } -- size and centre
 
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
+Forever.fonts = {} -- to load at login: the client has its own
 
 -- Client art stretched with whole corners. Its own cut wins: margins by hand would stay on it.
 local function slice(texture, atlas, x, y)

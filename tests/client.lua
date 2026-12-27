@@ -285,6 +285,12 @@ function hooksecurefunc(name, fn)
 end
 
 function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+-- The client is about to draw once.
+function C.frame()
+    local list = {}
+    for _, f in ipairs(C.frames) do if f.scripts.OnUpdate and f:IsVisible() then list[#list + 1] = f end end
+    for _, f in ipairs(list) do f.scripts.OnUpdate(f) end
+end
 function C.wait(seconds)
     C.now = C.now + seconds
     local due = C.timers

@@ -25,11 +25,12 @@ local function tour(theme)
     MurgoldDB.npc = { [8127] = "Antu'sul" }
     MurgoldDB.runs = { farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 60000 }, zones = { [1446] = 3600 }, path = { { map = 1446, 0, 5000, 5000, 60, 5300, 5000, 120, 5300, 5400 } } }),
         farm(4, "Zul'Farrak", "dungeon", 90, 3600, { ev = { 60, 1, 0, 60000 }, boss = { boss(300, 595, "Theka"), boss(3000, 600, "Ukorz Scalpessable") } }) }
-    local places, used = {}, { atlas = {}, file = {}, font = {} }
+    local places, used = {}, { atlas = {}, file = {}, font = {}, size = {}, words = {} }
     local function look(where)
         C.each(function(w)
             if w.atlas then used.atlas[w.atlas] = true end
             if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
+            if w.kind == "FontString" and w.text ~= "" and w.file then used.size[w.file .. " " .. w.font] = true; used.words[#used.words + 1] = w.text end
             if w.kind == "FontString" and w.text ~= "" then
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
                 local b = C.box(w)
@@ -45,7 +46,7 @@ local function tour(theme)
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Boss"); look("boss"); C.press("Donjons"); look("places"); ns.State.grow(); look("bigplaces"); C.wait(1); ns.State.grow(); C.wait(1); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
-    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
+    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops"); C.wait(1); look("result")
     return places, used
 end
 local forever, old = tour(nil)
@@ -58,6 +59,16 @@ assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Rib
 for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
 for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
 local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)
+-- Each of its fonts is drawn at login in every size it is used in, on the screen but too faint to see, for two drawings; Forever has the client's
+local function first(theme)
+    local all = {}; C.frame, all.frame = function() end, C.frame; MurgoldDB.theme = theme; T.load(true); C.frame = all.frame
+    for _, kid in ipairs(UIParent.kids) do if kid.alpha == .01 then assert(not all.box, "once"); all.box = kid; for _, text in ipairs(kid.kids) do all[tostring(text.file) .. " " .. text.font] = true; all.text = text.text; assert(text.points.TOPLEFT) end end end
+    return all
+end
+local loaded = first("modern"); local missing = {}; for key in pairs(new.size) do if not loaded[key] then missing[#missing + 1] = key end end; table.sort(missing); same(table.concat(missing, ", "), "", "not loaded")
+local without = {}; for letter in table.concat(new.words):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do if letter ~= "\n" and not loaded.text:find(letter, 1, true) then without[letter] = true end end; for letter in pairs(without) do missing[#missing + 1] = letter end; same(table.concat(missing, " "), "", "letters not loaded")
+assert(loaded.box:IsVisible()); C.frame(); C.frame(); assert(loaded.box:IsVisible(), "two drawings"); C.frame(); assert(not loaded.box:IsVisible() and not loaded.box.scripts.OnUpdate); same(first("forever").box, nil)
+C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour("modern")
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
