@@ -16,7 +16,7 @@ Installiere auch [Auctionator](https://www.curseforge.com/wow/addons/auctionator
 
 1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro.
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort und deine Tode.
-3. Klicke auf **Stop farm** oder benutze noch einmal denselben Klick oder Befehl.
+3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
 
 Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses, das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
@@ -35,7 +35,7 @@ Gib `/murgold gold` ein, um die laufende Session zu sehen. Beim nächsten Login 
 ## Finden, was sich lohnt
 
 - **Alle Farms** und **Offene Welt** listen deine Farms nach Datum, Gold oder Gold pro Stunde auf. **Übersicht** erzählt eine Farm der Reihe nach, mit dem, was jeder Boss oder seltene Gegner hinterlassen hat. **Beute** zeigt, woher das Gold stammt, dann jeden Gegenstand und wo er sich am besten verkauft.
-- In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast und deine besten Funde.
+- In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast, und deine besten Funde.
 - **Dungeons** stellt den Dungeon mit dem meisten Gold pro Stunde an den Anfang. Solo-Farms und Farms in einer Gruppe werden getrennt gezählt, und jeder Flügel des Scharlachroten Klosters hat eine eigene Zeile. Unter der Liste vergleicht ein Diagramm die Farms des gewählten Dungeons: das Gold im Lauf der letzten zehn oder das Gold pro Stunde jeder einzelnen.
 - **Gegner** listet alle Gegner auf, die du geplündert hast, mit ihrem Gold und ab 10 Leichen auch dem Gold pro Leiche.
 
