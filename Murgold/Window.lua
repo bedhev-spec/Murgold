@@ -74,7 +74,7 @@ local function build()
     top:SetHeight(Skin.art.top - 2)
     Controls.movable(win, "window", { "CENTER", "CENTER", 0, 0 }, top)
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
-    Menu.build(part(0, LEFT))
+    Skin.try(Menu.build, part(0, LEFT))
     local middle = part(LEFT, MIDDLE)
     Skin.try(List.build, middle)
     band(middle)
@@ -134,7 +134,7 @@ local function build()
         State.ask, State.big = false, false
         win:Hide()
     end)
-    Question.build(win)
+    Skin.try(Question.build, win)
 
     -- Escape hides the window: first it closes the question or the large graph. Alt-Z hides it too, but then it is still "shown".
     win:SetScript("OnHide", function()
