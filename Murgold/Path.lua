@@ -43,9 +43,10 @@ local function each(part, fn)
     end
 end
 
--- The route on one map: its lines { from, to }, the first place and the last one. A place is { x, y }.
+-- The route on one map: its lines { from, to }, the first place, the last one, and the box around all places, { left, top, right, bottom }. A place is { x, y }.
 function Path.lines(run, map)
     local lines, spots, first, last = {}, {}, nil, nil
+    local box = { math.huge, math.huge, -math.huge, -math.huge }
     for _, part in ipairs(run.path) do
         local before, px, py
         if part.map == map then
@@ -60,11 +61,12 @@ function Path.lines(run, map)
                 end
                 before, px, py = spot, x, y
                 first = first or { x, y }
+                box[1], box[2], box[3], box[4] = math.min(box[1], x), math.min(box[2], y), math.max(box[3], x), math.max(box[4], y)
             end)
             if px then last = { px, py } end
         end
     end
-    return lines, first, last
+    return lines, first, last, box
 end
 
 -- Where the character was: a function that gives the map, x and y at a time; quick when the times rise. Before the first point: that point.
