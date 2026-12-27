@@ -1,6 +1,6 @@
--- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour, the oldest at the left.
+-- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
 local _, ns = ...
-local Canvas, Plot, Blocks, Run, State, Text, money, L = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.State, ns.Text, ns.Prices.money, ns.L
+local Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -85,24 +85,38 @@ local function bars(c, x, y, of)
     local farms = of.counted
     local count, usual = math.min(#farms, BARS), of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
+    local function whole(rate) return money(rate < 100 and rate or math.floor(rate / 100) * 100) end
     local rates, names, amounts, top, several, day, amount = {}, {}, {}, 0, false, 0, 0
+    local low, good, firsts, side = {}, {}, {}, 0 -- the two parts per hour, and the first one in words
     for i = 1, count do
         local run = at(i)
         rates[i], names[i] = Run.rate(Run.totals(run).ah, run.seconds), Text.day(run.start)
-        amounts[i] = money(rates[i] < 100 and rates[i] or math.floor(rates[i] / 100) * 100)
+        low[i], good[i] = Farms.parts(run)
+        low[i], good[i] = Run.rate(low[i], run.seconds), Run.rate(good[i], run.seconds)
+        amounts[i], firsts[i] = whole(rates[i]), whole(low[i])
         top, several = math.max(top, rates[i]), several or run.guid ~= at(1).guid
         day, amount = math.max(day, Plot.width(names[i], SIZE.font)), math.max(amount, Plot.width(amounts[i], SIZE.font))
+        side = math.max(side, Plot.width(firsts[i], SIZE.font))
     end
     if usual > 0 then top = math.min(top, usual * CUT) end
     local p = Plot.new(c, x, y, SIZE, SIZE.height, 14, SIZE.right, 0, math.max(top, 100) * (count <= NAMED and 1.18 or 1.08), math.max(count, SLOTS))
     local room = (p.right - p.left) / p.length
     local bar, told = math.min(46, room * .62), count <= NAMED and amount + 4 <= room
     local first = count - of.usual.count + 1 -- of those that make the usual amount
+    local reach = bar / 2 + 5 + side -- of an amount beside its bar: free of the next one, and inside the graph
+    local beside = told and reach + 4 <= room - math.max(bar, amount) / 2 and p.x(count - .5) + reach <= p.right
     p.thick = bar + 2
     local step, named = math.max(1, math.ceil((day + 4 + math.max(0, day - room) / 2) / room)), nil -- between two names, from the right; the last one is moved to stay inside
     for i = count, 1, -1 do
         local middle, high = p.x(i - .5), p.y(math.min(rates[i], top))
-        c:rect(middle - bar / 2, high, bar, p.bottom - high, "ah", 3, i == count and 1 or i < first and .35 or .6)
+        local edge, solid = math.max(high, p.y(low[i])), i == count and 1 or i < first and .35 or .6 -- between the two parts
+        c:rect(middle - bar / 2, edge, bar, p.bottom - edge, "ah", 3, solid)
+        c:rect(middle - bar / 2, high, bar, edge - high - 1, "gain", 3, solid)
+        if beside and low[i] > 0 and good[i] > 0 then
+            local level = math.min(edge, p.bottom - 8)
+            if not of.few and i >= first and math.abs(level - p.y(usual)) < 9 then level = p.y(usual) + 9 end
+            c:number(firsts[i], middle + bar / 2 + 5, level, SIZE.font, "ah", "LEFT")
+        end
         if told and rates[i] > 0 then
             local over = high - 9
             if not of.few and i >= first and math.abs(over - p.y(usual)) < 8 then over = p.y(usual) - 9 end -- not under the line of the usual amount
@@ -124,6 +138,8 @@ local function bars(c, x, y, of)
         local run = at(index)
         GameTooltip:AddLine(Text.when(run.start))
         add(L("AH per hour"), money(rates[index]))
+        add(L("Coins, gray and white"), money(low[index]) .. " " .. L("/ h"))
+        add(L("Green or better"), money(good[index]) .. " " .. L("/ h"))
         add(L("Gold (AH)"), money(Run.totals(run).ah))
         add(L("Length"), Text.duration(run.seconds))
         if several then add(L("Character"), Text.who(run)) end
@@ -131,7 +147,7 @@ local function bars(c, x, y, of)
         if item then add(L("Best item"), item .. " " .. money(gold)) end
         return index - .5
     end)
-    return { { "ah", L("AH per hour"), true }, not of.few and { "text", L("Usual") } or nil }
+    return { { "ah", L("Coins, gray and white"), true }, { "gain", L("Green or better"), true }, not of.few and { "text", L("Usual") } or nil }
 end
 
 function DungeonGraph.build(parent)
