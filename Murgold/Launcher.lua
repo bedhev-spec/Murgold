@@ -1,6 +1,6 @@
 -- Two ways in: the minimap button, that the player can hide (MurgoldDB.noMinimap), and the page in the game's Options > AddOns, that opens the settings.
 local _, ns = ...
-local plain = ns.Read.plain
+local plain, L = ns.Read.plain, ns.L
 local Launcher = {}
 ns.Launcher = Launcher
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
@@ -37,9 +37,9 @@ local function minimapButton()
         icon:SetVertexColor(.9, .9, .9)
         GameTooltip:SetOwner(b, "ANCHOR_LEFT")
         GameTooltip:SetText("Murgold")
-        GameTooltip:AddLine("Clic pour ouvrir", .7, .7, .7)
-        GameTooltip:AddLine("Maj+clic pour commencer ou arrêter un farm", .7, .7, .7)
-        GameTooltip:AddLine("Glisser pour déplacer", .7, .7, .7)
+        GameTooltip:AddLine(L("Click to open"), .7, .7, .7)
+        GameTooltip:AddLine(L("Shift+click to start or stop a farm"), .7, .7, .7)
+        GameTooltip:AddLine(L("Drag to move"), .7, .7, .7)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function()
@@ -76,19 +76,19 @@ local function optionsPage()
         return label
     end
     line("GameFontNormalHuge", 8, "Murgold")
-    line("GameFontHighlightMedium", 6, "Tes farms, et ce qu'ils rapportent")
+    line("GameFontHighlightMedium", 6, L("Your farms, and what they bring in"))
     line("GameFontHighlightMedium", 4, "Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?")):SetTextColor(.6, .6, .6)
     local button = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     button:SetSize(220, 40)
     button:SetPoint("TOP", above, "BOTTOM", 0, -40)
-    button:SetText("Ouvrir les réglages")
+    button:SetText(L("Open the settings"))
     button:SetScript("OnClick", function() ns.open("opts") closeOptions() end)
     local note = line("GameFontHighlightMedium", 40, "")
     -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
     page:SetScript("OnShow", function()
         local pad = ns.Read.gamepad() or false
         button:SetShown(not pad)
-        note:SetText(MurgoldDB.noMinimap and "Ouvre Murgold avec /murgold." or "Ouvre Murgold avec son bouton sur la minicarte.")
+        note:SetText(MurgoldDB.noMinimap and L("Open Murgold with /murgold.") or L("Open Murgold with its minimap button."))
         note:SetShown(pad)
     end)
     Settings.RegisterAddOnCategory((Settings.RegisterCanvasLayoutCategory(page, "Murgold")))

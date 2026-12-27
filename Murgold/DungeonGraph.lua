@@ -1,6 +1,6 @@
 -- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour, the oldest at the left.
 local _, ns = ...
-local Canvas, Plot, Blocks, Run, State, Text, money = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.State, ns.Text, ns.Prices.money
+local Canvas, Plot, Blocks, Run, State, Text, money, L = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -70,14 +70,14 @@ local function lines(c, x, y, of)
             end
         end
         local now, before = Plot.at(last.points, t), first and Plot.at(first.points, t)
-        add("Temps", Text.duration(t))
-        add("Dernier, " .. Text.day(last.run.start), money(now))
-        if first then add("Meilleur, " .. Text.day(first.run.start), money(before)) end
+        add(L("Time"), Text.duration(t))
+        add(L("Latest, %1", Text.day(last.run.start)), money(now))
+        if first then add(L("Best, %1", Text.day(first.run.start)), money(before)) end
         return t, { t <= last.run.seconds and { now, "ah" } or false, first and t <= first.run.seconds and { before, "gain" } } -- none after the end of a line
     end)
-    local key, others = { { "ah", "Dernier" } }, #list - (first and 2 or 1)
-    if first then key[2] = { "gain", "Meilleur" } end
-    if others > 0 then key[#key + 1] = { "caption", others > 1 and "Les autres" or "L'autre" } end
+    local key, others = { { "ah", L("Latest") } }, #list - (first and 2 or 1)
+    if first then key[2] = { "gain", L("Best") } end
+    if others > 0 then key[#key + 1] = { "caption", others > 1 and L("The others") or L("The other") } end
     return key
 end
 
@@ -123,15 +123,15 @@ local function bars(c, x, y, of)
         local index = math.min(count, math.floor(t) + 1)
         local run = at(index)
         GameTooltip:AddLine(Text.when(run.start))
-        add("HV par heure", money(rates[index]))
-        add("Or (HV)", money(Run.totals(run).ah))
-        add("Durée", Text.duration(run.seconds))
-        if several then add("Personnage", Text.who(run)) end
+        add(L("AH per hour"), money(rates[index]))
+        add(L("Gold (AH)"), money(Run.totals(run).ah))
+        add(L("Length"), Text.duration(run.seconds))
+        if several then add(L("Character"), Text.who(run)) end
         local item, gold = best(run)
-        if item then add("Meilleur objet", item .. " " .. money(gold)) end
+        if item then add(L("Best item"), item .. " " .. money(gold)) end
         return index - .5
     end)
-    return { { "ah", "HV par heure", true }, not of.few and { "text", "Habituel" } or nil }
+    return { { "ah", L("AH per hour"), true }, not of.few and { "text", L("Usual") } or nil }
 end
 
 function DungeonGraph.build(parent)
@@ -158,13 +158,13 @@ function DungeonGraph.show(of)
     if not of or not changed(of) then return end
     canvas:draw(function(c)
         c:rect(LEFT, TOP, SIZE.width, 1, "columnLine")
-        if not of.usual then return c:text("Pas encore de graphique pour ce donjon.", LEFT + SIZE.width / 2, TOP + 100, 13, "muted", "CENTER") end
+        if not of.usual then return c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 100, 13, "muted", "CENTER") end
         local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
         local function pick(way) return function()
             MurgoldDB.byFarm = way
             State.changed()
         end end
-        Blocks.choices(c, LEFT, TOP + 18, { { count > 1 and count .. " derniers farms" or "Dernier farm", not byFarm, pick(nil) }, { "Farm par farm", byFarm, pick(true) } })
+        Blocks.choices(c, LEFT, TOP + 18, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
         Blocks.key((byFarm and bars or lines)(c, LEFT, TOP + 30, of))(c, LEFT + SIZE.width, TOP + 18)
     end)
 end

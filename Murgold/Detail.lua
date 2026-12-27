@@ -2,7 +2,7 @@
 local _, ns = ...
 local Skin, Controls, Canvas, Plot, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
-local DungeonPage, Dungeons, Run, PlaceArt = ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt
+local DungeonPage, Dungeons, Run, PlaceArt, L = ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt, ns.L
 local Detail = {}
 ns.Detail = Detail
 
@@ -15,7 +15,7 @@ local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
 local pane, view, head, sums, body, bin, gate, empty
 local at -- sizes of the theme
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
+local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -33,10 +33,10 @@ function Detail.build(parent)
     sums.frame:SetSize(WIDTH, 240)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
     bin:SetPoint("TOPRIGHT", pane, "TOPLEFT", at.side[3] + WIDTH, -at.bin)
-    Controls.tip(bin, function(tip) tip:SetText("Supprimer", unpack(Skin.color.tip)) end)
+    Controls.tip(bin, function(tip) tip:SetText(L("Delete"), unpack(Skin.color.tip)) end)
     gate = Controls.square(pane, "places", "caption", function() State.set("place", Run.spot(State.run)) end)
     gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
-    Controls.tip(gate, function(tip) tip:SetText("Tous tes farms ici", unpack(Skin.color.tip)) end)
+    Controls.tip(gate, function(tip) tip:SetText(L("All your farms here"), unpack(Skin.color.tip)) end)
     for _, set in ipairs({ { "tab", RUN_TABS }, { "sesTab", SESSION_TABS } }) do
         local x = 0
         for _, one_ in ipairs(set[2]) do
@@ -54,13 +54,13 @@ end
 
 -- The periods, the last one ends where the page ends.
 local function periods(c)
-    c:text("Période", 0, at.about, 13, "body")
+    c:text(L("Period"), 0, at.about, 13, "body")
     local list = {}
     for i, one in ipairs(ns.History.SPANS) do list[i] = { one[2], State.span == one[1], function() State.set("span", one[1]) end } end
     ns.Blocks.choices(c, WIDTH, at.about, list, true)
 end
 
-local NONE = { mobs = "Choisis un ennemi dans la liste.", places = "Choisis un donjon dans la liste." }
+local NONE = { mobs = L("Choose an enemy in the list."), places = L("Choose a dungeon in the list.") }
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
     local onEnemies, onPlaces, onSessions = State.page == "mobs", State.page == "places", State.page == "ses"
@@ -69,7 +69,7 @@ function Detail.draw()
     if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
     pane:SetShown(of ~= nil)
     empty:SetShown(not of)
-    empty:SetText(NONE[State.page] or "Choisis un farm dans la liste.")
+    empty:SetText(NONE[State.page] or L("Choose a farm in the list."))
     if not of then return end
     local onDays = onSessions and State.long()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
@@ -82,12 +82,12 @@ function Detail.draw()
     local inset = framed and INSET or 0
     local second = COLUMN + inset -- where the second amount starts
     local function words(c)
-        local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or of.place
+        local title = onDays and SessionPage.whose() or onEnemies and Read.npcName(of.npc) or onSessions and Text.who(of) or Text.place(of.place)
         c:text(title, 0, at.name, 20, "page", "LEFT", WIDTH - (gate:IsShown() and 69 or 36))
         if at.line then c:rect(0, at.line, WIDTH, 1, "line") end
         if onEnemies then
-            local count = c:text(of.looted .. (of.looted > 1 and " cadavres fouillés" or " cadavre fouillé"), 0, at.about, 13, "body")
-            local place = #of.places == 1 and of.places[1][1]
+            local count = c:text(ns.P(of.looted, "%1 corpse looted", "%1 corpses looted"), 0, at.about, 13, "body")
+            local place = #of.places == 1 and Text.place(of.places[1][1])
             if place then -- a long name starts more to the left
                 local x = math.max(math.ceil(count:GetStringWidth()) + 10, math.min(second, WIDTH - math.ceil(Plot.width(place, 13))))
                 c:text(place, x, at.about, 13, "body", "LEFT", WIDTH - x)
@@ -95,7 +95,7 @@ function Detail.draw()
             return
         end
         if onPlaces then
-            c:text("Depuis le " .. Text.date(of.since), second, at.about, 13, "body")
+            c:text(L("Since %1", Text.date(of.since)), second, at.about, 13, "body")
             return c:text(DungeonPage.about(of), 0, at.about, 13, "body")
         end
         if onDays then
@@ -104,13 +104,13 @@ function Detail.draw()
         else
             local left, right
             if onSessions then
-                left = Text.when(of.start) .. " à " .. (live and "maintenant" or Text.hour(of.stop)) .. " · " .. Text.duration(Purse.length(of))
+                left = L("%1 to %2", Text.when(of.start), live and L("now") or Text.hour(of.stop)) .. " · " .. Text.duration(Purse.length(of))
             else
                 local _, seconds = Farms.numbers(of)
-                left = (of.kind == "world" and "Monde ouvert" or "Donjon") .. " · " .. Text.duration(seconds) .. " · " .. Text.who(of)
+                left = (of.kind == "world" and L("Open world") or L("Dungeon")) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(of)
                 right = Text.when(of.start)
             end
-            local label = (live or right) and c:text(live and "En cours" or right, WIDTH, at.about, 13, "body", "RIGHT")
+            local label = (live or right) and c:text(live and L("In progress") or right, WIDTH, at.about, 13, "body", "RIGHT")
             local width = label and math.ceil(label:GetStringWidth()) or 0
             if live then c:glyph("dot", WIDTH - width - 16, at.about - 4.5, 9, "record") end
             c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - 24)
@@ -118,7 +118,7 @@ function Detail.draw()
         c:rect(0, at.tabs + 30, WIDTH, 1, "line")
         if loot then
             local sum, _, ah = Farms.numbers(of)
-            c:text(ah and "Total, taxe HV de 5 % déduite" or "Total au vendeur", 0, LOW - 10, 13, "muted")
+            c:text(ah and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
             c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
     end

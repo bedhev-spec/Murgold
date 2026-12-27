@@ -1,12 +1,12 @@
 -- The left side of the window: Start farm, and the pages.
 local _, ns = ...
-local Skin, Controls, State, Recorder, Text = ns.Skin, ns.Controls, ns.State, ns.Recorder, ns.Text
+local Skin, Controls, State, Recorder, Text, L = ns.Skin, ns.Controls, ns.State, ns.Recorder, ns.Text, ns.L
 local Menu = {}
 ns.Menu = Menu
 
 local WIDTH = 184
-local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "places", "Donjons" }, { "world", "Monde ouvert" }, { "mobs", "Ennemis" }, { "opts", "Réglages" } }
-local TIP_START = "Note ton farm jusqu'à Stop farm :\nbutin, pièces, ennemis, boss, durée, lieu et trajet.\nÀ la fin : or estimé avec l'HV et or via vendeur.\n\nL'or de ta session est suivi sans ce bouton."
+local MENUS = { { "ses", "Sessions" }, { "all", L("All farms") }, { "places", L("Dungeons") }, { "world", L("Open world") }, { "mobs", L("Enemies") }, { "opts", L("Settings") } }
+local TIP_START = L("Records your farm until Stop farm:\nloot, coin, enemies, bosses, time, place and route.\nAt the end: estimated gold at AH prices, and gold at vendor.\n\nYour session's gold is tracked even without this button.")
 
 local start
 local entries = {}

@@ -1,36 +1,34 @@
 -- The detail of one dungeon: what a farm there usually gives, and the latest ones.
 local _, ns = ...
 local Blocks, State, Dungeons, Run, Text, money = ns.Blocks, ns.State, ns.Dungeons, ns.Run, ns.Text, ns.Prices.money
-local WIDTH = ns.Blocks.WIDTH
+local WIDTH, L, P = ns.Blocks.WIDTH, ns.L, ns.P
 local DungeonPage = {}
 ns.DungeonPage = DungeonPage
 
-local function farms(count) return count .. (count > 1 and " farms" or " farm") end
-
 -- Alone or in a group, and how many farms.
-function DungeonPage.about(of) return (of.grouped and "En groupe" or "Seul") .. " · " .. farms(#of.farms) end
+function DungeonPage.about(of) return (of.grouped and L("In a group") or L("Solo")) .. " · " .. Text.farms(#of.farms) end
 
 -- What the figures rest on: each line with its tooltip.
 local function notes(of)
     local usual, list, left = of.usual, {}, #of.farms - #of.counted
     local function add(text, tip) list[#list + 1] = { text, tip } end
     if usual and of.few then
-        add(farms(usual.count) .. " : trop peu pour comparer.")
+        add(P(usual.count, "%1 farm: too few to compare.", "%1 farms: too few to compare."))
     elseif usual then
-        add("D'habitude, sur tes " .. usual.count .. " derniers farms.", "Médiane : autant de farms au-dessus qu'en dessous.\nUn coup de chance ne la change presque pas.")
-        add("En moyenne " .. money(usual.mean) .. " / h, coups de chance compris.", "Tout l'or de ces farms divisé par tout leur temps.")
+        add(L("Usual amounts, from your last %1 farms.", usual.count), L("Median: as many farms above it as below.\nOne lucky find hardly changes it."))
+        add(L("On average %1 / h, lucky finds included.", money(usual.mean)), L("All the gold of these farms divided by all their time."))
     end
-    if of.people > 1 then add("Farms de " .. of.people .. " personnages, mélangés.") end
-    if left > 0 then add(farms(left) .. (left > 1 and " non comptés." or " non compté."), "Moins de 5 minutes, ou Auctionator n'était pas chargé.") end
-    if not usual then add("Il faut un farm de 5 minutes ou plus, avec Auctionator.") end
+    if of.people > 1 then add(L("Farms of %1 characters, mixed.", of.people)) end
+    if left > 0 then add(P(left, "%1 farm not counted.", "%1 farms not counted."), L("Under 5 minutes, or Auctionator was not loaded.")) end
+    if not usual then add(L("It takes a farm of 5 minutes or more, with Auctionator.")) end
     return list
 end
 
 function DungeonPage.figures(c, y)
     local usual = Dungeons.get(State.place).usual
     return Blocks.figures(c, y, {
-        { "HV par heure", usual and money(usual.rate) or "—", "text", usual and { money(usual.vendor), "via vendeur" } },
-        { "HV par farm", usual and money(usual.ah) or "—", "text", usual and { Text.duration(usual.seconds), "d'habitude" } },
+        { L("AH per hour"), usual and money(usual.rate) or "—", "text", usual and { L("%1 at vendor"), money(usual.vendor) } },
+        { L("AH per farm"), usual and money(usual.ah) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
     })
 end
 
@@ -43,11 +41,11 @@ function DungeonPage.draw(c)
         y = y + 18
     end
     local gave, last, rate, top = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1
-    local unit = gave.priced and "HV" or "Vendeur"
-    y = Blocks.finds(c, y, "Meilleures trouvailles ici", unit, gave.items, MOST, "Rien trouvé")
-    if #gave.sources > 0 then y = Blocks.title(c, y, "Qui rapporte ici", unit) end
+    local unit = gave.priced and L("AH") or L("Vendor")
+    y = Blocks.finds(c, y, L("Best finds here"), unit, gave.items, MOST, L("Nothing found"))
+    if #gave.sources > 0 then y = Blocks.title(c, y, L("Best gold sources here"), unit) end
     for i = 1, math.min(#gave.sources, MOST) do y = Blocks.source(c, y, gave.sources[i], gave.sources[1].ah > 0 and gave.sources[i].ah / gave.sources[1].ah or 0) end
-    y = Blocks.title(c, y, "Derniers farms", "HV par heure")
+    y = Blocks.title(c, y, L("Latest farms"), L("AH per hour"))
     for i = 1, last do
         local run = of.farms[i]
         rate[i] = Run.counts(run) and Run.rate(Run.totals(run).ah, run.seconds) or 0

@@ -9,7 +9,7 @@
 ## Quality
 
 - [ ] Tests cover the changed behavior.
-- [ ] New player-facing text is in French.
+- [ ] New player-facing text is in English, French and German (`LocaleFr.lua`, `LocaleDe.lua`).
 - [ ] The README reflects any changes to installation or release steps.
 
 ## Validation

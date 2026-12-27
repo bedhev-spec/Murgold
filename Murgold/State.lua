@@ -110,7 +110,7 @@ function State.grow(graph)
     State.set("big", not State.big)
 end
 
--- The delete button is under "Réduire": the second click of a double click there asks nothing.
+-- The delete button is under "Shrink": the second click of a double click there asks nothing.
 function State.confirm()
     if GetTime() - shrunk >= .5 then State.set("ask", true) end
 end

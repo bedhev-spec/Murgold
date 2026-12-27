@@ -32,15 +32,31 @@ end
 local AT = { TOPLEFT = { 0, 0 }, TOP = { .5, 0 }, TOPRIGHT = { 1, 0 }, LEFT = { 0, .5 }, CENTER = { .5, .5 }, RIGHT = { 1, .5 }, BOTTOMLEFT = { 0, 1 }, BOTTOM = { .5, 1 }, BOTTOMRIGHT = { 1, 1 } }
 local function plainText(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 C.plain = plainText
+-- With C.letters (tests/letters.lua) a letter is as wide as in the font, else as wide as most are.
+local function length(w, line)
+    local letters, sum = C.letters, 0
+    if not letters then return #line:gsub("[\128-\191]", "") * w.font * (w.number and .43 or .5) end
+    local file = w.file or ""
+    letters = file:find("SemiBold") and letters.bold or file:find("NotoSans") and letters.regular or file:find("Gelasio") and letters.serif or w.number and letters.number or letters.client
+    for letter in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do sum = sum + (letters[letter] or error("no width in tests/letters.lua: " .. letter)) end
+    return sum / 1000 * w.font
+end
 local function measure(w)
     local wide, lines = 0, 0
     for line in (plainText(w.text) .. "\n"):gmatch("(.-)\n") do
-        local n = #line:gsub("[\128-\191]", "")
-        wide, lines = math.max(wide, n * w.font * (w.number and .43 or .5)), lines + 1
+        wide, lines = math.max(wide, length(w, line)), lines + 1
+        if w.wrap and C.letters and w.w and w.w > 0 then
+            local row = ""
+            for word in line:gmatch("%S+") do
+                local longer = row == "" and word or row .. " " .. word
+                if row ~= "" and length(w, longer) > w.w then lines, row = lines + 1, word else row = longer end
+            end
+        end
     end
-    if w.wrap and w.w and w.w > 0 and wide > w.w then lines = math.ceil(wide / w.w) end
+    if w.wrap and not C.letters and w.w and w.w > 0 and wide > w.w then lines = math.ceil(wide / w.w) end
     return wide, lines * w.font * 1.2
 end
+function C.wide(w) return w.wrap and 0 or (measure(w)) end -- what its text needs; a text over several lines has room
 function C.box(w)
     if w == UIParent then return { 0, 0, 1920, 1080 } end
     if w.scrollOf then
@@ -290,6 +306,7 @@ function CreateFrame(kind, name, parent, template)
 end
 C_Timer = { NewTicker = function(seconds, fn) C.tickers[#C.tickers + 1] = { every = seconds, fn = fn } end, After = function(seconds, fn) C.timers[#C.timers + 1] = { at = C.now + seconds, fn = fn } end }
 function GetTime() return C.now end
+function GetLocale() return C.locale or "frFR" end -- the texts of the specs are French
 function IsShiftKeyDown() return C.shift or false end
 function time(of) return of and os.time(of) or C.clock + math.floor(C.now) end
 function date(form, at) return os.date(form, math.floor(at or time())) end

@@ -139,6 +139,9 @@ do
     same(chosen(hidden, newer), 3975, "his name hidden and nothing opened in the newest farm"); same(chosen(newer, hidden), 3975, "or in an older one")
 end
 MurgoldDB.npc[3975], MurgoldDB.npc[4543] = nil, nil
+-- The name of each creature is read once, however many bosses there are
+local read, asked = ns.Read.npcName, 0; ns.Read.npcName = function(...) asked = asked + 1; return read(...) end
+gold({ herod(500, "Hérode"), herod(900, "Hérode"), herod(1500, "Hérode") }, { 9, 1, 0 }, { 512, HEROD, 0, 70 }); same(asked, 3); ns.Read.npcName = read
 
 -- On the screen: his gold beside his name as the game wrote it
 MurgoldDB.runs = { run({ herod(500, "Hérode") }, { 9, 1, 0 }, { 10, TRASH, 0, 5, 512, HEROD, 0, 7000 }) }

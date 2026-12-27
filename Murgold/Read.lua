@@ -8,6 +8,7 @@ function Read.plain(value)
     return value
 end
 local plain = Read.plain
+ns.Locale.use(plain(GetLocale()))
 
 -- The parts of a client sentence around its %s and %d, as a Lua pattern.
 local function pattern(sentence, text)
@@ -117,7 +118,7 @@ function Read.npcName(id, guid)
     return type(journal) == "table" and type(journal.runLogNames) == "table" and journal.runLogNames[id]
         or type(farmer) == "table" and type(farmer.FOREVER_NPC_NAMES) == "table" and farmer.FOREVER_NPC_NAMES[id]
         or type(farmer) == "table" and type(farmer.NPC_NAMES) == "table" and farmer.NPC_NAMES[id]
-        or "Créature #" .. id
+        or ns.L("Creature #%1", id)
 end
 
 -- Is this creature a rare one? The game only tells it for a target, or what is under the mouse. Learned for good, as { [id] = true }.
@@ -128,7 +129,7 @@ function Read.learnRare(id, guid)
     end
 end
 
--- "dungeon" or "world", name, instance id.
+-- "dungeon" or "world", name, instance id. A place without a name is saved in French, in every language: Text.place shows it.
 function Read.place()
     local name, kind, _, _, _, _, _, id = GetInstanceInfo()
     if plain(IsInInstance()) and (plain(kind) == "party" or plain(kind) == "raid") then return "dungeon", plain(name) or "Donjon", plain(id) end

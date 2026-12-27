@@ -6,7 +6,7 @@ ns.History = History
 
 local DAY = 86400
 History.SHORT = 2 * DAY -- a history this short shows hours
-History.SPANS = { { "month", "30 j" }, { "quarter", "3 mois" }, { "year", "1 an" }, { "all", "Tout" } } -- as State.span has it, and as shown
+History.SPANS = { { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "year", ns.L("1 year") }, { "all", ns.L("All") } } -- as State.span has it, and as shown
 
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end
 

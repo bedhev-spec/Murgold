@@ -1,6 +1,7 @@
 -- What every graph is made of: axes, lines in steps, names above, last amounts, the cross under the mouse.
 local _, ns = ...
 local Skin, State, Text = ns.Skin, ns.State, ns.Text
+local POINT = ns.L(".") -- of a number: a comma in French and German
 local Plot = {}
 ns.Plot = Plot
 
@@ -29,7 +30,7 @@ end
 -- On an axis: in gold, or in silver when it does not reach 1g.
 local function amount(copper, silver)
     if copper == 0 then return "0" end
-    return (("%.4f"):format(copper / (silver and 100 or 10000)):gsub("%.?0+$", ""):gsub("%.", ",")) .. (silver and "s" or "g")
+    return (("%.4f"):format(copper / (silver and 100 or 10000)):gsub("%.?0+$", ""):gsub("%.", POINT)) .. (silver and "s" or "g")
 end
 
 local meter -- a hidden text that measures

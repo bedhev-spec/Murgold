@@ -1,10 +1,10 @@
-[English](README.md) · **Français**
+[English](README.md) · **Français** · [Deutsch](README.de.md)
 
 ![Bannière de Murgold avec sa mascotte, un murloc fermier en chapeau de paille](.github/readme/banner.png)
 
 Ton dernier Zul'Farrak valait-il le coup, ou as-tu passé 50 minutes à payer des réparations ? Murgold enregistre tes farms dans World of Warcraft: Forever et te dit ce qu'ils rapportent, aux prix de l'hôtel des ventes et chez le vendeur. Il suit aussi ton or de la connexion à la déconnexion, pour voir d'où il vient et où il part.
 
-C'est une première version. Une partie a été testée dans le jeu, le reste seulement dans un client simulé. **L'addon est uniquement en français.** Les images de cette page montrent ses textes traduits en anglais, mais il n'existe pas de version anglaise à installer.
+C'est une première version. Une partie a été testée dans le jeu, le reste seulement dans un client simulé. L'addon est en anglais, en français et en allemand : il suit la langue de ton jeu, et s'affiche en anglais dans toutes les autres.
 
 ## Installation
 
@@ -52,7 +52,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 ## Captures d'écran
 
-Les textes de l'addon sont traduits en anglais sur ces images. Les personnages, les farms et les prix sont inventés.
+Les images montrent l'addon en anglais. Les personnages, les farms et les prix sont inventés.
 
 ![Tous les farms, avec le résumé d'un farm à Zul'Farrak : or à l'hôtel des ventes et au vendeur, or au fil du temps, et chaque boss avec ce qu'il a laissé](.github/readme/farm.png)
 

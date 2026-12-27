@@ -36,19 +36,31 @@ function Offers.wing(run)
     return id, name
 end
 
+-- The offers are saved in French, whatever the language: Offers.text shows them.
+local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
+local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?"
+
+function Offers.text(offer)
+    local L = ns.L
+    if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
+    if offer == LEFT then return L("You left the dungeon.\nStop the farm?") end
+    local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
+    name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
+    if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
+    if rest == MAYBE then return L("%1 is dead.\nIf it was the last boss, take your loot, then click Stop farm.", name) end
+    return offer -- of an older version
+end
+
 -- instance: the dungeon where the boss died, nil when the game hides it.
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]
     if last and not last[id] then return end
-    run.offer = "|cffffd100" .. (name or "Le boss") .. "|r" .. (last and ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm."
-        or " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm.")
+    run.offer = "|cffffd100" .. (name or BOSS) .. "|r" .. (last and FINAL or MAYBE)
 end
 
 -- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out).
-local STILL = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"
 function Offers.login(run, out) if out or not run.offer then run.offer = STILL end end
 
-local LEFT = "Tu es sorti du donjon.\nArrêter le farm ?"
 -- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.
 -- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
 function Offers.place(run, inside, out)

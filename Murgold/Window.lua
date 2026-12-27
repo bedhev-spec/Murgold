@@ -1,6 +1,6 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
 local _, ns = ...
-local Read, Reasons, Skin, Controls, State, Farms, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Recorder, ns.Text
+local Read, Reasons, Skin, Controls, State, Farms, Recorder, Text, L = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Recorder, ns.Text, ns.L
 local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
@@ -14,14 +14,15 @@ local CALM = 10 -- seconds between two drawings when only the time passed
 local win, foot
 
 local function footText()
-    if State.page == "ses" and State.all then return "Or réel de tous tes personnages, ensemble." end
-    if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
-    if State.page == "opts" then return "Les mêmes réglages pour tous tes personnages." end
-    if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
-    if State.page == "places" then return "D'après tes " .. ns.Run.RECENT .. " derniers farms de chaque donjon. Taxe HV de 5 % déduite." end
+    if State.page == "ses" and State.all then return L("The real gold of all your characters, together.") end
+    if State.page == "ses" then return L("The character's real gold, from login to logout.") end
+    if State.page == "opts" then return L("The same settings for all your characters.") end
+    if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
+    if State.page == "places" then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
     if not State.run then return "" end
-    if not Farms.priced(State.run) then return "Auctionator n'était pas chargé : or via vendeur seulement." end
-    return (State.run == State.live and "Prix HV du moment, fixés à Stop farm" or "Prix HV du " .. Text.day(State.run.stop) .. ", fixés à la fin de ce farm") .. ". Taxe de 5 % déduite."
+    if not Farms.priced(State.run) then return L("Auctionator was not loaded: gold at vendor only.") end
+    if State.run == State.live then return L("Current AH prices, fixed at Stop farm. 5% cut deducted.") end
+    return L("AH prices from %1, fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop))
 end
 
 function Window.draw()

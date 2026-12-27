@@ -5,7 +5,7 @@ local Search = {}
 ns.Search = Search
 
 local RIGHT = -20 -- from the right side of the list
-local HINTS = { ses = "Chercher un personnage", places = "Chercher un donjon" }
+local HINTS = { ses = ns.L("Search characters"), places = ns.L("Search dungeons") }
 local boxes = {}
 
 local function clearer(box)
@@ -21,7 +21,7 @@ local function clearer(box)
     b:SetScript("OnLeave", tint("muted"))
     b:SetScript("OnHide", tint("muted")) -- a hidden one may not be told that the mouse left
     b:SetScript("OnClick", function() box:SetText("") end)
-    Controls.tip(b, function(tip) tip:SetText("Effacer la recherche", unpack(Skin.color.tip)) end)
+    Controls.tip(b, function(tip) tip:SetText(ns.L("Clear the search"), unpack(Skin.color.tip)) end)
     return b
 end
 

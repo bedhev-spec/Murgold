@@ -1,0 +1,129 @@
+-- Every text has room, in the three languages and the two looks: none cut, none over another, none out of its button. Run from the repository root: python tests/run_tests.py
+-- The letters are as wide as in the fonts. A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, world, farm, HOUR = T.C, T.world, T.farm, T.HOUR
+C.letters = dofile("tests/letters.lua")
+local ns, L
+local ME = "Jaina Elm" -- names are short here: a long one is cut, on purpose
+function GetUnitName() return ME end
+
+-- French as it was before the other languages: a little cut in Forever with some amounts, and it does not change.
+local FRENCH = { ["En moyenne %d%d%dg .*"] = true, ["En groupe · %d h %d+ d'habitude · trop peu de farms"] = true, ["vendeur .* l'unité, mieux qu'à l'HV %(.*%)"] = true }
+local function old(language, text) if language == "frFR" then for one in pairs(FRENCH) do if text:find("^" .. one .. "$") then return true end end end end
+local wrong, known = {}, {}
+local function told(where, why, by, text)
+    text = text:gsub("\n", " / ")
+    local key = where:match("^%S+ %S+") .. why .. text:gsub("%d+", "0") -- once for each text, whatever its amount
+    if not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
+        known[key] = true
+        wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
+    end
+end
+-- "1:00 Std." and "21. Dez." end with a dot: the text around them has none after it.
+local function dots(where, text) if text:find("..", 1, true) then error(where .. ": two dots: " .. text, 0) end end
+-- Checks what is on the screen, or in one frame.
+local function look(where, frame)
+    local groups, order = {}, {}
+    local function add(w, b, text)
+        local list = groups[w.parent]
+        if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
+        list[#list + 1] = { b = b, text = text, button = w.kind == "Button" }
+    end
+    C.each(function(w)
+        if w.kind == "Texture" and w.layer == "ARTWORK" and w.sub == 6 then return add(w, C.box(w), "an icon") end -- of an item, by its edge
+        if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
+        local text, b, up = C.plain(w.text), C.box(w), w.parent
+        dots(where, text)
+        local wide = C.wide(w)
+        if w.w and w.w > 0 and wide > w.w + .5 then told(where, "cut", wide - w.w, text) end
+        local p = C.box(up)
+        local texts = 0; for _, kid in ipairs(up.kids) do if kid.kind == "FontString" then texts = texts + 1 end end
+        local alone = up.kind == "Button" and texts == 1
+        local edge = alone and 3 or -.5
+        if b[1] < p[1] + edge or b[1] + b[3] > p[1] + p[3] - edge then told(where, "out of its frame", math.max(p[1] - b[1], b[1] + b[3] - p[1] - p[3]), text) end
+        add(w, b, text)
+        -- A button with one text, as a whole, against the texts and buttons beside it
+        if alone then add(up, p, text) end
+    end, frame)
+    for _, list in ipairs(order) do
+        table.sort(list, function(x, y) return x.b[1] < y.b[1] end)
+        for i, one in ipairs(list) do
+            for j = i + 1, #list do
+                local two = list[j]; local a, b = one.b, two.b
+                local gap = b[1] - a[1] - a[3]
+                local icons = (one.text == "an icon" and 1 or 0) + (two.text == "an icon" and 1 or 0)
+                local least = (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
+                local down = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2])
+                if icons < 2 and gap < least - .01 and down > math.min(a[4], b[4]) * .4 then told(where, "over", gap, one.text .. " | " .. two.text) end
+            end
+        end
+    end
+end
+
+local function boss(t, id, name) return { t = t, id = id, name = name } end
+local function session(id, guid, who, ago, up, down)
+    local at = time() - ago * HOUR
+    return { rules = 1, id = id, guid = guid, who = who, start = at, stop = at + 5400, from = 9876543, to = 9876543 + up - down, gold = {}, days = { [tonumber(date("%Y%m%d", at))] = {
+        earned = { quest = up / 2, loot = up / 4, merchant = up / 8, auction = up / 8, mail = 990099, trade = 990099, other = 990099 }, spent = { merchant = down / 4, auction = down / 4, repair = down / 4, mail = 990099, trainer = down / 4, flight = 990099, trade = 990099, other = 990099 } } } }
+end
+
+-- Every page and small panel, in one language and one look.
+local function tour(language, theme)
+    local tag = language .. " " .. (theme or "modern") .. " "
+    local function see(where, frame) look(tag .. where, frame) end
+    local said = #T.chat
+    C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
+    GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
+    MurgoldDB = { v = 1, theme = theme }
+    T.load(true); ns = T.ns(); L = ns.L
+    local function press(text, index) C.press(L(text), index) end
+    local function open(run, page) run.who = ME; MurgoldDB.runs[#MurgoldDB.runs + 1] = run; ns.State.farm(run); ns.State.set("tab", page or "sum") end
+    MurgoldDB.npc, MurgoldDB.rare = { [8127] = "Antu'sul", [7272] = "Zombie", [5677] = "Limon" }, { [5677] = true }
+    local two = { 1800, [5] = 1800 }
+    local big = { { link = T.link(10, "Bâton", "1eff00"), vendor = 123456, ah = 2345678, age = 1 }, { link = T.link(11, "Dent"), vendor = 12345 }, { link = T.link(12, "Heaume"), vendor = 1234, unsellable = true },
+        { link = T.link(13, "Robe"), vendor = 1000, ah = 100000, age = 12 }, { link = T.link(14, "Anneau"), vendor = 9999, ah = 5000, age = 1 }, { link = T.link(15, "Sceau"), vendor = 1000, ah = 90000, age = 1, usual = 10000, days = 6 }, { link = T.link(16, "Orbe"), vendor = 1000, ah = 90000, atVendor = true } }
+    local ev = { 60, 1, 0, 1234567, 600, 1, 1, 1, 700, 1, 2, 12, 800, 2, 3, 1, 900, 2, 4, 2, 1000, 3, 5, 3, 1100, 3, 6, 2, 1200, 2, 7, 2, 3700, 1, 1, 2 }
+    local function keep(id, ago, more) more.items, more.ev, more.repair, more.level = more.items or big, more.ev or ev, more.repair or 1234, 58; more.who = ME; return farm(id, "Zul'Farrak", "dungeon", ago, 3600 + id * 60, more) end
+    MurgoldDB.runs = { farm(1, "Tanaris", "world", 200, 3800, { ev = ev, items = big, level = 60, zones = { [1446] = 3000, [1449] = 600 }, path = { { map = 1446, 0, 5000, 5000, 60, 5300, 5000, 120, 5300, 5400 }, { map = 1449, 180, 5000, 5000, 240, 5300, 5000 } } }),
+        farm(2, "Donjon", "dungeon", 190, 3600), farm(3, "Monde ouvert", "world", 180, 200, { noAH = true }) }
+    for i = 4, 12 do MurgoldDB.runs[i] = keep(i, 150 - i * 5, { boss = { boss(300, 595, "Theka"), boss(3000, 600, "Ukorz"), boss(3840, 601, "Sezz") }, party = i > 9 and two or nil, deaths = 2 }) end
+    for _, run in ipairs(MurgoldDB.runs) do run.who = ME end
+    MurgoldDB.sessions = {}
+    for i = 1, 12 do MurgoldDB.sessions[i] = session(i, i % 3 == 0 and "Player-2" or "Player-1", i % 3 == 0 and "Thrall" or ME, 1300 - i * 100, 2345678, 2123344) end
+    T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
+
+    SlashCmdList.MURGOLD(""); see("session")
+    ns.State.set("ses", MurgoldDB.sessions[11]); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
+    press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
+    ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
+    C.press("Sessions");
+    press("All farms"); see("all farms")
+    for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
+    ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
+    open(keep(13, 5, { items = {}, ev = { 1, 1, 0, 500 }, party = { [5] = 3600 } })); see("first in a group"); open(farm(14, "Uldaman", "dungeon", 4, 3600)); see("first here"); open(farm(15, "Uldaman", "dungeon", 3, 100, { ev = {} })); see("short")
+    open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
+    press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
+    local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
+    press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
+
+    -- In progress: the bar, each offer, the graph
+    press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); C.escape()
+    for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
+        run.offer = offer; C.wait(1); see("offer " .. i)
+    end
+    run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide()
+    for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
+    for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop farm"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
+    C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop farm"); C.wait(1); see("short result"); MurgoldResult:Hide()
+    world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); press("No thanks"); world.kind = "none"
+    -- In the chat: a farm that goes on after a login, the session, and the end of the farm
+    C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("gold"); C.wait(5); SlashCmdList.MURGOLD("rec")
+    for i = said + 1, #T.chat do dots(tag .. "chat", T.chat[i]) end
+    -- Nothing yet
+    MurgoldDB.runs, MurgoldDB.sessions, MurgoldDB.npc = {}, {}, {}; T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("")
+    for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
+    assert(not C.reported[1], C.reported[1])
+end
+for _, language in ipairs({ "frFR", "enUS", "deDE" }) do tour(language); tour(language, "forever") end
+table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
+print("ok")

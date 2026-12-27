@@ -1,21 +1,21 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
 local Blocks, State, Graph, Sessions, Farms, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Purse, ns.Run, ns.Text
-local money, signed = ns.Prices.money, ns.Prices.signed
+local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
 local COLUMN = Blocks.COLUMN
 local SessionPage = {}
 ns.SessionPage = SessionPage
 
-local function whose() return State.all and "Tous les personnages" or Text.who(State.ses) end
+local function whose() return State.all and L("All characters") or Text.who(State.ses) end
 SessionPage.whose = whose
 
-local BARS = { day = "Par jour", week = "Par semaine", month = "Par mois" }
+local BARS = { day = L("Per day"), week = L("Per week"), month = L("Per month") }
 local LONG = {}
 function LONG.gold(of)
-    return { id = "gold", title = State.all and "Or de tes personnages" or "Or du personnage", key = Blocks.key({}), draw = function(c, x, y, big) return Graph.gold(c, x, y, of, big) end }
+    return { id = "gold", title = State.all and L("Gold of your characters") or L("Character's gold"), key = Blocks.key({}), draw = function(c, x, y, big) return Graph.gold(c, x, y, of, big) end }
 end
 function LONG.bars(of)
-    return { id = "bars", title = BARS[of.unit], key = Blocks.key({ { "gain", "Gagné", true }, { "loss", "Dépensé", true }, { "text", "Résultat" } }),
+    return { id = "bars", title = BARS[of.unit], key = Blocks.key({ { "gain", L("Earned"), true }, { "loss", L("Spent"), true }, { "text", L("Result") } }),
         draw = function(c, x, y, big) return Graph.bars(c, x, y, of, big) end }
 end
 
@@ -23,27 +23,27 @@ end
 function SessionPage.graph()
     if State.long() then
         local shown = LONG[State.history.open and State.graph or "bars"](State.history)
-        shown.name, shown.about = whose(), "Depuis le " .. Text.date(State.history.from)
+        shown.name, shown.about = whose(), L("Since %1", Text.date(State.history.from))
         return shown
     end
     local of, farms = State.ses, Sessions.farms(State.ses)
-    return { title = "Depuis la connexion", key = Blocks.key(#farms > 0 and { { "bandKey", "Farm enregistré", true } } or {}), name = Text.who(of),
+    return { title = L("Since login"), key = Blocks.key(#farms > 0 and { { "bandKey", L("Recorded farm"), true } } or {}), name = Text.who(of),
         about = Text.when(of.start) .. " · " .. Text.duration(Purse.length(of)),
         draw = function(c, x, y, big) return Graph.session(c, x, y, of, farms, big) end }
 end
 
 -- Earned and spent by reason, side by side.
 local function reasons(c, y, earned, spent)
-    c:text("D'où vient l'or", 0, y + 18, 14, "heading")
+    c:text(L("Where the gold comes from"), 0, y + 18, 14, "heading")
     y = y + 30
     local low = y
-    for index, side in ipairs({ { "Gagné", earned }, { "Dépensé", spent } }) do
+    for index, side in ipairs({ { L("Earned"), earned }, { L("Spent"), spent } }) do
         local x, at = (index - 1) * COLUMN, y + 22
         c:text(side[1], x, y + 10, 13, "caption")
         c:number(money(Purse.sum(side[2])), x + 156, y + 10, 14, "total", "RIGHT")
         c:rect(x, y + 20, 156, 1, "line", 0)
         local rows = Purse.rows(side[2], index)
-        if #rows == 0 then rows[1] = { name = "Rien" } end
+        if #rows == 0 then rows[1] = { name = L("Nothing") } end
         for _, one in ipairs(rows) do
             c:text(one.name, x, at + 11, 12, "muted")
             if one.copper then c:number(money(one.copper), x + 156, at + 11, 13, "part", "RIGHT") end
@@ -58,20 +58,20 @@ end
 local function result(net, seconds)
     local rate = Run.rate(net, seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { "Résultat", signed(net), net < 0 and "down" or "up", { perHour, "par heure", why } }
+    return { L("Result"), signed(net), net < 0 and "down" or "up", { L("%1 per hour"), perHour, why } }
 end
-local function owned(live, now, before, when)
-    return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { before and money(before) or "—", when } }
+local function owned(live, now, before)
+    return { live and L("Gold now") or L("Gold at logout"), now and money(now) or "—", "text", { L("%1 at the start"), before and money(before) or "—" } }
 end
 
 -- Farms with their gold; a click opens one.
 local function farms(c, y, title, list)
     local top = 1
     for _, run in ipairs(list) do top = math.max(top, select(3, Farms.numbers(run)) or 0) end
-    y = Blocks.title(c, y, title, "HV")
+    y = Blocks.title(c, y, title, L("AH"))
     for _, run in ipairs(list) do
         local _, seconds, ah = Farms.numbers(run)
-        y = Blocks.line(c, y, run.place, Text.duration(seconds), ah and money(ah) or "—", (ah or 0) / top, function() State.farm(run) end)
+        y = Blocks.line(c, y, Text.place(run.place), Text.duration(seconds), ah and money(ah) or "—", (ah or 0) / top, function() State.farm(run) end)
     end
     return y
 end
@@ -87,7 +87,7 @@ local function before(c, y, low)
         end
     end
     if #list == 0 then return y end
-    y = Blocks.title(c, y, "Sessions précédentes", "Résultat")
+    y = Blocks.title(c, y, L("Previous sessions"), L("Result"))
     for _, one in ipairs(list) do
         local other, net = unpack(one)
         y = Blocks.line(c, y, Text.when(other.start), Text.duration(Purse.length(other)), signed(net), math.abs(net) / top, function() State.set("ses", other) end, net < 0 and "loss" or "gain")
@@ -99,11 +99,11 @@ end
 function SessionPage.figures(c, y)
     if State.long() then
         local of, now = State.history, Purse.current()
-        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open, "au début") })
+        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open) })
     end
     local of = State.ses
     local earned, spent = Purse.totals(of)
-    return Blocks.figures(c, y, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
+    return Blocks.figures(c, y, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from) })
 end
 
 -- low: where the page ends without scrolling.
@@ -112,29 +112,29 @@ function SessionPage.one(c, low)
     local earned, spent = Purse.totals(of)
     local quiet = Purse.sum(earned) + Purse.sum(spent) == 0
     if quiet then
-        c:text("Pas d'or gagné ni dépensé.", 0, y + 11, 13, "muted")
+        c:text(L("No gold earned or spent."), 0, y + 11, 13, "muted")
         y = y + 24
     else
         y = reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
     end
     for index, farm in ipairs(Sessions.farms(of)) do mine[index] = farm.run end
-    if #mine > 0 then y = farms(c, y, "Farms de cette session", mine) end
+    if #mine > 0 then y = farms(c, y, L("Farms of this session"), mine) end
     y = before(c, y, low)
     if not quiet or #mine > 0 then return y end
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
         if run.guid == of.guid and #last < math.floor((low - y - 30) / 20) then last[#last + 1] = run end
     end
-    return #last > 0 and farms(c, y, "Tes derniers farms", last) or y
+    return #last > 0 and farms(c, y, L("Your latest farms"), last) or y
 end
 
 -- All the sessions of the character, or of all of them, as one.
 function SessionPage.days(c)
     local of, y = State.history, 20
-    c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, 9, 13, "muted")
+    c:text(ns.P(of.count, "%1 session · %2 played", "%1 sessions · %2 played", Text.duration(of.seconds)), 0, 9, 13, "muted")
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
     if State.all and #of.owners > 0 then
-        c:text("Par personnage", 0, y + 18, 14, "heading")
+        c:text(L("Per character"), 0, y + 18, 14, "heading")
         y = y + 30
         for _, one in ipairs(of.owners) do
             Blocks.row(c, y + 9, one.name, money(one.copper), 13)

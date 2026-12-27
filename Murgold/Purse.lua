@@ -1,15 +1,15 @@
 -- The character's real gold from login to logout, without any button: earned, spent, by reason, and the line of the graph.
 local _, ns = ...
-local plain, money, Reasons, Text = ns.Read.plain, ns.Prices.money, ns.Reasons, ns.Text
+local plain, money, Reasons, Text, L = ns.Read.plain, ns.Prices.money, ns.Reasons, ns.Text, ns.L
 local Purse = {}
 ns.Purse = Purse
 
 local STEP = 30 -- seconds between two points of the graph
 local RELOAD = 600 -- a /reload never takes longer; an older session was left when the addon was turned off
 local NAMES = { -- earned, spent
-    quest = { "Quêtes", "Quêtes" }, loot = { "Pièces ramassées", "Pièces ramassées" }, merchant = { "Ventes marchand", "Achats marchand" },
-    auction = { "Ventes HV", "Frais et achats HV" }, repair = { "Réparations", "Réparations" }, mail = { "Courrier", "Courrier" },
-    trainer = { "Entraîneur", "Entraîneur" }, flight = { "Vols", "Vols" }, trade = { "Échanges", "Échanges" }, other = { "Autre", "Autre" },
+    quest = { L("Quests"), L("Quests") }, loot = { L("Coin looted"), L("Coin looted") }, merchant = { L("Vendor sales"), L("Vendor purchases") },
+    auction = { L("AH sales"), L("AH buys and fees") }, repair = { L("Repairs"), L("Repairs") }, mail = { L("Mail"), L("Mail") },
+    trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") },
 }
 
 local session, player -- the session in progress, and the character's GUID once the game shows it
@@ -61,7 +61,7 @@ local function close(done)
     local earned, spent = Purse.totals(done)
     earned, spent = sum(earned), sum(spent)
     MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
-    Text.say("Dernière session : " .. ns.Prices.signed(earned - spent) .. " en " .. Text.duration(done.stop - done.start) .. " (gagné " .. money(earned) .. ", dépensé " .. money(spent) .. ").")
+    Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(done.stop - done.start), money(earned), money(spent)))
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: the session waits in memory for it.

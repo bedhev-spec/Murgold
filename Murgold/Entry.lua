@@ -1,6 +1,6 @@
 -- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off on the page of the settings: MurgoldDB.quiet.
 local _, ns = ...
-local Read, Recorder, Prompt, Controls, Skin = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin
+local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
 local plain = Read.plain
 
 local WAIT = 2 -- after a loading screen, until the game knows the group and if the player is a ghost
@@ -23,17 +23,17 @@ end
 
 local function ask(place)
     if not panel then
-        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { "Non merci", answer(false) }, true)
+        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { L("No thanks"), answer(false) }, true)
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
-        Controls.tip(panel.no, function(tip) tip:SetText("Pour ne plus voir cette question :\nMurgold > Réglages.", unpack(Skin.color.tip)) end)
+        Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings."), unpack(Skin.color.tip)) end)
     elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
         local at = MurgoldDB.bar
         panel:ClearAllPoints()
         panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
     ns.Result.hide() -- the same place, and this question is about now
-    Prompt.say(panel, "Commencer un farm en solo ?", place)
+    Prompt.say(panel, L("Start a solo farm?"), ns.Text.place(place))
     panel:Show()
 end
 

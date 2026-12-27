@@ -1,6 +1,6 @@
 -- The page of the player's choices, over the list and the detail: a card for each one, in two sections, and the version. At the right, what opens Murgold and starts a farm.
 local _, ns = ...
-local Read, Skin, Controls, Canvas, Blocks, State, Nodes = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.Blocks, ns.State, ns.Nodes
+local Read, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.Blocks, ns.State, ns.Nodes, ns.L
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
@@ -9,20 +9,20 @@ local SIDE = 378 -- as wide as the detail
 local WORDS = SIDE - 49 -- of the shortcuts in it
 
 local function aboutNodes()
-    if Nodes.rival() then return "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien." end
-    return "À quelques mètres. Active la touche d'interaction du jeu tant que c'est coché."
+    if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
+    return L("From a few yards away. Keeps the game's interact key on while checked.")
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the line below the name. done: what to do after a choice.
-local THEME = { name = "Thème", field = "theme", about = "Plat et sombre, ou comme les fenêtres du jeu." }
+local THEME = { name = L("Theme"), field = "theme", about = L("Flat and dark, or like the game's windows.") }
 local SECTIONS = {
-    { "Apparence", THEME, { name = "Afficher le bouton de la minicarte", field = "noMinimap", about = "Sans lui, la fenêtre s'ouvre toujours avec /murgold.", done = function() ns.Launcher.show() end } },
-    { "En jeu", { name = "Proposer un farm à l'entrée d'un donjon", field = "quiet", about = "En solo : un petit panneau, une fois par visite." },
-        { name = "Montrer une image sur les plantes et les minerais", field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
+    { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
+    { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
+        { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
 }
 local SHORTCUTS = {
-    { "Commandes", { "/murgold", "Ouvre la fenêtre" }, { "/murgold rec", "Commence ou arrête un farm" }, { "/murgold gold", "Affiche la session en cours" } },
-    { "Bouton de la minicarte", { "Clic", "Ouvre la fenêtre" }, { "Maj+clic", "Commence ou arrête un farm" }, { "Glisser", "Le déplace" } },
+    { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
+    { L("Minimap button"), { L("Click"), L("Opens the window") }, { L("Shift+click"), L("Starts or stops a farm") }, { L("Drag"), L("Moves it") } },
 }
 local page, version, side, reload, refused
 local themes = {}
@@ -59,7 +59,7 @@ local function themeChoice(card)
         themes[index] = b
     end
     both:SetSize(x + 1, 28)
-    reload = Controls.second(card, 110, 28, "Recharger", function()
+    reload = Controls.second(card, 110, 28, L("Reload"), function()
         refused = InCombatLockdown()
         if refused then return State.changed() end
         ReloadUI()
@@ -91,7 +91,7 @@ end
 function SettingsPage.build(frame)
     page = frame
     local title = label(frame, 25, "page", 20, 31)
-    title:SetText("Réglages")
+    title:SetText(L("Settings"))
     version = Skin.label(frame, 14, "caption")
     version:SetPoint("LEFT", title, "RIGHT", 14, -2)
     local last
@@ -140,7 +140,7 @@ end
 
 local function shortcuts(c)
     local at = Skin.art.page
-    c:text("Raccourcis", 0, at.name, 20, "page")
+    c:text(L("Shortcuts"), 0, at.name, 20, "page")
     local y = at.about + 12
     for index = 1, MurgoldDB.noMinimap and 1 or 2 do
         local part = SHORTCUTS[index]
@@ -171,7 +171,7 @@ function SettingsPage.draw()
     for _, b in ipairs(themes) do b.paint(MurgoldDB.theme == b.value) end
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
-    if other then THEME.card.about:SetText(refused and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.") end
+    if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again afterwards.") or L("Reload the interface to change the theme.")) end
     reload:SetShown(other)
     side:draw(shortcuts)
 end

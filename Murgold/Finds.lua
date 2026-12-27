@@ -33,12 +33,13 @@ local BEFORE, AFTER = 2, 90 -- seconds around a kill in which its corpse is open
 -- The loot sources of each boss, { [index in run.from] = true } by encounter id. Its name first. Else the first creature opened after the kill, if the farm never opened one of its kind
 -- before and opened no more of them than it killed the boss: a dungeon may hide the name of a boss, and the lists of names may have it in English.
 local function corpses(run)
-    local first, kills, source, taken = {}, {}, {}, {}
+    local first, kills, source, taken, names = {}, {}, {}, {}, {}
     for i = 1, #run.ev, 4 do first[run.ev[i + 1]] = first[run.ev[i + 1]] or run.ev[i] end
+    for index, from in ipairs(run.boss[1] and run.from or {}) do names[index] = from.npc and Read.npcName(from.npc) end
     for _, boss in ipairs(run.boss) do
         kills[boss.id] = (kills[boss.id] or 0) + 1
-        for index, from in ipairs(run.from) do
-            if boss.name and from.npc and Read.npcName(from.npc) == boss.name then
+        for index in ipairs(run.from) do
+            if boss.name and names[index] == boss.name then
                 source[boss.id], taken[index] = source[boss.id] or {}, true
                 source[boss.id][index] = true
             end

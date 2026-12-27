@@ -1,10 +1,10 @@
-**English** · [Français](README.fr.md)
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 ![Murgold banner with the mascot, a murloc farmer in a straw hat](.github/readme/banner.png)
 
 Was that last Zul'Farrak run worth it, or did you spend 50 minutes paying for repairs? Murgold records your farms in World of Warcraft: Forever and tells you what they brought in, at auction house prices and at the vendor. It also follows your gold from login to logout, so you can see where it came from and where it went.
 
-This is an early version. Part of it has been tested in the game, the rest only in a simulated client. **The addon is in French only.** The pictures on this page show its text translated into English, but there is no English version to install. The buttons, pages and settings below keep the names the addon shows.
+This is an early version. Part of it has been tested in the game, the rest only in a simulated client. The addon is in English, French and German: it follows the language of your game, and any other language gets English.
 
 ## Install
 
@@ -18,41 +18,41 @@ Install [Auctionator](https://www.curseforge.com/wow/addons/auctionator) too if 
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
-A panel then shows the gold with auction prices, the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **Voir le farm** (view the farm) opens its page.
+A panel then shows the gold with auction prices, the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
-While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows how worn your most worn item is, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
+While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
-In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continuer** (continue) keeps the farm going.
+In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
 
 ## Follow your gold
 
-Sessions need no button. From login to logout, Murgold adds up what your character earns and spends, by reason: quests, coin looted, merchants, auction house, repairs, mail, trainers, flights and trades. What it cannot explain goes to "Autre" (other).
+Sessions need no button. From login to logout, Murgold adds up what your character earns and spends, by reason: quests, coin looted, merchants, auction house, repairs, mail, trainers, flights and trades. What it cannot explain goes to "Other".
 
 Type `/murgold gold` to see the session in progress. At your next login, one line in the chat gives the result of the last one.
 
-**Toutes ses sessions** (all their sessions) shows one character over 30 days, 3 months, 1 year or everything. **Tous les personnages** (all characters) shows the same for all of them together, and who has the gold.
+**All sessions** shows one character over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
 
 ## Find what pays
 
-- **Tous les farms** (all farms) and **Monde ouvert** (open world) list your farms by date, gold or gold per hour. **Résumé** (summary) tells a farm in order, with what each boss or rare left. **Butin** (loot) shows who gave the gold, then each item and where it sells best.
+- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows where the gold came from, then each item and where it sells best.
 - In the open world, a map shows your route, where the gold fell and your best finds.
-- **Donjons** (dungeons) puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
-- **Ennemis** (enemies) lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
+- **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
+- **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
 Click a graph in the panel on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
 
 ## Make it yours
 
-Open **Réglages** (settings) from the window or from **Options → AddOns**. The settings are the same for all your characters.
+Open **Settings** from the window or from **Options → AddOns**. The settings are the same for all your characters.
 
-- Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Recharger** (reload), out of combat.
-- **Afficher le bouton de la minicarte** shows or hides the minimap button. `/murgold` works without it.
-- **Proposer un farm à l'entrée d'un donjon** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
-- **Montrer une image sur les plantes et les minerais** shows a picture over the plant or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
+- Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
+- **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
+- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
+- **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
 ## Screenshots
 
-The addon's text is translated into English for these pictures. The characters, farms and prices are made up.
+The pictures show the addon in English. The characters, farms and prices are made up.
 
 ![All farms, with the summary of a Zul'Farrak farm: gold with auction and vendor prices, gold over time and each boss with what it left](.github/readme/farm.png)
 
@@ -94,7 +94,7 @@ It is the median gold per hour of your 20 latest farms there that lasted 5 minut
 
 Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm you did not stop. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
 
-### Why is there only one picture over plants and ore?
+### Why is there only one picture over herbs and ore?
 
 The game tells addons about one object only, the one its interact key would pick. You see one picture at a time, about 15 yards away at most.
 
