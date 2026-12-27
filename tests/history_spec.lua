@@ -18,7 +18,7 @@ local function at(moment_, ...)
     UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
     GameTooltip:Hide()
     C.clock = moment_ - C.now
-    MurgoldDB = nil
+    MurgoldDB = { v = 1, theme = "forever" } -- the places below are the ones of this theme
     T.load(true); ns = T.ns(); now = time()
     T.gold(1000000 - GetMoney()); ns.Purse.current().from, ns.Purse.current().to = 1000000, 1000000
     MurgoldDB.sessions = { ... }

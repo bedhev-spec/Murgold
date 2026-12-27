@@ -10,9 +10,9 @@ for _, pair in ipairs({ { ns.Forever, ns.Modern }, { ns.Modern, ns.Forever }, { 
     for name, one in pairs(pair[1]) do same(type(pair[2][name]), type(one), "in both: " .. name) end
 end
 for _, theme in ipairs({ ns.Forever, ns.Modern }) do for name, hex in pairs(theme.colors) do assert(hex:match("^%x%x%x%x%x%x$") or hex:match("^%x%x%x%x%x%x%x%x$"), name) end end
-for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Forever, "an unknown name"); same(ns.Skin.theme, nil) end
+for _, name in ipairs({ "x", 5, true, {} }) do ns.Skin.use(name); same(ns.Skin.art, ns.Modern, "an unknown name"); same(ns.Skin.theme, nil) end
 ns.Skin.use("modern"); same(ns.Skin.art, ns.Modern); same(ns.Skin.paint("a", "title"), "|cfff2eee5a|r"); same(ns.Skin.paint("a", "band"), "|cffb08a68a|r", "no alpha inside a text"); assert(math.abs(ns.Skin.color.band[4] - .2) < .01)
-ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
+ns.Skin.use(); same(ns.Skin.art, ns.Modern, "a new player"); ns.Skin.use("forever"); same(ns.Skin.art, ns.Forever); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
 
 -- Where a text stands: in its scroll view, in the list below the head of the window, or on the screen. Nil in the head, the menu, the top of the detail and the dialog, which each theme places.
 local function height(w, dialog)
@@ -56,8 +56,8 @@ local function tour(theme)
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
     next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
-    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 329 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 2 or 1, "a line below the name in Modern, and one below the tabs")
-    table.sort(lines, function(a, b) return a[2] < b[2] end); if theme then next_(lines[1], "line") end
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 329 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
+    table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
@@ -75,8 +75,8 @@ local function tour(theme)
     same(C.reported[1], nil, "no part of the look fails")
     return places, used
 end
-local forever, old = tour(nil)
-local modern, new = tour("modern")
+local forever, old = tour("forever")
+local modern, new = tour(nil)
 
 -- Forever: the coin of the logo fills the ring of the client's frame. Its place in the art of 256: centre 118, 148, radius 101. The ring, measured on a screenshot: centre 25, 21, radius 24 inside, 29 outside.
 local size, x, y = unpack(ns.Forever.badge); local cx, cy, radius = x + (118.2 / 256 - .5) * size, -y + (147.7 / 256 - .5) * size, 100.6 / 256 * size
@@ -98,7 +98,7 @@ end
 local loaded = first("modern"); local missing = {}; for key in pairs(new.size) do if not loaded[key] then missing[#missing + 1] = key end end; table.sort(missing); same(table.concat(missing, ", "), "", "not loaded")
 local without = {}; for letter in table.concat(new.words):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do if letter ~= "\n" and not loaded.text:find(letter, 1, true) then without[letter] = true end end; for letter in pairs(without) do missing[#missing + 1] = letter end; same(table.concat(missing, " "), "", "letters not loaded")
 assert(loaded.box:IsVisible()); C.frame(); C.frame(); assert(loaded.box:IsVisible(), "two drawings"); C.frame(); assert(not loaded.box:IsVisible() and not loaded.box.scripts.OnUpdate); same(first("forever").box, nil)
-C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour("modern")
+C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour(nil)
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end

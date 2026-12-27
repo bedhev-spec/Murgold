@@ -134,7 +134,7 @@ do
     local tall = C.box(T.card(CARD))[4]
     for _, choice in ipairs({ false, true }) do
         choose(choice); assert(T.checked(CARD) == choice); is("option"); BlackthornesFarmerDB = { nodeSparkle = true }; ns.Window.draw()
-        same(T.checked(CARD), choice); is("muted"); assert(has("Murgold ne montre rien, pour ne pas le gêner%.")); local grey; C.each(function(w) grey = grey or w.atlas == "checkmark-minimal-disabled" end, T.card(CARD)); same(grey or false, choice, "a grey check"); assert(C.box(T.card(CARD))[4] < tall, "as high as its lines"); C.press(CARD); same(MurgoldDB.nodes, choice or nil); same(T.checked(CARD), choice)
+        same(T.checked(CARD), choice); is("muted"); assert(has("Murgold ne montre rien, pour ne pas le gêner%.")); local grey; C.each(function(w) grey = grey or w.kind == "Line" and math.abs(w.color[1] - 0x88 / 255) < .01 end, T.card(CARD)); same(grey or false, choice, "a grey check"); assert(C.box(T.card(CARD))[4] < tall, "as high as its lines"); C.press(CARD); same(MurgoldDB.nodes, choice or nil); same(T.checked(CARD), choice)
         BlackthornesFarmerDB = nil; ns.Window.draw(); same(T.checked(CARD), choice); is("option"); same(C.box(T.card(CARD))[4], tall)
     end
     C.wait(3); pick(HERB)

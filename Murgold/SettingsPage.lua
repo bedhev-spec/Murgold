@@ -13,7 +13,7 @@ local function aboutNodes()
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the lines below the name, 3 at most. done: what to do after a choice.
-local THEME = { name = "Thème", field = "theme", about = { "Comme les fenêtres du jeu, ou plat et sombre." } }
+local THEME = { name = "Thème", field = "theme", about = { "Plat et sombre, ou comme les fenêtres du jeu." } }
 local SECTIONS = {
     { "Apparence", THEME, { name = "Afficher le bouton de la minicarte", field = "noMinimap", about = { "Sans lui, la fenêtre s'ouvre toujours avec /murgold." }, done = function() ns.Launcher.show() end } },
     { "En jeu", { name = "Proposer un farm à l'entrée d'un donjon", field = "quiet", about = { "En solo : un petit panneau, une fois par visite." } },
@@ -44,9 +44,9 @@ local function themeChoice(card)
     local both = CreateFrame("Frame", nil, card)
     both:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
     local dress, x = Skin.art.switch(both), 2
-    for index, name in ipairs({ "Forever", "Modern" }) do
+    for index, name in ipairs({ "Murgold", "Forever" }) do
         local b = CreateFrame("Button", nil, both)
-        b.value = index == 2 and "modern" or nil
+        b.value = index == 2 and "forever" or nil
         b.text = Skin.label(b, 14, "tabOn")
         b.text:SetPoint("CENTER")
         b.text:SetText(name)

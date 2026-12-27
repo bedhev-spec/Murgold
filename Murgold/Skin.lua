@@ -1,11 +1,10 @@
 -- The look that every part of the addon draws with: the colours and fonts of the theme in use, the shared colours, the addon's icons.
--- Skin.art is the theme, Forever or Modern: it draws the buttons, panels and frames.
+-- Skin.art is the theme, Modern (the player reads "Murgold") or Forever: it draws the buttons, panels and frames.
 local _, ns = ...
 local Skin = { color = {} }
 ns.Skin = Skin
 
 local color, code = Skin.color, {}
-local THEMES = { modern = ns.Modern }
 local SHARED = { -- what stands for something in the graphs and on the map
     record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
@@ -20,10 +19,10 @@ function Skin.rgb(hex)
     return c
 end
 
--- name: MurgoldDB.theme. Anything unknown is the Forever look. Before the first drawing: what is drawn keeps its art.
+-- name: MurgoldDB.theme, "forever" or nothing. Anything else is the look of Murgold, also the "modern" of older saves. Before the first drawing: what is drawn keeps its art.
 function Skin.use(name)
-    Skin.theme = THEMES[name] and name
-    Skin.art = THEMES[name] or ns.Forever
+    Skin.theme = name == "forever" and name or nil
+    Skin.art = Skin.theme and ns.Forever or ns.Modern
     for _, list in ipairs({ SHARED, Skin.art.colors }) do
         for key, hex in pairs(list) do color[key], code[key] = Skin.rgb(hex), "|cff" .. hex:sub(1, 6) end
     end

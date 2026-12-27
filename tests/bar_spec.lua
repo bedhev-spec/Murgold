@@ -109,8 +109,8 @@ local function click(caption, frame) assert(find(frame or bar(), caption), "no b
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
 
--- No farm, no bar, and nothing made for it
-load_(true); wait(1); same(bar(), nil)
+-- No farm, no bar, and nothing made for it. In Forever: this small client has no fonts to load
+MurgoldDB = { v = 1, theme = "forever" }; load_(true); wait(1); same(bar(), nil)
 
 -- The bar shows place, time and gold, and moves on with the farm
 rec(); assert(bar().shown); same(bar().place.text, "Tanaris"); same(bar().time.text, "00:01"); same(plainText(bar().gold.text), "0c"); same(offer(), nil)

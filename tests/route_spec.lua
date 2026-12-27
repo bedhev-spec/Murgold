@@ -2,7 +2,7 @@
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has, tooltip, farm, world, HOUR = T.C, T.same, T.has, T.tooltip, T.farm, T.world, T.HOUR
-T.load(true)
+MurgoldDB = { v = 1, theme = "forever" }; T.load(true) -- where only the route is drawn with lines
 local ns = T.ns()
 local Path = ns.Path
 
