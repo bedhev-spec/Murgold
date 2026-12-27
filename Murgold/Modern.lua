@@ -18,7 +18,7 @@ Modern.badge = { 72, 27, -22 }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }
-Modern.fonts = { [PLAIN] = { 11, 12, 13, 14 }, [BOLD] = { 13, 14, 16, 20 }, [BRAND] = { 13, 20, 25 } } -- theme_spec checks that no size is missing
+Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16 }, [BOLD] = { 12, 13, 14, 16, 20 }, [BRAND] = { 13, 18, 20, 25 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
 local function tint(texture, hex, alpha)

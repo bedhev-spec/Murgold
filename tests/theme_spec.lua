@@ -17,28 +17,28 @@ ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
 -- Everything the addon can show, in one theme. Returns the place of each text, and each art, font and file that was used.
 local function boss(t, id, name) return { t = t, id = id, name = name } end
 local function tour(theme)
-    UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
+    C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide()
     MurgoldDB = { v = 1, theme = theme }
-    T.load(true); ns = T.ns()
+    T.load(true); ns = T.ns(); C.fonts = {}
     same(ns.Skin.theme, theme)
     MurgoldDB.npc = { [8127] = "Antu'sul" }
     MurgoldDB.runs = { farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 60000 }, zones = { [1446] = 3600 }, path = { { map = 1446, 0, 5000, 5000, 60, 5300, 5000, 120, 5300, 5400 } } }),
         farm(4, "Zul'Farrak", "dungeon", 90, 3600, { ev = { 60, 1, 0, 60000 }, boss = { boss(300, 595, "Theka"), boss(3000, 600, "Ukorz Scalpessable") } }) }
-    local places, used = {}, { atlas = {}, file = {}, font = {}, size = {}, words = {} }
-    local function look(where)
+    local places, used = {}, { atlas = {}, file = {}, font = {}, words = {} }
+    local function look(where, small)
         C.each(function(w)
             if w.atlas then used.atlas[w.atlas] = true end
             if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
-            if w.kind == "FontString" and w.text ~= "" and w.file then used.size[w.file .. " " .. w.font] = true; used.words[#used.words + 1] = w.text end
+            if w.kind == "FontString" and w.text ~= "" and w.file then used.words[#used.words + 1] = w.text end
             if w.kind == "FontString" and w.text ~= "" then
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
                 local b = C.box(w)
-                places[#places + 1] = where .. " " .. C.plain(w.text) .. " " .. math.floor(b[2] + b[4] / 2 + .5)
+                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. math.floor(b[2] + b[4] / 2 + .5)) -- a small panel has another title in each theme
             end
         end)
     end
-    SlashCmdList.MURGOLD(""); look("ses")
+    T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
@@ -46,7 +46,12 @@ local function tour(theme)
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Boss"); look("boss"); C.press("Donjons"); look("places"); ns.State.grow(); look("bigplaces"); C.wait(1); ns.State.grow(); C.wait(1); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
-    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops"); C.wait(1); look("result")
+    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
+    -- A result with an answer, then the question at the entrance of a dungeon
+    local saved = MurgoldDB.runs; MurgoldDB.runs = {}; for i = 1, 3 do MurgoldDB.runs[i] = farm(i, "Tanaris", "world", 100 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
+    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop farm"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
+    local was = { T.world.kind, T.world.name }; T.world.kind, T.world.name = "party", "Uldaman"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Non merci")); look("entry", true); T.world.kind, T.world.name = unpack(was)
+    MurgoldDB.runs, used.size = saved, C.fonts; ns.Run.changed(saved); T.gold(-5000)
     return places, used
 end
 local forever, old = tour(nil)

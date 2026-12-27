@@ -138,6 +138,7 @@ local F = kinds.FontString
 function F:GetFont() return self.file or self.number and "ARIALN" or "FRIZQT__", self.font, "" end
 function F:SetFont(file, size)
     if C.broken and tostring(file):find("%.ttf$") then return C.broken() end -- a file that the client cannot read
+    C.fonts[file .. " " .. size] = true
     self.file, self.font, self.stale = assert(file), assert(size), self.text -- the client draws a text again only when it changes
     return true
 end
@@ -286,6 +287,7 @@ end
 
 function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
 -- The client is about to draw once.
+C.fonts = {} -- each file and size that was asked for
 function C.frame()
     local list = {}
     for _, f in ipairs(C.frames) do if f.scripts.OnUpdate and f:IsVisible() then list[#list + 1] = f end end
