@@ -102,7 +102,7 @@ do
     for _, place in ipairs({ short, long }) do
         MurgoldDB.runs = { T.farm(1, place, "world", 2, 3600) }; ns.Run.changed(MurgoldDB.runs[1]); ns.State.mob = nil; ns.open("mobs"); ns.Window.draw()
         local second, edge, name = T.at("Or via vendeur"), T.at("Ce qu'il a donné")[1], nil; C.each(function(w) if w.kind == "FontString" and w.text == place and w:IsVisible() and C.box(w)[1] > edge then name = w end end, MurgoldWindow); local b = C.box(name)
-        local count = T.at("%d+ cadavres? fouillés?"); assert(count[1] + count[3] + 6 <= b[1], "clear of the count"); assert(b[1] + math.min(name.w or 1e9, name:GetStringWidth()) <= edge + ns.Blocks.WIDTH + 1, place); if place == short then assert(math.abs(b[1] - second[1]) < 1, "over the second amount") else assert(b[1] < second[1]) end
+        local count = T.at("%d+ cadavres? fouillés?"); assert(count[1] + count[3] + 6 <= b[1], "clear of the count"); assert(b[1] + name:GetStringWidth() <= edge + ns.Blocks.WIDTH + 1, place); if place == short then assert(math.abs(b[1] - second[1]) < 1, "over the second amount") else assert(b[1] < second[1]) end
     end
 end
 
