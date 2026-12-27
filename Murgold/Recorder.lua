@@ -198,6 +198,7 @@ function Recorder.stop()
     if not done.id then return say(L("farm without loot, not kept.")) end
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
+    done.enchanter = Read.enchanter()
     price(done, function() return true end)
     say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
 end

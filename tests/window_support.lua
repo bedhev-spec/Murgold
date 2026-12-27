@@ -30,6 +30,7 @@ C_Map = { GetBestMapForUnit = function() return world.map or 1446 end, GetPlayer
     GetMapArtLayerTextures = function(map) if maps[map] then local list = {}; for i = 1, 12 do list[i] = map * 100 + i end return list end end }
 C_MapExplorationInfo = { GetExploredMapTextures = function(map) return world.explored and world.explored[map] end }
 C_Item = { GetItemInfo = function() end, GetItemInfoInstant = function() end, RequestLoadItemDataByID = function() end, GetItemIconByID = function(id) return 100000 + id end }
+C_SpellBook = { IsSpellKnown = function(spell) assert(spell == 13262); return world.enchanter or false end }
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
 C_TooltipInfo = { GetHyperlink = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
@@ -85,7 +86,7 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
-        "Sessions", "History", "Farms", "Gathered", "Finds", "Dungeons", "Enemies", "State",
+        "Sessions", "History", "Farms", "Gathered", "Finds", "Compare", "Dungeons", "Enemies", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",

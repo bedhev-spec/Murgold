@@ -136,6 +136,12 @@ function Read.place()
     return "world", plain(GetRealZoneText()) or "Monde ouvert"
 end
 
+-- Does the character have Enchanting? By its spell Disenchant.
+function Read.enchanter()
+    local ok, known = pcall(function() return plain(C_SpellBook.IsSpellKnown(13262)) end)
+    return ok and known == true
+end
+
 function Read.gamepad()
     local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
     return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad

@@ -34,6 +34,7 @@ History.lua
 Farms.lua
 Gathered.lua
 Finds.lua
+Compare.lua
 Dungeons.lua
 Enemies.lua
 State.lua

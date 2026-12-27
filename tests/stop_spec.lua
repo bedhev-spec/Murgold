@@ -40,7 +40,7 @@ for why, setup in pairs(moments) do for way in pairs(WAYS) do stops(why, way, se
 
 -- Every call to the game that hides its answer, or fails
 local CALLS = { "GetMoney", "IsInGroup", "UnitGUID", "GetUnitName", "UnitIsDeadOrGhost", "UnitOnTaxi", "GetNumGroupMembers", "IsInInstance", "GetInstanceInfo", "GetRealZoneText", "GetInventoryItemLink", "GetInventoryItemDurability", "GetRepairAllCost", "InRepairMode" }
-local INSIDE = { { C_Map, "GetBestMapForUnit" }, { C_Map, "GetPlayerMapPosition" }, { C_Item, "GetItemInfo" }, { C_Item, "RequestLoadItemDataByID" }, { C_TooltipInfo, "GetHyperlink" } }
+local INSIDE = { { C_Map, "GetBestMapForUnit" }, { C_Map, "GetPlayerMapPosition" }, { C_Item, "GetItemInfo" }, { C_Item, "RequestLoadItemDataByID" }, { C_TooltipInfo, "GetHyperlink" }, { C_SpellBook, "IsSpellKnown" } }
 for _, name in ipairs(CALLS) do INSIDE[#INSIDE + 1] = { _G, name } end
 for _, call in ipairs(INSIDE) do
     local home, name = call[1], call[2]
