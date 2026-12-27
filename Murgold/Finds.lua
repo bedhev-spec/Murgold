@@ -91,7 +91,7 @@ function Finds.bosses(run)
     return list
 end
 
--- Who gave the gold, without what was gathered, the best first: { id (of a boss), name (nil when not known), npc, kills, ah, boss (a rare too), rare, items = what a boss or a rare left }. A boss killed twice is one line.
+-- Who gave the gold, without what was gathered, the best first: { id (of a boss), name (nil when not known), npc, kills, ah, boss (a rare too), rare, items = what a boss or a rare left }. A boss killed twice is one line; what others of his name gave before him is another.
 function Finds.sources(run)
     local list, by, theirs, _, rest = {}, {}, {}, ns.Gathered.split(run)
     for _, kill in ipairs(Finds.bosses(run)) do
@@ -100,9 +100,16 @@ function Finds.sources(run)
         if not by[key] then by[key], list[#list + 1] = one, one end
         one.kills, one.ah = one.kills + kill.kills, one.ah + kill.ah
         for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
-        for index in pairs(kill.from or {}) do one.npc, theirs[index] = run.from[index].npc, true end
+        one.from = kill.from or {}
+        for index in pairs(one.from) do one.npc, theirs[index] = run.from[index].npc, true end
     end
-    for _, one in ipairs(list) do one.items = Finds.items(run, { items = one.gave }) end
+    for i = 1, #list do
+        local one = list[i]
+        one.items = Finds.items(run, { items = one.gave })
+        local ah, kills = -one.ah, -one.kills
+        for index in pairs(one.from) do ah, kills = ah + (rest.from[index] and rest.from[index].ah or 0), kills + (run.from[index].looted or 0) end
+        if ah > 0 then list[#list + 1] = { name = Read.npcName(one.npc), npc = one.npc, kills = math.max(0, kills), ah = ah, items = {} } end
+    end
     for index, part in pairs(rest.from) do
         local from = run.from[index]
         if not theirs[index] then list[#list + 1] = { name = from.npc and Read.npcName(from.npc), npc = from.npc, kills = from.looted or 0, ah = part.ah, items = {} } end

@@ -53,6 +53,16 @@ same(who({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 9, 2, 1 }, { 10, T
 same(who({ herod(500, "Hérode") }, { 2, 0, 0 }, { 10, TRASH, 0, 50 }), "Zombie x2 50 0 7272, *Hérode x1 0 0 -", "a boss without loot is there too"); same(who({}, { 0, 0, 0 }, { 10, CHEST, 0, 900 }), "")
 MurgoldDB.npc[4543] = "Chef"; same(who({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, TRASH, 0, 4 }), "*Chef x1 8 1 4543, Zombie x0 4 0 7272")
 
+-- What a creature of his name gave before him (a pocket picked, a guard) is not lost: another line, and the lines add up to the farm
+do
+    local function chief(t) return { t = t, id = 2, name = "Chef" } end
+    same(who({ chief(500) }, { 0, 0, 3 }, { 10, OTHER, 0, 40, 20, OTHER, 0, 60, 510, OTHER, 0, 7 }), "Chef x2 100 0 4543, *Chef x1 7 1 4543")
+    same(who({ chief(500) }, { 0, 0, 0 }, { 497, OTHER, 0, 40, 510, OTHER, 0, 7 }), "Chef x0 40 0 4543, *Chef x1 7 1 4543", "a pocket has no corpse")
+    local first, again = run({ chief(500), chief(1500) }, { 1, 0, 3 }, { 10, OTHER, 0, 40, 20, TRASH, 0, 5, 510, OTHER, 0, 7, 1510, OTHER, 0, 8 }), run({ chief(500) }, { 0, 0, 2 }, { 10, OTHER, 0, 1, 510, OTHER, 0, 2 })
+    local sum = 0; for _, one in ipairs(ns.Finds.sources(first)) do sum = sum + one.ah end; same(sum, ns.Run.totals(first).ah)
+    local _, both = ns.Finds.together({ first, again }); same(#both, 3, "in several farms too"); same(both[1].ah .. " " .. both[1].kills .. " " .. tostring(both[1].boss), "41 2 nil"); same(both[2].ah .. " " .. both[2].kills .. " " .. tostring(both[2].boss), "17 3 true")
+end
+
 -- Killed twice: his best three of both kills, the same item once
 do
     local boss = ns.Finds.sources(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1, 1510, HEROD, 1, 1, 1511, HEROD, 2, 2 }))[1]
