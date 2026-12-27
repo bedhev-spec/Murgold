@@ -88,7 +88,7 @@ En groupe, seule ta part des pièces compte. Les récompenses de quête, les obj
 
 ### Que veut dire « d'habitude » pour un donjon ?
 
-C'est la médiane de tes 20 derniers farms là-bas de 5 minutes ou plus, avec les prix de l'hôtel des ventes. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
+C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minutes ou plus, avec Auctionator. Les farms seul et en groupe ne sont jamais comparés entre eux, ni les ailes du Monastère écarlate. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 

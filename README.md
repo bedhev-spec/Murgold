@@ -4,7 +4,7 @@
 
 Was that last Zul'Farrak run worth it, or did you spend 50 minutes paying for repairs? Murgold records your farms in World of Warcraft: Forever and tells you what they brought in, at auction house prices and at the vendor. It also follows your gold from login to logout, so you can see where it came from and where it went.
 
-This is an early version. Part of it has been tested in the game, the rest only in a simulated client. **The addon is in French only.** The pictures on this page show its text translated into English, but there is no English version to install. The buttons and pages below are named as the addon shows them, with the English meaning beside them.
+This is an early version. Part of it has been tested in the game, the rest only in a simulated client. **The addon is in French only.** The pictures on this page show its text translated into English, but there is no English version to install. The buttons, pages and settings below keep the names the addon shows.
 
 ## Install
 
@@ -88,7 +88,7 @@ In a group, only your share of the coin counts. Quest rewards, crafted items, pu
 
 ### What is "usual" for a dungeon?
 
-It is the median of your 20 latest farms there that lasted 5 minutes or more and have auction prices. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
+It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
 
 ### Does a farm survive a `/reload` or a logout?
 
