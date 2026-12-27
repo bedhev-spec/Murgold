@@ -48,7 +48,7 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 - Wähle ein Design: **Murgold**, flach und dunkel, oder **Forever**, wie die Fenster des Spiels. Klicke danach außerhalb des Kampfes auf **Neu laden**.
 - **Minimap-Button anzeigen** zeigt oder versteckt diesen Button. `/murgold` funktioniert auch ohne ihn.
-- **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Die Preise von Auctioneer sind Schätzungen. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen.
+- **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Die Preise von Auctioneer sind Schätzungen. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen.
 - **Verkaufen und Entzaubern vergleichen** fügt jeder Farm den Reiter Vergleich hinzu. Das ist standardmäßig eingeschaltet.
 - **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das ist standardmäßig eingeschaltet.
 - **Ein Bild über Kräutern und Erzen zeigen** zeigt ein Bild über dem Kraut oder Erz in deiner Nähe. Das ist standardmäßig ausgeschaltet; die FAQ erklären, was dabei mit der Interaktionstaste des Spiels geschieht.
