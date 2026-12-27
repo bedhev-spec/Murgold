@@ -123,7 +123,13 @@ function Finds.sources(run)
         one.items = Finds.items(run, { items = one.gave })
         local ah, kills = -one.ah, -one.kills
         for index in pairs(one.from) do ah, kills = ah + (rest.from[index] and rest.from[index].ah or 0), kills + (run.from[index].looted or 0) end
-        if ah > 0 then list[#list + 1] = { name = Read.npcName(one.npc), npc = one.npc, kills = math.max(0, kills), ah = ah, items = {} } end
+        if ah > 0 then -- it fell before the first kill: of the first one looted
+            local npc = one.npc
+            for e = 1, #run.ev, 4 do
+                if one.from[run.ev[e + 1]] then npc = run.from[run.ev[e + 1]].npc break end
+            end
+            list[#list + 1] = { name = Read.npcName(npc), npc = npc, kills = math.max(0, kills), ah = ah, items = {} }
+        end
     end
     for index, part in pairs(rest.from) do
         local from = run.from[index]
@@ -151,7 +157,8 @@ function Finds.together(runs)
             local got = by[key] or { id = one.id, name = one.name, npc = one.npc, boss = one.boss, rare = one.rare, kills = 0, ah = 0, items = {} }
             if not by[key] then by[key], sources[#sources + 1] = got, got end
             if got.name == NAMELESS then got.name = one.name end
-            got.npc, got.kills, got.ah = got.npc or one.npc, got.kills + one.kills, got.ah + one.ah
+            if not got.npc or #got.items == 0 and #one.items > 0 then got.npc = one.npc end
+            got.kills, got.ah = got.kills + one.kills, got.ah + one.ah
             for _, find in ipairs(one.items) do Finds.add(got.items, find.item, find.count, find.ah) end
         end
     end

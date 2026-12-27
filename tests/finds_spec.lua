@@ -126,6 +126,12 @@ do
     same(creatures({ chief(500), chief(900) }, { 0, 1, 1 }, { 5, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "nothing from the first kill")
     same(creatures({ chief(500), chief(900) }, { 0, 1, 2 }, { 510, OTHER, 0, 70, 905, HEROD, 0, 8, 910, OTHER, 0, 70 }), "4543 4543 4543", "a guard before him at the second kill")
     same(creatures({ chief(500) }, { 0, 1, 1 }, { 5, OTHER, 0, 8 }), "3975 3975", "nothing from him: the first source of his name")
+    same(who({ chief(500) }, { 0, 1, 1 }, { 5, HEROD, 0, 40, 510, OTHER, 0, 7 }), "Chef x1 40 0 3975, *Chef x1 7 1 4543", "the line of the guard opens the guard")
+    local older, newer = run({ chief(500) }, { 0, 0, 1 }, { 510, OTHER, 0, 70 }), run({ chief(500) }, { 0, 1, 0 }, { 5, HEROD, 0, 8 })
+    for _, farms in ipairs({ { newer, older }, { older, newer } }) do
+        local _, sources = ns.Finds.together(farms)
+        for _, one in ipairs(sources) do if one.boss then same(one.npc, 4543, "several farms: the creature that left something") end end
+    end
 end
 MurgoldDB.npc[3975], MurgoldDB.npc[4543] = nil, nil
 
