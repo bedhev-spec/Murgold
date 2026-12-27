@@ -1,6 +1,6 @@
 -- The gold sessions as the window asks for them: all of them, and their farms.
 local _, ns = ...
-local Purse, Recorder = ns.Purse, ns.Recorder
+local Purse, Recorder, Run = ns.Purse, ns.Recorder, ns.Run
 local Sessions = {}
 ns.Sessions = Sessions
 
@@ -22,9 +22,35 @@ function Sessions.list()
     return list
 end
 
+-- Sessions of two characters or more? The ones whose character the game hides do not count.
+function Sessions.several()
+    local session, first = Purse.current(), nil
+    local function another(of)
+        first = first or of.guid
+        return of.guid ~= nil and of.guid ~= first
+    end
+    if session then another(session) end
+    for _, of in pairs(MurgoldDB.open) do if of ~= session and not Purse.empty(of) and another(of) then return true end end
+    for _, of in ipairs(MurgoldDB.sessions) do if another(of) then return true end end
+    return false
+end
+
 function Sessions.delete(of)
     for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
+end
+
+-- All the farms since the login, active and its seconds included: how many, their gold with auction prices, their seconds. A farm
+-- that goes on from the session before counts as a whole, one without auction prices not at all. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
+function Sessions.farming(active, seconds)
+    local session, runs = Purse.current(), MurgoldDB.runs
+    local since, count, gold = session and session.start or active.start, 1, Run.totals(active).ah
+    for i = #runs, 1, -1 do
+        local run = runs[i]
+        if run.stop <= since then break end
+        if run.guid == active.guid and not run.noAH then count, gold, seconds = count + 1, gold + Run.totals(run).ah, seconds + run.seconds end
+    end
+    return count, gold, seconds
 end
 
 -- The farms of a session: { run, from, to }, in seconds since its start. A farm may go on in the next session.
@@ -32,7 +58,7 @@ function Sessions.farms(of)
     local found, length = {}, Purse.length(of)
     local active, seconds = Recorder.current()
     local function look(run, total)
-        if run.guid ~= of.guid or run.start >= of.start + length or run.stop and run.stop <= of.start then return end
+        if run.guid ~= of.guid then return end
         local farm
         for i = 1, #run.clock, 2 do
             local from = run.clock[i + 1] - of.start
@@ -44,7 +70,10 @@ function Sessions.farms(of)
         end
         found[#found + 1] = farm
     end
-    for _, run in ipairs(MurgoldDB.runs) do look(run, run.seconds) end
+    local first, last = of.start, of.start + length
+    for _, run in ipairs(MurgoldDB.runs) do -- all of them: a clock that was wrong leaves them out of order
+        if run.stop > first and run.start < last then look(run, run.seconds) end
+    end
     if active then look(active, seconds) end
     return found
 end

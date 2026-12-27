@@ -11,7 +11,7 @@ function EnemyPage.draw(c)
     if not of.each then perCorpse, why = "—", "Moins de 10 cadavres : trop peu pour une moyenne." end
     if not of.priced then perCorpse, why = "—", "Auctionator n'était pas chargé : pas de prix HV." end
     local y = Blocks.figures(c, {
-        { "Or estimé avec HV", of.priced and money(of.ah) or "—", "text", { perCorpse .. " " .. paint("par cadavre", "muted"), why } },
+        { "Or estimé avec HV", of.priced and money(of.ah) or "—", "text", { perCorpse, "par cadavre", why } },
         { "Or via vendeur", money(of.vendor), "text" },
     })
     local unit, places, items = of.priced and "HV" or "Vendeur", {}, {}

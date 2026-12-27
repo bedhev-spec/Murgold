@@ -5,7 +5,7 @@ local Menu = {}
 ns.Menu = Menu
 
 local WIDTH = 184
-local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "dungeon", "Donjons" }, { "world", "Monde ouvert" }, { "mobs", "Ennemis" }, { "opts", "Réglages" } }
+local MENUS = { { "ses", "Sessions" }, { "all", "Tous les farms" }, { "places", "Donjons" }, { "world", "Monde ouvert" }, { "mobs", "Ennemis" }, { "opts", "Réglages" } }
 local TIP_START = "Note ton farm jusqu'à Stop farm :\nbutin, pièces, ennemis, boss, durée, lieu et trajet.\nÀ la fin : or estimé avec l'HV et or via vendeur.\n\nL'or de ta session est suivi sans ce bouton."
 
 local start

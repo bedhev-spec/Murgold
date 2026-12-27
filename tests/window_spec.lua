@@ -7,9 +7,9 @@ local function load_(login) T.load(login); ns = T.ns() end
 
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
-SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(has("— par heure"), "less than 5 minutes")
+SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
 C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
-C.press("Évolution"); assert(has("Ce personnage")); C.press("Tous"); assert(has("Tous les personnages")); C.press("Ce personnage"); C.press("Session")
+C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 
 -- Farms and sessions of two characters
@@ -31,9 +31,9 @@ load_(true); seconds(600); change(12000); change(-2000); ns.open()
 -- Sessions: the newest first, with the amounts of each
 assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
-assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and has("249g 85s à la connexion") and has("+5g 94s par heure"), table.concat(C.texts(), "\n"))
+assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s au début") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
-C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and has("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
+C.press("Rexxar Mok'Nathal", 2); assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time
 C.press("Jaina"); assert(has("Hôtel des ventes") and has("Farm enregistré") and has("Rien"))
 
@@ -41,7 +41,7 @@ C.press("Jaina"); assert(has("Hôtel des ventes") and has("Farm enregistré") an
 local gx, gy = C.find("Depuis la connexion"); C.move(gx + 100, gy + 80); assert(tooltip():find("Depuis la connexion = +5g 00s", 1, true) and tooltip():find("Farm = Gnomeregan", 1, true), tooltip()); C.move(1, 1); same(tooltip(), nil)
 
 -- Over time, all characters or one
-C.press("Évolution"); C.press("Tous"); assert(has("+5g 00s", nil)); assert(has("Résultat", nil) and has("D'où vient l'or")); assert(has("7g 00s") or has("8g 20s"), "all"); C.press("Ce personnage"); assert(has("5g 00s") and not has("8g 20s")); C.press("Session")
+C.press("Toutes ses sessions"); C.press("Tous les personnages"); assert(has("+5g 00s", nil)); assert(has("Résultat", nil) and has("D'où vient l'or")); assert(has("7g 00s") or has("8g 20s"), "all"); C.wait(1); C.press("Revenir à la session"); assert(has("5g 00s") and not has("8g 20s")); C.press("Cette session")
 
 -- Farms: newest first, eight on a page
 C.press("Tous les farms"); assert(has("9 farms") and has("1 sur 2")); same(#C.texts() > 0, true); assert(at("Gnomeregan")[2] < at("Uldaman")[2])
@@ -49,21 +49,40 @@ assert(not has("Theka")); C.press("›"); assert(has("2 sur 2")); assert(not C.p
 -- By gold, by gold per hour: what has no number is last
 C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.press("HV par heure"); assert(has("1 sur 2"), "a new order starts at the first page"); C.press("›"); same(select(2, C.find("Uldaman")) ~= nil, true); C.press("Date")
 
+-- Two farms with the same order by date, gold and gold per hour: a second click on a column turns the list round, and its arrow
+do
+    local saved, names, turned = MurgoldDB.runs, nil, ns.Skin.glyph
+    local function order() names = {}; C.each(function(w) if w.kind == "Button" and w.cells then names[#names + 1] = w.name.text end end) return table.concat(names, " ") end
+    local up; ns.Skin.glyph = function(texture, name, tint, upsideDown) if name == "down" and tint == "title" then up = upsideDown or false end return turned(texture, name, tint, upsideDown) end
+    MurgoldDB.runs = { T.farm(1, "Old", "world", 50, 3600, { ev = { 60, 1, 0, 100 } }), T.farm(2, "New", "world", 40, 3600, { ev = { 60, 1, 0, 900 } }), T.farm(3, "None", "world", 60, 3600, { noAH = true }) }
+    ns.Run.changed(saved[1]); C.press("Sessions"); C.press("Tous les farms"); same(order(), "New Old None"); same(up, false)
+    C.press("Date"); same(order(), "None Old New"); same(up, true); C.press("Date"); same(order(), "New Old None"); same(up, false)
+    for _, column in ipairs({ "Or %(HV%)", "HV par heure" }) do
+        C.press(column); same(order(), "New Old None"); same(up, false); C.press(column); same(order(), "Old New None", "no number is last both ways"); same(up, true)
+    end
+    C.press("Date"); same(order(), "New Old None", "another column starts the usual way")
+    -- Equal amounts: the newest first, both ways. A farm opened from elsewhere is on the page that shows it
+    MurgoldDB.runs = {}; for i = 1, 9 do MurgoldDB.runs[i] = T.farm(i, "Same" .. i, "world", 100 - i, 3600, { ev = { 60, 1, 0, 100 } }) end; ns.Run.changed(saved[1])
+    C.press("Or %(HV%)"); assert(order():find("^Same9 Same8")); C.press("Or %(HV%)"); assert(order():find("^Same9 Same8"))
+    C.press("Date"); C.press("Date"); C.press("Sessions"); ns.State.farm(MurgoldDB.runs[9]); assert(has("2 sur 2")); same(order(), "Same9"); C.press("Date")
+    ns.Skin.glyph, MurgoldDB.runs = turned, saved; ns.Run.changed(saved[1]); ns.State.run = nil; ns.Window.draw()
+end
+
 -- A dungeon: the numbers, what the total does not say, enemies with a bar as long as their gold
-C.press("Donjons"); assert(has("4 farms") and not has("Tanaris")); C.press("Zul'Farrak")
+C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
-assert(has(money(AH)) and has(money(VENDOR)) and has(money(AH) .. " par heure") and has("dont 1g 00s en pièces")); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
+assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); local seen = 0; for i = 1, 9 do local _, _, w = C.find("1g 00s", i); if w then seen = seen + 1; assert(w.number, "in the font of numbers") end end; assert(seen > 0 and not select(3, C.find("en pièces")).number, "its words not"); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
 assert(at("Antu'sul × 4")[2] < at("Zombie de Zul'Farrak × 9")[2] and at("Zombie de Zul'Farrak × 9")[2] < at("Récolte et coffres")[2])
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
 same(#bars, 3); same(bars[1][3], 329, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(329 * 1400 / 105000 + .5))); same(bars[3][3], 1); for i, name in ipairs({ "Antu'sul × 4", "Zombie de Zul'Farrak × 9", "Récolte et coffres" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 9) < 1, "behind its name") end
 gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
 -- Less than five minutes, and Auctionator not there
-C.press("Uldaman", 2); assert(has("— par heure")); C.move(C.find("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.find("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
+C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
 -- The usual gold of a place: farms before this one, alone
-C.press("Monde ouvert"); C.press("Tanaris", 2); assert(has("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.find("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
+C.press("Monde ouvert"); C.press("Tanaris", 2); assert(C.line("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.line("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
 
 -- Loot: a click counts an item at the vendor price in this farm, another one takes it back
-C.press("Donjons"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))
+C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))
 C.press("Bâton"); assert(has("HV ignoré · vendeur 10s") and has(money(VENDOR))); same(MurgoldDB.runs[4].items[1].atVendor, true); same(MurgoldDB.runs[6].items[1].atVendor, nil, "only this farm"); C.press("Résumé"); assert(has("1 objet au prix vendeur, à ta demande") and has("1 objet sans prix HV, au prix vendeur"))
 C.press("Butin"); C.press("Bâton"); same(MurgoldDB.runs[4].items[1].atVendor, nil); assert(has(money(AH)))
 local before = #MurgoldDB.runs; C.click(C.find("Dent × 2")); same(#MurgoldDB.runs, before); C.press("Résumé")
@@ -75,10 +94,10 @@ local rx, ry = C.find("Gnomeregan"); local on = C.under(rx, ry)[1]; assert(on.ki
 C.escape(); assert(MurgoldWindow:IsShown() and not has("Réduire")); grow(); C.press("Réduire"); assert(not has("Réduire")); C.click(gx + 200, gy + 60); assert(has("Réduire"), "a click on the small graph"); C.press("Tous les farms"); assert(not has("Réduire"), "a menu entry closes it")
 
 -- Delete: asks first, and nothing behind takes a click
-C.press("Donjons"); C.press("Zul'Farrak")
+C.press("Tous les farms"); C.press("Zul'Farrak")
 local function bin() C.now = C.now + 1; for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
 assert(bin()); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.click(C.find("Gnomeregan")); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.press("Annuler"); assert(not has("Annuler")); same(#MurgoldDB.runs, 9)
-bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("3 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
+bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("8 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
 C.press("Sessions"); C.press("Rexxar Mok'Nathal"); assert(not bin(), "not the session in progress"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
@@ -100,7 +119,7 @@ SlashCmdList.MURGOLD("rec"); draws("coin of a farm", 1, function() C.fire("CHAT_
 C.press("Tous les farms"); bin(); C.press("Supprimer")
 
 -- Drawn again and again: nothing new is made
-local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Évolution", "Session", "Tous les farms", "Butin", "Résumé" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
+local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Toutes ses sessions", "Cette session", "Tous les farms", "Butin", "Résumé" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
 -- Every text stays inside the window
 C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.box(w); local m = C.box(MurgoldWindow); assert(b[1] >= m[1] - 1 and b[1] + b[3] <= m[1] + m[3] + 1 and b[2] >= m[2] - 1 and b[2] + b[4] <= m[2] + m[4] + 1, "outside: " .. C.plain(w.text)) end end, MurgoldWindow)
 

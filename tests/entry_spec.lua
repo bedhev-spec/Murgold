@@ -5,7 +5,7 @@ local C, same, has, world = T.C, T.same, T.has, T.world
 T.load(true)
 local ns
 local QUESTION = "Commencer un farm en solo %?"
-local function asked() return has("Zul'Farrak\n" .. QUESTION) or has("Uldaman\n" .. QUESTION) end
+local function asked() return has(QUESTION) and (has("Zul'Farrak") or has("Uldaman")) end
 local function screen(login, reload) C.fire("PLAYER_ENTERING_WORLD", login or false, reload or false) end
 local function into(name, id) world.kind, world.name, world.id = "party", name or "Zul'Farrak", id or 209; screen() end
 local function outside() world.kind, world.dead = "none", nil; screen(); C.wait(2) end
@@ -48,26 +48,35 @@ C.press("Non merci"); world.kind = "none"; screen(); C.wait(1); into(); C.wait(2
 -- A death with two loading screens outside is still the same visit
 world.dead = true; world.kind = "none"; screen(); C.wait(1); screen(); C.wait(2); into(); C.wait(2); world.dead = nil; assert(not asked())
 -- From one dungeon straight into another
-into("Uldaman", 70); C.wait(2); assert(has("Uldaman\n" .. QUESTION) and not has("Zul'Farrak\n.*"))
+into("Uldaman", 70); C.wait(2); assert(has(QUESTION) and has("Uldaman") and not has("Zul'Farrak"))
 
 -- Two screens in a row: one look, after the last one. Two copies of a name are two dungeons.
 fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still loading"); C.wait(1); assert(asked())
 C.press("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
 
 -- A double click on Start farm, with the bar in the same place between the two clicks, stops nothing
-fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); local sx, sy = C.find("Start farm"); C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end; C.click(sx, sy); assert(ns.Recorder.current(), "still going")
+fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); local sx, sy = C.find("Start farm"); sy = sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
+local under = C.box(select(3, C.find("Stop farm")).parent); assert(sx > under[1] and sx < under[1] + under[3] and sy > under[2] and sy < under[2] + under[4], "the second click is on Stop farm"); C.click(sx, sy); assert(ns.Recorder.current(), "still going")
 C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put
-fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find("Zul'Farrak\n" .. QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
+fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find(QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
 local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages.", 1, true))
 
 -- As narrow as its text and its buttons, everything centred; a long name does not make it wider than the farm bar
 local function box() return C.box(select(3, C.find(".*" .. QUESTION)).parent) end
 local function middle(what, why) local b = C.box(select(3, C.find(what)).parent); return b[1] + b[3] / 2 end
-fresh(); into("Uldaman", 70); C.wait(2); local b = box(); assert(b[3] >= 222 and b[3] < 300, b[3]); local mid = b[1] + b[3] / 2
-same(math.floor(mid - middle("Non merci") + .5), 50); same(math.floor(middle("Start farm") - mid + .5), 50)
-into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH); same(C.box(select(3, C.find(".*" .. QUESTION)))[3], ns.Prompt.WIDTH - 30, "the text stays inside")
+fresh(); into("Uldaman", 70); C.wait(2); local b = box(); same(b[3], 272); local mid = b[1] + b[3] / 2
+same(math.floor(mid - middle("Non merci") + .5), 58); same(math.floor(middle("Start farm") - mid + .5), 58)
+into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH); same(C.box(select(3, C.find("Un donjon.*")))[3], ns.Prompt.WIDTH - 46, "the name stays inside")
+-- The space over the name, under it, over the buttons and under them; also with a name on two lines
+local function spaces(name)
+    local p, title, text = box(), C.box(select(3, C.find(name))), C.box(select(3, C.find(QUESTION))); local b = C.box(select(3, C.find("Start farm")).parent)
+    for i, one in ipairs({ { title[2] - p[2], 24 }, { text[2] - title[2] - title[4], 8 }, { b[2] - text[2] - text[4], 16 }, { p[2] + p[4] - b[2] - b[4], 24 } }) do assert(math.abs(one[1] - one[2]) < .01, i .. ": " .. one[1]) end
+    assert(select(3, C.find(name)).font > select(3, C.find(QUESTION)).font, "the name is larger")
+    return title[4]
+end
+local two = spaces("Un donjon.*"); into("Zul'Farrak", 209); C.wait(2); assert(spaces("Zul'Farrak") < two)
 into("Uldaman", 70); C.wait(2); same(box()[3], b[3], "narrow again")
 
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place

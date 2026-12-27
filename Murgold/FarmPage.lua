@@ -37,16 +37,21 @@ function FarmPage.sum(c)
     local usual, count = Run.usual(MurgoldDB.runs, run)
     local perHour, why = Blocks.average(rate)
     if not ah then perHour, why = "—", NO_AH end
-    local first = { "Or estimé avec HV", ah and money(ah) or "—", "text", { perHour .. " " .. paint("par heure", "muted"), why } }
+    local first = { "Or estimé avec HV", ah and money(ah) or "—", "text", { perHour, "par heure", why } }
     if usual then
-        first[5] = { money(usual) .. " " .. paint("habituel ici", "muted"),
+        first[5] = { money(usual), "habituel ici",
             "Médiane de tes " .. count .. " farms précédents ici, " .. (Run.grouped(run) and "en groupe" or "seul") .. "." }
     end
-    local y = Blocks.figures(c, { first, { "Or via vendeur", money(sum.vendor), "text", { paint("dont ", "muted") .. money(sum.coin) .. paint(" en pièces", "muted") } } })
+    local y = Blocks.figures(c, { first, { "Or via vendeur", money(sum.vendor), "text", { money(sum.coin), "en pièces", nil, "dont" } } })
     local about = notes(run)
     for _, text in ipairs(about) do
         c:text(text, 0, y + 9, 13, "muted")
         y = y + 18
+    end
+    local extra = (usual and 1 or 0) + #about -- lines that take the place of the last enemies
+    if run.repair > 0 then
+        Blocks.repairs(c, y + 9, run)
+        y, extra = y + 18, extra + 1
     end
     y = Blocks.graph(c, y, FarmPage.graph())
     local best = {}
@@ -56,7 +61,7 @@ function FarmPage.sum(c)
             click = from.npc and function() State.set("mob", from.npc) end }
     end
     table.sort(best, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.name < b.name end)
-    for i = #best, (usual and #about > 1 and 7 or 8) + 1, -1 do best[i] = nil end
+    for i = #best, 9 - math.max(0, extra - 2), -1 do best[i] = nil end
     return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best)
 end
 

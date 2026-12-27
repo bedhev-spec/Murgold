@@ -32,7 +32,8 @@ local function ask(place)
         panel:ClearAllPoints()
         panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
-    Prompt.say(panel, Skin.paint(place, "title") .. "\nCommencer un farm en solo ?")
+    ns.Result.hide() -- the same place, and this question is about now
+    Prompt.say(panel, "Commencer un farm en solo ?", place)
     panel:Show()
 end
 

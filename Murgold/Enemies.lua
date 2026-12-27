@@ -3,6 +3,7 @@ local _, ns = ...
 local Run, Farms, Recorder = ns.Run, ns.Farms, ns.Recorder
 local Enemies = {}
 ns.Enemies = Enemies
+local kept = Farms.kept
 
 local ENOUGH = 10 -- corpses, before an average says something
 
@@ -10,16 +11,6 @@ local function eachFarm(fn)
     for _, run in ipairs(MurgoldDB.runs) do fn(run) end
     local active = Recorder.current()
     if active then fn(active) end
-end
-
--- fn(of) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
-local function kept(fn)
-    local version, active, key, value
-    return function(of)
-        local now = Recorder.current()
-        if version ~= Run.version or active ~= now or key ~= of then version, active, key, value = Run.version, now, of, fn(of) end
-        return value
-    end
 end
 
 -- By creature id: { npc, vendor, ah, looted, each (gold of a corpse, or nil), priced (one farm had auction prices), places = { { name, ah } } }
@@ -49,14 +40,15 @@ end)
 
 function Enemies.get(npc) return all()[npc] end
 
--- In the order of a column: "ah", "looted" or "each". What has no number is last.
-Enemies.list = kept(function(sort)
+-- In the order of a column: "ah", "looted" or "each". What has no number is last, also back to front.
+Enemies.list = kept(function(sort, back)
     local list = {}
     for _, one in pairs(all()) do list[#list + 1] = one end
     local function key(one) return (one.priced or sort == "looted") and one[sort] or -1 end
     table.sort(list, function(a, b)
         local one, two = key(a), key(b)
         if one == two then return a.npc < b.npc end
+        if back and one ~= -1 and two ~= -1 then one, two = two, one end
         return one > two
     end)
     return list

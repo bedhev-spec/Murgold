@@ -116,7 +116,7 @@ many.kind = "dungeon"; C.press("Résumé"); C.press("Boss"); assert(has("Aucun b
 
 -- Bosses: when, who, and the gold that the enemy of that name gave after its kill
 MurgoldDB.npc[8127] = "Antu'sul"; MurgoldDB.runs[2].boss = { { t = 50, name = "Antu'sul" }, { t = 500, name = "Antu'sul" }, { t = 3725, name = "Ukorz" }, { t = 4000 } }
-C.press("Donjons"); C.press("Zul'Farrak"); assert(has("Boss") and not has("Trajet")); C.press("Boss")
+C.press("Tous les farms"); C.press("Zul'Farrak"); assert(has("Boss") and not has("Trajet")); C.press("Boss")
 assert(has("00:50") and has("08:20") and has("1:02:05") and has("Ukorz"))
 local gold = {}; C.each(function(one) if one.kind == "FontString" and one.number and one.font == 14 and one.justify == "RIGHT" and C.box(one)[1] > 700 then gold[#gold + 1] = C.plain(one.text) end end)
 same(gold[1], "1g 00s", "coin at 60 s: first kill"); same(gold[2], "9g 50s", "staff at 600 s: second kill"); same(gold[3], "—"); same(gold[4], "—"); assert(C.find("Boss", 2))

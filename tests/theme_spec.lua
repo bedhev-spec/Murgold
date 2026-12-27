@@ -17,35 +17,41 @@ ns.Skin.use(); same(ns.Skin.paint("a", "title"), "|cffffd100a|r")
 -- Everything the addon can show, in one theme. Returns the place of each text, and each art, font and file that was used.
 local function boss(t, id, name) return { t = t, id = id, name = name } end
 local function tour(theme)
-    UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
+    C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide()
     MurgoldDB = { v = 1, theme = theme }
-    T.load(true); ns = T.ns()
+    T.load(true); ns = T.ns(); C.fonts = {}
     same(ns.Skin.theme, theme)
     MurgoldDB.npc = { [8127] = "Antu'sul" }
     MurgoldDB.runs = { farm(1, "Tanaris", "world", 200, 3600, { ev = { 60, 1, 0, 60000 }, zones = { [1446] = 3600 }, path = { { map = 1446, 0, 5000, 5000, 60, 5300, 5000, 120, 5300, 5400 } } }),
         farm(4, "Zul'Farrak", "dungeon", 90, 3600, { ev = { 60, 1, 0, 60000 }, boss = { boss(300, 595, "Theka"), boss(3000, 600, "Ukorz Scalpessable") } }) }
-    local places, used = {}, { atlas = {}, file = {}, font = {} }
-    local function look(where)
+    local places, used = {}, { atlas = {}, file = {}, font = {}, words = {} }
+    local function look(where, small)
         C.each(function(w)
             if w.atlas then used.atlas[w.atlas] = true end
-            if w.file then used[w.kind == "FontString" and "font" or "file"][w.file] = true end
+            if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
+            if w.kind == "FontString" and w.text ~= "" and w.file then used.words[#used.words + 1] = w.text end
             if w.kind == "FontString" and w.text ~= "" then
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
                 local b = C.box(w)
-                places[#places + 1] = where .. " " .. C.plain(w.text) .. " " .. math.floor(b[2] + b[4] / 2 + .5)
+                places[#places + 1] = where .. " " .. C.plain(w.text) .. (small and "" or " " .. math.floor(b[2] + b[4] / 2 + .5)) -- a small panel has another title in each theme
             end
         end)
     end
-    SlashCmdList.MURGOLD(""); look("ses")
-    C.press("Évolution"); look("days"); C.press("Session")
+    T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
+    C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Trajet"); look("way"); C.press("Résumé")
-    C.press("Donjons"); C.press("Boss"); look("boss"); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
+    ns.State.set("run", MurgoldDB.runs[2]); C.press("Boss"); look("boss"); C.press("Donjons"); look("places"); ns.State.grow(); look("bigplaces"); C.wait(1); ns.State.grow(); C.wait(1); C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
     C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
+    -- A result with an answer, then the question at the entrance of a dungeon
+    local saved = MurgoldDB.runs; MurgoldDB.runs = {}; for i = 1, 3 do MurgoldDB.runs[i] = farm(i, "Tanaris", "world", 100 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
+    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop farm"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
+    local was = { T.world.kind, T.world.name }; T.world.kind, T.world.name = "party", "Uldaman"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Non merci")); look("entry", true); T.world.kind, T.world.name = unpack(was)
+    MurgoldDB.runs, used.size = saved, C.fonts; ns.Run.changed(saved); T.gold(-5000)
     return places, used
 end
 local forever, old = tour(nil)
@@ -62,6 +68,16 @@ assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Rib
 for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
 for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
 local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)
+-- Each of its fonts is drawn at login in every size it is used in, on the screen but too faint to see, for two drawings; Forever has the client's
+local function first(theme)
+    local all = {}; C.frame, all.frame = function() end, C.frame; MurgoldDB.theme = theme; T.load(true); C.frame = all.frame
+    for _, kid in ipairs(UIParent.kids) do if kid.alpha == .01 then assert(not all.box, "once"); all.box = kid; for _, text in ipairs(kid.kids) do all[tostring(text.file) .. " " .. text.font] = true; all.text = text.text; assert(text.points.TOPLEFT) end end end
+    return all
+end
+local loaded = first("modern"); local missing = {}; for key in pairs(new.size) do if not loaded[key] then missing[#missing + 1] = key end end; table.sort(missing); same(table.concat(missing, ", "), "", "not loaded")
+local without = {}; for letter in table.concat(new.words):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do if letter ~= "\n" and not loaded.text:find(letter, 1, true) then without[letter] = true end end; for letter in pairs(without) do missing[#missing + 1] = letter end; same(table.concat(missing, " "), "", "letters not loaded")
+assert(loaded.box:IsVisible()); C.frame(); C.frame(); assert(loaded.box:IsVisible(), "two drawings"); C.frame(); assert(not loaded.box:IsVisible() and not loaded.box.scripts.OnUpdate); same(first("forever").box, nil)
+C.broken = function() error("no font") end; assert(first("modern").box); C.broken = nil; tour("modern")
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
@@ -102,6 +118,32 @@ local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Te
 local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "18292d"), "the open tab is underlined"); assert(not shown(other, "b08a68") and not shown(other, "18292d"))
 assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
 local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
-local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
+local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); ns.Modern.ribbon(panel, 46); same(#panel.kids, 0); panel:Hide()
+-- Forever: stone over the flat ground, and a ribbon where there is one
+panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); ns.Forever.ribbon(panel, 46); same(#panel.kids, 3); panel:Hide()
+
+-- The result of a farm in both themes: where its first line stands; in Forever on brown stone and a ribbon that ends above the amounts
+for theme, look in pairs({ forever = { 1, 2 }, modern = { 9, 0 } }) do
+    MurgoldDB.theme = theme; T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1)
+    local box, ribbons, stone = C.box(MurgoldResult), 0, nil
+    local line, amount = C.box(select(3, C.find(run.place, 1, MurgoldResult))), C.box(select(3, C.find("Or .*", 1, MurgoldResult)))
+    same(line[2] + line[4] / 2 - box[2], 24 + look[1], theme)
+    for _, kid in ipairs(MurgoldResult.kids) do
+        if kid.kind == "Texture" and kid.atlas and kid.atlas:find("Ribbon") then
+            ribbons = ribbons + 1; local band = C.box(kid); assert(band[2] < line[2] and band[2] + band[4] > line[2] + line[4] and band[2] + band[4] < amount[2], "behind the first line only")
+        elseif kid.kind == "Texture" and tostring(kid.file):find("Rock") then stone = kid end
+    end
+    same(ribbons, look[2], theme); same(stone ~= nil, theme == "forever")
+    if stone then local ground = C.box(stone); same(ground[3], box[3] - 4); same(ground[4], box[4] - 4); assert(stone.tint[1] > stone.tint[2] and stone.tint[2] > stone.tint[3], "brown") end
+end
+
+-- Art that the client no longer has: the farm bar comes with its Stop button, and the farm has its result
+MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); C.wait(5)
+local made, info = CreateFrame, C_Texture.GetAtlasInfo
+CreateFrame = function(...) local frame = made(...); local texture = frame.CreateTexture; frame.CreateTexture = function(...) local one = texture(...); one.SetHorizTile = function() error("gone") end; return one end return frame end
+C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return info(name) end end
+local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop farm"); same(ns.Recorder.current(), nil) end
+farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
+CreateFrame, C_Texture.GetAtlasInfo = made, info
 
 print("ok")

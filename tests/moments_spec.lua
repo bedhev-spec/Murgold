@@ -33,11 +33,12 @@ Auctionator = shop; C.press("F3"); assert(has("Prix HV du .*") and select(3, ns.
 -- A character whose GUID the game hides: its own gold, not everybody's
 T.world.me = nil; fresh()
 MurgoldDB.sessions[1] = { rules = 1, guid = "Player-2", who = "Jaina", start = start - 40 * HOUR, stop = start - 38 * HOUR, gold = {}, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { auction = 50000 }, spent = {} } } }
-C.press("Évolution"); same(ns.State.all, false); same(ns.Purse.sum(ns.State.history.earned), 0); C.press("Tous"); same(ns.Purse.sum(ns.State.history.earned), 50000); T.world.me = "Player-1"
+MurgoldDB.sessions[2] = { rules = 1, guid = "Player-3", who = "Thrall", start = start - 30 * HOUR, stop = start - 29 * HOUR, gold = {}, days = {} }
+C.press("Toutes ses sessions"); same(ns.State.all, false); same(ns.Purse.sum(ns.State.history.earned), 0); C.press("Tous les personnages"); same(ns.Purse.sum(ns.State.history.earned), 50000); T.world.me = "Player-1"
 
 -- The tooltip under the mouse says what a click does now, and goes with its reason
 fresh(); MurgoldDB.runs[1] = farm(1, "Zul'Farrak", "dungeon", 5, 3600, { ev = { 600, 1, 1, 1 } }); C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); C.press("Bâton"); same(tooltip(), "Compté au prix vendeur. Clique pour revenir au prix HV."); C.press("Bâton"); same(tooltip(), "Clique pour compter cet objet au prix vendeur.")
-fresh(); C.wait(200); C.move(C.find("— par heure")); assert(tooltip()); C.wait(200); assert(not has("— par heure")); same(tooltip(), nil)
+fresh(); C.wait(200); C.move(C.line("— par heure")); assert(tooltip()); C.wait(200); assert(not C.line("— par heure")); same(tooltip(), nil)
 
 -- Pressed, drawn again, released: the item that was pressed
 fresh(); C.wait(5); C.press("Start farm"); coin(); local run = ns.State.run
@@ -61,5 +62,12 @@ assert(first.name.text ~= "F1", "the farm in progress is first now"); first.scri
 -- Start farm goes away under the mouse: not lit when it comes back
 local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Start farm"); same(begin.over, false); C.wait(5)
 shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
+
+-- A list back to front turns round again when a farm starts: the new farm is first
+fresh(); C.press("Tous les farms"); C.press("Date"); assert(ns.State.back.sort); assert(select(2, C.find("F1")) < select(2, C.find("F3")), "the oldest first"); rec(); C.wait(5); assert(not ns.State.back.sort); assert(select(2, C.find("En cours.*")) < select(2, C.find("F1")), "on top")
+
+-- A column pressed, a farm that starts, released: the order that the column promised
+fresh(); C.press("Tous les farms"); C.press("Or %(HV%)"); local head = C.move(C.find("Date")); head.scripts.OnMouseDown(head); rec(); C.wait(5); head.scripts.OnClick(head); same(ns.State.sort, "date"); assert(not ns.State.back.sort)
+fresh(); C.press("Tous les farms"); C.press("Date"); head = C.move(C.find("Date")); head.scripts.OnMouseDown(head); rec(); C.wait(5); head.scripts.OnClick(head); assert(not ns.State.back.sort, "it was back to front when pressed")
 
 print("ok")

@@ -2,7 +2,7 @@
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has, farm = T.C, T.same, T.has, T.farm
-local HINT = "Tape /reload pour changer de thème."
+local HINT = "Recharge l'interface pour changer de thème."
 local ns
 
 -- The addon after a login or a /reload, with what was saved; the window on its settings.
@@ -33,6 +33,13 @@ same(MurgoldDB.theme, nil); assert(chosen("Forever") and not chosen("Modern") an
 C.press("Modern"); same(MurgoldDB.theme, "modern"); assert(chosen("Modern") and not chosen("Forever") and has(HINT)); same(ns.Skin.art, ns.Forever, "nothing changes before /reload")
 C.press("Modern"); same(MurgoldDB.theme, "modern", "twice"); C.press("Forever"); same(MurgoldDB.theme, nil); assert(chosen("Forever") and not has(HINT), "back: nothing to apply")
 C.press("Modern"); open(); same(ns.Skin.art, ns.Modern); assert(chosen("Modern") and not has(HINT), "applied"); C.press("Forever"); assert(has(HINT)); open(); same(ns.Skin.art, ns.Forever); assert(not has(HINT))
+-- The button beside it reloads the interface, from the click and never in combat
+local reloads, combat = 0, true; function ReloadUI() reloads = reloads + 1 end; function InCombatLockdown() return combat end
+local REFUSED = "Impossible en combat. Réessaie après."
+assert(not has("Recharger")); C.press("Modern"); assert(has("Recharger")); C.press("Recharger"); same(reloads, 0); assert(has(REFUSED) and not has(HINT) and has("Recharger"))
+C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
+local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
+C.press("Forever"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
 MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), "a theme that no longer exists")
 
 -- The question at a dungeon: asked unless told not to
@@ -59,7 +66,7 @@ C.press("Sessions"); ns.State.set("big", true); ns.open("opts"); assert(has("Ver
 C.press("Start farm"); assert(ns.Recorder.current()); same(ns.State.page, "all"); C.press("Réglages"); C.wait(5); same(ns.State.page, "opts"); C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Version 0.2.0"))
 C.wait(5); SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); C.wait(5); same(ns.State.page, "all"); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 -- No page left without its farm
-C.press("Réglages"); C.press("Donjons"); same(ns.State.run, MurgoldDB.runs[2]); C.press("Réglages"); C.press("Sessions"); assert(has("Or maintenant"))
+C.press("Réglages"); C.press("Monde ouvert"); same(ns.State.run, MurgoldDB.runs[1]); C.press("Réglages"); C.press("Sessions"); assert(has("Or maintenant"))
 
 -- Opened from the game's options over a delete question: the question goes, it never moves to another thing
 local runs = #MurgoldDB.runs; ns.State.set("ask", true); assert(has("Supprimer la session de .*")); ns.open("opts")

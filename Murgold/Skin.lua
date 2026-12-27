@@ -8,6 +8,7 @@ local color, code = Skin.color, {}
 local THEMES = { modern = ns.Modern }
 local SHARED = { -- what stands for something in the graphs and on the map
     record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
@@ -71,7 +72,7 @@ function Skin.fill(texture, name, alpha)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, dungeon = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10 }
+local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11, search = 12, close = 13 }
 function Skin.glyph(texture, name, tint, upsideDown)
     local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
@@ -87,9 +88,35 @@ function Skin.backdrop(frame, ground, alpha, line)
     frame:SetBackdropBorderColor(l[1], l[2], l[3])
 end
 
+-- The client builds the letters of a font in a size when a text on the screen first asks for them, and that text can stay blank. So they are
+-- all drawn once at login, too faint to see. Hidden texts would build nothing.
+local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz0123456789\nÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœ +-#?!.,:;/%()'\"<>·…–—×‹›«»"
+local function load()
+    if not next(Skin.art.fonts) then return end
+    local frame, drawn = CreateFrame("Frame", nil, UIParent), 0
+    frame:SetSize(1, 1)
+    frame:SetPoint("TOPLEFT")
+    frame:SetAlpha(.01)
+    for file, sizes in pairs(Skin.art.fonts) do
+        for _, size in ipairs(sizes) do
+            local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            text:SetPoint("TOPLEFT")
+            pcall(text.SetFont, text, file, size, "")
+            text:SetText(LETTERS)
+        end
+    end
+    frame:SetScript("OnUpdate", function() -- before each drawing: the third one comes after two of them
+        drawn = drawn + 1
+        if drawn < 3 then return end
+        frame:SetScript("OnUpdate", nil)
+        frame:Hide()
+    end)
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN") -- the saved choice is there, and nothing is drawn yet
 events:SetScript("OnEvent", function()
     Skin.use(MurgoldDB.theme)
+    load()
     MurgoldDB.theme = Skin.theme -- an unknown one is forgotten: the options would ask for a /reload for ever
 end)

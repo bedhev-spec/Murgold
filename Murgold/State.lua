@@ -1,15 +1,68 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Enemies, Sessions, Recorder = ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder
+local Farms, Dungeons, Enemies, Sessions, Recorder, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
 
--- run, ses, mob, zone: the chosen farm, session, enemy (creature id) and map { run, map } of a route. live: the farm in progress when the window was last drawn. all, span: whose gold over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete.
-local State = { page = "ses", sort = "date", mobSort = "ah", at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false }
+-- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
+local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
 ns.State = State
 State.PER = 8 -- rows of a page
 
-local function ofFarms(page) return page ~= "ses" and page ~= "mobs" and page ~= "opts" end
+local function ofFarms(page) return page == "all" or page == "world" end
+
+-- Turns the list to the page of a line, if it is there.
+local function turn(list, isIt)
+    for index, one in ipairs(list) do
+        if isIt(one) then
+            State.at = math.ceil(index / State.PER)
+            return true
+        end
+    end
+end
+
+-- The lines whose name has the words of the search in it.
+local NAMES = { ses = Text.who, places = function(one) return one.place end }
+local plain = {} -- few names, asked thousands of times
+local function found(page, list)
+    local words = Text.plain(strtrim(State.find[page] or ""))
+    if words == "" then return list end
+    local some, name = {}, NAMES[page]
+    for _, one in ipairs(list) do
+        local of = name(one)
+        plain[of] = plain[of] or Text.plain(of)
+        if plain[of]:find(words, 1, true) then some[#some + 1] = one end
+    end
+    return some
+end
 
 function State.changed() end -- the window puts its own here
+
+-- The lists, in the order the player chose, with what the search finds. The first of a page is the best to show when nothing is chosen.
+function State.farms(page) return Farms.list(page, State.sort, State.back.sort) end
+function State.mobs() return Enemies.list(State.mobSort, State.back.mobSort) end
+local function places() return Dungeons.list(State.placeSort, State.back.placeSort) end
+function State.places() return found("places", places()) end
+function State.sessions() return found("ses", Sessions.list()) end
+function State.firstPlace() return State.places()[1] or places()[1] end
+function State.firstSession() return State.sessions()[1] or Sessions.list()[1] end
+
+function State.search(page, words)
+    State.find[page] = words ~= "" and words or nil
+    if State.page == page then State.at = 1 end
+    State.changed()
+end
+
+local function toPlace() return turn(State.places(), function(one) return one.key == State.place end) end
+
+local function toFarm()
+    State.page, State.tab = "all", "sum"
+    turn(State.farms("all"), function(one) return one == State.run end)
+end
+-- Shows a farm, whatever was open.
+function State.farm(run)
+    State.run, State.big, State.ask = run, false, false
+    toFarm()
+    State.changed()
+end
 
 -- Everything the player chooses goes through here.
 function State.set(field, value)
@@ -17,13 +70,38 @@ function State.set(field, value)
     if field == "page" then
         State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
         if ofFarms(value) and not (State.run and (value == "all" or State.run.kind == value)) then State.run = Farms.newest(value) end
+        if value == "places" then toPlace() end -- back on the page of the chosen one
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
-        for index, one in ipairs(Enemies.list(State.mobSort)) do if one.npc == value then State.at = math.ceil(index / State.PER) end end
-    elseif field == "sort" or field == "mobSort" then State.at = 1
-    elseif field == "ses" then State.sesTab = "one" end
+        turn(State.mobs(), function(one) return one.npc == value end)
+    elseif field == "place" then -- from the list of dungeons, or from a farm
+        State.page, State.big = "places", false
+        if not toPlace() then
+            State.find.places = nil -- the search would hide it
+            toPlace()
+        end
+    elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
+        toFarm()
+    elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
+    elseif field == "ses" then State.sesTab, State.all = "one", false end
     State.changed()
 end
+-- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
+function State.order(field, key, back)
+    State.back[field] = back
+    State.set(field, key)
+end
+-- The page over a longer time: of all characters, or of the one of the session.
+function State.long() return State.all or State.sesTab == "days" end
+
+-- Two buttons take turns at one place: the second click of a double click does nothing.
+local turned = -1
+function State.everyone(on)
+    if GetTime() - turned < .5 then return end
+    turned = GetTime()
+    State.set("all", on)
+end
+
 local shrunk = -1
 function State.grow(graph)
     if State.big then shrunk = GetTime() elseif graph then State.graph = graph end
@@ -45,8 +123,9 @@ function State.delete()
     State.set("ask", false)
 end
 
--- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown.
+-- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown. The searches are over.
 function State.resume()
+    State.find = {}
     State.live = Recorder.current()
     if not State.run or State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.page) end
 end
@@ -62,13 +141,13 @@ function State.follow()
         return
     end
     if run then
-        State.big, State.run, State.tab, State.at, State.sort = false, run, "sum", 1, "date"
+        State.big, State.run, State.tab, State.at, State.sort, State.back.sort = false, run, "sum", 1, "date", false
         if State.page ~= run.kind then State.page = "all" end
     elseif State.run == State.live then
         State.tab = "sum"
         if not State.live.id then -- no loot: it is gone
             State.run = Farms.newest(State.page)
-            if State.page ~= "ses" then State.big = false end
+            if ofFarms(State.page) then State.big = false end
         end
     end
     State.live = run

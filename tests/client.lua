@@ -4,8 +4,8 @@ local C = client
 unpack = unpack or table.unpack -- the game has Lua 5.1
 math.log10 = math.log10 or function(n) return math.log(n) / math.log(10) end
 
-local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, GameTooltip = {}, Anim = {} }
-local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", GameTooltip = "Frame" }
+local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, EditBox = {}, GameTooltip = {}, Anim = {} }
+local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", EditBox = "Frame", GameTooltip = "Frame" }
 for kind, methods in pairs(kinds) do
     local up = base[kind]
     setmetatable(methods, { __index = up and kinds[up] or function(_, name) error("no method " .. tostring(name) .. " on a " .. kind, 3) end })
@@ -138,6 +138,7 @@ local F = kinds.FontString
 function F:GetFont() return self.file or self.number and "ARIALN" or "FRIZQT__", self.font, "" end
 function F:SetFont(file, size)
     if C.broken and tostring(file):find("%.ttf$") then return C.broken() end -- a file that the client cannot read
+    C.fonts[file .. " " .. size] = true
     self.file, self.font, self.stale = assert(file), assert(size), self.text -- the client draws a text again only when it changes
     return true
 end
@@ -171,6 +172,7 @@ function W:CreateFontString(name, layer, font)
     return w
 end
 function W:RegisterEvent(name) self.events[name] = true end
+function W:UnregisterAllEvents() self.events = {} end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)
     local before = self.scripts[name]
@@ -185,6 +187,7 @@ function W:GetFrameLevel() return self.level end
 function W:SetScale(scale) assert(scale > 0); self.scale = scale end
 for name in ("SetToplevel Raise SetClampedToScreen SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
 function W:EnableMouse(on) self.mouse = on end
+function W:SetMouseClickEnabled(on) self.clicks = on end
 function W:StopMovingOrSizing() if self.moved then self.points = { [self.moved[1]] = { rel = UIParent, to = self.moved[2], x = self.moved[3], y = self.moved[4] } } end end
 function W:SetBackdrop(b) assert(self.template == "BackdropTemplate", "no backdrop without its template"); self.backdrop = b end
 function W:SetBackdropColor(...) self.ground = { ... } end
@@ -201,6 +204,29 @@ function B:IsEnabled() return self.enabled end
 function B:SetNormalAtlas(name) self.normal = name end
 function B:SetPushedAtlas() end
 function B:SetHighlightAtlas() end
+
+-- A text field. One at a time has the keys: C.focus.
+local E = kinds.EditBox
+for name in ("SetAutoFocus SetMaxLetters SetTextInsets"):gmatch("%a+") do E[name] = function() end end
+function E:SetFontObject(font) assert(font == "GameFontNormal"); self.font = 12 end
+E.GetFont, E.SetFont, E.SetShadowOffset, E.SetTextColor = F.GetFont, F.SetFont, F.SetShadowOffset, F.SetTextColor
+function E:GetText() return self.text or "" end
+function E:SetText(text)
+    self.text, self.stale = text, nil
+    if self.scripts.OnTextChanged and self:IsVisible() then self.scripts.OnTextChanged(self) end -- a hidden one may stay silent
+end
+function E:HasFocus() return C.focus == self end
+function E:SetFocus()
+    if C.focus == self then return end
+    if C.focus then C.focus:ClearFocus() end
+    C.focus = self
+    self.scripts.OnEditFocusGained(self)
+end
+function E:ClearFocus()
+    if C.focus ~= self then return end
+    C.focus = nil
+    self.scripts.OnEditFocusLost(self)
+end
 
 local S = kinds.Slider
 function S:SetOrientation() end
@@ -260,6 +286,13 @@ function hooksecurefunc(name, fn)
 end
 
 function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+-- The client is about to draw once.
+C.fonts = {} -- each file and size that was asked for
+function C.frame()
+    local list = {}
+    for _, f in ipairs(C.frames) do if f.scripts.OnUpdate and f:IsVisible() then list[#list + 1] = f end end
+    for _, f in ipairs(list) do f.scripts.OnUpdate(f) end
+end
 function C.wait(seconds)
     C.now = C.now + seconds
     local due = C.timers
@@ -273,6 +306,11 @@ function C.escape()
     for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
     return found
 end
+
+-- Types in the field that has the keys, one letter after the other.
+function C.type(text) for letter in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do C.focus:SetText(C.focus:GetText() .. letter) end end
+-- "Escape" or "Enter" in it.
+function C.key(name) C.focus.scripts["On" .. name .. "Pressed"](C.focus) end
 
 -- What the player sees: fn(w, box) for every visible part. A text cut by its scroll view is not seen.
 function C.each(fn, w)
@@ -295,7 +333,7 @@ local function strata(w) while w do if w.strata then return STRATA[w.strata] end
 function C.under(x, y)
     local list = {}
     C.each(function(w)
-        if w.level and (w.kind == "Button" or w.mouse) then
+        if w.level and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
             local b, inside, up = C.box(w), true, w.parent
             if x < b[1] or x > b[1] + b[3] or y < b[2] or y > b[2] + b[4] then inside = false end
             while up do -- a scroll view cuts what is outside
@@ -330,10 +368,30 @@ end
 function C.click(x, y)
     local top = C.move(x, y)
     if not top then error("nothing to click at " .. x .. ", " .. y, 2) end
+    C.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+    if top.kind == "EditBox" then top:SetFocus() end
     if top.scripts.OnMouseDown then top.scripts.OnMouseDown(top) end
     if top.scripts.OnMouseUp then top.scripts.OnMouseUp(top) end
     if top.enabled and top.scripts.OnClick then top.scripts.OnClick(top) end
     return top
+end
+-- A line made of several texts side by side, 4 px apart: its middle, or nothing.
+function C.line(text, w)
+    local all, x, y = {}, nil, nil
+    C.each(function(one) if one.kind == "FontString" and one.text and one.text ~= "" then all[#all + 1] = { plainText(one.text), C.box(one) } end end, w)
+    for _, first in ipairs(all) do
+        local words, last = first[1], first
+        repeat
+            local after
+            for _, one in ipairs(all) do
+                local a, b = last[2], one[2]
+                if math.abs(a[1] + a[3] + 4 - b[1]) < .01 and math.abs(a[2] + a[4] / 2 - b[2] - b[4] / 2) < .01 then after = one end
+            end
+            if after then words, last = words .. " " .. after[1], after end
+        until not after
+        if last ~= first and (words == text or words:find("^" .. text .. "$")) then x, y = (first[2][1] + last[2][1] + last[2][3]) / 2, first[2][2] + first[2][4] / 2 end
+    end
+    return x, y
 end
 -- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
 function C.find(text, index, w)

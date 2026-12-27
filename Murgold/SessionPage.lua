@@ -1,7 +1,7 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
 local Blocks, State, Graph, Sessions, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Purse, ns.Run, ns.Text
-local money, signed, paint = ns.Prices.money, ns.Prices.signed, ns.Skin.paint
+local money, signed = ns.Prices.money, ns.Prices.signed
 local COLUMN = Blocks.COLUMN
 local SessionPage = {}
 ns.SessionPage = SessionPage
@@ -21,7 +21,7 @@ end
 
 -- What is shown large: its title, its key and how to draw it.
 function SessionPage.graph()
-    if State.sesTab == "days" then
+    if State.long() then
         local shown = LONG[State.history.open and State.graph or "bars"](State.history)
         shown.name, shown.about = whose(), "Depuis le " .. Text.date(State.history.from)
         return shown
@@ -58,16 +58,16 @@ end
 local function result(net, seconds)
     local rate = Run.rate(net, seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { "Résultat", signed(net), net < 0 and "down" or "up", { perHour .. " " .. paint("par heure", "muted"), why } }
+    return { "Résultat", signed(net), net < 0 and "down" or "up", { perHour, "par heure", why } }
 end
 local function owned(live, now, before, when)
-    return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { (before and money(before) or "—") .. " " .. paint(when, "muted") } }
+    return { live and "Or maintenant" or "Or à la déconnexion", now and money(now) or "—", "text", { before and money(before) or "—", when } }
 end
 
 function SessionPage.one(c)
     local of = State.ses
     local earned, spent = Purse.totals(of)
-    local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "à la connexion") })
+    local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
     return reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
 end
 
@@ -78,5 +78,14 @@ function SessionPage.days(c)
     c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, y + 9, 13, "muted")
     y = y + 20
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
+    if State.all and #of.owners > 0 then
+        c:text("Par personnage", 0, y + 18, 14, "heading")
+        y = y + 30
+        for _, one in ipairs(of.owners) do
+            Blocks.row(c, y + 9, one.name, money(one.copper), 13)
+            y = y + 20
+        end
+        y = y - 2
+    end
     return reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
 end

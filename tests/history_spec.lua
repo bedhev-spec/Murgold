@@ -69,7 +69,7 @@ MurgoldDB.sessions = { session(ME, today - 3 * DAY, 500000, 0, 0) }; ns.Purse.cu
 MurgoldDB.sessions = { session("Player-2", today + 40 * DAY, 100, 7, 0) }; for _, span in ipairs(ns.History.SPANS) do one = ns.History.read(MurgoldDB.sessions[1], span[1]); same(shape(one), "1 day"); same(one.bars[1].up, 7); same(one.close, 107) end
 MurgoldDB.sessions = { session(ME, today - 9 * DAY, 100, 7, 0), session(ME, today + 40 * DAY, 200, 7, 0) }; one = read("all"); assert(#one.points > 4); for i = 1, #one.points, 2 do assert(one.points[i] <= one.length, "inside the graph") end
 -- The gold is not known yet: a dash and no line, also when it was large
-MurgoldDB.sessions = {}; ns.Purse.current().from, ns.Purse.current().to = nil, nil; ns.open(); C.press("Évolution"); one = read("all"); same(one.open, nil); same(one.close, nil)
+MurgoldDB.sessions = {}; ns.Purse.current().from, ns.Purse.current().to = nil, nil; ns.open(); C.press("Toutes ses sessions"); one = read("all"); same(one.open, nil); same(one.close, nil)
 assert(has("—") and has("Or maintenant") and not has("Or du personnage") and has("Par jour")); ns.State.graph = "gold"; ns.State.set("big", true); assert(has("Réduire")); ns.State.set("big", false); C.escape(); ns.Purse.current().from, ns.Purse.current().to = 1000000, 1000000
 
 -- The order of the list: sessions of another character are saved later than they were played
@@ -78,18 +78,42 @@ local order = {}; for i, of in ipairs(ns.Sessions.list()) do order[i] = of.days[
 
 -- In the window: the character first, its whole history; then all of them, and a shorter time
 at(today, session("Player-2", today - 400 * DAY, 30000, 0, 0), session(ME, today - 70 * DAY, 200000, 300000, 0), session(ME, today - 3 * DAY, 500000, 100000, 20000))
-ns.open(); C.press("Évolution"); local State = ns.State
-assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Ce personnage") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+38g 00s") and has("%+19g 00s par heure") and has("Or maintenant") and has("20g 00s au début"), table.concat(C.texts(), "\n"))
-C.press("30 j"); assert(has("Par jour") and has("%+8g 00s") and has("2 sessions · 1 h 00 de jeu") and has("50g 00s au début")); C.press("Tout")
-C.press("Tous"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); C.press("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); C.press("3 mois"); assert(has("Par semaine")); C.press("Tout"); C.press("Ce personnage")
--- The words of the two choices do not touch
+ns.open(); C.press("Toutes ses sessions"); local State = ns.State
+assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+38g 00s") and C.line("%+19g 00s par heure") and has("Or maintenant") and C.line("20g 00s au début"), table.concat(C.texts(), "\n"))
+C.press("30 j"); assert(has("Par jour") and has("%+8g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); C.press("Tout")
+C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); C.press("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); C.press("3 mois"); assert(has("Par semaine")); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
+-- The periods: they do not touch the word before them nor each other, the last one ends where the page ends, a click counts on the whole button
 local function box(text) return C.box(select(3, C.find(text))) end
-local a, b = box("Tous"), box("30 j"); assert(a[1] + a[3] + 6 < b[1]); a = box("Tout"); same(math.floor(a[1] + a[3] + .5), math.floor(C.box(select(3, C.find("Résultat", 3)))[1] + C.box(select(3, C.find("Résultat", 3)))[3] + .5), "ends where the page ends")
+local before = box("Période"); for _, name in ipairs({ "30 j", "3 mois", "1 an", "Tout" }) do local b = box(name); assert(before[1] + before[3] + 14 < b[1], name); before = b end
+local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] - before[1] - before[3]; assert(gap >= 6.5 and gap <= 8, gap)
+for _, one in ipairs({ { "30 j", "month" }, { "1 an", "year" }, { "Tout", "all" } }) do local b = box(one[1]); C.click(b[1] - 5, b[2] - 2); same(State.span, one[2]); C.click(b[1] + b[3] + 5, b[2] + b[4] + 2); same(State.span, one[2]) end
+-- All characters: a button over the list, that turns into the way back. The list keeps its sessions, none of them is lit.
+local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end
+C.move(C.find("Tous les personnages")); assert(tooltip():find("^Tous les personnages | L'or gagné et dépensé par tous tes personnages"), tooltip()); same(lit(), 1); C.press("30 j")
+C.wait(1); C.press("Tous les personnages"); same(State.all, true); same(lit(), 0); assert(has("4 sessions") and not has("Cette session") and not has("Toutes ses sessions") and has("Or réel de tous tes personnages, ensemble%.") and has("Revenir à la session")); assert(not has("Tous les personnages", nil) or not C.find("Tous les personnages", 2), "only the title of the page")
+C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); C.press("Tout")
+-- Who has the gold: the richest first, together what is shown as owned now
+local rich, poor = select(2, C.find("Rexxar Mok'Nathal", 4)), select(2, C.find("Jaina", 2)); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
+C.move(C.find("Revenir à la session")); assert(tooltip():find("Montre à nouveau la session choisie", 1, true)); C.move(1, 1)
+-- Back to the session and to the tab it had; a click on a session does it too, on its first tab. Nothing to delete meanwhile.
+local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0)
+C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.press("Jaina"); same(State.all, false); same(State.sesTab, "one"); same(State.ses.who, "Jaina"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Revenir à la session"); same(State.ses.who, "Jaina"); same(State.sesTab, "one")
+-- It stays on over another page, a closed window and the large graph; the last session of the others is deleted: no button, nobody else
+C.wait(1); C.press("Tous les personnages"); C.press("Tous les farms"); assert(not has("Revenir à la session")); C.press("Sessions"); assert(has("Par personnage")); State.set("big", true); C.escape(); same(State.big, false); same(State.all, true); C.escape(); ns.open(); assert(has("Par personnage"))
+local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Revenir à la session"); same(view.offset, 0, "another page starts at its top"); C.wait(1); C.press("Tous les personnages")
+local jaina = table.remove(MurgoldDB.sessions, 1); ns.Window.draw(); same(State.all, false); assert(not has("Tous les personnages") and not has("Revenir à la session")); table.insert(MurgoldDB.sessions, 1, jaina); C.wait(1)
+-- Whose name the game hides, and an open session with nothing in it, are no other character
+MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.sessions[1].guid = "Player-2"; ns.State.set("ses", ns.Purse.current()); C.press("Toutes ses sessions")
+MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.open["Player-3"] = nil
+MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()
+-- From one long page to the other: at its top, and the line under the tabs goes with them
+local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 329 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
+same(under(), 1); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Tous les personnages"); same(view.offset, 0); same(under(), 0); C.wait(1); C.press("Revenir à la session"); same(State.sesTab, "days"); C.wait(1)
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local x, y, label = C.find(title); C.move(x - label:GetStringWidth() / 2 + 38 + part * 283, y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
 C.press("30 j"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); C.press("Tout")
-same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 10g 00s | Dépensé = 2g 00s | Résultat = +8g 00s"); C.press("Tous"); assert(over("Par mois", .999, 60):find("^déc%. 2026 | Gagné = 10g 00s"), tooltip()); C.press("Ce personnage")
+same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 10g 00s | Dépensé = 2g 00s | Résultat = +8g 00s"); C.press("Tous les personnages"); assert(over("Par mois", .999, 60):find("^déc%. 2026 | Gagné = 10g 00s"), tooltip()); C.wait(1); C.press("Revenir à la session")
 -- Large: the one that was clicked, with the button or on the graph
 local function grow(title) local x, y, label = C.find(title); C.click(x + label:GetStringWidth() / 2 + 14, y) end
 local function large(title) local found = false; C.each(function(w) if w.text == title and C.box(w)[1] < C.box(MurgoldWindow)[1] + 300 then found = true end end); return has("Réduire") and found end -- the small ones stay behind it, further right
@@ -97,7 +121,7 @@ grow("Par semaine"); assert(large("Par semaine") and not large("Or du personnage
 grow("Or du personnage"); assert(large("Or du personnage") and not large("Par semaine") and has("100g 00s")); C.wait(1); C.press("Réduire"); C.wait(1)
 local x, y = C.find("Par semaine"); C.click(x + 100, y + 70); assert(large("Par semaine")); C.wait(1); C.press("Réduire"); C.wait(1); x, y = C.find("Or du personnage"); C.click(x + 100, y + 70); assert(large("Or du personnage")); C.wait(1); C.press("Réduire")
 -- Another character through one of its sessions; its last known gold
-C.press("›", 1); C.press("Jaina"); assert(has("Or à la déconnexion")); C.press("Évolution"); assert(has("Or à la déconnexion") and has("1 session · 1 h 00 de jeu") and has("3g 00s", nil)); C.press("Session")
+C.press("›", 1); C.press("Jaina"); assert(has("Or à la déconnexion")); C.press("Toutes ses sessions"); assert(has("Or à la déconnexion") and has("1 session · 1 h 00 de jeu") and has("3g 00s", nil)); C.press("Cette session")
 
 -- A session that began the evening before a period: only what came after midnight counts, on its own day
 local before, first = moment(2026, 11, 26, 23), moment(2026, 11, 27, 1)
@@ -110,19 +134,19 @@ at(today); local live = ns.Purse.current(); C.wait(5 * HOUR); live.gold, live.to
 local color = ns.Skin.color
 local function marks() local list = {}; C.each(function(w) if w.kind == "FontString" and w.font == 11 and w.text:find("^%-?%d+g?$") then list[#list + 1] = w.text end end, MurgoldWindow); return " " .. table.concat(list, " ") .. " " end
 local function yellow() local list = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.coin[1] and w.color[2] == color.coin[2] and w.color[3] == color.coin[3] and (w.w == 2 or w.h == 2) then list[#list + 1] = C.box(w) end end, MurgoldWindow); return list end
-at(today, session(ME, today - 20 * DAY, 800000, 40000, 0), session(ME, today - 9 * DAY, 840000, 160000, 0)); ns.open(); C.press("Évolution")
+at(today, session(ME, today - 20 * DAY, 800000, 40000, 0), session(ME, today - 9 * DAY, 840000, 160000, 0)); ns.open(); C.press("Toutes ses sessions")
 assert(marks():find(" 80g 85g 90g 95g 100g ", 1, true), marks()); local _, top = C.find("Or du personnage"); for _, b in ipairs(yellow()) do assert(b[2] > top + 15 and b[2] + b[4] < top + 160, "inside") end
-at(today, session(ME, today - 19 * DAY, 100000, 40000, 0)); ns.open(); C.press("Évolution"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
+at(today, session(ME, today - 19 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
 -- The bars: never wide, the last one named; a first evening shows hours
 local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.gain[1] and w.color[2] == color.gain[2] and w.h ~= 9 then wide = math.max(wide, w.w) end end, MurgoldWindow); return wide end; same(widest(), 7); assert(select(2, table.concat(C.texts(), "\n"):gsub("26 déc%.", "")) >= 2, "today ends both graphs")
-at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Évolution"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
-at(today); C.wait(7200); ns.open(); C.press("Évolution"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
+at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
+at(today); C.wait(7200); ns.open(); C.press("Toutes ses sessions"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
 -- Everything is inside its graph, for young and old saves, small and large; no two names of an axis touch
 for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     local list, gold = {}, 0
     for back = days, 1, -math.max(1, math.floor(days / 60)) do local up, down = back * 7919 % 90000, back * 104729 % 70000; if gold + up < down then down = 0 end; list[#list + 1] = session(ME, today - back * DAY, gold, up, down); gold = gold + up - down end
-    at(today, unpack(list)); ns.Purse.current().from = gold; ns.open(); C.press("Évolution")
+    at(today, unpack(list)); ns.Purse.current().from = gold; ns.open(); C.press("Toutes ses sessions")
     for _, graph in ipairs({ "gold", "bars" }) do for _, big in ipairs({ false, true }) do
         State = ns.State; State.graph = graph; State.set("big", big)
         local title = graph == "gold" and "Or du personnage" or C.find("Par jour") and "Par jour" or C.find("Par semaine") and "Par semaine" or "Par mois"
@@ -143,7 +167,7 @@ end
 
 -- Thousands of gold that hardly move: the amounts of the axis need room, and the mouse still finds its place
 for _, owned in ipairs({ 24999500, 50001000, 123456789 }) do
-    at(today, session(ME, today - 9 * DAY, owned, 900, 0)); ns.Purse.current().from, ns.Purse.current().to = owned + 900, owned + 900; ns.open(); C.press("Évolution")
+    at(today, session(ME, today - 9 * DAY, owned, 900, 0)); ns.Purse.current().from, ns.Purse.current().to = owned + 900, owned + 900; ns.open(); C.press("Toutes ses sessions")
     local tx, ty, label = C.find("Or du personnage"); local left, seen, axis = tx - label:GetStringWidth() / 2, 0, nil
     C.each(function(w) if w.kind == "FontString" and w.text:find("^%d[%d,]*g$") and w.font == 11 then local b = C.box(w); if b[2] > ty and b[2] < ty + 160 then seen, axis = seen + 1, b[1] + b[3]; assert(b[1] >= left, w.text .. " is cut") end end end)
     assert(seen >= 3); local line = 1e9; for _, b in ipairs(yellow()) do line = math.min(line, b[1]) end; assert(line >= axis, "the line starts after them")

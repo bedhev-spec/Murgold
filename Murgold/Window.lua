@@ -1,7 +1,8 @@
 -- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
-local Menu, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
+local Dungeons = ns.Dungeons
+local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
 
@@ -13,9 +14,11 @@ local CALM = 10 -- seconds between two drawings when only the time passed
 local win, foot
 
 local function footText()
+    if State.page == "ses" and State.all then return "Or réel de tous tes personnages, ensemble." end
     if State.page == "ses" then return "Or réel du personnage, de la connexion à la déconnexion." end
     if State.page == "opts" then return "Les mêmes réglages pour tous tes personnages." end
     if State.page == "mobs" then return "Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite." end
+    if State.page == "places" then return "D'après tes " .. ns.Run.RECENT .. " derniers farms de chaque donjon. Taxe HV de 5 % déduite." end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return "Auctionator n'était pas chargé : or via vendeur seulement." end
     return (State.run == State.live and "Prix HV du moment, fixés à Stop farm" or "Prix HV du " .. Text.day(State.run.stop) .. ", fixés à la fin de ce farm") .. ". Taxe de 5 % déduite."
@@ -24,13 +27,22 @@ end
 function Window.draw()
     if not (win and win:IsShown()) then return end
     State.follow()
-    State.ses = State.ses or Sessions.list()[1]
-    if State.page == "ses" and State.sesTab == "days" and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
+    -- First these two: an error in a page must not keep "Stop farm" away, nor leave the question over it.
+    Menu.draw()
+    Question.draw()
+    Search.draw()
+    State.ses = State.ses or State.firstSession()
+    State.all = State.all and Sessions.several() -- the last session of the others was deleted
+    if State.page == "ses" and State.long() and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
-        local best = Enemies.list(State.mobSort)[1]
+        local best = State.mobs()[1]
         State.mob = best and best.npc
     end
-    Menu.draw()
+    if State.page == "places" and not Dungeons.get(State.place) then
+        local best = State.firstPlace()
+        State.place = best and best.key
+    end
+    if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
         List.draw()
         Detail.draw()
@@ -38,7 +50,6 @@ function Window.draw()
     foot:SetText(footText())
     Large.draw()
     SettingsPage.draw()
-    Question.draw()
 end
 State.changed = Window.draw
 

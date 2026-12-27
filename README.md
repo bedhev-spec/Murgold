@@ -20,11 +20,11 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 1. Click **Start farm** in the window, or type `/murgold rec`. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
-3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. The result appears in chat: both totals, gold per hour with auction prices (from 5 minutes), the repairs the farm caused (not deducted) and the three enemies that gave the most.
+3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window, start another farm or are asked at the entrance of a dungeon; chat only keeps one line.
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
-While you farm, a small bar shows the place, the time and the gold so far with auction prices. Drag it to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
+While you farm, a small bar shows the place, the time and the gold so far with auction prices. Below, the gold per hour of all your farms since login: their gold divided by the time spent in them, from 5 minutes on, with Auctionator. A farm resumed from an earlier session counts whole. A small breastplate shows how worn your most worn item is: green from 70 %, orange from 40 %, dark orange from 20 %, then red. Drag the bar to move it. Its arrow opens a small graph of the gold of the farm. In a dungeon, it also offers to stop:
 
 - when the final boss is dead, or after each boss in a dungeon whose final boss Murgold does not know yet. Other bosses may still be alive: **Continuer** keeps the farm going.
 - when you leave the dungeon alive. A corpse run does not count.
@@ -46,11 +46,13 @@ A `/reload` does not end a session. Each character has its own.
 
 `/murgold` or the button on the minimap opens it. The page in **Options → AddOns** opens it on **Réglages**. Drag its title, or the minimap button, to move it.
 
-- **Sessions**: what each session earned and spent, its result, its gold over time and by reason. **Évolution** shows the gold of one character, or of all of them, over 30 days, 3 months, 1 year or everything: the gold owned, and what was earned and spent per day, week or month.
-- **Tous les farms**, **Donjons**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. In the open world it also shows your route on the map and the time spent in each zone; in a dungeon, the bosses you killed and what they gave. From the fourth farm in the same place, it also shows the usual gold per hour there. Farms alone and in a group are kept apart.
+- **Sessions**: what each session earned and spent, its result, its gold over time and by reason. **Toutes ses sessions** shows the gold of this character over 30 days, 3 months, 1 year or everything: the gold owned, and what was earned and spent per day, week or month. The button **Tous les personnages**, over the list, shows the same for all your characters together, and who has the gold. **Revenir à la session** or a click on a session goes back.
+- **Sessions** and **Donjons** have a search over the list, for a character or a dungeon: any part of the name, without capitals or accents. The cross empties it, Escape leaves the field.
+- **Tous les farms**, **Monde ouvert**: your farms, sorted by date, gold or gold per hour; a second click on a column turns the list round. A farm shows its gold with auction and vendor prices, its gold over time, the enemies that gave the most and its loot. In the open world it also shows your route on the map and the time spent in each zone; in a dungeon, the bosses you killed and what they gave. From the fourth farm in the same place, it also shows the usual gold per hour there, from the 20 latest farms before it. Farms alone and in a group are kept apart.
+- **Donjons**: one line for each dungeon you farmed, the best gold per hour first, so you see which one is worth it. Alone and in a group are two lines. Each wing of Scarlet Monastery has its own, named after its last boss. The amounts are the usual ones of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. The detail also shows the average, lucky finds included, a graph with one bar per farm, and the latest farms: click one to open it. The small dungeon button on a farm goes the other way.
 - **Ennemis**: every enemy you looted in all your farms, with its gold, the number of corpses and the gold per corpse (from 10 corpses). Its detail shows where you looted it and what it gave. A click on an enemy of a farm opens it here.
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
-- Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then type `/reload`.
+- Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then click **Recharger** there, out of combat.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
 - **Réglages** also shows the version of Murgold.
 - The bin deletes a finished farm or session, after asking you to confirm.

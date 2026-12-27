@@ -4,6 +4,16 @@ local Run, Recorder = ns.Run, ns.Recorder
 local Farms = {}
 ns.Farms = Farms
 
+-- fn(of, back) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
+function Farms.kept(fn)
+    local version, active, key, way, value
+    return function(of, back)
+        local now = Recorder.current()
+        if version ~= Run.version or active ~= now or key ~= of or way ~= back then version, active, key, way, value = Run.version, now, of, back, fn(of, back) end
+        return value
+    end
+end
+
 -- Was Auctionator there to tell the prices? In progress, only now counts.
 function Farms.priced(run)
     if run.stop then return not run.noAH end
@@ -17,9 +27,9 @@ function Farms.numbers(run)
     return sum, seconds, ah, ah and Run.rate(ah, seconds)
 end
 
--- The farms of a page ("all", "dungeon", "world") in the order of a column, the farm in progress included.
+-- The farms of a page ("all", "world") in the order of a column, back to front or not, the farm in progress included.
 -- By date nothing is added up: the list only needs the numbers of the rows it shows.
-function Farms.list(page, sort)
+function Farms.list(page, sort, back)
     local list, key, active = {}, {}, Recorder.current()
     local function add(run)
         if page ~= "all" and run.kind ~= page then return end
@@ -30,9 +40,10 @@ function Farms.list(page, sort)
     end
     for _, run in ipairs(MurgoldDB.runs) do add(run) end
     if active then add(active) end
-    -- What has no number is last; the newest first when equal.
+    -- What has no number is last, both ways; the newest first when equal.
     table.sort(list, function(a, b)
         local one, two = key[a], key[b]
+        if back and (sort == "date" or one ~= -1 and two ~= -1 and one ~= two) then a, b, one, two = b, a, two, one end
         if one == two then return a.start > b.start end
         return one > two
     end)

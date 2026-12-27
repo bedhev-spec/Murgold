@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Prices, Run, Path, Loot, Wear, Offers, Report = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers, ns.Report
+local Read, Prices, Run, Path, Loot, Wear, Offers = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
 local plain, say, duration = Read.plain, ns.Text.say, ns.Text.duration
 local Recorder = {}
 ns.Recorder = Recorder
@@ -141,7 +141,7 @@ function Recorder.stop()
     mark()
     -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
-    local done, unpriced = run, 0
+    local done, unpriced = run, false
     run, MurgoldDB.active[player] = nil, nil
     done.stop, done.noAH = time(), not Auctionator or nil
     done.offer, done.away = nil, nil
@@ -151,21 +151,24 @@ function Recorder.stop()
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
     end
     Loot.follow(nil)
-    done.repair = done.repair + Wear.read() -- a cost that could not be read at the last event
+    local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
+    if read then done.repair = done.repair + cost end
     if not done.id then return say("farm sans butin, non gardé.") end
+    Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
     Run.changed(done)
     for _, item in ipairs(done.items) do
-        if not Prices.read(item) and not item.vendor then unpriced = unpriced + 1 end
+        if not Prices.read(item) and not item.vendor then unpriced = true end
     end
     Run.changed(done)
-    if unpriced > 0 then
+    if unpriced then
         C_Timer.After(5, function() -- the client was asked for these items just now
             for _, item in ipairs(done.items) do if not item.vendor then Prices.read(item) end end
             Run.changed(done)
         end)
     end
-    Report.farm(done, unpriced)
+    -- Last: another addon that listens to the chat may raise an error.
+    say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
 end
 
 -- For the button and the macro. A second press within a second is a double click.

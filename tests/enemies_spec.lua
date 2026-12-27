@@ -27,6 +27,8 @@ assert(not Enemies.get("gather")); same(#Enemies.list("ah"), 2, "a chest is no e
 MurgoldDB.runs[2].from[2].looted, MurgoldDB.runs[1].from[2].looted, MurgoldDB.runs[3].from[2].looted = 3, 3, 3; ns.Run.changed(MurgoldDB.runs[1])
 same(Enemies.get(7272).each, nil); same(Enemies.list("each")[2].npc, 7272); same(Enemies.list("looted")[1].npc, 8127)
 MurgoldDB.runs[2].from[2].looted = 4; ns.Run.changed(MurgoldDB.runs[1]); assert(Enemies.get(7272).each, "10 corpses are enough")
+-- Back to front: what has no number stays last
+same(Enemies.list("ah", true)[1].npc, Enemies.list("ah")[#Enemies.list("ah")].npc); MurgoldDB.runs[2].from[2].looted = 3; ns.Run.changed(MurgoldDB.runs[1]); same(Enemies.list("each", true)[2].npc, 7272); MurgoldDB.runs[2].from[2].looted = 4; ns.Run.changed(MurgoldDB.runs[1])
 -- The same item of several farms is one line
 local items = Enemies.items(8127)
 same(#items, 2); same(items[1].count, 3); same(items[1].ah, first + second + first); same(items[2].item, nil); same(items[2].ah, 3 * coin)
@@ -52,10 +54,11 @@ end
 ns.Run.changed(run); ns.open(); press("Ennemis")
 same(listed(), "Antu'sul Bête9 Bête8 Bête7 Bête6 Bête5 Bête4 Bête3"); assert(has("11 ennemis") and has("1 sur 2") and has("Chaque farm garde les prix HV de son jour. Taxe de 5 % déduite."))
 assert((C.find("Antu'sul", 2)), "the first one is open"); assert(has("8 cadavres fouillés") and not has("Résumé") and not has("Butin"))
+C.press("Or %(HV%)"); same(listed(), "Bête1 Bête2 Troll Bête3 Bête4 Bête5 Bête6 Bête7", "back to front"); C.press("Or %(HV%)"); assert((listed():find("^Antu'sul")))
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0, "nothing to delete")
 assert(has("Zul'Farrak, Tanaris") or has("Tanaris, Zul'Farrak")); assert(has("Bâton × 2") and has("Pièces") and has("Où") and has("Ce qu'il a donné"))
-local x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
-press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and has(money(450) .. " par cadavre"))
+local x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Moins de 10 cadavres : trop peu pour une moyenne.")
+press("Bête9"); assert(has("20 cadavres fouillés") and has(money(9000)) and C.line(money(450) .. " par cadavre"))
 -- The detail starts right under the corpses: there are no tabs
 local _, corpses = C.find("20 cadavres fouillés"); local _, below = C.find("Or estimé avec HV"); assert(below - corpses < 40)
 -- Orders, pages; the chosen one stays
@@ -69,7 +72,7 @@ press("Sessions"); assert(not has(".* cadavres fouillés")); press("Ennemis"); a
 -- Without any auction price: the vendor's, and a dash where a price would be
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 4, 3600, { noAH = true, from = { { npc = 8127, looted = 1 }, { npc = 7272, looted = 30 } }, items = { { link = T.link(10, "Bâton"), vendor = 1000 }, { link = T.link(11, "Dent"), vendor = 700 }, { link = T.link(12, "Heaume"), vendor = 50 } } }) }; ns.Run.changed(run); C.wait(10)
 press("Tous les farms", "Ennemis"); assert(has("—")); assert(C.find("Antu'sul", 2) or C.find("Troll", 2)); press("Troll"); assert(has("30 cadavres fouillés") and has("Vendeur"))
-x, y = C.find("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
+x, y = C.line("— par cadavre"); C.move(x, y); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV.")
 press("Antu'sul"); assert(has("1 cadavre fouillé")); same(C.find(money(11000), 3), nil, "vendor gold and its place, never as auction gold")
 press("Par cadavre"); same(listed(), "Troll Antu'sul")
 
