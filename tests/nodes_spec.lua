@@ -151,6 +151,10 @@ channels(true); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(valu
 
 -- The player changed one of them, then channels and turns it off: none of the others stays
 temp.SoftTargetInteract = nil; channels(true); C.wait(1); C.press(OFF); channels(false); C.wait(5); same(values(), DEFAULT); same(temporary(), 0); C.press(ON)
+-- The player raises one of them: it stays, and the others still give way
+temp.SoftTargetInteractRange, own.SoftTargetInteractRange = nil, "20"; channels(true); C.wait(1); channels(false); C.wait(3); same(values(), "3 20 2 1 1")
+channels(true); C.wait(1); same(values(), "1 20 0 0 1", "gives way again"); channels(false); C.wait(3); same(values(), "3 20 2 1 1")
+own.SoftTargetInteractRange = "10"; channels(true); C.wait(1); channels(false); C.wait(3); same(values(), SET)
 -- Another channel within the delay: the player's values stay until its end
 channels(true); C.wait(1); channels(false); C.wait(1); channels(true); C.wait(5); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 

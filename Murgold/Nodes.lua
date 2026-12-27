@@ -122,12 +122,14 @@ function Nodes.sync()
         if now and now < least then
             C_CVar.SetTempCVar(name, tostring(least))
             set[name] = true
+        elseif now and now > least then
+            set[name] = nil -- raised by the player or another addon since: no longer the one from here
         end
     end
 end
 
 for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "VARIABLES_LOADED", "INPUT_DEVICE_INTERFACE_TRANSITION", "PLAYER_LOGOUT" }) do events:RegisterEvent(name) end
--- From the start: Blackthornes_Farmer reads the settings at a cast too, and listens from the login on.
+-- From the start, to hear of a cast before Blackthornes_Farmer, which reads the settings then and listens from the login on. The order is assumed: the game does not document it.
 for _, name in ipairs({ "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }) do events:RegisterUnitEvent(name, "player") end
 events:SetScript("OnEvent", function(_, event, login, reload)
     if event == "PLAYER_LOGOUT" then
