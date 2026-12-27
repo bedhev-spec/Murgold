@@ -154,6 +154,7 @@ do
     for _, one in ipairs({ { 3000, 0 }, { 0, 3000 }, { 150, 20 } }) do assert(math.abs(tallest(one[1], one[2]) - full) < 1, one[1]) end
     local _, marks = tallest(3000, 3000); assert(marks["20s"] or marks["25s"] or marks["30s"], "silver"); assert(tallest(20, 0) < full / 2 and tallest(20, 0) > 0, "a few copper stay small")
     local high; high, marks = tallest(0, 0); same(high, 0); assert(marks["1g"], "nothing yet")
+    assert(tallest(500000, 0) > full * 1.5, "with much gold the empty side stays small")
     high, marks = tallest(50000, 100); assert(marks["5g"] or marks["4g"], "gold")
 end
 
