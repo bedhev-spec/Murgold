@@ -26,9 +26,9 @@ local all, who = ns.Finds.together({ second, first })
 same(told(all, function(one) return (one.item and one.item.link:match("Objet %d") or "coin") .. " x" .. one.count end), "Objet 1 x3 160, Objet 2 x3 150, Objet 3 x6 60, coin x16 16")
 same(told(who, function(one) return (one.boss and "*" or "") .. one.name .. " x" .. one.kills .. " " .. #one.items .. " " .. one.npc end), "Troll x10 0 1 167, *Chef x2 2 2 160, Ogre x2 0 3 9"); same(who[2].items[1].count, 3)
 
--- The page of the dungeon: both parts, the best first; no coin among the finds; the farms with a bar. No graph of two farms
+-- The page of the dungeon: both parts, the best first; no coin among the finds; the farms with a bar. Its graphs are under the list
 ns.State.set("page", "places"); State.set("place", ns.Run.spot(first))
-assert(has("Meilleures trouvailles ici") and has("Qui rapporte ici") and has("Derniers farms") and not has("Farm par farm") and not has("Pièces"))
+assert(has("Meilleures trouvailles ici") and has("Qui rapporte ici") and has("Derniers farms") and has("Farm par farm") and not has("Pièces"))
 assert(C.line("Objet 1 × 3") and C.line("Objet 3 × 6") and C.line("Troll × 10") and C.line("Chef × 2") and C.line("Ogre × 2")); assert(at("Objet 1")[2] < at("Objet 2")[2] and at("Objet 3")[2] < at("Qui rapporte ici")[2] and at("Troll")[2] < at("Chef")[2] and at("Ogre")[2] < at("Derniers farms")[2]); assert(has("HV") and has(money(167)) and has(money(160)))
 C.move(C.find("Objet 1")); same(tooltip(), "[Objet 1]")
 -- A click on one who gives gold opens it, a click on a farm too
@@ -39,8 +39,8 @@ local old = made(1, 90, { 10, 1, 1, 1 }, { items = { { link = link(90, "Vieux"),
 assert(has("Objet 6") and not has("Objet 7") and has("Bête 6") and not has("Bête 7") and not has("Vieux") and has("Farm par farm")); MurgoldDB.runs[21] = nil; changed(); assert(has("Vieux"))
 -- Without auction prices the unit is the vendor. A farm that gave nothing
 MurgoldDB.runs = { made(1, 5, { 10, 1, 1, 1 }, { noAH = true }) }; changed(); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); assert(has("Vendeur") and C.line("Objet 1 100") == nil and has("Objet 1")); MurgoldDB.runs[1].ev, MurgoldDB.runs[1].boss = {}, {}; changed(); assert(has("Rien trouvé") and not has("Qui rapporte ici"))
--- Large, then its third farm is deleted: the graph goes, as nothing is left to compare
-MurgoldDB.runs = {}; for index = 1, 3 do MurgoldDB.runs[index] = made(index, 60 - index, { 10, 1, 1, 1 }) end; changed(); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); State.set("big", true); assert(has("Réduire")); ns.Farms.delete(MurgoldDB.runs[3]); ns.Window.draw(); same(State.big, false); assert(not has("Farm par farm"))
+-- Its third farm is deleted: the usual amount goes from the graph, as nothing is left to compare
+MurgoldDB.runs = {}; for index = 1, 3 do MurgoldDB.runs[index] = made(index, 60 - index, { 10, 1, 1, 1 }) end; changed(); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); MurgoldDB.byFarm = true; ns.Window.draw(); assert(has("Habituel")); ns.Farms.delete(MurgoldDB.runs[3]); ns.Window.draw(); assert(not has("Habituel") and has("2 derniers farms")); MurgoldDB.byFarm = nil
 
 -- An enemy: where, in the head when there is one place, as a list when there are more. Its coin has a picture too
 MurgoldDB.runs = { made(1, 5, { 10, 1, 1, 2, 20, 1, 0, 7 }) }; changed(); State.set("mob", 1); assert(right("ZF") and not has("Où")); assert(C.line("Objet 1 × 2") and has("Pièces")); C.move(C.find("Objet 1")); same(tooltip(), "[Objet 1]")

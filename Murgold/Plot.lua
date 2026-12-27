@@ -8,10 +8,11 @@ ns.Plot = Plot
 local SMALL = { width = 345, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = 1024, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
 local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
+local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 200, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
-Plot.SMALL, Plot.BIG, Plot.BAR, Plot.NAMED = SMALL, BIG, BAR, NAMED
+Plot.SMALL, Plot.BIG, Plot.BAR, Plot.WIDE, Plot.NAMED = SMALL, BIG, BAR, WIDE, NAMED
 
 -- Round amounts between low and high.
 local function ticks(low, high, want)
@@ -60,7 +61,7 @@ function Plot.new(c, x, y, size, height, top, right, low, high, length)
 end
 
 function Plot.times(p)
-    local length, marks = p.length, { 0, .5, 1 }
+    local length, marks = p.length, p.size.times or { 0, .5, 1 }
     if p.size == BIG then
         local step = 28800
         for _, minutes in ipairs({ 240, 120, 60, 30, 20, 15, 10, 5 }) do if length / (minutes * 60) <= 10 then step = minutes * 60 end end
@@ -75,17 +76,19 @@ end
 -- A line in steps. points: time, copper, time, copper... in order of time. Rises closer than LINE are drawn as one, and rises
 -- under a pixel wait for the next: a long farm has thousands.
 -- p.start: what it has before the first point. paint(copper) names the colour; wash: how strong the ground between the line and zero is.
-function Plot.steps(p, points, level, paint, wash)
+-- look: { thick, alpha, stop = the time where the line ends }, each may be nil.
+function Plot.steps(p, points, level, paint, wash, look)
     local c, zero = p.c, p.y(0)
+    local thick, alpha = look and look.thick or LINE, look and look.alpha
     local at, value = p.left, p.start or 0
     local function flat(to)
         local y = p.y(value)
-        c:rect(at, y - LINE / 2, to - at, LINE, paint(value), level)
+        c:rect(at, y - thick / 2, to - at, thick, paint(value), level, alpha)
         if wash then c:rect(at, math.min(y, zero), to - at, math.abs(y - zero), paint(value), 3, wash) end
     end
     local function rise(x, from, to)
         local y1, y2 = p.y(math.max(from, to)), p.y(math.min(from, to))
-        c:rect(x - LINE / 2, y1 - LINE / 2, LINE, y2 - y1 + LINE, paint(from + to), level)
+        c:rect(x - thick / 2, y1 - thick / 2, thick, y2 - y1 + thick, paint(from + to), level, alpha)
     end
     local i = 1
     while points[i] do
@@ -104,7 +107,7 @@ function Plot.steps(p, points, level, paint, wash)
         end
         i = i + 2
     end
-    flat(p.x(p.length))
+    flat(p.x(look and look.stop or p.length))
 end
 
 -- Value of a line at a time.

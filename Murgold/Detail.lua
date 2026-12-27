@@ -52,22 +52,12 @@ function Detail.build(parent)
     empty:SetPoint("CENTER", 0, 60)
 end
 
--- The periods as small buttons, the last one ends where the page ends.
+-- The periods, the last one ends where the page ends.
 local function periods(c)
     c:text("Période", 0, at.about, 13, "body")
-    local x, y, height = WIDTH, at.about - 11, 21
-    for i = #ns.History.SPANS, 1, -1 do
-        local span, name = unpack(ns.History.SPANS[i])
-        local on, width = State.span == span, math.ceil(Plot.width(name, 13)) + 14
-        x = x - width
-        if on then c:rect(x, y, width, height, "mark", 0, .2) end
-        for _, side in ipairs({ { x, y, width, 1 }, { x, y + height - 1, width, 1 }, { x, y, 1, height }, { x + width - 1, y, 1, height } }) do
-            c:rect(side[1], side[2], side[3], side[4], on and "mark" or "muted", 1, on and .9 or .45)
-        end
-        c:text(name, x + width / 2, at.about, 13, on and "title" or "body", "CENTER")
-        c:area(x, y, width, height, function() State.set("span", span) end)
-        x = x - 5
-    end
+    local list = {}
+    for i, one in ipairs(ns.History.SPANS) do list[i] = { one[2], State.span == one[1], function() State.set("span", one[1]) end } end
+    ns.Blocks.choices(c, WIDTH, at.about, list, true)
 end
 
 local NONE = { mobs = "Choisis un ennemi dans la liste.", places = "Choisis un donjon dans la liste." }

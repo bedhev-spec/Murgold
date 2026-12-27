@@ -1,11 +1,17 @@
--- The farms of one dungeon as bars, the oldest at the left: auction gold per hour, and the usual amount as a line.
+-- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour, the oldest at the left.
 local _, ns = ...
-local Plot, Run, Text, money = ns.Plot, ns.Run, ns.Text, ns.Prices.money
+local Canvas, Plot, Blocks, Run, State, Text, money = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.State, ns.Text, ns.Prices.money
+local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
 
-local SMALL, BIG = 40, 200 -- farms shown: the latest that count
+local LINES, BARS = 10, 40 -- farms shown: the latest that count
 local CUT = 3 -- times the usual amount: one lucky farm must not flatten the others
+local SLOTS = 6 -- at least: one farm alone is no wall
+local NAMED = 12 -- farms, at most, with their amount above
+local LEFT, TOP = 14, 331 -- of the line above
+
+local canvas
 
 -- The item that gave the most of a farm: name, auction gold. Nil when it is no more than a quarter of it.
 local function best(run)
@@ -16,35 +22,93 @@ local function best(run)
     if gold > sum.ah / 4 then return Text.item(run.items[top]), gold end
 end
 
--- of: a line of Dungeons with enough farms to compare. Those that count are the newest first.
-function DungeonGraph.draw(c, x, y, of, big)
-    local size, height, farms = big and Plot.BIG or Plot.SMALL, big and Plot.BIG.height or 142, of.counted
-    local count, usual = math.min(#farms, big and BIG or SMALL), of.usual.rate
+-- The auction gold of a farm over its time, as the points of Plot.steps, and the most it had.
+local function curve(run)
+    local points, gold, peak = {}, 0, 0
+    for i = 1, #run.ev, 4 do
+        local _, ah = Run.value(run, run.ev[i + 2], run.ev[i + 3])
+        gold = gold + ah
+        peak = math.max(peak, gold)
+        points[#points + 1], points[#points + 2] = run.ev[i], gold
+    end
+    return { run = run, points = points, gold = gold, peak = peak }
+end
+
+local THIN = { thick = 1, alpha = .38 }
+local function lines(c, x, y, of)
+    local list, top, length, high = {}, 1, 1, 100
+    for i = 1, math.min(#of.counted, LINES) do
+        local one = curve(of.counted[i])
+        list[i], length, high = one, math.max(length, one.run.seconds), math.max(high, one.peak)
+        if one.gold > list[top].gold then top = i end
+    end
+    local p = Plot.new(c, x, y, SIZE, SIZE.height, 14, SIZE.right, 0, high * 1.06, length)
+    Plot.times(p)
+    local last, first = list[1], top > 1 and list[top] or nil
+    for _, boss in ipairs(last.run.boss) do
+        local at = p.x(math.min(boss.t, length))
+        c:rect(at, p.top, 1, p.bottom - p.top, "flag", 2)
+        c:badge(at - 7, p.top - 14, 14)
+    end
+    for _, one in ipairs(list) do
+        local color, look = "caption", THIN
+        if one == last then color, look = "ah", {} elseif one == first then color, look = "gain", {} end
+        look.stop = one.run.seconds
+        Plot.steps(p, one.points, one == last and 6 or one == first and 5 or 4, function() return color end, nil, look)
+    end
+    Plot.hover(p, function(t, add)
+        for _, boss in ipairs(last.run.boss) do
+            if math.abs(math.min(boss.t, length) - t) < length * .012 then
+                GameTooltip:AddLine(boss.name or "Boss")
+                break
+            end
+        end
+        local now, before = Plot.at(last.points, t), first and Plot.at(first.points, t)
+        add("Temps", Text.duration(t))
+        add("Dernier, " .. Text.day(last.run.start), money(now))
+        if first then add("Meilleur, " .. Text.day(first.run.start), money(before)) end
+        return t, { { now, "ah" }, first and { before, "gain" } or nil }
+    end)
+    local key, others = { { "ah", "Dernier" } }, #list - (first and 2 or 1)
+    if first then key[2] = { "gain", "Meilleur" } end
+    if others > 0 then key[#key + 1] = { "caption", others > 1 and "Les autres" or "L'autre" } end
+    return key
+end
+
+local function bars(c, x, y, of)
+    local farms = of.counted
+    local count, usual = math.min(#farms, BARS), of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
-    local rates, top, several = {}, 0, false
+    local rates, names, amounts, top, several, day, amount = {}, {}, {}, 0, false, 0, 0
     for i = 1, count do
-        rates[i] = Run.rate(Run.totals(at(i)).ah, at(i).seconds)
-        top = math.max(top, rates[i])
-        several = several or at(i).guid ~= at(1).guid
+        local run = at(i)
+        rates[i], names[i] = Run.rate(Run.totals(run).ah, run.seconds), Text.day(run.start)
+        amounts[i] = money(rates[i] < 100 and rates[i] or math.floor(rates[i] / 100) * 100)
+        top, several = math.max(top, rates[i]), several or run.guid ~= at(1).guid
+        day, amount = math.max(day, Plot.width(names[i], SIZE.font)), math.max(amount, Plot.width(amounts[i], SIZE.font))
     end
     if usual > 0 then top = math.min(top, usual * CUT) end
-    local p = Plot.new(c, x, y, size, height, 12, size.right, 0, math.max(top, 100) * 1.04, count)
-    local bar = math.min(big and 20 or 7, (p.right - p.left) / count * .75)
+    local p = Plot.new(c, x, y, SIZE, SIZE.height, 14, SIZE.right, 0, math.max(top, 100) * (count <= NAMED and 1.18 or 1.08), math.max(count, SLOTS))
+    local room = (p.right - p.left) / p.length
+    local bar, told = math.min(46, room * .62), count <= NAMED and amount + 4 <= room
     local first = count - of.usual.count + 1 -- of those that make the usual amount
     p.thick = bar + 2
-    local step, named = math.max(1, math.ceil((count - 1) / (big and 10 or 3))), nil -- between two names, from the right
+    local step, named = math.max(1, math.ceil((day + 4 + math.max(0, day - room) / 2) / room)), nil -- between two names, from the right; the last one is moved to stay inside
     for i = count, 1, -1 do
         local middle, high = p.x(i - .5), p.y(math.min(rates[i], top))
-        c:rect(middle - bar / 2, high, bar, p.bottom - high, "ah", 3, i < first and .4 or 1)
-        if rates[i] > top then c:glyph("down", middle - 4, high - 10, 8, "caption") end
+        c:rect(middle - bar / 2, high, bar, p.bottom - high, "ah", 3, i == count and 1 or i < first and .35 or .6)
+        if told and rates[i] > 0 then c:number(amounts[i], middle, high - 9, SIZE.font, "text", "CENTER") end
+        if rates[i] > top then c:glyph("down", middle - 4, high - (told and 25 or 10), 8, "caption") end
         if (count - i) % step == 0 then
-            local name = Text.day(at(i).start)
-            local half = Plot.width(name, size.font) / 2
-            if name ~= named then c:text(name, math.max(p.left + half, math.min(p.right - half, middle)), p.foot, size.font, "muted", "CENTER") end
-            named = name
+            local half = Plot.width(names[i], SIZE.font) / 2
+            if names[i] ~= named then c:text(names[i], math.max(p.left + half, math.min(p.right - half, middle)), p.foot, SIZE.font, "muted", "CENTER") end
+            named = names[i]
         end
     end
-    c:rect(p.x(math.max(first, 1) - 1), p.y(usual) - 1, p.right - p.x(math.max(first, 1) - 1), 2, "text", 5)
+    if not of.few then
+        local from = p.x(math.max(first, 1) - 1)
+        c:rect(from, p.y(usual) - 1, p.x(count) - from, 2, "text", 5)
+    end
     Plot.hover(p, function(t, add)
         local index = math.min(count, math.floor(t) + 1)
         local run = at(index)
@@ -57,5 +121,40 @@ function DungeonGraph.draw(c, x, y, of, big)
         if item then add("Meilleur objet", item .. " " .. money(gold)) end
         return index - .5
     end)
-    return height
+    return { { "ah", "HV par heure", true }, not of.few and { "text", "Habituel" } or nil }
+end
+
+function DungeonGraph.build(parent)
+    canvas = Canvas.new(CreateFrame("Frame", nil, parent))
+    canvas.frame:SetPoint("TOPLEFT")
+    canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + SIZE.height)
+end
+
+-- Drawn again only when one of its farms changed: the window draws at each loot. The totals of a farm are a new table after each change in it.
+local drawn = {}
+local function changed(of)
+    local now = { MurgoldDB.byFarm or false }
+    for i = 1, math.min(#of.counted, BARS) do now[i + 1] = Run.totals(of.counted[i]) end
+    local same = #now == #drawn
+    for i = 1, #now do same = same and now[i] == drawn[i] end
+    drawn = now
+    return not same
+end
+
+-- of: a line of Dungeons, or nil when there is none to show.
+function DungeonGraph.show(of)
+    if not canvas then return end -- build failed, and said so
+    canvas.frame:SetShown(of ~= nil)
+    if not of or not changed(of) then return end
+    canvas:draw(function(c)
+        c:rect(LEFT, TOP, SIZE.width, 1, "columnLine")
+        if not of.usual then return c:text("Pas encore de graphique pour ce donjon.", LEFT + SIZE.width / 2, TOP + 100, 13, "muted", "CENTER") end
+        local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
+        local function pick(way) return function()
+            MurgoldDB.byFarm = way
+            State.changed()
+        end end
+        Blocks.choices(c, LEFT, TOP + 18, { { count > 1 and count .. " derniers farms" or "Dernier farm", not byFarm, pick(nil) }, { "Farm par farm", byFarm, pick(true) } })
+        Blocks.key((byFarm and bars or lines)(c, LEFT, TOP + 30, of))(c, LEFT + SIZE.width, TOP + 18)
+    end)
 end
