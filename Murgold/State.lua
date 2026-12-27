@@ -80,10 +80,12 @@ function State.set(field, value)
             State.find.places = nil -- the search would hide it
             toPlace()
         end
-    elseif field == "run" and State.page == "places" then -- a farm of the dungeon: the list always has what the detail shows
-        toFarm()
+    elseif field == "run" then -- the list always has what the detail shows
+        if State.page == "places" then toFarm() else turn(State.farms(State.page), function(one) return one == value end) end
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
-    elseif field == "ses" then State.sesTab, State.all = "one", false end
+    elseif field == "ses" then State.sesTab, State.all = "one", false
+        turn(State.sessions(), function(one) return one == value end)
+    end
     State.changed()
 end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
