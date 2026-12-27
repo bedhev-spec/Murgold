@@ -66,7 +66,7 @@ local function load_(login)
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
-        "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
+        "MapArt", "RouteMap", "WayPage", "FarmPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window",
         "Commands",
     }) do

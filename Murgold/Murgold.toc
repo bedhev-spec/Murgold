@@ -51,8 +51,8 @@ Nodes.lua
 # The pages of the window
 MapArt.lua
 RouteMap.lua
-FarmPage.lua
 WayPage.lua
+FarmPage.lua
 EnemyPage.lua
 DungeonGraph.lua
 DungeonPage.lua

@@ -1,4 +1,4 @@
--- The third tab of a farm: the route on its map, the time per zone, the bosses. Run from the repository root: python tests/run_tests.py
+-- The way of a farm on its map, over its loot: the route, the time per zone, where the gold fell. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has, tooltip, farm, world, HOUR = T.C, T.same, T.has, T.tooltip, T.farm, T.world, T.HOUR
@@ -60,67 +60,80 @@ MurgoldDB.runs = {
     farm(4, "Nulle part", "world", 2, 600, { zones = { [5] = 600 }, path = { { map = 5, points = route() } } }),
 }
 MurgoldDB.runs[2].path = nil
-ns.open(); C.press("Tous les farms"); C.press("Tanaris"); assert(has("Trajet") and not has("Boss")); C.press("Trajet")
+ns.open(); C.press("Tous les farms"); C.press("Tanaris"); assert(not has("Trajet") and not has("Boss"), "two tabs"); C.press("Butin")
 local function map() local found; C.each(function(one) if one.tiles then found = one end end) return found end
 local function lines() local n = 0; C.each(function(one) if one.kind == "Line" and one.thick == 2 then n = n + 1 end end) return n end
 local function shownTiles() local n = 0; for _, tile in ipairs(map().tiles) do if tile.shown then n = n + 1 end end return n end
-assert(has("Cratère d'Un'Goro") and has("Entrée") and has("Fin") and not has("Départ"), "the longest zone"); same(lines(), 1); same(shownTiles(), 12)
-assert(has("43 min") and has("17 min") and has("Temps par zone"))
-local names = {}; C.each(function(one) if one.kind == "FontString" and (one.text == "Tanaris" or one.text == "Cratère d'Un'Goro") and C.box(one)[2] > C.box(map())[2] + 200 then names[#names + 1] = one.text end end)
-same(table.concat(names, " "), "Cratère d'Un'Goro Tanaris", "the longest time first"); same(select(2, table.concat(C.texts(), "\n"):gsub("Durotar\n", "")), 1, "10 seconds are not worth a line")
+assert(has("Cratère d'Un'Goro 43 min") and has("Tanaris 17 min") and has("Entrée") and has("Fin") and not has("Départ"), "the longest zone"); same(lines(), 1); same(shownTiles(), 12)
+assert(C.box(map())[2] < T.at("Qui a rapporté")[2], "over the loot"); same(select(2, table.concat(C.texts(), "\n"):gsub("Durotar\n", "")), 1, "a zone without a route has no name here")
 local box = C.box(map()); same(box[3], 329); same(math.floor(box[4]), math.floor(327 * 668 / 1002) + 2)
-C.press("Tanaris", 3); same(lines(), 2); same(shownTiles(), 15); assert(has("Départ") and has("Sortie") and not has("Fin"))
+C.press("Tanaris 17 min"); same(lines(), 2); same(shownTiles(), 15); assert(has("Départ") and has("Sortie") and not has("Fin"))
 -- The route is where the character walked: the first mark on its place, inside the map
 local x, y = C.find("Départ"); assert(x > box[1] and x < box[1] + box[3] and y > box[2] and y < box[2] + box[4])
 -- Nothing is drawn again without a change
 local art, draws = ns.MapArt.each, 0; ns.MapArt.each = function(...) draws = draws + 1; return art(...) end
 local thin = Path.lines; local reads = 0; Path.lines = function(...) reads = reads + 1; return thin(...) end
 C.wait(10); C.wait(10); same(draws + reads, 0, "the same map and route")
-C.press("Cratère d'Un'Goro", 1); same(draws, 1); same(reads, 1); ns.MapArt.each, Path.lines = art, thin
+C.press("Cratère d'Un'Goro 43 min"); same(draws, 1); same(reads, 1); ns.MapArt.each, Path.lines = art, thin
 
 -- Another farm with the same route on the same map is still another farm
 local twin = farm(5, "Tanaris 2", "world", 1, 3600, { zones = { [1449] = 50 }, path = { { map = 1446, points = "" }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } } })
 MurgoldDB.runs[5] = twin; local function start() local found; C.each(function(one) if one.kind == "Line" and one.thick == 2 then found = one.from[3] end end) return math.floor(found) end
-local old = start(); C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Trajet"); assert(old ~= start()); MurgoldDB.runs[5] = nil
+local old = start(); C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Butin"); assert(old ~= start()); MurgoldDB.runs[5] = nil
 -- Two zones of one farm with as many lines: each has its own
 twin.zones, twin.path = { [1446] = 90, [1449] = 80 }, { { map = 1446, 0, 1000, 1000, 3, 1500, 1000 }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } }; MurgoldDB.runs[5] = twin; ns.Run.changed(twin)
-C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Trajet"); C.press("Cratère d'Un'Goro"); old = start(); assert(ns.State.zone.run == twin); C.press("Tanaris", 2); assert(old ~= start(), "the lines of the other zone")
+C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Butin"); C.press("Cratère d'Un'Goro 1 min"); old = start(); assert(ns.State.zone.run == twin); C.press("Tanaris 2 min"); assert(old ~= start(), "the lines of the other zone")
 C.press("Résumé"); ns.State.delete(); same(ns.State.zone, nil, "a deleted farm is not kept in memory"); assert(MurgoldDB.runs[5] == nil)
 -- The word of a place at the right edge is written to its left; the tiles are as small as the map
-MurgoldDB.runs[1].path[2] = { map = 1449, 0, 9900, 5000, 3, 9500, 5000 }; C.press("Tanaris"); C.press("Trajet"); local mx, _, mark = C.find("Entrée"); local edge = C.box(map()); assert(mx + mark:GetStringWidth() / 2 < edge[1] + edge[3])
-C.press("Tanaris", 3); local low = 0; for _, tile in ipairs(map().tiles) do local b = C.box(tile); low = math.max(low, b[2] + b[4]) end; edge = C.box(map()); assert(low <= edge[2] + edge[4] and low > edge[2] + edge[4] - 3)
+MurgoldDB.runs[1].path[2] = { map = 1449, 0, 9900, 5000, 3, 9500, 5000 }; C.press("Tanaris"); C.press("Butin"); local mx, _, mark = C.find("Entrée"); local edge = C.box(map()); assert(mx + mark:GetStringWidth() / 2 < edge[1] + edge[3])
+C.press("Tanaris 17 min"); local low = 0; for _, tile in ipairs(map().tiles) do local b = C.box(tile); low = math.max(low, b[2] + b[4]) end; edge = C.box(map()); assert(low <= edge[2] + edge[4] and low > edge[2] + edge[4] - 3)
 
 -- No route, no time; then a zone without a picture: its number, a plain ground, the route
-C.press("Durotar"); C.press("Trajet"); assert(has("Pas de trajet noté.") and has("Moins d'une minute") and not map())
-C.press("Nulle part"); C.press("Trajet"); same(shownTiles(), 0); same(lines(), 2); assert(has("Zone #5") and has("Départ") and has("Fin")); same(math.floor(C.box(map())[4]), 220, "3 by 2")
+C.press("Durotar"); C.press("Butin"); assert(has("Qui a rapporté") and not map(), "the loot alone")
+C.press("Nulle part"); C.press("Butin"); same(shownTiles(), 0); same(lines(), 2); assert(not has("Zone #5.*") and has("Départ") and has("Fin")); same(math.floor(C.box(map())[4]), 220, "3 by 2")
 
 -- A farm in progress: its route grows on the screen, and its time too
-world.at = { .20, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Trajet"); assert(has("Ici"), "in progress"); same(lines(), 0)
+world.at = { .20, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Butin"); assert(has("Ici"), "in progress"); same(lines(), 0)
 world.at = { .22, .20 }; C.wait(3); world.at = { .24, .20 }; C.wait(3); C.wait(10); same(lines(), 2)
-C.wait(50); assert(has("1 min"), "time per zone of the farm in progress")
 local write, written = ns.Canvas.line, 0; ns.Canvas.line = function(...) written = written + 1; return write(...) end
 world.at = { .22, .20 }; C.wait(3); C.wait(10); same(written, 0, "back on the same way: no line is written again"); same(lines(), 2); world.at = { .22, .22 }; C.wait(3); C.wait(10); assert(written > 0); same(lines(), 3); ns.Canvas.line = write
 local real, veil, points = IsInInstance, {}, #ns.Recorder.current().path[1]; C.hidden[veil] = true
 IsInInstance = function() return veil end; world.at = { .30, .30 }; C.wait(6); same(#ns.Recorder.current().path[1], points, "no point while the game hides where this is"); IsInInstance = real; world.at = { .22, .22 }
-world.map, world.at = 1449, { .5, .5 }; C.wait(3); C.wait(10); assert(has("Cratère d'Un'Goro") and has("Entrée") and has("Ici"), "follows the player to the next zone")
+world.map, world.at = 1449, { .5, .5 }; C.wait(3); C.wait(10); assert(has("Tanaris 1 min") and has("Cratère d'Un'Goro") and has("Entrée") and has("Ici"), "follows the player to the next zone")
 local mine = ns.Recorder.current(); ns.Run.add(mine, 1, ns.Run.source(mine, 8127), 0, 5); world.map, world.at = nil, nil; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10)
 same(#MurgoldDB.runs, 5); same(#mine.path[1], 0); assert(mine.path[1].points:find("^%d+,2000,2000,%d+,2200,2000"), "saved as text"); MurgoldDB.runs[5] = nil
 
 -- More zones than fit on a line: they go on below, inside the detail
 local many = farm(6, "Voyage", "world", 1, 3600, { zones = {}, path = {} }); for i, id in ipairs({ 1446, 1449, 1411, 5, 6, 7 }) do many.path[i], many.zones[id] = { map = id, points = route() }, 100 * i end
-MurgoldDB.runs[#MurgoldDB.runs + 1] = many; C.press("Tous les farms"); C.press("Voyage"); C.press("Trajet"); local rows, wide = {}, C.box(map())
-for _, name in ipairs({ "Tanaris", "Cratère d'Un'Goro", "Durotar", "Zone #5", "Zone #6", "Zone #7" }) do local n = 1; while true do local _, _, w = C.find(name, n); if not w then break end; local b = C.box(w); if b[1] >= wide[1] and b[2] < wide[2] and b[2] > wide[2] - 60 then rows[math.floor(b[2])] = true; assert(b[1] + b[3] <= wide[1] + wide[3], name) end; n = n + 1 end end
+MurgoldDB.runs[#MurgoldDB.runs + 1] = many; C.press("Tous les farms"); C.press("Voyage"); C.press("Butin"); local rows, wide = {}, C.box(map())
+for _, name in ipairs({ "Tanaris", "Cratère d'Un'Goro", "Durotar", "Zone #5", "Zone #6", "Zone #7" }) do local n = 1; while true do local _, _, w = C.find(name .. " %d+ min", n); if not w then break end; local b = C.box(w); if b[1] >= wide[1] and b[2] < wide[2] and b[2] > wide[2] - 60 then rows[math.floor(b[2])] = true; assert(b[1] + b[3] <= wide[1] + wide[3], name) end; n = n + 1 end end
 local lineCount = 0; for _ in pairs(rows) do lineCount = lineCount + 1 end; same(lineCount, 2)
--- An old farm of a dungeon that still has a route shows its bosses
-many.kind = "dungeon"; C.press("Résumé"); C.press("Boss"); assert(has("Aucun boss tué.")); table.remove(MurgoldDB.runs)
+-- An old farm of a dungeon that still has a route has no map
+many.kind = "dungeon"; ns.Window.draw(); assert(has("Qui a rapporté") and not map()); table.remove(MurgoldDB.runs)
 
--- Bosses: when, who, and the gold that the enemy of that name gave after its kill
-MurgoldDB.npc[8127] = "Antu'sul"; MurgoldDB.runs[2].boss = { { t = 50, id = 595, name = "Antu'sul" }, { t = 500, id = 595, name = "Antu'sul" }, { t = 3725, id = 600, name = "Ukorz" }, { t = 4000, id = 601 } }
-C.press("Tous les farms"); C.press("Zul'Farrak"); assert(has("Boss") and not has("Trajet")); C.press("Boss")
-assert(has("00:50") and has("08:20") and has("1:02:05") and has("Ukorz"))
-local gold = {}; C.each(function(one) if one.kind == "FontString" and one.number and one.font == 14 and one.justify == "RIGHT" and C.box(one)[1] > 700 then gold[#gold + 1] = C.plain(one.text) end end)
-same(gold[1], "1g 00s", "coin at 60 s: first kill"); same(gold[2], "9g 50s", "staff at 600 s: second kill"); same(gold[3], "—"); same(gold[4], "—"); assert(C.find("Boss", 2))
-local bx, by = C.find("—", 1); C.move(bx, by); same(tooltip(), "Aucun butin noté pour ce boss.")
-MurgoldDB.runs[2].boss = {}; C.press("Résumé"); C.press("Boss"); assert(has("Aucun boss tué."))
+-- Where the character was at a time: the last point before it, the first one before the route starts, nothing without a route
+do
+    local at = Path.walk({ path = { { map = 1, points = "10,100,200,20,300,400" }, { map = 2, 30, 500, 600 } } })
+    local function is(t, ...) same(table.concat({ at(t) }, " "), table.concat({ ... }, " "), t) end
+    is(0, 1, 100, 200); is(19, 1, 100, 200); is(20, 1, 300, 400); is(29, 1, 300, 400); is(999, 2, 500, 600); is(20, 1, 300, 400); same(Path.walk({ path = {} })(5), nil); same(Path.walk({})(5), nil)
+end
+
+-- The gold on the map: a dot where it fell, the largest for the most; the three best finds beside their place, none over another or over a word
+local rich = farm(7, "Riche", "world", 1, 3600, { zones = { [1446] = 300, [1449] = 60 }, path = { { map = 1446, points = "0,5000,5000,100,5100,5000,200,9900,9900,300,2000,2000" }, { map = 1449, points = "400,5000,5000" } },
+    items = {}, ev = { 0, 1, 0, 100, 50, 1, 0, 300, 400, 1, 0, 9000 } })
+for i = 1, 5 do rich.items[i] = { link = T.link(20 + i, "Trouvaille " .. i), vendor = i * 1000 }; for _, v in ipairs({ i == 5 and 200 or 100, 1, i, 1 }) do rich.ev[#rich.ev + 1] = v end end
+rich.items[6] = { link = T.link(30, "Ailleurs"), vendor = 4500 }; for _, v in ipairs({ 450, 1, 6, 1 }) do rich.ev[#rich.ev + 1] = v end
+local spots, most, best = ns.Finds.places(rich, 1446); same(#spots, 2); same(spots[1][3], 400 + 10000); same(spots[2][3], 5000); same(most, 10400)
+same(#best, 2, "the third one is on the other map"); same(best[1][3].item, rich.items[4]); same(best[2][3].item, rich.items[5]); same(best[2][1] .. " " .. best[2][2], "9900 9900")
+MurgoldDB.runs[#MurgoldDB.runs + 1] = rich; ns.State.farm(rich); C.press("Butin"); C.press("Tanaris 5 min"); local ground = C.box(map())
+local function pins() local list = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 6 and C.box(w)[3] == 22 and C.box(w)[4] == 22 and C.box(w)[2] < ground[2] + ground[4] then list[#list + 1] = C.box(w) end end, map()); return list end
+local list = pins(); same(#list, 2); for i, pin in ipairs(list) do
+    assert(pin[1] >= ground[1] and pin[2] >= ground[2] and pin[1] + 22 <= ground[1] + ground[3] and pin[2] + 22 <= ground[2] + ground[4], "inside the map"); assert(i == 1 or math.abs(pin[1] - list[1][1]) >= 22 or math.abs(pin[2] - list[1][2]) >= 22)
+    for _, word in ipairs({ "Départ", "Sortie" }) do local b = T.at(word); assert(pin[1] >= b[1] + b[3] or pin[1] + 22 <= b[1] or pin[2] >= b[2] + b[4] or pin[2] + 22 <= b[2], word) end
+end
+C.move(list[1][1] + 11, list[1][2] + 11); same(tooltip(), "[Trouvaille 4] | 01:40 · 40s")
+-- A price that changes and a new loot are drawn, without a move
+ns.Run.swap(rich, rich.items[1]); local reads = 0; local lines_ = Path.lines; Path.lines = function(...) reads = reads + 1; return lines_(...) end; ns.Window.draw(); same(reads, 1); ns.Window.draw(); same(reads, 1); ns.Run.add(rich, 500, 1, 0, 5); ns.Window.draw(); same(reads, 2); Path.lines = lines_
+table.remove(MurgoldDB.runs)
 
 print("ok")

@@ -1,6 +1,6 @@
 -- The detail of one farm: summary, loot, its graph.
 local _, ns = ...
-local Blocks, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
+local Blocks, WayPage, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.WayPage, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
 local FarmPage = {}
 ns.FarmPage = FarmPage
@@ -123,7 +123,7 @@ end
 
 function FarmPage.loot(c)
     local mine, rest = ns.Gathered.split(State.run)
-    local y, ah, taken, killed = sources(c, -4), Farms.priced(State.run), next(mine.items), next(rest.items)
+    local y, ah, taken, killed = sources(c, State.run.kind == "world" and WayPage.draw(c) or -4), Farms.priced(State.run), next(mine.items), next(rest.items)
     local function part(y, text, of, alone) return rows(c, Blocks.title(c, y, text, nil, not alone and money(ah and of.ah or of.vendor)), of) end
     if taken then y = part(y, "Récolte et coffres", mine) + 4 end
     if killed then y = part(y, taken and "Ennemis et autres" or "Tout le butin", rest, not taken) end

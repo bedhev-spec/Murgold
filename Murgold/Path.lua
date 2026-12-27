@@ -37,9 +37,9 @@ end
 
 local function each(part, fn)
     if part.points then
-        for x, y in part.points:gmatch("%d+,(%-?%d+),(%-?%d+)") do fn(tonumber(x), tonumber(y)) end
+        for t, x, y in part.points:gmatch("(%d+),(%-?%d+),(%-?%d+)") do fn(tonumber(x), tonumber(y), tonumber(t)) end
     else
-        for i = 1, #part, 3 do fn(part[i + 1], part[i + 2]) end
+        for i = 1, #part, 3 do fn(part[i + 1], part[i + 2], part[i]) end
     end
 end
 
@@ -65,4 +65,15 @@ function Path.lines(run, map)
         end
     end
     return lines, first, last
+end
+
+-- Where the character was: a function that gives the map, x and y at a time; quick when the times rise. Before the first point: that point.
+function Path.walk(run)
+    local list, at = {}, 1
+    for _, part in ipairs(run.path or {}) do each(part, function(x, y, t) list[#list + 1] = { t, part.map, x, y } end) end
+    return function(t)
+        if list[at] and t < list[at][1] then at = 1 end
+        while list[at + 1] and list[at + 1][1] <= t do at = at + 1 end
+        if list[at] then return unpack(list[at], 2, 4) end
+    end
 end

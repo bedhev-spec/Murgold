@@ -67,6 +67,6 @@ end
 
 -- On the screen: his gold beside his name as the game wrote it
 MurgoldDB.runs = { run({ herod(500, "Hérode") }, { 9, 1, 0 }, { 10, TRASH, 0, 5, 512, HEROD, 0, 7000 }) }
-ns.open(); C.press("Tous les farms"); C.press("Monastère"); C.press("Boss"); assert(has("Hérode") and has("70s") and not has("—"))
+ns.open(); C.press("Tous les farms"); C.press("Monastère"); C.press("Butin"); assert(has("Hérode") and has("70s") and not has("—"))
 
 print("ok")

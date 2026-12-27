@@ -1,6 +1,6 @@
--- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, WayPage, SessionPage, EnemyPage or DungeonPage.
+-- The right side of the window: the card with its title, its tabs and the page shown, from FarmPage, SessionPage, EnemyPage or DungeonPage.
 local _, ns = ...
-local Skin, Controls, Canvas, Plot, State, FarmPage, WayPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.WayPage, ns.SessionPage, ns.EnemyPage
+local Skin, Controls, Canvas, Plot, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
 local DungeonPage, Dungeons, Run = ns.DungeonPage, ns.Dungeons, ns.Run
 local Detail = {}
@@ -9,12 +9,12 @@ ns.Detail = Detail
 local WIDTH = ns.Blocks.WIDTH
 local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- its top, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
-local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, way = WayPage.draw }
+local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
 
 local pane, view, head, body, bin, gate, empty
 local at -- heights of the theme
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" }, { "way", "Trajet", "world" }, { "way", "Boss", "dungeon" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
+local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
@@ -38,8 +38,8 @@ function Detail.build(parent)
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
             b:SetPoint("TOPLEFT", 15 + x, -at.tabs)
-            if one_[3] ~= "world" then x = x + b:GetWidth() end -- the next one takes the same place
-            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1], kind = one_[3] }
+            x = x + b:GetWidth()
+            tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
         end
     end
     view = Controls.scroll(pane, WIDTH, 100)
@@ -116,7 +116,7 @@ function Detail.draw()
         end
     end)
     for _, one in ipairs(tabs) do
-        local mine = not alone and (one.field == "sesTab") == onSessions and (not one.kind or one.kind == of.kind)
+        local mine = not alone and (one.field == "sesTab") == onSessions
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
