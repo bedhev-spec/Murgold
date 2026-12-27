@@ -58,10 +58,10 @@ local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find
 local function over(t) C.move(left + 38 + t * (329 - 38 - 8), gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)
 -- Its scale is the gold of the farm, in silver below 1g; an empty farm keeps an axis of 1g
-local plain = run.ev; local function scale(copper) run.ev = copper and { 60, 1, 0, copper } or {}; ns.Run.changed(MurgoldDB.runs); ns.Window.draw() end
+local plain = run.ev; local function scale(copper) run.ev = copper and { 60, 1, 0, copper } or {}; ns.Run.changed(run); ns.Window.draw() end
 local function high(mark) return (at("0")[2] - at(mark)[2]) / (at("0")[2] - at("Or au cours du farm")[2]) end
-scale(794); assert(high("5s") > .4 and not has("1g") and not has("0,5g"), "8 silver"); scale(150); assert(high("1s") > .4); scale(3); assert(high("1s") > .6, "not less than 1s"); scale(5000); assert(has("20s") and high("40s") > .5); scale(9999); assert(has("0,5g") and high("1g") > .6)
-scale(20000); assert(high("2g") > .6 and has("1g")); scale(); assert(high("1g") > .6 and has("0,5g")); run.ev = plain; ns.Run.changed(MurgoldDB.runs); ns.Window.draw()
+scale(794); assert(high("5s") > .4 and not has("1g") and not has("0,5g"), "8 silver"); scale(150); assert(high("1s") > .4); scale(3); assert(high("1s") > .6, "not less than 1s"); scale(5000); assert(has("20s") and high("40s") > .5); scale(9000); assert(high("50s") > .4 and not has("0,5g")); scale(9999); assert(has("0,5g") and high("1g") > .6)
+scale(20000); assert(high("2g") > .6 and has("1g")); scale(); assert(high("1g") > .6 and has("0,5g")); run.ev = plain; ns.Run.changed(run); ns.Window.draw()
 -- Two bosses close to each other: their names on two rows of the large view
 C.click(left + 100, gy + 60); assert(math.abs(at("Archaedas")[2] - at("Ironaya")[2]) >= 17, "one above the other")
 local wide = select(3, C.find("Réduire")).parent.parent.level
