@@ -18,7 +18,7 @@ Modern.head = 9
 Modern.badge = { 58, 53, -36 }
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
-Modern.page = { side = { 11, -8, 6 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 378, 0 } }
+Modern.page = { side = { 11, -8, 6 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }

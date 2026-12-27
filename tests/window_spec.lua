@@ -11,6 +11,8 @@ SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session
 C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
+-- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
+for screen, scale in pairs({ [1366] = 1, [1229] = 1229 / 1330, [1024] = 1024 / 1330 }) do UIParent.GetWidth, UIParent.GetHeight = function() return screen end, function() return 768 end; ns.open(); same(MurgoldWindow.w, 1300); same(MurgoldWindow.scale, scale, screen); C.escape() end; UIParent.GetWidth, UIParent.GetHeight = nil, nil
 
 -- Farms and sessions of two characters
 C.fire("PLAYER_LOGOUT")
@@ -75,7 +77,7 @@ assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure
 assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
 C.press("Butin"); assert(at("Qui a rapporté")[2] < at("Antu'sul")[2] and at("Antu'sul")[2] < at("Zombie de Zul'Farrak")[2] and at("Zombie de Zul'Farrak")[2] < at("Récolte et coffres")[2] and C.line("Zombie de Zul'Farrak × 9"))
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
-same(#bars, 4); same(bars[1][3], 345, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(345 * 1400 / 105000 + .5))); same(bars[3][3], 1, "a boss without loot"); for i, name in ipairs({ "Antu'sul", "Zombie de Zul'Farrak", "Theka", "Ukorz Scalpessable" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 11) < 1, "behind its name") end; C.press("Résumé")
+same(#bars, 4); same(bars[1][3], 385, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(385 * 1400 / 105000 + .5))); same(bars[3][3], 1, "a boss without loot"); for i, name in ipairs({ "Antu'sul", "Zombie de Zul'Farrak", "Theka", "Ukorz Scalpessable" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 11) < 1, "behind its name") end; C.press("Résumé")
 -- Less than five minutes, and Auctionator not there
 C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
 -- The usual gold of a place: farms before this one, alone

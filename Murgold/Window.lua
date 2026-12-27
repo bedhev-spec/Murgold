@@ -5,8 +5,8 @@ local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Se
 local Window = {}
 ns.Window = Window
 
-local WIDTH = 1260
-local LEFT, MIDDLE, RIGHT = 184, 686, 378 -- widths of the three parts
+local LEFT, MIDDLE, RIGHT = 184, 686, Skin.SIDE -- widths of the three parts
+local WIDTH = LEFT + MIDDLE + RIGHT + 12
 local BODY, FOOT = 610, 30 -- height of the parts and of the bottom line; the one of the head is in the theme
 local LIVE = 2 -- seconds between two looks at what is in progress
 local CALM = 10 -- seconds between two drawings when only the time passed

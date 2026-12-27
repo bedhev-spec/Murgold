@@ -107,7 +107,7 @@ MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les per
 MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.open["Player-3"] = nil
 MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()
 -- From one long page to the other: at its top, and the line under the tabs goes with them
-local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 345 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
+local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 385 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
 same(under(), 1); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Tous les personnages"); same(view.offset, 0); same(under(), 0); C.wait(1); C.press("Revenir à la session"); same(State.sesTab, "days"); C.wait(1)
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
@@ -139,7 +139,7 @@ assert(marks():find(" 80g 85g 90g 95g 100g ", 1, true), marks()); local _, top =
 at(today, session(ME, today - 19 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
 -- The bars: never wide, the last one named; a first evening shows hours
 local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.gain[1] and w.color[2] == color.gain[2] and w.h ~= 9 then wide = math.max(wide, w.w) end end, MurgoldWindow); return wide end; same(widest(), 7); assert(select(2, table.concat(C.texts(), "\n"):gsub("26 déc%.", "")) >= 2, "today ends both graphs")
-at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 4.6, "five years of months do not touch: " .. widest())
+at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 5.1, "five years of months do not touch: " .. widest())
 at(today); C.wait(7200); ns.open(); C.press("Toutes ses sessions"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
 -- Days of a few silver fill the graph too, with silver on the axis; from 1g on the axis is in gold
@@ -166,7 +166,7 @@ for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     for _, graph in ipairs({ "gold", "bars" }) do for _, big in ipairs({ false, true }) do
         State = ns.State; State.graph = graph; State.set("big", big)
         local title = graph == "gold" and "Or du personnage" or C.find("Par jour") and "Par jour" or C.find("Par semaine") and "Par semaine" or "Par mois"
-        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1024 or 345), big and 490 or 160, ty
+        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1064 or 385), big and 490 or 160, ty
         local names = {}
         C.each(function(w)
             local b = (w.kind == "Texture" and w.color or w.kind == "FontString" and w.text ~= "") and C.box(w)

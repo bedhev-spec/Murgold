@@ -89,7 +89,7 @@ local function lines() local n = 0; C.each(function(one) if one.kind == "Line" a
 local function shownTiles() local n = 0; for _, tile in ipairs(map().tiles) do if tile.shown then n = n + 1 end end return n end
 assert(has("Cratère d'Un'Goro 43 min") and has("Tanaris 17 min") and has("Entrée") and has("Fin") and not has("Départ"), "the longest zone"); same(lines(), 1); same(shownTiles(), 4, "three times closer: the tiles around it")
 assert(C.box(map())[2] < T.at("Qui a rapporté")[2], "over the loot"); same(select(2, table.concat(C.texts(), "\n"):gsub("Durotar\n", "")), 1, "a zone without a route has no name here")
-local box = C.box(map()); same(box[3], 345); same(math.floor(box[4]), math.ceil(343 * 668 / 1002) + 2)
+local box = C.box(map()); same(box[3], 385); same(math.floor(box[4] + .5), math.floor(383 * 668 / 1002 + .5) + 2)
 C.press("Tanaris 17 min"); same(lines(), 2); same(shownTiles(), 5); assert(has("Départ") and has("Sortie") and not has("Fin"))
 -- The route is where the character walked: the first mark on its place, inside the map
 local x, y = C.find("Départ"); assert(x > box[1] and x < box[1] + box[3] and y > box[2] and y < box[2] + box[4])
@@ -130,7 +130,7 @@ C.press("Tanaris 17 min"); local low = 0; for _, tile in ipairs(map().tiles) do 
 
 -- No route, no time; then a zone without a picture: its number, a plain ground, the route
 C.press("Durotar"); C.press("Butin"); assert(has("Qui a rapporté") and not map(), "the loot alone")
-C.press("Nulle part"); C.press("Butin"); same(shownTiles(), 0); same(lines(), 2); assert(not has("Zone #5.*") and has("Départ") and has("Fin")); same(math.floor(C.box(map())[4]), 231, "3 by 2")
+C.press("Nulle part"); C.press("Butin"); same(shownTiles(), 0); same(lines(), 2); assert(not has("Zone #5.*") and has("Départ") and has("Fin")); same(math.floor(C.box(map())[4]), 257, "3 by 2")
 
 local function near(got, want, why) assert(math.abs(got - want) < .02, (why or "") .. ": " .. got .. " instead of " .. want) end
 -- The view: all of the route with some room, three times closer at most, inside the zone, on a map up to a square for a tall route
@@ -144,26 +144,26 @@ do
         for _, tile in ipairs(map().tiles) do local b = tile.shown and C.box(tile); assert(not b or b[1] >= m[1] + .99 and b[2] >= m[2] + .99 and b[1] + b[3] <= m[1] + m[3] - .99 and b[2] + b[4] <= m[2] + m[4] - .49, "no tile over the edge") end
         return m[4] - 2, unpack(box)
     end
-    local high, left, top, right, bottom = look("0,5000,5000,9,5300,5000"); same(high, 229); near(right - left, .03 * 3 * 343, "three times"); near((left + right) / 2, 1 + 343 / 2, "in the middle"); near(top, 1 + 343 / 3, "in the middle")
+    local high, left, top, right, bottom = look("0,5000,5000,9,5300,5000"); same(high, 255); near(right - left, .03 * 3 * 383, "three times"); near((left + right) / 2, 1 + 383 / 2, "in the middle"); near(top, 1 + 383 / 3, "in the middle")
     -- Tall: the map grows as the route needs, then the zoom falls
     local function walk_(x1, y1, x2, y2) local n, list = math.ceil(math.max(math.abs(x2 - x1), math.abs(y2 - y1)) / 400), {}; for i = 0, n do list[#list + 1] = i * 9 .. "," .. math.floor(x1 + (x2 - x1) * i / n + .5) .. "," .. math.floor(y1 + (y2 - y1) * i / n + .5) end return table.concat(list, ",") end
-    high, left, top, right, bottom = look(walk_(5000, 3000, 5000, 6200)); same(high, math.floor(.32 * 3 * (343 * 2 / 3) + 36 + .5)); near(bottom - top, .32 * 3 * (343 * 2 / 3), "still three times"); assert(math.abs(top - 19) < .5 and math.abs(high + 2 - bottom - 19) < .5, "18 at the top and the bottom")
-    high, left, top, right, bottom = look(walk_(5000, 2000, 5000, 8000)); same(high, 343, "a square"); near(top, 19, "18 at the top"); near(bottom, 1 + 343 - 18, "and at the bottom")
-    high, left, top, right, bottom = look(walk_(2000, 5000, 8000, 5000)); same(high, 229); near(left, 19, "18 at the left"); near(right, 1 + 343 - 18, "and at the right")
+    high, left, top, right, bottom = look(walk_(5000, 3000, 5000, 6200)); same(high, math.floor(.32 * 3 * (383 * 2 / 3) + 36 + .5)); near(bottom - top, .32 * 3 * (383 * 2 / 3), "still three times"); assert(math.abs(top - 19) < .5 and math.abs(high + 2 - bottom - 19) < .5, "18 at the top and the bottom")
+    high, left, top, right, bottom = look(walk_(5000, 2000, 5000, 8000)); same(high, 383, "a square"); near(top, 19, "18 at the top"); near(bottom, 1 + 383 - 18, "and at the bottom")
+    high, left, top, right, bottom = look(walk_(2000, 5000, 8000, 5000)); same(high, 255); near(left, 19, "18 at the left"); near(right, 1 + 383 - 18, "and at the right")
     -- At a corner of the zone nothing of the outside shows; over the whole zone the picture is whole
-    high, left, top = look("0,100,100,9,400,100"); near(left, 1 + .01 * 3 * 343, "the left edge"); near(top, 1 + .01 * 3 * (343 * 2 / 3), "the top edge"); high, left, top, right, bottom = look("0,9600,9900,9,9900,9900"); near(right, 1 + .99 * 343 * 3 - 2 * 343, "the right edge"); near(bottom, 1 + .99 * (343 * 2 / 3) * 3 - 2 * (343 * 2 / 3), "the bottom edge")
-    high, left, top, right, bottom = look(walk_(100, 100, 9900, 9900)); same(high, 229); near(left, 1 + 3.43, "the whole zone"); near(bottom, 1 + .99 * (343 * 2 / 3), "the whole zone"); same(shownTiles(), 15)
+    high, left, top = look("0,100,100,9,400,100"); near(left, 1 + .01 * 3 * 383, "the left edge"); near(top, 1 + .01 * 3 * (383 * 2 / 3), "the top edge"); high, left, top, right, bottom = look("0,9600,9900,9,9900,9900"); near(right, 1 + .99 * 383 * 3 - 2 * 383, "the right edge"); near(bottom, 1 + .99 * (383 * 2 / 3) * 3 - 2 * (383 * 2 / 3), "the bottom edge")
+    high, left, top, right, bottom = look(walk_(100, 100, 9900, 9900)); same(high, 255); near(left, 1 + 3.83, "the whole zone"); near(bottom, 1 + .99 * (383 * 2 / 3), "the whole zone"); same(shownTiles(), 15)
     -- A place without a line counts too: gold can be there
-    high, left, top, right, bottom = look("0,5000,5000,9,5300,5000,20,5000,9000"); local x, y = C.find("Sortie"); local m = C.box(map()); assert(y > m[2] and y < m[2] + m[4]); same(high, math.floor(.4 * 3 * (343 * 2 / 3) + 36 + .5))
+    high, left, top, right, bottom = look("0,5000,5000,9,5300,5000,20,5000,9000"); local x, y = C.find("Sortie"); local m = C.box(map()); assert(y > m[2] and y < m[2] + m[4]); same(high, math.floor(.4 * 3 * (383 * 2 / 3) + 36 + .5))
     -- A part of the zone explored later is drawn in the same view
     look("0,5000,5000,9,5300,5000"); local seen, new = table.concat(map().view, " "), { textureWidth = 100, textureHeight = 100, offsetX = 500, offsetY = 300, fileDataIDs = { 77 } }; table.insert(world.explored[1446], new); ns.Window.draw()
     local found; for _, tile in ipairs(map().tiles) do found = found or tile.shown and tile.file == 77 end; assert(found, "explored later"); same(table.concat(map().view, " "), seen); table.remove(world.explored[1446])
     -- A route that ends where it started, and one that goes back up: its farthest places count
-    high, left, top, right, bottom = look(walk_(5000, 4000, 5000, 7000) .. "," .. walk_(5000, 7000, 7000, 5000) .. "," .. walk_(7000, 5000, 5000, 4000)); same(high, math.floor(.3 * 3 * (343 * 2 / 3) + 36 + .5)); assert(top > 18 and bottom < high - 16, bottom); near(right - left, .2 * 3 * 343)
+    high, left, top, right, bottom = look(walk_(5000, 4000, 5000, 7000) .. "," .. walk_(5000, 7000, 7000, 5000) .. "," .. walk_(7000, 5000, 5000, 4000)); same(high, math.floor(.3 * 3 * (383 * 2 / 3) + 36 + .5)); assert(top > 18 and bottom < high - 16, bottom); near(right - left, .2 * 3 * 383)
     -- A farm that ends while the map of a zone it left is shown
     local m = map(); m:show(one, 1446, "Départ", "Sortie", true); local size = m.view[4]; m:show(one, 1446, "Départ", "Sortie", false); assert(m.view[4] < size)
     -- Without a picture it is the same view on a plain ground
-    high, left, top, right, bottom = look(walk_(5000, 2000, 5000, 8000), "Zone #5 13 min"); same(high, 343); near(top, 19, "plain ground"); same(shownTiles(), 0)
+    high, left, top, right, bottom = look(walk_(5000, 2000, 5000, 8000), "Zone #5 13 min"); same(high, 383); near(top, 19, "plain ground"); same(shownTiles(), 0)
     table.remove(MurgoldDB.runs); C.press("Nulle part"); C.press("Butin")
 end
 
@@ -214,11 +214,11 @@ do
         local moves = 0
         for _ = 1, 12 do
             local old = view(); to(world.at[1] + by[1], world.at[2] + by[2]); if view() ~= old then moves = moves + 1 end
-            local v = map().view; assert((world.at[1] - v[1]) / v[3] * 343 >= 8 and (world.at[2] - v[2]) / v[3] * (343 * 2 / 3) >= 8, "never at the edge")
+            local v = map().view; assert((world.at[1] - v[1]) / v[3] * 383 >= 8 and (world.at[2] - v[2]) / v[3] * (383 * 2 / 3) >= 8, "never at the edge")
         end
         assert(moves >= 1, moves)
     end
-    first = view(); assert(map().view[3] > .69); to(.999, .999); same(view(), first, "a longer route at the other corner"); stop(); start(.60, .60); to(.60, .64); to(.60, .68); stop(); start(.60, .62); near(map().view[2] + map().view[4] / 2, .62, "not the view of the farm before")
+    first = view(); assert(map().view[3] > .68); to(.999, .999); same(view(), first, "a longer route at the other corner"); stop(); start(.60, .60); to(.60, .64); to(.60, .68); stop(); start(.60, .62); near(map().view[2] + map().view[4] / 2, .62, "not the view of the farm before")
     for i = 1, 9 do to(.60, .62 - i * .04) end; assert(map().view[4] / map().view[3] > 1.2, "a tall one")
     world.map, world.at = 1449, { .60, .50 }; C.wait(3); C.wait(10); near(map().view[4], 1 / 3, "the next zone"); near(map().view[2] + map().view[4] / 2, .50, "the next zone")
     -- The zone the player chose keeps its view while the character goes over the border and back; at the end it is the exact one

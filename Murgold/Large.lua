@@ -20,7 +20,7 @@ function Large.draw()
         local title = c:text(graph.name, 20, 31, 25, "page")
         c:text(graph.about, 34 + title:GetStringWidth(), 33, 14, "caption")
         c:text(graph.title, 20, 81, 14, "heading")
-        graph.key(c, 1044, 81)
+        graph.key(c, 20 + ns.Plot.BIG.width, 81)
         graph.draw(c, 20, 96, true)
     end)
 end

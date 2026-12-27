@@ -5,7 +5,7 @@ local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
 local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
-local SIDE = 378 -- as wide as the detail
+local SIDE = Skin.SIDE
 local WORDS = SIDE - 49 -- of the shortcuts in it
 
 local function aboutNodes()
