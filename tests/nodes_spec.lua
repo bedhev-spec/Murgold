@@ -122,7 +122,7 @@ temp = { SoftTargetInteract = "1", SoftTargetInteractRange = "20", SoftTargetInt
 MurgoldDB.nodes, style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal()); C_InputInterfaceStyle = nil
 
 -- Blackthornes_Farmer shows its own: Murgold keeps out, and says so
-local THEIRS = "Blackthornes_Farmer règle déjà cette touche : Murgold ne montre rien%."
+local THEIRS = "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien%."
 for _, one in ipairs({ { true, {} }, { true, { nodeSparkle = true } }, { true, { nodeSparkle = false, lootBeacon = true } }, { true, { nodeSparkle = false, oneKeyFishing = true } }, { false, { nodeSparkle = false } }, { false, { nodeSparkle = false, lootBeacon = false } }, { false, nil } }) do
     BlackthornesFarmer, BlackthornesFarmerDB = {}, one[2]; start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); pick(HERB); ns.open("opts")
     same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has(OURS), not one[1])

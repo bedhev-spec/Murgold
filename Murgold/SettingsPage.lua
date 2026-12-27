@@ -8,7 +8,7 @@ local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
 local SIDE = 378 -- as wide as the detail
 
 local function aboutNodes()
-    if Nodes.rival() then return "Blackthornes_Farmer règle déjà cette touche : Murgold ne montre rien." end
+    if Nodes.rival() then return "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien." end
     return "À quelques mètres. Active la touche d'interaction du jeu tant que c'est coché."
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
