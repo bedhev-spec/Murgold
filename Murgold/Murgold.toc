@@ -33,6 +33,7 @@ Recorder.lua
 Sessions.lua
 History.lua
 Farms.lua
+Sales.lua
 Gathered.lua
 Finds.lua
 Compare.lua
