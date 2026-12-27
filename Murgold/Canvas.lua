@@ -86,6 +86,14 @@ function Canvas:icon(file, x, y, size, tint)
     icon:SetTexture(file)
 end
 
+-- The dragon of the game's nameplates: gold for a boss.
+local function newBadge(frame) return frame:CreateTexture(nil, "OVERLAY") end
+function Canvas:badge(x, y, size)
+    local badge = self:take("badge", newBadge, x, y)
+    badge:SetSize(size, size)
+    badge:SetAtlas("nameplates-icon-elite-gold")
+end
+
 local function newLine(frame) return frame:CreateLine(nil, "OVERLAY") end
 function Canvas:line(x1, y1, x2, y2, name, thick, alpha)
     local line = self:take("line", newLine)

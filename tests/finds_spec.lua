@@ -42,6 +42,29 @@ same(gold({ { t = 495, id = 1 }, { t = 500, id = 2 } }, { 0, 1, 0 }, { 503, HERO
 local list = ns.Finds.bosses(run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 400, 510, HEROD, 2, 1, 511, HEROD, 1, 1, 512, HEROD, 2, 1, 513, HEROD, 3, 1, 514, HEROD, 3, -1 }))[1]
 same(#list.items, 3); same(list.items[1].index, 1); same(list.items[1].ah, 95000); same(list.items[2].index .. "x" .. list.items[2].count, "2x2"); same(list.items[3].index, 0); same(list.ah, 95000 + 1400 + 400); same(list.vendor, 1000 + 1400 + 400)
 
+-- Who gave the gold, the best first: a boss killed twice is one line with all he left, enemies after their gold, what was gathered is not there
+MurgoldDB.npc[4543] = nil
+local function who(...)
+    local out = {}
+    for index, one in ipairs(ns.Finds.sources(run(...))) do out[index] = (one.boss and "*" or "") .. (one.name or "?") .. " x" .. one.kills .. " " .. one.ah .. " " .. #one.items .. " " .. (one.npc or "-") end
+    return table.concat(out, ", ")
+end
+same(who({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 9, 2, 1 }, { 10, TRASH, 0, 50, 510, HEROD, 0, 7, 510, CHEST, 0, 900, 600, OTHER, 0, 20, 1510, HEROD, 0, 8, 1511, HEROD, 2, 1 }), "*Hérode x2 715 3 3975, Zombie x9 50 0 7272, Scalps x1 20 0 4543")
+same(who({ herod(500, "Hérode") }, { 2, 0, 0 }, { 10, TRASH, 0, 50 }), "Zombie x2 50 0 7272, *Hérode x1 0 0 -", "a boss without loot is there too"); same(who({}, { 0, 0, 0 }, { 10, CHEST, 0, 900 }), "")
+MurgoldDB.npc[4543] = "Chef"; same(who({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, TRASH, 0, 4 }), "*Chef x1 8 1 4543, Zombie x0 4 0 7272")
+
+-- On the page: at most ten lines, but every boss. His loot is on the line, his name opens his page
+do
+    local boss, from, ev = {}, {}, {}
+    for i = 1, 14 do from[i] = { npc = 100 + i, looted = 1 }; MurgoldDB.npc[100 + i] = "Bête " .. i .. "."; for _, v in ipairs({ 5, i, 0, 100 - i }) do ev[#ev + 1] = v end end
+    for i = 1, 3 do boss[i] = { t = 500 * i, id = i, name = "Chef " .. i .. "." }; from[14 + i] = { npc = 200 + i, looted = 1 }; for _, v in ipairs(i < 3 and { 500 * i + 5, 14 + i, 2, 1 } or {}) do ev[#ev + 1] = v end end
+    local one = farm(1, "Ici", "dungeon", 9, 3600, { boss = boss, from = from, ev = ev }); MurgoldDB.runs = { one }; ns.open(); ns.State.farm(one); C.press("Butin")
+    local beasts, chiefs = 0, 0; for _, text in ipairs(C.texts(MurgoldWindow)) do if text:find("^Bête") then beasts = beasts + 1 elseif text:find("^Chef") then chiefs = chiefs + 1 end end
+    same(beasts, 7); same(chiefs, 3); assert(has("Bête 7%.") and not has("Bête 8%.") and T.at("Chef 1%.")[2] < T.at("Chef 3%.")[2]); assert(T.at("Qui a rapporté")[2] < T.at("Chef 1%.")[2] and T.at("Chef 3%.")[2] < T.at("Tout le butin")[2])
+    C.move(C.find("Chef 3%.")); same(T.tooltip(), "Aucun butin noté pour ce boss."); C.move(C.find("Chef 1%.")); same(T.tooltip(), nil)
+    C.press("Chef 1%."); same(ns.State.page, "mobs"); same(ns.State.mob, 201); C.escape()
+end
+
 -- On the screen: his gold beside his name as the game wrote it
 MurgoldDB.runs = { run({ herod(500, "Hérode") }, { 9, 1, 0 }, { 10, TRASH, 0, 5, 512, HEROD, 0, 7000 }) }
 ns.open(); C.press("Tous les farms"); C.press("Monastère"); C.press("Boss"); assert(has("Hérode") and has("70s") and not has("—"))

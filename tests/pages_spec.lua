@@ -48,7 +48,7 @@ press("Monde ouvert", "F8"); C.escape(); toggle(); ns.open(); assert(C.find("F8"
 
 -- Loot: an item out of a container is not listed, an old price says its age, and the total follows a click
 MurgoldDB.runs[1] = farm(1, "Uldaman", "dungeon", 5, 3600); local run = MurgoldDB.runs[1]
-run.items[1].age, run.items[4], run.boss = 12, { link = T.link(13, "Sac"), vendor = 5, ah = 50000 }, { { t = 1700, name = "Archaedas" }, { t = 1710, name = "Ironaya" } }
+run.items[1].age, run.items[4], run.boss = 12, { link = T.link(13, "Sac"), vendor = 5, ah = 50000 }, { { t = 1700, id = 1, name = "Archaedas" }, { t = 1710, id = 2, name = "Ironaya" } }
 for _, v in ipairs({ 1600, 1, 4, 1, 1601, 1, 4, -1 }) do run.ev[#run.ev + 1] = v end
 press("Tous les farms", "Uldaman", "Butin"); assert(not has("Sac.*")); assert(has("HV 9g 50s, prix de 12 j · vendeur 10s")); assert(has(money(AH))); press("Bâton"); assert(not has(money(AH)) and has("vendeur 10s, HV ignoré")); press("Bâton"); assert(has(money(AH)))
 press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the other tab")

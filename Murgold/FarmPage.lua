@@ -105,15 +105,31 @@ local function rows(c, y, part)
         if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and "Compté au prix vendeur. Clique pour revenir au prix HV." or "Clique pour compter cet objet au prix vendeur."), item.link) end
         y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count))
     end
-    if #list == 0 then c:text("Rien pour l'instant", 0, 14, 13, "muted") end
     return y
+end
+
+local LINES = 10 -- of enemies and bosses together; a boss is never left out
+local function sources(c, y)
+    local list, left = Finds.sources(State.run), LINES
+    if #list == 0 then return y end
+    y = Blocks.title(c, y, "Qui a rapporté", Farms.priced(State.run) and "HV" or "Vendeur")
+    for _, one in ipairs(list) do if one.boss then left = left - 1 end end
+    for _, one in ipairs(list) do
+        if not one.boss then left = left - 1 end
+        if one.boss or left >= 0 then y = Blocks.source(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0) end
+    end
+    return y + 4
 end
 
 function FarmPage.loot(c)
     local mine, rest = ns.Gathered.split(State.run)
-    if not next(mine.items) then return rows(c, 0, rest) end
-    local ah = Farms.priced(State.run)
-    local function titled(y, text, part) return rows(c, Blocks.title(c, y, text, nil, money(ah and part.ah or part.vendor)), part) end
-    local y = titled(-4, "Récolte et coffres", mine)
-    return next(rest.items) and titled(y + 4, "Ennemis et autres", rest) or y
+    local y, ah, taken, killed = sources(c, -4), Farms.priced(State.run), next(mine.items), next(rest.items)
+    local function part(y, text, of, alone) return rows(c, Blocks.title(c, y, text, nil, not alone and money(ah and of.ah or of.vendor)), of) end
+    if taken then y = part(y, "Récolte et coffres", mine) + 4 end
+    if killed then y = part(y, taken and "Ennemis et autres" or "Tout le butin", rest, not taken) end
+    if not taken and not killed then
+        c:text("Rien pour l'instant", 0, y + 18, 13, "muted")
+        y = y + 28
+    end
+    return y
 end

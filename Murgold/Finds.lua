@@ -1,4 +1,4 @@
--- What a farm found, as the player remembers it: its items, what each boss left. Nothing is saved. No game call here.
+-- What a farm found, as the player remembers it: its items, what each boss left, who gave the gold. Nothing is saved. No game call here.
 local _, ns = ...
 local Run, Read = ns.Run, ns.Read
 local Finds = {}
@@ -62,5 +62,23 @@ function Finds.bosses(run)
         end
         one.items = Finds.items(run, { items = gave })
     end
+    return list
+end
+
+-- Who gave the gold, without what was gathered, the best first: { name (nil when not known), npc, kills, ah, boss, items = what a boss left }. A boss killed twice is one line.
+function Finds.sources(run)
+    local list, by, theirs, _, rest = {}, {}, {}, ns.Gathered.split(run)
+    for _, kill in ipairs(Finds.bosses(run)) do
+        local one = by[kill.id] or { name = kill.name, kills = 0, ah = 0, boss = true, items = {} }
+        if not by[kill.id] then by[kill.id], list[#list + 1] = one, one end
+        one.kills, one.ah = one.kills + 1, one.ah + kill.ah
+        for _, item in ipairs(kill.items) do one.items[#one.items + 1] = item end
+        for index in pairs(kill.from or {}) do one.npc, theirs[index] = run.from[index].npc, true end
+    end
+    for index, part in pairs(rest.from) do
+        local from = run.from[index]
+        if not theirs[index] then list[#list + 1] = { name = from.npc and Read.npcName(from.npc), npc = from.npc, kills = from.looted or 0, ah = part.ah, items = {} } end
+    end
+    table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and (a.name or "") < (b.name or "") end)
     return list
 end

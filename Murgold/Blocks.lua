@@ -99,13 +99,13 @@ function Blocks.row(c, y, name, amount, size, share)
     c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
 end
 
--- The name of a find, cut when it is long, and its number after it, never cut. one: as in Finds.items.
-function Blocks.named(c, one, x, y, size, width)
-    local name, count = one.item and Text.item(one.item) or Skin.paint("Pièces", "coin"), one.item and one.count > 1 and "× " .. one.count
-    if count then width = width - math.ceil(Plot.width(count, size)) - SPACE end
-    local label = c:text(name, x, y, size, "body", "LEFT", Plot.width(name, size) > width and width or nil)
-    if count then c:text(count, x + math.min(label:GetStringWidth(), width) + SPACE, y, size, "muted") end
+-- A name, cut when it is long, and what stands after it, never cut. after may be nil.
+function Blocks.named(c, name, after, x, y, size, width, tint)
+    if after then width = width - math.ceil(Plot.width(after, size)) - SPACE end
+    local label = c:text(name, x, y, size, tint or "body", "LEFT", Plot.width(name, size) > width and width or nil)
+    if after then c:text(after, x + math.min(label:GetStringWidth(), width) + SPACE, y, size, "muted") end
 end
+local function times(count) return count > 1 and "× " .. count or nil end
 
 local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
 function Blocks.picture(c, item, x, y, size)
@@ -118,8 +118,29 @@ function Blocks.item(c, y, one, share, price)
     c:rect(0, y + 1, math.max(1, WIDTH * share), 37, "ah", 0, .2)
     Blocks.picture(c, one.item, 4, y + 4, 31)
     local gold = c:number(money(one.ah), WIDTH - 5, middle, 15, "text", "RIGHT")
-    Blocks.named(c, one, 43, middle, 14, WIDTH - 43 - 5 - math.ceil(gold:GetStringWidth()) - 8)
+    Blocks.named(c, one.item and Text.item(one.item) or Skin.paint("Pièces", "coin"), one.item and times(one.count), 43, middle, 14, WIDTH - 43 - 5 - math.ceil(gold:GetStringWidth()) - 8)
     if price then c:text(price, 43, y + 29, 12, "muted", "LEFT", WIDTH - 48) end
     c:rect(0, y + 39, WIDTH, 1, "rule", 0)
     return y + 41
+end
+
+-- Who gave gold, as in Finds.sources: a boss with its dragon and the pictures of its three best finds. share: as in Blocks.row. Returns the y below.
+function Blocks.source(c, y, one, share)
+    c:rect(0, y, math.max(1, WIDTH * share), 22, "ah", 0, .32)
+    local gold = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 11, 14, "text", "RIGHT")
+    local left, right, finds = 5, WIDTH - math.max(76, math.ceil(gold:GetStringWidth()) + 13), {}
+    for _, find in ipairs(one.items) do if find.item and #finds < 3 then finds[#finds + 1] = find.item end end
+    for i = #finds, 1, -1 do
+        right = right - 22
+        Blocks.picture(c, finds[i], right, y + 1, 20)
+    end
+    if one.boss then
+        c:badge(3, y + 2, 18)
+        left = 23
+    end
+    Blocks.named(c, one.name or "Autre", one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
+    local click = one.npc and function() State.set("mob", one.npc) end
+    local tip = one.boss and #one.items == 0 and "Aucun butin noté pour ce boss." or nil
+    if click or tip then c:area(0, y, WIDTH, 22, click, tip) end
+    return y + 24
 end
