@@ -141,7 +141,7 @@ function Recorder.start()
     if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
-    MurgoldDB.active[player] = run
+    MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
