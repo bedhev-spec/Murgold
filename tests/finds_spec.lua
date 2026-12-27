@@ -15,7 +15,7 @@ local function run(boss, looted, ev)
 end
 local function gold(...)
     local out = {}
-    for index, boss in ipairs(ns.Finds.bosses(run(...))) do out[index] = boss.source and tostring(boss.vendor) or "-" end
+    for index, boss in ipairs(ns.Finds.bosses(run(...))) do out[index] = boss.from and tostring(boss.vendor) or "-" end
     return table.concat(out, " ")
 end
 local function herod(t, name) return { t = t, id = 448, name = name } end
@@ -28,12 +28,13 @@ for at, found in pairs({ [497] = "-", [498] = "70", [590] = "70", [591] = "-" })
 -- Not a creature opened more often than the boss died, nor one opened before, nor a chest
 same(gold({ herod(500, "Hérode") }, { 2, 0, 0 }, { 510, TRASH, 0, 5, 530, TRASH, 0, 5 }), "-"); same(gold({ herod(500, "Hérode") }, { 1, 0, 0 }, { 10, TRASH, 0, 5, 510, TRASH, 0, 5 }), "-"); same(gold({ herod(500, "Hérode") }, { 0, 0, 0 }, { 510, CHEST, 0, 5 }), "-")
 -- The first of two that could be his
-same(gold({ herod(500, "Hérode") }, { 0, 1, 1 }, { 520, OTHER, 0, 8, 510, HEROD, 0, 70 }), "70")
+same(gold({ herod(500, "Hérode") }, { 0, 1, 1 }, { 510, OTHER, 0, 8, 520, HEROD, 0, 70 }), "8")
 -- Killed twice: each kill has its own loot, also while the second corpse is still closed
 same(gold({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 0, 70, 1499, HEROD, 0, 9 }), "70 9"); same(gold({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 70 }), "70 0")
 -- A name that is the same is sure, at any time, and that corpse is no one else's
 MurgoldDB.npc[4543] = "Chef"
-same(gold({ { t = 495, id = 1 }, { t = 500, id = 2, name = "Chef" } }, { 0, 1, 5 }, { 501, OTHER, 0, 8, 503, HEROD, 0, 70, 900, OTHER, 0, 1 }), "70 9")
+same(gold({ { t = 495, id = 1 }, { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, HEROD, 0, 70, 900, OTHER, 0, 1 }), "70 9")
+MurgoldDB.npc[3975] = "Chef"; same(gold({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, HEROD, 0, 70 }), "78", "two creatures of his name"); MurgoldDB.npc[3975] = nil
 -- Two bosses without a known name: a corpse belongs to one
 same(gold({ { t = 495, id = 1 }, { t = 500, id = 2 } }, { 0, 1, 0 }, { 503, HEROD, 0, 70 }), "70 -")
 
