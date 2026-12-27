@@ -1,4 +1,4 @@
--- The map of a zone with the route on it, where the gold fell and the best finds.
+-- The map of a zone, close to the route: the route, where the gold fell and the best finds.
 local _, ns = ...
 local Skin, Canvas, Path, Finds, Run, MapArt, Blocks, Text, money = ns.Skin, ns.Canvas, ns.Path, ns.Finds, ns.Run, ns.MapArt, ns.Blocks, ns.Text, ns.Prices.money
 local RouteMap = {}
@@ -7,11 +7,37 @@ ns.RouteMap = RouteMap
 local WIDTH = Blocks.WIDTH
 local EDGE = 1
 local PIN = 22 -- the picture of a find
+local WIDE = WIDTH - 2 * EDGE
+local HIGH = WIDE * 2 / 3 -- of the whole picture of a zone: they are all 3 by 2
+local CLOSEST = 3 -- one pixel of the picture is one unit then, and two points of a route stand about 12 apart
+local MARGIN, NEAR = 18, 8 -- around the route; how near to the edge the route of a farm in progress may come
+local ROOM = 1.3 -- a farm in progress gets that much more, so its view seldom moves
+
+-- The part of the zone to show, { left, top, width, height } in parts of 1: all of the route, on a map that grows up to a square for a tall one.
+local function around(box, room)
+    local across, down = (box[3] - box[1]) / 10000 * room * WIDE, (box[4] - box[2]) / 10000 * room * HIGH
+    local free = WIDE - 2 * MARGIN
+    local zoom = math.max(1, math.min(CLOSEST, free / math.max(across, 1), free / math.max(down, 1)))
+    local tall = math.max(HIGH, math.min(HIGH * zoom, down * zoom + 2 * MARGIN))
+    local w, h = 1 / zoom, tall / HIGH / zoom
+    local function from(a, b, size) return math.max(0, math.min(1 - size, (a + b) / 20000 - size / 2)) end
+    return { from(box[1], box[3], w), from(box[2], box[4], h), w, h }
+end
+
+-- The route is still inside, and not near to an edge that can move.
+local function holds(view, box)
+    for axis = 1, 2 do
+        local from, size = view[axis], view[axis + 2]
+        local near = NEAR * view[3] / (axis == 1 and WIDE or HIGH)
+        if from > .0001 and box[axis] / 10000 < from + near or from + size < .9999 and box[axis + 2] / 10000 > from + size - near then return false end
+    end
+    return true
+end
 
 local function paintPicture(self, map)
-    local width = WIDTH - 2 * EDGE
-    local high = MapArt.paint(self, self.tiles, map, EDGE, EDGE, width, 2, function() return self:CreateTexture(nil, "BACKGROUND", nil, 1) end)
-    self:SetHeight(math.floor(high or width * 2 / 3) + 2 * EDGE)
+    self.high = MapArt.paint(self, self.tiles, map, EDGE, EDGE, WIDE, 2, function() return self:CreateTexture(nil, "BACKGROUND", nil, 1) end, self.view)
+        or HIGH * self.view[4] / self.view[3]
+    self:SetHeight(math.floor(self.high + .5) + 2 * EDGE)
 end
 
 -- Beside a place: the first free spot on wider and wider rings around it. taken: what is there already, { left, top, right, bottom }.
@@ -30,12 +56,11 @@ local function beside(x, y, width, height, taken)
 end
 
 -- from, to: the words beside the first and the last place.
-local function paintRoute(self, run, map, art, from, to)
-    local lines, first, last = Path.lines(run, map)
-    local width, height = self:GetWidth() - 2 * EDGE, self:GetHeight() - 2 * EDGE
-    local function at(place) return EDGE + place[1] / 10000 * width, EDGE + place[2] / 10000 * height end
+local function paintRoute(self, run, map, from, to, lines, first, last)
+    local width, height, view = WIDE, self.high, self.view
+    local function at(place) return EDGE + (place[1] / 10000 - view[1]) / view[3] * width, EDGE + (place[2] / 10000 - view[2]) / view[4] * height end
     -- A farm in progress only adds lines: with as many as before, they are the same ones.
-    local drawn = tostring(run) .. " " .. art .. " " .. #lines
+    local drawn = tostring(run) .. " " .. self.painted .. " " .. #lines
     for index, pen in ipairs(drawn ~= self.drawn and { { "ink", 5, .55 }, { "route", 2, 1 } } or {}) do
         self.layers[index]:draw(function(c)
             for _, line in ipairs(lines) do
@@ -79,13 +104,22 @@ local function paintRoute(self, run, map, art, from, to)
     end)
 end
 
--- Drawn again only when the farm, the zone, the route, the loot, a price or the picture changed.
-local function show(self, run, map, from, to)
+-- Drawn again only when the farm, the zone, the route, the loot, a price or the picture changed. live: the farm is in progress.
+local function show(self, run, map, from, to, live)
     local art, part = MapArt.key(map), run.path[#run.path]
-    if art ~= self.art then paintPicture(self, map) end
-    local route = table.concat({ tostring(run), art, #run.path, #part, #run.ev, Run.version, from, to }, " ")
-    if route ~= self.route then paintRoute(self, run, map, art, from, to) end
-    self.art, self.route = art, route
+    local route = table.concat({ tostring(run), art, #run.path, #part, #run.ev, Run.version, from, to, tostring(live) }, " ")
+    if route == self.route then return self:GetHeight() end
+    if not self.route then self.painted, self.drawn = nil, nil end -- an error broke off the drawing before
+    self.route = nil
+    local lines, first, last, box = Path.lines(run, map)
+    local place = live and tostring(run) .. " " .. map -- as text: a deleted farm must not stay in memory
+    if not place or place ~= self.place or not holds(self.view, box) then self.view = around(box, live and ROOM or 1) end
+    self.place = place
+    local painted = art .. " " .. table.concat(self.view, " ")
+    if painted ~= self.painted then paintPicture(self, map) end
+    self.painted = painted
+    paintRoute(self, run, map, from, to, lines, first, last)
+    self.route = route
     return self:GetHeight()
 end
 

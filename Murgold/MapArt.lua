@@ -46,8 +46,11 @@ function MapArt.each(map, add)
     return wide, high
 end
 
--- Draws it from x, y of a frame, this wide. tiles: those made so far. make(): a new one. Returns its height, or nil without a map or a picture.
-function MapArt.paint(frame, tiles, map, x, y, width, level, make)
+local ALL = { 0, 0, 1, 1 }
+
+-- Draws it from x, y of a frame, this wide. tiles: those made so far. make(): a new one. view: the part to draw, { left, top, width, height } in parts of 1,
+-- or nil for all of it. Returns its height, or nil without a map or a picture.
+function MapArt.paint(frame, tiles, map, x, y, width, level, make, view)
     local used = 0
     local wide, high = nil, nil
     if map then
@@ -63,18 +66,26 @@ function MapArt.paint(frame, tiles, map, x, y, width, level, make)
             end
             tile:SetDrawLayer("BACKGROUND", level + over)
             tile:SetTexture(file)
-            tile:SetTexCoord(0, u, 0, v)
-            tile.at = { left, top, w, h }
-            tile:Show()
+            tile.at = { left, top, w, h, u, v }
         end)
     end
-    local scale = wide and width / wide or 1
+    view = view or ALL
+    local scale = wide and width / (wide * view[3])
     for index, tile in ipairs(tiles) do
-        if index > used then tile:Hide() else
-            local at = tile.at
-            tile:SetPoint("TOPLEFT", frame, "TOPLEFT", x + at[1] * scale, -y - at[2] * scale)
-            tile:SetSize(at[3] * scale, at[4] * scale)
+        local inside = index <= used
+        if inside then
+            local left, top, w, h, u, v = unpack(tile.at)
+            local west, north = view[1] * wide, view[2] * high
+            local x1, y1 = math.max(left, west), math.max(top, north)
+            local x2, y2 = math.min(left + w, west + view[3] * wide), math.min(top + h, north + view[4] * high)
+            inside = x2 > x1 and y2 > y1
+            if inside then
+                tile:SetTexCoord((x1 - left) / w * u, (x2 - left) / w * u, (y1 - top) / h * v, (y2 - top) / h * v)
+                tile:SetPoint("TOPLEFT", frame, "TOPLEFT", x + (x1 - west) * scale, -y - (y1 - north) * scale)
+                tile:SetSize((x2 - x1) * scale, (y2 - y1) * scale)
+            end
         end
+        tile:SetShown(inside)
     end
-    return wide and high * scale
+    return wide and high * view[4] * scale
 end
