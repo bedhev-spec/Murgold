@@ -212,7 +212,7 @@ E.GetFont, E.SetFont, E.SetShadowOffset, E.SetTextColor = F.GetFont, F.SetFont, 
 function E:GetText() return self.text or "" end
 function E:SetText(text)
     self.text, self.stale = text, nil
-    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end
+    if self.scripts.OnTextChanged and self:IsVisible() then self.scripts.OnTextChanged(self) end -- a hidden one may stay silent
 end
 function E:HasFocus() return C.focus == self end
 function E:SetFocus()
