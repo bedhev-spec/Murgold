@@ -118,16 +118,17 @@ function Finds.sources(run)
         one.from, one.npc = kill.from or {}, kill.npc
         for index in pairs(one.from) do theirs[index] = true end
     end
+    local first = {} -- where each source is in run.ev for the first time
+    for i = #run.ev - 3, 1, -4 do first[run.ev[i + 1]] = i end
     for i = 1, #list do
         local one = list[i]
         one.items = Finds.items(run, { items = one.gave })
         local ah, kills = -one.ah, -one.kills
         for index in pairs(one.from) do ah, kills = ah + (rest.from[index] and rest.from[index].ah or 0), kills + (run.from[index].looted or 0) end
         if ah > 0 then -- it fell before the first kill: of the first one looted
-            local npc = one.npc
-            for e = 1, #run.ev, 4 do
-                if one.from[run.ev[e + 1]] then npc = run.from[run.ev[e + 1]].npc break end
-            end
+            local lead
+            for index in pairs(one.from) do if first[index] and (not lead or first[index] < first[lead]) then lead = index end end
+            local npc = lead and run.from[lead].npc or one.npc
             list[#list + 1] = { name = Read.npcName(npc), npc = npc, kills = math.max(0, kills), ah = ah, items = {} }
         end
     end
