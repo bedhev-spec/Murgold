@@ -191,6 +191,16 @@ go("party", "Zul'Farrak", 209); same(active().place, "Zul'Farrak"); go("party", 
 -- The question of a login stays when the farm takes the place outside
 go("party", "Zul'Farrak", 209); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; load_(true); wait(3); same(active().place, "Tanaris"); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
 
+-- Out alive without loot: loot right after the loading screen, or a zone whose name comes late, does not keep the farm in the dungeon
+local function out() world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false) end
+local function again() SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); same(active().kind, "dungeon") end
+again(); out(); wait(1); loot(); wait(3); same(active().kind, "world", "loot in the first seconds outside"); same(active().place, "Tanaris")
+again(); local zoneName = GetRealZoneText; GetRealZoneText = function() return "" end; out(); wait(3); same(active().kind, "dungeon", "no name yet"); loot(); GetRealZoneText = zoneName; fire("ZONE_CHANGED_NEW_AREA"); wait(3); same(active().kind, "world"); same(active().place, "Tanaris")
+again(); loot(); out(); wait(3); same(active().kind, "dungeon", "with loot from inside it stays"); same(active().place, "Zul'Farrak")
+again(); out(); wait(1); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "dungeon", "back in before the answer")
+-- What the farm before was waiting for is not for the next one
+again(); out(); SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Uldaman", 70; rec(); loot(); out(); wait(3); same(active().place, "Uldaman")
+
 -- A farm of the open world that enters a dungeon: the dungeon the player is in decides, not the farm
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none", "Tanaris", 1; rec(); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "world")
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); go("none", "Tanaris", 1); same(offer(), nil, "a farm in the open world goes on")

@@ -10,6 +10,7 @@ local PLACE_WAIT = 2 -- after a loading screen, until the game says if the playe
 local run, player -- the run in progress of this character, and the character's GUID
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
 local pressed = -1
+local left -- the farm had no loot when the character came out of its dungeon, maybe as a ghost
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
 -- Adds the time since the last call to the run and to its zone.
@@ -34,25 +35,13 @@ local function onGroup()
     look()
 end
 
--- The place follows the player until the first loot, so Record can be pressed at the dungeon's door.
-local function arrive()
-    if not run then return end
-    mark()
-    look()
-    local kind, place, instance = Read.place()
-    -- Out of its dungeon: maybe as a ghost, which checkPlace knows a little later.
-    if #run.ev > 0 or place == "" or run.kind == "dungeon" and kind ~= "dungeon" then return end
-    if instance ~= run.instance then run.offer = nil end
-    run.kind, run.place, run.instance = kind, place, instance
-end
-
 -- A ghost that runs back to its corpse has not left the dungeon.
 local function checkPlace()
     if not run then return end
     local kind, place, instance = Read.place()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
-    if kind ~= "dungeon" and #run.ev == 0 and place ~= "" then run.kind, run.place, run.instance = kind, place, instance end
+    if left and place ~= "" then run.kind, run.place, run.instance, left = kind, place, instance, nil end
     Offers.place(run, inside, kind ~= "dungeon")
 end
 local places = 0
@@ -61,6 +50,19 @@ local function onPlace()
     local mine = places
     -- Only the last loading screen counts: a timer from before it may run while the game does not yet say "ghost".
     C_Timer.After(PLACE_WAIT, function() if mine == places then checkPlace() end end)
+end
+
+-- The place follows the player until the first loot, so Record can be pressed at the dungeon's door. Out of its dungeon, checkPlace changes it.
+local function arrive()
+    if not run then return end
+    mark()
+    look()
+    local kind, place, instance = Read.place()
+    left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
+    if left then return onPlace() end
+    if #run.ev > 0 or place == "" then return end
+    if instance ~= run.instance then run.offer = nil end
+    run.kind, run.place, run.instance = kind, place, instance
 end
 
 local function onWear()
@@ -146,7 +148,7 @@ function Recorder.stop()
     -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
     local done, unpriced = run, false
-    run, MurgoldDB.active[player] = nil, nil
+    run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop, done.noAH = time(), not Auctionator or nil
     done.offer, done.away = nil, nil
     if #done.ev > 0 then
