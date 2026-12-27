@@ -114,6 +114,8 @@ local start, label = button("Start farm"); same(hex(label.tint), "281b14"); asse
 same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
 local back, text = button("‹"); same(back.enabled, false); same(ground(back).shown, false, "nothing before the first page"); same(hex(text.tint), "889396")
 ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")
+local box = CreateFrame("Frame", nil, MurgoldWindow); box:SetSize(18, 18); local check = ns.Modern.check(box)
+for _, one in ipairs({ { true, true, "b08a68" }, { true, false, "465055" }, { false, true, "1c2428" }, { false, false, "1c2428" } }) do check(one[1], one[2]); same(hex(ground(box).tint), one[3], "the box of a setting") end; box:Hide()
 -- The chosen menu entry, row and tab: one at a time
 local function lit(name) return button(name).on end
 assert(lit("Tous les farms") and not lit("Sessions")); local _, entry = button("Tous les farms"); assert(entry.file:find("SemiBold")); _, entry = button("Sessions"); assert(entry.file:find("Regular"))
