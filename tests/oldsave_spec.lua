@@ -42,18 +42,18 @@ local function old()
             -- Without Auctionator, of another character whose name and creature the game had hidden.
             {
                 rules = 1, id = 3, kind = "world", place = "Durotar", guid = "Player-2", noAH = true,
-                start = 1789920000, stop = 1789920600, seconds = 600, repair = 0,
-                clock = { 0, 1789920000 }, party = { 600 }, zones = {}, path = {},
+                start = 1789920000, stop = 1789920600, seconds = 600.734, repair = 0,
+                clock = { 0, 1789920000 }, party = { 600.734 }, zones = {}, path = {},
                 boss = {}, items = {}, from = { { npc = 99999, looted = 1 }, { kind = "fish" } },
                 ev = { 10, 1, 0, 250, 20, 2, 0, 50 },
             },
         },
-        -- In progress when the game was left: its route is not packed yet.
+        -- In progress when the game was left: its route is not packed yet, and an offer to stop was not answered.
         active = {
             ["Player-1"] = {
                 rules = 1, who = "Rexxar Mok'Nathal", guid = "Player-1", kind = "world", place = "Tanaris",
-                start = 1789990000, seconds = 300, repair = 0,
-                clock = { 0, 1789990000 }, party = { 300 }, zones = { [1446] = 300 },
+                start = 1789990000, seconds = 300.25, repair = 0, offer = "Boss final mort. Arrêter ?",
+                clock = { 0, 1789990000 }, party = { 300.25 }, zones = { [1446] = 300.25 },
                 path = { { map = 1446, 0, 5000, 5000, 30, 5200, 5100 } },
                 boss = {}, items = {}, from = { { npc = 7272, looted = 1 } }, ev = { 5, 1, 0, 777 },
             },
@@ -78,6 +78,11 @@ local function old()
             { rules = 1, start = 1789919000, stop = 1789921000, gold = {}, days = {} },
         },
         open = {
+            -- The last one of the character that comes back: closed at its login.
+            ["Player-1"] = {
+                rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = 1789970000, stop = 1789971000, from = 1055000, to = 1056000,
+                gold = { 30, 1000 }, days = { [20260921] = { earned = { loot = 1000 }, spent = {} } },
+            },
             ["Player-2"] = {
                 rules = 1, guid = "Player-2", who = "Jaina Portvaillant", start = 1789930000, stop = 1789931000, from = 20000, to = 19000,
                 gold = { 30, -1000 }, days = { [20260921] = { earned = {}, spent = { flight = 1000 } } },
@@ -87,7 +92,7 @@ local function old()
             { time = 1789900500, got = 40000, item = "Bâton", price = 42105, deposit = 0, cut = 2105, count = 1 },
             { time = 1789900600, got = 62 },
         },
-        bar = { "TOP", "TOP", 10, -20 }, window = { "CENTER", "CENTER", 5, 5 }, minimap = 180, theme = "modern", graph = true, quiet = true,
+        bar = { "TOP", "TOP", 10, -20 }, ask = { "TOP", "TOP", 1, 2 }, window = { "CENTER", "CENTER", 5, 5 }, minimap = 180, theme = "modern", graph = true, quiet = true,
     }
 end
 
@@ -124,6 +129,7 @@ ah, vendor = sums(2)
 same(ah, 3000 + 38000 + 500, "the ring stays at the vendor price")
 same(vendor, 3000 + 2000 + 500)
 same(sums(3), 300)
+assert(ns.Run.counts(MurgoldDB.runs[1]) and not ns.Run.counts(MurgoldDB.runs[3]), "without auction prices it is compared with nothing")
 
 -- Every page and tab opens, with what the save holds.
 local function page(name, ...)
@@ -133,15 +139,15 @@ end
 SlashCmdList.MURGOLD("")
 page("Tous les farms", "Tanaris", "Monastère écarlate", "Durotar", "10g 64s", "4g 15s")
 ns.State.farm(MurgoldDB.runs[1])
-page("Résumé", "Or via vendeur", "1g 24s", "Récolte et coffres")
+page("Résumé", "1g 24s", "Récolte et coffres")
 page("Butin", "Bâton", "Dent × 2", "Heaume")
 page("Trajet", "Tanaris")
 ns.State.farm(MurgoldDB.runs[2])
 page("Butin", "Robe", "Anneau", "HV ignoré · vendeur 5s")
 page("Boss", "Loksey", "Doan")
 ns.State.farm(MurgoldDB.runs[3])
-page("Butin", "Total au vendeur")
-page("Donjons", "Monastère écarlate, Doan", "8g 30s", "via vendeur")
+page("Butin", "3s")
+page("Donjons", "Monastère écarlate, Doan", "8g 30s")
 page("Monde ouvert", "Tanaris", "Durotar")
 page("Ennemis", "Zombie de Zul'Farrak", "Limon", "Créature #99999")
 page("Sessions", "Jaina Portvaillant")
@@ -160,7 +166,10 @@ same(ns.Skin.theme, "modern", "the choices of the player are kept")
 
 -- Looking changes nothing.
 local first = old()
-for _, part in ipairs({ "runs", "sessions", "sales", "npc", "bar", "window", "minimap", "theme", "graph", "quiet" }) do
+first.sessions[3] = first.open["Player-1"]
+same(MurgoldDB.open["Player-1"], ns.Purse.current(), "a new session took its place")
+MurgoldDB.open["Player-1"], first.open["Player-1"] = nil, nil
+for _, part in ipairs({ "v", "runs", "sessions", "open", "sales", "npc", "bar", "ask", "window", "minimap", "theme", "graph", "quiet" }) do
     local found = differs(MurgoldDB[part], first[part], part)
     assert(not found, found)
 end
@@ -178,5 +187,17 @@ assert(ns.Recorder.current(), "the next farm")
 C.wait(5)
 SlashCmdList.MURGOLD("rec")
 same(ns.Recorder.current(), nil)
+
+-- The very first version saved these four parts only.
+MurgoldDB = { v = 1, npc = {}, active = {}, runs = { old().runs[1] } }
+T.load(true)
+ns = T.ns()
+C.wait(5)
+for _, part in ipairs({ "npc", "active", "runs", "open", "sessions", "sales" }) do same(type(MurgoldDB[part]), "table", part) end
+ns.open("all")
+page("Tous les farms", "10g 64s")
+for _, name in ipairs({ "Donjons", "Monde ouvert", "Ennemis", "Sessions", "Réglages" }) do page(name) end
+C.fire("PLAYER_LOGOUT")
+assert(MurgoldDB.open["Player-1"], "its gold is followed from now on")
 
 print("ok")
