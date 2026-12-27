@@ -103,6 +103,23 @@ C.press("Cratère d'Un'Goro 43 min"); same(draws, 1); same(reads, 1); ns.MapArt.
 local twin = farm(5, "Tanaris 2", "world", 1, 3600, { zones = { [1449] = 50 }, path = { { map = 1446, points = "" }, { map = 1449, 0, 6000, 6000, 3, 6500, 6000 } } })
 MurgoldDB.runs[5] = twin; local function start() local found; C.each(function(one) if one.kind == "Line" and one.thick == 2 then found = one.from[3] end end) return math.floor(found) end
 local old = start(); C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Butin"); assert(old ~= start()); MurgoldDB.runs[5] = nil
+-- Even when both routes fill the same place with as many lines
+do
+    local function path(points) return { zones = { [1449] = 50 }, path = { { map = 1449, points = points } } } end
+    local a, b = farm(5, "Est", "world", 1, 3600, path("0,5000,5000,9,5400,5000,18,5400,5400")), farm(6, "Sud", "world", 1, 3600, path("0,5000,5000,9,5000,5400,18,5400,5400"))
+    local function corner() local flat; C.each(function(w) if w.kind == "Line" and w.thick == 2 and flat == nil then flat = math.abs(w.from[4] - w.till[4]) < .01 end end) return flat end
+    MurgoldDB.runs[5], MurgoldDB.runs[6] = a, b; ns.State.farm(a); C.press("Butin"); local east = corner(); ns.State.farm(b); C.press("Butin"); assert(east and not corner())
+    -- An error in the middle of a drawing: the farm before is drawn again as a whole
+    b.path[1].map, b.zones = 1446, { [1446] = 50 }; ns.Run.changed(b)
+    for _, one in ipairs({ { ns.MapArt, "paint" }, { ns.Canvas, "line" }, { ns.Finds, "places" } }) do
+        ns.State.farm(a); C.press("Butin"); local real, broken = one[1][one[2]], false; one[1][one[2]] = function(...) real(...); broken = true; error("broken") end
+        pcall(function() ns.State.farm(b); C.press("Butin") end); one[1][one[2]] = real; assert(broken, one[2]); ns.State.farm(a); C.press("Butin")
+        local edge = {}; C.each(function(w) if w.kind == "Line" and w.thick == 5 then edge[#edge + 1] = w.from[4] - w.till[4] end end); assert(#edge == 2 and math.abs(edge[1]) < .01, one[2]); assert(corner(), one[2]); same(lines(), 2)
+        for _, tile in ipairs(map().tiles) do assert(not tile.shown or tile.file > 144900, one[2]) end
+    end
+    C.reported = {}
+    MurgoldDB.runs[5], MurgoldDB.runs[6] = nil, nil
+end
 -- Two zones of one farm with as many lines: each has its own
 twin.zones, twin.path = { [1446] = 90, [1449] = 80 }, { { map = 1446, 0, 1000, 1000, 3, 1500, 1000 }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } }; MurgoldDB.runs[5] = twin; ns.Run.changed(twin)
 C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Butin"); C.press("Cratère d'Un'Goro 1 min"); old = start(); assert(ns.State.zone.run == twin); C.press("Tanaris 2 min"); assert(old ~= start(), "the lines of the other zone")
@@ -137,7 +154,11 @@ do
     high, left, top = look("0,100,100,9,400,100"); near(left, 1 + .01 * 3 * 327, "the left edge"); near(top, 1 + .01 * 3 * 218, "the top edge"); high, left, top, right, bottom = look("0,9600,9900,9,9900,9900"); near(right, 1 + .99 * 327 * 3 - 2 * 327, "the right edge"); near(bottom, 1 + .99 * 218 * 3 - 2 * 218, "the bottom edge")
     high, left, top, right, bottom = look(walk_(100, 100, 9900, 9900)); same(high, 218); near(left, 1 + 3.27, "the whole zone"); near(bottom, 1 + .99 * 218, "the whole zone"); same(shownTiles(), 15)
     -- A place without a line counts too: gold can be there
-    high, left, top, right, bottom = look("0,5000,5000,9,5300,5000,20,5000,9000"); local x, y = C.find("Sortie"); local m = C.box(map()); assert(y > m[2] and y < m[2] + m[4]); same(high, math.floor(.4 * 3 * 218 + 36))
+    high, left, top, right, bottom = look("0,5000,5000,9,5300,5000,20,5000,9000"); local x, y = C.find("Sortie"); local m = C.box(map()); assert(y > m[2] and y < m[2] + m[4]); same(high, math.floor(.4 * 3 * 218 + 36 + .5))
+    -- A route that ends where it started, and one that goes back up: its farthest places count
+    high, left, top, right, bottom = look(walk_(5000, 4000, 5000, 7000) .. "," .. walk_(5000, 7000, 7000, 5000) .. "," .. walk_(7000, 5000, 5000, 4000)); same(high, math.floor(.3 * 3 * 218 + 36)); assert(top > 18 and bottom < high - 16, bottom); near(right - left, .2 * 3 * 327)
+    -- A farm that ends while the map of a zone it left is shown
+    local m = map(); m:show(one, 1446, "Départ", "Sortie", true); local size = m.view[4]; m:show(one, 1446, "Départ", "Sortie", false); assert(m.view[4] < size)
     -- Without a picture it is the same view on a plain ground
     high, left, top, right, bottom = look(walk_(5000, 2000, 5000, 8000), "Zone #5 13 min"); same(high, 327); near(top, 19, "plain ground"); same(shownTiles(), 0)
     table.remove(MurgoldDB.runs); C.press("Nulle part"); C.press("Butin")
@@ -172,6 +193,36 @@ do
     local mine = ns.Recorder.current(); ns.Run.add(mine, 1, ns.Run.source(mine, 8127), 0, 5) -- an empty farm is not kept
     first, painted = map().view[3], 0; world.at = nil; SlashCmdList.MURGOLD("rec"); C.wait(10); ns.State.farm(mine); C.press("Butin"); assert(has("Fin")); same(painted, 1); assert(map().view[3] < first, "closer again"); near(map().view[3], .698 / (1 - 36 / 327)); ns.MapArt.paint = real
     table.remove(MurgoldDB.runs)
+end
+
+-- A farm in progress near the corners of the zone, then up and to the left; a second farm and a second zone start with a view of their own
+do
+    local function view() return table.concat(map().view, " ") end
+    local function to(x, y) world.at = { x, y }; C.wait(3); C.wait(10) end
+    local function start(x, y) world.map, world.at = 1446, { x, y }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Butin"); near(map().view[3], 1 / 3, "a new view") end
+    local function walk(...) for _, at in ipairs({ ... }) do to(at[1], at[2]) end end
+    local function stop() world.map, world.at = nil, nil; SlashCmdList.MURGOLD("rec"); C.wait(10) end
+    -- Nearly as tall as the zone: its view is as high as the zone, and stays
+    start(.25, .01); local tall = {}; for i = 1, 24 do tall[i] = { .25, .01 + i * .04 } end; walk(unpack(tall)); near(map().view[2], 0); near(map().view[4], 1)
+    local first = view(); walk({ .25, .985 }, { .25, .999 }); same(view(), first, "a tall route"); stop()
+    start(.03, .03); local first = view(); to(.005, .005); same(view(), first, "at the corner"); same(map().view[1] + map().view[2], 0); for i = 1, 11 do to(.005 + i * .04, .005 + i * .04) end; first = view(); assert(map().view[3] > .4); to(.001, .001); same(view(), first, "a longer route at the corner"); stop()
+    start(.97, .97); first = view(); to(.995, .995); same(view(), first, "at the other corner")
+    for _, by in ipairs({ { 0, -.04 }, { -.04, 0 } }) do
+        local moves = 0
+        for _ = 1, 12 do
+            local old = view(); to(world.at[1] + by[1], world.at[2] + by[2]); if view() ~= old then moves = moves + 1 end
+            local v = map().view; assert((world.at[1] - v[1]) / v[3] * 327 >= 8 and (world.at[2] - v[2]) / v[3] * 218 >= 8, "never at the edge")
+        end
+        assert(moves >= 1, moves)
+    end
+    first = view(); assert(map().view[3] > .7); to(.999, .999); same(view(), first, "a longer route at the other corner"); stop(); start(.60, .60); to(.60, .64); to(.60, .68); stop(); start(.60, .62); near(map().view[2] + map().view[4] / 2, .62, "not the view of the farm before")
+    for i = 1, 9 do to(.60, .62 - i * .04) end; assert(map().view[4] / map().view[3] > 1.2, "a tall one")
+    world.map, world.at = 1449, { .60, .50 }; C.wait(3); C.wait(10); near(map().view[4], 1 / 3, "the next zone"); near(map().view[2] + map().view[4] / 2, .50, "the next zone")
+    -- The zone the player chose keeps its view while the character goes over the border and back; at the end it is the exact one
+    C.press("Tanaris %d+ min"); assert(has("Sortie")); first = view(); assert(map().view[4] > .5)
+    for _ = 1, 2 do world.map, world.at = 1446, { .60, .30 }; C.wait(3); C.wait(10); assert(has("Ici")); same(view(), first, "over the border"); world.map, world.at = 1449, { .60, .50 }; C.wait(3); C.wait(10); assert(has("Sortie")); same(view(), first, "and back") end
+    local mine = ns.Recorder.current(); ns.Run.add(mine, 1, ns.Run.source(mine, 8127), 0, 5); stop(); ns.State.farm(mine); C.press("Butin"); ns.State.set("zone", { run = mine, map = 1446 }); C.wait(10)
+    assert(has("Sortie")); near(map().view[4], (.36 * 3 * 218 + 36) / 218 / 3, "the exact one"); table.remove(MurgoldDB.runs)
 end
 
 -- More zones than fit on a line: they go on below, inside the detail

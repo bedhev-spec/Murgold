@@ -38,5 +38,5 @@ function WayPage.draw(c)
         y = y + 26
     end
     local live, last = run == State.live, run.path[#run.path].map
-    return y + c:take("map", RouteMap.new, 0, y):show(run, map, map == run.path[1].map and "Départ" or "Entrée", map ~= last and "Sortie" or live and "Ici" or "Fin", live and map == last)
+    return y + c:take("map", RouteMap.new, 0, y):show(run, map, map == run.path[1].map and "Départ" or "Entrée", map ~= last and "Sortie" or live and "Ici" or "Fin", live)
 end

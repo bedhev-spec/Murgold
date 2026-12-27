@@ -4,7 +4,7 @@ local _, ns = ...
 local Path = {}
 ns.Path = Path
 
-local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 pixels when it is drawn
+local STEP = 120 -- smallest move worth a point: 1.2 % of the map, 4 to 12 units when it is drawn
 local CELL = 120 -- places closer than this are drawn as one, so hours of turning round in circles add no lines
 local JUMP = 600 -- farther than a mount goes between two points: a flight, a portal, a hearthstone
 
@@ -46,7 +46,7 @@ end
 -- The route on one map: its lines { from, to }, the first place, the last one, and the box around all places, { left, top, right, bottom }. A place is { x, y }.
 function Path.lines(run, map)
     local lines, spots, first, last = {}, {}, nil, nil
-    local box = { math.huge, math.huge, -math.huge, -math.huge }
+    local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
     for _, part in ipairs(run.path) do
         local before, px, py
         if part.map == map then
@@ -61,12 +61,15 @@ function Path.lines(run, map)
                 end
                 before, px, py = spot, x, y
                 first = first or { x, y }
-                box[1], box[2], box[3], box[4] = math.min(box[1], x), math.min(box[2], y), math.max(box[3], x), math.max(box[4], y)
+                if x < left then left = x end
+                if x > right then right = x end
+                if y < top then top = y end
+                if y > bottom then bottom = y end
             end)
             if px then last = { px, py } end
         end
     end
-    return lines, first, last, box
+    return lines, first, last, { left, top, right, bottom }
 end
 
 -- Where the character was: a function that gives the map, x and y at a time; quick when the times rise. Before the first point: that point.
