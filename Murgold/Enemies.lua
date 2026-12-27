@@ -13,7 +13,7 @@ local function eachFarm(fn)
     if active then fn(active) end
 end
 
--- By creature id: { npc, vendor, ah, looted, each (gold of a corpse, or nil), priced (one farm had auction prices), places = { { name, ah } } }
+-- By creature id: { npc, vendor, ah, looted, each (gold of a corpse, or nil), priced (one farm had auction prices), places = { { name, ah, a farm there } } }
 local all = kept(function()
     local by = {}
     eachFarm(function(run)
@@ -21,17 +21,17 @@ local all = kept(function()
         for index, source in ipairs(run.from) do
             local part = source.npc and from[index]
             if part then
-                local one = by[source.npc] or { npc = source.npc, vendor = 0, ah = 0, looted = 0, places = {} }
+                local one = by[source.npc] or { npc = source.npc, vendor = 0, ah = 0, looted = 0, places = {}, farm = {} }
                 by[source.npc] = one
                 one.vendor, one.ah, one.looted, one.priced = one.vendor + part.vendor, one.ah + part.ah, one.looted + source.looted, one.priced or priced
-                one.places[run.place] = (one.places[run.place] or 0) + part.ah
+                one.places[run.place], one.farm[run.place] = (one.places[run.place] or 0) + part.ah, run
             end
         end
     end)
     for _, one in pairs(by) do
         one.each = one.looted >= ENOUGH and one.ah / one.looted or nil
         local places = {}
-        for name, ah in pairs(one.places) do places[#places + 1] = { name, ah } end
+        for name, ah in pairs(one.places) do places[#places + 1] = { name, ah, one.farm[name] } end
         table.sort(places, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
         one.places = places
     end

@@ -9,32 +9,9 @@ local EDGE = 1
 local PIN = 22 -- the picture of a find
 
 local function paintPicture(self, map)
-    local used, width, scale = 0, WIDTH - 2 * EDGE, 1
-    local wide, high = MapArt.each(map, function(file, x, y, w, h, u, v, level)
-        used = used + 1
-        local tile = self.tiles[used]
-        if not tile then
-            tile = self:CreateTexture(nil, "BACKGROUND", nil, 1)
-            -- Without this the game rounds each tile by itself, and thin seams show between them.
-            tile:SetSnapToPixelGrid(false)
-            tile:SetTexelSnappingBias(0)
-            self.tiles[used] = tile
-        end
-        tile:SetDrawLayer("BACKGROUND", level + 2)
-        tile:SetTexture(file)
-        tile:SetTexCoord(0, u, 0, v)
-        tile.at = { x, y, w, h }
-        tile:Show()
-    end)
-    if wide then scale = width / wide end
-    for index, tile in ipairs(self.tiles) do
-        if index > used then tile:Hide() else
-            local at = tile.at
-            tile:SetPoint("TOPLEFT", EDGE + at[1] * scale, -EDGE - at[2] * scale)
-            tile:SetSize(at[3] * scale, at[4] * scale)
-        end
-    end
-    self:SetHeight(math.floor(wide and high * scale or width * 2 / 3) + 2 * EDGE)
+    local width = WIDTH - 2 * EDGE
+    local high = MapArt.paint(self, self.tiles, map, EDGE, EDGE, width, 2, function() return self:CreateTexture(nil, "BACKGROUND", nil, 1) end)
+    self:SetHeight(math.floor(high or width * 2 / 3) + 2 * EDGE)
 end
 
 -- Beside a place: the first free spot on wider and wider rings around it. taken: what is there already, { left, top, right, bottom }.

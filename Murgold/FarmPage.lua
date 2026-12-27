@@ -30,7 +30,7 @@ local function notes(run)
 end
 
 -- Its amounts, and under them what they do not say by themselves.
-local function figures(c)
+function FarmPage.figures(c, y)
     local run = State.run
     local sum, _, ah, rate = Farms.numbers(run)
     local usual, count = Run.usual(MurgoldDB.runs, run)
@@ -44,7 +44,7 @@ local function figures(c)
     elseif last then
         first[5] = { money(Run.rate(Run.totals(last).ah, last.seconds)), "/ h la dernière fois" }
     end
-    local y = Blocks.figures(c, { first, { "Or via vendeur", money(sum.vendor), "text", sum.coin > 0 and { money(sum.coin), "en pièces", nil, "dont" } or nil } })
+    y = Blocks.figures(c, y, { first, { "Or via vendeur", money(sum.vendor), "text", sum.coin > 0 and { money(sum.coin), "en pièces", nil, "dont" } or nil } })
     for _, text in ipairs(notes(run)) do
         c:text(text, 0, y + 9, 13, "muted")
         y = y + 18
@@ -139,7 +139,7 @@ end
 -- room: how high the page is without scrolling.
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
-    local y, below = Blocks.graph(c, figures(c), FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
+    local y, below = Blocks.graph(c, 0, FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
     return here(c, (#run.boss > 0 and story or best)(c, y, room - below), room, others)
 end
 

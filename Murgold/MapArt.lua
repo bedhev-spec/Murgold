@@ -45,3 +45,36 @@ function MapArt.each(map, add)
     end
     return wide, high
 end
+
+-- Draws it from x, y of a frame, this wide. tiles: those made so far. make(): a new one. Returns its height, or nil without a map or a picture.
+function MapArt.paint(frame, tiles, map, x, y, width, level, make)
+    local used = 0
+    local wide, high = nil, nil
+    if map then
+        wide, high = MapArt.each(map, function(file, left, top, w, h, u, v, over)
+            used = used + 1
+            local tile = tiles[used]
+            if not tile then
+                tile = make()
+                -- Without this the game rounds each tile by itself, and thin seams show between them.
+                tile:SetSnapToPixelGrid(false)
+                tile:SetTexelSnappingBias(0)
+                tiles[used] = tile
+            end
+            tile:SetDrawLayer("BACKGROUND", level + over)
+            tile:SetTexture(file)
+            tile:SetTexCoord(0, u, 0, v)
+            tile.at = { left, top, w, h }
+            tile:Show()
+        end)
+    end
+    local scale = wide and width / wide or 1
+    for index, tile in ipairs(tiles) do
+        if index > used then tile:Hide() else
+            local at = tile.at
+            tile:SetPoint("TOPLEFT", frame, "TOPLEFT", x + at[1] * scale, -y - at[2] * scale)
+            tile:SetSize(at[3] * scale, at[4] * scale)
+        end
+    end
+    return wide and high * scale
+end

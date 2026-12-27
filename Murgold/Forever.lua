@@ -17,7 +17,7 @@ Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is adde
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
 Forever.title = { 13, "CENTER", "TOP", 0, -12 } -- the name in the head: its size, its point, the one of the window, x, y
-Forever.page = { name = 26, about = 67, tabs = 84, bin = 12 } -- heights in the detail; line: the one below the name, where the theme has one
+Forever.page = { name = 26, about = 67, tabs = 84, bin = 12, picture = { 2, 356, 45 } } -- heights in the detail; line: the one below the name, where the theme has one; picture: x, width and top of the one behind the head
 
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
@@ -183,7 +183,7 @@ function Forever.ribbon(frame, bottom)
     local atlas = "Legacy-Challenge-Cards-Ribbon-Blue"
     local size = C_Texture.GetAtlasInfo(atlas)
     local u, v = 2 / size.width, 2 / size.height -- its empty edge
-    local one, two = frame:CreateTexture(nil, "BACKGROUND", nil, 4), frame:CreateTexture(nil, "BACKGROUND", nil, 4)
+    local one, two = frame:CreateTexture(nil, "BACKGROUND", nil, 7), frame:CreateTexture(nil, "BACKGROUND", nil, 7)
     one:SetAtlas(atlas)
     two:SetAtlas(atlas)
     one:SetTexCoord(u, .5, v, 1 - v)

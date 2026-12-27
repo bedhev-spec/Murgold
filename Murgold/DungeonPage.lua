@@ -34,14 +34,17 @@ function DungeonPage.graph()
         draw = function(c, x, y, big) return ns.DungeonGraph.draw(c, x, y, of, big) end }
 end
 
-local MOST = 6 -- finds, and who gave them
-function DungeonPage.draw(c)
-    local of = Dungeons.get(State.place)
-    local usual = of.usual
-    local y = Blocks.figures(c, {
+function DungeonPage.figures(c, y)
+    local usual = Dungeons.get(State.place).usual
+    return Blocks.figures(c, y, {
         { "HV par heure", usual and money(usual.rate) or "—", "text", usual and { money(usual.vendor), "via vendeur" } },
         { "HV par farm", usual and money(usual.ah) or "—", "text", usual and { Text.duration(usual.seconds), "d'habitude" } },
     })
+end
+
+local MOST = 6 -- finds, and who gave them
+function DungeonPage.draw(c)
+    local of, y = Dungeons.get(State.place), 0
     for _, note in ipairs(notes(of)) do
         c:text(note[1], 0, y + 9, 13, "muted")
         if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end

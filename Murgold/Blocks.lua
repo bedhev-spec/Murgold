@@ -15,23 +15,23 @@ function Blocks.average(gold, text)
     return text or money(gold)
 end
 
--- One or two amounts side by side, at one size: the name above, what goes with it below. Each column: name, amount, colour, then lines { amount, words, tooltip, words before }.
-function Blocks.figures(c, columns)
+-- One or two amounts side by side from y, at one size: the name above, what goes with it below. Each column: name, amount, colour, then lines { amount, words, tooltip, words before }. Returns the y below.
+function Blocks.figures(c, y, columns)
     local lines = 0
     for index, column in ipairs(columns) do
         local x = (index - 1) * COLUMN
-        c:text(column[1], x, 11, 13, "caption")
-        c:number(column[2], x, 34, Skin.art.figure, column[3] or "text")
+        c:text(column[1], x, y + 11, 13, "caption")
+        c:number(column[2], x, y + 34, Skin.art.figure, column[3] or "text")
         for i = 4, #column do
-            local y, at, line = 48 + (i - 4) * 18, x, column[i]
-            if line[4] then at = at + c:text(line[4], at, y + 9, 13, "muted"):GetStringWidth() + SPACE end
-            at = at + c:number(line[1], at, y + 9, 14, "body"):GetStringWidth() + SPACE
-            c:text(line[2], at, y + 9, 13, "muted")
-            if line[3] then c:area(x, y, 155, 18, nil, line[3]) end
+            local low, at, line = y + 48 + (i - 4) * 18, x, column[i]
+            if line[4] then at = at + c:text(line[4], at, low + 9, 13, "muted"):GetStringWidth() + SPACE end
+            at = at + c:number(line[1], at, low + 9, 14, "body"):GetStringWidth() + SPACE
+            c:text(line[2], at, low + 9, 13, "muted")
+            if line[3] then c:area(x, low, 155, 18, nil, line[3]) end
             lines = math.max(lines, i - 3)
         end
     end
-    return 52 + lines * 18
+    return y + 52 + lines * 18
 end
 
 -- What the farm cost in repairs, on one line. left: the gold without them, or nil.

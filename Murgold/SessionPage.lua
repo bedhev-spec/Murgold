@@ -95,11 +95,21 @@ local function before(c, y, low)
     return y
 end
 
+-- Of one session, or of all.
+function SessionPage.figures(c, y)
+    if State.long() then
+        local of, now = State.history, Purse.current()
+        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open, "au début") })
+    end
+    local of = State.ses
+    local earned, spent = Purse.totals(of)
+    return Blocks.figures(c, y, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
+end
+
 -- low: where the page ends without scrolling.
 function SessionPage.one(c, low)
-    local of, mine, last = State.ses, {}, {}
+    local of, mine, last, y = State.ses, {}, {}, 0
     local earned, spent = Purse.totals(of)
-    local y = Blocks.figures(c, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from, "au début") })
     local quiet = Purse.sum(earned) + Purse.sum(spent) == 0
     if quiet then
         c:text("Pas d'or gagné ni dépensé.", 0, y + 11, 13, "muted")
@@ -120,10 +130,8 @@ end
 
 -- All the sessions of the character, or of all of them, as one.
 function SessionPage.days(c)
-    local of, now = State.history, Purse.current()
-    local y = Blocks.figures(c, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open, "au début") })
-    c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, y + 9, 13, "muted")
-    y = y + 20
+    local of, y = State.history, 20
+    c:text(of.count .. (of.count > 1 and " sessions" or " session") .. " · " .. Text.duration(of.seconds) .. " de jeu", 0, 9, 13, "muted")
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
     if State.all and #of.owners > 0 then
         c:text("Par personnage", 0, y + 18, 14, "heading")

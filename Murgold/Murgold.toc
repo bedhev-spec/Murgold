@@ -50,6 +50,7 @@ Entry.lua
 Nodes.lua
 # The pages of the window
 MapArt.lua
+PlaceArt.lua
 RouteMap.lua
 WayPage.lua
 FarmPage.lua
