@@ -13,12 +13,23 @@ def arc(cx, cy, r, start, end):
     return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(start, end + 1, 5)]
 
 
+def blade(start):
+    """A quarter of a turning portal: between two curved gaps of 1.35, from the hole (2.5) to an edge that grows from 6.5 to a tip at 7.9."""
+    def side(r, way):  # an edge along a gap: way 1 is the first one, -1 the second
+        return r, start + (0 if way > 0 else 90) + 75 * (r - 2.5) / 5.4 + way * math.degrees(.675 / r)
+    inner, outer = [side(2.5 + 4 * i / 16, 1) for i in range(17)], [side(2.5 + 5.4 * i / 16, -1) for i in range(17)]
+    first, last = inner[-1][1], outer[-1][1]
+    edge = [(6.5 + 1.4 * i / 16, first + (last - first) * i / 16) for i in range(17)]
+    return [(9 + r * math.cos(math.radians(a)), 9 + r * math.sin(math.radians(a))) for r, a in inner + edge + outer[::-1]]
+
+
 # Each icon: size of its drawing, pen width (None: filled), lines.
 ICONS = [
     (18, 1.6, [[(2, 15), (16, 15)], [(2, 12), (6, 8), (9, 10), (15, 3)]]),  # sessions
     (18, 1.6, [[(3, 4), (15, 4)], [(3, 9), (15, 9)], [(3, 14), (15, 14)]]),  # all farms
-    (18, 1.6, [[(3, 16), *arc(9, 8, 6, 180, 360), (15, 16), (3, 16)], [(9, 16), (9, 3)], [(6, 16), (6, 10)], [(12, 16), (12, 10)]]),  # dungeon
-    (18, 1.6, [[(2, 14), (6, 6), (9, 11), (11, 8), (16, 14), (2, 14)], arc(13, 4, 1.5, 0, 360)]),  # open world
+    (18, None, [blade(0), blade(90), blade(180), blade(270)]),  # dungeon: a portal, as on the world map
+    (18, None, [arc(9, 9, 8.55, 0, 360) + arc(9, 9, 7.2, 0, 360)[::-1], [(4, 5.9), (7, 4.6), (7, 12.3), (4, 13.5)],
+                [(7.6, 4.6), (10.4, 5.9), (10.4, 13.5), (7.6, 12.3)], [(11, 5.9), (14, 4.6), (14, 12.3), (11, 13.5)]]),  # open world: a folded map in a ring
     (15, 1.6, [[(2, 4), (13, 4)], [(5.5, 4), (5.5, 2), (9.5, 2), (9.5, 4)], [(3.5, 4), (4.2, 13), (10.8, 13), (11.5, 4)],
                [(6.2, 6.5), (6.2, 10.5)], [(8.8, 6.5), (8.8, 10.5)]]),  # delete
     (14, 1.5, [[(8.5, 2), (12, 2), (12, 5.5)], [(12, 2), (8, 6)], [(5.5, 12), (2, 12), (2, 8.5)], [(2, 12), (6, 8)]]),  # enlarge
