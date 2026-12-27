@@ -1,4 +1,4 @@
-"""Run the addon specs with Fengari, then check the release ZIPs."""
+"""Run the addon specs with Fengari, then check the order of the files and the release ZIPs."""
 
 from pathlib import Path
 import shutil
@@ -23,4 +23,5 @@ for spec in specs:
         sys.exit(f'{spec.name} failed\n{result.stdout}{result.stderr}')
     print(f'{spec.name}: ok', flush=True)
 
-subprocess.run([sys.executable, str(ROOT / 'tests/package_test.py')], check=True)
+for check in ('layout_test.py', 'package_test.py'):
+    subprocess.run([sys.executable, str(ROOT / 'tests' / check)], check=True)

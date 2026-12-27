@@ -1,4 +1,4 @@
--- When to offer to stop a dungeon farm. No game call here. The text of the offer is kept in run.offer, so a /reload does not lose it.
+-- The last bosses and the wings of the dungeons, and when to offer to stop a farm there. No game call here. The text of the offer is kept in run.offer, so a /reload does not lose it.
 local _, ns = ...
 local Offers = {}
 ns.Offers = Offers

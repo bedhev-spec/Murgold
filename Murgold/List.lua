@@ -1,4 +1,4 @@
--- The middle of the window: one page of farms or sessions, its columns and its pager.
+-- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search = ns.Search
