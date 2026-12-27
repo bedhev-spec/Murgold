@@ -181,6 +181,16 @@ hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
 _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
 
+-- A death before any loot: the farm keeps its dungeon and its offer. Out alive, it follows the player
+SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz"))
+dead = true; go("none", "Kalimdor", 1); fire("ZONE_CHANGED_NEW_AREA"); wait(1); assert(offer():find("^Ukorz"), "a ghost"); same(active().place, "Zul'Farrak"); same(active().kind, "dungeon")
+go("party", "Zul'Farrak", 209); dead = false; fire("PLAYER_UNGHOST"); wait(3); assert(offer():find("^Ukorz")); same(active().instance, 209)
+world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); dead = true; wait(3); assert(offer():find("^Ukorz"), "a ghost, known after a second"); same(active().kind, "dungeon")
+dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), nil, "alive outside"); same(active().place, "Tanaris"); same(active().kind, "world"); same(active().instance, nil); same(active().away, nil)
+go("party", "Zul'Farrak", 209); same(active().place, "Zul'Farrak"); go("party", "Uldaman", 70); same(active().place, "Uldaman"); same(active().instance, 70); same(offer(), nil)
+-- The question of a login stays when the farm takes the place outside
+go("party", "Zul'Farrak", 209); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; load_(true); wait(3); same(active().place, "Tanaris"); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
+
 -- A farm of the open world that enters a dungeon: the dungeon the player is in decides, not the farm
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none", "Tanaris", 1; rec(); loot(); go("party", "Zul'Farrak", 209); same(active().kind, "world")
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); go("none", "Tanaris", 1); same(offer(), nil, "a farm in the open world goes on")

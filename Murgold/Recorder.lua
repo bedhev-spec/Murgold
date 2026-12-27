@@ -39,9 +39,9 @@ local function arrive()
     if not run then return end
     mark()
     look()
-    if #run.ev > 0 then return end
     local kind, place, instance = Read.place()
-    if place == "" then return end
+    -- Out of its dungeon: maybe as a ghost, which checkPlace knows a little later.
+    if #run.ev > 0 or place == "" or run.kind == "dungeon" and kind ~= "dungeon" then return end
     if instance ~= run.instance then run.offer = nil end
     run.kind, run.place, run.instance = kind, place, instance
 end
@@ -49,9 +49,11 @@ end
 -- A ghost that runs back to its corpse has not left the dungeon.
 local function checkPlace()
     if not run then return end
-    local kind, _, instance = Read.place()
+    local kind, place, instance = Read.place()
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
-    if inside or plain(UnitIsDeadOrGhost("player")) == false then Offers.place(run, inside, kind ~= "dungeon") end
+    if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    if kind ~= "dungeon" and #run.ev == 0 and place ~= "" then run.kind, run.place, run.instance = kind, place, instance end
+    Offers.place(run, inside, kind ~= "dungeon")
 end
 local places = 0
 local function onPlace()
