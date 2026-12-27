@@ -48,6 +48,29 @@ same(w, 1002); same(h, 668); same(#list, 15); same(list[1], "144601 0 0 256 256 
 same(list[13], "7 500 100 256 200 1 0.78125 1"); same(list[14], "8 756 100 44 200 0.6875 0.78125 1"); same(list[15], "10 10 20 256 256 1 1 2")
 same(#pieces(5), 0, "a zone without a picture"); same(ns.MapArt.name(1446), "Tanaris"); same(ns.MapArt.name(5), "Zone #5")
 
+-- A part of the picture: the tiles are cut at each side of it, the others are hidden, and the same tiles are used again
+do
+    local frame, tiles, made = CreateFrame("Frame", nil, UIParent), {}, 0
+    frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+    local function paint(view, map, width)
+        local high = ns.MapArt.paint(frame, tiles, map or 1446, 10, 20, width or 334, 2, function() made = made + 1; return frame:CreateTexture(nil, "BACKGROUND", nil, 1) end, view)
+        local list = {}
+        for _, tile in ipairs(tiles) do if tile.shown then list[tile.file] = { C.box(tile), tile.coord } end end
+        return list, high
+    end
+    local function near(got, ...) for i, want in ipairs({ ... }) do assert(math.abs(got[i] - want) < 1e-6, table.concat(got, " ")) end end
+    local list, high = paint(); near({ high }, 668 / 3); near(list[144601][1], 10, 20, 256 / 3, 256 / 3); near(list[144601][2], 0, 1, 0, 1); near(list[144612][1], 266, 20 + 512 / 3, 78, 52); near(list[144612][2], 0, 234 / 256, 0, 156 / 256); near(list[7][2], 0, 1, 0, .78125)
+    -- From 200, 100 to 701, 434 of 1002 by 668: twice as large as before
+    list, high = paint({ 200 / 1002, 100 / 668, .5, .5 }); near({ high }, 334 * 2 / 3)
+    near(list[144601][1], 10, 20, 56 * 2 / 3, 156 * 2 / 3); near(list[144601][2], 200 / 256, 1, 100 / 256, 1) -- cut at the left and the top
+    near(list[144607][1], 10 + 312 * 2 / 3, 20 + 156 * 2 / 3, 189 * 2 / 3, 178 * 2 / 3); near(list[144607][2], 0, 189 / 256, 0, 178 / 256) -- at the right and the bottom
+    near(list[7][1], 10 + 300 * 2 / 3, 20, 201 * 2 / 3, 200 * 2 / 3); near(list[7][2], 0, 201 / 256, 0, .78125) -- an explored piece, whose file is taller than it
+    near(list[10][1], 10, 20, 66 * 2 / 3, 176 * 2 / 3); near(list[10][2], 190 / 256, 1, 80 / 256, 1)
+    for _, file in ipairs({ 8, 144604, 144609, 144612 }) do same(list[file], nil, "outside") end
+    same(made, 15); list = paint(); near(list[144612][1], 266, 20 + 512 / 3, 78, 52); near(list[144601][2], 0, 1, 0, 1); same(made, 15, "whole again, with the same tiles")
+    list, high = paint(nil, 5); same(next(list), nil); same(high, nil)
+end
+
 -- A zone the game has tiles for but no measures
 local layers = C_Map.GetMapArtLayers; C_Map.GetMapArtLayers = function() end; same(#pieces(1446), 0); C_Map.GetMapArtLayers = layers
 
