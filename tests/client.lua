@@ -295,7 +295,9 @@ Minimap:SetPoint("TOPRIGHT", UIParent)
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}
-C_AddOns = { GetAddOnMetadata = function(name, field) return name == "Murgold" and field == "Version" and "0.2.0" or nil end }
+C_AddOns = { GetAddOnMetadata = function(name, field) return name == "Murgold" and field == "Version" and "0.2.0" or nil end,
+    IsAddOnLoaded = function(folder) return C.addons[folder] or false end }
+C.addons = { Auctionator = true }
 C_Texture = { GetAtlasInfo = function(name) return C.atlas(name) end }
 NineSliceUtil = { ApplyLayoutByName = function(frame, name) assert(name == "PortraitFrameTemplate"); frame.nine = name end }
 function CreateFrame(kind, name, parent, template)

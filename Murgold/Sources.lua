@@ -1,0 +1,94 @@
+-- The auction prices come from another addon: which one, and what it says. No other file names it. Each of its updates may change something, so an error in it only loses a price.
+local _, ns = ...
+local Sources = {}
+ns.Sources = Sources
+
+-- What Auctionator remembers of an item for 21 days, saved now because it forgets it: item.usual (middle of the daily
+-- lowest prices), item.days (how many days that is), item.listed (quantity on the last day), and item.base when the
+-- price is the plain item's, not the one of this "of the Bear" version. Not its public API: an error leaves them empty.
+local function history(item)
+    local keys, used
+    Auctionator.Utilities.DBKeyFromLink(item.link, function(found) keys = found end)
+    for index, key in ipairs(keys or {}) do
+        if Auctionator.Database:GetPrice(key) then
+            used, item.base = key, index > 1 or nil
+            break
+        end
+    end
+    local days = used and Auctionator.Database:GetPriceHistory(used) or {}
+    if #days == 0 then return end
+    local lows = {}
+    for index, day in ipairs(days) do lows[index] = day.minSeen end
+    table.sort(lows)
+    local half = #lows / 2
+    item.usual = math.floor((lows[math.floor(half + 0.5)] + lows[math.floor(half) + 1]) / 2)
+    item.days, item.listed = #days, days[1].available
+end
+
+-- The addons, the first one that can be used first. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut.
+-- more: what else it knows, written in the item: age (in days) and the ones of history.
+local LIST = {
+    { key = "auctionator", folder = "Auctionator", name = "Auctionator",
+        call = function() return Auctionator.API.v1.GetAuctionPriceByItemLink end,
+        price = function(item) return Auctionator.API.v1[type(item) == "number" and "GetAuctionPriceByItemID" or "GetAuctionPriceByItemLink"]("Murgold", item) end,
+        more = function(item)
+            item.age = Auctionator.API.v1.GetAuctionAgeByItemLink("Murgold", item.link)
+            history(item)
+        end },
+}
+local AUCTIONATOR = LIST[1]
+local BY = {}
+for _, one in ipairs(LIST) do BY[one.key] = one end
+
+-- The addon itself: another one may stand in for it under its global name.
+local function there(one)
+    local ok, call = pcall(one.call)
+    return ok and type(call) == "function" and C_AddOns.IsAddOnLoaded(one.folder)
+end
+local function usable()
+    local list = {}
+    for _, one in ipairs(LIST) do if there(one) then list[#list + 1] = one end end
+    return list
+end
+-- The first that can be used now, or nil: no auction prices.
+function Sources.now() return usable()[1] end
+
+-- The one that tells the prices of a farm, or nil. Without a farm, and in the saves of before, Auctionator.
+function Sources.of(farm)
+    if farm and farm.noAH then return end
+    return BY[farm and farm.source or AUCTIONATOR.key]
+end
+
+-- False after an error, then the price: nil when it is not known.
+function Sources.price(source, item)
+    if not source then return false end
+    local ok, price = pcall(source.price, item)
+    return ok, ok and type(price) == "number" and price >= 1 and price < math.huge and math.floor(price) or nil
+end
+
+-- The first with a price for one of these items; without any the first of all. known: the one of a farm that has prices already: only those before it are asked.
+local function choose(items, known)
+    local list = usable()
+    for _, one in ipairs(#list > 1 and list or {}) do
+        if one == known then return one end
+        for _, item in ipairs(items) do
+            if not item.unsellable and select(2, Sources.price(one, item.link)) then return one end
+        end
+    end
+    return list[1]
+end
+
+-- Settles who tells the prices of a farm, as things are now, in farm.source (nil for Auctionator) and farm.noAH (nobody). Two addons do not mean the same by a price: true when it is another one
+-- than before, and then the farm has no price any more. new: the item it just received, when it is in progress.
+function Sources.settle(farm, new)
+    local was, known = Sources.of(farm), nil
+    for _, item in ipairs(new and farm.items or {}) do known = known or item.ah and was end
+    local source = choose(new and { new } or farm.items, known)
+    farm.source, farm.noAH = source and source ~= AUCTIONATOR and source.key or nil, not source or nil
+    if source == was then return false end
+    for _, item in ipairs(farm.items) do item.ah, item.age, item.usual, item.days, item.listed, item.base, item.de = nil end
+    return true
+end
+
+-- What a weapon or an armor of this class and quality gives when disenchanted: rows of lowest and highest level, then chance, count and material, again and again. Only Auctionator knows it, not in its public API: this may fail.
+function Sources.chances(class, quality) return there(AUCTIONATOR) and Auctionator.Constants.DisenchantingProbability[class][quality] end

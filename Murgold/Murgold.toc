@@ -16,6 +16,7 @@ Locale.lua
 Save.lua
 Read.lua
 Text.lua
+Sources.lua
 Prices.lua
 # One farm, without any call to the game
 Offers.lua

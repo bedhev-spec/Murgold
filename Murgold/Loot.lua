@@ -1,6 +1,6 @@
 -- What a farm receives: from the loot window to the loot line, and coin. Every item and coin goes to the corpse it came from.
 local _, ns = ...
-local Read, Prices, Run = ns.Read, ns.Prices, ns.Run
+local Read, Sources, Prices, Run = ns.Read, ns.Sources, ns.Prices, ns.Run
 local plain = Read.plain
 local Loot = {}
 ns.Loot = Loot
@@ -168,7 +168,11 @@ local function onLoot(text)
         return function(key, guid, n)
             if key == "bag" then return end
             item = item or Run.item(farm, link)
-            if not farm.items[item].vendor then Prices.read(farm.items[item]) end
+            local this = farm.items[item]
+            if not this.vendor then
+                local all = not old and Sources.settle(farm, this)
+                for _, one in ipairs(farm.items) do if all or one == this then Prices.read(one, farm) end end
+            end
             return add(key, guid, item, n, old)
         end
     end

@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Prices, Run, Path, Loot, Wear, Offers = ns.Read, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
+local Read, Sources, Prices, Run, Path, Loot, Wear, Offers = ns.Read, ns.Sources, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -89,22 +89,27 @@ local function onBoss(id, name)
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
-local function read(item) -- after an error the other items still get theirs
-    local ok, there = xpcall(Prices.read, CallErrorHandler, item)
+local function read(item, farm) -- after an error the other items still get theirs
+    local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
     return there or not ok
 end
 -- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
 local function price(farm, wanted)
     local waiting = {}
     for _, item in ipairs(farm.items) do
-        if wanted(item) and not read(item) then waiting[#waiting + 1] = item end
+        if wanted(item) and not read(item, farm) then waiting[#waiting + 1] = item end
     end
     Run.changed(farm)
     if #waiting == 0 then return end
     C_Timer.After(5, function()
-        for _, item in ipairs(waiting) do read(item) end
+        for _, item in ipairs(waiting) do read(item, farm) end
         Run.changed(farm)
     end)
+end
+-- The farm in progress: who tells its prices now, and those that miss.
+local function refresh()
+    Sources.settle(run)
+    price(run, function(item) return not run.noAH and not item.ah and not item.unsellable end)
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
@@ -115,10 +120,7 @@ local function resume(last)
     run = player and MurgoldDB.active[player]
     if not run then return end
     Run.mend(run, player, time())
-    xpcall(price, CallErrorHandler, run, function(item) -- with Auctionator the prices that miss; without it none of before the /reload, as at Stop
-        if not Auctionator then item.ah = nil end
-        return Auctionator and not item.ah and not item.unsellable
-    end)
+    xpcall(refresh, CallErrorHandler)
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
@@ -180,11 +182,11 @@ end
 function Recorder.stop()
     if not run then return end
     pcall(mark) -- a wrong time in a damaged save only loses this part
-    -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
+    -- Ended and kept before anything else is asked from the game or another addon: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
     local done = run
     run, left, MurgoldDB.active[player] = nil, nil, nil
-    done.stop, done.noAH = time(), not Auctionator or nil
+    done.stop = time()
     done.offer, done.away = nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
@@ -199,6 +201,7 @@ function Recorder.stop()
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     done.enchanter = Read.enchanter()
+    Sources.settle(done)
     price(done, function() return true end)
     say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
 end

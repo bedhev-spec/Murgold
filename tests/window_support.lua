@@ -3,7 +3,10 @@ local C = dofile("tests/client.lua")
 local world = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }
 local gold, chat = 2498500, {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = C.plain(text) end }
-SlashCmdList, UNKNOWNOBJECT, Auctionator = {}, "Inconnu", {}
+SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
+-- Auctionator is there but its prices fail: the farms of the specs keep their own.
+local shop = { API = { v1 = { GetAuctionPriceByItemLink = function() error("no price in the specs") end } } }
+Auctionator = shop
 function GetMoney() return gold end
 function IsInGroup() return false end
 function UnitGUID() return world.me end
@@ -83,7 +86,7 @@ local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
     for _, name in ipairs({ -- by area, as in the TOC
-        "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Prices",
+        "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
         "Sessions", "History", "Farms", "Gathered", "Finds", "Compare", "Dungeons", "Enemies", "State",
@@ -103,4 +106,4 @@ local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
 
 return { C = C, same = same, has = has, at = at, card = card, checked = checked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
-    AH = AH, VENDOR = VENDOR, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }
+    AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }
