@@ -186,7 +186,6 @@ function Recorder.stop()
             Run.changed(done)
         end)
     end
-    -- Last: another addon that listens to the chat may raise an error.
     say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
 end
 

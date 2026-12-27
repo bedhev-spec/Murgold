@@ -91,7 +91,7 @@ farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparat
 fresh(); local chatted, read, asked = DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read, 0
 rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.items[1] = run.items[1] or { link = "item:1" }; C.wait(3)
 DEFAULT_CHAT_FRAME.AddMessage = function() error("chat") end; ns.Prices.read = function(...) asked = asked + 1; return read(...) end
-assert(not pcall(SlashCmdList.MURGOLD, "rec")); DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read = chatted, read; C.wait(1); assert(up()); assert(asked > 0, "the prices were read")
+C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.reported > 0, "the game is told"); C.reported = {}; DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read = chatted, read; C.wait(1); assert(up()); assert(asked > 0, "the prices were read")
 
 -- Nor does an error while reading the repairs
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end

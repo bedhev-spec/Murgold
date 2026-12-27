@@ -4,7 +4,8 @@ local Read = ns.Read
 local Text = {}
 ns.Text = Text
 
-function Text.say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Murgold|r : " .. text) end
+-- An error of another addon in the chat must not stop what comes after the message. The game is told of it.
+function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, DEFAULT_CHAT_FRAME, "|cffffd100Murgold|r : " .. text) end
 
 function Text.duration(seconds)
     local minutes = math.floor(seconds / 60 + 0.5)

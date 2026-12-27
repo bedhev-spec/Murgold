@@ -43,6 +43,7 @@ function SettingsPanel:Close(quiet) assert(quiet == true); self.shown = false en
 function SettingsPanel:HasUnappliedSettings() return unapplied end
 function InCombatLockdown() return combat end
 C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
+CallErrorHandler = error
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
