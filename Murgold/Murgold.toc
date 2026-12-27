@@ -21,6 +21,7 @@ Recorder.lua
 Sessions.lua
 History.lua
 Farms.lua
+Gathered.lua
 Dungeons.lua
 Enemies.lua
 State.lua

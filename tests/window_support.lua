@@ -28,7 +28,7 @@ C_Map = { GetBestMapForUnit = function() return world.map or 1446 end, GetPlayer
     GetMapArtLayers = function(map) return maps[map] and { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end,
     GetMapArtLayerTextures = function(map) if maps[map] then local list = {}; for i = 1, 12 do list[i] = map * 100 + i end return list end end }
 C_MapExplorationInfo = { GetExploredMapTextures = function(map) return world.explored and world.explored[map] end }
-C_Item = { GetItemInfo = function() end, RequestLoadItemDataByID = function() end }
+C_Item = { GetItemInfo = function() end, GetItemInfoInstant = function() end, RequestLoadItemDataByID = function() end }
 C_TooltipInfo = { GetHyperlink = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
@@ -57,7 +57,7 @@ local ns
 local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "History", "Farms", "Dungeons", "Enemies", "State", "Forever", "Modern", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "BarGraph", "Bar", "Result", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail", "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "History", "Farms", "Gathered", "Dungeons", "Enemies", "State", "Forever", "Modern", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "BarGraph", "Bar", "Result", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail", "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
 end

@@ -81,6 +81,12 @@ end
 
 function Read.itemID(link) return tonumber(link:match("item:(%d+)")) end
 
+-- Leather and hides: the trade goods (7) of that kind (6).
+function Read.isHide(link)
+    local ok, _, _, _, _, _, class, sub = pcall(C_Item.GetItemInfoInstant, link)
+    return ok and class == 7 and sub == 6
+end
+
 -- Name of a creature: learned before, then the game, DungeonJournal and Blackthornes. guid may be nil.
 function Read.npcName(id, guid)
     local name = MurgoldDB.npc[id]

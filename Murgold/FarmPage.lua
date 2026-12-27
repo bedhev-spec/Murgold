@@ -30,7 +30,13 @@ local function notes(run)
     return list
 end
 
-local KINDS = { gather = "Récolte et coffres", fish = "Pêche", other = "Autre" }
+-- The best first, no more than count.
+local function best(list, count)
+    table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.name < b.name end)
+    for i = #list, count + 1, -1 do list[i] = nil end
+    return list
+end
+
 function FarmPage.sum(c)
     local run = State.run
     local sum, _, ah, rate = Farms.numbers(run)
@@ -54,22 +60,30 @@ function FarmPage.sum(c)
         y, extra = y + 18, extra + 1
     end
     y = Blocks.graph(c, y, FarmPage.graph())
-    local best = {}
-    for index, part in pairs(sum.from) do
+    local enemies, taken, mine, rest = {}, {}, ns.Gathered.split(run)
+    for item, part in pairs(mine.items) do
+        taken[#taken + 1] = { name = item == 0 and paint("Pièces", "coin") or Text.item(run.items[item]) .. " " .. paint("× " .. part.count, "muted"), ah = part.ah }
+    end
+    for index, part in pairs(rest.from) do
         local from = run.from[index]
-        best[#best + 1] = { name = from.npc and Read.npcName(from.npc) .. " " .. paint("× " .. from.looted, "muted") or KINDS[from.kind] or KINDS.other, ah = part.ah,
+        enemies[#enemies + 1] = { name = from.npc and Read.npcName(from.npc) .. " " .. paint("× " .. from.looted, "muted") or "Autre", ah = part.ah,
             click = from.npc and function() State.set("mob", from.npc) end }
     end
-    table.sort(best, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.name < b.name end)
-    for i = #best, 9 - math.max(0, extra - 2), -1 do best[i] = nil end
-    return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best)
+    local room = 8 - math.max(0, extra - 2)
+    if #taken > 0 then
+        if #enemies > 0 then room = room - 2 end -- its title takes the place of two lines
+        best(taken, math.max(math.ceil(room / 2), room - #enemies))
+        y, room = Blocks.bars(c, y, "Récolte et coffres", money(ah and mine.ah or mine.vendor), taken), room - #taken
+        if #enemies == 0 then return y end
+        y = y + 4
+    end
+    return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best(enemies, room))
 end
 
-function FarmPage.loot(c)
-    local run, y, list = State.run, 0, {}
-    for index, part in pairs(Run.totals(run).items) do
-        if part.count > 0 then list[#list + 1] = { index = index, part = part } end -- 0: it came out of a container
-    end
+-- The lines of one part of the loot, from y. Returns the y below.
+local function rows(c, y, part)
+    local run, list = State.run, {}
+    for index, one in pairs(part.items) do list[#list + 1] = { index = index, part = one } end
     table.sort(list, function(a, b) return a.part.ah > b.part.ah or a.part.ah == b.part.ah and a.index < b.index end)
     for _, one in ipairs(list) do
         local item, part = run.items[one.index], one.part
@@ -95,4 +109,17 @@ function FarmPage.loot(c)
     end
     if #list == 0 then c:text("Rien pour l'instant", 0, 14, 13, "muted") end
     return y
+end
+
+function FarmPage.loot(c)
+    local mine, rest = ns.Gathered.split(State.run)
+    if not next(mine.items) then return rows(c, 0, rest) end
+    local ah = Farms.priced(State.run)
+    local function titled(y, text, part)
+        c:text(text, 0, y + 14, 14, "heading")
+        c:number(money(ah and part.ah or part.vendor), WIDTH, y + 14, 14, "part", "RIGHT")
+        return rows(c, y + 28, part)
+    end
+    local y = titled(0, "Récolte et coffres", mine)
+    return next(rest.items) and titled(y + 12, "Ennemis et autres", rest) or y
 end
