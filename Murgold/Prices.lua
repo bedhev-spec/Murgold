@@ -15,6 +15,12 @@ local function tooltipPrice(link)
     end
 end
 
+-- The auction price of an item, by its link or its number: in copper, before the cut, or nil when it is not known. Every price comes from here.
+-- It can fail: the caller decides what stays then.
+local function auction(item)
+    return Auctionator.API.v1[type(item) == "number" and "GetAuctionPriceByItemID" or "GetAuctionPriceByItemLink"]("Murgold", item)
+end
+
 -- What Auctionator remembers of an item for 21 days, saved now because it forgets it: item.usual (middle of the daily
 -- lowest prices), item.days (how many days that is), item.listed (quantity on the last day), and item.base when the
 -- price is the plain item's, not the one of this "of the Bear" version. Not its public API: an error leaves them empty.
@@ -48,7 +54,7 @@ local function disenchant(class, quality, level)
             for i = 3, #row, 3 do
                 local chance, count, material = row[i], row[i + 1], row[i + 2]
                 assert(type(count) == "number") -- a range is no number to count with
-                list[#list + 1], list[#list + 2], list[#list + 3], list[#list + 4] = chance, count, material, Auctionator.API.v1.GetAuctionPriceByItemID("Murgold", material) or 0
+                list[#list + 1], list[#list + 2], list[#list + 3], list[#list + 4] = chance, count, material, auction(material) or 0
                 sum = sum + chance
             end
         end
@@ -75,15 +81,13 @@ function Prices.read(item)
     end
     -- Gray, bound on pickup or for a quest: nobody can buy it at the auction house.
     if item.unsellable then return true end
-    local api = Auctionator and Auctionator.API and Auctionator.API.v1
-    if api then
-        local ok, price = pcall(api.GetAuctionPriceByItemLink, "Murgold", item.link)
-        if not ok then return true end -- an error keeps what is known
-        item.ah, item.age, item.usual, item.days, item.listed, item.base = price, nil, nil, nil, nil, nil
-        local fine, age = pcall(api.GetAuctionAgeByItemLink, "Murgold", item.link)
-        item.age = item.ah and fine and age or nil
-        if item.ah then pcall(history, item) end
-    end
+    local ok, price = pcall(auction, item.link)
+    if not ok then return true end -- without Auctionator, or an error: it keeps what is known
+    item.ah, item.age, item.usual, item.days, item.listed, item.base = price, nil, nil, nil, nil, nil
+    if not price then return true end
+    local fine, age = pcall(Auctionator.API.v1.GetAuctionAgeByItemLink, "Murgold", item.link)
+    item.age = fine and age or nil
+    pcall(history, item)
     return true
 end
 
