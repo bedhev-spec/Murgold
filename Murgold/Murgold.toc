@@ -27,6 +27,7 @@ Sessions.lua
 History.lua
 Farms.lua
 Gathered.lua
+Finds.lua
 Dungeons.lua
 Enemies.lua
 State.lua

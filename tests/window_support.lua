@@ -61,7 +61,7 @@ local function load_(login)
         "Save", "Read", "Text", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
-        "Sessions", "History", "Farms", "Gathered", "Dungeons", "Enemies", "State",
+        "Sessions", "History", "Farms", "Gathered", "Finds", "Dungeons", "Enemies", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",

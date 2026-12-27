@@ -1,6 +1,6 @@
 -- The third tab of a farm: the route and the time per zone in the open world, the bosses in a dungeon.
 local _, ns = ...
-local Blocks, State, Farms, Run, Path, MapArt, RouteMap, Read, Text = ns.Blocks, ns.State, ns.Farms, ns.Run, ns.Path, ns.MapArt, ns.RouteMap, ns.Read, ns.Text
+local Blocks, State, Farms, Finds, Path, MapArt, RouteMap, Text = ns.Blocks, ns.State, ns.Farms, ns.Finds, ns.Path, ns.MapArt, ns.RouteMap, ns.Text
 local WIDTH, money = Blocks.WIDTH, ns.Prices.money
 local WayPage = {}
 ns.WayPage = WayPage
@@ -54,32 +54,15 @@ local function route(c, run)
     return y + 19
 end
 
--- Gold of each boss: what the enemy of that name gave, from this kill to the next one of the same boss.
-local function gains(run)
-    local list, names, priced = {}, {}, Farms.priced(run)
-    for index, from in ipairs(run.from) do names[index] = from.npc and Read.npcName(from.npc) end
-    for i = 1, #run.ev, 4 do
-        local name, kill = names[run.ev[i + 1]], nil
-        for index, boss in ipairs(run.boss) do
-            if name and boss.name == name and boss.t <= run.ev[i] then kill = index end
-        end
-        if kill then
-            local vendor, ah = Run.value(run, run.ev[i + 2], run.ev[i + 3])
-            list[kill] = (list[kill] or 0) + (priced and ah or vendor)
-        end
-    end
-    return list
-end
-
 local function bosses(c, run)
     if #run.boss == 0 then c:text("Aucun boss tué.", 0, 14, 13, "muted") end
-    local gold = gains(run)
-    for index, boss in ipairs(run.boss) do
+    local priced = Farms.priced(run)
+    for index, boss in ipairs(Finds.bosses(run)) do
         local y = (index - 1) * 28
         c:number(Text.clock(boss.t), 0, y + 14, 14, "muted")
-        c:text(boss.name or "Boss", 60, y + 14, 14, "body", "LEFT", WIDTH - 140)
-        c:number(gold[index] and money(gold[index]) or "—", WIDTH, y + 14, 14, "text", "RIGHT")
-        if not gold[index] then c:area(WIDTH - 70, y + 3, 70, 22, nil, "Aucun butin noté pour ce boss.") end
+        c:text(boss.name, 60, y + 14, 14, "body", "LEFT", WIDTH - 140)
+        c:number(#boss.items > 0 and money(priced and boss.ah or boss.vendor) or "—", WIDTH, y + 14, 14, "text", "RIGHT")
+        if #boss.items == 0 then c:area(WIDTH - 70, y + 3, 70, 22, nil, "Aucun butin noté pour ce boss.") end
         c:rect(0, y + 28, WIDTH, 1, "rule", 0)
     end
     return math.max(1, #run.boss) * 28 + 1

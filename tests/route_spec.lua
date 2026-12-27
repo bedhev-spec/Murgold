@@ -115,7 +115,7 @@ local lineCount = 0; for _ in pairs(rows) do lineCount = lineCount + 1 end; same
 many.kind = "dungeon"; C.press("Résumé"); C.press("Boss"); assert(has("Aucun boss tué.")); table.remove(MurgoldDB.runs)
 
 -- Bosses: when, who, and the gold that the enemy of that name gave after its kill
-MurgoldDB.npc[8127] = "Antu'sul"; MurgoldDB.runs[2].boss = { { t = 50, name = "Antu'sul" }, { t = 500, name = "Antu'sul" }, { t = 3725, name = "Ukorz" }, { t = 4000 } }
+MurgoldDB.npc[8127] = "Antu'sul"; MurgoldDB.runs[2].boss = { { t = 50, id = 595, name = "Antu'sul" }, { t = 500, id = 595, name = "Antu'sul" }, { t = 3725, id = 600, name = "Ukorz" }, { t = 4000, id = 601 } }
 C.press("Tous les farms"); C.press("Zul'Farrak"); assert(has("Boss") and not has("Trajet")); C.press("Boss")
 assert(has("00:50") and has("08:20") and has("1:02:05") and has("Ukorz"))
 local gold = {}; C.each(function(one) if one.kind == "FontString" and one.number and one.font == 14 and one.justify == "RIGHT" and C.box(one)[1] > 700 then gold[#gold + 1] = C.plain(one.text) end end)
