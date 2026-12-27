@@ -172,4 +172,11 @@ do
     C.each(function(w) if w.kind == "Texture" and w.w == 14 and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > title then seen = seen + 1; assert(C.box(w)[1] + 14 <= edge, C.box(w)[1] + 14 .. " of " .. edge) end end, MurgoldWindow); same(seen, 1)
 end
 
+-- The clock of the computer was a year behind when the session began: the large graph keeps to a few names of times
+do
+    local now, texts = time(), 0; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = now - 365 * 86400, stop = now, days = { { earned = { loot = 900 }, spent = {} } }, gold = { 60, 900 }, from = 0, to = 900 } }
+    ns.open("ses"); ns.State.set("ses", MurgoldDB.sessions[1]); ns.State.set("big", true); ns.Window.draw(); assert(ns.State.big and has("Depuis la connexion"))
+    C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text and w.text:find("^%d+ h") then texts = texts + 1 end end, MurgoldWindow); assert(texts >= 5 and texts <= 12, texts); ns.State.set("big", false)
+end
+
 print("ok")

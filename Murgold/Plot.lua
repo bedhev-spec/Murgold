@@ -63,7 +63,7 @@ end
 function Plot.times(p)
     local length, marks = p.length, p.size.times or { 0, .5, 1 }
     if p.size == BIG then
-        local step = 28800
+        local step = math.ceil(length / 288000) * 28800 -- ten at most: a clock that was wrong can make a session of years
         for _, minutes in ipairs({ 240, 120, 60, 30, 20, 15, 10, 5 }) do if length / (minutes * 60) <= 10 then step = minutes * 60 end end
         marks = {}
         for i = 0, math.floor(length / step) do marks[#marks + 1] = i * step / length end
