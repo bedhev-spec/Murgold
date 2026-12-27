@@ -65,7 +65,7 @@ local function arrive()
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
-    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind) then return end
+    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
     if instance ~= run.instance then run.offer = nil end
     run.kind, run.place, run.instance = kind, place, instance
     Run.changed(run)
@@ -89,6 +89,20 @@ local function onBoss(id, name)
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
+-- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
+local function price(farm, wanted)
+    local waiting = {}
+    for _, item in ipairs(farm.items) do
+        if wanted(item) and not Prices.read(item) then waiting[#waiting + 1] = item end
+    end
+    Run.changed(farm)
+    if #waiting == 0 then return end
+    C_Timer.After(5, function()
+        for _, item in ipairs(waiting) do Prices.read(item) end
+        Run.changed(farm)
+    end)
+end
+
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
 -- last: the character before a /reload, which does not change it.
 local function resume(last)
@@ -97,10 +111,10 @@ local function resume(last)
     run = player and MurgoldDB.active[player]
     if not run then return end
     Run.mend(run, player, time())
-    if not Auctionator then -- no price of before the /reload, as at Stop
-        for _, item in ipairs(run.items) do item.ah = nil end
-        Run.changed(run)
-    end
+    xpcall(price, CallErrorHandler, run, function(item) -- with Auctionator the prices that miss; without it none of before the /reload, as at Stop
+        if not Auctionator then item.ah = nil end
+        return Auctionator and not item.ah and not item.unsellable
+    end)
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
@@ -164,7 +178,7 @@ function Recorder.stop()
     pcall(mark) -- a wrong time in a damaged save only loses this part
     -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
-    local done, unpriced = run, false
+    local done = run
     run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop, done.noAH = time(), not Auctionator or nil
     done.offer, done.away = nil, nil
@@ -180,16 +194,7 @@ function Recorder.stop()
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     Run.changed(done)
-    for _, item in ipairs(done.items) do
-        if not Prices.read(item) and not item.vendor then unpriced = true end
-    end
-    Run.changed(done)
-    if unpriced then
-        C_Timer.After(5, function() -- the client was asked for these items just now
-            for _, item in ipairs(done.items) do if not item.vendor then Prices.read(item) end end
-            Run.changed(done)
-        end)
-    end
+    price(done, function() return true end)
     say("farm terminé, " .. done.place .. ", " .. duration(done.seconds) .. ".")
 end
 
