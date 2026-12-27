@@ -183,7 +183,8 @@ function SettingsPage.draw()
             drawCard(one, type(one.about) == "function" and one.about() or one.about, one.field ~= "nodes" or not Nodes.rival())
         end
     end
-    for _, one in ipairs({ THEME, PRICES }) do for _, b in ipairs(one.buttons) do b.paint(MurgoldDB[one.field] == b.value) end end
+    for _, b in ipairs(THEME.buttons) do b.paint(MurgoldDB.theme == b.value) end
+    for _, b in ipairs(PRICES.buttons) do b.paint((Sources.chosen() or {}).key == b.value) end
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
     if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again afterwards.") or L("Reload the interface to change the theme.")) end

@@ -130,7 +130,7 @@ local function pick(name) C.press(name); for _, one in ipairs(NAMES) do same(lit
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6 } }); login(); settings(); assert(has("Prix de l'HV") and lit("Automatique") and has("En ce moment : Auctionator%.")); local before = -1; for _, name in ipairs(NAMES) do local x = T.at(name)[1]; assert(x > before, name); before = x end
 for i, key in ipairs({ "auctionator", "tsm", "auctioneer", "profiteer" }) do pick(NAMES[i + 1]); same(MurgoldDB.prices, key); assert(has(({ "En ce moment : Auctionator%.", "En ce moment : TSM%.", "En ce moment : Auctioneer%. Ses prix sont des estimations%.", "Profiteer n'est pas chargé : pas de prix HV%." })[i]), key) end
 login(MurgoldDB); settings(); assert(lit("Profiteer"), "after a login"); pick("Automatique"); same(MurgoldDB.prices, nil); C.addons = {}; ns.Window.draw(); assert(has("Aucun addon de prix n'est chargé%."))
-MurgoldDB.prices = "gone"; C.addons = { TradeSkillMaster = true }; ns.Window.draw(); assert(has("En ce moment : TSM%."), "a name of another version: automatic")
+MurgoldDB.prices = "gone"; C.addons = { TradeSkillMaster = true }; ns.Window.draw(); assert(has("En ce moment : TSM%.") and lit("Automatique"), "a name of another version: automatic")
 local wide = C.box(T.card("Prix de l'HV")); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.prices, "gone", "only its names take a click")
 -- It counts at once for the farm in progress; a finished one keeps its own, and its name stands below it
 addons({ Auctionator = { [1] = 30, [2] = 31 }, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6, [2] = 7 } }); login(); start(1, 2); local old = stop(); C.wait(3); start(1, 2); settings(); same(told(run()), "first 30 31")
