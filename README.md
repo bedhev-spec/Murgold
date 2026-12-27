@@ -35,7 +35,7 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 ## Find what pays
 
 - **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows where the gold came from, then each item and where it sells best.
-- **Compare**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and, when its chances are known, what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. This needs Auctionator, which knows the chances. Farms recorded with an older version have no values there.
+- **Compare**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and, when its chances are known, what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The chances come from Auctionator, so it must be loaded when the farm stops. The materials have the prices of the addon that this farm uses. Farms recorded with an older version have no values there.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.

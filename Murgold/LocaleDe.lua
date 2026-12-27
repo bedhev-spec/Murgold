@@ -223,6 +223,7 @@ ns.LocaleDe = {
     ["Disenchanting is a bet"] = "Entzaubern ist eine Wette",
     ["Not guaranteed: you can get the material worth less."] = "Nie sicher: Es kann das billigere Material sein.",
     ["The result is never guaranteed: you can get the material that is worth less. Never counted in your gold."] = "Das Ergebnis ist nie sicher: Du kannst das Material bekommen, das weniger wert ist. Zählt nie zu deinem Gold.",
+    ["No chances known: they come from Auctionator."] = "Keine Chancen bekannt: Sie kommen von Auctionator.",
     ["See the chances"] = "Chancen ansehen",
     ["Sell or disenchant?"] = "Verkaufen oder entzaubern?",
     ["Item"] = "Gegenstand",

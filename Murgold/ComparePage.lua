@@ -24,6 +24,13 @@ local function warning(c, x, y, width, size, text)
     return y + 52
 end
 
+-- The chances come from Auctionator only, whatever addon tells the prices: says so in place of text when it could not tell any.
+local function about(list, text)
+    if not State.run.source then return text end
+    for _, one in ipairs(list) do if one.guess.note ~= "unknown" then return text end end
+    return L("No chances known: they come from Auctionator.")
+end
+
 -- The three amounts of one item, each ending at its place in ends. The best one is lit: a full block for a sale, dashes for a bet.
 local KINDS = { "ah", "vendor", "de" }
 local function amounts(c, y, size, ends, g, bet)
@@ -48,7 +55,7 @@ function ComparePage.tab(c)
         c:text(WHY[why], 0, 18, 13, "muted")
         return 28
     end
-    local y = warning(c, 0, 4, WIDTH, 12, L("Not guaranteed: you can get the material worth less.")) + 18
+    local y = warning(c, 0, 4, WIDTH, 12, about(list, L("Not guaranteed: you can get the material worth less."))) + 18
     local more = math.ceil(c:text(L("See the chances"), 0, y, 12, "body"):GetStringWidth())
     c:glyph("grow", more + 6, y - 7, 13, "caption")
     c:area(0, y - 12, more + 21, 24, State.compare)
@@ -78,7 +85,7 @@ function ComparePage.head(c)
     local run = State.run
     local title = c:text(Text.place(run.place), LEFT, 31, 25, "page")
     c:text(L("Sell or disenchant?") .. " · " .. Text.when(run.start), LEFT + 14 + title:GetStringWidth(), 33, 14, "caption")
-    warning(c, LEFT, 76, WIDE, 14, L("The result is never guaranteed: you can get the material that is worth less. Never counted in your gold."))
+    warning(c, LEFT, 76, WIDE, 14, about(Compare.items(run) or {}, L("The result is never guaranteed: you can get the material that is worth less. Never counted in your gold.")))
     c:text(L("Item"), LEFT, 150, 13, "column")
     for i, text in ipairs({ L("Auction house"), L("Vendor"), L("Disenchant?") }) do c:text(text, LEFT + PAGE[i], 150, 13, i == 3 and "guess" or "column", "RIGHT") end
     KEY(c, LEFT + WIDE, 150)

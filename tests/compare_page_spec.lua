@@ -102,6 +102,12 @@ load_({ enchanter = false }); C.press("Comparer"); same(lit("guess"), "~19s à 2
 -- Found twice: said beside the name, the amounts are those of one
 run = load_({ ev = { 60, 1, 1, 1, 90, 1, 1, 1 } }); C.press("Comparer"); assert(C.line("Robe × 2")); same(beside("10s"), "10s | ~19s à 2g 85s")
 
+-- Prices of another addon: without any chance the box says who knows them, on the tab and on the page; with some, and with Auctionator, it says the usual
+local FROM, blank = "Chances inconnues : elles viennent d'Auctionator%.", { item(1, "Robe", { ah = 2000, de = {} }), item(2, "Lame", { de = {} }) }
+load_({ source = "tsm", items = blank, ev = events(2) }); C.press("Comparer"); assert(has(FROM) and has(BET) and not has(WARN)); C.press(SEE); assert(has(FROM, page()) and not has("Le résultat n'est jamais garanti : .*")); same(row("Lame"), "Lame | — | 10s | — | Ses chances ne sont pas connues"); C.press(BACK)
+load_({ source = "tsm" }); C.press("Comparer"); assert(has(WARN) and not has(FROM)); C.press(SEE); assert(not has(FROM) and has("Prix HV du .* %(TSM%), fixés à la fin de ce farm%. .*")); C.press(BACK)
+load_({ source = "tsm", items = { item(1, "Robe", { de = { 100, 1, 903, 0 } }) }, ev = events(1) }); C.press("Comparer"); assert(not has(FROM), "known, without a price"); load_({ items = blank, ev = events(2) }); C.press("Comparer"); assert(has(WARN) and not has(FROM), "Auctionator")
+
 -- The setting: on for a new player. Off, the tab is gone for all, an open one or its page closes, and nothing else changes; the values stay for later
 local SET = "Comparer la vente et le désenchantement"
 load_(); same(MurgoldDB.noCompare, nil); C.press("Comparer"); C.press("Réglages"); assert(has("Farms") and T.checked(SET)); assert(at("Afficher le bouton de la minicarte")[2] < at(SET)[2] and at(SET)[2] < at("En jeu")[2])
