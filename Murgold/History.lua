@@ -34,13 +34,13 @@ end
 
 -- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, length, points: the line of
 -- what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it, earned and spent by reason, count and seconds: of its sessions,
--- owners: with all of them, who has the gold now { name, copper }, the richest first }.
+-- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: all that were read, the newest first }.
 function History.read(ses, span)
     local list = {}
     for _, of in ipairs(Sessions.list()) do if not ses or of.guid == ses.guid then list[#list + 1] = of end end -- newest first
     local now = time()
     local first = math.min(list[#list].start, now) -- the clock of the computer may have been ahead
-    local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0 }
+    local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0, sessions = list }
     out.bars, out.unit = bars(span, first)
     local begin = date("*t", out.bars[1].at)
     out.from = math.max(first, time({ year = begin.year, month = begin.month, day = begin.day, hour = 0 }))

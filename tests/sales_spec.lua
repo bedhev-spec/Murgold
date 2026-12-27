@@ -63,4 +63,63 @@ do
     ns.Run.changed(MurgoldDB.runs[1]); same(cost(function() Sales.list({ live }, NOW) end), 3001, "a finished farm"); same(cost(Sales.recent), 0); ipairs = real
 end
 
+-- On the pages of the sessions: a list under the reasons. Its lines and the last one add up to "Ventes HV"
+local State = ns.State
+local function money(copper) return C.plain(ns.Prices.money(copper)) end
+local function key(at) return tonumber(date("%Y%m%d", at)) end
+-- A saved session whose auction gold is the one of its sales
+local function made(guid, start, sales)
+    local of, got = session(guid, start, start + HOUR), 0
+    for _, one in ipairs(sales) do one.time, got, MurgoldDB.sales[#MurgoldDB.sales + 1] = start + 60, got + one.got, one end
+    of.days[key(start + 60)] = { earned = { auction = got, loot = 5 }, spent = {} }
+    return of, got
+end
+-- What the list shows: { name = { gold, its line below, the width of its bar } }, the names in order, the gold of the title, the last line { words, gold }
+local green = ns.Skin.color.gain
+local function read()
+    if not has("Vendu à l'HV") then return end
+    local top, texts, out, rows, last, total = C.box(select(3, C.find("Vendu à l'HV"))), {}, {}, {}, nil, nil
+    C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text ~= "" then local b = C.box(w); if b[1] >= top[1] and b[2] > top[2] - 4 then texts[#texts + 1] = { b[1], b[2] + b[4] / 2, C.plain(w.text), b[3] } end end end, select(3, C.find("Vendu à l'HV")).parent)
+    local function amount(y) for _, one in ipairs(texts) do if one[1] > top[1] + 200 and math.abs(one[2] - y) < 3 then return one[3] end end end
+    total = amount(top[2] + top[4] / 2)
+    table.sort(texts, function(a, b) return a[2] < b[2] end)
+    for i, one in ipairs(texts) do
+        if math.abs(one[1] - top[1] - 39) < .1 then
+            if one[3]:find("^Cautions") or one[3]:find("cautions") then last = { one[3], amount(one[2]) } break end
+            if amount(one[2]) then rows[#rows + 1] = one[3]; out[one[3]] = { amount(one[2]) }; for _, low in ipairs(texts) do if low[1] == one[1] and math.abs(low[2] - one[2] - 15) < .1 then out[one[3]][2] = low[3] end end end
+        end
+    end
+    local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.h == 33 and w.color[1] == green[1] and w:IsVisible() then bars[#bars + 1] = C.box(w) end end, MurgoldWindow)
+    table.sort(bars, function(a, b) return a[2] < b[2] end); for i, name in ipairs(rows) do out[name][3] = bars[i][3] end; same(#bars, #rows)
+    return out, table.concat(rows, ", "), total, last
+end
+local function look(of) State.set("ses", of); return read() end
+MurgoldDB.runs = { farm(1, "Tanaris", "world", 9, 3600, { ev = { 60, 1, 0, 5 }, items = { { link = link(11, "Lin") }, { link = owl } } }) }; ns.Run.changed(MurgoldDB.runs[1])
+MurgoldDB.sales, MurgoldDB.sessions = {}, {}; NOW = time(); live.start = NOW - 60
+local quiet = made("Player-1", NOW - 9 * HOUR, {}); quiet.days[key(NOW - 9 * HOUR + 60)].earned.auction = nil
+local two = made("Player-1", NOW - 7 * HOUR, { sale("Lin", 10, 4000), sale("Runes", 1, 2000) })
+local five, FIVE = made("Player-1", NOW - 5 * HOUR, { sale("Lin", 10, 4000), sale("Runes", 1, 3000), sale("Robe de la chouette", 1, 2000), sale("Perle", 2, 1000), sale("Soie", 1, 500), sale("Lin", 10, 4000) })
+local ten, TEN = made("Player-2", NOW - 60 * DAY, { sale("A", 1, 1000), sale("B", 1, 900), sale("C", 1, 800), sale("D", 1, 700), sale("E", 1, 600), sale("F", 1, 500), sale("G", 1, 400), sale("H", 1, 300), sale("I", 1, 200), sale("J", 1, 100) })
+local bare = made("Player-1", NOW - 3 * HOUR, { sale(nil, 1, 1000) }); MurgoldDB.sessions = { ten, quiet, two, five, bare }
+C.fire("PLAYER_MONEY"); ns.open("ses")
+same(look(quiet), nil, "nothing sold"); same(look(bare), nil, "a sale without a name is in the total of the page alone")
+local rows, order, total, last = look(two); same(order, "Lin, Runes"); same(rows.Lin[1], money(3800)); same(rows.Lin[2], money(380) .. " l'unité"); same(rows.Runes[2], "vendu une fois"); same(total, money(5900)); same(last[1], "Cautions rendues"); same(last[2], money(200))
+same(rows.Lin[3], ns.Blocks.WIDTH); assert(math.abs(rows.Runes[3] / rows.Lin[3] - .5) < .01, "the bar is its part of the best one")
+-- A damaged save without the gold of its sales: no last line, no error
+two.days[key(two.start + 60)].earned.auction = nil; rows, order, total, last = look(two); same(order, "Lin, Runes"); same(last, nil); same(#C.reported, 0); two.days[key(two.start + 60)].earned.auction = 5900
+-- Four lines in one session, eight over all of them; then how many more
+rows, order, total, last = look(five); same(order, "Lin, Runes, Robe de la chouette, Perle"); same(rows.Lin[1], money(7600)); assert(has("× 20")); same(total, money(FIVE)); same(last[1], "1 autre, cautions rendues"); same(last[2], money(FIVE - (4000 * 2 + 3000 + 2000 + 1000) * .95))
+C.press("Toutes ses sessions"); rows, order, total, last = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); same(rows.Lin[1], money(3800 * 3)); same(last[1], "Cautions rendues"); same(total, money(ns.Purse.sum(State.history.earned) - 15)); assert(not has("A"), "of another character")
+-- All characters, then a period: the older sales go with their gold
+C.press("Tous les personnages"); rows, order, total, last = read(); same(#State.history.sessions, 6); same(order, "Lin, Runes, Robe de la chouette, A, Perle, B, C, D"); same(last[1], "7 autres, cautions rendues"); local shown = 0; for _, copper in ipairs({ 12000, 5000, 2000, 1000, 1000, 900, 800, 700 }) do shown = shown + copper * .95 end; same(last[2], money(State.history.earned.auction - shown)); same(total, money(State.history.earned.auction))
+C.press("30 j"); rows, order = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
+-- The picture and the tooltip of an item that a farm gave; the question mark of the game for another one, without a tooltip
+look(two); local files = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 7 and w.file and w.w == 25 and w:IsVisible() then files[#files + 1] = w.file end end, MurgoldWindow); table.sort(files); same(table.concat(files, " "), "100011 134400")
+local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then view = w end end); for _ = 1, 30 do view.scripts.OnMouseWheel(view, -1) end
+local function over(name) local b = C.box(select(3, C.find(name, 1, view.child))); C.move(b[1] + 2, b[2] + 4); return T.tooltip() end; same(over("Lin"), "[Lin]"); same(over("Runes"), nil); C.move(1, 1)
+-- A sale that comes from the mailbox while the page is open
+C.wait(1); ns.State.set("ses", live); same(read(), nil); ns.Reasons.book("auction", 1050, time(), sale("Lin", 2, 1000)); ns.Window.draw(); rows, order, total, last = read(); same(order, "Lin"); same(rows.Lin[1], money(950)); same(total, money(1050)); same(last[2], money(100)); same(#C.reported, 0)
+-- A deleted session takes its sales with it
+State.set("ses", two); State.delete(); C.press("Toutes ses sessions"); rows = read(); same(rows.Lin[1], money(7600 + 950)); same(#C.reported, 0)
+
 print("ok")

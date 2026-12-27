@@ -1,7 +1,7 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
-local Blocks, State, Graph, Sessions, Farms, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Purse, ns.Run, ns.Text
-local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
+local Blocks, State, Graph, Sessions, Farms, Sales, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Sales, ns.Purse, ns.Run, ns.Text
+local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local SessionPage = {}
 ns.SessionPage = SessionPage
 
@@ -51,6 +51,30 @@ local function reasons(c, y, earned, spent)
         low = math.max(low, at)
     end
     return low
+end
+
+-- What was sold at the auction house, the most gold first, no more than most items. total: the auction gold of the page; what these items do not explain of it is on the last line.
+local QUESTION = 134400 -- the game's question mark, for an item that no farm gave
+local function sold(c, y, total, most, list)
+    if #list == 0 then return y end
+    local width, rest, top = Blocks.WIDTH, total, math.max(1, list[1].gold)
+    y = Blocks.title(c, y, L("Sold at the auction house"), nil, money(total))
+    for i = 1, math.min(#list, most) do
+        local one = list[i]
+        c:rect(0, y + 1, math.max(1, width * (one.gold / top)), 33, "gain", 0, .2)
+        if one.item then Blocks.picture(c, one.item, 4, y + 4, 27) else c:icon(QUESTION, 4, y + 4, 27, ns.Skin.color.muted) end
+        local gold = c:number(money(one.gold), width - 5, y + 10, 14, "text", "RIGHT")
+        Blocks.named(c, one.item and Text.item(one.item) or one.name, one.count > 1 and "× " .. one.count or nil, 39, y + 10, 13, width - 39 - 13 - math.ceil(gold:GetStringWidth()))
+        c:text(one.count > 1 and L("%1 each", money(one.gold / one.count)) or L("sold once"), 39, y + 25, 12, "muted")
+        if one.item then c:area(0, y, width, 35, nil, nil, one.item.link) end
+        y, rest = y + 36, rest - one.gold
+    end
+    if rest >= 1 then
+        c:text(#list > most and P(#list - most, "%1 more item, deposits returned", "%1 more items, deposits returned") or L("Deposits returned"), 39, y + 10, 13, "muted")
+        c:number(money(rest), width - 5, y + 10, 14, "muted", "RIGHT")
+        y = y + 20
+    end
+    return y
 end
 
 -- The result over some seconds, with what it makes per hour.
@@ -115,6 +139,7 @@ function SessionPage.one(c, low)
         y = y + 24
     else
         y = reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
+        y = sold(c, y, earned.auction or 0, 4, Sales.list({ of }, of.start))
     end
     for index, farm in ipairs(Sessions.farms(of)) do mine[index] = farm.run end
     if #mine > 0 then y = farms(c, y, L("Farms of this session"), mine) end
@@ -141,5 +166,6 @@ function SessionPage.days(c)
         end
         y = y - 2
     end
-    return reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
+    y = reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
+    return sold(c, y, of.earned.auction or 0, 8, Sales.list(of.sessions, of.from))
 end
