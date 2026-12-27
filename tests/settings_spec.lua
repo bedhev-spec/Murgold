@@ -50,6 +50,12 @@ same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini())
 C.press(MINI); same(MurgoldDB.noMinimap, true); assert(not checked(MINI) and not mini(), "at once")
 open(); assert(not checked(MINI) and not mini(), "after a login"); C.escape(); same(MurgoldWindow:IsShown(), false); SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has(MINI))
 C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), "back at once"); open(); assert(mini())
+-- The words at the right end as far from the edge of the card as those at the left start
+do
+    local left = T.at("Raccourcis")[1]; local _, _, words = C.find("Glisser", 1, MurgoldWindow); local pane = words.parent; while pane.w ~= 378 do pane = pane.parent end
+    pane = C.box(pane); local right = 0; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w:IsVisible() and C.box(w)[1] == left and w.w > 300 then right = C.box(w)[1] + w.w end end, MurgoldWindow)
+    assert(right > 0 and right <= pane[1] + pane[3] - 10, right .. " of " .. pane[1] + pane[3])
+end
 -- The card at the right says what opens and starts Murgold; nothing about a button that is hidden
 assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))

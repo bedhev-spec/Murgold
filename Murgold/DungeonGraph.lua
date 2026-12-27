@@ -67,7 +67,7 @@ local function lines(c, x, y, of)
         add("Temps", Text.duration(t))
         add("Dernier, " .. Text.day(last.run.start), money(now))
         if first then add("Meilleur, " .. Text.day(first.run.start), money(before)) end
-        return t, { { now, "ah" }, first and { before, "gain" } or nil }
+        return t, { t <= last.run.seconds and { now, "ah" } or false, first and t <= first.run.seconds and { before, "gain" } } -- none after the end of a line
     end)
     local key, others = { { "ah", "Dernier" } }, #list - (first and 2 or 1)
     if first then key[2] = { "gain", "Meilleur" } end
@@ -97,7 +97,11 @@ local function bars(c, x, y, of)
     for i = count, 1, -1 do
         local middle, high = p.x(i - .5), p.y(math.min(rates[i], top))
         c:rect(middle - bar / 2, high, bar, p.bottom - high, "ah", 3, i == count and 1 or i < first and .35 or .6)
-        if told and rates[i] > 0 then c:number(amounts[i], middle, high - 9, SIZE.font, "text", "CENTER") end
+        if told and rates[i] > 0 then
+            local over = high - 9
+            if not of.few and i >= first and math.abs(over - p.y(usual)) < 8 then over = p.y(usual) - 9 end -- not under the line of the usual amount
+            c:number(amounts[i], middle, over, SIZE.font, "text", "CENTER")
+        end
         if rates[i] > top then c:glyph("down", middle - 4, high - (told and 25 or 10), 8, "caption") end
         if (count - i) % step == 0 then
             local half = Plot.width(names[i], SIZE.font) / 2

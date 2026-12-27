@@ -96,4 +96,14 @@ do
     ns.Run.add(now, 1, ns.Run.source(now, 7272), 0, 50); same(Enemies.get(7272).places[1][1], "Uldaman"); C.wait(3); same(now.place, "Tanaris"); same(Enemies.get(7272).places[1][1], "Tanaris")
 end
 
+-- The place of an enemy: over the second amount, or more to the left when its name is long; never cut
+do
+    local short, long = "ZF", "Le cratère d'Un'Goro, bien trop long"
+    for _, place in ipairs({ short, long }) do
+        MurgoldDB.runs = { T.farm(1, place, "world", 2, 3600) }; ns.Run.changed(MurgoldDB.runs[1]); ns.State.mob = nil; ns.open("mobs"); ns.Window.draw()
+        local second, edge, name = T.at("Or via vendeur"), T.at("Ce qu'il a donné")[1], nil; C.each(function(w) if w.kind == "FontString" and w.text == place and w:IsVisible() and C.box(w)[1] > edge then name = w end end, MurgoldWindow); local b = C.box(name)
+        assert(b[1] + name:GetStringWidth() <= edge + ns.Blocks.WIDTH + 1, place); if place == short then assert(math.abs(b[1] - second[1]) < 1, "over the second amount") else assert(b[1] < second[1]) end
+    end
+end
+
 print("ok")

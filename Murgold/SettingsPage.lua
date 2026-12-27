@@ -6,6 +6,7 @@ ns.SettingsPage = SettingsPage
 
 local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
 local SIDE = 378 -- as wide as the detail
+local WORDS = SIDE - 49 -- of the shortcuts in it
 
 local function aboutNodes()
     if Nodes.rival() then return "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien." end
@@ -147,8 +148,8 @@ local function shortcuts(c)
         for row = 2, #part do
             y = y + 27
             c:text(part[row][1], 0, y, 13, "text")
-            c:text(part[row][2], Blocks.WIDTH, y, 13, "muted", "RIGHT")
-            c:rect(0, y + 13, Blocks.WIDTH, 1, "rule")
+            c:text(part[row][2], WORDS, y, 13, "muted", "RIGHT")
+            c:rect(0, y + 13, WORDS, 1, "rule")
         end
         y = y + 42
     end

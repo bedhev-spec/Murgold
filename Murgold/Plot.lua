@@ -160,7 +160,7 @@ local function newHover(frame)
                 dot:ClearAllPoints()
                 dot:SetPoint("CENTER", f, "TOPLEFT", p.x(at) - f.x, p.top - p.y(one[1]))
             end
-            dot:SetShown(one ~= nil)
+            dot:SetShown(one and true or false)
         end
     end
     f:SetScript("OnEnter", function()

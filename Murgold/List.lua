@@ -110,6 +110,7 @@ function List.draw()
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
         if #list == 0 then c:text(State.find[State.page] and kind.lost or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
+    Skin.try(DungeonGraph.show, State.page == "places" and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
     for i = 1, math.max(per, #rows) do
         local one = i <= per and list[(State.at - 1) * per + i]
         if one then fill(i, kind.columns, kind.row(one)) elseif rows[i] then rows[i]:Hide() end
@@ -121,7 +122,6 @@ function List.draw()
     pager.text:SetText(State.at .. " sur " .. pages)
     pager.back:SetEnabled(State.at > 1)
     pager.next:SetEnabled(State.at < pages)
-    Skin.try(DungeonGraph.show, State.page == "places" and Dungeons.get(State.place) or nil)
 end
 
 -- At the right of the title, over the sessions.

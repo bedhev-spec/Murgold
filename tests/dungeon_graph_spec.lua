@@ -63,6 +63,8 @@ show(flat(25, 50000), function(i) return i < 4 and { who = "Jaina", guid = "Play
 
 -- One lucky farm does not flatten the others: cut at three times the usual amount, with a mark and its real amount above it and under the mouse.
 show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = {}; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w:IsVisible() and C.box(w)[1] > edge() and C.box(w)[2] > at("Farm par farm")[2] then marks[#marks + 1] = C.box(w) end end); same(#marks, 1); local told = at("90g 00s"); assert(marks[1][2] + 8 <= told[2] + 2 and told[2] + told[4] <= bars[3][2] + 3, "the mark, the amount, the bar")
+-- The line of the usual amount does not run through an amount
+MurgoldDB.byFarm = true; show({ 99000, 93000, 107000, 102000 }); bars, lines = read(); same(#lines, 1); for _, rate in ipairs({ 99000, 93000, 107000, 102000 }) do local b = at(money(rate)); assert(b[2] + b[4] <= lines[1][2] + 3 or b[2] >= lines[1][2] - 1, money(rate) .. " is struck through") end
 -- Farms that gave nothing
 show({ 0, 0, 0 }); bars = read(); same(#bars, 0); assert(has("Farm par farm"))
 -- Several farms of one day: its name once
@@ -84,6 +86,9 @@ local lastX, lastY = ends(ah, 1); local bestX, bestY = ends(gain, 1); near(lastX
 assert(has("Dernier") and has("Meilleur") and has("Les autres") and has("4 derniers farms") and not has("Habituel"))
 C.move(x(1000), plot[2] + 60); same(tooltip(), "Temps = 17 min | Dernier, " .. ns.Text.day(MurgoldDB.runs[4].start) .. " = " .. money(10000) .. " | Meilleur, " .. ns.Text.day(MurgoldDB.runs[2].start) .. " = " .. money(40000)); C.move(x(1510), plot[2] + 60); assert(tooltip():find("^Ukorz | ") and tooltip():find("= " .. money(20000), 1, true), tooltip()); C.move(x(3999), plot[2] + 60); assert(tooltip():find("^Boss | "), "a boss of a later moment stays inside")
 local badges = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > at("Farm par farm")[2] and C.box(w)[1] < edge() + wide then badges = badges + 1; assert(C.box(w)[1] + C.box(w)[3] / 2 <= plot[1] + plot[3] + 1) end end, root); same(badges, 2)
+-- After the end of a farm its line has no dot
+local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 14 then n = n + 1 end end, root); return n end
+for t, count in pairs({ [1000] = 2, [2500] = 1, [3500] = 0 }) do C.move(x(t), plot[2] + 60); same(dots(), count, t) end
 -- The legend names only what is drawn
 during({ { 1000, { 100, 1, 0, 10000 } } }); assert(has("Dernier farm") and has("Dernier") and not has("Meilleur") and not has("Les autres") and not has("L'autre")); C.move(plot[1] + 200, plot[2] + 60); assert(not tooltip():find("Meilleur"), tooltip())
 during({ { 1000, { 100, 1, 0, 10000 } }, { 1000, { 100, 1, 0, 20000 } } }); assert(has("L'autre") and not has("Meilleur")); during({ { 1000, { 100, 1, 0, 20000 } }, { 1000, { 100, 1, 0, 10000 } } }); assert(has("Meilleur") and not has("L'autre") and not has("Les autres"))
@@ -102,5 +107,7 @@ show(flat(5, 50000)); local calls, real = 0, ns.Plot.new; ns.Plot.new = function
 ns.Window.draw(); Run.version = Run.version + 1; ns.Window.draw(); same(calls, 0); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(calls, 1); C.press("Farm par farm"); same(calls, 2); C.press("Sessions"); calls = 0; C.press("Donjons"); same(calls, 0); ns.Plot.new = real
 -- An error in it is told once, and the list and the detail are there all the same
 C.reported[1] = nil; ns.Plot.new = function() error("no graph") end; Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; ns.Plot.new = real; assert(has("Derniers farms")); same(rows(), 1)
+-- An error in the lines of another page: the graph does not stay over them
+show(flat(5, 50000)); assert(has("Farm par farm")); local numbers = ns.Farms.numbers; ns.Farms.numbers = function() error("no numbers") end; C.press("Tous les farms"); assert(not has("Farm par farm")); ns.Farms.numbers = numbers; C.reported = {}
 
 print("ok")

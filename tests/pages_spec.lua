@@ -165,4 +165,11 @@ local function draw(tip) canvas:draw(function(c) area = c:area(0, 0, 50, 50, nil
 draw("un"); C.move(1520, 920); same(tooltip(), "un"); draw("deux"); same(tooltip(), "deux")
 local secret = {}; C.hidden[secret] = true; rawset(area, "IsMouseOver", function() return secret end); draw("trois"); same(tooltip(), nil)
 
+-- A boss at the very end of the farm: his picture is not cut at the edge of the panel
+do
+    local run = T.farm(1, "ZF", "dungeon", 2, 1500); run.boss = { { t = 1499, id = 1, name = "Ukorz" } }; MurgoldDB.runs = { run }; ns.Run.changed(run); ns.State.farm(run); ns.open("all"); ns.State.set("tab", "sum"); ns.Window.draw()
+    local title, seen = T.at("Or au cours du farm"), 0; local edge = title[1] + ns.Blocks.WIDTH; title = title[2]
+    C.each(function(w) if w.kind == "Texture" and w.w == 14 and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > title then seen = seen + 1; assert(C.box(w)[1] + 14 <= edge, C.box(w)[1] + 14 .. " of " .. edge) end end, MurgoldWindow); same(seen, 1)
+end
+
 print("ok")
