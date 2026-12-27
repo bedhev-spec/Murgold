@@ -155,6 +155,9 @@ do
     high, left, top, right, bottom = look(walk_(100, 100, 9900, 9900)); same(high, 218); near(left, 1 + 3.27, "the whole zone"); near(bottom, 1 + .99 * 218, "the whole zone"); same(shownTiles(), 15)
     -- A place without a line counts too: gold can be there
     high, left, top, right, bottom = look("0,5000,5000,9,5300,5000,20,5000,9000"); local x, y = C.find("Sortie"); local m = C.box(map()); assert(y > m[2] and y < m[2] + m[4]); same(high, math.floor(.4 * 3 * 218 + 36 + .5))
+    -- A part of the zone explored later is drawn in the same view
+    look("0,5000,5000,9,5300,5000"); local seen, new = table.concat(map().view, " "), { textureWidth = 100, textureHeight = 100, offsetX = 500, offsetY = 300, fileDataIDs = { 77 } }; table.insert(world.explored[1446], new); ns.Window.draw()
+    local found; for _, tile in ipairs(map().tiles) do found = found or tile.shown and tile.file == 77 end; assert(found, "explored later"); same(table.concat(map().view, " "), seen); table.remove(world.explored[1446])
     -- A route that ends where it started, and one that goes back up: its farthest places count
     high, left, top, right, bottom = look(walk_(5000, 4000, 5000, 7000) .. "," .. walk_(5000, 7000, 7000, 5000) .. "," .. walk_(7000, 5000, 5000, 4000)); same(high, math.floor(.3 * 3 * 218 + 36)); assert(top > 18 and bottom < high - 16, bottom); near(right - left, .2 * 3 * 327)
     -- A farm that ends while the map of a zone it left is shown
