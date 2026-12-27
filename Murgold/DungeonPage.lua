@@ -19,8 +19,8 @@ local function notes(of)
         add(L("On average %1 / h, lucky finds included.", money(usual.mean)), L("All the gold of these farms divided by all their time."))
     end
     if of.people > 1 then add(L("Farms of %1 characters, mixed.", of.people)) end
-    if left > 0 then add(P(left, "%1 farm not counted.", "%1 farms not counted."), L("Under 5 minutes, or Auctionator was not loaded.")) end
-    if not usual then add(L("It takes a farm of 5 minutes or more, with Auctionator.")) end
+    if left > 0 then add(P(left, "%1 farm not counted.", "%1 farms not counted."), L("Under 5 minutes, or the price addon was not loaded.")) end
+    if not usual then add(L("It takes a farm of 5 minutes or more, with a price addon.")) end
     return list
 end
 

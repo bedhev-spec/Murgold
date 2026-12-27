@@ -113,6 +113,12 @@ local function tour(language, theme)
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
+    -- The addon of the prices: each one missing, then the longest line, and its name under a farm
+    for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end
+    local last = select(3, C.find("Profiteer", 1, MurgoldWindow)).parent; local card, button = C.box(last.parent.parent), C.box(last); assert(button[1] + button[3] + 14 <= card[1] + card[3], tag .. "the choices of the prices are wider than their card")
+    do local low = select(3, C.find(L("Show a picture over herbs and ore"))).parent; local body; low, body = C.box(low), C.box(low.parent); assert(low[2] + low[4] + 12 <= body[2] + body[4], tag .. "the settings go under the bottom line") end
+    AucAdvanced, C.addons["Auc-Advanced"] = { API = { GetMarketValue = function() return 5000 end } }, true; C.press("Auctioneer"); see("settings, estimates"); MurgoldDB.runs[8].source = "auctioneer"; ns.State.farm(MurgoldDB.runs[8]); see("farm, estimates")
+    C.wait(5); SlashCmdList.MURGOLD("rec"); local own = ns.Recorder.current(); own.source = "auctioneer"; ns.State.farm(own); see("farm in progress, estimates"); C.wait(5); SlashCmdList.MURGOLD("rec"); AucAdvanced, C.addons["Auc-Advanced"], MurgoldDB.prices, MurgoldDB.runs[8].source = nil, nil, nil, nil
 
     -- In progress: the bar, each offer, the graph
     press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Compare"); see("compare, in progress"); press("Summary"); C.escape()

@@ -20,8 +20,10 @@ local function footText()
     if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
     if State.page == "places" then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
     if not State.run then return "" end
-    if not Farms.priced(State.run) then return L("Auctionator was not loaded: gold at vendor only.") end
-    if State.run == State.live then return L("Current AH prices, fixed at Stop farm. 5% cut deducted.") end
+    if not Farms.priced(State.run) then return L("The price addon was not loaded: gold at vendor only.") end
+    local other = State.run.source and ns.Sources.of(State.run) -- not Auctionator
+    if State.run == State.live then return other and L("Current AH prices (%1), fixed at Stop farm. 5% cut deducted.", other.name) or L("Current AH prices, fixed at Stop farm. 5% cut deducted.") end
+    if other then return L("AH prices from %1 (%2), fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop), other.name) end
     return L("AH prices from %1, fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop))
 end
 

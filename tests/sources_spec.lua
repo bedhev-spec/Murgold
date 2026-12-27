@@ -122,4 +122,22 @@ end
 -- A farm of an older version is one of Auctionator, or of nobody; a name that this version does not know changes nothing
 for _, one in ipairs({ { {}, "Auctionator" }, { { source = "tsm" }, "TSM" }, { { noAH = true } }, { { source = "other" } } }) do local of = ns.Sources.of(T.farm(1, "Tanaris", "world", 9, 3600, one[1])); same(of and of.name, one[2]) end
 
+-- The setting. Automatic is not saved; what it says is true now
+local NAMES = { "Automatique", "Auctionator", "TSM", "Auctioneer", "Profiteer" }
+local function lit(name) local on = false; for _, kid in ipairs(select(3, C.find(name, 1, MurgoldWindow)).parent.kids) do on = on or kid.kind == "Texture" and kid.shown end; return on end
+local function settings() ns.open(); C.press("Réglages") end
+local function pick(name) C.press(name); for _, one in ipairs(NAMES) do same(lit(one), one == name, name .. ", " .. one) end end
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6 } }); login(); settings(); assert(has("Prix de l'HV") and lit("Automatique") and has("En ce moment : Auctionator%.")); local before = -1; for _, name in ipairs(NAMES) do local x = T.at(name)[1]; assert(x > before, name); before = x end
+for i, key in ipairs({ "auctionator", "tsm", "auctioneer", "profiteer" }) do pick(NAMES[i + 1]); same(MurgoldDB.prices, key); assert(has(({ "En ce moment : Auctionator%.", "En ce moment : TSM%.", "En ce moment : Auctioneer%. Ses prix sont des estimations%.", "Profiteer n'est pas chargé : pas de prix HV%." })[i]), key) end
+login(MurgoldDB); settings(); assert(lit("Profiteer"), "after a login"); pick("Automatique"); same(MurgoldDB.prices, nil); C.addons = {}; ns.Window.draw(); assert(has("Aucun addon de prix n'est chargé%."))
+MurgoldDB.prices = "gone"; C.addons = { TradeSkillMaster = true }; ns.Window.draw(); assert(has("En ce moment : TSM%."), "a name of another version: automatic")
+local wide = C.box(T.card("Prix de l'HV")); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.prices, "gone", "only its names take a click")
+-- It counts at once for the farm in progress; a finished one keeps its own, and its name stands below it
+addons({ Auctionator = { [1] = 30, [2] = 31 }, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6, [2] = 7 } }); login(); start(1, 2); local old = stop(); C.wait(3); start(1, 2); settings(); same(told(run()), "first 30 31")
+pick("TSM"); same(told(run()), "tsm 5 -"); assert(has("En ce moment : TSM%.")); pick("Auctioneer"); same(told(run()), "auctioneer 6 7"); pick("Profiteer"); same(told(run()), "none - -"); same(ns.Farms.priced(run()), false); assert(has("Profiteer n'est pas chargé.*")); C.press("Tous les farms"); assert(has("L'addon de prix n'était pas chargé : or via vendeur seulement%."))
+C.press("Réglages"); got(3); same(told(run()), "none - - -", "it never takes another one"); pick("TSM"); same(told(run()), "tsm 5 - -"); C.press("Tous les farms"); assert(has("Prix HV du moment %(TSM%), fixés.*")); farm = stop(); same(told(farm), "tsm 5 - -"); ns.State.farm(farm); assert(has("Prix HV du .* %(TSM%), fixés.*"))
+C.press("Réglages"); pick("Automatique"); same(told(farm), "tsm 5 - -"); same(told(old), "first 30 31"); ns.State.farm(old); assert(has("Prix HV du [^(]*, fixés.*"))
+-- What Automatic took for the farm in progress, also when it is not the first one
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 } }); login(); settings(); assert(has("En ce moment : Auctionator%.")); start(1); C.press("Réglages"); assert(has("En ce moment : TSM%.")); stop()
+
 print("ok")

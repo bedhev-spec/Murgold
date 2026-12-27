@@ -83,7 +83,7 @@ C.press("Butin"); assert(at("Qui a rapporté")[2] < at("Antu'sul")[2] and at("An
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
 same(#bars, 4); same(bars[1][3], 385, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(385 * 1400 / 105000 + .5))); same(bars[3][3], 1, "a boss without loot"); for i, name in ipairs({ "Antu'sul", "Zombie de Zul'Farrak", "Theka", "Ukorz Scalpessable" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 11) < 1, "behind its name") end; C.press("Résumé")
 -- Less than five minutes, and Auctionator not there
-C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "Auctionator n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
+C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par heure")); same(tooltip(), "Moins de 5 minutes : trop peu pour une moyenne."); C.press("Uldaman"); assert(has("—") and has(money(VENDOR))); C.move(C.line("— par heure")); same(tooltip(), "L'addon de prix n'était pas chargé : pas de prix HV."); assert(not has("1 objet sans prix.*"))
 -- The usual gold of a place: farms before this one, alone
 C.press("Monde ouvert"); C.press("Tanaris", 2); assert(C.line("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.line("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
 

@@ -40,7 +40,7 @@ local function amounts(c, y, size, ends, g, bet)
 end
 
 local WHY = { open = L("Farm in progress: compare after Stop farm."), old = L("Recorded before this page existed."),
-    noAH = L("Auctionator was not loaded: no AH prices."), none = L("No weapon or armor to compare in this farm.") }
+    noAH = L("The price addon was not loaded: no AH prices."), none = L("No weapon or armor to compare in this farm.") }
 local TAB = { 160, 250, WIDTH - 6 }
 function ComparePage.tab(c)
     local list, why = Compare.items(State.run)

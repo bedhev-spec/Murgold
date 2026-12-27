@@ -61,6 +61,7 @@ local LIST = {
             item.listed, item.age = listed, math.floor(seconds / 86400)
         end },
 }
+Sources.list = LIST
 local AUCTIONATOR = LIST[1]
 local BY = {}
 for _, one in ipairs(LIST) do BY[one.key] = one end
@@ -70,12 +71,14 @@ local function there(one)
     local ok, call = pcall(one.call)
     return ok and type(call) == "function" and C_AddOns.IsAddOnLoaded(one.folder)
 end
+-- The one that the player chose in the settings, or nil: automatic.
+function Sources.chosen() return BY[MurgoldDB.prices] end
 local function usable()
-    local list = {}
-    for _, one in ipairs(LIST) do if there(one) then list[#list + 1] = one end end
+    local list, chosen = {}, Sources.chosen()
+    for _, one in ipairs(LIST) do if (not chosen or one == chosen) and there(one) then list[#list + 1] = one end end
     return list
 end
--- The first that can be used now, or nil: no auction prices.
+-- The first that can be used now, with the choice of the player, or nil: no auction prices.
 function Sources.now() return usable()[1] end
 
 -- The one that tells the prices of a farm, or nil. Without a farm, and in the saves of before, Auctionator.

@@ -5,7 +5,7 @@ local paint, WIDTH, L, P = ns.Skin.paint, ns.Blocks.WIDTH, ns.L, ns.P
 local FarmPage = {}
 ns.FarmPage = FarmPage
 
-local NO_AH = L("Auctionator was not loaded: no AH prices.")
+local NO_AH = L("The price addon was not loaded: no AH prices.")
 
 -- Its title, its key and how to draw it, small or large.
 function FarmPage.graph()

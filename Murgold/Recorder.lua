@@ -112,11 +112,12 @@ local function price(farm, wanted)
         if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
     end)
 end
--- The farm in progress: who tells its prices now, and those that miss.
+-- The farm in progress: who tells its prices now, and those that miss. After a login, and when the player chooses another addon.
 local function refresh()
     Sources.settle(run)
     price(run, function(item) return not run.noAH and not item.ah and not item.unsellable end)
 end
+function Recorder.reprice() if run then xpcall(refresh, CallErrorHandler) end end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
 -- last: the character before a /reload, which does not change it.
@@ -126,7 +127,7 @@ local function resume(last)
     run = player and MurgoldDB.active[player]
     if not run then return end
     Run.mend(run, player, time())
-    xpcall(refresh, CallErrorHandler)
+    Recorder.reprice()
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
