@@ -64,6 +64,14 @@ local function build()
     win:SetFrameStrata("HIGH")
     win:SetToplevel(true)
     win:EnableMouse(true)
+    -- Before any art: after an error in it the window still has its place, and closes.
+    local top = CreateFrame("Frame", nil, win) -- over the frame's art: title, badge, close. Dragging it moves the window.
+    top:SetFrameLevel(win:GetFrameLevel() + 51)
+    top:SetPoint("TOPLEFT")
+    top:SetPoint("TOPRIGHT")
+    top:SetHeight(22)
+    Controls.movable(win, "window", { "CENTER", "CENTER", 0, 0 }, top)
+    UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
     Menu.build(part(0, LEFT))
     local middle = part(LEFT, MIDDLE)
     List.build(middle)
@@ -108,11 +116,6 @@ local function build()
         divider:SetPoint("TOP", win, "TOPLEFT", 6 + x, -24)
         divider:SetPoint("BOTTOM", win, "BOTTOMLEFT", 6 + x, 6 + FOOT)
     end
-    local top = CreateFrame("Frame", nil, win) -- over the frame's art: title, badge, close. Dragging it moves the window.
-    top:SetFrameLevel(win:GetFrameLevel() + 51)
-    top:SetPoint("TOPLEFT")
-    top:SetPoint("TOPRIGHT")
-    top:SetHeight(22)
     Skin.art.window(win, front, top)
     local title = Skin.label(top, 13, "page")
     title:SetPoint("CENTER", win, "TOP", 0, -12)
@@ -122,7 +125,6 @@ local function build()
     local size, x, y = unpack(Skin.art.badge)
     badge:SetSize(size, size)
     badge:SetPoint("CENTER", win, "TOPLEFT", x, y)
-    Controls.movable(win, "window", { "CENTER", "CENTER", 0, 0 }, top)
     local close = CreateFrame("Button", nil, top)
     Skin.art.close(close)
     close:SetScript("OnClick", function()
@@ -138,7 +140,6 @@ local function build()
         win:Show()
         Window.draw()
     end)
-    UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
 end
 
 -- What /murgold and the minimap button open, on the page it had; the options page opens it on the settings.

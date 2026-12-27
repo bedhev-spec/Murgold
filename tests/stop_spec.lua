@@ -91,6 +91,14 @@ for _, one in ipairs({ { "art", "panel" }, { "art", "light" }, { "art", "main" }
     same(#MurgoldDB.runs, 2); home[one[2]] = was
 end end
 
+-- A part of the look of the window fails while it is made: opened again it has its place, its Stop farm, and Escape closes it
+for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plate", "divider", "window", "close", "card", "tab" }) do
+    fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); SlashCmdList.MURGOLD("rec"); C.wait(3); local was = ns.Skin.art[name]; ns.Skin.art[name] = broken
+    pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme
+    assert(has("Stop farm", MurgoldWindow), why); local box = C.box(MurgoldWindow); assert(box[1] > 0 and box[2] > 0, why .. ": in the middle of the screen"); assert(C.escape() and not MurgoldWindow:IsShown(), why .. ": Escape")
+    C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
+end end
+
 -- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten
 for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
     fresh(); MurgoldDB.bar, MurgoldDB.window = bad, bad; local make = CreateFrame
