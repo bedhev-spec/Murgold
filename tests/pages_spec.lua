@@ -180,10 +180,10 @@ do
 end
 -- Many farms of one place in a session: their names leave the large graph its room, and each keeps its line
 do
-    local names, lines, texts = {}, 0, 0; for i = 1, 60 do names[i] = { t = i * 900, name = "Monastère écarlate" } end
+    local names, lines, texts, short = {}, 0, 0, 0; for i = 1, 60 do names[i] = { t = i * 900, name = "Monastère écarlate" } end
     local top, _, rows = ns.Plot.flags(names, 60 * 900); same(rows, 8); assert(top <= 160, top)
-    local c = {}; function c.rect() lines = lines + 1 end; function c.text() texts = texts + 1 end
-    ns.Plot.drawFlags({ c = c, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts)
+    local c = {}; function c.rect(_, _, y) lines = lines + 1; if y == top then short = short + 1 end end; function c.text() texts = texts + 1 end
+    ns.Plot.drawFlags({ c = c, top = top, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
 end
 
 print("ok")

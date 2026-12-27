@@ -205,9 +205,9 @@ function Plot.flags(names, length)
 end
 function Plot.drawFlags(p, x, y, names, rows)
     for _, one in ipairs(names) do
-        local line = (rows - (one.row or 0)) * 18
-        p.c:rect(x + one.x, y + line - 12, 1, p.bottom - y - line + 12, "flag", 2)
-        if one.row then p.c:text(one.name, x + one.x + 6, y + line - 5, BIG.font, "caption") end
+        local top = one.row and y + (rows - one.row) * 18 - 12 or p.top
+        p.c:rect(x + one.x, top, 1, p.bottom - top, "flag", 2)
+        if one.row then p.c:text(one.name, x + one.x + 6, top + 7, BIG.font, "caption") end
     end
 end
 
