@@ -97,11 +97,11 @@ function Sources.price(source, item)
     return true, math.floor(price), listed, age
 end
 
--- The first with a price for one of these items; without any the first of all. known: the one of a farm that has prices already: only those before it are asked.
+-- The first with a price for one of these items; without any the first of all. known: the one that has told prices of this farm: it stays.
 local function choose(items, known)
     local list = usable()
+    for _, one in ipairs(list) do if one == known then return one end end
     for _, one in ipairs(#list > 1 and list or {}) do
-        if one == known then return one end
         for _, item in ipairs(items) do
             if not item.unsellable and select(2, Sources.price(one, item.link)) then return one end
         end
@@ -110,15 +110,15 @@ local function choose(items, known)
 end
 
 -- Settles who tells the prices of a farm, as things are now, in farm.source (nil for Auctionator) and farm.noAH (nobody). Two addons do not mean the same by a price: true when it is another one
--- than before, and then the farm has no price any more. new: the item it just received, when it is in progress.
+-- than before, and then the farm has no price any more. new: the item it just received: the others were asked before.
 function Sources.settle(farm, new)
     local was, known = Sources.of(farm), nil
-    for _, item in ipairs(new and farm.items or {}) do known = known or item.ah and was end
+    for _, item in ipairs(farm.items) do known = known or item.ah and was end
     local source = choose(new and { new } or farm.items, known)
     farm.source, farm.noAH = source and source ~= AUCTIONATOR and source.key or nil, not source or nil
-    if source == was then return false end
+    if source and source == was then return false end
     for _, item in ipairs(farm.items) do item.ah, item.age, item.usual, item.days, item.listed, item.base, item.de = nil end
-    return true
+    return source ~= was
 end
 
 -- What a weapon or an armor of this class and quality gives when disenchanted: rows of lowest and highest level, then chance, count and material, again and again. Only Auctionator knows it, not in its public API: this may fail.

@@ -53,13 +53,24 @@ addons({}); login(); start(1); same(told(run()), "none -"); same(told(stop()), "
 addons({ Auctionator = {}, TradeSkillMaster = {}, ForeverProfiteer = { [2] = 50 } }); login(); start(1, 2); same(told(run()), "profiteer - 50"); same(told(stop()), "profiteer - 50")
 addons({ Auctionator = { [20] = 9 }, TradeSkillMaster = { [1] = 5 } }); login(); start(20, 1); same(told(run()), "tsm - 5"); same(told(stop()), "tsm - 5")
 addons({ TradeSkillMaster = {}, ForeverProfiteer = {} }); login(); start(1); local farm = stop(); same(told(farm), "tsm -"); same(ns.Farms.priced(farm), true)
--- One before it has a price for something new: all the prices are its own now, also where it has none
-addons({ Auctionator = { [2] = 70 }, TradeSkillMaster = { [1] = 5, [2] = 6, [3] = 7 } }); login(); start(1); same(told(run()), "tsm 5"); got(3); same(told(run()), "tsm 5 7"); got(2); same(told(run()), "first - - 70"); got(3); same(told(run()), "first - - 70"); same(told(stop()), "first - - 70")
+-- The one that has told a price stays, also when one before it knows something new
+addons({ Auctionator = { [2] = 70 }, TradeSkillMaster = { [1] = 5, [2] = 6, [3] = 7 } }); login(); start(1); same(told(run()), "tsm 5"); asked = {}; got(3, 2); same(told(run()), "tsm 5 7 6"); same(told(stop()), "tsm 5 7 6"); same(asked.Auctionator, nil)
 addons({ TradeSkillMaster = { [1] = 5 }, ForeverProfiteer = { [2] = 9 } }); login(); start(1, 2); same(told(run()), "tsm 5 -", "one after it is not asked"); same(asked.ForeverProfiteer, nil); same(told(stop()), "tsm 5 -")
--- TSM has its prices a moment after the login: they are all back with the next loot
-addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1); local ready = prices.TradeSkillMaster; prices.TradeSkillMaster = {}; reload(); same(told(run()), "first -"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
+-- TSM has its prices a moment after the login: what it told before stays. When it had told nothing yet, all is asked again with the next loot
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1); local ready = prices.TradeSkillMaster; prices.TradeSkillMaster = {}; reload(); same(told(run()), "tsm 5"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
+addons({ Auctionator = {}, TradeSkillMaster = {} }); login(); start(1); same(told(run()), "first -"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
 -- What it says at Stop is what counts, not what it said before
-addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2] = 80; same(told(stop()), "first - 80"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "first - 80", "a finished farm keeps its own")
+addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2], prices.TradeSkillMaster[1] = 80, 9; same(told(stop()), "tsm 9 6"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "tsm 9 6", "a finished farm keeps its own")
+-- Nobody had a price until Stop: asked again there, about what can be sold
+addons({ Auctionator = { [20] = 9 }, TradeSkillMaster = {} }); login(); start(20, 1); same(told(run()), "first - -"); prices.TradeSkillMaster[1] = 5; same(told(stop()), "tsm - 5")
+addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(1, 2, 3, 4, 5); frames(5); prices.ForeverProfiteer = { 11, 12, 13, 14, 15 }; same(told(stop()), "profiteer 11 12 13 14 15", "all in one go")
+-- It fails or says nothing, at Stop, after a /reload or both: the farm stays with it. An error keeps what it told, an empty answer at Stop counts
+local function broken() return setmetatable({}, { __index = function() error("broken") end }) end
+for i, folder in ipairs(ORDER) do for why, answers in pairs({ error = broken, silent = function() return {} end }) do for _, way in ipairs({ "stop", "reload", "both" }) do
+    local other, key = ORDER[i % 4 + 1], KEY[folder] or "first"; local mine = { [1] = 5, [2] = 6 }; addons({ [folder] = mine, [other] = {} }); login(); start(1, 2); frames(3); same(told(run()), key .. " 5 6"); local where = table.concat({ folder, why, way }, ", ")
+    if way ~= "stop" then prices[folder] = answers(); prices[other][1] = 77; reload(); frames(3); same(told(run()), key .. " 5 6", where) end
+    prices[folder], prices[other][2] = way == "reload" and mine or answers(), 78; farm = stop(); frames(3); same(told(farm), key .. ((why == "error" or way == "reload") and " 5 6" or " - -"), where); same(#C.reported, 0, where)
+end end end
 
 -- Another addon, or none, after a /reload in the middle of a farm. The same one: the prices stay until Stop
 local WAYS = { { { TradeSkillMaster = { [1] = 5 } }, "tsm 5 -" }, { { ForeverProfiteer = { [2] = 9 } }, "profiteer - 9" }, { {}, "none - -" }, { { Auctionator = {} }, "first 30 31", "first - -" }, { { Auctionator = { [1] = 40, [2] = 41 } }, "first 30 31", "first 40 41" } }
@@ -77,7 +88,8 @@ goods[2].away = true; addons({}); login(); start(2); farm = stop(); addons({ Auc
 do
     addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [21] = 6 } }); login(); start(1); local corpse, blue = "Creature-0-1-1-1-7272-0000000001", link(21, "Objet", "0070dd")
     function IsFishingLoot() return false end; function GetNumLootItems() return 1 end; function GetLootSourceInfo() return corpse, 1 end; function GetLootSlotType() return 1 end; function GetLootSlotInfo() return 1, "x", 1 end; function GetLootSlotLink() return blue end
-    C.fire("LOOT_READY", true); C.fire("LOOT_OPENED", true, false); C.fire("LOOT_CLOSED"); farm = stop(); prices.Auctionator[21] = 90; C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(blue)); same(told(farm), "tsm 5 6", "won after Stop"); function GetNumLootItems() return 0 end
+    C.fire("LOOT_READY", true); C.fire("LOOT_OPENED", true, false); C.fire("LOOT_CLOSED"); farm = stop(); prices.Auctionator[21] = 90; C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(blue)); same(told(farm), "tsm 5 6", "won after Stop")
+    addons({ Auctionator = {}, TradeSkillMaster = {} }); login(); start(1); C.fire("LOOT_READY", true); C.fire("LOOT_OPENED", true, false); C.fire("LOOT_CLOSED"); farm = stop(); prices.TradeSkillMaster[21] = 6; C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(blue)); same(told(farm), "first - -", "nor does it take another one"); function GetNumLootItems() return 0 end
 end
 
 -- Not the addon itself: another one under its global name, or one that has lost the function. Nobody asks it
@@ -118,6 +130,8 @@ for _, folder in ipairs(ORDER) do
     end
     same(told(farm), (KEY[folder] or "first") .. " 201 202 203 204 205 206 207 208 209 210"); same(ns.Run.totals(farm).ah, 1945, "the totals know"); C.wait(9); same(asked[folder], 10)
 end
+-- A material that comes with two counts is one question
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); Auctionator.Constants.DisenchantingProbability[4][3][1] = { 1, 65, 40, 1, SHARD, 60, 2, SHARD }; login(); start(21); asked = {}; stop(); same(asked["Auc-Advanced"], 2); same(de(), "40 1 903 3000 60 2 903 3000")
 -- A material that the client has not loaded is asked again a moment later, and never kept without its price
 addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); goods[SHARD].away = true; login(); start(21); farm = stop(); same(told(farm), "auctioneer 5"); same(de(), ""); goods[SHARD].away = nil; C.wait(6); same(de(), "100 1 903 3000")
 goods[SHARD].away = nil; login(); start(21); same(#run().items[1].de, 4); goods[SHARD].away = true; stop(); same(de(), "100 1 903 3000", "what was known stays"); C.wait(6); same(de(), "100 1 903 3000"); goods[SHARD].away = nil
@@ -125,6 +139,8 @@ goods[SHARD].away = nil; login(); start(21); same(#run().items[1].de, 4); goods[
 addons({ Auctionator = { [1] = 5 } }); Auctionator.API.v1.GetAuctionAgeByItemLink = function() error("no age") end
 Auctionator.Utilities, Auctionator.Database = { DBKeyFromLink = function(_, call) call({ "1" }) end }, { GetPrice = function() return 5 end, GetPriceHistory = function() return { { minSeen = 7, available = 3 } } end }
 login(); start(1); farm = stop(); same(told(farm), "first 5"); same(farm.items[1].age, nil); same(farm.items[1].usual, 7); same(farm.items[1].days, 1); same(farm.items[1].listed, 3)
+-- A farm of another version in progress, and no addon: no price stays
+addons({}); login(); start(1); run().source, run().noAH, run().items[1].ah = "other", nil, 50; reload(); same(told(run()), "none -"); stop()
 
 -- A farm of an older version is one of Auctionator, or of nobody; a name that this version does not know changes nothing
 for _, one in ipairs({ { {}, "Auctionator" }, { { source = "tsm" }, "TSM" }, { { noAH = true } }, { { source = "other" } } }) do local of = ns.Sources.of(T.farm(1, "Tanaris", "world", 9, 3600, one[1])); same(of and of.name, one[2]) end
