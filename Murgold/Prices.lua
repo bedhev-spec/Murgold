@@ -40,7 +40,13 @@ local function disenchant(class, quality, level, source)
     return not late and list
 end
 
--- item.unsellable: the auction house cannot have it, so a missing price is normal.
+-- Gray, bound on pickup or for a quest: nobody can buy it at the auction house, so a missing price is normal.
+local function unsellable(quality, class, bind) return quality == 0 or bind == 1 or bind == 4 or class == 12 or nil end
+-- Fills item.unsellable alone, before the choice of who tells the prices.
+function Prices.look(item)
+    local name, _, quality, _, _, _, _, _, _, _, _, class, _, bind = C_Item.GetItemInfo(item.link)
+    if name then item.unsellable = unsellable(quality, class, bind) end
+end
 -- Fills item.vendor, item.ah (the auction price, before the cut) and what else the addon of this farm knows, and item.de for a weapon or an armor that is green or better. False while the client has not loaded the item, or a material.
 function Prices.read(item, farm)
     local source = Sources.of(farm)
@@ -50,14 +56,16 @@ function Prices.read(item, farm)
         return false
     end
     item.vendor = tooltipPrice(item.link) or sell or 0
-    item.unsellable = quality == 0 or bind == 1 or bind == 4 or class == 12 or nil
+    item.unsellable = unsellable(quality, class, bind)
     local there = true
     if (class == 2 or class == 4) and quality > 1 then
         local ok, list = pcall(disenchant, class, quality, level, source)
         item.de, there = ok and list or item.de or {}, list ~= false -- an error keeps what is known
     end
-    -- Gray, bound on pickup or for a quest: nobody can buy it at the auction house.
-    if item.unsellable then return there end
+    if item.unsellable then
+        item.ah = nil -- its price was asked before the client had loaded it
+        return there
+    end
     local ok, price, listed, age = Sources.price(source, item.link)
     if not ok then return there end -- it keeps what is known
     item.ah, item.age, item.usual, item.days, item.listed, item.base = price or nil, age, nil, nil, listed, nil

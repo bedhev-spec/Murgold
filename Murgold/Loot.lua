@@ -47,6 +47,23 @@ function Loot.price(farm, wanted)
     end)
 end
 
+local open = setmetatable({}, { __mode = "k" }) -- the farms whose choice goes on in the next frame: from which item
+-- Settles who tells the prices, from this item on. True when all the items must be read again.
+function Loot.settle(farm, first)
+    local waits, all = open[farm], nil
+    if waits and first >= waits then return false end
+    for _, item in ipairs(farm.items) do if not item.vendor then Prices.look(item) end end
+    all, open[farm] = Sources.settle(farm, first)
+    if open[farm] then
+        C_Timer.After(0, function()
+            local from = open[farm]
+            open[farm] = nil
+            if from and Loot.settle(farm, from) then Loot.price(farm, function() return true end) end
+        end)
+    end
+    return all
+end
+
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
@@ -199,7 +216,7 @@ local function onLoot(text)
             item = item or Run.item(farm, link)
             local this = farm.items[item]
             if not this.vendor then
-                local all = not old and Sources.settle(farm, this)
+                local all = not old and Loot.settle(farm, item)
                 if all or Sources.full(farm, this) then Loot.price(farm, function(one) return all or one == this end) else Prices.read(this, farm) end
             end
             return add(key, guid, item, n, old)

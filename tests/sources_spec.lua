@@ -67,7 +67,7 @@ addons({ Auctionator = {}, TradeSkillMaster = {} }); login(); start(1); same(tol
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2], prices.TradeSkillMaster[1] = 80, 9; same(told(stop()), "tsm 9 6"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "tsm 9 6", "a finished farm keeps its own")
 -- Nobody had a price until Stop: asked again there, about what can be sold
 addons({ Auctionator = { [20] = 9 }, TradeSkillMaster = {} }); login(); start(20, 1); same(told(run()), "first - -"); prices.TradeSkillMaster[1] = 5; same(told(stop()), "tsm - 5")
-addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(1, 2, 3, 4, 5); frames(5); prices.ForeverProfiteer = { 11, 12, 13, 14, 15 }; same(told(stop()), "profiteer 11 12 13 14 15", "all in one go")
+addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(1, 2, 3, 4, 5, 6); frames(5); prices.ForeverProfiteer = { 11, 12, 13, 14, 15, 16 }; farm = stop(); same(told(farm), "auctioneer - - - - - -"); frames(1); same(told(farm), "profiteer 11 12 13 14 15 16", "all in one go, once Auctioneer was asked about all")
 -- It fails or says nothing, at Stop, after a /reload or both: the farm stays with it. An error keeps what it told, an empty answer at Stop counts
 local function broken() return setmetatable({}, { __index = function() error("broken") end }) end
 for i, folder in ipairs(ORDER) do for why, answers in pairs({ error = broken, silent = function() return {} end }) do for _, way in ipairs({ "stop", "reload", "both" }) do
@@ -143,10 +143,49 @@ for _, first in ipairs({ "Auctionator", "ForeverProfiteer" }) do for _, priced i
 end end
 -- The first price is told when this frame has no question left: the next items do not take the farm away from it
 addons({ Auctionator = {}, ["Auc-Advanced"] = { [3] = 103, [4] = 104, [5] = 105 } }); login(); start(1, 2, 3, 4, 5); frames(5); same(told(run()), "auctioneer - - 103 104 105"); assert(most <= 3, most); stop()
+-- The first in the order with a price for any item takes the farm, however many Auctioneer is asked about first: all in one frame or one in each, with Stop at once or a little later
+for _, count in ipairs({ 5, 40 }) do for _, last in ipairs({ false, true }) do for _, way in ipairs({ "once", "each", "stop" }) do for wait = 0, 3 do
+    local which = count == 5 and 4 or 20; local ids, list, want = {}, {}, ""; for id = 1, count do ids[id] = id == 20 and 41 or id == 21 and 42 or id; want = want .. (id == which and " 104" or " -") end; list[ids[which]] = 104
+    local rest = {}; for id = way == "stop" and 1 or which + 1, count do rest[ids[id]] = 200 + id end; goods[41], goods[42] = goods[1], goods[2]
+    addons({ Auctionator = {}, ["Auc-Advanced"] = way == "stop" and {} or list, ForeverProfiteer = last and rest or nil }); login(); local where = table.concat({ count, tostring(last), way, wait }, ", ")
+    if way == "each" then start(); for _, id in ipairs(ids) do got(id); C.wait(.01) end elseif way == "once" then SlashCmdList.MURGOLD("rec"); got((table.unpack or unpack)(ids)) else prices.ForeverProfiteer = {}; start((table.unpack or unpack)(ids)); frames(20); prices["Auc-Advanced"], prices.ForeverProfiteer = list, rest end
+    for _ = 1, wait do C.wait(.01) end
+    if way == "once" then frames(40); same(told(run()), "auctioneer" .. want, where) end
+    farm = run(); C.now = C.now + 1; SlashCmdList.MURGOLD("rec"); same(run(), nil); same(MurgoldDB.runs[1], farm, "kept at once"); frames(40); same(told(farm), "auctioneer" .. want, where); assert(most > 0 and most <= 3, most)
+end end end end
+-- Nobody but the last one: it has the farm when Auctioneer was asked about all. One before Auctioneer that knows a later item takes it
+local many = {}; for id = 1, 19 do many[id] = id end
+for name, key in pairs({ ForeverProfiteer = "profiteer", TradeSkillMaster = "tsm", Auctionator = "first" }) do addons({ Auctionator = {}, TradeSkillMaster = {}, ["Auc-Advanced"] = { [18] = 1 }, ForeverProfiteer = {} }); prices[name] = { [name == "ForeverProfiteer" and 2 or 19] = 7 }; if key == "profiteer" then prices["Auc-Advanced"] = {} end; login(); start((table.unpack or unpack)(many)); frames(20); farm = stop(); frames(20); same(told(farm):match("^%S+"), key); same(ns.Run.totals(farm).ah > 0, true) end
+-- The last one knows only the second item, at Stop. A price that comes in the frames of a choice, for an item that was asked already, counts at Stop
+addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start((table.unpack or unpack)(many)); frames(20); prices.ForeverProfiteer[2] = 7; farm = stop(); frames(20); same(told(farm):sub(1, 13), "profiteer - 7")
+addons({ Auctionator = {}, ["Auc-Advanced"] = {} }); login(); SlashCmdList.MURGOLD("rec"); got((table.unpack or unpack)(many)); prices["Auc-Advanced"][2] = 9; farm = run(); C.now = C.now + 1; SlashCmdList.MURGOLD("rec"); same(run(), nil); frames(20); same(told(farm):sub(1, 14), "auctioneer - 9")
+-- The first price of a farm asks again about all its items, also when the addon stays the same
+addons({ TradeSkillMaster = {}, ForeverProfiteer = {} }); login(); start(1); prices.TradeSkillMaster = { 5, 6 }; got(2); same(told(run()), "tsm 5 6"); stop()
+-- By hand and back to automatic; and a farm of Auctionator, that is gone after a /reload: its prices stay until the choice is over
+addons({ TradeSkillMaster = {}, ["Auc-Advanced"] = { [15] = 9 }, ForeverProfiteer = { [2] = 8 } }); login({ v = 1, runs = {}, prices = "tsm" }); start((table.unpack or unpack)(many)); same(told(run()):sub(1, 5), "tsm -"); MurgoldDB.prices = nil; ns.Recorder.reprice(); frames(20); same(told(run()), "auctioneer" .. (" -"):rep(14) .. " 9 - - - -"); assert(most <= 3, most); stop()
+addons({ Auctionator = { 50, 51 }, ["Auc-Advanced"] = { [15] = 9 }, ForeverProfiteer = { [2] = 8 } }); login(); start((table.unpack or unpack)(many)); C.addons.Auctionator = nil; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); same(told(run()):sub(1, 11), "first 50 51"); frames(30); same(told(run()), "auctioneer" .. (" -"):rep(14) .. " 9 - - - -"); assert(most <= 3, most); stop()
+-- A new item in the frames of a choice, or before its prices are read: the farm stays with the one that knew a price
+addons({ ["Auc-Advanced"] = { [5] = 9 }, ForeverProfiteer = { [6] = 8, [7] = 8 } }); login(); start(1, 2, 3, 4); frames(3); got(5); got(6); C.wait(.01); got(7); frames(9); same(told(run()), "auctioneer - - - - 9 - -"); stop()
+-- A bound item that Auctioneer knows, loaded or not, decides nothing
+for _, away in ipairs({ false, true }) do goods[20].away = away; addons({ Auctionator = {}, ["Auc-Advanced"] = { [20] = 9 }, ForeverProfiteer = { [1] = 8 } }); login(); start(20, 1); goods[20].away = nil; farm = stop(); frames(9); same(told(farm), "profiteer - 8", tostring(away)) end
+goods[20].away = true; addons({ ["Auc-Advanced"] = { [20] = 9 }, ForeverProfiteer = {} }); login(); start(20); goods[20].away = nil; farm = stop(); frames(9); same(told(farm), "auctioneer -")
+-- Another addon by hand prices the materials of all the gear again, also of a bound one
+addons({ Auctionator = { [1] = 5, [SHARD] = 1000 }, TradeSkillMaster = { [1] = 6, [SHARD] = 2000 } }); login(); start(20, 1); same(run().items[1].de[4], 1000); MurgoldDB.prices = "tsm"; ns.Recorder.reprice(); same(told(run()), "tsm - 6"); same(run().items[1].de[4], 2000); stop()
+-- Gear is a question for the item and one for each material: more than the limit is alone in its frame, and does not wait for ever
+for materials = 1, 5 do
+    local row, list, gear = { 1, 65 }, {}, {}; for i = 1, materials do local id = 902 + i; for _, v in ipairs({ 100 / materials, 1, id }) do row[#row + 1] = v end; goods[id], list[id] = goods[SHARD], id end
+    for id = 43, 46 do goods[id], list[id], gear[#gear + 1] = goods[21], id, id end
+    addons({ Auctionator = {}, ["Auc-Advanced"] = list }); Auctionator.Constants.DisenchantingProbability[4][3][1] = row; login(); start((table.unpack or unpack)(gear)); frames(20); asked, most = {}, 0; farm = stop(); frames(20)
+    same(told(farm), "auctioneer 43 44 45 46"); same(asked["Auc-Advanced"], 4 * (materials + 1), materials .. " materials"); same(most, materials + 1); for _, item in ipairs(farm.items) do same(#item.de, 4 * materials) end
+end
+-- Each frame of the reading is drawn: the total has what is known by now
+addons({ ["Auc-Advanced"] = {} }); login(); start((table.unpack or unpack)(many)); frames(9); for id = 1, 19 do prices["Auc-Advanced"][id] = 100 end; farm = stop(); for i = 1, 4 do same(ns.Run.totals(farm).ah, 95 * 3 * i + (function() local v = 0; for id = 3 * i + 1, 19 do v = v + id end; return v end)(), "frame " .. i); C.wait(.01) end
+-- The age of Profiteer that is no number loses only itself
+addons({ ForeverProfiteer = { [1] = 5 } }); ForeverProfiteer.Market.Current = function() return 5, 7, "old" end; login(); start(1); farm = stop(); same(told(farm), "profiteer 5"); same(farm.items[1].listed, 7); same(farm.items[1].age, nil)
 -- A material that comes with two counts is one question
 addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); Auctionator.Constants.DisenchantingProbability[4][3][1] = { 1, 65, 40, 1, SHARD, 60, 2, SHARD }; login(); start(21); asked = {}; stop(); same(asked["Auc-Advanced"], 2); same(de(), "40 1 903 3000 60 2 903 3000")
 -- A material that the client has not loaded is asked again a moment later, and never kept without its price
-addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); goods[SHARD].away = true; login(); start(21); farm = stop(); same(told(farm), "auctioneer 5"); same(de(), ""); goods[SHARD].away = nil; C.wait(6); same(de(), "100 1 903 3000")
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); goods[SHARD].away = true; login(); start(21); local wants, before = {}, C_Item.RequestLoadItemDataByID; C_Item.RequestLoadItemDataByID = function(id) wants[id] = true end; farm = stop(); C_Item.RequestLoadItemDataByID = before; same(wants[SHARD], true, "asked from the client"); same(told(farm), "auctioneer 5"); same(de(), ""); goods[SHARD].away = nil; C.wait(6); same(de(), "100 1 903 3000")
 goods[SHARD].away = nil; login(); start(21); same(#run().items[1].de, 4); goods[SHARD].away = true; stop(); same(de(), "100 1 903 3000", "what was known stays"); C.wait(6); same(de(), "100 1 903 3000"); goods[SHARD].away = nil
 -- The age of a price of Auctionator and its history: an error in one leaves the other
 addons({ Auctionator = { [1] = 5 } }); Auctionator.API.v1.GetAuctionAgeByItemLink = function() error("no age") end

@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Sources, Run, Path, Loot, Wear, Offers = ns.Read, ns.Sources, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
+local Read, Run, Path, Loot, Wear, Offers = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -91,8 +91,8 @@ end
 
 -- The farm in progress: who tells its prices now, and those that miss. After a login, and when the player chooses another addon.
 local function refresh()
-    Sources.settle(run)
-    Loot.price(run, function(item) return not run.noAH and not item.ah and not item.unsellable end)
+    local all = Loot.settle(run, 1)
+    Loot.price(run, function(item) return not run.noAH and (all or not item.ah and not item.unsellable) end)
 end
 function Recorder.reprice() if run then xpcall(refresh, CallErrorHandler) end end
 
@@ -185,7 +185,7 @@ function Recorder.stop()
     Recorder.done = done -- for Result, that looks for it
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     done.enchanter = Read.enchanter()
-    Sources.settle(done)
+    Loot.settle(done, 1)
     Loot.price(done, function() return true end)
     say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
 end
