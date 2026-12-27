@@ -10,7 +10,7 @@ This is an early version. Part of it has been tested in the game, the rest only 
 
 There is no release yet. To try Murgold, close the game and copy the `Murgold` folder of this repository into `Interface/AddOns`. Launch Forever, then click the murloc on the minimap or type `/murgold`.
 
-Install [Auctionator](https://www.curseforge.com/wow/addons/auctionator) too if you want auction prices. Without it, Murgold only gives the vendor result, and it cannot compare your farms with each other.
+Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold only gives the vendor result, and it cannot compare your farms with each other.
 
 ## Record a farm
 
@@ -48,6 +48,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
+- **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. The prices of Auctioneer are estimates. A farm never mixes the prices of two addons, and a finished farm keeps its own.
 - **Compare selling and disenchanting** adds the Compare tab to each farm. It is on by default.
 - **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
@@ -90,7 +91,7 @@ In a group, only your share of the coin counts. Quest rewards, crafted items, pu
 
 ### What is "usual" for a dungeon?
 
-It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more, with Auctionator. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
+It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more, with a price addon. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
 
 ### Does a farm survive a `/reload` or a logout?
 
