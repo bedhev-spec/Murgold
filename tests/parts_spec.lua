@@ -1,7 +1,7 @@
 -- The gold of a farm in two parts: coins with the gray and white items, and what is green or better. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
-local C, same, farm, link = T.C, T.same, T.farm, T.link
+local C, same, has, farm, link = T.C, T.same, T.has, T.farm, T.link
 T.load(true)
 local ns = T.ns()
 local Farms, Run, Read = ns.Farms, ns.Run, ns.Read
@@ -26,5 +26,41 @@ same(told(made({ 60, 1, 0, 10000 })), "10000 0 0", "coins only"); same(told(made
 -- An item that the player counts at the vendor price, in each part
 local run = made({ 60, 1, 0, 10000, 80, 1, 1, 2 }); Run.swap(run, STAFF); same(told(run), "10000 2000 2"); Run.swap(run, STAFF); same(told(run), "10000 190000 2")
 run = made({ 60, 1, 2, 1 }); same(told(run), "1900 0 0"); Run.swap(run, TOOTH); same(told(run), "700 0 0"); Run.swap(run, TOOTH)
+
+-- On the summary: the bar in two colours over the whole width, and a line for each part. The first thing under the amounts, over the graph
+local color, WIDTH = ns.Skin.color, ns.Blocks.WIDTH
+local function money(copper) return C.plain(ns.Prices.money(copper)) end
+local function bar()
+    local found, at = {}, nil
+    C.each(function(w)
+        if w.kind == "Texture" and w.color and w:IsVisible() and w.h == 8 then
+            for _, name in ipairs({ "ah", "gain" }) do if w.color[1] == color[name][1] and w.color[2] == color[name][2] then found[name], at = C.box(w), C.box(w)[2] end end
+        end
+    end, MurgoldWindow)
+    assert(not at or at < T.at("Or au cours du farm")[2] and at > T.at("Or via vendeur")[2])
+    return found.ah, found.gain
+end
+local function show(run) MurgoldDB.runs = { run }; Run.changed(run); ns.State.farm(run); C.press("Résumé"); assert(has("Or au cours du farm")); return bar() end
+local function line(name, gold, rate) -- on the line of a part: its amounts
+    local box, there = T.at(name), {}
+    C.each(function(w) if w.kind == "FontString" and w.number and w:IsVisible() and math.abs(C.box(w)[2] - box[2]) < 4 then there[C.plain(w.text)] = C.box(w) end end, MurgoldWindow)
+    assert(there[money(gold)], name .. " " .. money(gold)); if rate then assert(there[money(rate)][1] > there[money(gold)][1] + there[money(gold)][3], "the gold, then the gold per hour") end
+    return there[money(gold)]
+end
+ns.open()
+run = made({ 60, 1, 0, 10000, 70, 1, 2, 3, 80, 1, 1, 1 }); run.seconds = 1800 -- 1g 57s and 9g 50s in half an hour
+local ah, gain = show(run); same(ah[1] + ah[3] + 2, gain[1]); same(gain[1] + gain[3], ah[1] + WIDTH); assert(math.abs(ah[3] / (WIDTH - 2) - 15700 / 110700) < .002)
+line("Pièces, gris et blancs", 15700, Run.rate(15700, 1800)); line("Verts et mieux × 1", 95000, 190000)
+-- One part only: one colour, and the other line says 0
+ah, gain = show(made({ 60, 1, 0, 10000 })); same(ah[3], WIDTH); same(gain, nil); line("Verts et mieux", 0); ah, gain = show(made({ 60, 1, 1, 1 })); same(ah, nil); same(gain[3], WIDTH); line("Pièces, gris et blancs", 0)
+-- A very small part is still seen
+for _, ev in ipairs({ { 60, 1, 0, 1, 70, 1, 1, 9 }, { 60, 1, 0, 90000000, 70, 1, 1, 1 } }) do ah, gain = show(made(ev)); assert(ah[3] >= 1 and gain[3] >= 1); same(gain[1] + gain[3], ah[1] + WIDTH) end
+-- Under 5 minutes: the gold at the right, without the gold per hour
+run = made({ 60, 1, 0, 10000, 80, 1, 1, 1 }); run.seconds = 299; show(run); assert(not has("/ h")); local own = line("Pièces, gris et blancs", 10000); assert(math.abs(own[1] + own[3] - bar()[1] - WIDTH) < .01)
+-- Without auction prices, or without gold: nothing
+run = made({ 60, 1, 0, 10000 }); run.noAH = true; same(show(run), nil); assert(not has("Verts et mieux.*")); same(show(made({})), nil); assert(not has("Verts et mieux.*"))
+-- In progress it follows each loot
+C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(400); Run.add(run, 1, Run.source(run, 8127), 0, 5000); ns.State.farm(run); ns.Window.draw(); line("Pièces, gris et blancs", 5000)
+run.items[1] = STAFF; Run.add(run, 2, 1, 1, 1); ns.Window.draw(); line("Pièces, gris et blancs", 5000); line("Verts et mieux × 1", 95000); same(#C.reported, 0)
 
 print("ok")

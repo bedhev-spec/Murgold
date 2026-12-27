@@ -64,6 +64,7 @@ end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
 local LEFT = 80 -- where the words of a moment start
+local RATE = WIDTH - 99 -- where an amount ends that has its gold per hour at its right
 
 -- One moment of the farm, as in Finds.story: when, the picture of the best find, who gave it, what it was, the gold.
 local function moment(c, y, one, share)
@@ -142,10 +143,36 @@ local function here(c, y, low, others)
     return y - 2
 end
 
+-- What the auction gold is made of: a bar in two colours, and a line for each part. Nothing without prices or gold.
+local function parts(c, y)
+    local run = State.run
+    local _, seconds, ah = Farms.numbers(run)
+    if (ah or 0) <= 0 then return y end
+    local base, good, count = Farms.parts(run)
+    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * base / ah + .5)))
+    local gap = cut > 0 and 2 or 0
+    c:rect(0, y + 4, cut, 8, "ah", 1)
+    c:rect(cut + gap, y + 4, WIDTH - cut - gap, 8, "gain", 1)
+    y = y + 16
+    for _, part in ipairs({ { "ah", L("Coins, gray and white"), base }, { "gain", L("Green or better") .. (count > 0 and paint(" × " .. count, "muted") or ""), good } }) do
+        local rate, x = Run.rate(part[3], seconds), WIDTH
+        c:rect(0, y + 5, 9, 9, part[1], 1)
+        c:text(part[2], 14, y + 10, 13, "body")
+        if rate then
+            local unit = c:text(L("/ h"), WIDTH, y + 10, 13, "muted", "RIGHT")
+            c:number(money(rate), WIDTH - math.ceil(unit:GetStringWidth()) - 4, y + 10, 14, "body", "RIGHT")
+            x = RATE
+        end
+        c:number(money(part[3]), x, y + 10, 14, "text", "RIGHT")
+        y = y + 19
+    end
+    return y
+end
+
 -- room: how high the page is without scrolling.
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
-    local y, below = Blocks.graph(c, 0, FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
+    local y, below = Blocks.graph(c, parts(c, 0), FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
     local bosses = Finds.bosses(run)
     return here(c, (#bosses > 0 and story or best)(c, y, room - below, bosses), room, others)
 end
