@@ -15,7 +15,7 @@ local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = Compare
 local pane, view, head, sums, body, bin, gate, empty
 local at -- sizes of the theme
 local tabs = {}
-local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Compare") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
+local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Disenchanting") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
 
 -- parent: the whole right side.
 function Detail.build(parent)
