@@ -66,7 +66,7 @@ local function reset() own = {}; for i, value in ipairs({ "1", "10", "0", "0", "
 reset()
 
 -- Off for a new player: no setting asked for, no picture
-local lockdown = InCombatLockdown; InCombatLockdown = function() error("for nothing") end; start(nil); C.wait(10); InCombatLockdown = lockdown; add("nameplate1"); pick(HERB); channels(true); C.wait(1); channels(false); C.wait(5); same(values(), DEFAULT); same(asked, 0); assert(not medal()); C.fire("PLAYER_LOGOUT"); same(asked, 0)
+local lockdown = InCombatLockdown; InCombatLockdown = function() error("for nothing") end; start(nil); C.wait(10); InCombatLockdown = lockdown; add("nameplate1"); pick(HERB); channels(true); C.wait(1); local waiting = #C.timers; channels(false); same(#C.timers, waiting, "off: nothing to wait for"); C.wait(5); same(values(), DEFAULT); same(asked, 0); assert(not medal()); C.fire("PLAYER_LOGOUT"); same(asked, 0)
 
 -- Chosen on the page, that says what it changes
 local ON, OFF = "Montrer une image", "Rien de plus"
