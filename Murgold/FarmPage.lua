@@ -178,12 +178,17 @@ function FarmPage.sum(c, room)
 end
 
 -- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.
-local function advice(item, count)
+-- sold: what the player got for it lately says more than both.
+local function advice(item, count, sold)
     local own, ah = item.vendor or 0, Run.auction(item)
     local function each(copper) return count > 1 and L("%1 each", money(copper)) or money(copper) end
     if not ah then return L(item.unsellable and "vendor %1" or item.atVendor and "vendor %1, AH ignored" or "vendor %1, no AH price", each(own)) end
     if own >= ah then return L("vendor %1, better than AH (%2)", each(own), money(ah)) end
     local text = L("AH %1", each(ah))
+    if sold then
+        local real = sold.gold / sold.count
+        return text .. " · " .. paint(P(sold.count, "you sold one at %2", "you sold %1 at %2", money(real)), real >= ah and "up" or real < ah * .9 and "old" or "muted")
+    end
     if (item.age or 0) > 7 then text = text .. paint(", " .. L("price %1 days old", item.age), "old")
     elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then return text .. paint(", " .. L("usually %1", money(Run.auction({ ah = item.usual }))), "old") end
     return text .. (own > 0 and " · " .. L("vendor %1", money(own)) or "")
@@ -191,7 +196,7 @@ end
 
 -- The items of one part of the loot, from y. Returns the y below.
 local function rows(c, y, part)
-    local run, list = State.run, Finds.items(State.run, part)
+    local run, list, sold = State.run, Finds.items(State.run, part), ns.Sales.recent()
     for _, one in ipairs(list) do
         local item = one.item
         local click = item and item.ah and function()
@@ -199,7 +204,7 @@ local function rows(c, y, part)
             State.changed()
         end
         if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and L("Counted at vendor price. Click to go back to the AH price.") or L("Click to count this item at vendor price.")), item.link) end
-        y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count))
+        y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count, sold[Text.item(item, true)]))
     end
     return y
 end

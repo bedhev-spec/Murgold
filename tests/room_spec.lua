@@ -102,6 +102,7 @@ local function tour(language, theme)
     C.press("Sessions");
     press("All farms"); see("all farms")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
+    assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
     open(keep(13, 5, { items = {}, ev = { 1, 1, 0, 500 }, party = { [5] = 3600 } })); see("first in a group"); open(farm(14, "Uldaman", "dungeon", 4, 3600)); see("first here"); open(farm(15, "Uldaman", "dungeon", 3, 100, { ev = {} })); see("short")
     open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
