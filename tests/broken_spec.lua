@@ -26,4 +26,17 @@ fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); local run = ns.Recorder.current
 C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 95000, "with Auctionator it stays")
 C.fire("PLAYER_LOGOUT"); local kept = Auctionator; Auctionator = nil; T.load(false); ns = T.ns(); C.wait(3); assert(not has("9g 50s") and has("10s"), "the bar"); same(ns.Run.totals(ns.Recorder.current()).ah, 1000); Auctionator = kept
 
+-- One part of the window fails when it is drawn or built: only that part is missing, and the farm can be stopped
+for _, part in ipairs({ { "Question", "draw" }, { "Search", "draw" }, { "State", "settle" }, { "List", "draw" }, { "Detail", "draw" }, { "Large", "draw" }, { "SettingsPage", "draw" }, { "List", "build" }, { "Detail", "build" }, { "Large", "build" }, { "SettingsPage", "build" } }) do
+    fresh(); MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(1)
+    local home, why = ns[part[1]], table.concat(part, "."); home[part[2]] = function() error("broken") end; C.reported = {}
+    ns.open("all"); assert(#C.reported > 0, why .. ": the game is told")
+    if part[1] ~= "List" then assert(has("Durotar", MurgoldWindow), why .. ": the list") end
+    if part[1] ~= "Detail" then assert(has("Or au cours du farm", MurgoldWindow), why .. ": the detail") end
+    assert(has("D'après.*", MurgoldWindow) or has("Prix HV.*", MurgoldWindow), why .. ": the bottom line")
+    if part[1] ~= "SettingsPage" then ns.State.set("page", "opts"); assert(has("Apparence", MurgoldWindow), why .. ": the settings") end
+    C.press("Stop farm"); same(ns.Recorder.current(), nil, why); same(#MurgoldDB.runs, 2, why); MurgoldWindow:Hide()
+end
+C.reported = {}
+
 print("ok")

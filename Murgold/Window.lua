@@ -27,18 +27,18 @@ end
 function Window.draw()
     if not (win and win:IsShown()) then return end
     State.follow()
-    -- First these: an error in a page, or in what it shows, must not keep "Stop farm" away, nor leave the question over it.
-    Menu.draw()
-    Question.draw()
-    Search.draw()
-    State.settle()
+    -- Each on its own: after an error in one, the others are still right, "Stop farm" first.
+    Skin.try(Menu.draw)
+    Skin.try(Question.draw)
+    Skin.try(Search.draw)
+    Skin.try(State.settle)
     if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
-        List.draw()
-        Detail.draw()
+        Skin.try(List.draw)
+        Skin.try(Detail.draw)
     end
-    foot:SetText(footText())
-    Large.draw()
-    SettingsPage.draw()
+    Skin.try(function() foot:SetText(footText()) end)
+    Skin.try(Large.draw)
+    Skin.try(SettingsPage.draw)
 end
 State.changed = Window.draw
 
@@ -76,11 +76,11 @@ local function build()
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldWindow"
     Menu.build(part(0, LEFT))
     local middle = part(LEFT, MIDDLE)
-    List.build(middle)
+    Skin.try(List.build, middle)
     band(middle)
     local right = part(LEFT + MIDDLE, RIGHT)
     Skin.fill(right:CreateTexture(nil, "BACKGROUND"), "side"):SetAllPoints(right)
-    Detail.build(right)
+    Skin.try(Detail.build, right)
 
     for _, page in ipairs({ Large, SettingsPage }) do -- over the list and the detail
         local wide = part(LEFT, MIDDLE + RIGHT)
@@ -90,7 +90,7 @@ local function build()
         wide:EnableMouseWheel(true)
         wide:SetScript("OnMouseWheel", function() end)
         Skin.fill(wide:CreateTexture(nil, "BACKGROUND"), "wide"):SetAllPoints(wide)
-        page.build(wide)
+        Skin.try(page.build, wide)
         band(wide)
     end
 
