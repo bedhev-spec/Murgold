@@ -178,5 +178,12 @@ do
     ns.open("ses"); ns.State.set("ses", MurgoldDB.sessions[1]); ns.State.set("big", true); ns.Window.draw(); assert(ns.State.big and has("Depuis la connexion"))
     C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text and w.text:find("^%d+ h") then texts = texts + 1 end end, MurgoldWindow); assert(texts >= 5 and texts <= 12, texts); ns.State.set("big", false)
 end
+-- Many farms of one place in a session: their names leave the large graph its room, and each keeps its line
+do
+    local names, lines, texts = {}, 0, 0; for i = 1, 60 do names[i] = { t = i * 900, name = "Monastère écarlate" } end
+    local top, _, rows = ns.Plot.flags(names, 60 * 900); same(rows, 8); assert(top <= 160, top)
+    local c = {}; function c.rect() lines = lines + 1 end; function c.text() texts = texts + 1 end
+    ns.Plot.drawFlags({ c = c, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts)
+end
 
 print("ok")

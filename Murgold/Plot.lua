@@ -182,7 +182,8 @@ function Plot.hover(p, info)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil
 end
 
--- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher.
+-- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher; above
+-- the eighth row it keeps only its line (row nil): the graph needs the room.
 -- names: { t, name } in order of time. Returns the room they take above and at the right.
 function Plot.flags(names, length)
     local right = NAMED
@@ -196,17 +197,17 @@ function Plot.flags(names, length)
         local one = names[i]
         one.x, one.row = BIG.left + one.t / length * (room - right), 0
         for j = i + 1, #names do
-            if names[j].x < one.x + one.width + 14 then one.row = math.max(one.row, names[j].row + 1) end
+            if names[j].row and names[j].x < one.x + one.width + 14 then one.row = math.max(one.row, names[j].row + 1) end
         end
-        rows = math.max(rows, one.row + 1)
+        if one.row < 8 then rows = math.max(rows, one.row + 1) else one.row = nil end
     end
     return rows * 18 + 12, right, rows
 end
 function Plot.drawFlags(p, x, y, names, rows)
     for _, one in ipairs(names) do
-        local line = (rows - one.row) * 18
+        local line = (rows - (one.row or 0)) * 18
         p.c:rect(x + one.x, y + line - 12, 1, p.bottom - y - line + 12, "flag", 2)
-        p.c:text(one.name, x + one.x + 6, y + line - 5, BIG.font, "caption")
+        if one.row then p.c:text(one.name, x + one.x + 6, y + line - 5, BIG.font, "caption") end
     end
 end
 
