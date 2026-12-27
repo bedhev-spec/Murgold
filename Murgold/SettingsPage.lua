@@ -136,7 +136,7 @@ local function drawCard(one, about, usable)
     if not card.check then return end
     card:SetHeight(37 + 19 * #about)
     card:EnableMouse(usable)
-    card.check(MurgoldDB[one.field] == one.on, usable)
+    card.check(not MurgoldDB[one.field] == not one.on, usable)
     Skin.dress(card.title, 14, usable and "option" or "muted")
 end
 

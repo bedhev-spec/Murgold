@@ -35,7 +35,7 @@ local low = T.at(MINI)[2]; assert(not has("Recharger")); C.press("Modern"); asse
 C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
 local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
 local plate = C.box(select(3, C.find("Recharger")).parent); assert(plate[2] + plate[4] <= C.box(card(MINI))[2], "clear of the next card")
-local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "modern", "only its two names take a click"); same(reloads, 1)
+local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "modern", "only its two names take a click"); same(reloads, 1); same(C.move(wide[1] + 20, wide[2] + 20), card("Thème").parent.parent, "and it stays dark under the mouse")
 C.press("Forever"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
 MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), "a theme that no longer exists")
 
@@ -57,7 +57,7 @@ assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not 
 C.press(QUIET); same(MurgoldDB.quiet, nil); assert(checked(QUIET))
 -- The whole card takes the click, from its edge to its box
 local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
-C.press(QUIET); same(MurgoldDB.quiet, nil)
+C.press(QUIET); same(MurgoldDB.quiet, nil); MurgoldDB.quiet = false; ns.Window.draw(); assert(checked(QUIET), "as the question reads it"); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Modern") and has(MINI) and not has("En jeu") and not has(QUIET) and not has(PICTURE), "gamepad: never asked")
 C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIET) and has(PICTURE))
