@@ -1,6 +1,6 @@
 -- The detail of one farm: summary, loot, its graph.
 local _, ns = ...
-local Blocks, State, Plot, Graph, Farms, Run, Read, Text, money = ns.Blocks, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Run, ns.Read, ns.Text, ns.Prices.money
+local Blocks, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, WIDTH = ns.Skin.paint, ns.Blocks.WIDTH
 local FarmPage = {}
 ns.FarmPage = FarmPage
@@ -80,32 +80,30 @@ function FarmPage.sum(c)
     return Blocks.bars(c, y, "Ennemis les plus rentables", ah and "HV" or "Vendeur", best(enemies, room))
 end
 
--- The lines of one part of the loot, from y. Returns the y below.
+-- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it.
+local function advice(item, count)
+    local each, own, ah = count > 1 and " l'unité" or "", item.vendor or 0, Run.auction(item)
+    local vendor = "vendeur " .. money(own)
+    if not ah then return vendor .. each .. (item.unsellable and "" or item.atVendor and ", HV ignoré" or ", pas de prix HV") end
+    if own >= ah then return vendor .. each .. ", mieux qu'à l'HV (" .. money(ah) .. ")" end
+    local text = "HV " .. money(ah)
+    if (item.age or 0) > 7 then text = text .. each .. paint(", prix de " .. item.age .. " j", "old")
+    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then text = text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old")
+    else text = text .. each end
+    return text .. (own > 0 and " · " .. vendor or "")
+end
+
+-- The items of one part of the loot, from y. Returns the y below.
 local function rows(c, y, part)
-    local run, list = State.run, {}
-    for index, one in pairs(part.items) do list[#list + 1] = { index = index, part = one } end
-    table.sort(list, function(a, b) return a.part.ah > b.part.ah or a.part.ah == b.part.ah and a.index < b.index end)
+    local run, list = State.run, Finds.items(State.run, part)
     for _, one in ipairs(list) do
-        local item, part = run.items[one.index], one.part
-        if not item then
-            Blocks.row(c, y + 14, paint("Pièces", "coin"), money(part.ah), 14)
-            y = y + 29
-        else
-            Blocks.row(c, y + 14, Text.item(item) .. (part.count > 1 and " × " .. part.count or ""), money(part.ah), 14)
-            local price = item.unsellable and "pas de vente HV" or "pas de prix HV"
-            if item.ah then
-                local text = item.atVendor and "HV ignoré" or "HV " .. money(Run.auction(item))
-                if not item.atVendor and (item.age or 0) > 7 then text = text .. paint(", prix de " .. item.age .. " j", "old") end
-                price = text
-                c:area(0, y, WIDTH, 43, function()
-                    Run.swap(run, item)
-                    State.changed()
-                end, item.atVendor and "Compté au prix vendeur. Clique pour revenir au prix HV." or "Clique pour compter cet objet au prix vendeur.")
-            end
-            c:text(price .. " · vendeur " .. money(item.vendor or 0), 0, y + 32, 12, "muted")
-            y = y + 44
+        local item = one.item
+        local click = item and item.ah and function()
+            Run.swap(run, item)
+            State.changed()
         end
-        c:rect(0, y - 1, WIDTH, 1, "rule", 0)
+        if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and "Compté au prix vendeur. Clique pour revenir au prix HV." or "Clique pour compter cet objet au prix vendeur."), item.link) end
+        y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count))
     end
     if #list == 0 then c:text("Rien pour l'instant", 0, 14, 13, "muted") end
     return y
@@ -115,11 +113,7 @@ function FarmPage.loot(c)
     local mine, rest = ns.Gathered.split(State.run)
     if not next(mine.items) then return rows(c, 0, rest) end
     local ah = Farms.priced(State.run)
-    local function titled(y, text, part)
-        c:text(text, 0, y + 14, 14, "heading")
-        c:number(money(ah and part.ah or part.vendor), WIDTH, y + 14, 14, "part", "RIGHT")
-        return rows(c, y + 28, part)
-    end
-    local y = titled(0, "Récolte et coffres", mine)
-    return next(rest.items) and titled(y + 12, "Ennemis et autres", rest) or y
+    local function titled(y, text, part) return rows(c, Blocks.title(c, y, text, nil, money(ah and part.ah or part.vendor)), part) end
+    local y = titled(-4, "Récolte et coffres", mine)
+    return next(rest.items) and titled(y + 4, "Ennemis et autres", rest) or y
 end

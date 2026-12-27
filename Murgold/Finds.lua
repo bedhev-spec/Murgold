@@ -1,8 +1,18 @@
--- What a farm found, as the player remembers it: what each boss left. Nothing is saved. No game call here.
+-- What a farm found, as the player remembers it: its items, what each boss left. Nothing is saved. No game call here.
 local _, ns = ...
 local Run, Read = ns.Run, ns.Read
 local Finds = {}
 ns.Finds = Finds
+
+-- The items of a farm, or of a part of it (Gathered.split), the best first: { index (in run.items, 0 for coin), item (nil for coin), count, vendor, ah }.
+function Finds.items(run, part)
+    local list = {}
+    for index, one in pairs((part or Run.totals(run)).items) do
+        if one.count ~= 0 then list[#list + 1] = { index = index, item = run.items[index], count = one.count, vendor = one.vendor, ah = one.ah } end -- 0: it came out of a container
+    end
+    table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.index < b.index end)
+    return list
+end
 
 local BEFORE, AFTER = 2, 90 -- seconds around a kill in which its corpse is opened
 
@@ -32,26 +42,25 @@ local function corpses(run)
 end
 
 -- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, vendor, ah,
--- items = the best first, { index (in run.items, 0 for coin), count, vendor, ah } }.
+-- items = as Finds.items }.
 function Finds.bosses(run)
     local list, source = {}, corpses(run)
     for index, boss in ipairs(run.boss) do
-        local one = { t = boss.t, id = boss.id, name = boss.name or "Boss", from = source[boss.id], vendor = 0, ah = 0, items = {} }
+        local one = { t = boss.t, id = boss.id, name = boss.name or "Boss", from = source[boss.id], vendor = 0, ah = 0 }
         list[index] = one
         local till = math.huge
         for later = #run.boss, index + 1, -1 do if run.boss[later].id == boss.id then till = run.boss[later].t end end
-        local count = {}
+        local gave = {}
         for i = 1, #run.ev, 4 do
-            if one.from and one.from[run.ev[i + 1]] and run.ev[i] >= boss.t - BEFORE and run.ev[i] < till - BEFORE then count[run.ev[i + 2]] = (count[run.ev[i + 2]] or 0) + run.ev[i + 3] end
-        end
-        for item, n in pairs(count) do
-            if n ~= 0 then -- 0: it came out of a container
-                local vendor, ah = Run.value(run, item, n)
+            local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
+            if one.from and one.from[run.ev[i + 1]] and t >= boss.t - BEFORE and t < till - BEFORE then
+                local vendor, ah = Run.value(run, item, count)
+                local got = gave[item] or { count = 0, vendor = 0, ah = 0 }
+                gave[item], got.count, got.vendor, got.ah = got, got.count + count, got.vendor + vendor, got.ah + ah
                 one.vendor, one.ah = one.vendor + vendor, one.ah + ah
-                one.items[#one.items + 1] = { index = item, count = n, vendor = vendor, ah = ah }
             end
         end
-        table.sort(one.items, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.index < b.index end)
+        one.items = Finds.items(run, { items = gave })
     end
     return list
 end

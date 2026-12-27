@@ -81,6 +81,19 @@ end
 
 function Read.itemID(link) return tonumber(link:match("item:(%d+)")) end
 
+-- The picture of an item; the game's question mark when it has none.
+function Read.icon(link)
+    local ok, file = pcall(C_Item.GetItemIconByID, Read.itemID(link))
+    return ok and plain(file) or 134400
+end
+
+-- The colour of its quality, "1eff00". A link names the quality, "|cnIQ2:", or holds the colour itself, "|cff1eff00".
+function Read.tint(link)
+    local quality = ITEM_QUALITY_COLORS[tonumber(link:match("^|cnIQ(%d+):"))]
+    local hex = (quality and quality.hex or link):lower():match("^|cff(%x%x%x%x%x%x)") or "ffffff"
+    return hex == "0070dd" and "4aa0ff" or hex -- the game's blue is hard to read on the grounds of the window
+end
+
 -- Leather and hides: the trade goods (7) of that kind (6).
 function Read.isHide(link)
     local ok, _, _, _, _, _, class, sub = pcall(C_Item.GetItemInfoInstant, link)

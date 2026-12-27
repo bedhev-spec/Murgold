@@ -258,6 +258,7 @@ function G:SetOwner(w) self.owner, self.lines = w, {} end
 function G:IsOwned(w) return self.owner == w and self.shown end
 function G:ClearLines() self.lines = {} end
 function G:SetText(text, r, g, b) assert(text and (not r or g and b)); self.lines = { text } end
+function G:SetHyperlink(link) self.lines = { "[" .. assert(link:match("|h%[(.-)%]|h")) .. "]" } end
 function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
 function G:AddDoubleLine(a, b) self.lines[#self.lines + 1] = a .. " = " .. plainText(assert(b)) end
 

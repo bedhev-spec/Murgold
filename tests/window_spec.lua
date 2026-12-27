@@ -82,10 +82,10 @@ C.press("Uldaman", 2); assert(C.line("— par heure")); C.move(C.line("— par h
 C.press("Monde ouvert"); C.press("Tanaris", 2); assert(C.line("2g 00s habituel ici"), table.concat(C.texts(), "\n")); C.move(C.line("2g 00s habituel ici")); same(tooltip(), "Médiane de tes 3 farms précédents ici, seul."); C.press("Tanaris"); assert(not has(".*habituel ici"), "in a group")
 
 -- Loot: a click counts an item at the vendor price in this farm, another one takes it back
-C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and has("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("pas de prix HV · vendeur 7s") and has("pas de vente HV · vendeur 50c"))
-C.press("Bâton"); assert(has("HV ignoré · vendeur 10s") and has(money(VENDOR))); same(MurgoldDB.runs[4].items[1].atVendor, true); same(MurgoldDB.runs[6].items[1].atVendor, nil, "only this farm"); C.press("Résumé"); assert(has("1 objet au prix vendeur, à ta demande") and has("1 objet sans prix HV, au prix vendeur"))
+C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); assert(has("Bâton") and C.line("Dent × 2") and has("Pièces")); assert(at("Bâton")[2] < at("Pièces")[2]); assert(has("HV 9g 50s · vendeur 10s") and has("vendeur 7s l'unité, pas de prix HV") and has("vendeur 50c"))
+C.press("Bâton"); assert(has("vendeur 10s, HV ignoré") and has(money(VENDOR))); same(MurgoldDB.runs[4].items[1].atVendor, true); same(MurgoldDB.runs[6].items[1].atVendor, nil, "only this farm"); C.press("Résumé"); assert(has("1 objet au prix vendeur, à ta demande") and has("1 objet sans prix HV, au prix vendeur"))
 C.press("Butin"); C.press("Bâton"); same(MurgoldDB.runs[4].items[1].atVendor, nil); assert(has(money(AH)))
-local before = #MurgoldDB.runs; C.click(C.find("Dent × 2")); same(#MurgoldDB.runs, before); C.press("Résumé")
+local before = #MurgoldDB.runs; C.click(C.line("Dent × 2")); same(#MurgoldDB.runs, before); C.press("Résumé")
 
 -- The large graph takes the place of the list; its names and last amounts; Escape or the button brings the list back
 local function grow() local a, b, t = C.find("Or au cours du farm"); C.click(a + t:GetStringWidth() / 2 + 14, b) end

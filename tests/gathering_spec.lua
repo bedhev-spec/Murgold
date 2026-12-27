@@ -72,9 +72,9 @@ ns.open(); C.wait(1); assert(not MurgoldResult:IsShown()); ns.State.farm(run); l
 same(names():find(TAKEN, 1, true), 1, names()); assert(has("Objet 765 × 3") and has("Objet 6291 × 4")); local title = at("Récolte et coffres"); assert(title[2] < at("Objet 765 × 3")[2] and at("Objet 2835 × 1")[2] < at("Ennemis les plus rentables")[2])
 same(at(money(GOT))[2] + at(money(GOT))[4] / 2, title[2] + title[4] / 2, "the total is on the line of the title"); assert(has(money(KILLED)) and not has(money(KILLED + 570)), "the beast without its hide")
 -- The loot: two parts with their totals
-ns.State.set("tab", "loot"); assert(at("Récolte et coffres")[2] < at("Objet 765 × 3")[2] and at("Objet 2835")[2] < at("Ennemis et autres")[2] and at("Ennemis et autres")[2] < at("Objet 100")[2]); assert(has(money(GOT)) and has(money(KILLED)))
+ns.State.set("tab", "loot"); assert(C.line("Objet 765 × 3")); assert(at("Récolte et coffres")[2] < at("Objet 765")[2] and at("Objet 2835")[2] < at("Ennemis et autres")[2] and at("Ennemis et autres")[2] < at("Objet 100")[2]); assert(has(money(GOT)) and has(money(KILLED)))
 -- One counted at the vendor price: both totals follow
-C.press("Objet 765 × 3"); assert(has(money(GOT - 1140 + 30), MurgoldWindow) and not has(money(GOT), MurgoldWindow)); C.press("Objet 765 × 3"); assert(has(money(GOT)))
+C.press("Objet 765"); assert(has(money(GOT - 1140 + 30), MurgoldWindow) and not has(money(GOT), MurgoldWindow)); C.press("Objet 765"); assert(has(money(GOT)))
 
 -- Saved farms: { source, item, count } each, items by their number in goods
 local HERB, HIDE, SWORD = 765, 2318, 100

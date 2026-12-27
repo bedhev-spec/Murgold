@@ -1,6 +1,6 @@
--- The parts that the pages of the detail share: figures, title of a graph, key, one line.
+-- The parts that the pages of the detail share: figures, title of a graph, key, one line, one item.
 local _, ns = ...
-local Skin, State, money = ns.Skin, ns.State, ns.Prices.money
+local Skin, State, Plot, Read, Text, money = ns.Skin, ns.State, ns.Plot, ns.Read, ns.Text, ns.Prices.money
 local Blocks = {}
 ns.Blocks = Blocks
 
@@ -72,11 +72,16 @@ function Blocks.key(parts)
     end
 end
 
+-- A title over a part of a page: what is at its right is a unit, or an amount.
+function Blocks.title(c, y, text, unit, amount)
+    c:text(text, 0, y + 18, 14, "heading")
+    if amount then c:number(amount, WIDTH, y + 18, 14, "part", "RIGHT") elseif unit then c:text(unit, WIDTH, y + 18, 12, "muted", "RIGHT") end
+    return y + 30
+end
+
 -- A title and lines { name, ah, click }, the best first, each with a bar for its part of the best one. Returns the y below.
 function Blocks.bars(c, y, title, unit, list)
-    c:text(title, 0, y + 18, 14, "heading")
-    c:text(unit, WIDTH, y + 18, 12, "muted", "RIGHT")
-    y = y + 30
+    y = Blocks.title(c, y, title, unit)
     if #list == 0 then c:text("Rien pour l'instant", 0, y + 10, 13, "muted") end
     for _, one in ipairs(list) do
         Blocks.row(c, y + 9, one.name, money(one.ah), 13, list[1].ah > 0 and one.ah / list[1].ah or 0)
@@ -92,4 +97,29 @@ function Blocks.row(c, y, name, amount, size, share)
     if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, "ah", 0, .32) end
     c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
     c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
+end
+
+-- The name of a find, cut when it is long, and its number after it, never cut. one: as in Finds.items.
+function Blocks.named(c, one, x, y, size, width)
+    local name, count = one.item and Text.item(one.item) or Skin.paint("Pièces", "coin"), one.item and one.count > 1 and "× " .. one.count
+    if count then width = width - math.ceil(Plot.width(count, size)) - SPACE end
+    local label = c:text(name, x, y, size, "body", "LEFT", Plot.width(name, size) > width and width or nil)
+    if count then c:text(count, x + math.min(label:GetStringWidth(), width) + SPACE, y, size, "muted") end
+end
+
+local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
+function Blocks.picture(c, item, x, y, size)
+    if item then c:icon(Read.icon(item.link), x, y, size, Skin.rgb(Read.tint(item.link))) else c:icon(COIN, x, y, size, Skin.color.coin) end
+end
+
+-- One item on two lines, the second one about its price; coin has none. share: of the best one, as in Blocks.row. Returns the y below.
+function Blocks.item(c, y, one, share, price)
+    local middle = y + (price and 12 or 20)
+    c:rect(0, y + 1, math.max(1, WIDTH * share), 37, "ah", 0, .2)
+    Blocks.picture(c, one.item, 4, y + 4, 31)
+    local gold = c:number(money(one.ah), WIDTH - 5, middle, 15, "text", "RIGHT")
+    Blocks.named(c, one, 43, middle, 14, WIDTH - 43 - 5 - math.ceil(gold:GetStringWidth()) - 8)
+    if price then c:text(price, 43, y + 29, 12, "muted", "LEFT", WIDTH - 48) end
+    c:rect(0, y + 39, WIDTH, 1, "rule", 0)
+    return y + 41
 end
