@@ -4,10 +4,10 @@ local Skin, State, Text = ns.Skin, ns.State, ns.Text
 local Plot = {}
 ns.Plot = Plot
 
--- Room around the plot, and how many marks it wants on the gold axis.
-local SMALL = { width = 329, left = 38, right = 8, bottom = 18, marks = 3, font = 11 }
+-- Room around the plot, and how many marks it wants on the gold axis. left: at least; the amounts of the axis make their own room, so a small graph starts under its title.
+local SMALL = { width = 345, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = 1024, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
-local BAR = { width = 398, left = 38, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
+local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 

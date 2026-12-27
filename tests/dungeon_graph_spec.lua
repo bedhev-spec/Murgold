@@ -26,7 +26,7 @@ local function read()
     local root = MurgoldWindow; if State.big then root = select(3, C.find("Réduire")).parent.parent end -- the small one stays behind the large one
     local title = C.box(select(3, C.find("Farm par farm", 1, root)))
     local left, top = title[1], title[2]
-    local wide, tall = State.big and 1024 or 329, State.big and 520 or 175
+    local wide, tall = State.big and 1024 or 345, State.big and 520 or 175
     local bars, lines = {}, {}
     C.each(function(w)
         local b = w.kind == "Texture" and w.color and C.box(w)

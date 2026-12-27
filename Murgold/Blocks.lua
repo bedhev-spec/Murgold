@@ -4,8 +4,8 @@ local Skin, State, Plot, Read, Text, money, signed = ns.Skin, ns.State, ns.Plot,
 local Blocks = {}
 ns.Blocks = Blocks
 
-local WIDTH = 329 -- of the text, inside the card
-local COLUMN = 173 -- where the second column starts
+local WIDTH = Plot.SMALL.width -- of the text, inside the card
+local COLUMN = 181 -- where the second column starts
 local SPACE = 4 -- between an amount and its words: two texts, as they have two fonts
 Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
 

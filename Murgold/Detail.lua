@@ -12,7 +12,7 @@ local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot }
 
 local pane, view, head, body, bin, gate, empty
-local at -- heights of the theme
+local at -- sizes of the theme
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, { { "one", "Cette session" }, { "days", "Toutes ses sessions" } }
 
@@ -20,16 +20,16 @@ local RUN_TABS, SESSION_TABS = { { "sum", "Résumé" }, { "loot", "Butin" } }, {
 function Detail.build(parent)
     at = Skin.art.page
     pane = CreateFrame("Frame", nil, parent)
-    pane:SetPoint("TOPLEFT", 11, -5)
-    pane:SetPoint("BOTTOMRIGHT", -8, 5)
+    pane:SetPoint("TOPLEFT", at.side[1], -5)
+    pane:SetPoint("BOTTOMRIGHT", at.side[2], 5)
     Skin.art.card(pane)
     Skin.try(PlaceArt.build, pane)
 
     head = Canvas.new(CreateFrame("Frame", nil, pane))
-    head.frame:SetPoint("TOPLEFT", 15, 0)
+    head.frame:SetPoint("TOPLEFT", at.side[3], 0)
     head.frame:SetSize(WIDTH, 240)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
-    bin:SetPoint("TOPRIGHT", -13, -at.bin)
+    bin:SetPoint("TOPRIGHT", pane, "TOPLEFT", at.side[3] + WIDTH, -at.bin)
     Controls.tip(bin, function(tip) tip:SetText("Supprimer", unpack(Skin.color.tip)) end)
     gate = Controls.square(pane, "places", "caption", function() State.set("place", Run.spot(State.run)) end)
     gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
@@ -38,7 +38,7 @@ function Detail.build(parent)
         local x = 0
         for _, one_ in ipairs(set[2]) do
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
-            b:SetPoint("TOPLEFT", 15 + x, -at.tabs)
+            b:SetPoint("TOPLEFT", at.side[3] + x, -at.tabs)
             x = x + b:GetWidth()
             tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
         end
@@ -133,7 +133,7 @@ function Detail.draw()
         if mine then one.b:Select(State[one.field] == one.value) end
     end
     bin:SetShown(not live and not onDays and not alone)
-    view:SetPoint("TOPLEFT", 15, -top)
+    view:SetPoint("TOPLEFT", at.side[3], -top)
     view:Size(LOW - top - (loot and 27 or 0))
     local tall
     body:draw(function(c) tall = page(c, LOW - top - (loot and 27 or 0)) end)

@@ -56,8 +56,12 @@ local function tour(theme)
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
     next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
-    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 329 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 345 and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
     table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
+    do -- the same room at both sides of the text, in the right part of the window
+        local side, text, from = ns.Skin.art.page.side, C.box(select(3, C.find(".* à maintenant · .*"))), 6 + 184 + 686
+        same(text[1] - win[1] - from, side[1] + side[3], "left"); assert(math.abs(378 - side[1] - side[3] - ns.Blocks.WIDTH - side[1] - side[3]) <= 3, "right")
+    end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
