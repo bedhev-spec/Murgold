@@ -13,12 +13,17 @@ local function loot() C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or") end
 -- A death before the farm is not one of the farm. Neither is the same death, told again after Start
 die(); C.wait(3); local run = rec(); same(run.level, 42); same(run.deaths, 0); C.fire("PLAYER_DEAD"); same(run.deaths, 0, "died before the farm"); live()
 -- One death is counted once: told twice, as a ghost through a loading screen, and after a /reload as a corpse
-die(); same(run.deaths, 1); C.fire("PLAYER_DEAD"); C.wait(6); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "told again"); C.fire("PLAYER_ALIVE"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "a ghost")
+die(); same(run.deaths, 1); C.fire("PLAYER_DEAD"); C.wait(6); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "told again"); C.fire("PLAYER_ALIVE"); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "its spirit released"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "a ghost")
+world.dead = nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.fire("PLAYER_DEAD"); same(run.deaths, 1, "a ghost the game does not show yet")
 live(); die(); same(run.deaths, 2, "alive in between")
-C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.fire("PLAYER_DEAD"); C.wait(3); run = ns.Recorder.current(); same(run.deaths, 2, "a corpse after a /reload"); live(); die(); same(run.deaths, 3); live()
+-- Dead again at once: brought back as a corpse, then as a ghost
+world.dead = nil; C.fire("PLAYER_ALIVE"); die(); same(run.deaths, 3, "a corpse brought back"); C.fire("PLAYER_ALIVE"); world.dead = nil; C.fire("PLAYER_UNGHOST"); die(); same(run.deaths, 4, "a ghost brought back")
+-- The game shows it alive only after the event
+C.fire("PLAYER_ALIVE"); world.dead = nil; C.wait(3); die(); same(run.deaths, 5, "alive, told late")
+C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.fire("PLAYER_DEAD"); C.wait(3); run = ns.Recorder.current(); same(run.deaths, 5, "a corpse after a /reload"); live(); die(); same(run.deaths, 6); live()
 -- The level is the one at the start, and stays
-world.level = 43; C.wait(3); same(run.level, 42); loot(); C.wait(2); rec(); same(MurgoldDB.runs[1].level, 42); same(MurgoldDB.runs[1].deaths, 3)
-die(); same(MurgoldDB.runs[1].deaths, 3, "after Stop"); live()
+world.level = 43; C.wait(3); same(run.level, 42); loot(); C.wait(2); rec(); same(MurgoldDB.runs[1].level, 42); same(MurgoldDB.runs[1].deaths, 6)
+die(); same(MurgoldDB.runs[1].deaths, 6, "after Stop"); live()
 -- The game hides the level: the farm starts all the same
 world.level = SECRET; run = rec(); same(run.level, nil); same(run.deaths, 0); loot(); C.wait(2); rec(); same(#MurgoldDB.runs, 2); world.level = nil
 -- A farm in progress of an older version: no count that starts in its middle

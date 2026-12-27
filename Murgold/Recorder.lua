@@ -203,7 +203,9 @@ function on.PLAYER_DEAD()
     if run and run.deaths and not down then run.deaths = run.deaths + 1 end
     down = true
 end
+function on.PLAYER_ALIVE() down = down and plain(UnitIsDeadOrGhost("player")) end -- also sent when a corpse becomes a ghost
 function on.PLAYER_UNGHOST()
+    down = nil
     if run and #run.ev > 0 then left = nil end -- a ghost opens nothing: this came from the dungeon, by a roll
     onPlace()
 end
