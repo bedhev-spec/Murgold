@@ -106,6 +106,14 @@ do
     C.press("Chef 1%."); same(ns.State.page, "mobs"); same(ns.State.mob, 201); C.escape()
 end
 
+-- Two creatures of his name, whichever was looted first: the same one from both pages
+MurgoldDB.npc[3975], MurgoldDB.npc[4543] = "Chef", "Chef"
+for _, first in ipairs({ HEROD, OTHER }) do
+    MurgoldDB.runs = { run({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, first, 0, 8, 503, HEROD + OTHER - first, 0, 70 }) }; ns.Run.changed(MurgoldDB.runs[1])
+    for _, tab in ipairs({ "Résumé", "Butin" }) do ns.open(); ns.State.farm(MurgoldDB.runs[1]); C.press(tab); C.press("Chef"); same(ns.State.mob, 3975, tab); C.escape() end
+end
+MurgoldDB.npc[3975], MurgoldDB.npc[4543] = nil, nil
+
 -- On the screen: his gold beside his name as the game wrote it
 MurgoldDB.runs = { run({ herod(500, "Hérode") }, { 9, 1, 0 }, { 10, TRASH, 0, 5, 512, HEROD, 0, 7000 }) }
 ns.open(); C.press("Tous les farms"); C.press("Monastère"); C.press("Butin"); assert(has("Hérode") and has("70s") and not has("—"))

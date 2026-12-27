@@ -69,7 +69,7 @@ local LEFT = 80 -- where the words of a moment start
 local function moment(c, y, one, share)
     local boss, finds = one.boss, {}
     for _, find in ipairs(boss and boss.items or { one }) do if find.item then finds[#finds + 1] = find end end
-    local best, from = finds[1], boss and boss.from and State.run.from[next(boss.from)] or one.from or {}
+    local best, from = finds[1], boss or one.from or {}
     c:rect(LEFT - 5, y, math.max(1, (WIDTH - LEFT + 5) * share), 31, "ah", 0, .28)
     c:text(Text.duration(one.t), 0, y + 16, 12, "muted")
     local gold, x = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 9, 14, "text", "RIGHT"), LEFT

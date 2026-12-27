@@ -55,11 +55,12 @@ local function corpses(run)
     return source
 end
 
--- Adds what the sources of one gave between two times. Without the hide: the player gathered it. by: where the events of each source are in run.ev.
+-- Adds what the sources of one gave between two times, and npc, the first of them. Without the hide: the player gathered it. by: where the events of each source are in run.ev.
 local function fill(run, one, by, since, till)
-    local gave = {}
+    local gave, lead = {}, nil
     one.vendor, one.ah = 0, 0
     for index in pairs(one.from or {}) do
+        lead = math.min(lead or index, index)
         for _, i in ipairs(by[index] or {}) do
             local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
             if t >= since and t < till and not (item > 0 and Read.isHide(run.items[item].link)) then
@@ -69,10 +70,10 @@ local function fill(run, one, by, since, till)
             end
         end
     end
-    one.items = Finds.items(run, { items = gave })
+    one.items, one.npc = Finds.items(run, { items = gave }), lead and run.from[lead].npc
 end
 
--- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, vendor, ah,
+-- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, npc, vendor, ah,
 -- items = as Finds.items }. Then the rares, each once: rare = true, no id, kills = its corpses, t = of the first loot.
 function Finds.bosses(run)
     local list, source, taken, by = {}, corpses(run), {}, {}
@@ -107,8 +108,8 @@ function Finds.sources(run)
         if not by[key] then by[key], list[#list + 1] = one, one end
         one.kills, one.ah = one.kills + kill.kills, one.ah + kill.ah
         for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
-        one.from = kill.from or {}
-        for index in pairs(one.from) do one.npc, theirs[index] = run.from[index].npc, true end
+        one.from, one.npc = kill.from or {}, kill.npc
+        for index in pairs(one.from) do theirs[index] = true end
     end
     for i = 1, #list do
         local one = list[i]
