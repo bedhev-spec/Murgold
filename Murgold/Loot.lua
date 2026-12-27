@@ -52,7 +52,7 @@ local open = setmetatable({}, { __mode = "k" }) -- the farms whose choice goes o
 function Loot.settle(farm, first, from)
     local waits, all = open[farm], nil
     if waits and first >= waits.slow then return false end
-    for _, item in ipairs(farm.items) do if not item.vendor then Prices.look(item) end end
+    for _, item in ipairs(farm.items) do if not item.vendor then pcall(Prices.look, item) end end
     all, open[farm] = Sources.settle(farm, from or { start = waits and math.min(first, waits.start) or first, quick = first, slow = first })
     if open[farm] then
         C_Timer.After(0, function()
