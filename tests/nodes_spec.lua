@@ -15,6 +15,8 @@ local function values() local list = {}; for i, name in ipairs(NAMES) do list[i]
 local function temporary() local n = 0; for _ in pairs(temp) do n = n + 1 end return n end
 local DEFAULT, SET = "1 10 0 0 1", "3 15 2 1 1"
 function InCombatLockdown() return combat end
+local channel; function UnitChannelInfo(unit) assert(unit == "player"); return channel end
+local function channels(on) channel = on and "Pêche" or nil; C.fire(on and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_CHANNEL_STOP", "player") end
 
 -- The world: what the interact key would pick, and the nameplates. The secret ones say so.
 local object, plates = nil, {}
@@ -136,16 +138,19 @@ local THEIR, BACK = { "3", "60", "2", "1", "1" }, { "1", "10", "0", "0", "1" }
 for _, way in ipairs({ { false, false }, { false, true }, { true, false }, { true, true } }) do
     local over, first = way[1], way[2] -- first: it hears of the cast before Murgold
     reset(); start({ v = 1, nodes = true }); C.wait(3); same(values(), SET)
-    local function cast() if first then write(over, THEIR) end; C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); if not first then write(over, THEIR) end; C.wait(1); same(values(), "3 60 2 1 1", "theirs") end
+    local function cast() if first then write(over, THEIR) end; channels(true); if not first then write(over, THEIR) end; C.wait(1); same(values(), "3 60 2 1 1", "theirs") end
     cast(); C.wait(10); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), "3 60 2 1 1", "the end of a fight is not the end of the cast")
     -- Cast again at once: still theirs
-    C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); write(over, BACK); C.wait(1); cast(); C.wait(5); same(values(), "3 60 2 1 1")
-    C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); write(over, BACK); C.wait(3); same(values(), SET); ns.open("opts"); C.press(OFF); same(values(), DEFAULT); same(temporary(), 0)
+    channels(false); write(over, BACK); C.wait(1); cast(); C.wait(5); same(values(), "3 60 2 1 1")
+    channels(false); write(over, BACK); C.wait(3); same(values(), SET); ns.open("opts"); C.press(OFF); same(values(), DEFAULT); same(temporary(), 0)
 end
 -- Without it, any channel: the player's values, then the ones of the picture. In a fight nothing is changed. Turned off meanwhile, it can be turned on again
-reset(); start({ v = 1, nodes = true }); C.wait(3); C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); same(values(), DEFAULT); C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); C.wait(3); same(values(), SET)
-combat = true; C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); C.wait(3); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
-C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(values(), SET)
+reset(); start({ v = 1, nodes = true }); C.wait(3); channels(true); C.wait(1); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
+combat = true; channels(true); C.wait(1); channels(false); C.wait(3); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
+channels(true); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
+
+-- Another channel within the delay: the player's values stay until its end
+channels(true); C.wait(1); channels(false); C.wait(1); channels(true); C.wait(5); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 
 -- A farm is never touched: it starts and stops while every call of the picture fails
 start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); local cursor = SetUnitCursorTexture; SetUnitCursorTexture = function() error("client") end

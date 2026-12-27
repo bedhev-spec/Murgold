@@ -122,6 +122,7 @@ function Nodes.sync()
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
     events:UnregisterEvent("PLAYER_REGEN_ENABLED")
     if not on then return release() end
+    if plain(UnitChannelInfo("player")) then return end -- the end of the channel calls this again
     for name, least in pairs(WANTED) do
         local now = tonumber((plain(C_CVar.GetCVar(name))))
         if now and now < least then
