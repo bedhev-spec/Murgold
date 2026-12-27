@@ -112,9 +112,13 @@ end
 
 function State.compare() State.set("big", "compare") end
 
--- The delete button is under "Shrink": the second click of a double click there asks nothing.
+-- The buttons of a farm are under "Shrink" and "Back": the second click of a double click there does nothing.
+local function settled() return GetTime() - shrunk >= .5 end
 function State.confirm()
-    if GetTime() - shrunk >= .5 then State.set("ask", true) end
+    if settled() then State.set("ask", true) end
+end
+function State.spot()
+    if settled() then State.set("place", ns.Run.spot(State.run)) end
 end
 function State.delete()
     if State.page == "ses" then

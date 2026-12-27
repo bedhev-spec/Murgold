@@ -5,13 +5,14 @@ local WIDTH = Blocks.WIDTH
 local ComparePage = {}
 ns.ComparePage = ComparePage
 
--- Silver at least: with its copper a guess would look certain.
-local function money(copper) return ns.Prices.money(copper < 100 and copper or copper - copper % 100) end
+-- To the nearest silver: with its copper a guess would look certain.
+local function money(copper) return ns.Prices.money(copper < 100 and copper or math.floor(copper / 100 + .5) * 100) end
 local function range(side)
     local low, high = money(side[1]), money(side[2])
     return low == high and low or L("%1 to %2", low, high)
 end
-local function sale(copper) return copper and copper > 0 and money(copper) or "—" end
+-- Whole silver too, but not under 10: there the copper is a good part of the price.
+local function sale(copper) return copper and copper > 0 and ns.Prices.money(copper < 1000 and copper or copper - copper % 100) or "—" end
 
 -- What it is, before any amount. size: of its text.
 local function warning(c, x, y, width, size, text)

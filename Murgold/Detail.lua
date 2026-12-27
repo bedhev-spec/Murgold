@@ -2,7 +2,7 @@
 local _, ns = ...
 local Skin, Controls, Canvas, Plot, State, FarmPage, SessionPage, EnemyPage = ns.Skin, ns.Controls, ns.Canvas, ns.Plot, ns.State, ns.FarmPage, ns.SessionPage, ns.EnemyPage
 local Farms, Enemies, Purse, Recorder, Text, Read, money = ns.Farms, ns.Enemies, ns.Purse, ns.Recorder, ns.Text, ns.Read, ns.Prices.money
-local ComparePage, DungeonPage, Dungeons, Run, PlaceArt, L = ns.ComparePage, ns.DungeonPage, ns.Dungeons, ns.Run, ns.PlaceArt, ns.L
+local ComparePage, DungeonPage, Dungeons, PlaceArt, L = ns.ComparePage, ns.DungeonPage, ns.Dungeons, ns.PlaceArt, ns.L
 local Detail = {}
 ns.Detail = Detail
 
@@ -34,7 +34,7 @@ function Detail.build(parent)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
     bin:SetPoint("TOPRIGHT", pane, "TOPLEFT", at.side[3] + WIDTH, -at.bin)
     Controls.tip(bin, function(tip) tip:SetText(L("Delete"), unpack(Skin.color.tip)) end)
-    gate = Controls.square(pane, "places", "caption", function() State.set("place", Run.spot(State.run)) end)
+    gate = Controls.square(pane, "places", "caption", State.spot)
     gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
     Controls.tip(gate, function(tip) tip:SetText(L("All your farms here"), unpack(Skin.color.tip)) end)
     for _, set in ipairs({ { "tab", RUN_TABS }, { "sesTab", SESSION_TABS } }) do
