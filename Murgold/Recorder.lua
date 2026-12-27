@@ -94,7 +94,8 @@ local function resume(last)
     if player then return end
     player = plain(UnitGUID("player")) or last
     run = player and MurgoldDB.active[player]
-    if not run then return end
+    if type(run) ~= "table" then run = nil return end
+    Run.mend(run, player, time())
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
@@ -151,7 +152,7 @@ end
 
 function Recorder.stop()
     if not run then return end
-    mark()
+    pcall(mark) -- a wrong time in a damaged save only loses this part
     -- Ended and kept before anything else is asked from the game or Auctionator: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
     local done, unpriced = run, false
@@ -160,7 +161,7 @@ function Recorder.stop()
     done.offer, done.away = nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
-        done.id = last and last.id + 1 or 1
+        done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
     end
     Loot.follow(nil)

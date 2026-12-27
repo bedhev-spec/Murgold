@@ -16,6 +16,18 @@ function Run.new(who, guid, start, kind, place, instance, level)
         zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {} }
 end
 
+-- A farm in progress from a damaged save: a part that is gone or of another type is made new, else the farm cannot be stopped.
+function Run.mend(run, guid, now)
+    local new = Run.new(nil, guid, now, "world", "")
+    local function bad(key) return type(run[key]) ~= type(new[key]) end
+    if bad("items") or bad("from") or bad("ev") then run.items, run.from, run.ev = nil, nil, nil end -- they point to each other
+    if bad("deaths") then run.deaths, new.deaths = nil, nil end -- none in an older farm
+    for key, value in pairs(new) do if bad(key) then run[key] = value end end
+    for _, times in ipairs({ run.zones, run.party }) do
+        for key, value in pairs(times) do if type(value) ~= "number" then times[key] = nil end end
+    end
+end
+
 -- Index of a loot source: a creature id, or "gather", "fish", "other".
 function Run.source(run, key)
     for index, from in ipairs(run.from) do
