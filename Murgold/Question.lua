@@ -35,8 +35,9 @@ function Question.build(win)
 end
 
 function Question.draw()
+    if State.ask then -- first: after an error in it the words of an older question must not show
+        text:SetText(State.page == "ses" and "Supprimer la session de " .. Text.who(State.ses) .. " du " .. Text.day(State.ses.start) .. " ?"
+            or "Supprimer le farm « " .. State.run.place .. " » du " .. Text.day(State.run.start) .. " ?")
+    end
     shade:SetShown(State.ask)
-    if not State.ask then return end
-    text:SetText(State.page == "ses" and "Supprimer la session de " .. Text.who(State.ses) .. " du " .. Text.day(State.ses.start) .. " ?"
-        or "Supprimer le farm « " .. State.run.place .. " » du " .. Text.day(State.run.start) .. " ?")
 end

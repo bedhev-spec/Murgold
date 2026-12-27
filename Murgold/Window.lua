@@ -26,8 +26,8 @@ end
 
 function Window.draw()
     if not (win and win:IsShown()) then return end
-    State.follow()
     -- Each on its own: after an error in one, the others are still right, "Stop farm" first.
+    Skin.try(State.follow)
     Skin.try(Menu.draw)
     Skin.try(Question.draw)
     Skin.try(Search.draw)
@@ -155,10 +155,10 @@ function ns.open(page)
     if page then State.set("page", page) else Window.draw() end
 end
 
--- What can change without a click: the farm in progress, the gold and its reason, the time.
+-- What can change without a click: the farm in progress, a name or a price in any farm, the gold and its reason, the time.
 local function pulse()
     local run = Recorder.current()
-    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss or "", tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
+    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss or "", ns.Run.version, tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
 end
 local last
 C_Timer.NewTicker(LIVE, function()

@@ -15,7 +15,7 @@ local function minimapButton()
     icon:SetTexture(MEDIA .. "Minimap")
     local function shade(tint) return function() icon:SetVertexColor(tint, tint, tint) end end
     local function place()
-        local angle = math.rad(MurgoldDB.minimap or 200) -- WhoWho's button starts at 225
+        local angle = math.rad(tonumber(MurgoldDB.minimap) or 200) -- WhoWho's button starts at 225
         b:ClearAllPoints()
         b:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * Minimap:GetWidth() / 2, math.sin(angle) * Minimap:GetHeight() / 2)
     end

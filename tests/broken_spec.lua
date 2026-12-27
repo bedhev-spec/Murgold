@@ -28,6 +28,16 @@ C.fire("PLAYER_LOGOUT"); local kept = Auctionator; Auctionator = nil; T.load(fal
 C.fire("PLAYER_LOGOUT"); Auctionator.API = { v1 = { GetAuctionPriceByItemLink = function() return 80000 end, GetAuctionAgeByItemLink = function() return 1 end } }; local info, item = C_Item.GetItemInfo, nil; C_Item.GetItemInfo = function() if item then return "Dague", "", 2, 1, 1, "", "", 1, "", 1, 1000, 2, 0, 0 end end
 T.load(false); ns = T.ns(); C.wait(3); assert(ns.Recorder.current()); item = true; C.wait(5); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "with Auctionator again its prices are back"); C.fire("PLAYER_LOGOUT"); Auctionator.API.v1.GetAuctionPriceByItemLink = function() return 10 end; T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "a price it has stays until Stop"); C.fire("PLAYER_LOGOUT"); ns.Recorder.current().items[1].ah = nil; C_Item.GetItemInfo = function() error("client") end; C.reported = {}; T.load(false); ns = T.ns(); C.wait(3); assert(#C.reported > 0 and has("Tanaris"), "an error there: the farm goes on"); C_Item.GetItemInfo, Auctionator.API = info, nil; C.press("Stop farm"); same(ns.Recorder.current(), nil); C.reported = {}
 
+-- Damaged saves in the window. A question that cannot be written is not asked: the words of another farm would stay in it
+fresh(); MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600), T.farm(2, "Tanaris", "world", 5, 3600) }; ns.State.farm(MurgoldDB.runs[2]); ns.open("all")
+local function asked() return has("Cette action.*", MurgoldWindow) and select(3, C.find("Cette action.*", 1, MurgoldWindow)):IsVisible() end
+ns.State.set("ask", true); assert(asked() and has("Supprimer le farm « Tanaris ».*")); ns.State.set("ask", false); assert(not asked()); C.reported = {}
+MurgoldDB.runs[1].place = nil; ns.State.run = MurgoldDB.runs[1]; ns.State.set("ask", true); assert(not asked(), "no question about the wrong farm"); assert(#C.reported > 0); ns.State.set("ask", false); MurgoldWindow:Hide()
+-- The farm to show after one without loot cannot be found: the button is right all the same
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("all"); assert(has("Stop farm", MurgoldWindow)); local newest = ns.Farms.newest; ns.Farms.newest = function() error("no start") end; SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Start farm", MurgoldWindow) and not has("Stop farm", MurgoldWindow)); ns.Farms.newest = newest; MurgoldWindow:Hide()
+-- The angle of the minimap button is no number
+MurgoldDB = nil; MurgoldDB = { minimap = {} }; C.reported = {}; T.load(true); ns = T.ns(); C.wait(5); same(#C.reported, 0, "the minimap button")
+
 -- One part of the window fails when it is drawn or built: only that part is missing, and the farm can be stopped
 for _, part in ipairs({ { "Menu", "draw" }, { "Menu", "build" }, { "Question", "build" }, { "Question", "draw" }, { "Search", "draw" }, { "State", "settle" }, { "List", "draw" }, { "Detail", "draw" }, { "Large", "draw" }, { "SettingsPage", "draw" }, { "List", "build" }, { "Detail", "build" }, { "Large", "build" }, { "SettingsPage", "build" } }) do
     fresh(); MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(1)
