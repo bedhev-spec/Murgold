@@ -24,12 +24,18 @@ end
 
 -- The auction gold of a farm over its time, as the points of Plot.steps, and the most it had.
 local function curve(run)
-    local points, gold, peak = {}, 0, 0
-    for i = 1, #run.ev, 4 do
-        local _, ah = Run.value(run, run.ev[i + 2], run.ev[i + 3])
-        gold = gold + ah
+    local ev, points, units, gold, peak, last = run.ev, {}, {}, 0, 0, nil
+    local pixel = run.seconds / SIZE.width -- one point for each: a long farm has thousands of loots, and the mouse reads them at every move
+    for i = 1, #ev, 4 do
+        local t, item = ev[i], ev[i + 2]
+        units[item] = units[item] or select(2, Run.value(run, item, 1))
+        gold = gold + units[item] * ev[i + 3]
         peak = math.max(peak, gold)
-        points[#points + 1], points[#points + 2] = run.ev[i], gold
+        if not last or t - last >= pixel then
+            points[#points + 1], points[#points + 2], last = t, gold, t
+        else
+            points[#points] = gold
+        end
     end
     return { run = run, points = points, gold = gold, peak = peak }
 end

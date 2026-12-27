@@ -31,7 +31,7 @@ local all = Farms.kept(function()
         end
     end
     return by
-end)
+end, true)
 
 function Dungeons.get(key) return key and all()[key] end
 
@@ -44,7 +44,7 @@ Dungeons.gave = Farms.kept(function(key)
     end
     gave.items, gave.sources = Finds.together(runs)
     return gave
-end)
+end, true)
 
 -- Is there a line for the farm in progress? Without adding anything up: its card asks after each loot.
 function Dungeons.has(run)
@@ -69,4 +69,4 @@ Dungeons.list = Farms.kept(function(sort, back)
         return a.key < b.key
     end)
     return list
-end)
+end, true)

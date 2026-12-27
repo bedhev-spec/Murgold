@@ -105,6 +105,17 @@ many[1].noAH = true; Run.changed(many[1]); ns.Window.draw(); assert(has("Pas enc
 -- Drawn again only when one of its farms changed: not at each loot of the farm in progress
 show(flat(5, 50000)); local calls, real = 0, ns.Plot.new; ns.Plot.new = function(...) calls = calls + 1; return real(...) end
 ns.Window.draw(); Run.version = Run.version + 1; ns.Window.draw(); same(calls, 0); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(calls, 1); C.press("Farm par farm"); same(calls, 2); C.press("Sessions"); calls = 0; C.press("Donjons"); same(calls, 0); ns.Plot.new = real
+-- The loot of the farm in progress adds nothing up again for the dungeons; its end does, and so does a price changed in a finished farm
+do
+    show(flat(5, 50000)); T.C.wait(6); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("places"); ns.Window.draw(); local typical, sums = Run.typical, 0; Run.typical = function(...) sums = sums + 1; return typical(...) end
+    for _ = 1, 5 do C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3) end; same(sums, 0, "at each loot"); Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); same(sums, 1, "a finished farm"); SlashCmdList.MURGOLD("rec"); ns.open("places"); ns.Window.draw(); assert(sums > 1, "the end"); Run.typical = typical
+end
+-- Thousands of loots: the graph keeps no more points than it has pixels, and the last amount is right
+do
+    MurgoldDB.byFarm = nil; local ev = {}; for i = 1, 4000 do ev[#ev + 1], ev[#ev + 2], ev[#ev + 3], ev[#ev + 4] = i, 1, 0, 10 end
+    local steps, most, final = ns.Plot.steps, 0, nil; ns.Plot.steps = function(p, points, ...) most, final = math.max(most, #points / 2), points[#points]; return steps(p, points, ...) end
+    during({ { 4000, ev } }); ns.Plot.steps = steps; assert(most > 300 and most <= wide + 2, most); same(final, 40000)
+end
 -- An error in it is told once, and the list and the detail are there all the same
 C.reported[1] = nil; ns.Plot.new = function() error("no graph") end; Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; ns.Plot.new = real; assert(has("Derniers farms")); same(rows(), 1)
 -- An error in the lines of another page: the graph does not stay over them

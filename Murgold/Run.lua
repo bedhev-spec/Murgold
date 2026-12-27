@@ -77,11 +77,13 @@ local function part(list, key)
 end
 
 Run.version = 0 -- raised at every change in any farm
+Run.past = 0 -- only for a finished one
 local known = setmetatable({}, { __mode = "k" }) -- totals by run, until something changes: the bar asks twice a second
 -- To call after any change of a price or of an event made outside Run.add.
 function Run.changed(run)
     known[run] = nil
     Run.version = Run.version + 1
+    if not MurgoldDB or MurgoldDB.active[run.guid or 0] ~= run then Run.past = Run.past + 1 end
 end
 
 -- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah, gave = { [item] = count } } and per item items[index] (0 for coin) = { vendor, ah, count }.
