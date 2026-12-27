@@ -66,7 +66,7 @@ local function reset() own = {}; for i, value in ipairs({ "1", "10", "0", "0", "
 reset()
 
 -- Off for a new player: no setting asked for, no picture
-local lockdown = InCombatLockdown; InCombatLockdown = function() error("for nothing") end; start(nil); C.wait(10); InCombatLockdown = lockdown; add("nameplate1"); pick(HERB); same(values(), DEFAULT); same(asked, 0); assert(not medal()); C.fire("PLAYER_LOGOUT"); same(asked, 0)
+local lockdown = InCombatLockdown; InCombatLockdown = function() error("for nothing") end; start(nil); C.wait(10); InCombatLockdown = lockdown; add("nameplate1"); pick(HERB); channels(true); C.wait(1); channels(false); C.wait(5); same(values(), DEFAULT); same(asked, 0); assert(not medal()); C.fire("PLAYER_LOGOUT"); same(asked, 0)
 
 -- Chosen on the page, that says what it changes
 local ON, OFF = "Montrer une image", "Rien de plus"
@@ -75,7 +75,7 @@ C.press(ON); same(MurgoldDB.nodes, true); same(values(), SET); same(temporary(),
 for _, name in ipairs(NAMES) do assert(own[name] == ({ SoftTargetInteract = "1", SoftTargetInteractRange = "10", SoftTargetInteractArc = "0", SoftTargetIconGameObject = "0", SoftTargetIconInteract = "1" })[name], name) end
 C.press(ON); same(values(), SET); C.press(OFF); same(MurgoldDB.nodes, nil); same(values(), DEFAULT); same(temporary(), 0)
 -- Off, it listens to nothing that comes often, and never takes away a value it did not set
-for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_SOFT_INTERACT_CHANGED and not f.events.NAME_PLATE_UNIT_ADDED and not f.events.NAME_PLATE_UNIT_REMOVED and not f.events.UNIT_SPELLCAST_CHANNEL_START) end
+for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_SOFT_INTERACT_CHANGED and not f.events.NAME_PLATE_UNIT_ADDED and not f.events.NAME_PLATE_UNIT_REMOVED) end
 local before = asked; C.press(OFF); same(asked, before); C.press(ON)
 
 -- Over the plant: in the middle of the game's small icon, which it covers, in the colours of the theme, with the coloured icon
@@ -149,6 +149,8 @@ reset(); start({ v = 1, nodes = true }); C.wait(3); channels(true); C.wait(1); s
 combat = true; channels(true); C.wait(1); channels(false); C.wait(3); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
 channels(true); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 
+-- The player changed one of them, then channels and turns it off: none of the others stays
+temp.SoftTargetInteract = nil; channels(true); C.wait(1); C.press(OFF); channels(false); C.wait(5); same(values(), DEFAULT); same(temporary(), 0); C.press(ON)
 -- Another channel within the delay: the player's values stay until its end
 channels(true); C.wait(1); channels(false); C.wait(1); channels(true); C.wait(5); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 

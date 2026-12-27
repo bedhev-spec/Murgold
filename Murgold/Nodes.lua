@@ -101,10 +101,7 @@ end
 local function giveWay()
     if InCombatLockdown() then return end
     for name in pairs(set) do
-        if tonumber((plain(C_CVar.GetCVar(name)))) ~= WANTED[name] then -- they replaced the ones from here: nothing to take away
-            set = {}
-            return
-        end
+        if tonumber((plain(C_CVar.GetCVar(name)))) ~= WANTED[name] then return end -- its values took the place of the ones from here
     end
     release()
 end
@@ -114,9 +111,6 @@ function Nodes.sync()
     local on = wanted()
     for _, name in ipairs({ "PLAYER_SOFT_INTERACT_CHANGED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }) do
         if on then look:RegisterEvent(name) else look:UnregisterEvent(name) end
-    end
-    for _, name in ipairs({ "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
-        if on then events:RegisterUnitEvent(name, "player") else events:UnregisterEvent(name) end
     end
     if not on then hide() end
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
@@ -133,12 +127,16 @@ function Nodes.sync()
 end
 
 for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "VARIABLES_LOADED", "INPUT_DEVICE_INTERFACE_TRANSITION", "PLAYER_LOGOUT" }) do events:RegisterEvent(name) end
+-- From the start: Blackthornes_Farmer reads the settings at a cast too, and listens from the login on.
+for _, name in ipairs({ "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }) do events:RegisterUnitEvent(name, "player") end
 events:SetScript("OnEvent", function(_, event, login, reload)
     if event == "PLAYER_LOGOUT" then
         release()
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
         giveWay()
-    elseif event == "PLAYER_REGEN_ENABLED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+        if MurgoldDB.nodes then C_Timer.After(SETTLE, Nodes.sync) end
+    elseif event == "PLAYER_REGEN_ENABLED" then
         C_Timer.After(SETTLE, Nodes.sync)
     elseif event == "INPUT_DEVICE_INTERFACE_TRANSITION" then
         set = {} -- the game replaced or cleared them
