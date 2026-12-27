@@ -29,6 +29,9 @@ function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 
 function Text.who(of) return of.who or "Ton personnage" end
 
+-- How long a farm was, and the level it was made at.
+function Text.length(run) return Text.duration(run.seconds) .. (run.level and " · niv. " .. run.level or "") end
+
 -- For a search: small letters without accents.
 local PLAIN = {}
 for plain, letters in pairs({ a = "àâäáãåÀÂÄÁÃÅ", c = "çÇ", e = "éèêëÉÈÊË", i = "îïíìÎÏÍÌ", n = "ñÑ", o = "ôöóòõøÔÖÓÒÕØ", u = "ùûüúÙÛÜÚ", y = "ÿýŸÝ", ae = "æÆ", oe = "œŒ", ["'"] = "’" }) do

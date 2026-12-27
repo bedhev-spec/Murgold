@@ -9,9 +9,10 @@ Run.RECENT = 20 -- the farms that make the usual gold of a place
 
 -- rules: version of the recording rules, raised when a change makes older runs not comparable.
 -- clock: seconds of the run and time of day, at the start and at every login. party: seconds spent at each group size.
-function Run.new(who, guid, start, kind, place, instance)
+-- level: at the start, nil when the game hides it. The oldest farms have no level and no deaths.
+function Run.new(who, guid, start, kind, place, instance, level)
     return { rules = 1, who = who, guid = guid, start = start, seconds = 0, kind = kind, place = place, instance = instance,
-        clock = { 0, start }, party = {}, repair = 0,
+        clock = { 0, start }, party = {}, repair = 0, level = level, deaths = 0,
         zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {} }
 end
 

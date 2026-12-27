@@ -53,6 +53,12 @@ function FarmPage.figures(c, y)
         Blocks.repairs(c, y + 9, run, (ah or sum.vendor) - run.repair)
         y = y + 18
     end
+    local state, deaths = { run.level and "Niveau " .. run.level }, run.deaths or 0
+    if deaths > 0 then state[#state + 1] = deaths .. (deaths > 1 and " morts" or " mort") end
+    if #state > 0 then
+        c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
+        y = y + 18
+    end
     return y
 end
 
@@ -128,7 +134,7 @@ local function here(c, y, low, others)
     end
     for _, one in ipairs(list) do
         local mine, when = one == run, Text.when(one.start)
-        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.duration(one.seconds)) -- no room for both
+        local more = " · " .. (mine and "ce farm" or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
         Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", 13, (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
         y = y + 20

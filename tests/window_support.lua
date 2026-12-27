@@ -8,6 +8,7 @@ function GetMoney() return gold end
 function IsInGroup() return false end
 function UnitGUID() return world.me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitLevel() return world.level or 42 end
 function UnitIsDeadOrGhost() return world.dead or false end
 function UnitOnTaxi() return not world.at end
 function GetNumGroupMembers() return world.group or 0 end

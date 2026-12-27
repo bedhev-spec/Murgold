@@ -11,6 +11,7 @@ local run, player -- the run in progress of this character, and the character's 
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
 local pressed = -1
 local left -- the farm had no loot when the character came out of its dungeon, maybe as a ghost
+local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
 -- Adds the time since the last call to the run and to its zone.
@@ -113,6 +114,7 @@ local function appear(last)
 end
 
 local function walk()
+    down = down and plain(UnitIsDeadOrGhost("player"))
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
@@ -134,7 +136,7 @@ function Recorder.start()
     if run then return status() end -- a farm the hidden GUID had kept out of sight
     if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
     local kind, place, instance = Read.place()
-    run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance)
+    run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
     MurgoldDB.active[player] = run
     since = GetTime()
     Loot.follow(run, elapsed)
@@ -194,6 +196,12 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
     appear(reload and MurgoldDB.last or nil)
     onPlace()
+    down = down or plain(UnitIsDeadOrGhost("player"))
+end
+-- It may come again for the same death. A farm older than this count has none: half a count would mislead.
+function on.PLAYER_DEAD()
+    if run and run.deaths and not down then run.deaths = run.deaths + 1 end
+    down = true
 end
 function on.PLAYER_UNGHOST()
     if run and #run.ev > 0 then left = nil end -- a ghost opens nothing: this came from the dungeon, by a roll

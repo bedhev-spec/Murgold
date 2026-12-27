@@ -57,6 +57,8 @@ function IsFishingLoot() return fishing end
 function UnitGUID(unit) if unit == "player" then return world.me elseif unit == "mouseover" then return world.mouse end; assert(unit == "target"); return world.target end
 function UnitClassification(unit) assert(UnitGUID(unit), unit); return world.class end
 function GetUnitName() return "Rexxar Mok'Nathal" end -- both name parts; UnitName may give the first only
+function UnitLevel() return 42 end
+function UnitIsDeadOrGhost() return false end
 function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName end
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end

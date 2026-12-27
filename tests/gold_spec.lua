@@ -21,6 +21,8 @@ function date(format, at) assert(format == "%Y%m%d"); return tostring(20260900 +
 function GetMoney() return gold end
 function UnitGUID() return me end
 function GetUnitName() return "Rexxar Mok'Nathal" end
+function UnitLevel() return 42 end
+function UnitIsDeadOrGhost() return false end
 function IsInInstance() return false end
 function GetRepairAllCost() return repair, repair > 0 end
 function InRepairMode() return repairing end

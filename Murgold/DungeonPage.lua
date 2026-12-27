@@ -64,7 +64,7 @@ function DungeonPage.draw(c)
     end
     for i = 1, last do
         local run = of.farms[i]
-        y = Blocks.line(c, y, Text.when(run.start), Text.duration(run.seconds), Run.counts(run) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
+        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
     end
     return y - 2
 end
