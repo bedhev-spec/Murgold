@@ -93,4 +93,10 @@ for name in LANGUAGES:
     for key, text in table.items():
         assert sorted(re.findall(r'%\d', key)) == sorted(re.findall(r'%\d', text)), f'{name}.lua: other values: {text}'
 
+# The client draws these at login, or they can stay blank.
+drawn = re.search(r'\nlocal LETTERS = "(.*)"\n', (ADDON / 'Skin.lua').read_text(encoding='utf-8'))[1]
+for name in LANGUAGES:
+    blank = {letter for letter in (ADDON / f'{name}.lua').read_text(encoding='utf-8') if ord(letter) > 127} - set(drawn)
+    assert not blank, f'{name}.lua: not in LETTERS of Skin.lua: {sorted(blank)}'
+
 print(f'{len(texts)} texts in {len(LANGUAGES) + 1} languages: ok')
