@@ -147,8 +147,17 @@ do
     local read, late = ns.Prices.read, nil; ns.Prices.read = function(item) if late == false then return false end; if item == run.items[1] then error("no tooltip") end; item.vendor = 7; return true end
     late = false; C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); late = true; C.wait(6); ns.Prices.read = read; same(run.items[2].vendor, 7); same(ns.Run.totals(run).vendor, 7); C.reported = {}
 end
--- A dungeon that the game had hidden at Start gets its name also after the first loot
-for _, name in ipairs({ "", SECRET }) do fresh(); world.kind, world.name, world.id = "party", name, name == SECRET and SECRET or nil; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.name, world.id = "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); same(ns.Recorder.current().place, "Uldaman"); same(ns.Recorder.current().instance, 70); SlashCmdList.MURGOLD("rec"); world.kind, world.name, world.id = "none", "Kalimdor", 1 end
+-- A dungeon whose name and number the game had hidden at Start keeps its name after the first loot: the next dungeon may be another one
+for _, name in ipairs({ "", SECRET }) do
+    fresh(); world.kind, world.name, world.id = "party", name, SECRET; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); local run = ns.Recorder.current(); local place = run.place
+    world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6)
+    assert(ns.Recorder.current() == run and run.place ~= "Uldaman" and run.instance == nil, run.place); C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); world.kind, world.name, world.id = "none", "Kalimdor", 1
+end
+-- The gold cannot be read at Stop: it goes to its end all the same
+do
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(3); local read = GetMoney; GetMoney = function() error("no gold") end; T.chat[#T.chat + 1] = "before"; SlashCmdList.MURGOLD("rec"); GetMoney = read
+    same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); assert(ns.Recorder.done == MurgoldDB.runs[1], "the result shows"); C.reported = {}
+end
 -- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen
 fresh(); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
 C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop farm")

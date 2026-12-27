@@ -95,7 +95,8 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
         session = not login and player and MurgoldDB.open[player] or nil
-        if session and pcall(Purse.empty, session) and type(session.gold) == "table" and time() - session.stop < RELOAD then -- a damaged one is not taken back
+        local whole = session and pcall(Purse.empty, session) and type(session.gold) == "table" and type(session.from) == type(session.to) and (not session.to or type(session.to) == "number")
+        if whole and time() - session.stop < RELOAD then -- a damaged one is not taken back
             gold = session.to
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }

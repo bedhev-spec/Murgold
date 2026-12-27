@@ -65,7 +65,7 @@ local function arrive()
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
-    if place == "" or #run.ev > 0 and (run.place ~= "" and run.place ~= Read.HIDDEN or kind ~= run.kind or run.instance and instance ~= run.instance) then return end
+    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
     if instance ~= run.instance then run.offer = nil end
     run.kind, run.place, run.instance = kind, place, instance
     Run.changed(run)
@@ -89,11 +89,11 @@ local function onBoss(id, name)
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
--- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
 local function read(item) -- after an error the other items still get theirs
     local ok, there = xpcall(Prices.read, CallErrorHandler, item)
     return there or not ok
 end
+-- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
 local function price(farm, wanted)
     local waiting = {}
     for _, item in ipairs(farm.items) do
@@ -192,7 +192,7 @@ function Recorder.stop()
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
         Run.changed(done)
     end
-    Loot.follow(nil)
+    xpcall(Loot.follow, CallErrorHandler) -- of nothing
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
     if read then done.repair = done.repair + cost end
     if not done.id then return say("farm sans butin, non gardé.") end

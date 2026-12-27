@@ -124,7 +124,7 @@ function Detail.draw()
     end
     local top = alone and at.about + NO_TABS or at.tabs + TABS
     head:draw(words)
-    local from, low = top - 1, top + 6 -- of the frame; where the picture ends
+    local from, low = top - 1, top + 76 -- of the frame; where the picture ends, here for amounts that raise an error
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
     sums.frame:SetShown(not loot) -- drawn there too: they give the picture its size
     Skin.try(sums.draw, sums, function(c)
