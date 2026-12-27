@@ -27,8 +27,8 @@ local function fit()
 end
 
 -- The icon and the percent of the most worn item.
-local function dress(low)
-    bar.low = low
+local function dress(low, item)
+    bar.low, bar.item = low, item
     bar.armor:SetShown(low ~= nil)
     if low then
         local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
@@ -78,23 +78,6 @@ local function build()
     bar.place:SetJustifyH("LEFT")
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
-    local armor = CreateFrame("Frame", nil, bar)
-    armor:SetSize(19, 18)
-    armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
-    armor:EnableMouse(true)
-    armor:SetMouseClickEnabled(false) -- the bar is dragged from here too
-    armor.icon = armor:CreateTexture(nil, "ARTWORK")
-    armor.icon:SetSize(15, 15)
-    armor.icon:SetPoint("LEFT")
-    armor.left = Skin.number(armor, 12, "muted")
-    armor.left:SetPoint("LEFT", 19, 0)
-    armor.about = Controls.tip(armor, function(tip)
-        tip:SetText("Usure de l'équipement")
-        tip:AddLine(" ")
-        tip:AddLine("Pièce la plus usée : " .. (Wear.item and Text.item({ link = Wear.item }) .. ", " or "") .. Wear.low .. " %", unpack(Skin.color.tip))
-    end)
-    armor:Hide()
-    bar.armor = armor
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.about = Controls.tip(bar, function(tip)
@@ -111,6 +94,25 @@ local function build()
         if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
     end) })
     offer:Hide() -- until it has a place
+
+    -- Last: an error here must not keep the parts above away.
+    local armor = CreateFrame("Frame", nil, bar)
+    armor:SetSize(19, 18)
+    armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
+    armor:EnableMouse(true)
+    armor:SetMouseClickEnabled(false) -- the bar is dragged from here too
+    armor.icon = armor:CreateTexture(nil, "ARTWORK")
+    armor.icon:SetSize(15, 15)
+    armor.icon:SetPoint("LEFT")
+    armor.left = Skin.number(armor, 12, "muted")
+    armor.left:SetPoint("LEFT", 19, 0)
+    armor.about = Controls.tip(armor, function(tip)
+        tip:SetText("Usure de l'équipement")
+        tip:AddLine(" ")
+        tip:AddLine("Pièce la plus usée : " .. (bar.item and Text.item({ link = bar.item }) .. ", " or "") .. bar.low .. " %", unpack(Skin.color.tip))
+    end)
+    armor:Hide()
+    bar.armor = armor
 end
 
 -- An open tooltip that says something else now.
@@ -154,8 +156,8 @@ function Bar.refresh()
             last = panel
         end
     end
-    if Wear.low ~= bar.low then
-        dress(Wear.low)
+    if Wear.low ~= bar.low or Wear.item ~= bar.item then
+        dress(Wear.low, Wear.item)
         rewrite(bar.armor)
     end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
@@ -165,13 +167,13 @@ function Bar.refresh()
         local rate = Auctionator and Run.rate(gold, spent)
         bar.count = count .. (count > 1 and " farms" or " farm")
         bar.rate:SetText((rate and "env. " .. money(rate) or "—") .. " / h")
-        fit()
         local known = rate ~= nil
         if known ~= bar.known then
             bar.known = known
             rewrite(bar) -- it says why there is no amount
         end
-        bar.run, bar.step = run, step -- last: after an error it is tried again at the next tick
+        bar.run, bar.step = run, step -- after an error above it is tried again at the next tick
+        fit()
     end
 end
 
