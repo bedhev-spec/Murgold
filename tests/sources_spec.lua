@@ -161,6 +161,20 @@ addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start((table.
 addons({ Auctionator = {}, ["Auc-Advanced"] = {} }); login(); SlashCmdList.MURGOLD("rec"); got((table.unpack or unpack)(many)); prices["Auc-Advanced"][2] = 9; farm = run(); C.now = C.now + 1; SlashCmdList.MURGOLD("rec"); same(run(), nil); frames(20); same(told(farm):sub(1, 14), "auctioneer - 9")
 -- The first price of a farm asks again about all its items, also when the addon stays the same
 addons({ TradeSkillMaster = {}, ForeverProfiteer = {} }); login(); start(1); prices.TradeSkillMaster = { 5, 6 }; got(2); same(told(run()), "tsm 5 6"); stop()
+-- Auctioneer that knows some: all of them have their price after Stop, not only the one that decided
+addons({ Auctionator = {}, ["Auc-Advanced"] = {} }); login(); start(1, 2, 3, 4, 5); frames(5); prices["Auc-Advanced"] = { [4] = 104, [5] = 105 }; farm = stop(); frames(9); same(told(farm), "auctioneer - - - 104 105")
+-- No question twice to those that answer at once, while Auctioneer is asked: one for a new item, and at Stop as many as without Auctioneer
+for id = 101, 200 do goods[id] = goods[1] end
+addons({ Auctionator = {}, ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(); for id = 101, 199 do got(id) end; frames(50); asked = {}; got(200); frames(5); same(asked.ForeverProfiteer, 1); same(asked["Auc-Advanced"], 1); stop()
+do
+    local forty, count = {}, {}; for i = 1, 40 do forty[i] = 100 + i end
+    for i, slow in ipairs({ false, {} }) do addons({ Auctionator = {}, TradeSkillMaster = {}, ["Auc-Advanced"] = slow or nil, ForeverProfiteer = {} }); login(); start((table.unpack or unpack)(forty)); frames(30); asked = {}; farm = stop(); frames(30); count[i] = asked; same(asked["Auc-Advanced"], slow and 40 or nil) end
+    for _, name in ipairs({ "Auctionator", "TradeSkillMaster", "ForeverProfiteer" }) do same(count[2][name], count[1][name], name) end
+end
+-- Items that come while a choice goes on are asked too, by those before Auctioneer and by those after it
+addons({ Auctionator = {}, ["Auc-Advanced"] = {}, ForeverProfiteer = { [6] = 8 } }); login(); start(); got(1, 2, 3, 4, 5, 6); frames(9); same(told(run()), "profiteer - - - - - 8"); stop()
+addons({ Auctionator = { [6] = 7 }, ["Auc-Advanced"] = {}, ForeverProfiteer = { [6] = 8 } }); login(); start(); got(1, 2, 3, 4, 5, 6); frames(9); same(told(run()), "first - - - - - 7"); stop()
+goods[5].away = true; addons({ Auctionator = {}, ["Auc-Advanced"] = {}, ForeverProfiteer = { [4] = 8 } }); login(); start(); got(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12); C.wait(.01); got(5); goods[5].away = nil; frames(9); same(told(run()), "profiteer - - - 8 - - - - - - - -", "one that comes twice, not loaded, forgets nothing"); stop()
 -- By hand and back to automatic; and a farm of Auctionator, that is gone after a /reload: its prices stay until the choice is over
 addons({ TradeSkillMaster = {}, ["Auc-Advanced"] = { [15] = 9 }, ForeverProfiteer = { [2] = 8 } }); login({ v = 1, runs = {}, prices = "tsm" }); start((table.unpack or unpack)(many)); same(told(run()):sub(1, 5), "tsm -"); MurgoldDB.prices = nil; ns.Recorder.reprice(); frames(20); same(told(run()), "auctioneer" .. (" -"):rep(14) .. " 9 - - - -"); assert(most <= 3, most); stop()
 addons({ Auctionator = { 50, 51 }, ["Auc-Advanced"] = { [15] = 9 }, ForeverProfiteer = { [2] = 8 } }); login(); start((table.unpack or unpack)(many)); C.addons.Auctionator = nil; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); same(told(run()):sub(1, 11), "first 50 51"); frames(30); same(told(run()), "auctioneer" .. (" -"):rep(14) .. " 9 - - - -"); assert(most <= 3, most); stop()

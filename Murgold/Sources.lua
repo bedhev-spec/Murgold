@@ -113,29 +113,34 @@ function Sources.price(source, item)
 end
 
 local function has(list, one) for _, other in ipairs(list) do if one == other then return one end end end
--- The first of list with a price for one of these items, that item and its price; without any the first of all. To one that computes it asks FEW in a frame: then also the item where it goes on in the next one.
--- first: the items before it were asked already.
-local function choose(list, items, first)
+-- The first of list with a price for one of these items, that item and its price; without any the first of all. To one that computes it asks FEW in a frame: then also from, to go on in the next one.
+-- from: the first item of this choice (start), and the first that was not asked yet to those before that one (quick) and to it (slow).
+local function choose(list, items, from)
+    local first = from.quick
     for _, one in ipairs(#list > 1 and list or {}) do
+        if one.estimate then first = from.slow end
         for i = first, #items do
-            if one.estimate and spent() >= FEW then return list[1], nil, nil, i end
+            if one.estimate and spent() >= FEW then
+                from.quick, from.slow = #items + 1, i
+                return list[1], nil, nil, from
+            end
             local item = items[i]
             local price = not item.unsellable and select(2, Sources.price(one, item.link))
             if price then return one, item, price end
         end
-        if one.estimate then first = 1 end -- those after it were not asked before
+        if one.estimate then first = from.start end -- those after it wait for the end of its questions
     end
     return list[1]
 end
 
 -- Settles who tells the prices of a farm, as things are now, in farm.source (nil for Auctionator) and farm.noAH (nobody). The one that has told prices of this farm stays while it can be used.
--- Two addons do not mean the same by a price: with another one the farm has no price any more. True when all its items must be read again. Then, when the choice is not over, the item to go on with
--- in the next frame: what is known stays until then. first: the items before it were asked already, in the numbers of farm.items.
-function Sources.settle(farm, first)
+-- Two addons do not mean the same by a price: with another one the farm has no price any more. True when all its items must be read again. Then, when the choice is not over, from, to go on
+-- in the next frame: what is known stays until then. from: as in choose, in the numbers of farm.items.
+function Sources.settle(farm, from)
     local was, known, list = Sources.of(farm), nil, usable()
     for _, item in ipairs(farm.items) do known = known or item.ah and not item.unsellable and was end
     local source, item, price, more = has(list, known)
-    if not source then source, item, price, more = choose(list, farm.items, first) end
+    if not source then source, item, price, more = choose(list, farm.items, from) end
     if more and known then return false, more end
     farm.source, farm.noAH = source and source ~= AUCTIONATOR and source.key or nil, not source or nil
     if not source or source ~= was then

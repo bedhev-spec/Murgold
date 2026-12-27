@@ -47,18 +47,18 @@ function Loot.price(farm, wanted)
     end)
 end
 
-local open = setmetatable({}, { __mode = "k" }) -- the farms whose choice goes on in the next frame: from which item
--- Settles who tells the prices, from this item on. True when all the items must be read again.
-function Loot.settle(farm, first)
+local open = setmetatable({}, { __mode = "k" }) -- the farms whose choice goes on in the next frame: from, as in Sources.choose
+-- Settles who tells the prices, from this item on. from: of a choice that goes on. True when all the items must be read again.
+function Loot.settle(farm, first, from)
     local waits, all = open[farm], nil
-    if waits and first >= waits then return false end
+    if waits and first >= waits.slow then return false end
     for _, item in ipairs(farm.items) do if not item.vendor then Prices.look(item) end end
-    all, open[farm] = Sources.settle(farm, first)
+    all, open[farm] = Sources.settle(farm, from or { start = waits and math.min(first, waits.start) or first, quick = first, slow = first })
     if open[farm] then
         C_Timer.After(0, function()
-            local from = open[farm]
+            local next = open[farm]
             open[farm] = nil
-            if from and Loot.settle(farm, from) then Loot.price(farm, function() return true end) end
+            if next and Loot.settle(farm, next.start, next) then Loot.price(farm, function() return true end) end
         end)
     end
     return all
