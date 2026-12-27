@@ -30,35 +30,35 @@ local function number(item) return type(item) == "number" and item or Read.itemI
 -- For an addon with one price for all versions of an item: the seventh number of the link is the one of "of the Bear".
 local function plain(item) item.base = (item.link:match("item:" .. ("[^:]*:"):rep(6) .. "(%-?%d+)") or "0") ~= "0" or nil end
 
--- The addons, in the order they are taken. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut.
--- more: what else it knows, written in the item: age (in days) and the ones of history. estimate: its price is computed at each question, from old scans: not the lowest of now, and slow.
+-- The addons, in the order they are taken. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut; then, when it knows, how many are listed and the age in days. False while the client has not loaded the item.
+-- more: what else it knows, written in the item. estimate: its price is computed at each question, from old scans: not the lowest of now, and slow.
 local LIST = {
     { key = "auctionator", folder = "Auctionator", name = "Auctionator",
         call = function() return Auctionator.API.v1.GetAuctionPriceByItemLink end,
         price = function(item) return Auctionator.API.v1[type(item) == "number" and "GetAuctionPriceByItemID" or "GetAuctionPriceByItemLink"]("Murgold", item) end,
         more = function(item)
+            pcall(history, item)
             item.age = Auctionator.API.v1.GetAuctionAgeByItemLink("Murgold", item.link)
-            history(item)
         end },
     { key = "tsm", folder = "TradeSkillMaster", name = "TSM", more = plain,
         call = function() return TSM_API.GetCustomPriceValue end,
         price = function(item)
             local text = type(item) == "number" and "i:" .. item or TSM_API.ToItemString(item)
-            return text and TSM_API.GetCustomPriceValue("DBMinBuyout", text)
+            if text then return (TSM_API.GetCustomPriceValue("DBMinBuyout", text)) end
         end },
     { key = "auctioneer", folder = "Auc-Advanced", name = "Auctioneer", estimate = true,
         call = function() return AucAdvanced.API.GetMarketValue end,
         price = function(item)
             local link = type(item) == "number" and select(2, C_Item.GetItemInfo(item)) or item
-            return type(link) == "string" and AucAdvanced.API.GetMarketValue(link) or nil
+            if type(link) == "string" then return (AucAdvanced.API.GetMarketValue(link)) end
+            C_Item.RequestLoadItemDataByID(item)
+            return false
         end },
-    { key = "profiteer", folder = "ForeverProfiteer", name = "Profiteer",
+    { key = "profiteer", folder = "ForeverProfiteer", name = "Profiteer", more = plain,
         call = function() return ForeverProfiteer.Market.Current end,
-        price = function(item) return (ForeverProfiteer.Market.Current(number(item))) end,
-        more = function(item)
-            plain(item)
-            local _, listed, seconds = ForeverProfiteer.Market.Current(number(item.link))
-            item.listed, item.age = listed, math.floor(seconds / 86400)
+        price = function(item)
+            local price, listed, seconds = ForeverProfiteer.Market.Current(number(item))
+            return price, listed, type(seconds) == "number" and math.floor(seconds / 86400) or nil
         end },
 }
 Sources.list = LIST
@@ -87,11 +87,14 @@ function Sources.of(farm)
     return BY[farm and farm.source or AUCTIONATOR.key]
 end
 
--- False after an error, then the price: nil when it is not known.
+-- False after an error, then the price: nil when it is not known, false while the client has not loaded the item. Then how many are listed and the age, or nil.
 function Sources.price(source, item)
     if not source then return false end
-    local ok, price = pcall(source.price, item)
-    return ok, ok and type(price) == "number" and price >= 1 and price < math.huge and math.floor(price) or nil
+    local ok, price, listed, age = pcall(source.price, item)
+    if not ok then return false end
+    if price == false then return true, false end
+    if type(price) ~= "number" or not (price >= 1 and price < math.huge) then return true end
+    return true, math.floor(price), listed, age
 end
 
 -- The first with a price for one of these items; without any the first of all. known: the one of a farm that has prices already: only those before it are asked.

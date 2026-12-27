@@ -116,8 +116,15 @@ for _, folder in ipairs(ORDER) do
     if folder == "Auc-Advanced" then
         same(asked[folder], 3); same(told(farm), "auctioneer 201 202 203 104 105 106 107 108 109 110"); assert(T.chat[#T.chat]:find("farm terminé")); for i = 1, 3 do C.wait(.01); same(asked[folder], math.min(10, 3 + 3 * i)) end
     end
-    same(told(farm), (KEY[folder] or "first") .. " 201 202 203 204 205 206 207 208 209 210"); same(ns.Run.totals(farm).ah, 1945, "the totals know"); C.wait(9); same(asked[folder], folder == "ForeverProfiteer" and 20 or 10)
+    same(told(farm), (KEY[folder] or "first") .. " 201 202 203 204 205 206 207 208 209 210"); same(ns.Run.totals(farm).ah, 1945, "the totals know"); C.wait(9); same(asked[folder], 10)
 end
+-- A material that the client has not loaded is asked again a moment later, and never kept without its price
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); goods[SHARD].away = true; login(); start(21); farm = stop(); same(told(farm), "auctioneer 5"); same(de(), ""); goods[SHARD].away = nil; C.wait(6); same(de(), "100 1 903 3000")
+goods[SHARD].away = nil; login(); start(21); same(#run().items[1].de, 4); goods[SHARD].away = true; stop(); same(de(), "100 1 903 3000", "what was known stays"); C.wait(6); same(de(), "100 1 903 3000"); goods[SHARD].away = nil
+-- The age of a price of Auctionator and its history: an error in one leaves the other
+addons({ Auctionator = { [1] = 5 } }); Auctionator.API.v1.GetAuctionAgeByItemLink = function() error("no age") end
+Auctionator.Utilities, Auctionator.Database = { DBKeyFromLink = function(_, call) call({ "1" }) end }, { GetPrice = function() return 5 end, GetPriceHistory = function() return { { minSeen = 7, available = 3 } } end }
+login(); start(1); farm = stop(); same(told(farm), "first 5"); same(farm.items[1].age, nil); same(farm.items[1].usual, 7); same(farm.items[1].days, 1); same(farm.items[1].listed, 3)
 
 -- A farm of an older version is one of Auctionator, or of nobody; a name that this version does not know changes nothing
 for _, one in ipairs({ { {}, "Auctionator" }, { { source = "tsm" }, "TSM" }, { { noAH = true } }, { { source = "other" } } }) do local of = ns.Sources.of(T.farm(1, "Tanaris", "world", 9, 3600, one[1])); same(of and of.name, one[2]) end
