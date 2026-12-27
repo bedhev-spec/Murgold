@@ -57,6 +57,12 @@ Modern.main = flat({ normal = { "b08a68", "8e6c50" }, hover = { "c29a78", "8e6c5
 Modern.danger = flat({ normal = { "8c3d36", "6e2f2a" }, hover = { "a84c43", "6e2f2a" }, pressed = { "6f302b", "6e2f2a" } })
 Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" }, disabled = { nil, "465055", "889396" } })
 
+function Modern.field(box)
+    local ground, line = slab(box)
+    tint(ground, "12181b")
+    return function(on) tint(line, on and "c79a6b" or "56686d") end
+end
+
 function Modern.square(b)
     local ground, line = slab(b)
     tint(line, "465055")

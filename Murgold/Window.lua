@@ -2,7 +2,7 @@
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Enemies, Sessions, Recorder, Text = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Recorder, ns.Text
 local Dungeons = ns.Dungeons
-local Menu, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
+local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
 
@@ -30,7 +30,8 @@ function Window.draw()
     -- First these two: an error in a page must not keep "Stop farm" away, nor leave the question over it.
     Menu.draw()
     Question.draw()
-    State.ses = State.ses or Sessions.list()[1]
+    Search.draw()
+    State.ses = State.ses or State.firstSession()
     State.all = State.all and Sessions.several() -- the last session of the others was deleted
     if State.page == "ses" and State.long() and State.ses then State.history = ns.History.read(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
@@ -38,7 +39,7 @@ function Window.draw()
         State.mob = best and best.npc
     end
     if State.page == "places" and not Dungeons.get(State.place) then
-        local best = State.places()[1]
+        local best = State.firstPlace()
         State.place = best and best.key
     end
     if State.page == "places" and State.big and not (State.place and Dungeons.get(State.place).usual) then State.big = false end -- its last farm that counts is gone

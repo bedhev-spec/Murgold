@@ -46,6 +46,7 @@ DungeonGraph.lua
 DungeonPage.lua
 SessionPage.lua
 Detail.lua
+Search.lua
 List.lua
 Menu.lua
 Large.lua

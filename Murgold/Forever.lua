@@ -77,6 +77,32 @@ function Forever.second(b)
     end
 end
 
+-- A text field in the game's search border, gold with the focus: on or not. The art has twice its size on the screen. It is cut in nine
+-- by hand, because a slice stretches the lines above and below with the width.
+function Forever.field(box)
+    local light, EDGE = {}, 6
+    local left, right = C_Texture.GetAtlasInfo("common-search-border-left"), C_Texture.GetAtlasInfo("common-search-border-right")
+    local a, b, cut = left.width / 2, -right.width / 2, 2 * EDGE / left.height
+    local rows = { { "TOP", 0, "TOP", -EDGE, 0, cut }, { "TOP", -EDGE, "BOTTOM", EDGE, cut, 1 - cut }, { "BOTTOM", EDGE, "BOTTOM", 0, 1 - cut, 1 } }
+    for _, column in ipairs({ { "left", "LEFT", 0, "LEFT", a }, { "middle", "LEFT", a, "RIGHT", b }, { "right", "RIGHT", b, "RIGHT", 0 } }) do
+        for _, row in ipairs(rows) do
+            for level = 1, 2 do
+                local piece = box:CreateTexture(nil, "BACKGROUND", nil, level)
+                piece:SetAtlas("common-search-border-" .. column[1])
+                piece:SetTexCoord(0, 1, row[5], row[6])
+                piece:SetPoint("TOPLEFT", box, row[1] .. column[2], column[3], row[2])
+                piece:SetPoint("BOTTOMRIGHT", box, row[3] .. column[4], column[5], row[4])
+                if level == 2 then
+                    piece:SetBlendMode("ADD")
+                    piece:SetVertexColor(unpack(ns.Skin.color.title))
+                    light[#light + 1] = piece
+                end
+            end
+        end
+    end
+    return function(on) for _, piece in ipairs(light) do piece:SetShown(on) end end
+end
+
 function Forever.square(b)
     local plate = b:CreateTexture(nil, "BACKGROUND")
     plate:SetAllPoints()

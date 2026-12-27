@@ -1,7 +1,7 @@
 -- The middle of the window: one page of farms or sessions, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
-local Dungeons = ns.Dungeons
+local Search = ns.Search
 local money, signed = ns.Prices.money, ns.Prices.signed
 local List = {}
 ns.List = List
@@ -48,7 +48,7 @@ local function fill(index, columns, on, live, name, sub, cells, click)
     b:Show()
 end
 
--- What the list shows: the word for one, what to say when there is none, the field of its order, its columns { key of the order, name,
+-- What the list shows: the word for one, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
 -- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
 local FARMS = { one = " farm", none = "Aucun farm. Appuie sur Start farm pour commencer.", order = "sort",
     columns = { { "date", "Date" }, { "ah", "Or (HV)", 434 }, { nil, "Or vendeur", 546 }, { "rate", "HV par heure", 646 } } }
@@ -59,7 +59,7 @@ function FARMS.row(run)
         { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, function() State.set("run", run) end
 end
 
-local SESSIONS = { one = " session", none = "", columns = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } }, all = Sessions.list }
+local SESSIONS = { one = " session", none = "", lost = "Aucun personnage trouvé.", columns = { { nil, "Personnage" }, { nil, "Gagné", 430 }, { nil, "Dépensé", 534 }, { nil, "Résultat", 646 } }, all = State.sessions }
 function SESSIONS.row(ses)
     local earned, spent = Purse.totals(ses)
     earned, spent = Purse.sum(earned), Purse.sum(spent)
@@ -79,7 +79,7 @@ function ENEMIES.row(enemy)
         { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
 end
 
-local DUNGEONS = { none = "Aucun donjon. Termine un farm dans un donjon pour le voir ici.", order = "placeSort",
+local DUNGEONS = { lost = "Aucun donjon trouvé.", none = "Aucun donjon. Termine un farm dans un donjon pour le voir ici.", order = "placeSort",
     columns = { { nil, "Donjon" }, { "count", "Farms", 414 }, { "ah", "HV par farm", 526 }, { "rate", "HV par heure", 646 } } }
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
@@ -108,7 +108,7 @@ function List.draw()
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
-        if #list == 0 then c:text(kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
+        if #list == 0 then c:text(State.find[State.page] and kind.lost or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
     for i = 1, PER do
         local one = list[(State.at - 1) * PER + i]
@@ -117,6 +117,7 @@ function List.draw()
     local offered = State.page == "ses" and Sessions.several()
     everyone:SetShown(offered and not State.all)
     everyone.back:SetShown(offered and State.all)
+    Search.place(offered and 186 or 0)
     pager.text:SetText(State.at .. " sur " .. pages)
     pager.back:SetEnabled(State.at > 1)
     pager.next:SetEnabled(State.at < pages)
@@ -138,6 +139,7 @@ function List.build(frame)
     canvas = Canvas.new(frame)
     everyone = button(frame, Controls.main, "Tous les personnages", true, "L'or gagné et dépensé par tous tes personnages,\nréuni au même endroit, avec son évolution.")
     everyone.back = button(frame, Controls.second, "Revenir à la session", false, "Montre à nouveau la session choisie dans la liste.")
+    Search.build(frame)
     pager = { next = Controls.second(frame, 28, 28, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 28, 28, "‹", function() State.set("at", State.at - 1) end) }
     pager.next:SetPoint("BOTTOMRIGHT", -22, 9)
     pager.text = Skin.label(frame, 14, "body")

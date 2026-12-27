@@ -29,7 +29,7 @@ local function tour(theme)
     local function look(where)
         C.each(function(w)
             if w.atlas then used.atlas[w.atlas] = true end
-            if w.file then used[w.kind == "FontString" and "font" or "file"][w.file] = true end
+            if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
             if w.kind == "FontString" and w.text ~= "" then
                 assert(not w.stale, where .. ": not drawn again in its font: " .. w.text)
                 local b = C.box(w)

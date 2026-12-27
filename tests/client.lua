@@ -4,8 +4,8 @@ local C = client
 unpack = unpack or table.unpack -- the game has Lua 5.1
 math.log10 = math.log10 or function(n) return math.log(n) / math.log(10) end
 
-local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, GameTooltip = {}, Anim = {} }
-local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", GameTooltip = "Frame" }
+local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, EditBox = {}, GameTooltip = {}, Anim = {} }
+local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", EditBox = "Frame", GameTooltip = "Frame" }
 for kind, methods in pairs(kinds) do
     local up = base[kind]
     setmetatable(methods, { __index = up and kinds[up] or function(_, name) error("no method " .. tostring(name) .. " on a " .. kind, 3) end })
@@ -171,6 +171,7 @@ function W:CreateFontString(name, layer, font)
     return w
 end
 function W:RegisterEvent(name) self.events[name] = true end
+function W:UnregisterEvent(name) self.events[name] = nil end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)
     local before = self.scripts[name]
@@ -202,6 +203,29 @@ function B:IsEnabled() return self.enabled end
 function B:SetNormalAtlas(name) self.normal = name end
 function B:SetPushedAtlas() end
 function B:SetHighlightAtlas() end
+
+-- A text field. One at a time has the keys: C.focus.
+local E = kinds.EditBox
+for name in ("SetAutoFocus SetMaxLetters SetTextInsets"):gmatch("%a+") do E[name] = function() end end
+function E:SetFontObject(font) assert(font == "GameFontNormal"); self.font = 12 end
+E.GetFont, E.SetFont, E.SetShadowOffset, E.SetTextColor = F.GetFont, F.SetFont, F.SetShadowOffset, F.SetTextColor
+function E:GetText() return self.text or "" end
+function E:SetText(text)
+    self.text, self.stale = text, nil
+    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end
+end
+function E:HasFocus() return C.focus == self end
+function E:SetFocus()
+    if C.focus == self then return end
+    if C.focus then C.focus:ClearFocus() end
+    C.focus = self
+    self.scripts.OnEditFocusGained(self)
+end
+function E:ClearFocus()
+    if C.focus ~= self then return end
+    C.focus = nil
+    self.scripts.OnEditFocusLost(self)
+end
 
 local S = kinds.Slider
 function S:SetOrientation() end
@@ -275,6 +299,11 @@ function C.escape()
     return found
 end
 
+-- Types in the field that has the keys, one letter after the other.
+function C.type(text) for letter in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do C.focus:SetText(C.focus:GetText() .. letter) end end
+-- "Escape" or "Enter" in it.
+function C.key(name) C.focus.scripts["On" .. name .. "Pressed"](C.focus) end
+
 -- What the player sees: fn(w, box) for every visible part. A text cut by its scroll view is not seen.
 function C.each(fn, w)
     w = w or UIParent
@@ -296,7 +325,7 @@ local function strata(w) while w do if w.strata then return STRATA[w.strata] end
 function C.under(x, y)
     local list = {}
     C.each(function(w)
-        if w.level and (w.kind == "Button" or w.mouse) then
+        if w.level and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
             local b, inside, up = C.box(w), true, w.parent
             if x < b[1] or x > b[1] + b[3] or y < b[2] or y > b[2] + b[4] then inside = false end
             while up do -- a scroll view cuts what is outside
@@ -331,6 +360,8 @@ end
 function C.click(x, y)
     local top = C.move(x, y)
     if not top then error("nothing to click at " .. x .. ", " .. y, 2) end
+    C.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+    if top.kind == "EditBox" then top:SetFocus() end
     if top.scripts.OnMouseDown then top.scripts.OnMouseDown(top) end
     if top.scripts.OnMouseUp then top.scripts.OnMouseUp(top) end
     if top.enabled and top.scripts.OnClick then top.scripts.OnClick(top) end

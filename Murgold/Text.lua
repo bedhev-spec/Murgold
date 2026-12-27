@@ -29,6 +29,16 @@ function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 
 function Text.who(of) return of.who or "Ton personnage" end
 
+-- For a search: small letters without accents. Few different names are asked, thousands of times: each answer is kept.
+local PLAIN, kept = {}, {}
+for plain, letters in pairs({ a = "àâäáãåÀÂÄÁÃÅ", c = "çÇ", e = "éèêëÉÈÊË", i = "îïíìÎÏÍÌ", n = "ñÑ", o = "ôöóòõøÔÖÓÒÕØ", u = "ùûüúÙÛÜÚ", y = "ÿýŸÝ", ae = "æÆ", oe = "œŒ", ["'"] = "’" }) do
+    for letter in letters:gmatch("[\194-\244][\128-\191]+") do PLAIN[letter] = plain end
+end
+function Text.plain(text)
+    kept[text] = kept[text] or text:gsub("[\194-\244][\128-\191]+", PLAIN):lower()
+    return kept[text]
+end
+
 -- Name of an item in its quality colour, or bare. The link has both.
 function Text.item(item, bare)
     local tint, name = item.link:match("^(|c.-)|H.-|h%[(.-)%]|h")
