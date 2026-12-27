@@ -94,7 +94,7 @@ local function resume(last)
     if player then return end
     player = plain(UnitGUID("player")) or last
     run = player and MurgoldDB.active[player]
-    if type(run) ~= "table" then run = nil return end
+    if not run then return end
     Run.mend(run, player, time())
     since = GetTime()
     Loot.follow(run, elapsed)
@@ -170,7 +170,7 @@ function Recorder.stop()
     if read then done.repair = done.repair + cost end
     if not done.id then return say("farm sans butin, non gardé.") end
     Recorder.done = done -- for Result, that looks for it
-    if done.kind == "dungeon" then done.path = nil else Path.pack(done) end
+    if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     Run.changed(done)
     for _, item in ipairs(done.items) do
         if not Prices.read(item) and not item.vendor then unpriced = true end

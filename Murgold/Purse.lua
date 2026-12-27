@@ -69,9 +69,9 @@ local function keep()
     player = player or plain(UnitGUID("player"))
     if not (player and new) then return end
     local before = MurgoldDB.open[player]
-    if before then close(before) end
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
+    if before then close(before) end -- last: a damaged one raises an error, once
 end
 
 local function onGold(now)

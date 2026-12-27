@@ -28,7 +28,7 @@ for _, save in ipairs({ { active = { ["Player-1"] = true } }, { active = 7, runs
 end
 -- The last saved farm has no number: the new one is kept all the same
 for _, id in ipairs({ false, "x" }) do
-    fresh(); MurgoldDB.runs = { T.farm(id or nil, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(1); pcall(SlashCmdList.MURGOLD, "rec"); same(#MurgoldDB.runs, 2, "kept"); same(MurgoldDB.runs[2].id, 2)
+    fresh(); MurgoldDB.runs = { T.farm(id or nil, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(1); SlashCmdList.MURGOLD("rec"); same(#MurgoldDB.runs, 2, "kept"); same(MurgoldDB.runs[2].id, 2)
 end
 
 -- The deaths of a farm older than their count, or a wrong count: none, half a count would mislead
@@ -36,5 +36,52 @@ for _, count in ipairs({ false, "x" }) do
     fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].deaths = count or nil
     T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().deaths, nil); C.fire("PLAYER_DEAD"); same(ns.Recorder.current().deaths, nil); C.press("Stop farm"); same(#MurgoldDB.runs, 1)
 end
+
+-- A farm in progress that is whole comes back as it was: only its clock tells the /reload
+do
+    local function text(value)
+        if type(value) ~= "table" then return tostring(value) end
+        local keys = {}; for key in pairs(value) do keys[#keys + 1] = key end
+        table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+        for i, key in ipairs(keys) do keys[i] = tostring(key) .. "=" .. text(value[key]) end
+        return "{" .. table.concat(keys, " ") .. "}"
+    end
+    fresh(); T.world.at = { .4, .5 }; SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("BOSS_KILL", 5, "Chef"); C.fire("PLAYER_DEAD"); C.wait(9); C.fire("PLAYER_LOGOUT")
+    local farm = MurgoldDB.active["Player-1"]; assert(#farm.path == 1 and #farm.boss == 1 and farm.deaths == 1 and next(farm.zones)); local before = text(farm)
+    ns.Run.mend(farm, "Player-1", 1); same(text(farm), before, "whole"); T.world.at = nil
+end
+-- A number that no clock gives
+for _, seconds in ipairs({ -90, 1 / 0, 0 / 0 }) do
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].seconds = seconds
+    T.load(true); ns = T.ns(); C.wait(3); assert(has("Stop farm")); local run = ns.Recorder.current(); assert(run.seconds >= 0 and run.seconds < 60, tostring(seconds)); C.press("Stop farm"); same(#MurgoldDB.runs, 1, "kept")
+end
+-- One wrong entry inside a part: no error at login, while it runs, at Stop, nor in the window
+for part, bad in pairs({ items = 7, from = 7, boss = 7, path = 7, ev = "x", clock = {} }) do
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); local list = MurgoldDB.active["Player-1"][part]; list[math.max(#list, 1)] = bad
+    T.load(true); ns = T.ns(); T.world.at = { .4, .5 }; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.fire("BOSS_KILL", 5, "Chef"); C.wait(4); ns.open("all"); C.press("Stop farm"); C.wait(3)
+    same(#MurgoldDB.runs, 1, part .. ": kept"); ns.open("all"); assert(has("Tanaris", MurgoldWindow), part); T.world.at = nil; MurgoldWindow:Hide()
+end
+-- The route breaks while the farm runs: only the route is lost
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); ns.Recorder.current().path = { { map = 1446, {} } }; C.press("Stop farm"); same(#MurgoldDB.runs, 1); same(MurgoldDB.runs[1].path, nil); assert(MurgoldDB.runs[1].items[1].vendor); C.wait(1); ns.open("all"); assert(has("Tanaris", MurgoldWindow)); MurgoldWindow:Hide()
+-- The name and the level of the character: none is better than a wrong one
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].who, MurgoldDB.active["Player-1"].level = {}, true
+T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().who, nil); same(ns.Recorder.current().level, nil); C.press("Stop farm"); ns.open("all"); assert(has("Tanaris", MurgoldWindow)); MurgoldWindow:Hide()
+-- Something else than a farm in the list: it goes, the farms around it stay, and the next one is kept
+fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600), 7, T.farm(2, "Durotar", "world", 5, 3600), "x" }; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.runs, 2); same(MurgoldDB.runs[2].place, "Durotar")
+SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.press("Stop farm"); same(#MurgoldDB.runs, 3); same(MurgoldDB.runs[3].id, 3)
+
+-- An event that points to nothing: the loot of that farm goes, the bar and the next farm are right
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].ev[3] = 9
+T.load(true); ns = T.ns(); C.wait(5); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3); C.press("Stop farm"); same(#MurgoldDB.runs, 1); same(ns.Run.totals(MurgoldDB.runs[1]).vendor, 50000)
+-- A name in place of a number of players
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].party.x = 5
+T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().party.x, nil); C.press("Stop farm")
+-- A damaged session in progress: at most one error, then the next ones are kept
+for _, bad in ipairs({ 7, true, {} }) do
+    fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = bad; pcall(T.load, true); ns = T.ns(); C.wait(5); T.change(500); C.wait(100); C.fire("PLAYER_LOGOUT")
+    T.load(true); ns = T.ns(); C.wait(5); same(#MurgoldDB.sessions, 1, "the session after the damaged one"); ns.open("ses"); MurgoldWindow:Hide()
+end
+fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = 7; T.load(false); ns = T.ns(); C.wait(5); T.change(500); assert(type(MurgoldDB.open["Player-1"]) == "table", "a /reload too")
+fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sessions + #MurgoldDB.sales, 0); ns.open("ses"); MurgoldWindow:Hide()
 
 print("ok")

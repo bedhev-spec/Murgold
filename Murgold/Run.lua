@@ -16,15 +16,23 @@ function Run.new(who, guid, start, kind, place, instance, level)
         zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {} }
 end
 
+local INSIDE = { items = "table", from = "table", boss = "table", path = "table", clock = "number" } -- what each list holds
 -- A farm in progress from a damaged save: a part that is gone or of another type is made new, else the farm cannot be stopped.
 function Run.mend(run, guid, now)
     local new = Run.new(nil, guid, now, "world", "")
-    local function bad(key) return type(run[key]) ~= type(new[key]) end
-    if bad("items") or bad("from") or bad("ev") then run.items, run.from, run.ev = nil, nil, nil end -- they point to each other
+    local function bad(key)
+        if type(run[key]) ~= type(new[key]) then return true end
+        for _, one in ipairs(INSIDE[key] and run[key] or {}) do if type(one) ~= INSIDE[key] then return true end end
+    end
+    -- They point to each other. The totals read them all, and are kept for the bar.
+    if bad("items") or bad("from") or bad("ev") or not pcall(Run.totals, run) then run.items, run.from, run.ev = nil, nil, nil end
     if bad("deaths") then run.deaths, new.deaths = nil, nil end -- none in an older farm
     for key, value in pairs(new) do if bad(key) then run[key] = value end end
+    if not (run.seconds >= 0 and run.seconds < math.huge) then run.seconds = 0 end
+    if type(run.who) ~= "string" then run.who = nil end
+    if type(run.level) ~= "number" then run.level = nil end
     for _, times in ipairs({ run.zones, run.party }) do
-        for key, value in pairs(times) do if type(value) ~= "number" then times[key] = nil end end
+        for key, value in pairs(times) do if type(key) ~= "number" or type(value) ~= "number" then times[key] = nil end end
     end
 end
 

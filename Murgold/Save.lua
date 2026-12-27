@@ -7,4 +7,12 @@ events:SetScript("OnEvent", function(_, _, name)
     for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales" }) do
         if type(MurgoldDB[part]) ~= "table" then MurgoldDB[part] = {} end
     end
+    -- In a damaged save: what is no farm, session or sale would stop everything that reads the list.
+    for _, part in ipairs({ "runs", "sessions", "sales" }) do
+        local list = MurgoldDB[part]
+        for i = #list, 1, -1 do if type(list[i]) ~= "table" then table.remove(list, i) end end
+    end
+    for _, part in ipairs({ "active", "open" }) do
+        for guid, one in pairs(MurgoldDB[part]) do if type(one) ~= "table" then MurgoldDB[part][guid] = nil end end
+    end
 end)
