@@ -87,9 +87,22 @@ function Sources.of(farm)
     return BY[farm and farm.source or AUCTIONATOR.key]
 end
 
+local FEW = 3 -- questions in one frame to one that computes
+local asked, at = 0, nil
+local function spent()
+    if at ~= GetTime() then asked, at = 0, GetTime() end -- the same time in a whole frame
+    return asked
+end
+-- Whether an item of this farm must wait for the next frame. Its materials are questions too: gear may be more than FEW, alone.
+function Sources.full(farm, item)
+    local source, before = Sources.of(farm), spent()
+    return source and source.estimate and before > 0 and before + 1 + #(item.de or {}) / 4 > FEW
+end
+
 -- False after an error, then the price: nil when it is not known, false while the client has not loaded the item. Then how many are listed and the age, or nil.
 function Sources.price(source, item)
     if not source then return false end
+    if source.estimate then asked = spent() + 1 end
     local ok, price, listed, age = pcall(source.price, item)
     if not ok then return false end
     if price == false then return true, false end
@@ -97,16 +110,18 @@ function Sources.price(source, item)
     return true, math.floor(price), listed, age
 end
 
--- The first with a price for one of these items; without any the first of all. known: the one that has told prices of this farm: it stays.
-local function choose(items, known)
+local function has(list, one) for _, other in ipairs(list) do if one == other then return one end end end
+-- The first with a price for one of these items; without any the last one, or the first of all. known: the one that has told prices of this farm: it stays.
+local function choose(items, known, last)
     local list = usable()
-    for _, one in ipairs(list) do if one == known then return one end end
+    if has(list, known) then return known end
     for _, one in ipairs(#list > 1 and list or {}) do
         for _, item in ipairs(items) do
+            if one.estimate and spent() >= FEW then break end
             if not item.unsellable and select(2, Sources.price(one, item.link)) then return one end
         end
     end
-    return list[1]
+    return has(list, last) or list[1]
 end
 
 -- Settles who tells the prices of a farm, as things are now, in farm.source (nil for Auctionator) and farm.noAH (nobody). Two addons do not mean the same by a price: true when it is another one
@@ -114,7 +129,7 @@ end
 function Sources.settle(farm, new)
     local was, known = Sources.of(farm), nil
     for _, item in ipairs(farm.items) do known = known or item.ah and was end
-    local source = choose(new and { new } or farm.items, known)
+    local source = choose(new and { new } or farm.items, known, new and was)
     farm.source, farm.noAH = source and source ~= AUCTIONATOR and source.key or nil, not source or nil
     if source and source == was then return false end
     for _, item in ipairs(farm.items) do item.ah, item.age, item.usual, item.days, item.listed, item.base, item.de = nil end

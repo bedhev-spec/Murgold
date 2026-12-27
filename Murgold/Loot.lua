@@ -18,6 +18,35 @@ local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
+local function read(item, farm) -- after an error the other items still get theirs
+    local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
+    return there or not ok
+end
+-- In one go, or over several frames when each price is computed.
+local function pass(farm, list, done)
+    local missing = {}
+    local function part(first)
+        for i = first, #list do
+            if Sources.full(farm, list[i]) then
+                Run.changed(farm)
+                return C_Timer.After(0, function() part(i) end)
+            end
+            if not read(list[i], farm) then missing[#missing + 1] = list[i] end
+        end
+        Run.changed(farm)
+        if done then done(missing) end
+    end
+    part(1)
+end
+-- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
+function Loot.price(farm, wanted)
+    local list = {}
+    for _, item in ipairs(farm.items) do if wanted(item) then list[#list + 1] = item end end
+    pass(farm, list, function(missing)
+        if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
+    end)
+end
+
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
@@ -171,7 +200,7 @@ local function onLoot(text)
             local this = farm.items[item]
             if not this.vendor then
                 local all = not old and Sources.settle(farm, this)
-                for _, one in ipairs(farm.items) do if all or one == this then Prices.read(one, farm) end end
+                if all or Sources.full(farm, this) then Loot.price(farm, function(one) return all or one == this end) else Prices.read(this, farm) end
             end
             return add(key, guid, item, n, old)
         end

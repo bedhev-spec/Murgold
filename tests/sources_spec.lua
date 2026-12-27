@@ -15,8 +15,12 @@ local function idof(item) return tonumber(tostring(item):match("item:(%d+)") or 
 C_Item.GetItemInfo = function(item) local g = goods[idof(item)]; if g and not g.away then return "Objet", link(idof(item), "Objet"), g[2], g[3], 1, "", "", 1, "", 1, g[5], g[1], 0, g[4] end end
 
 -- Each addon with its prices by id. asked: how many questions it had
-local asked, prices = {}, {}
-local function answer(name, item) asked[name] = (asked[name] or 0) + 1; return prices[name][idof(item)] end
+local asked, prices, frame, most = {}, {}, {}, 0 -- frame: { time, questions to Auctioneer }, most: in one frame
+local function answer(name, item)
+    asked[name] = (asked[name] or 0) + 1
+    if name == "Auc-Advanced" then frame = frame[1] == C.now and { C.now, frame[2] + 1 } or { C.now, 1 }; most = math.max(most, frame[2]) end
+    return prices[name][idof(item)]
+end
 local MAKE = {
     Auctionator = function() Auctionator = { API = { v1 = { GetAuctionPriceByItemLink = function(_, item) return answer("Auctionator", item) end, GetAuctionPriceByItemID = function(_, id) return answer("Auctionator", id) end, GetAuctionAgeByItemLink = function() return 2 end } },
         Constants = { DisenchantingProbability = { [4] = { [3] = { { 1, 65, 100, 1, SHARD } } } } } } end,
@@ -28,7 +32,7 @@ local GLOBAL = { Auctionator = "Auctionator", TradeSkillMaster = "TSM_API", ["Au
 local ORDER, KEY = { "Auctionator", "TradeSkillMaster", "Auc-Advanced", "ForeverProfiteer" }, { TradeSkillMaster = "tsm", ["Auc-Advanced"] = "auctioneer", ForeverProfiteer = "profiteer" }
 -- Only these addons, each with its prices.
 local function addons(list)
-    asked, prices, C.addons = {}, {}, {}
+    asked, prices, C.addons, most = {}, {}, {}, 0
     for folder, name in pairs(GLOBAL) do _G[name] = nil; if list[folder] then prices[folder], C.addons[folder] = list[folder], true; MAKE[folder]() end end
 end
 
@@ -121,15 +125,24 @@ addons({ Auctionator = { [SHARD] = 1000 }, TradeSkillMaster = { [21] = 5, [SHARD
 addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); login(); start(21); stop(); same(de(), "100 1 903 3000", "by the link of the material")
 addons({ Auctionator = {}, TradeSkillMaster = { [21] = 5, [SHARD] = 2000 } }); C.addons.Auctionator = nil; login(); start(21); stop(); same(de(), "", "a stand-in has none")
 
--- Auctioneer computes each price: never more than three items in one frame at Stop. The others all at once
+-- Auctioneer computes each price: never more than three questions in one frame. The others all at once
 for _, folder in ipairs(ORDER) do
     local list, ids = {}, {}; for id = 1, 10 do list[id], ids[id] = 100 + id, id end
-    addons({ [folder] = list }); login(); start((table.unpack or unpack)(ids)); for id = 1, 10 do list[id] = 200 + id end; asked = {}; farm = stop()
+    addons({ [folder] = list }); login(); start((table.unpack or unpack)(ids)); frames(9); for id = 1, 10 do list[id] = 200 + id end; asked = {}; farm = stop()
     if folder == "Auc-Advanced" then
         same(asked[folder], 3); same(told(farm), "auctioneer 201 202 203 104 105 106 107 108 109 110"); assert(T.chat[#T.chat]:find("farm terminé")); for i = 1, 3 do C.wait(.01); same(asked[folder], math.min(10, 3 + 3 * i)) end
     end
     same(told(farm), (KEY[folder] or "first") .. " 201 202 203 204 205 206 207 208 209 210"); same(ns.Run.totals(farm).ah, 1945, "the totals know"); C.wait(9); same(asked[folder], 10)
 end
+-- The same whatever the way: a lot of loot at once, a /reload, the setting, a new one that has prices, and Stop. With prices, and with none at all
+for _, first in ipairs({ "Auctionator", "ForeverProfiteer" }) do for _, priced in ipairs({ true, false }) do
+    local list, ids, want = {}, {}, ""; for id = 1, 19 do ids[id], want = id, want .. (priced and " " .. id + 100 or " -"); if priced then list[id] = id + 100 end end
+    addons({ [first] = {}, ["Auc-Advanced"] = list }); login(); start((table.unpack or unpack)(ids)); frames(20); local why = first .. ", " .. tostring(priced); local key = (priced or first == "ForeverProfiteer") and "auctioneer" or "first"
+    same(told(run()), key .. want, why); assert(most > 0 and most <= 3, most); reload(); frames(20); same(told(run()), key .. want, why); farm = stop(); frames(20); same(told(farm), key .. want, why); assert(most <= 3, most)
+    prices["Auc-Advanced"] = {}; C.wait(3); start((table.unpack or unpack)(ids)); frames(20); prices["Auc-Advanced"] = list; got(30); list[30] = 9; C.wait(1); got(31); list[31] = priced and 9 or nil; got(31); frames(30); assert(most <= 3, most); MurgoldDB.prices = "auctionator"; ns.Recorder.reprice(); frames(9); MurgoldDB.prices = "auctioneer"; ns.Recorder.reprice(); frames(20); same(told(run()):sub(1, 11 + #want - 1), "auctioneer" .. want, why); assert(most <= 3, most); stop(); frames(20); assert(most <= 3, most)
+end end
+-- The first price is told when this frame has no question left: the next items do not take the farm away from it
+addons({ Auctionator = {}, ["Auc-Advanced"] = { [3] = 103, [4] = 104, [5] = 105 } }); login(); start(1, 2, 3, 4, 5); frames(5); same(told(run()), "auctioneer - - 103 104 105"); assert(most <= 3, most); stop()
 -- A material that comes with two counts is one question
 addons({ Auctionator = {}, ["Auc-Advanced"] = { [21] = 5, [SHARD] = 3000 } }); Auctionator.Constants.DisenchantingProbability[4][3][1] = { 1, 65, 40, 1, SHARD, 60, 2, SHARD }; login(); start(21); asked = {}; stop(); same(asked["Auc-Advanced"], 2); same(de(), "40 1 903 3000 60 2 903 3000")
 -- A material that the client has not loaded is asked again a moment later, and never kept without its price

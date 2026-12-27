@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Sources, Prices, Run, Path, Loot, Wear, Offers = ns.Read, ns.Sources, ns.Prices, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
+local Read, Sources, Run, Path, Loot, Wear, Offers = ns.Read, ns.Sources, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -89,33 +89,10 @@ local function onBoss(id, name)
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
 end
 
-local function read(item, farm) -- after an error the other items still get theirs
-    local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
-    return there or not ok
-end
-local FEW = 3 -- items in one frame, when each price is computed
-local function pass(farm, list, done)
-    local missing, source = {}, Sources.of(farm)
-    local step = source and source.estimate and FEW or #list
-    local function part(first)
-        for i = first, math.min(first + step - 1, #list) do if not read(list[i], farm) then missing[#missing + 1] = list[i] end end
-        Run.changed(farm)
-        if first + step <= #list then C_Timer.After(0, function() part(first + step) end) elseif done then done(missing) end
-    end
-    part(1)
-end
--- The prices of the items that wanted(item) names. Those that the client has to fetch first are asked again a moment later.
-local function price(farm, wanted)
-    local list = {}
-    for _, item in ipairs(farm.items) do if wanted(item) then list[#list + 1] = item end end
-    pass(farm, list, function(missing)
-        if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
-    end)
-end
 -- The farm in progress: who tells its prices now, and those that miss. After a login, and when the player chooses another addon.
 local function refresh()
     Sources.settle(run)
-    price(run, function(item) return not run.noAH and not item.ah and not item.unsellable end)
+    Loot.price(run, function(item) return not run.noAH and not item.ah and not item.unsellable end)
 end
 function Recorder.reprice() if run then xpcall(refresh, CallErrorHandler) end end
 
@@ -209,7 +186,7 @@ function Recorder.stop()
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     done.enchanter = Read.enchanter()
     Sources.settle(done)
-    price(done, function() return true end)
+    Loot.price(done, function() return true end)
     say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
 end
 
