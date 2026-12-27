@@ -139,7 +139,9 @@ function SessionPage.one(c, low)
         y = y + 24
     else
         y = reasons(c, Blocks.graph(c, y, SessionPage.graph()), earned, spent)
+        local top = y
         y = sold(c, y, earned.auction or 0, 4, Sales.list({ of }, of.start))
+        low = low + y - top -- the list takes no place from the previous sessions
     end
     for index, farm in ipairs(Sessions.farms(of)) do mine[index] = farm.run end
     if #mine > 0 then y = farms(c, y, L("Farms of this session"), mine) end

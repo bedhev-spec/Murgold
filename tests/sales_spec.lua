@@ -107,6 +107,9 @@ local rows, order, total, last = look(two); same(order, "Lin, Runes"); same(rows
 same(rows.Lin[3], ns.Blocks.WIDTH); assert(math.abs(rows.Runes[3] / rows.Lin[3] - .5) < .01, "the bar is its part of the best one")
 -- A damaged save without the gold of its sales: no last line, no error
 two.days[key(two.start + 60)].earned.auction = nil; rows, order, total, last = look(two); same(order, "Lin, Runes"); same(last, nil); same(#C.reported, 0); two.days[key(two.start + 60)].earned.auction = 5900
+-- Nothing left after the items: no last line. The previous sessions keep their place under the list
+two.days[key(two.start + 60)].earned.auction = 5700; rows, order, total, last = look(two); same(total, money(5700)); same(last, nil); two.days[key(two.start + 60)].earned.auction = 5900
+look(five); assert(T.at("Sessions précédentes")[2] > T.at("Vendu à l'HV")[2])
 -- Four lines in one session, eight over all of them; then how many more
 rows, order, total, last = look(five); same(order, "Lin, Runes, Robe de la chouette, Perle"); same(rows.Lin[1], money(7600)); assert(has("× 20")); same(total, money(FIVE)); same(last[1], "1 autre, cautions rendues"); same(last[2], money(FIVE - (4000 * 2 + 3000 + 2000 + 1000) * .95))
 C.press("Toutes ses sessions"); rows, order, total, last = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); same(rows.Lin[1], money(3800 * 3)); same(last[1], "Cautions rendues"); same(total, money(ns.Purse.sum(State.history.earned) - 15)); assert(not has("A"), "of another character")
