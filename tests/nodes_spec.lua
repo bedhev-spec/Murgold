@@ -71,7 +71,7 @@ local lockdown = InCombatLockdown; InCombatLockdown = function() error("for noth
 -- Chosen on the page, that says what it changes
 local CARD = "Montrer une image sur les plantes et les minerais"
 local function choose(on) C.press(CARD); same(MurgoldDB.nodes, on or nil) end
-ns.open("opts"); assert(has("Au%-dessus du plus proche, à quelques mètres%. Tant que c'est coché, .*") and has(".*touche d'interaction.*") and has(".*Tes réglages reviennent ensuite%."))
+ns.open("opts"); local OURS = "À quelques mètres%. Active la touche d'interaction du jeu tant que c'est coché%."; assert(has(OURS))
 choose(true); same(values(), SET); same(temporary(), 4, "the one that was already high enough is left alone")
 for _, name in ipairs(NAMES) do assert(own[name] == ({ SoftTargetInteract = "1", SoftTargetInteractRange = "10", SoftTargetInteractArc = "0", SoftTargetIconGameObject = "0", SoftTargetIconInteract = "1" })[name], name) end
 same(values(), SET); choose(false); same(values(), DEFAULT); same(temporary(), 0)
@@ -122,27 +122,26 @@ temp = { SoftTargetInteract = "1", SoftTargetInteractRange = "20", SoftTargetInt
 MurgoldDB.nodes, style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal()); C_InputInterfaceStyle = nil
 
 -- Blackthornes_Farmer shows its own: Murgold keeps out, and says so
-local THEIRS = "Blackthornes_Farmer change déjà ces réglages du jeu :"
+local THEIRS = "Blackthornes_Farmer règle déjà cette touche : Murgold ne montre rien%."
 for _, one in ipairs({ { true, {} }, { true, { nodeSparkle = true } }, { true, { nodeSparkle = false, lootBeacon = true } }, { true, { nodeSparkle = false, oneKeyFishing = true } }, { false, { nodeSparkle = false } }, { false, { nodeSparkle = false, lootBeacon = false } }, { false, nil } }) do
     BlackthornesFarmer, BlackthornesFarmerDB = {}, one[2]; start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); pick(HERB); ns.open("opts")
-    same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has(".*Tant que c'est coché.*"), not one[1])
+    same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has(OURS), not one[1])
 end
 -- Its card is grey then and takes no click: the choice is kept
 do
     local function tint() return table.concat(select(3, C.find(CARD)).tint, " ", 1, 3) end
     local function is(name) same(tint(), table.concat(ns.Skin.color[name], " ", 1, 3)) end
-    local tall = C.box(T.card(CARD))[4]
     for _, choice in ipairs({ false, true }) do
         choose(choice); assert(T.checked(CARD) == choice); is("option"); BlackthornesFarmerDB = { nodeSparkle = true }; ns.Window.draw()
-        same(T.checked(CARD), choice); is("muted"); assert(has("Murgold ne montre rien, pour ne pas le gêner%.")); local grey; C.each(function(w) grey = grey or w.kind == "Line" and math.abs(w.color[1] - 0x88 / 255) < .01 end, T.card(CARD)); same(grey or false, choice, "a grey check"); assert(C.box(T.card(CARD))[4] < tall, "as high as its lines"); C.press(CARD); same(MurgoldDB.nodes, choice or nil); same(T.checked(CARD), choice)
-        BlackthornesFarmerDB = nil; ns.Window.draw(); same(T.checked(CARD), choice); is("option"); same(C.box(T.card(CARD))[4], tall)
+        same(T.checked(CARD), choice); is("muted"); assert(has(THEIRS) and not has(OURS)); local grey; C.each(function(w) grey = grey or w.kind == "Line" and math.abs(w.color[1] - 0x88 / 255) < .01 end, T.card(CARD)); same(grey or false, choice, "a grey check"); C.press(CARD); same(MurgoldDB.nodes, choice or nil); same(T.checked(CARD), choice)
+        BlackthornesFarmerDB = nil; ns.Window.draw(); same(T.checked(CARD), choice); is("option"); assert(has(OURS) and not has(THEIRS))
     end
     C.wait(3); pick(HERB)
 end
 -- Told to during the game: the next thing that is picked is theirs, and the settings are given back
 assert(medal()); BlackthornesFarmerDB = { nodeSparkle = true }; pick(HERB); assert(not medal()); same(values(), DEFAULT)
 -- And no longer: the page that says so also does it
-C.escape(); BlackthornesFarmerDB = { nodeSparkle = false }; C.wait(5); same(values(), DEFAULT); ns.open("opts"); assert(has(".*Tant que c'est coché.*")); same(values(), SET); pick(HERB); assert(medal()); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
+C.escape(); BlackthornesFarmerDB = { nodeSparkle = false }; C.wait(5); same(values(), DEFAULT); ns.open("opts"); assert(has(OURS)); same(values(), SET); pick(HERB); assert(medal()); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
 
 -- BetterFishing: its own values for the time of a cast, then what it read when it was loaded. What a written value does under a temporary one is not known:
 -- it stays below it, or takes its place

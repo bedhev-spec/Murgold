@@ -54,8 +54,8 @@ C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), 
 assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))
 MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
--- The last line of the page stays above the bottom line of the window
-local low, whole = T.at(".*Tes réglages reviennent ensuite%."), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
+-- The last card of the page stays above the bottom line of the window
+local low, whole = C.box(card(PICTURE)), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
 
 -- The question at a dungeon: asked unless told not to
 assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not checked(QUIET)); open(); assert(not checked(QUIET))
