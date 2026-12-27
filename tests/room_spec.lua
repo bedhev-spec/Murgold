@@ -109,7 +109,7 @@ local function tour(language, theme)
         one.link = T.link(30 + i, "Heaume", "0070dd"); gear[i] = one; for _, v in ipairs({ 60 * i, 1, i, i }) do taken[#taken + 1] = v end
     end
     open(keep(17, 1.5, { items = gear, ev = taken, enchanter = false }), "compare"); see("compare"); press("See the chances"); see("chances"); press("Back"); C.wait(1)
-    for _, one in ipairs(gear) do one.de = {} end; MurgoldDB.runs[#MurgoldDB.runs].source = "auctioneer"; ns.Window.draw(); assert(C.find(L("No chances known: they come from Auctionator."))); see("compare, no chances"); press("See the chances"); see("chances, none"); press("Back"); C.wait(1)
+    for _, one in ipairs(gear) do one.de = {} end; MurgoldDB.runs[#MurgoldDB.runs].source = "auctioneer"; C.addons.Auctionator = nil; ns.Window.draw(); assert(C.find(L("No chances known: they come from Auctionator."))); see("compare, no chances"); press("See the chances"); see("chances, none"); C.addons.Auctionator = true; press("Back"); C.wait(1)
     for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")

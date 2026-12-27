@@ -24,9 +24,9 @@ local function warning(c, x, y, width, size, text)
     return y + 52
 end
 
--- The chances come from Auctionator only, whatever addon tells the prices: says so in place of text when it could not tell any.
+-- The chances come from Auctionator only, whatever addon tells the prices: says so in place of text when it is not there and could not tell any.
 local function about(list, text)
-    if not State.run.source then return text end
+    if not State.run.source or ns.Sources.hasChances() then return text end
     for _, one in ipairs(list) do if one.guess.note ~= "unknown" then return text end end
     return L("No chances known: they come from Auctionator.")
 end
@@ -81,11 +81,12 @@ local ROW = 50
 ComparePage.TOP = 165 -- of the lines
 local KEY = Blocks.key({ { "loss", L("less than selling"), true, .8 }, { "gain", L("more"), true } })
 
-function ComparePage.head(c)
+-- list: of Compare.items.
+function ComparePage.head(c, list)
     local run = State.run
     local title = c:text(Text.place(run.place), LEFT, 31, 25, "page")
     c:text(L("Sell or disenchant?") .. " · " .. Text.when(run.start), LEFT + 14 + title:GetStringWidth(), 33, 14, "caption")
-    warning(c, LEFT, 76, WIDE, 14, about(Compare.items(run) or {}, L("The result is never guaranteed: you can get the material that is worth less. Never counted in your gold.")))
+    warning(c, LEFT, 76, WIDE, 14, about(list, L("The result is never guaranteed: you can get the material that is worth less. Never counted in your gold.")))
     c:text(L("Item"), LEFT, 150, 13, "column")
     for i, text in ipairs({ L("Auction house"), L("Vendor"), L("Disenchant?") }) do c:text(text, LEFT + PAGE[i], 150, 13, i == 3 and "guess" or "column", "RIGHT") end
     KEY(c, LEFT + WIDE, 150)
@@ -104,9 +105,9 @@ end
 
 local NOTES = { unknown = L("Its chances are not known"), price = L("A material has no AH price"), close = L("Too close to risk it"), bound = L("Bound, and this character has no Enchanting") }
 -- The lines, in a part that scrolls. Returns how high they are.
-function ComparePage.rows(c)
+function ComparePage.rows(c, list)
     local y = 0
-    for _, one in ipairs(Compare.items(State.run) or {}) do
+    for _, one in ipairs(list) do
         local g, middle = one.guess, y + ROW / 2
         c:rect(0, y, WIDE, 1, "rule")
         Blocks.picture(c, one.item, 0, middle - 16, 32)

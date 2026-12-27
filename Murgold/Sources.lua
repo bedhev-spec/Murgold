@@ -78,6 +78,8 @@ local function usable()
     for _, one in ipairs(LIST) do if (not chosen or one == chosen) and there(one) then list[#list + 1] = one end end
     return list
 end
+-- Whether the chances of a disenchant are there: only Auctionator knows them.
+function Sources.hasChances() return there(AUCTIONATOR) end
 -- The first that can be used now, with the choice of the player, or nil: no auction prices.
 function Sources.now() return usable()[1] end
 

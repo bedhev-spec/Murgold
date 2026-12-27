@@ -26,9 +26,9 @@ function Large.draw()
     back.text:SetText(compare and L("Back") or L("Shrink"))
     part:SetShown(compare)
     if compare then
-        canvas:draw(ComparePage.head)
-        local tall
-        rows:draw(function(c) tall = ComparePage.rows(c) end)
+        local list, tall = ns.Compare.items(State.run) or {}, nil
+        canvas:draw(function(c) ComparePage.head(c, list) end)
+        rows:draw(function(c) tall = ComparePage.rows(c, list) end)
         view:Fit(tall)
         if shown ~= State.run then view:Top() end
         shown = State.run
