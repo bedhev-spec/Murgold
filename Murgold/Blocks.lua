@@ -157,7 +157,7 @@ function Blocks.finds(c, y, title, unit, list, most, none)
     return y + 24
 end
 
--- Who gave gold, as in Finds.sources: a boss with its dragon and the pictures of its three best finds. share: as in Blocks.row. Returns the y below.
+-- Who gave gold, as in Finds.sources: a boss or a rare with its dragon and the pictures of its three best finds. share: as in Blocks.row. Returns the y below.
 function Blocks.source(c, y, one, share)
     c:rect(0, y, math.max(1, WIDTH * share), 22, "ah", 0, .32)
     local gold = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 11, 14, "text", "RIGHT")
@@ -168,10 +168,12 @@ function Blocks.source(c, y, one, share)
         Blocks.picture(c, finds[i], right, y + 1, 20)
     end
     if one.boss then
-        c:badge(3, y + 2, 18)
+        c:badge(3, y + 2, 18, one.rare)
         left = 23
     end
-    Blocks.named(c, one.name or "Autre", one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
+    local count = one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil
+    if one.rare then count = "rare" .. (count and " " .. count or "") end
+    Blocks.named(c, one.name or "Autre", count, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
     local click = one.npc and function() State.set("mob", one.npc) end
     local tip = one.boss and #one.items == 0 and "Aucun butin noté pour ce boss." or nil
     if click or tip then c:area(0, y, WIDTH, 22, click, tip) end

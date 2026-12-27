@@ -162,6 +162,9 @@ page("Tous les personnages", "Par personnage", "Jaina Portvaillant")
 page("Réglages", "Modern")
 same(ns.Skin.theme, "modern", "the choices of the player are kept")
 
+-- A save from before the rares: none is known.
+assert(next(MurgoldDB.rare) == nil)
+
 -- Looking changes nothing.
 local first = old()
 first.sessions[3] = first.open["Player-1"]

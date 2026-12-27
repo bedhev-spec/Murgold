@@ -62,6 +62,22 @@ do
     local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); same(select(2, ns.Finds.story(beast, 9)), 700); C_Item.GetItemInfoInstant = info
 end
 
+-- A rare is told like a boss, once, with all its corpses gave and from its first loot; without its hide, and not when it was the boss
+MurgoldDB.rare[7272] = true
+do
+    local ev = { 10, TRASH, 0, 5, 20, TRASH, 1, 1, 510, HEROD, 0, 7, 900, TRASH, 2, 1, 950, OTHER, 0, 3 }
+    local list = ns.Finds.bosses(run({ herod(500, "Hérode") }, { 2, 1, 1 }, ev)); same(#list, 2); local rare = list[2]; same(rare.rare, true); same(rare.name, "Zombie"); same(rare.t, 10); same(rare.kills, 2); same(rare.ah, 5 + 95000 + 700); same(#rare.items, 3); same(list[1].rare, nil)
+    same(who({ herod(500, "Hérode") }, { 2, 1, 1 }, ev), "*Zombie x2 95705 3 7272, *Hérode x1 7 1 3975, Chef x1 3 0 4543"); same(ns.Finds.sources(run({}, { 2, 1, 1 }, ev))[1].rare, true)
+    local rows, rest = ns.Finds.story(run({ herod(500, "Hérode") }, { 2, 1, 1 }, ev), 9); same(#rows, 2, "its items are not told again"); same(rows[1].boss.rare, true); same(rows[2].boss.name, "Hérode"); same(rest, 3)
+    local one = run({}, { 1, 0, 0 }, { 10, TRASH, 1, 1 }); local _, both = ns.Finds.together({ one, one }); same(#both, 1); same(both[1].rare, true); same(both[1].kills, 2)
+    same(#ns.Finds.bosses(run({}, { 1, 0, 0 }, { 10, HEROD, 0, 1 })), 0, "nothing noted for it"); MurgoldDB.rare[3975] = true; same(#ns.Finds.bosses(run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 7 })), 1, "the boss")
+    -- On both pages: the silver dragon and the word, the gold one for the boss
+    MurgoldDB.rare[3975] = nil; local farm_ = run({ herod(500, "Hérode") }, { 2, 1, 1 }, ev); MurgoldDB.runs = { farm_ }; ns.open(); ns.State.farm(farm_)
+    local function dragons() local out = {}; C.each(function(w) if w.kind == "Texture" and w.atlas and w.atlas:find("icon%-elite") and w.sub ~= 9 then out[#out + 1] = { C.box(w)[2], w.atlas:match("%a+$") } end end, MurgoldWindow); table.sort(out, function(a, b) return a[1] < b[1] end); for i, one in ipairs(out) do out[i] = one[2] end return table.concat(out, " ") end
+    C.press("Résumé"); assert(C.line("Zombie rare") and not C.line("Hérode rare")); same(dragons(), "gold silver gold", "the graph, then the story"); C.press("Butin"); assert(C.line("Zombie rare × 2") and not C.line("Hérode rare")); same(dragons(), "silver gold"); C.escape()
+end
+MurgoldDB.rare[7272] = nil
+
 -- On the page: at most ten lines, but every boss. His loot is on the line, his name opens his page
 do
     local boss, from, ev = {}, {}, {}

@@ -86,12 +86,12 @@ function Canvas:icon(file, x, y, size, tint)
     icon:SetTexture(file)
 end
 
--- The dragon of the game's nameplates: gold for a boss.
+-- The dragon of the game's nameplates: gold for a boss, silver for a rare.
 local function newBadge(frame) return frame:CreateTexture(nil, "OVERLAY") end
-function Canvas:badge(x, y, size)
+function Canvas:badge(x, y, size, rare)
     local badge = self:take("badge", newBadge, x, y)
     badge:SetSize(size, size)
-    badge:SetAtlas("nameplates-icon-elite-gold")
+    badge:SetAtlas(rare and "nameplates-icon-elite-silver" or "nameplates-icon-elite-gold")
 end
 
 -- An empty place: dashes around it.

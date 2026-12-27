@@ -124,14 +124,15 @@ local rich = farm(7, "Riche", "world", 1, 3600, { zones = { [1446] = 300, [1449]
 for i = 1, 5 do rich.items[i] = { link = T.link(20 + i, "Trouvaille " .. i), vendor = i * 1000 }; for _, v in ipairs({ i == 5 and 200 or 100, 1, i, 1 }) do rich.ev[#rich.ev + 1] = v end end
 rich.items[6] = { link = T.link(30, "Ailleurs"), vendor = 4500 }; for _, v in ipairs({ 450, 1, 6, 1 }) do rich.ev[#rich.ev + 1] = v end
 local spots, most, best = ns.Finds.places(rich, 1446); same(#spots, 2); same(spots[1][3], 400 + 10000); same(spots[2][3], 5000); same(most, 10400)
-same(#best, 2, "the third one is on the other map"); same(best[1][3].item, rich.items[4]); same(best[2][3].item, rich.items[5]); same(best[2][1] .. " " .. best[2][2], "9900 9900")
+same(#best, 2, "the third one is on the other map"); same(best[1][3].item, rich.items[5]); same(best[2][3].item, rich.items[4]); same(best[1][1] .. " " .. best[1][2], "9900 9900")
+MurgoldDB.rare[8127] = true; same(#select(3, ns.Finds.places(rich, 1446)), 2, "what a rare left is on the map too"); MurgoldDB.rare[8127] = nil
 MurgoldDB.runs[#MurgoldDB.runs + 1] = rich; ns.State.farm(rich); C.press("Butin"); C.press("Tanaris 5 min"); local ground = C.box(map())
 local function pins() local list = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 6 and C.box(w)[3] == 22 and C.box(w)[4] == 22 and C.box(w)[2] < ground[2] + ground[4] then list[#list + 1] = C.box(w) end end, map()); return list end
 local list = pins(); same(#list, 2); for i, pin in ipairs(list) do
     assert(pin[1] >= ground[1] and pin[2] >= ground[2] and pin[1] + 22 <= ground[1] + ground[3] and pin[2] + 22 <= ground[2] + ground[4], "inside the map"); assert(i == 1 or math.abs(pin[1] - list[1][1]) >= 22 or math.abs(pin[2] - list[1][2]) >= 22)
     for _, word in ipairs({ "Départ", "Sortie" }) do local b = T.at(word); assert(pin[1] >= b[1] + b[3] or pin[1] + 22 <= b[1] or pin[2] >= b[2] + b[4] or pin[2] + 22 <= b[2], word) end
 end
-C.move(list[1][1] + 11, list[1][2] + 11); same(tooltip(), "[Trouvaille 4] | 01:40 · 40s")
+C.move(list[1][1] + 11, list[1][2] + 11); same(tooltip(), "[Trouvaille 5] | 03:20 · 50s")
 -- A price that changes and a new loot are drawn, without a move
 ns.Run.swap(rich, rich.items[1]); local reads = 0; local lines_ = Path.lines; Path.lines = function(...) reads = reads + 1; return lines_(...) end; ns.Window.draw(); same(reads, 1); ns.Window.draw(); same(reads, 1); ns.Run.add(rich, 500, 1, 0, 5); ns.Window.draw(); same(reads, 2); Path.lines = lines_
 table.remove(MurgoldDB.runs)

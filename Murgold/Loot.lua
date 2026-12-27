@@ -104,7 +104,10 @@ local function readWindow()
             if guid and not seen[guid] then
                 seen[guid] = true
                 local _, id = Read.source(guid)
-                if id then Read.npcName(id, guid) end -- learned now, while the corpse is there
+                if id then -- learned now, while the corpse is there
+                    Read.npcName(id, guid)
+                    Read.learnRare(id, guid)
+                end
             end
         end
         -- With no readable source, the money line counts it: a second look or a container must add nothing.

@@ -67,12 +67,12 @@ local function moment(c, y, one, share)
     c:rect(LEFT - 5, y, math.max(1, (WIDTH - LEFT + 5) * share), 31, "ah", 0, .28)
     c:text(Text.duration(one.t), 0, y + 16, 12, "muted")
     local gold, x = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 9, 14, "text", "RIGHT"), LEFT
-    if best then Blocks.picture(c, best.item, 44, y, 31) else c:badge(45, y + 2, 28) end
+    if best then Blocks.picture(c, best.item, 44, y, 31) else c:badge(45, y + 2, 28, boss.rare) end
     if boss and best then
-        c:badge(x - 2, y - 1, 18)
+        c:badge(x - 2, y - 1, 18, boss.rare)
         x = x + 18
     end
-    Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or "Autre", nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
+    Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or "Autre", boss and boss.rare and "rare" or nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
     if best then
         local name, count = Blocks.words(best)
         local more = #finds > 1 and "et " .. #finds - 1 .. (#finds > 2 and " autres" or " autre")
@@ -170,7 +170,7 @@ local function rows(c, y, part)
     return y
 end
 
-local LINES = 10 -- of enemies and bosses together; a boss is never left out
+local LINES = 10 -- of enemies and bosses together; a boss or a rare is never left out
 local function sources(c, y)
     local list, left = Finds.sources(State.run), LINES
     if #list == 0 then return y end

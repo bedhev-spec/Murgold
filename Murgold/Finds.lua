@@ -55,36 +55,50 @@ local function corpses(run)
     return source
 end
 
--- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, vendor, ah,
--- items = as Finds.items }. Its hide is not his: the player gathered it.
-function Finds.bosses(run)
-    local list, source = {}, corpses(run)
-    for index, boss in ipairs(run.boss) do
-        local one = { t = boss.t, id = boss.id, name = boss.name or NAMELESS, from = source[boss.id], vendor = 0, ah = 0 }
-        list[index] = one
-        local till = math.huge
-        for later = #run.boss, index + 1, -1 do if run.boss[later].id == boss.id then till = run.boss[later].t end end
-        local gave = {}
-        for i = 1, #run.ev, 4 do
-            local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
-            if one.from and one.from[run.ev[i + 1]] and t >= boss.t - BEFORE and t < till - BEFORE and not (item > 0 and Read.isHide(run.items[item].link)) then
-                local vendor, ah = Run.value(run, item, count)
-                add(gave, item, count, vendor, ah)
-                one.vendor, one.ah = one.vendor + vendor, one.ah + ah
-            end
+-- Adds what the sources of one gave between two times. Without the hide: the player gathered it.
+local function fill(run, one, since, till)
+    local gave = {}
+    one.vendor, one.ah = 0, 0
+    for i = 1, #run.ev, 4 do
+        local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
+        if one.from and one.from[run.ev[i + 1]] and t >= since and t < till and not (item > 0 and Read.isHide(run.items[item].link)) then
+            local vendor, ah = Run.value(run, item, count)
+            add(gave, item, count, vendor, ah)
+            one.t, one.vendor, one.ah = one.t or t, one.vendor + vendor, one.ah + ah
         end
-        one.items = Finds.items(run, { items = gave })
+    end
+    one.items = Finds.items(run, { items = gave })
+end
+
+-- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, vendor, ah,
+-- items = as Finds.items }. Then the rares, each once: rare = true, no id, kills = its corpses, t = of the first loot.
+function Finds.bosses(run)
+    local list, source, taken = {}, corpses(run), {}
+    for index, boss in ipairs(run.boss) do
+        local one, till = { t = boss.t, id = boss.id, name = boss.name or NAMELESS, from = source[boss.id], kills = 1 }, math.huge
+        for later = #run.boss, index + 1, -1 do if run.boss[later].id == boss.id then till = run.boss[later].t end end
+        fill(run, one, boss.t - BEFORE, till - BEFORE)
+        for from in pairs(one.from or {}) do taken[from] = true end
+        list[index] = one
+    end
+    for index, from in ipairs(run.from) do
+        if from.npc and MurgoldDB.rare[from.npc] and not taken[index] then
+            local one = { rare = true, name = Read.npcName(from.npc), from = { [index] = true }, kills = from.looted or 0 }
+            fill(run, one, -math.huge, math.huge)
+            if one.t then list[#list + 1] = one end
+        end
     end
     return list
 end
 
--- Who gave the gold, without what was gathered, the best first: { id (of a boss), name (nil when not known), npc, kills, ah, boss, items = what a boss left }. A boss killed twice is one line.
+-- Who gave the gold, without what was gathered, the best first: { id (of a boss), name (nil when not known), npc, kills, ah, boss (a rare too), rare, items = what a boss or a rare left }. A boss killed twice is one line.
 function Finds.sources(run)
     local list, by, theirs, _, rest = {}, {}, {}, ns.Gathered.split(run)
     for _, kill in ipairs(Finds.bosses(run)) do
-        local one = by[kill.id] or { id = kill.id, name = kill.name, kills = 0, ah = 0, boss = true, gave = {} }
-        if not by[kill.id] then by[kill.id], list[#list + 1] = one, one end
-        one.kills, one.ah = one.kills + 1, one.ah + kill.ah
+        local key = kill.id or kill
+        local one = by[key] or { id = kill.id, name = kill.name, kills = 0, ah = 0, boss = true, rare = kill.rare, gave = {} }
+        if not by[key] then by[key], list[#list + 1] = one, one end
+        one.kills, one.ah = one.kills + kill.kills, one.ah + kill.ah
         for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
         for index in pairs(kill.from or {}) do one.npc, theirs[index] = run.from[index].npc, true end
     end
@@ -112,7 +126,7 @@ function Finds.together(runs)
         for _, one in ipairs(Finds.items(run)) do Finds.add(items, one.item, one.count, one.ah) end
         for _, one in ipairs(Finds.sources(run)) do
             local key = one.id and "boss " .. one.id or one.npc or ""
-            local got = by[key] or { id = one.id, name = one.name, npc = one.npc, boss = one.boss, kills = 0, ah = 0, items = {} }
+            local got = by[key] or { id = one.id, name = one.name, npc = one.npc, boss = one.boss, rare = one.rare, kills = 0, ah = 0, items = {} }
             if not by[key] then by[key], sources[#sources + 1] = got, got end
             if got.name == NAMELESS then got.name = one.name end
             got.npc, got.kills, got.ah = got.npc or one.npc, got.kills + one.kills, got.ah + one.ah
@@ -127,17 +141,13 @@ end
 
 local ONCE, LEAST = 30, .02 -- the same item again within these seconds is one find; below this part of the farm, a find is not told
 
--- The farm in order of time: every boss, { t, ah, boss = as in Finds.bosses }, and the largest find of an item, { t, ah, item, count, from = its source },
--- no more than most of them. Second value: the gold of all the rest.
-function Finds.story(run, most)
-    local rows, finds, last, sum, told = {}, {}, {}, Run.totals(run), 0
-    for index, boss in ipairs(Finds.bosses(run)) do rows[index], told = { t = boss.t, ah = boss.ah, boss = boss }, told + boss.ah end
-    local bosses = #rows
+-- The largest find of each item, without those of some bosses, the best first and no more than most: { t, ah, item, count, from = its source }.
+local function largest(run, most, bosses)
+    local finds, last, sum = {}, {}, Run.totals(run)
     for i = 1, #run.ev, 4 do
         local t, from, item, count = run.ev[i], run.ev[i + 1], run.ev[i + 2], run.ev[i + 3]
         local mine = item > 0 and count > 0 and sum.items[item].count > 0 -- 0: it came out of a container
-        for index = 1, bosses do
-            local boss = rows[index].boss
+        for _, boss in ipairs(bosses) do
             if boss.from and boss.from[from] and t >= boss.t - BEFORE then mine = false end
         end
         if mine then
@@ -151,14 +161,22 @@ function Finds.story(run, most)
         end
     end
     table.sort(finds, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.t < b.t end)
-    local seen = {}
+    local list, seen = {}, {}
     for _, one in ipairs(finds) do
-        if #rows - bosses < most and not seen[one.item] and one.ah > sum.ah * LEAST then
-            seen[one.item], rows[#rows + 1], told = true, one, told + one.ah
-        end
+        if #list < most and not seen[one.item] and one.ah > sum.ah * LEAST then seen[one.item], list[#list + 1] = true, one end
     end
+    return list
+end
+
+-- The farm in order of time: every boss and rare, { t, ah, boss = as in Finds.bosses }, and the largest finds of the others, as above.
+-- Second value: the gold of all the rest.
+function Finds.story(run, most)
+    local bosses, rest = Finds.bosses(run), Run.totals(run).ah
+    local rows = largest(run, most, bosses)
+    for _, boss in ipairs(bosses) do rows[#rows + 1] = { t = boss.t, ah = boss.ah, boss = boss } end
+    for _, one in ipairs(rows) do rest = rest - one.ah end
     table.sort(rows, function(a, b) return a.t < b.t or a.t == b.t and a.ah > b.ah end)
-    return rows, sum.ah - told
+    return rows, rest
 end
 
 local NEAR = 350 -- parts of 10000: gold that fell closer than this is one place
@@ -178,9 +196,9 @@ function Finds.places(run, map)
         end
     end
     at = Path.walk(run)
-    for _, one in ipairs(Finds.story(run, 3)) do
+    for _, one in ipairs(largest(run, 3, {})) do
         local where, x, y = at(one.t)
-        if one.item and where == map then best[#best + 1] = { x, y, one } end
+        if where == map then best[#best + 1] = { x, y, one } end
     end
     return list, most, best
 end

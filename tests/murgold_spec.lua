@@ -51,7 +51,8 @@ function time() return clock + math.floor(now) end
 function GetMoney() return gold end
 function IsInGroup() return grouped end
 function IsFishingLoot() return fishing end
-function UnitGUID(unit) return unit == "player" and world.me or world.target end
+function UnitGUID(unit) if unit == "player" then return world.me elseif unit == "mouseover" then return world.mouse end; assert(unit == "target"); return world.target end
+function UnitClassification(unit) assert(UnitGUID(unit), unit); return world.class end
 function GetUnitName() return "Rexxar Mok'Nathal" end -- both name parts; UnitName may give the first only
 function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName end
 function IsInInstance() return world.kind ~= "none" end
@@ -412,5 +413,14 @@ local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scri
 press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click"); style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
+
+-- A rare: learned when its corpse is opened, if it is the target or under the mouse. Not from another creature, nor from an answer the game hides
+if not active() then rec() end; local many = 0
+local function opened(class, target, mouse)
+    many = many + 1; local guid = corpse(777, many); MurgoldDB.rare[777], world.class = nil, class; world.target, world.mouse = target and (target == true and guid or target), mouse and guid
+    open({ { id = 100, count = 1, from = { guid, 1 } } }); close(); world.target, world.mouse = nil, nil; return MurgoldDB.rare[777]
+end
+same(opened("rare", true), true); same(opened("rareelite", nil, true), true); same(opened("elite", true, true), nil); same(opened("rare"), nil); same(opened("rare", corpse(778, 1)), nil, "the target is another creature"); hidden.rare = true; same(opened("rare", true), nil, "hidden"); hidden.rare = nil
+MurgoldDB.rare[777] = true; load_(false); same(MurgoldDB.rare[777], true, "kept")
 
 print("ok")

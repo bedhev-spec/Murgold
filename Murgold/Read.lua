@@ -120,6 +120,14 @@ function Read.npcName(id, guid)
         or "Créature #" .. id
 end
 
+-- Is this creature a rare one? The game only tells it for a target, or what is under the mouse. Learned for good, as { [id] = true }.
+function Read.learnRare(id, guid)
+    for _, unit in ipairs({ "target", "mouseover" }) do
+        local kind = plain(UnitGUID(unit)) == guid and plain(UnitClassification(unit))
+        if kind == "rare" or kind == "rareelite" then MurgoldDB.rare[id] = true end
+    end
+end
+
 -- "dungeon" or "world", name, instance id.
 function Read.place()
     local name, kind, _, _, _, _, _, id = GetInstanceInfo()
