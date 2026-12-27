@@ -403,11 +403,16 @@ grouped = true; now = now + 10; before = total().vendor
 local function rise(copper) gold = gold + copper; fire("PLAYER_MONEY") end
 rise(222); coin(secret); coin(secret); same(total().vendor, before + 222, "gold, then two lines"); now = now + 3; rise(50); same(total().vendor, before + 222, "too late")
 now = now + 10; coin(secret); rise(111); rise(70); same(total().vendor, before + 333, "line, then two changes"); grouped = false
--- An error while the prices are read at Stop does not lose the farm
+-- An error while the prices are read at Stop is told, and does not lose the farm nor the end of Stop
 local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
-C_Item.GetItemInfo = function() error("client") end; assert(not pcall(rec)); C_Item.GetItemInfo = info
+local handler, told = CallErrorHandler, 0; CallErrorHandler = function() told = told + 1 end; chat = {}; C_Item.GetItemInfo = function() error("client") end; rec(); C_Item.GetItemInfo, CallErrorHandler = info, handler; assert(told > 0 and chat[#chat]:find("farm terminé"))
 same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
 
+-- A name learned from a corpse shows also in the finished farms; one that is known changes nothing there
+do
+    rec(); local past = ns.Run.past; MurgoldDB.npc[7011] = nil; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Run.past, past + 1)
+    now = now + 5; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Run.past, past + 1); world.target = nil; now = now + 5; rec(); table.remove(MurgoldDB.runs)
+end
 -- Auctionator fails at Stop: the prices known so far stay
 local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
 rec(); open({ { id = 4306, count = 1, from = { corpse(1, 9), 1 } } }); got(4306); close(); shop.GetAuctionPriceByItemLink = function() error("broken") end; local known = active().items[1].ah; assert(known); rec(); same(last().items[1].ah, known); same(last().noAH, nil);
