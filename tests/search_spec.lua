@@ -35,6 +35,7 @@ for _, key in ipairs({ "Escape", "Enter" }) do into("jaina"); C.key(key); same(C
 into("jaina"); C.key("Escape"); C.escape(); assert(not MurgoldWindow:IsShown()); SlashCmdList.MURGOLD(""); assert(has("13 sessions") and has(CHARACTER)); same(field():GetText(), "")
 -- A click anywhere else gives the keys back to the game, on a row too: the row is chosen
 into("jaina"); C.press("Jaina Portvaillant"); same(C.focus, nil); same(State.ses.who, "Jaina Portvaillant"); assert(has("9 sessions")); into(); C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); assert(field():HasFocus(), "a click in the field"); C.mouse = { 5, 5 }; C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); same(C.focus, nil, "in the world")
+into(); C.fire("PLAYER_REGEN_DISABLED"); same(C.focus, nil, "a fight, with the mouse on the field"); into(); field().IsMouseOver = function() return "hidden" end; issecretvalue = function(v) return v == "hidden" end; C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); same(C.focus, nil, "the game hides where the mouse is"); field().IsMouseOver = nil; issecretvalue = function() return false end; same(next(field().events), nil, "it listens only while it has the keys")
 -- So does all that hides the field, and the question before a delete
 for _, away in ipairs({ function() State.set("ask", true) end, function() State.set("page", "opts") end, function() State.set("page", "ses"); State.set("sesTab", "days"); State.grow() end, function() MurgoldWindow:Hide() end }) do
     into(); assert(C.focus); away(); same(C.focus, nil); C.wait(1); State.big, State.ask = false, false; MurgoldWindow:Show(); State.set("page", "ses")
@@ -50,6 +51,8 @@ C.press("Donjons"); assert(has(DUNGEON) and not has(CHARACTER) and has("1 sur 2"
 C.press("Sessions"); same(field():GetText(), "jaina"); assert(has("9 sessions")); C.press("Ennemis"); same(field(), nil); C.press("Donjons"); same(field():GetText(), "ZUL"); same(#names(), 2); field():SetText("ecarl"); same(table.concat(names(), ","), "Monastère écarlate"); field():SetText("xx"); assert(has("Aucun donjon trouvé."))
 -- From a farm to its dungeon: the search is emptied only when it hides that dungeon, and the list is on its page
 State.farm(MurgoldDB.runs[1]); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); same(State.find.places, nil); same(field():GetText(), ""); same(State.at, 2, "the least gold"); field():SetText("zul"); State.farm(MurgoldDB.runs[1]); State.set("place", ns.Run.spot(MurgoldDB.runs[2])); same(State.find.places, "zul"); same(field():GetText(), "zul"); same(State.at, 1)
+-- The chosen dungeon is gone and nothing is found: the detail shows one that is there
+field():SetText("xx"); State.place = "gone"; ns.Window.draw(); assert(ns.Dungeons.get(State.place) and has("Aucun donjon trouvé."))
 -- No dungeon at all is not a search that failed; the first one chosen is one that is found
 open(nil, function() MurgoldDB.runs = {}; ns.Run.changed(MurgoldDB.runs) end); C.press("Donjons"); assert(has("Aucun donjon%. Termine.*") and not has("Aucun donjon trouvé."))
 open(nil, function() State.find.places = "ulda" end); State.find.places = "ulda"; C.press("Donjons"); same(State.place, ns.Run.spot(MurgoldDB.runs[4]))

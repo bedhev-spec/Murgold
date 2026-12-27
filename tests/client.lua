@@ -171,7 +171,7 @@ function W:CreateFontString(name, layer, font)
     return w
 end
 function W:RegisterEvent(name) self.events[name] = true end
-function W:UnregisterEvent(name) self.events[name] = nil end
+function W:UnregisterAllEvents() self.events = {} end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)
     local before = self.scripts[name]

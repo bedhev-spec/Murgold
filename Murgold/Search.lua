@@ -1,6 +1,6 @@
 -- The search fields over the list: a character on the sessions, a dungeon on the dungeons. State keeps the words and filters the lists.
 local _, ns = ...
-local Skin, Controls, State = ns.Skin, ns.Controls, ns.State
+local Read, Skin, Controls, State = ns.Read, ns.Skin, ns.Controls, ns.State
 local Search = {}
 ns.Search = Search
 
@@ -43,8 +43,9 @@ local function field(frame, page, about)
     local hint, clear = Skin.label(box, 13, "muted"), clearer(box)
     hint:SetPoint("LEFT", 30, 0)
     hint:SetText(about)
+    local on = false
     local function look()
-        local on, empty = box:HasFocus(), box:GetText() == ""
+        local empty = box:GetText() == ""
         paint(on)
         hint:SetShown(empty and not on)
         clear:SetShown(not empty)
@@ -57,17 +58,21 @@ local function field(frame, page, about)
         box.words = words
         State.search(page, words)
     end)
-    -- A field that keeps the focus keeps the keys of the game: a click anywhere else gives them back.
+    -- A field that keeps the focus keeps the keys of the game: a click anywhere else and a fight give them back.
     box:SetScript("OnEditFocusGained", function()
+        on = true
         look()
         box:RegisterEvent("GLOBAL_MOUSE_DOWN")
+        box:RegisterEvent("PLAYER_REGEN_DISABLED")
     end)
     box:SetScript("OnEditFocusLost", function()
+        on = false
         look()
-        box:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+        box:UnregisterAllEvents()
     end)
-    box:SetScript("OnEvent", function() if not box:IsMouseOver() then box:ClearFocus() end end)
+    box:SetScript("OnEvent", function(_, event) if event ~= "GLOBAL_MOUSE_DOWN" or not Read.plain(box:IsMouseOver()) then box:ClearFocus() end end)
     for _, name in ipairs({ "OnEscapePressed", "OnEnterPressed", "OnHide" }) do box:SetScript(name, function() box:ClearFocus() end) end
+    box.look = look
     look()
     return box
 end
@@ -85,6 +90,7 @@ function Search.draw()
         if words ~= box.words then -- emptied from elsewhere. Not compared with the text: the client may tell a new letter a moment later
             box.words = words
             box:SetText(words)
+            box.look() -- the client may not tell a hidden field
         end
     end
 end

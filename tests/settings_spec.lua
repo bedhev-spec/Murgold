@@ -37,7 +37,7 @@ C.press("Modern"); open(); same(ns.Skin.art, ns.Modern); assert(chosen("Modern")
 local reloads, combat = 0, true; function ReloadUI() reloads = reloads + 1 end; function InCombatLockdown() return combat end
 local REFUSED = "Impossible en combat. Réessaie après."
 assert(not has("Recharger")); C.press("Modern"); assert(has("Recharger")); C.press("Recharger"); same(reloads, 0); assert(has(REFUSED) and not has(HINT) and has("Recharger"))
-C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
+C.press("Modern"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
 local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
 C.press("Forever"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
 MurgoldDB.theme = "ancien"; open(); assert(chosen("Forever") and not has(HINT), "a theme that no longer exists")

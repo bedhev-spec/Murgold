@@ -21,11 +21,16 @@ end
 
 -- The lines whose name has the words of the search in it.
 local NAMES = { ses = Text.who, places = function(one) return one.place end }
+local plain = {} -- few names, asked thousands of times
 local function found(page, list)
     local words = Text.plain(strtrim(State.find[page] or ""))
     if words == "" then return list end
     local some, name = {}, NAMES[page]
-    for _, one in ipairs(list) do if Text.plain(name(one)):find(words, 1, true) then some[#some + 1] = one end end
+    for _, one in ipairs(list) do
+        local of = name(one)
+        plain[of] = plain[of] or Text.plain(of)
+        if plain[of]:find(words, 1, true) then some[#some + 1] = one end
+    end
     return some
 end
 
