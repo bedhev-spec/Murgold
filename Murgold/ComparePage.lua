@@ -27,7 +27,7 @@ end
 local KINDS = { "ah", "vendor", "de" }
 local function amounts(c, y, size, ends, g, bet)
     for i, text in ipairs({ sale(g.ah), sale(g.vendor), bet and "~" .. bet or "—" }) do
-        local best, guess = g.best == KINDS[i], i == 3
+        local best, guess = g.best == KINDS[i] and text ~= "—", i == 3
         local label = c:number(text, ends[i], y, size, not best and "muted" or guess and "guess" or "text", "RIGHT")
         if best then
             local width = math.ceil(label:GetStringWidth()) + 12

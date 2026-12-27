@@ -54,6 +54,7 @@ C.move(at("Lame")[1] + 5, at("Lame")[2] + 5); same(tooltip(), "[Lame]", "the one
 -- Another farm keeps the tab, and says why it has nothing
 C.press("Uldaman"); assert(has("Enregistré avant l'arrivée de cette page%.") and not has(BET) and not has(SEE) and has(NEVER)); C.press("Zul'Farrak"); assert(has(BET)); C.press("Résumé"); assert(has("Or estimé avec HV") and not has(NEVER))
 for more, why in pairs({ [{ noAH = true }] = "Auctionator n'était pas chargé : pas de prix HV%.", [{ items = { item(1, "Tissu", {}) }, ev = events(1) }] = "Aucune arme ni armure à comparer dans ce farm%.", [{ items = {}, ev = { 60, 1, 0, 500 } }] = "Aucune arme ni armure à comparer dans ce farm%." }) do load_(more); C.press("Comparer"); assert(has(why), why); assert(not has(BET)) end
+load_({ items = { item(1, "Relique", { vendor = 0, unsellable = true, de = {} }) }, ev = events(1) }); C.press("Comparer"); same(beside("—", 1, select(3, C.find("Relique")).parent), "— | — | —"); same(lit("gain") .. lit("guess"), "", "nobody wants it"); same(#painted("gain", MurgoldWindow), 0)
 load_(); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Comparer"); assert(has("Farm en cours : compare après Stop farm%.") and not has(BET)); C.press("Stop farm"); assert(not has("Farm en cours : .*"))
 
 -- The page: over the list, with the chances of what may be worth a try, and the reason of the others
@@ -68,7 +69,7 @@ local whole = ns.Plot.BIG.width - 710; same(bars(), "gain " .. whole .. ", gain 
 local run = load_(); run.items[1].vendor = 3800; ns.Run.changed(run); C.press("Comparer"); C.press(SEE); assert(has("80 %%  19s à 38s") and has("20 %%  95s à 2g 85s")); same(bars(), ("loss %.0f, gain %d, gain %.0f"):format(whole * .8 - 1, whole, whole * .2))
 -- Back, Escape and the menu close it; the large graph is still the graph
 C.press(BACK); same(ns.State.big, false); assert(has(BET) and not has(BACK)); C.wait(1); C.press(SEE); C.escape(); assert(MurgoldWindow:IsShown() and not has(BACK) and has(SEE)); C.wait(1); C.press(SEE); C.press("Donjons"); assert(not has(BACK)); C.press("Tous les farms")
-C.press("Zul'Farrak"); C.press("Résumé"); ns.State.grow(); assert(has("Réduire") and not has(BACK) and not has(BET) and has("Or au cours du farm")); C.press("Réduire"); C.wait(1); C.press("Comparer"); C.press(SEE); assert(has(BACK) and not has("Réduire")); C.press(BACK)
+C.press("Zul'Farrak"); C.press("Résumé"); ns.State.grow(); assert(has("Réduire") and not has(BACK) and not has(BET) and has("Or au cours du farm") and not has("Devrait donner un éclat.*")); C.press("Réduire"); C.wait(1); C.press("Comparer"); C.press(SEE); assert(has(BACK) and not has("Réduire")); C.press(BACK)
 -- Many items: the lines scroll, and another farm starts at its top
 local list = {}; for i = 1, 14 do list[i] = item(i, "Objet " .. i, { vendor = 1000 * i, de = SHARD }) end
 run = load_({ items = list, ev = events(14) }); run.enchanter = false; for _, one in ipairs(list) do one.unsellable = true end; ns.Run.changed(run); C.press("Comparer"); C.press(SEE); local view; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Plot.BIG.width then view = w end end, MurgoldWindow)
