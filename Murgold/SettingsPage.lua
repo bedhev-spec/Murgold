@@ -47,7 +47,7 @@ function SettingsPage.draw()
             y = y + 32
             if group.field == "theme" then
                 local other = MurgoldDB.theme ~= Skin.theme
-                if other then reload:SetPoint("LEFT", c:text(refused and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.", 48, y, 14, "mark"), "RIGHT", 14, 0) end
+                if other then reload:SetPoint("LEFT", c:text(refused and InCombatLockdown() and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.", 48, y, 14, "mark"), "RIGHT", 14, 0) end
                 reload:SetShown(other)
             end
             y = y + 40
