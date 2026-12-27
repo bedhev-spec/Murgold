@@ -52,7 +52,7 @@ open(); assert(not checked(MINI) and not mini(), "after a login"); C.escape(); s
 C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), "back at once"); open(); assert(mini())
 -- The words at the right end as far from the edge of the card as those at the left start
 do
-    local left = T.at("Raccourcis")[1]; local _, _, words = C.find("Glisser", 1, MurgoldWindow); local pane = words.parent; while pane.w ~= 378 do pane = pane.parent end
+    local left = T.at("Raccourcis")[1]; local _, _, words = C.find("Glisser", 1, MurgoldWindow); local pane = words.parent; while pane.w ~= 418 do pane = pane.parent end
     pane = C.box(pane); local right = 0; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w:IsVisible() and C.box(w)[1] == left and w.w > 300 then right = C.box(w)[1] + w.w end end, MurgoldWindow)
     assert(right > 0 and right <= pane[1] + pane[3] - 10, right .. " of " .. pane[1] + pane[3])
 end

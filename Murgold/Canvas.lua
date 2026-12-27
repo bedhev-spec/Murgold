@@ -94,13 +94,13 @@ function Canvas:badge(x, y, size, rare)
     badge:SetAtlas(rare and "nameplates-icon-elite-silver" or "nameplates-icon-elite-gold")
 end
 
--- An empty place: dashes around it.
-function Canvas:dashes(x, y, width, height)
+-- Dashes around an empty place, or around a guess in its colour.
+function Canvas:dashes(x, y, width, height, name)
     for at = 0, width - 4, 7 do
-        for _, side in ipairs({ y, y + height - 1 }) do self:rect(x + at, side, 4, 1, "line", 0) end
+        for _, side in ipairs({ y, y + height - 1 }) do self:rect(x + at, side, 4, 1, name or "line", 1) end
     end
     for at = 0, height - 4, 7 do
-        for _, side in ipairs({ x, x + width - 1 }) do self:rect(side, y + at, 1, 4, "line", 0) end
+        for _, side in ipairs({ x, x + width - 1 }) do self:rect(side, y + at, 1, 4, name or "line", 1) end
     end
 end
 

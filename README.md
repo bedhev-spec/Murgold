@@ -35,6 +35,7 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 ## Find what pays
 
 - **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows where the gold came from, then each item and where it sells best.
+- **Compare**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and, when its chances are known, what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. This needs Auctionator, which knows the chances. Farms recorded with an older version have no values there.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
@@ -47,6 +48,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
+- **Compare selling and disenchanting** adds the Compare tab to each farm. It is on by default.
 - **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 

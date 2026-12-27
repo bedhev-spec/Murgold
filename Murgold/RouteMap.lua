@@ -9,7 +9,7 @@ local EDGE = 1
 local PIN = 22 -- the picture of a find
 local WIDE = WIDTH - 2 * EDGE
 local HIGH = WIDE * 2 / 3 -- of the whole picture of a zone: they are all 3 by 2
-local CLOSEST = 3 -- one pixel of the picture is one unit then, and two points of a route stand about 12 apart
+local CLOSEST = 3 -- one pixel of the picture is about one unit then, and two points of a route stand about 13 apart
 local MARGIN, NEAR = 18, 8 -- around the route; how near to the edge the route of a farm in progress may come
 local ROOM = 1.3 -- a farm in progress gets that much more, so its view seldom moves
 

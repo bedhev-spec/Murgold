@@ -35,6 +35,7 @@ Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, u
 ## Trouver ce qui rapporte
 
 - **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux.
+- **Comparer**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et, si ses chances sont connues, ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Il faut Auctionator, qui connaît les chances. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
 - **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
@@ -47,6 +48,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
+- **Comparer la vente et le désenchantement** ajoute l'onglet Comparer à chaque farm. C'est allumé par défaut.
 - **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. C'est allumé par défaut.
 - **Montrer une image sur les plantes et les minerais** affiche une image au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut ; la FAQ explique l'effet sur la touche d'interaction du jeu.
 

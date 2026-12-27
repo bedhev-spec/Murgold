@@ -27,7 +27,8 @@ local function make()
 end
 
 function PlaceArt.build(parent)
-    pane, box = parent, Skin.art.page.picture
+    local x, less, top = unpack(Skin.art.page.picture)
+    pane, box = parent, { x, Skin.SIDE - less, top }
     mask = pane:CreateMaskTexture()
     mask:SetTexture("Interface\\AddOns\\Murgold\\Media\\Fade", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetPoint("TOPLEFT", box[1], -box[3])

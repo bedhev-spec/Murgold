@@ -6,11 +6,12 @@ ns.Skin = Skin
 
 local color, code = Skin.color, {}
 local SHARED = { -- what stands for something in the graphs and on the map
-    record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
+Skin.SIDE = 418 -- width of the right side of the window: its texts, the graphs, the picture of a place and the settings follow
 
 -- "ffd100", or with how solid it is: "ffd10080".
 function Skin.rgb(hex)
@@ -96,7 +97,7 @@ end
 
 -- The client builds the letters of a font in a size when a text on the screen first asks for them, and that text can stay blank. So they are
 -- all drawn once at login, too faint to see. Hidden texts would build nothing.
-local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz0123456789\nÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœÄÖÜäöß +-#?!.,:;/%()'\"<>·…–—×‹›«»“”„"
+local LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz0123456789\nÀÂÇÈÉÊËÎÏÔÙÛÜŒàâçèéêëîïôùûüœÄÖÜäöß +-~#?!.,:;/%()'\"<>·…–—×‹›«»“”„"
 local function load()
     if not next(Skin.art.fonts) then return end
     local frame, drawn = CreateFrame("Frame", nil, UIParent), 0

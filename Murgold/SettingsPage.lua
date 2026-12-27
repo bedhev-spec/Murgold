@@ -1,11 +1,11 @@
--- The page of the player's choices, over the list and the detail: a card for each one, in two sections, and the version. At the right, what opens Murgold and starts a farm.
+-- The page of the player's choices, over the list and the detail: a card for each one, in sections, and the version. At the right, what opens Murgold and starts a farm.
 local _, ns = ...
 local Read, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.Blocks, ns.State, ns.Nodes, ns.L
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
 local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
-local SIDE = 378 -- as wide as the detail
+local SIDE = Skin.SIDE
 local WORDS = SIDE - 49 -- of the shortcuts in it
 
 local function aboutNodes()
@@ -15,10 +15,12 @@ end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the line below the name. done: what to do after a choice.
 local THEME = { name = L("Theme"), field = "theme", about = L("Flat and dark, or like the game's windows.") }
+local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
+    { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local SECTIONS = {
     { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
-    { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
-        { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
+    { L("Farms"), { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Compare to each farm. Disenchanting is a bet: its result is never guaranteed.") } },
+    GAME,
 }
 local SHORTCUTS = {
     { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
@@ -161,7 +163,7 @@ function SettingsPage.draw()
     if not on then return end
     if MurgoldDB.nodes then Nodes.sync() end -- what Blackthornes_Farmer does may have changed: the page says what is true now
     version:SetText("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"))
-    SECTIONS[2].frame:SetShown(not Read.gamepad()) -- with a gamepad the question is never asked and the picture never shown
+    GAME.frame:SetShown(not Read.gamepad()) -- with a gamepad the question is never asked and the picture never shown
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]

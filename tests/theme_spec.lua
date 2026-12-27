@@ -56,21 +56,23 @@ local function tour(theme)
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
     next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
-    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 345 and w.layer ~= "BACKGROUND" and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
+    local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 385 and w.layer ~= "BACKGROUND" and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
     table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
     do -- the same room at both sides of the text, in the right part of the window
         local side, text, from = ns.Skin.art.page.side, C.box(select(3, C.find(".* à maintenant · .*"))), 6 + 184 + 686
         -- A closed tab has a plate of its own, a little apart from the open one
         local one, two = select(3, C.find("Cette session")).parent, select(3, C.find("Toutes ses sessions")).parent; same(C.box(two)[1] - C.box(one)[1] - C.box(one)[3], 4)
         if not theme then local function plate(b) for _, w in ipairs(b.kids) do if w.layer == "BACKGROUND" then return table.concat(w.color, " ") end end end; assert(plate(two) and plate(one) ~= plate(two)); local open, closed = plate(one), plate(two); C.press("Toutes ses sessions"); same(plate(two), open); same(plate(one), closed); C.press("Cette session") end
-        same(text[1] - win[1] - from, side[1] + side[3], "left"); assert(math.abs(378 - side[1] - side[3] - ns.Blocks.WIDTH - side[1] - side[3]) <= 3, "right")
+        same(text[1] - win[1] - from, side[1] + side[3], "left"); assert(math.abs(418 - side[1] - side[3] - ns.Blocks.WIDTH - side[1] - side[3]) <= 3, "right")
     end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
     C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
-    ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss"); C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
+    ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss")
+    local gear = MurgoldDB.runs[2]; gear.enchanter, gear.items[1].de, gear.items[3].de = true, {}, { 70, 1, 901, 100, 30, 1, 902, 90000 }; local ev = gear.ev; gear.ev = { 60, 1, 0, 60000, 600, 1, 1, 1, 1500, 3, 3, 1 }; ns.Run.changed(gear); C.press("Comparer"); look("compare"); C.press("Voir les chances"); look("chances"); C.press("Retour"); C.wait(1); gear.ev = ev; ns.Run.changed(gear)
+    C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
     C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")

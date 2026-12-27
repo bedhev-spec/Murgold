@@ -34,6 +34,7 @@ History.lua
 Farms.lua
 Gathered.lua
 Finds.lua
+Compare.lua
 Dungeons.lua
 Enemies.lua
 State.lua
@@ -60,6 +61,7 @@ PlaceArt.lua
 RouteMap.lua
 WayPage.lua
 FarmPage.lua
+ComparePage.lua
 EnemyPage.lua
 DungeonGraph.lua
 DungeonPage.lua
