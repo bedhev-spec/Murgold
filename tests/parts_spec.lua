@@ -19,11 +19,12 @@ local function told(run)
     same(base + good, Run.totals(run).ah, "the two parts are the farm")
     return base .. " " .. good .. " " .. count
 end
-local STAFF, TOOTH, RING = { link = link(10, "Bâton", "1eff00"), vendor = 1000, ah = 100000 }, { link = link(11, "Dent", "9d9d9d"), vendor = 700 }, { link = named(3), vendor = 50, ah = 20000 }
+local STAFF, TOOTH, RING = { link = link(10, "Bâton", "1eff00"), vendor = 1000, ah = 100000 }, { link = link(11, "Dent"), vendor = 700, ah = 2000 }, { link = named(3), vendor = 50, ah = 20000 }
 local function made(ev) return farm(1, "ZF", "dungeon", 9, 3600, { ev = ev, items = { STAFF, TOOTH, RING } }) end
-same(told(made({ 60, 1, 0, 10000, 70, 1, 2, 3, 80, 1, 1, 2, 90, 1, 3, 1 })), "12100 209000 3")
+same(told(made({ 60, 1, 0, 10000, 70, 1, 2, 3, 80, 1, 1, 2, 90, 1, 3, 1 })), "15700 209000 3")
 same(told(made({ 60, 1, 0, 10000 })), "10000 0 0", "coins only"); same(told(made({ 60, 1, 1, 1 })), "0 95000 1", "one green item only"); same(told(made({})), "0 0 0")
--- An item that the player counts at the vendor price
+-- An item that the player counts at the vendor price, in each part
 local run = made({ 60, 1, 0, 10000, 80, 1, 1, 2 }); Run.swap(run, STAFF); same(told(run), "10000 2000 2"); Run.swap(run, STAFF); same(told(run), "10000 190000 2")
+run = made({ 60, 1, 2, 1 }); same(told(run), "1900 0 0"); Run.swap(run, TOOTH); same(told(run), "700 0 0"); Run.swap(run, TOOTH)
 
 print("ok")
