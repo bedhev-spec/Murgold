@@ -45,6 +45,7 @@ end
 
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
 local function states(b, paint)
+    paint("normal") -- first: when it fails, nothing below calls it again
     b:SetScript("OnMouseDown", function() if b:IsEnabled() then paint("pressed") end end)
     b:SetScript("OnMouseUp", function() if b:IsEnabled() then paint(b.over and "hover" or "normal") end end)
     b:SetScript("OnEnter", function()
@@ -64,12 +65,11 @@ local function states(b, paint)
         b.over = false
         if b:IsEnabled() then paint("normal") end
     end)
-    paint("normal")
 end
 
--- The theme draws the button. Only a look: without it the button still works, and Stop farm is one. Returns false after an error.
+-- The theme draws the button, which works without it too. Returns false after an error.
 local function look(b, kind, ...)
-    return pcall(function(...) states(b, Skin.art[kind](b, ...)) end, ...)
+    return Skin.try(function(...) states(b, Skin.art[kind](b, ...)) end, ...)
 end
 
 -- kind: "main", "danger" or "second", as the theme draws it.

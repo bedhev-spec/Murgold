@@ -147,7 +147,7 @@ function Forever.panel(frame, kind)
     local alpha, line = unpack(PANELS[kind])
     ns.Skin.backdrop(frame, "0e0a08", alpha, line)
     local ground = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-    pcall(brownStone, ground) -- only a look: an error here must not keep the farm bar and its Stop button away
+    ns.Skin.try(brownStone, ground)
     ground:SetPoint("TOPLEFT", 2, -2)
     ground:SetPoint("BOTTOMRIGHT", -2, 2)
 end

@@ -266,6 +266,8 @@ function C.atlas(name)
     return ART[name] or { width = 40, height = 40 }
 end
 
+C.reported = {}
+function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
 UIParent = new("Frame")
 UIParent.level = 0
 GameTooltip = new("GameTooltip")

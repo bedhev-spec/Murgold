@@ -73,7 +73,7 @@ local function build()
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
-    pcall(ns.Skin.art.ribbon, panel, 46) -- only a look: an error here must not keep the result away
+    ns.Skin.try(ns.Skin.art.ribbon, panel, 46)
 end
 
 local function show()

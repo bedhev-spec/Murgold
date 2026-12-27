@@ -30,8 +30,12 @@ function Skin.use(name)
 end
 Skin.use()
 
--- The ground of a small panel. Only a look: an error there must not keep away what stands on it, such as Stop farm.
-function Skin.panel(frame, kind) pcall(Skin.art.panel, frame, kind) end
+-- For what is only a look: an error there must not keep away what stands on it, such as Stop farm. The game is told of it.
+-- Returns false after an error, else true and what fn returns.
+function Skin.try(fn, ...) return xpcall(fn, CallErrorHandler, ...) end
+
+-- The ground of a small panel.
+function Skin.panel(frame, kind) Skin.try(Skin.art.panel, frame, kind) end
 
 -- "|cffbcaa90...|r": a part of a text in another colour.
 function Skin.paint(text, name) return code[name] .. text .. "|r" end
