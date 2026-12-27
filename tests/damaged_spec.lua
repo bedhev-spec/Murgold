@@ -53,12 +53,12 @@ end
 -- A saved farm or session without its times is kept, and every page opens
 for _, bad in ipairs({ "gone", "x" }) do
     fresh(); local one, two = T.farm(1, "Durotar", "world", 9, 3600), T.farm(2, "Tanaris", "world", 5, 3600); if bad == "gone" then bad = nil end; one.start, one.stop = bad, bad
-    MurgoldDB.runs = { one, two }; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 } }; C.fire("PLAYER_LOGOUT"); C.reported = {}
+    MurgoldDB.runs = { one, two }; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 } }; MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 }; C.fire("PLAYER_LOGOUT"); C.reported = {}
     T.load(true); ns = T.ns(); C.wait(3); for _, page in ipairs({ "all", "world", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
     same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(#MurgoldDB.sessions, 1, "kept")
 end
 -- A damaged session in progress: the gold of the new one is right from the first change, after a login and after a /reload
-for _, bad in ipairs({ {}, { start = 1, stop = "x", days = {}, gold = {} }, { start = 1, stop = 1, gold = {} }, { start = 1, stop = 1, days = { 7 }, gold = {} } }) do for _, login in ipairs({ true, false }) do
+for _, bad in ipairs({ {}, { start = 1, stop = "x", days = {}, gold = {} }, { start = 1, stop = 1, gold = {} }, { start = 1, stop = 1, days = { 7 }, gold = {} }, { start = 1, stop = 1, days = {} } }) do for _, login in ipairs({ true, false }) do
     fresh(); T.change(1000); C.fire("PLAYER_LOGOUT"); if bad.stop == 1 then bad.stop = time() end; MurgoldDB.open["Player-1"] = bad; C.reported = {}
     T.load(login, not login); ns = T.ns(); C.wait(3); T.change(700); T.change(50); C.wait(3); same(ns.Purse.sum((ns.Purse.totals(ns.Purse.current()))), 750, tostring(login)); assert(#C.reported <= 1)
 end end
