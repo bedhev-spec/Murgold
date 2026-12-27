@@ -8,7 +8,7 @@ Forever.colors = {
     title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navIcon = "ffd100", navOn = "ffffff", navIconOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
-    onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52",
+    onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }

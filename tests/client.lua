@@ -110,9 +110,14 @@ end
 function R:Show() self:SetShown(true) end
 function R:Hide() self:SetShown(false) end
 function R:GetParent() return self.parent end
+function R:SetParent(parent)
+    for i, kid in ipairs(self.parent.kids) do if kid == self then table.remove(self.parent.kids, i) break end end
+    self.parent = parent; parent.kids[#parent.kids + 1] = self
+end
 
 local T = kinds.Texture
 function T:SetTexture(file) self.file, self.atlas, self.color = file, nil, nil end
+function T:GetTextureFilePath() return self.file end
 function T:SetAtlas(name, sized)
     self.atlas, self.file, self.color, self.coord = assert(name), nil, nil, nil
     if sized then self.w, self.h = C.atlas(name).width, C.atlas(name).height end
@@ -173,6 +178,7 @@ function W:CreateFontString(name, layer, font)
 end
 function W:RegisterEvent(name) self.events[name] = true end
 function W:UnregisterAllEvents() self.events = {} end
+function W:UnregisterEvent(name) self.events[name] = nil end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)
     local before = self.scripts[name]

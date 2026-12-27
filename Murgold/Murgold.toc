@@ -51,6 +51,7 @@ Search.lua
 List.lua
 Menu.lua
 Large.lua
+Nodes.lua
 SettingsPage.lua
 Question.lua
 Window.lua

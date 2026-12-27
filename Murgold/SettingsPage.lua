@@ -1,13 +1,19 @@
--- The page of the player's choices, over the list and the detail: the look, the question at a dungeon, and the version.
+-- The page of the player's choices, over the list and the detail: the look, the question at a dungeon, the picture over a plant or an ore, and the version.
 local _, ns = ...
-local Read, Skin, Controls, Canvas, State = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.State
+local Read, Skin, Controls, Canvas, State, Nodes = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Nodes
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
+local function aboutNodes()
+    if Nodes.rival() then return { "Blackthornes_Farmer montre déjà les siennes : Murgold ne fait rien tant qu'il le fait." } end
+    return { "Tant que c'est choisi, Murgold allume la touche d'interaction du jeu et ses icônes,", "et la fait chercher plus loin, tout autour de toi. Tes réglages reviennent ensuite." }
+end
 -- field: where MurgoldDB keeps the choice. choices: { value, name, more words }. The first one is not saved: a new player has it.
+-- about: lines below them. done: what to do after a choice.
 local GROUPS = {
     { title = "Thème", field = "theme", choices = { { nil, "Forever", "Comme les fenêtres du jeu" }, { "modern", "Modern", "Plat et sombre" } } },
     { title = "À l'entrée d'un donjon, en solo", field = "quiet", choices = { { nil, "Proposer un farm", "Un petit panneau, une fois par visite" }, { true, "Ne rien demander", "" } } },
+    { title = "Plantes et minerais", field = "nodes", choices = { { nil, "Rien de plus", "" }, { true, "Montrer une image", "Au-dessus du plus proche, à quelques mètres" } }, about = aboutNodes, done = Nodes.sync },
 }
 local canvas, reload, refused
 
@@ -29,7 +35,7 @@ function SettingsPage.draw()
         local title = c:text("Réglages", 20, 31, 25, "page")
         c:text("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"), 34 + title:GetStringWidth(), 33, 14, "caption")
         local y = 100
-        for index = 1, Read.gamepad() and 1 or #GROUPS do -- the question is never asked with a gamepad
+        for index = 1, Read.gamepad() and 1 or #GROUPS do -- with a gamepad the question is never asked and the picture never shown
             local group = GROUPS[index]
             c:text(group.title, 20, y, 14, "heading")
             for _, one in ipairs(group.choices) do
@@ -42,9 +48,14 @@ function SettingsPage.draw()
                 c:area(16, y - 15, 460, 30, function()
                     MurgoldDB[group.field], refused = one[1], false
                     State.changed()
+                    if group.done then group.done() end
                 end)
             end
             y = y + 32
+            for _, line in ipairs(group.about and group.about() or {}) do
+                c:text(line, 48, y, 13, "muted")
+                y = y + 19
+            end
             if group.field == "theme" then
                 local other = MurgoldDB.theme ~= Skin.theme
                 refused = refused and InCombatLockdown()

@@ -57,7 +57,7 @@ local ns
 local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
-    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "History", "Farms", "Gathered", "Dungeons", "Enemies", "State", "Forever", "Modern", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "BarGraph", "Bar", "Result", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail", "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "Save", "Read", "Text", "Prices", "Run", "Path", "Wear", "Offers", "Loot", "Reasons", "Purse", "Report", "Recorder", "Sessions", "History", "Farms", "Gathered", "Dungeons", "Enemies", "State", "Forever", "Modern", "Skin", "Controls", "Canvas", "Plot", "Graph", "Blocks", "Prompt", "BarGraph", "Bar", "Result", "Entry", "MapArt", "RouteMap", "FarmPage", "WayPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail", "Search", "List", "Menu", "Large", "Nodes", "SettingsPage", "Question", "Window", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
 end
