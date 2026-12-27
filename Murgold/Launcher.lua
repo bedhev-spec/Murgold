@@ -1,4 +1,4 @@
--- Two ways in: the minimap button, and the page in the game's Options > AddOns, that opens the settings.
+-- Two ways in: the minimap button, that the player can hide (MurgoldDB.noMinimap), and the page in the game's Options > AddOns, that opens the settings.
 local _, ns = ...
 local plain = ns.Read.plain
 local Launcher = {}
@@ -26,7 +26,7 @@ local function minimapButton()
         MurgoldDB.minimap = math.deg(math.atan2(y / scale - cy, x / scale - cx))
         place()
     end
-    b:SetScript("OnClick", function() ns.open() end)
+    b:SetScript("OnClick", function() if IsShiftKeyDown() then ns.Recorder.toggle() else ns.open() end end)
     b:SetScript("OnMouseDown", shade(.72))
     b:SetScript("OnMouseUp", shade(1))
     b:SetScript("OnDragStart", function() b:SetScript("OnUpdate", follow) end)
@@ -38,6 +38,7 @@ local function minimapButton()
         GameTooltip:SetOwner(b, "ANCHOR_LEFT")
         GameTooltip:SetText("Murgold")
         GameTooltip:AddLine("Clic pour ouvrir", .7, .7, .7)
+        GameTooltip:AddLine("Maj+clic pour commencer ou arrêter un farm", .7, .7, .7)
         GameTooltip:AddLine("Glisser pour déplacer", .7, .7, .7)
         GameTooltip:Show()
     end)
@@ -47,6 +48,8 @@ local function minimapButton()
     end)
     Minimap:HookScript("OnSizeChanged", place)
     place()
+    function Launcher.show() b:SetShown(not MurgoldDB.noMinimap) end -- again after a choice in the settings
+    Launcher.show()
 end
 
 -- Not in combat, and not with unapplied settings: closing would then ask to discard them.
@@ -80,11 +83,12 @@ local function optionsPage()
     button:SetPoint("TOP", above, "BOTTOM", 0, -40)
     button:SetText("Ouvrir les réglages")
     button:SetScript("OnClick", function() ns.open("opts") closeOptions() end)
-    local note = line("GameFontHighlightMedium", 40, "Ouvre Murgold avec son bouton sur la minicarte.")
+    local note = line("GameFontHighlightMedium", 40, "")
     -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
     page:SetScript("OnShow", function()
         local pad = ns.Read.gamepad() or false
         button:SetShown(not pad)
+        note:SetText(MurgoldDB.noMinimap and "Ouvre Murgold avec /murgold." or "Ouvre Murgold avec son bouton sur la minicarte.")
         note:SetShown(pad)
     end)
     Settings.RegisterAddOnCategory((Settings.RegisterCanvasLayoutCategory(page, "Murgold")))

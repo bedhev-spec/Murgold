@@ -273,6 +273,9 @@ C.reported = {}
 function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
 UIParent = new("Frame")
 UIParent.level = 0
+Minimap = new("Frame")
+Minimap:SetSize(200, 200)
+Minimap:SetPoint("TOPRIGHT", UIParent)
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}
@@ -287,6 +290,7 @@ function CreateFrame(kind, name, parent, template)
 end
 C_Timer = { NewTicker = function(seconds, fn) C.tickers[#C.tickers + 1] = { every = seconds, fn = fn } end, After = function(seconds, fn) C.timers[#C.timers + 1] = { at = C.now + seconds, fn = fn } end }
 function GetTime() return C.now end
+function IsShiftKeyDown() return C.shift or false end
 function time(of) return of and os.time(of) or C.clock + math.floor(C.now) end
 function date(form, at) return os.date(form, math.floor(at or time())) end
 function GetCursorPosition() return C.mouse[1], 1080 - C.mouse[2] end

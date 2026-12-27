@@ -68,7 +68,7 @@ local function load_(login)
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
         "MapArt", "PlaceArt", "RouteMap", "WayPage", "FarmPage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window",
-        "Commands",
+        "Commands", "Launcher",
     }) do
         assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns)
     end

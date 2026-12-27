@@ -18,9 +18,9 @@ Auction prices come from [Auctionator](https://www.curseforge.com/wow/addons/auc
 
 ### A farm
 
-1. Click **Start farm** in the window, or type `/murgold rec`. You can put it in a macro.
+1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. You can put it in a macro.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time and the place.
-3. Click **Stop farm** in the window or on the bar, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, what you gathered, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window, start another farm or are asked at the entrance of a dungeon; chat only keeps one line.
+3. Click **Stop farm** in the window or on the bar, Shift+click the minimap button again, or type `/murgold rec` again, to stop. A panel shows the result where the bar was: the gold with auction prices, the gold per hour (from 5 minutes), how it compares with your usual farm there, what you gathered, and the repairs the farm caused (not deducted). **Voir le farm** opens its page. The panel stays until you close it, press Escape, open the window, start another farm or are asked at the entrance of a dungeon; chat only keeps one line.
 
 A farm goes on after a `/reload` or a new login, and the time spent offline does not count. A farm without loot is not kept. The game saves addon data only at logout or `/reload`, so a crash loses the farm and the gold session in progress.
 
@@ -60,7 +60,7 @@ While it is on, Murgold turns on the game's interact key and its icons, and lets
 - In the loot of a farm, click an item that has an auction price to count it at the vendor price in this farm. Click again to undo.
 - Two themes: **Forever**, like the game, and **Modern**, flat and dark. Choose one in **Réglages**, then click **Recharger** there, out of combat.
 - Click a graph to enlarge it, and move the mouse over it for the exact values.
-- **Réglages** also shows the version of Murgold.
+- **Réglages** can also hide the minimap button (**Masquer**), and shows the version of Murgold.
 - The bin deletes a finished farm or session, after asking you to confirm.
 
 ## How the gold of a farm is counted
