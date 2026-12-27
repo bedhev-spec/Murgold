@@ -187,7 +187,7 @@ local function advice(item, count, sold)
     local text = L("AH %1", each(ah))
     if sold then
         local real = sold.gold / sold.count
-        return text .. " · " .. paint(P(sold.count, "you sold one at %2", "you sold %1 at %2", money(real)), real >= ah and "up" or real < ah * .9 and "old" or "muted")
+        return text .. " · " .. paint(P(sold.count, "you sold 1 at %2", "you sold %1 at %2", money(real)), real >= ah and "up" or real < ah * .9 and "old" or "muted")
     end
     if (item.age or 0) > 7 then text = text .. paint(", " .. L("price %1 days old", item.age), "old")
     elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then return text .. paint(", " .. L("usually %1", money(Run.auction({ ah = item.usual }))), "old") end
