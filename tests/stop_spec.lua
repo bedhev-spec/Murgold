@@ -141,6 +141,14 @@ fresh(); world.kind, world.name = "party", ""; SlashCmdList.MURGOLD("rec"); same
 fresh(); world.zone = "Durotar"; SlashCmdList.MURGOLD("rec"); C.wait(9); ns.open("all"); while GetTime() % 10 < 2 or GetTime() % 10 > 3 do C.wait(.5) end; assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); local late = 0; while not has("Tanaris", MurgoldWindow) and late < 20 do C.wait(.5); late = late + .5 end; assert(late <= 4, late); SlashCmdList.MURGOLD("rec"); MurgoldWindow:Hide()
 -- Nor is another dungeon
 fresh(); world.kind, world.name, world.id = "party", "", 36; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.name, world.id = "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); assert(ns.Recorder.current().place == "" and ns.Recorder.current().instance == 36); SlashCmdList.MURGOLD("rec"); world.kind, world.name, world.id = "none", "Kalimdor", 1
+-- The client loads two items after Stop, and the first one raises an error: the second gets its price all the same
+do
+    fresh(); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); run.items = { { link = T.link(1, "Dent") }, { link = T.link(2, "Robe") } }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1); ns.Run.add(run, 1, ns.Run.source(run, 8127), 2, 1)
+    local read, late = ns.Prices.read, false; ns.Prices.read = function(item) if not late then return false end; if item == run.items[1] then error("no tooltip") end; item.vendor = 7; return true end
+    SlashCmdList.MURGOLD("rec"); late = true; C.wait(6); ns.Prices.read = read; same(run.items[2].vendor, 7); same(ns.Run.totals(run).vendor, 7); C.reported = {}
+end
+-- A dungeon that the game had hidden at Start gets its name also after the first loot
+fresh(); world.kind, world.name, world.id = "party", "", nil; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.name, world.id = "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); same(ns.Recorder.current().place, "Uldaman"); same(ns.Recorder.current().instance, 70); SlashCmdList.MURGOLD("rec"); world.kind, world.name, world.id = "none", "Kalimdor", 1
 -- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen
 fresh(); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
 C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop farm")

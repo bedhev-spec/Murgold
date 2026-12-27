@@ -65,7 +65,7 @@ local function arrive()
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
-    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
+    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or run.instance and instance ~= run.instance) then return end
     if instance ~= run.instance then run.offer = nil end
     run.kind, run.place, run.instance = kind, place, instance
     Run.changed(run)
@@ -98,7 +98,7 @@ local function price(farm, wanted)
     Run.changed(farm)
     if #waiting == 0 then return end
     C_Timer.After(5, function()
-        for _, item in ipairs(waiting) do Prices.read(item) end
+        for _, item in ipairs(waiting) do xpcall(Prices.read, CallErrorHandler, item) end -- after an error the others still get theirs
         Run.changed(farm)
     end)
 end
