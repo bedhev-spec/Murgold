@@ -6,7 +6,7 @@ local plain = Read.plain
 local Nodes = {}
 ns.Nodes = Nodes
 
-local SETTLE = 2 -- seconds: the game clears the temporary values of these settings itself at login and when it leaves the gamepad
+local SETTLE = 2 -- seconds: the game clears the temporary values of these settings itself at login and when it leaves the gamepad, and other addons put theirs back after a cast or a fight
 local SIZE, ICON = 46, 30
 local ART = 64 -- the texture is wider than the disc, whose middle is 4 above its own
 -- The least each setting must be: always, 15 yards, all around, with an icon on objects. The game shows a nameplate over an object only for that icon.
@@ -16,10 +16,10 @@ local medal, unit -- unit: the nameplate it is on
 
 local events, look = CreateFrame("Frame"), CreateFrame("Frame")
 
--- Blackthornes_Farmer changes the same settings for its sparkles (on unless told not to) and its beams.
+-- Blackthornes_Farmer changes the same settings for its sparkles (on unless told not to), its beams and its fishing key, and keeps what it finds in them as the values of the player.
 function Nodes.rival()
     local saved = BlackthornesFarmer and BlackthornesFarmerDB
-    return type(saved) == "table" and (saved.nodeSparkle ~= false or saved.lootBeacon == true)
+    return type(saved) == "table" and (saved.nodeSparkle ~= false or saved.lootBeacon == true or saved.oneKeyFishing == true)
 end
 
 -- With a gamepad the game sets them itself.
@@ -97,11 +97,26 @@ local function release()
     set = {}
 end
 
+-- At the start of a channel: BetterFishing writes its own values in these settings for the time of a cast, before or after this.
+local function giveWay()
+    if InCombatLockdown() then return end
+    for name in pairs(set) do
+        if tonumber((plain(C_CVar.GetCVar(name)))) ~= WANTED[name] then -- they replaced the ones from here: nothing to take away
+            set = {}
+            return
+        end
+    end
+    release()
+end
+
 -- To call when the choice changes. The settings wait for the end of a fight; the picture does not.
 function Nodes.sync()
     local on = wanted()
     for _, name in ipairs({ "PLAYER_SOFT_INTERACT_CHANGED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }) do
         if on then look:RegisterEvent(name) else look:UnregisterEvent(name) end
+    end
+    for _, name in ipairs({ "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
+        if on then events:RegisterUnitEvent(name, "player") else events:UnregisterEvent(name) end
     end
     if not on then hide() end
     if InCombatLockdown() then return events:RegisterEvent("PLAYER_REGEN_ENABLED") end
@@ -116,16 +131,18 @@ function Nodes.sync()
     end
 end
 
-for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "INPUT_DEVICE_INTERFACE_TRANSITION", "PLAYER_LOGOUT" }) do events:RegisterEvent(name) end
+for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "VARIABLES_LOADED", "INPUT_DEVICE_INTERFACE_TRANSITION", "PLAYER_LOGOUT" }) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, event, login, reload)
     if event == "PLAYER_LOGOUT" then
         release()
-    elseif event == "PLAYER_REGEN_ENABLED" then
-        Nodes.sync()
+    elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
+        giveWay()
+    elseif event == "PLAYER_REGEN_ENABLED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+        C_Timer.After(SETTLE, Nodes.sync)
     elseif event == "INPUT_DEVICE_INTERFACE_TRANSITION" then
         set = {} -- the game replaced or cleared them
         C_Timer.After(SETTLE, Nodes.sync)
-    elseif MurgoldDB.nodes and (login or reload) then -- not at each loading screen: a setting the player changed since stays
+    elseif MurgoldDB and MurgoldDB.nodes and (event == "VARIABLES_LOADED" or login or reload) then -- not at each loading screen: a setting the player changed since stays
         C_Timer.After(SETTLE, Nodes.sync)
     end
 end)

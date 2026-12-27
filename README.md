@@ -46,7 +46,7 @@ A `/reload` does not end a session. Each character has its own.
 
 Choose **Montrer une image** in **Réglages** to see a medallion over the plant or the ore near you. It is off by default. The game tells addons about one object only, the one its interact key would pick: so there is one picture at a time, about 15 yards away at most, and it is no radar.
 
-While it is on, Murgold turns on the game's interact key and its icons, and lets it search further, all around you. These are temporary values: your own settings are never written. They wait for the end of a fight. With the gamepad interface, or when Blackthornes_Farmer shows its own sparkles or beams, Murgold does nothing.
+While it is on, Murgold turns on the game's interact key and its icons, and lets it search further, all around you. These are temporary values: your own settings are never written. They wait for the end of a fight, and give way while you fish or channel a spell, for the addons that help with fishing. With the gamepad interface, or when the sparkles, beams or one-key fishing of Blackthornes_Farmer are on, Murgold does nothing.
 
 ### The window
 

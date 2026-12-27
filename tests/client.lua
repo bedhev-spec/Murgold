@@ -178,6 +178,7 @@ function W:CreateFontString(name, layer, font)
 end
 function W:RegisterEvent(name) self.events[name] = true end
 function W:UnregisterAllEvents() self.events = {} end
+function W:RegisterUnitEvent(name, unit) assert(unit == "player"); self.events[name] = true end
 function W:UnregisterEvent(name) self.events[name] = nil end
 function W:SetScript(name, fn) self.scripts[name] = fn end
 function W:HookScript(name, fn)

@@ -46,7 +46,7 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 
 Choisis **Montrer une image** dans **Réglages** pour voir un médaillon au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut. Le jeu ne signale aux addons qu'un seul objet, celui que sa touche d'interaction choisirait : il y a donc une seule image à la fois, à une quinzaine de mètres au plus, et ce n'est pas un radar.
 
-Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses icônes, et la fait chercher plus loin, tout autour de toi. Ce sont des valeurs temporaires : tes propres réglages ne sont jamais écrits. Elles attendent la fin d'un combat. Avec l'interface manette, ou quand Blackthornes_Farmer montre ses propres effets, Murgold ne fait rien.
+Tant que c'est allumé, Murgold active la touche d'interaction du jeu et ses icônes, et la fait chercher plus loin, tout autour de toi. Ce sont des valeurs temporaires : tes propres réglages ne sont jamais écrits. Elles attendent la fin d'un combat, et s'effacent pendant que tu pêches ou canalises un sort, pour les addons qui aident à pêcher. Avec l'interface manette, ou quand les étincelles, les faisceaux ou la pêche à une touche de Blackthornes_Farmer sont allumés, Murgold ne fait rien.
 
 ### La fenêtre
 

@@ -5,7 +5,7 @@ local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
 local function aboutNodes()
-    if Nodes.rival() then return { "Blackthornes_Farmer montre déjà les siennes : Murgold ne fait rien tant qu'il le fait." } end
+    if Nodes.rival() then return { "Blackthornes_Farmer change déjà ces réglages du jeu : Murgold ne montre rien, pour ne pas le gêner." } end
     return { "Tant que c'est choisi, Murgold allume la touche d'interaction du jeu et ses icônes,", "et la fait chercher plus loin, tout autour de toi. Tes réglages reviennent ensuite." }
 end
 -- field: where MurgoldDB keeps the choice. choices: { value, name, more words }. The first one is not saved: a new player has it.
@@ -31,6 +31,7 @@ function SettingsPage.draw()
     local on = State.page == "opts"
     canvas.frame:SetShown(on)
     if not on then return end
+    if MurgoldDB.nodes then Nodes.sync() end -- what Blackthornes_Farmer does may have changed: the page says what is true now
     canvas:draw(function(c)
         local title = c:text("Réglages", 20, 31, 25, "page")
         c:text("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"), 34 + title:GetStringWidth(), 33, 14, "caption")

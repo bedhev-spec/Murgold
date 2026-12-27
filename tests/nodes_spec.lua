@@ -2,12 +2,12 @@
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has = T.C, T.same, T.has
-local ns, combat, asked = nil, false, 0
+local ns, combat, asked, leaving = nil, false, 0, false
 
 -- The settings: the player's own values, and the temporary ones over them. Only the temporary ones may be changed.
 local NAMES = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetIconGameObject", "SoftTargetIconInteract" }
 local own, temp = {}, {}
-local function known(name) assert(own[name], "no setting " .. tostring(name)); assert(not combat, "a setting changed in combat"); asked = asked + 1 end
+local function known(name) assert(own[name], "no setting " .. tostring(name)); assert(not combat or leaving, "a setting changed in combat"); asked = asked + 1 end
 C_CVar = { GetCVar = function(name) return temp[name] or own[name] end,
     SetTempCVar = function(name, value) known(name); assert(type(value) == "string"); temp[name] = value end,
     RemoveTempCVar = function(name) known(name); temp[name] = nil end }
@@ -73,7 +73,7 @@ C.press(ON); same(MurgoldDB.nodes, true); same(values(), SET); same(temporary(),
 for _, name in ipairs(NAMES) do assert(own[name] == ({ SoftTargetInteract = "1", SoftTargetInteractRange = "10", SoftTargetInteractArc = "0", SoftTargetIconGameObject = "0", SoftTargetIconInteract = "1" })[name], name) end
 C.press(ON); same(values(), SET); C.press(OFF); same(MurgoldDB.nodes, nil); same(values(), DEFAULT); same(temporary(), 0)
 -- Off, it listens to nothing that comes often, and never takes away a value it did not set
-for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_SOFT_INTERACT_CHANGED and not f.events.NAME_PLATE_UNIT_ADDED and not f.events.NAME_PLATE_UNIT_REMOVED) end
+for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_SOFT_INTERACT_CHANGED and not f.events.NAME_PLATE_UNIT_ADDED and not f.events.NAME_PLATE_UNIT_REMOVED and not f.events.UNIT_SPELLCAST_CHANNEL_START) end
 local before = asked; C.press(OFF); same(asked, before); C.press(ON)
 
 -- Over the plant: in the middle of the game's small icon, which it covers, in the colours of the theme, with the coloured icon
@@ -95,16 +95,18 @@ remove("nameplate1"); assert(not medal()); pick(HERB); assert(not medal(), "no n
 remove("nameplate3"); assert(medal(), "the one of something else"); remove("nameplate1"); assert(not medal()); p:Show(); assert(not medal(), "the game uses a nameplate again for a creature"); object = { unit = "nameplate1", icon = "Mail" }; add("nameplate1"); assert(not medal())
 
 -- Off: at once, also in combat. The settings wait for the end of the fight
-pick(HERB); assert(medal()); ns.open("opts"); combat = true; C.press(OFF); assert(not medal()); same(values(), SET); pick(HERB); assert(not medal()); combat = false; C.fire("PLAYER_REGEN_ENABLED"); same(values(), DEFAULT)
-combat = true; C.press(ON); same(values(), DEFAULT); C.press(OFF); C.press(ON); combat = false; C.fire("PLAYER_REGEN_ENABLED"); same(values(), SET); local count = asked; C.fire("PLAYER_REGEN_ENABLED"); same(asked, count, "once")
+pick(HERB); assert(medal()); ns.open("opts"); combat = true; C.press(OFF); assert(not medal()); same(values(), SET); pick(HERB); assert(not medal()); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), DEFAULT)
+combat = true; C.press(ON); same(values(), DEFAULT); C.press(OFF); C.press(ON); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET); local count = asked; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(asked, count, "once"); for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_REGEN_ENABLED, "nothing left to wait for") end
 
 -- At logout nothing is left over the player's values, also in combat
-C.fire("PLAYER_LOGOUT"); same(temporary(), 0)
+combat, leaving = true, true; C.fire("PLAYER_LOGOUT"); same(temporary(), 0); combat, leaving = false, false
 -- The next login and a /reload: set again, after the game cleared them. In combat: after it
 for _, login in ipairs({ true, false }) do start({ v = 1, nodes = true }, login); same(values(), DEFAULT); C.wait(3); same(values(), SET) end
-combat = true; start({ v = 1, nodes = true }); C.wait(3); same(values(), DEFAULT); combat = false; C.fire("PLAYER_REGEN_ENABLED"); same(values(), SET)
+combat = true; start({ v = 1, nodes = true }); C.wait(3); same(values(), DEFAULT); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
+-- The game loads the settings late, and clears them only then
+start({ v = 1, nodes = true }); C.wait(3); same(values(), SET); temp = {}; C.fire("VARIABLES_LOADED"); C.wait(3); same(values(), SET); start({ v = 1 }); C.fire("VARIABLES_LOADED"); C.wait(3); same(values(), DEFAULT); local db = MurgoldDB; MurgoldDB = nil; C.fire("VARIABLES_LOADED"); MurgoldDB = db; start({ v = 1, nodes = true }); C.wait(3)
 -- A value the player changes during the game stays, through loading screens and fights
-own.SoftTargetInteractRange, temp.SoftTargetInteractRange = "5", nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5); C.fire("PLAYER_REGEN_ENABLED"); same(values(), "3 5 2 1 1"); reset()
+own.SoftTargetInteractRange, temp.SoftTargetInteractRange = "5", nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), "3 5 2 1 1"); reset()
 -- Values that are high enough already are left alone, and stay when it is turned off
 own.SoftTargetInteractRange, own.SoftTargetInteract, own.SoftTargetIconGameObject = "20", "3", "1"; start({ v = 1, nodes = true }); C.wait(3); same(values(), "3 20 2 1 1"); same(temporary(), 1); ns.open("opts"); C.press(OFF); same(values(), "3 20 0 1 1"); reset()
 -- A setting this client does not have: the others are set
@@ -117,13 +119,33 @@ temp = { SoftTargetInteract = "1", SoftTargetInteractRange = "20", SoftTargetInt
 MurgoldDB.nodes, style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal()); C_InputInterfaceStyle = nil
 
 -- Blackthornes_Farmer shows its own: Murgold keeps out, and says so
-local THEIRS = "Blackthornes_Farmer montre déjà les siennes : .*"
-for _, one in ipairs({ { true, {} }, { true, { nodeSparkle = true } }, { true, { nodeSparkle = false, lootBeacon = true } }, { false, { nodeSparkle = false } }, { false, { nodeSparkle = false, lootBeacon = false } }, { false, nil } }) do
+local THEIRS = "Blackthornes_Farmer change déjà ces réglages du jeu : .*"
+for _, one in ipairs({ { true, {} }, { true, { nodeSparkle = true } }, { true, { nodeSparkle = false, lootBeacon = true } }, { true, { nodeSparkle = false, oneKeyFishing = true } }, { false, { nodeSparkle = false } }, { false, { nodeSparkle = false, lootBeacon = false } }, { false, nil } }) do
     BlackthornesFarmer, BlackthornesFarmerDB = {}, one[2]; start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); pick(HERB); ns.open("opts")
     same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has("Tant que c'est choisi.*"), not one[1])
 end
 -- Told to during the game: the next thing that is picked is theirs, and the settings are given back
-assert(medal()); BlackthornesFarmerDB = { nodeSparkle = true }; pick(HERB); assert(not medal()); same(values(), DEFAULT); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
+assert(medal()); BlackthornesFarmerDB = { nodeSparkle = true }; pick(HERB); assert(not medal()); same(values(), DEFAULT)
+-- And no longer: the page that says so also does it
+C.escape(); BlackthornesFarmerDB = { nodeSparkle = false }; C.wait(5); same(values(), DEFAULT); ns.open("opts"); assert(has("Tant que c'est choisi.*")); same(values(), SET); pick(HERB); assert(medal()); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
+
+-- BetterFishing: its own values for the time of a cast, then what it read when it was loaded. What a written value does under a temporary one is not known:
+-- it stays below it, or takes its place
+local function write(over, list) for i, name in ipairs(NAMES) do if over and temp[name] then temp[name] = list[i] else own[name] = list[i] end end end
+local THEIR, BACK = { "3", "60", "2", "1", "1" }, { "1", "10", "0", "0", "1" }
+for _, way in ipairs({ { false, false }, { false, true }, { true, false }, { true, true } }) do
+    local over, first = way[1], way[2] -- first: it hears of the cast before Murgold
+    reset(); start({ v = 1, nodes = true }); C.wait(3); same(values(), SET)
+    local function cast() if first then write(over, THEIR) end; C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); if not first then write(over, THEIR) end; C.wait(1); same(values(), "3 60 2 1 1", "theirs") end
+    cast(); C.wait(10); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), "3 60 2 1 1", "the end of a fight is not the end of the cast")
+    -- Cast again at once: still theirs
+    C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); write(over, BACK); C.wait(1); cast(); C.wait(5); same(values(), "3 60 2 1 1")
+    C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); write(over, BACK); C.wait(3); same(values(), SET); ns.open("opts"); C.press(OFF); same(values(), DEFAULT); same(temporary(), 0)
+end
+-- Without it, any channel: the player's values, then the ones of the picture. In a fight nothing is changed. Turned off meanwhile, it can be turned on again
+reset(); start({ v = 1, nodes = true }); C.wait(3); C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); same(values(), DEFAULT); C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); C.wait(3); same(values(), SET)
+combat = true; C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); C.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player"); C.wait(3); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
+C.fire("UNIT_SPELLCAST_CHANNEL_START", "player"); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(values(), SET)
 
 -- A farm is never touched: it starts and stops while every call of the picture fails
 start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); local cursor = SetUnitCursorTexture; SetUnitCursorTexture = function() error("client") end
