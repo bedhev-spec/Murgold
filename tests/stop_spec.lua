@@ -100,6 +100,15 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plat
     C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
 end end
 
+-- An entry of the menu fails only when it is painted, or its text: Stop farm is there all the same
+for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "paint", "text" }) do
+    fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); local entry, dress, bad = ns.Skin.art.entry, ns.Skin.dress, false; local why = part .. ", " .. theme
+    ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
+    ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
+    ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too")
+    pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
+end end
+
 -- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten
 for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
     fresh(); MurgoldDB.bar, MurgoldDB.window = bad, bad; local make = CreateFrame
