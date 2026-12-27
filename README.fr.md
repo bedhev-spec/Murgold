@@ -36,10 +36,10 @@ Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, u
 
 - **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
-- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne.
+- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
 
-Clique un graphique pour l'agrandir. Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur, et clique encore pour annuler. La corbeille supprime un farm terminé ou une session terminée, après confirmation.
+Clique un graphique du panneau de droite pour l'agrandir. Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur, et clique encore pour annuler. La corbeille supprime un farm terminé ou une session terminée, après confirmation.
 
 ## À ton goût
 
@@ -72,7 +72,7 @@ Les textes de l'addon sont traduits en anglais sur ces images. Les personnages, 
 
 ### Donjons
 
-![Donjons triés par or par heure, avec un graphique de chaque farm à Zul'Farrak et les meilleures trouvailles](.github/readme/dungeons.png)
+![Donjons triés par or par heure, avec l'or au cours des dix derniers farms à Zul'Farrak et les meilleures trouvailles là-bas](.github/readme/dungeons.png)
 
 ### Thème Forever
 
