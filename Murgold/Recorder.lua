@@ -97,6 +97,10 @@ local function resume(last)
     run = player and MurgoldDB.active[player]
     if not run then return end
     Run.mend(run, player, time())
+    if not Auctionator then -- no price of before the /reload, as at Stop
+        for _, item in ipairs(run.items) do item.ah = nil end
+        Run.changed(run)
+    end
     since = GetTime()
     Loot.follow(run, elapsed)
     look()

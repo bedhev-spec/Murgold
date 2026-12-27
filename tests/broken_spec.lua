@@ -21,4 +21,9 @@ same(ns.Purse.rows({ later = 5 }, 1)[1].name, "Autre")
 -- The gold of the character cannot be read at login: asked again, without waiting for a change
 MurgoldDB = nil; local read = GetMoney; GetMoney = function() end; T.load(true); ns = T.ns(); GetMoney = read; C.wait(6); same(ns.Purse.current().from, GetMoney())
 
+-- A /reload without Auctionator: the farm in progress has no price of before, as at Stop
+fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); local run = ns.Recorder.current(); run.items[1] = { link = T.link(10, "Dague"), vendor = 1000, ah = 100000 }; ns.Run.add(run, 1, ns.Run.source(run, 7272), 1, 1); C.wait(2); assert(has("9g 50s"), "with it")
+C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 95000, "with Auctionator it stays")
+C.fire("PLAYER_LOGOUT"); local kept = Auctionator; Auctionator = nil; T.load(false); ns = T.ns(); C.wait(3); assert(not has("9g 50s") and has("10s"), "the bar"); same(ns.Run.totals(ns.Recorder.current()).ah, 1000); Auctionator = kept
+
 print("ok")
