@@ -359,11 +359,17 @@ do
     farm = ended(2, roll(200, 2)); now = now + 241; got(200); same(#farm.ev, 4, "too late")
     -- The next farm has its own items first
     farm = ended(3, roll(200, 3)); rec(); open({ { id = 200, count = 1, from = { corpse(81, 1), 1 } } }); close(); got(200); same(goldOf(81), 9800); same(#farm.ev, 4)
-    got(200); same(goldOf(81), 9800); same(goldOf("other"), 0); same(goldOf_(farm, 80), 5 + 9800, "the roll of the farm before"); got(200); same(goldOf("other"), 9800, "from nowhere"); rec()
+    got(200); same(goldOf(81), 9800); same(goldOf("other"), 0); same(goldOf_(farm, 80), 5 + 9800, "the roll of the farm before"); same(farm.ev[5], math.floor(farm.seconds), "at its end, not at the time of the new farm"); got(200); same(goldOf("other"), 9800, "from nowhere"); rec()
     -- An item that is only on the corpse of the roll counts that corpse; a container of the farm still counts nothing
     rec(); coin("Vous ramassez 5 Cuivre"); open({ roll(300, 4) }); close(); slots = { { id = 200, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); close(); rec(); farm = last()
     got(200); same(#farm.ev, 4, "a container"); got(300); _, from = source(farm, 80); same(from.looted, 1); same(goldOf_(farm, 80), 14200)
-    for _ = 1, 5 do table.remove(MurgoldDB.runs) end
+    -- A farm started by mistake and stopped without loot does not take its place. Nor does one whose only item is still under a roll: it is not kept, so the next farm gets the item
+    farm = ended(6, roll(200, 6)); rec(); rec(); got(200); same(goldOf_(farm, 80), 5 + 9800, "after an empty farm")
+    rec(); open({ roll(200, 7) }); close(); rec(); same(last(), farm, "not kept"); rec(); got(200); same(goldOf("other"), 9800, "not lost"); rec()
+    -- After five minutes nothing of it is kept in memory
+    local after, release = C_Timer.After; C_Timer.After = function(seconds, fn) if seconds == 300 then release = fn else after(seconds, fn) end end
+    farm = ended(8, roll(200, 8)); C_Timer.After = after; release(); got(200); same(#farm.ev, 4, "released")
+    for _ = 1, 8 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
