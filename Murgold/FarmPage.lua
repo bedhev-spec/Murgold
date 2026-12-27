@@ -36,7 +36,7 @@ function FarmPage.figures(c, y)
     local usual, count = Run.usual(MurgoldDB.runs, run)
     local perHour, why = Blocks.average(rate)
     if not ah then perHour, why = "—", NO_AH end
-    local first, last = { L("Estimated gold with AH"), ah and money(ah) or "—", "text", { L("%1 per hour"), perHour, why } }, nil
+    local first, last = { L("Estimated gold (AH)"), ah and money(ah) or "—", "text", { L("%1 per hour"), perHour, why } }, nil
     for _, other in ipairs(Farms.others(run)) do if other.start < run.start and Run.counts(other) then last = last or other end end
     if usual then
         first[5] = { L("%1 usual here"), money(usual),
@@ -84,7 +84,7 @@ local function moment(c, y, one, share)
         local more = #finds > 1 and P(#finds - 1, "and %1 other", "and %1 others")
         Blocks.named(c, name, count and more and count .. " " .. more or count or more or nil, LEFT, y + 23, 12, WIDTH - 5 - LEFT)
     else
-        c:text(one.ah ~= 0 and L("Only coin") or L("Not opened, or empty"), LEFT, y + 23, 12, "muted")
+        c:text(one.ah ~= 0 and L("Coin only") or L("Not looted, or empty"), LEFT, y + 23, 12, "muted")
     end
     local click = from.npc and function() State.set("mob", from.npc) end
     if click or best then c:area(0, y, WIDTH, 32, click, nil, best and best.item.link) end
@@ -122,7 +122,7 @@ local function here(c, y, low, others)
         c:dashes(0, y, WIDTH, height)
         local open = Run.open(run)
         c:text(open and L("Wing not known yet") or L("First farm here"), WIDTH / 2, y + height / 2 - 9, 14, "body", "CENTER")
-        c:text(open and L("Its last boss will tell which one.") or not Run.rate(0, seconds) and L("Too short to compare: it takes 5 minutes.") or Farms.priced(run) and L("The next one will be compared with it.") or L("Without AH prices, it will not be compared."), WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
+        c:text(open and L("Its last boss will tell which one.") or not Run.rate(0, seconds) and L("Too short to compare: 5 minutes needed.") or Farms.priced(run) and L("The next one will be compared with it.") or L("Without AH prices, it will not be compared."), WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
         return y + height
     end
     local list, rate, top = { run }, {}, 1
@@ -181,7 +181,7 @@ local LINES = 10 -- of enemies and bosses together; a boss or a rare is never le
 local function sources(c, y)
     local list, left = Finds.sources(State.run), LINES
     if #list == 0 then return y end
-    y = Blocks.title(c, y, L("Who gave the gold"), Farms.priced(State.run) and L("AH") or L("Vendor"))
+    y = Blocks.title(c, y, L("Where the gold came from"), Farms.priced(State.run) and L("AH") or L("Vendor"))
     for _, one in ipairs(list) do if one.boss then left = left - 1 end end
     for _, one in ipairs(list) do
         if not one.boss then left = left - 1 end

@@ -10,15 +10,15 @@ local WORDS = SIDE - 49 -- of the shortcuts in it
 
 local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
-    return L("A few yards away. Turns on the game's interact key while checked.")
+    return L("From a few yards away. Keeps the game's interact key on while checked.")
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the line below the name. done: what to do after a choice.
 local THEME = { name = L("Theme"), field = "theme", about = L("Flat and dark, or like the game's windows.") }
 local SECTIONS = {
     { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
-    { L("In game"), { name = L("Offer a farm at the entrance of a dungeon"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
-        { name = L("Show a picture over plants and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
+    { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
+        { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } },
 }
 local SHORTCUTS = {
     { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
@@ -171,7 +171,7 @@ function SettingsPage.draw()
     for _, b in ipairs(themes) do b.paint(MurgoldDB.theme == b.value) end
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
-    if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again after it.") or L("Reload the interface to change the theme.")) end
+    if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again afterwards.") or L("Reload the interface to change the theme.")) end
     reload:SetShown(other)
     side:draw(shortcuts)
 end

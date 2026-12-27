@@ -7,7 +7,8 @@ ns.Large = Large
 local canvas
 
 function Large.build(frame)
-    Controls.second(frame, 76, 30, ns.L("Shrink"), State.grow):SetPoint("TOPRIGHT", -20, -15)
+    local word = ns.L("Shrink") -- the German one is long
+    Controls.second(frame, #word > 8 and 92 or 76, 30, word, State.grow):SetPoint("TOPRIGHT", -20, -15)
     canvas = Canvas.new(frame)
 end
 

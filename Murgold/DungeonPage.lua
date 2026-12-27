@@ -43,7 +43,7 @@ function DungeonPage.draw(c)
     local gave, last, rate, top = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1
     local unit = gave.priced and L("AH") or L("Vendor")
     y = Blocks.finds(c, y, L("Best finds here"), unit, gave.items, MOST, L("Nothing found"))
-    if #gave.sources > 0 then y = Blocks.title(c, y, L("Who gives the gold here"), unit) end
+    if #gave.sources > 0 then y = Blocks.title(c, y, L("Best gold sources here"), unit) end
     for i = 1, math.min(#gave.sources, MOST) do y = Blocks.source(c, y, gave.sources[i], gave.sources[1].ah > 0 and gave.sources[i].ah / gave.sources[1].ah or 0) end
     y = Blocks.title(c, y, L("Latest farms"), L("AH per hour"))
     for i = 1, last do

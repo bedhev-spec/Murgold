@@ -37,7 +37,7 @@ end
 function Question.draw()
     if State.ask then -- first, and not asked after an error in it: the words would be those of an older question
         State.ask = false
-        text:SetText(State.page == "ses" and L("Delete the session of %1 from %2?", Text.who(State.ses), Text.day(State.ses.start))
+        text:SetText(State.page == "ses" and L("Delete %1's session from %2?", Text.who(State.ses), Text.day(State.ses.start))
             or L("Delete the farm “%1” from %2?", Text.place(State.run.place), Text.day(State.run.start)))
         State.ask = true
     end

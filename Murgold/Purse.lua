@@ -8,7 +8,7 @@ local STEP = 30 -- seconds between two points of the graph
 local RELOAD = 600 -- a /reload never takes longer; an older session was left when the addon was turned off
 local NAMES = { -- earned, spent
     quest = { L("Quests"), L("Quests") }, loot = { L("Coin looted"), L("Coin looted") }, merchant = { L("Vendor sales"), L("Vendor purchases") },
-    auction = { L("AH sales"), L("AH fees, buys") }, repair = { L("Repairs"), L("Repairs") }, mail = { L("Mail"), L("Mail") },
+    auction = { L("AH sales"), L("AH buys and fees") }, repair = { L("Repairs"), L("Repairs") }, mail = { L("Mail"), L("Mail") },
     trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") },
 }
 

@@ -10,7 +10,7 @@ function EnemyPage.figures(c, y)
     if not of.each then perCorpse, why = "—", L("Under 10 corpses: too few for an average.") end
     if not of.priced then perCorpse, why = "—", L("Auctionator was not loaded: no AH prices.") end
     return Blocks.figures(c, y, {
-        { L("Estimated gold with AH"), of.priced and money(of.ah) or "—", "text", { L("%1 per corpse"), perCorpse, why } },
+        { L("Estimated gold (AH)"), of.priced and money(of.ah) or "—", "text", { L("%1 per corpse"), perCorpse, why } },
         { L("Gold at vendor"), money(of.vendor), "text" },
     })
 end
@@ -22,5 +22,5 @@ function EnemyPage.draw(c)
         y = Blocks.title(c, y, L("Where"), unit)
         for _, place in ipairs(places) do y = Blocks.line(c, y, ns.Text.place(place[1]), nil, money(place[2]), places[1][2] > 0 and place[2] / places[1][2] or 0) end
     end
-    return Blocks.finds(c, y, L("What it gave"), unit, Enemies.items(State.mob))
+    return Blocks.finds(c, y, L("What it dropped"), unit, Enemies.items(State.mob))
 end

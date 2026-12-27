@@ -34,7 +34,7 @@ local function draw(c)
     local text, tint = verdict(rate, ah)
     c:text(Text.place(run.place), 0, ns.Skin.art.head, 18, "page", "LEFT", WIDE - 70)
     c:text(Text.duration(run.seconds), WIDE, ns.Skin.art.head, 14, "muted", "RIGHT")
-    c:text(ah and L("Estimated gold with AH") or L("Gold at vendor"), 0, 41, 13, "caption")
+    c:text(ah and L("Estimated gold (AH)") or L("Gold at vendor"), 0, 41, 13, "caption")
     c:number(money(ah or sum.vendor), 0, 64, ns.Skin.art.figure, "text")
     if rate then
         c:text(L("Per hour"), Blocks.COLUMN, 41, 13, "caption")

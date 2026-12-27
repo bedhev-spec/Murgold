@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Murgold
 ## Version: 0.2.0
-## Notes: Records your farms: estimated gold with AH and gold at vendor.
+## Notes: Records your farms: estimated gold at AH prices, and gold at vendor.
 ## Notes-frFR: Enregistre tes farms : or estimé avec l'HV et or via vendeur.
-## Notes-deDE: Zeichnet deine Farms auf: geschätztes Gold mit AH und Gold beim Händler.
+## Notes-deDE: Zeichnet deine Farms auf: geschätztes Gold zu AH-Preisen und Gold beim Händler.
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
 ## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer

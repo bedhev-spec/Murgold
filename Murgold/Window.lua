@@ -18,11 +18,11 @@ local function footText()
     if State.page == "ses" then return L("The character's real gold, from login to logout.") end
     if State.page == "opts" then return L("The same settings for all your characters.") end
     if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
-    if State.page == "places" then return L("From your last %1 farms of each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
+    if State.page == "places" then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return L("Auctionator was not loaded: gold at vendor only.") end
     if State.run == State.live then return L("Current AH prices, fixed at Stop farm. 5% cut deducted.") end
-    return L("AH prices of %1, fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop))
+    return L("AH prices from %1, fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop))
 end
 
 function Window.draw()
