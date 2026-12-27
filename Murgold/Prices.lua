@@ -47,6 +47,7 @@ local function disenchant(class, quality, level)
         if level >= row[1] and level <= row[2] then
             for i = 3, #row, 3 do
                 local chance, count, material = row[i], row[i + 1], row[i + 2]
+                assert(type(count) == "number") -- a range is no number to count with
                 list[#list + 1], list[#list + 2], list[#list + 3], list[#list + 4] = chance, count, material, Auctionator.API.v1.GetAuctionPriceByItemID("Murgold", material) or 0
                 sum = sum + chance
             end

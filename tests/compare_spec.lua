@@ -40,7 +40,7 @@ local function text(list) return list and table.concat(list, " ") end
 
 -- Kept at Stop: each result with the price of its material. The levels where the lists agree, and no others
 shop()
-local levels = { { GREEN, 4 }, { GREEN, 5, 2 }, { GREEN, 20, 2 }, { GREEN, 21, 4 }, { GREEN, 65, 4 }, { GREEN, 66 }, { BLUE, 20 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66 }, { PURPLE, 60 }, { 5, 60 } }
+local levels = { { GREEN, 4 }, { GREEN, 5, 2 }, { GREEN, 20, 2 }, { GREEN, 21, 4 }, { GREEN, 65, 4 }, { GREEN, 66 }, { BLUE, 20 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66 }, { PURPLE, 60 }, { PURPLE, 61 }, { 5, 60 } }
 for _, class in ipairs({ WEAPON, ARMOR }) do
     local list = {}; for i, one in ipairs(levels) do list[i] = { class, one[1], one[2], WORN, 100, 200 } end
     local run = record(list)
@@ -61,7 +61,7 @@ for why, change in pairs({
     ["no constants"] = function() Auctionator.Constants = nil end, ["no table"] = function() Auctionator.Constants.DisenchantingProbability = nil end,
     ["no armor"] = function() chances[ARMOR] = nil end, ["no quality"] = function() chances[ARMOR][BLUE] = nil end, ["no row"] = function() chances[ARMOR][BLUE] = {} end,
     ["other order"] = function() chances[ARMOR][BLUE] = { { 11, 65, SHARD, 100, 1 } } end, ["parts of one"] = function() chances[ARMOR][BLUE] = { { 11, 65, 1, 1, SHARD } } end,
-    ["pairs"] = function() chances[ARMOR][BLUE] = { { 11, 65, 100, { 1, 2 }, SHARD, 5 } } end, ["names"] = function() chances[ARMOR][BLUE] = { { low = 11, high = 65 } } end, ["row twice"] = function() chances[ARMOR][BLUE][3] = { 11, 65, 100, 1, SHARD } end,
+    ["pairs"] = function() chances[ARMOR][BLUE] = { { 11, 65, 100, { 1, 2 }, SHARD } } end, ["names"] = function() chances[ARMOR][BLUE] = { { low = 11, high = 65 } } end, ["row twice"] = function() chances[ARMOR][BLUE][3] = { 11, 65, 100, 1, SHARD } end,
     ["no price by number"] = function() api.GetAuctionPriceByItemID = nil end, ["price fails"] = function() api.GetAuctionPriceByItemID = function() error("broken") end end,
 }) do
     shop(); change(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }); same(#run.items[1].de, 0, why); same(run.items[1].ah, 200, why); same(run.items[1].vendor, 100, why); same(ns.Compare.items(run)[1].guess.note, "unknown", why); same(#C.reported, 0, why)
@@ -87,15 +87,17 @@ same(guess({ vendor = 900, de = ONE }).best, "vendor"); same(guess({ vendor = 10
 -- 20 % better, or not; close only when it is better
 for sale, want in pairs({ [791] = "de", [792] = "vendor close", [949] = "vendor close", [950] = "vendor", [951] = "vendor", [0] = "de" }) do local g = guess({ vendor = sale, de = ONE }); same(g.best .. (g.note and " " .. g.note or ""), want, sale) end
 for ah, want in pairs({ [833] = "de", [834] = "ah close", [1000] = "ah" }) do local g = guess({ ah = ah, de = ONE }); same(g.best .. (g.note and " " .. g.note or ""), want, ah) end
+same(guess({ vendor = 1000, de = { 100, 1, SHARD, 1264 } }).best, "de", "just 20 %")
 -- Average, both ends and both sides: 40 % 950, 40 % 1900, 20 % 9500
 local MANY = { 40, 1, DUST, 1000, 40, 2, DUST, 1000, 20, 1, ESSENCE, 10000 }
 local function sides(sale) local g = guess({ vendor = sale, de = MANY }); return table.concat({ g.mean, text(g.all), g.odds, text(g.less), text(g.more) }, " / ") end
 same(sides(949), "3040 / 950 9500 / 100 /  / 950 9500"); same(sides(950), "3040 / 950 9500 / 60 / 950 950 / 1900 9500"); same(sides(1900), "3040 / 950 9500 / 20 / 950 1900 / 9500 9500"); same(sides(9500), "3040 / 950 9500 / 0 / 950 9500 / ")
 -- Steps of 5 %, and never sure when it is not
 for win, odds in pairs({ [1] = 5, [2] = 5, [7] = 5, [8] = 10, [62] = 60, [63] = 65, [99] = 95 }) do same(guess({ vendor = 1000, de = { 100 - win, 1, DUST, 500, win, 1, SHARD, 90000 } }).odds, odds, win) end
+same(guess({ vendor = 1000, de = { 59, 1, DUST, 500, 43, 1, SHARD, 90000 } }).odds, 40, "of 102")
 -- One result only: a crystal once in 200 times changes nothing, not even without a price
 for _, crystal in ipairs({ 90000000, 0 }) do local g = guess({ vendor = 500, de = { 99.5, 1, SHARD, 1000, .5, 1, CRYSTAL, crystal } }); same(g.sure, true); same(g.mean, 950); same(text(g.all), "950 950"); same(g.odds, 100); same(guess({ vendor = 900, de = { 99.5, 1, SHARD, 1000, .5, 1, CRYSTAL, crystal } }).best, "vendor") end
-same(guess({ de = MANY }).sure, false)
+same(guess({ de = MANY }).sure, false); local two = guess({ de = { 50, 1, DUST, 1000, 50, 1, SHARD, 1002 } }); same(two.sure, false); same(two.mean, 951, "no part of a copper")
 -- No value without all its prices, or without chances: selling
 for note, de in pairs({ price = { 80, 1, DUST, 1000, 20, 1, ESSENCE, 0 }, unknown = {} }) do local g = guess({ vendor = 5, ah = 100, de = de }); same(g.note, note); same(g.best, "ah"); same(g.mean, nil) end
 -- Without Enchanting a bound item cannot be sent to who has it: said only when it would have been better
