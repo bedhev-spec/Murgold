@@ -1,4 +1,5 @@
 -- MurgoldDB: made at the first login, completed when a version adds a part.
+local function number(value) return type(value) == "number" and value or nil end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(_, _, name)
@@ -11,6 +12,12 @@ events:SetScript("OnEvent", function(_, _, name)
     for _, part in ipairs({ "runs", "sessions", "sales" }) do
         local list = MurgoldDB[part]
         for i = #list, 1, -1 do if type(list[i]) ~= "table" then table.remove(list, i) end end
+    end
+    for _, part in ipairs({ "runs", "sessions" }) do -- the pages sort by these times
+        for _, one in ipairs(MurgoldDB[part]) do
+            one.start = number(one.start) or number(one.stop) or 0
+            one.stop = number(one.stop) or one.start
+        end
     end
     for _, part in ipairs({ "active", "open" }) do
         for guid, one in pairs(MurgoldDB[part]) do if type(one) ~= "table" then MurgoldDB[part][guid] = nil end end

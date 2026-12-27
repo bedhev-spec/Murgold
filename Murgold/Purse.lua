@@ -71,7 +71,7 @@ local function keep()
     local before = MurgoldDB.open[player]
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
-    if before then close(before) end -- last: a damaged one raises an error, once
+    if before then xpcall(close, CallErrorHandler, before) end -- a damaged one must not stop the new one
 end
 
 local function onGold(now)
@@ -95,7 +95,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
         session = not login and player and MurgoldDB.open[player] or nil
-        if session and time() - session.stop < RELOAD then
+        if session and pcall(Purse.empty, session) and time() - session.stop < RELOAD then -- a damaged one is not taken back
             gold = session.to
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
