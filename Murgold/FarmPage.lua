@@ -85,10 +85,10 @@ local function moment(c, y, one, share)
     return y + 33
 end
 
--- A farm with a boss in order of time, with as many other finds as there is room down to low. The gold of the lines adds up to the farm.
+-- A farm with a boss or a rare in order of time, with as many other finds as there is room down to low: at least one, or three without a boss. The gold of the lines adds up to the farm.
 local function story(c, y, low)
     local run = State.run
-    local list, rest = Finds.story(run, math.max(1, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)))
+    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)))
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
     y = Blocks.title(c, y, "Ton farm, dans l'ordre", Farms.priced(run) and "HV" or "Vendeur") - 2
@@ -101,7 +101,7 @@ local function story(c, y, low)
     return y - 2
 end
 
--- Any other farm: its best finds, three to six, down to low.
+-- A farm without a boss or a rare: its best finds, three to six, down to low.
 local function best(c, y, low)
     local run = State.run
     return Blocks.finds(c, y, "Meilleures trouvailles", Farms.priced(run) and "HV" or "Vendeur", Finds.items(run), math.max(3, math.min(6, math.floor((low - y - 30) / 27))), run.stop and "Rien trouvé")
@@ -140,7 +140,7 @@ end
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
     local y, below = Blocks.graph(c, 0, FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
-    return here(c, (#run.boss > 0 and story or best)(c, y, room - below), room, others)
+    return here(c, (#Finds.bosses(run) > 0 and story or best)(c, y, room - below), room, others)
 end
 
 -- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.

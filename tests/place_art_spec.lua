@@ -37,6 +37,10 @@ assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au 
 -- The other tab: the same picture in the same place, only shorter
 C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); for i = 1, 4 do same(C.box(art[1])[i], box[i]) end; assert(C.box(mask)[4] < fade[4] and C.box(mask)[2] + C.box(mask)[4] <= at("Qui a rapporté")[2])
 
+-- Every line there can be under the amounts: the fade still ends inside the picture
+monastery.items, monastery.repair = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, 40; ns.Run.changed(monastery); open(monastery); assert(has("1 objet sans prix HV, au prix vendeur") and has("1 objet au prix vendeur, à ta demande") and has("Réparations"))
+art, ground, mask = seen(); assert(C.box(mask)[4] > fade[4] and C.box(mask)[4] <= C.box(art[1])[4]); monastery.items, monastery.repair = {}, 0; ns.Run.changed(monastery)
+
 -- A dungeon without a picture, or an old farm that does not know which one: a flat ground behind the amounts, nothing over the loot
 for _, instance in ipairs({ 2994, false }) do
     unknown.instance = instance or nil; open(unknown); art, ground = seen(); same(#art, 0); local flat = C.box(ground); assert(flat[2] <= at("Or estimé avec HV")[2] and flat[2] + flat[4] >= under("par heure") and flat[2] + flat[4] < at("Or au cours du farm")[2]); C.press("Butin"); art, ground = seen(); same(#art, 0); same(ground, nil)
@@ -50,7 +54,7 @@ wide.zones = { [1449] = 300, [1446] = 300 }; ns.Window.draw(); same(#drawn, 1, "
 -- A zone without a picture; a farm just begun
 open(bare); art, ground = seen(); same(#art, 0); assert(ground); bare.zones = {}; ns.Window.draw(); art, ground = seen(); same(#art, 0); assert(ground)
 -- An error of the game there: told once, the page is whole
-C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; bare.zones = { [1449] = 9 }; ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each
+C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each
 
 -- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))

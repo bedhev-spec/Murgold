@@ -54,6 +54,10 @@ local ev = { 5, TROLL, 0, 7 }; for index = 1, 12 do for _, v in ipairs({ 10 * in
 open(farm(1, "Tanaris", "world", 9, 3600, { ev = ev, from = FROM, items = many })); assert(has("Meilleures trouvailles") and not has("Ton farm, dans l'ordre")); local shown = rows("^Trouvaille"); assert(shown >= 3 and shown <= 6, shown); assert(at("Trouvaille 1%.")[2] < at("Trouvaille 2%.")[2]); assert(not has("Pièces"), "a coin is not a find")
 C.move(C.find("Trouvaille 1%.")); same(T.tooltip(), "[Trouvaille 1.]")
 open(farm(1, "Tanaris", "world", 9, 3600, { ev = { 5, TROLL, 0, 7 }, from = FROM })); assert(has("Rien trouvé"))
+-- With a rare it is told in order, and still shows three finds. With a boss there is room for one
+local two = { 6, OGRE, 0, 1, 7, CHIEF, 0, 1 }; for _, v in ipairs(ev) do two[#two + 1] = v end
+local function finds(boss, ...) for _, npc in ipairs({ ... }) do MurgoldDB.rare[npc] = true end; open(farm(1, "Tanaris", "world", 9, 3600, { ev = two, from = FROM, items = many, boss = boss })); assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); MurgoldDB.rare = {}; return rows("^Trouvaille") end
+same(finds({}, 2), 3); same(finds({}, 2, 3), 3); same(finds({ CHIEFS[1] }, 2), 1)
 
 -- Without another farm in this place: what comes next. Not after a farm too short
 local function place(id, ago, copper) return farm(id, "Durotar", "world", ago, 3600, { ev = { 60, 1, 0, copper }, from = FROM }) end

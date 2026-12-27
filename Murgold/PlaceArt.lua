@@ -58,14 +58,14 @@ end
 -- run: a farm in that place, or nil. low: where the picture has faded out. from: where the flat ground starts, when there is no picture.
 function PlaceArt.show(run, low, from)
     if not flat then return end -- build failed, and said so
-    local name, map = run and run.kind == "dungeon" and NAMES[run.instance] or nil, run and run.kind == "world" and zone(run) or nil
+    local name, map = run and NAMES[run.instance], run and run.kind == "world" and zone(run) or nil
     local key = map and MapArt.key(map) or name or ""
     if key ~= shown then
         shown, found = key, nil -- first: an error is told once
         paint(name, map)
     end
-    mask:SetSize(box[2], low - box[3])
+    mask:SetSize(box[2], math.min(HIGH, low - box[3])) -- many lines under the amounts: never past the picture
     flat:SetShown(not found and low > from)
     flat:SetPoint("TOPLEFT", box[1], -from)
-    flat:SetSize(box[2], math.max(1, low - 6 - from)) -- it does not fade: it stops above the next line
+    flat:SetSize(box[2], math.max(1, low - 10 - from)) -- it does not fade: it stops above the next line
 end
