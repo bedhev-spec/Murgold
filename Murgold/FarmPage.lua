@@ -19,7 +19,8 @@ end
 -- Under the numbers: what the auction total does not say by itself.
 local function notes(run)
     local missing, chosen = 0, 0
-    for _, item in ipairs(run.items) do
+    for _, one in ipairs(Finds.items(run)) do
+        local item = one.item or {}
         if item.atVendor then chosen = chosen + 1 elseif item.vendor and not item.ah and not item.unsellable then missing = missing + 1 end
     end
     local list = {}

@@ -1,6 +1,6 @@
 -- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
-local Recorder, Run, Farms, State, Canvas, Blocks, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.State, ns.Canvas, ns.Blocks, ns.Prompt, ns.Text, ns.Prices.money
+local Recorder, Run, Farms, Finds, State, Canvas, Blocks, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Canvas, ns.Blocks, ns.Prompt, ns.Text, ns.Prices.money
 local Result = {}
 ns.Result = Result
 
@@ -15,7 +15,7 @@ end
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, ah)
     local unknown = 0
-    for _, item in ipairs(run.items) do if not item.vendor then unknown = unknown + 1 end end
+    for _, one in ipairs(Finds.items(run)) do if one.item and not one.item.vendor then unknown = unknown + 1 end end
     if unknown > 0 then return unknown .. (unknown > 1 and " objets" or " objet") .. " sans prix, non compté" .. (unknown > 1 and "s" or ""), "muted" end
     if not ah then return "Auctionator n'est pas chargé : pas de prix HV", "muted" end
     if not rate then return "Moins de 5 minutes : trop peu pour une moyenne", "muted" end

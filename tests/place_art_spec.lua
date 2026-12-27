@@ -39,8 +39,8 @@ C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); 
 
 -- Every line there can be under the amounts: the fade still ends inside the picture
 local before = made(0, "Monastère", "dungeon", { instance = 189 }); MurgoldDB.runs = { before, monastery, unknown, wide, bare }
-monastery.items, monastery.repair = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, 40; ns.Run.changed(monastery); open(monastery); assert(has("1 objet sans prix HV, au prix vendeur") and has("1 objet au prix vendeur, à ta demande") and has("Réparations") and has("/ h la dernière fois"))
-art, ground, mask = seen(); assert(under("Réparations") > C.box(art[1])[2] + C.box(art[1])[4], "the lines go lower than the picture"); same(C.box(mask)[4], C.box(art[1])[4]); MurgoldDB.runs = { monastery, unknown, wide, bare }; monastery.items, monastery.repair = {}, 0; ns.Run.changed(monastery)
+monastery.items, monastery.repair = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, 40; monastery.ev = { 60, 1, 0, 1000, 70, 1, 1, 1, 80, 1, 2, 1 }; ns.Run.changed(monastery); open(monastery); assert(has("1 objet sans prix HV, au prix vendeur") and has("1 objet au prix vendeur, à ta demande") and has("Réparations") and has("/ h la dernière fois"))
+art, ground, mask = seen(); assert(under("Réparations") > C.box(art[1])[2] + C.box(art[1])[4], "the lines go lower than the picture"); same(C.box(mask)[4], C.box(art[1])[4]); MurgoldDB.runs = { monastery, unknown, wide, bare }; monastery.items, monastery.repair, monastery.ev = {}, 0, { 60, 1, 0, 1000 }; ns.Run.changed(monastery)
 
 -- A dungeon without a picture, or an old farm that does not know which one: a flat ground behind the amounts, nothing over the loot
 for _, instance in ipairs({ 2994, false }) do

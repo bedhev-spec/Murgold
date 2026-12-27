@@ -41,7 +41,7 @@ same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); as
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
 
 -- Items the game had not loaded: said, then the panel follows their price
-fresh(USUAL); rec(); local run = ns.Recorder.current(); C.wait(3600); run.items = { { link = T.link(10, "Dent") }, { link = T.link(11, "Bâton") } }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1)
+fresh(USUAL); rec(); local run = ns.Recorder.current(); C.wait(3600); run.items = { { link = T.link(10, "Dent") }, { link = T.link(11, "Bâton") }, { link = T.link(12, "Coffre") } }; for item, count in ipairs({ 1, 1, 1 }) do ns.Run.add(run, 1, ns.Run.source(run, 8127), item, count) end; ns.Run.add(run, 2, ns.Run.source(run, "other"), 3, -1) -- the chest is open
 SlashCmdList.MURGOLD("rec"); C.wait(1); assert(has("2 objets sans prix, non comptés"))
 run.items[1].vendor = 122000; ns.Run.changed(run); C.wait(1); assert(has("1 objet sans prix, non compté")); run.items[2].vendor = 0; ns.Run.changed(run); C.wait(1); assert(has("22 %% de mieux.*"))
 
