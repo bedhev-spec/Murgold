@@ -78,7 +78,8 @@ local function claim(list, id, count, each)
     for i = #list, 1, -1 do
         local wait = list[i]
         if count == 0 then break end
-        if wait.id == id and GetTime() - wait.t <= ROLL_WAIT then
+        local shut = wait.key == "bag" and wait.window.closed -- nobody rolls for what is in a container
+        if wait.id == id and GetTime() - wait.t <= ROLL_WAIT and not (shut and GetTime() - shut > LINE_WAIT) then
             local n = math.min(count, wait.left)
             wait.left, count = wait.left - n, count - n
             if wait.left == 0 then table.remove(list, i) end

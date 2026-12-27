@@ -389,6 +389,9 @@ now = now + 10; got(100); for n = 1, 2 do open({ { id = 100, count = 1, from = {
 same(goldOf(5), 640, "moved once"); same(goldOf(6), 0)
 now = now + 400; got(200); now = now + 4; open({ { id = 200, count = 1, from = { corpse(6, 2), 1 } } }); close(); same(goldOf(6), 0, "too old to move")
 now = now + 10; before = total().vendor; got(4306, 2); open({ { id = 4306, count = 2, from = { "Item-1-2-3", 2 } } }); close(); same(total().vendor, before, "line, then container")
+-- What stays in a container is not what a roll gives later, but its line may come just after the window
+now = now + 10; open({ { id = 4306, count = 1, from = { "Item-1-2-3", 1 } } }); close(); now = now + 1; got(4306); same(total().vendor, before, "just after")
+open({ { id = 4306, count = 1, from = { "Item-1-2-3", 1 } } }); close(); now = now + 60; got(4306); assert(total().vendor > before, "won by a roll"); before = total().vendor
 -- Alone, coin with no readable source: only the money line counts it, and a container's never does
 local veiled = corpse(7, 7); hidden[veiled] = true
 for _ = 1, 2 do open({ { coin = "5 Argent", from = { veiled, 500 } } }); close() end
