@@ -7,8 +7,10 @@ ns.Text = Text
 -- An error of another addon in the chat must not stop what comes after the message. The game is told of it.
 function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, DEFAULT_CHAT_FRAME, L("%1: %2", "|cffffd100Murgold|r", text)) end
 
-function Text.duration(seconds)
+-- narrow: where there is room for "1 h 05".
+function Text.duration(seconds, narrow)
     local minutes = math.floor(seconds / 60 + 0.5)
+    if narrow then return minutes < 60 and L("%1m", minutes) or L("%1h %2", math.floor(minutes / 60), ("%02d"):format(minutes % 60)) end
     return minutes < 60 and L("%1 min", minutes) or L("%1h %2m", math.floor(minutes / 60), ("%02d"):format(minutes % 60))
 end
 

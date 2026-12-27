@@ -136,7 +136,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "Locale", "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end

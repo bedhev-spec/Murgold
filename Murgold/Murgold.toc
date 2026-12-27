@@ -3,12 +3,14 @@
 ## Version: 0.2.0
 ## Notes: Records your farms: estimated gold with AH and gold at vendor.
 ## Notes-frFR: Enregistre tes farms : or estimé avec l'HV et or via vendeur.
+## Notes-deDE: Zeichnet deine Farms auf: geschätztes Gold mit AH und Gold beim Händler.
 ## IconTexture: Interface\AddOns\Murgold\Media\Icon
 ## SavedVariables: MurgoldDB
 ## OptionalDeps: Auctionator, ForeverDungeonJournal, Blackthornes_Farmer
 
 # Languages: the texts of each one, English is in the code
 LocaleFr.lua
+LocaleDe.lua
 Locale.lua
 # Reading: the save, the game, texts and prices
 Save.lua

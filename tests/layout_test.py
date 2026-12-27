@@ -44,7 +44,7 @@ print(f'Order of {len(order)} files: ok')
 
 # The texts: L("English", ...) and P(count, "one", "several", ...).
 TEXT = re.compile(r'"((?:\\.|[^"\\\n])*)"')
-LANGUAGES = ('LocaleFr',)
+LANGUAGES = ('LocaleFr', 'LocaleDe')
 # French on purpose: saved words, the letters of the search and of the fonts.
 FRENCH = {'Read', 'Text', 'Offers', 'Skin'}
 

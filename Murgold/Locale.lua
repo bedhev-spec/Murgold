@@ -1,4 +1,4 @@
--- The language of the texts. The code holds them in English; LocaleFr has the French. What it misses, and every other language, is English.
+-- The language of the texts. The code holds them in English; LocaleFr and LocaleDe have the others. What they miss, and every other language, is English.
 local _, ns = ...
 local Locale = {}
 ns.Locale = Locale
@@ -8,7 +8,7 @@ local words, french
 -- language: as the client names it.
 function Locale.use(language)
     french = language == "frFR"
-    words = french and ns.LocaleFr or nil
+    words = french and ns.LocaleFr or language == "deDE" and ns.LocaleDe or nil
 end
 
 -- L("%1 of %2", a, b): %1 to %4 stand where the language wants them; string.format cannot move them in Lua 5.1. Any other % is only a sign.

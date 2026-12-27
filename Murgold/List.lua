@@ -49,7 +49,7 @@ end
 
 -- What the list shows: how many there are, in words, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
 -- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
-local FARMS = { count = Text.farms, none = L("No farm. Press Start farm to begin."), order = "sort",
+local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), order = "sort",
     columns = { { "date", L("Date") }, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
 function FARMS.all() return State.farms(State.page) end
 function FARMS.row(run)
@@ -69,7 +69,7 @@ function SESSIONS.row(ses)
         { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
 end
 
-local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemy. They come from the farms you record."), order = "mobSort",
+local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",
     columns = { { nil, L("Enemy") }, { "ah", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
 ENEMIES.all = State.mobs
 function ENEMIES.row(enemy)
@@ -79,7 +79,7 @@ function ENEMIES.row(enemy)
         { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
 end
 
-local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeon. Finish a farm in a dungeon to see it here."), order = "placeSort",
+local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeons. Finish a farm in a dungeon to see it here."), order = "placeSort",
     columns = { { nil, L("Dungeon") }, { "count", "Farms", 414 }, { "ah", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } } }
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
