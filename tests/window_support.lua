@@ -37,6 +37,18 @@ YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "V
 local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
 local function has(text, w) return (C.find(text, 1, w)) ~= nil end
 local function at(text, index) return C.box(select(3, C.find(text, index))) end
+-- The settings: the card with a name, or the button.
+local function card(name) return select(3, C.find(name)).parent end
+-- Whether the box of a card is checked, in both themes.
+local function checked(name)
+    local boxes, marks = 0, 0
+    C.each(function(w)
+        if w.atlas == "checkbox-minimal" or tostring(w.file):find("LedgerFlatEdge") then boxes = boxes + 1 end
+        if w.kind == "Line" or tostring(w.atlas):find("^checkmark") then marks = marks + 1 end
+    end, card(name))
+    same(boxes, 1, name)
+    return marks > 0
+end
 local function tooltip() return GameTooltip.shown and C.plain(table.concat(GameTooltip.lines, " | ")) or nil end
 
 -- Saved farms. Item 1 sells at the auction house, 2 has no price, 3 is bound.
@@ -78,5 +90,5 @@ end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
 
-return { C = C, same = same, has = has, at = at, tooltip = tooltip, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+return { C = C, same = same, has = has, at = at, card = card, checked = checked, tooltip = tooltip, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

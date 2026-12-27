@@ -69,14 +69,15 @@ reset()
 local lockdown = InCombatLockdown; InCombatLockdown = function() error("for nothing") end; start(nil); C.wait(10); InCombatLockdown = lockdown; add("nameplate1"); pick(HERB); channels(true); C.wait(1); local waiting = #C.timers; channels(false); same(#C.timers, waiting, "off: nothing to wait for"); C.wait(5); same(values(), DEFAULT); same(asked, 0); assert(not medal()); C.fire("PLAYER_LOGOUT"); same(asked, 0)
 
 -- Chosen on the page, that says what it changes
-local ON, OFF = "Montrer une image", "Rien de plus"
-ns.open("opts"); assert(has("Plantes et minerais") and has("Au%-dessus du plus proche, à quelques mètres") and has("Tant que c'est choisi, .*touche d'interaction.*") and has(".*Tes réglages reviennent ensuite%."))
-C.press(ON); same(MurgoldDB.nodes, true); same(values(), SET); same(temporary(), 4, "the one that was already high enough is left alone")
+local CARD = "Montrer une image sur les plantes et les minerais"
+local function choose(on) C.press(CARD); same(MurgoldDB.nodes, on or nil) end
+ns.open("opts"); assert(has("Au%-dessus du plus proche, à quelques mètres%. Tant que c'est coché, .*") and has(".*touche d'interaction.*") and has(".*Tes réglages reviennent ensuite%."))
+choose(true); same(values(), SET); same(temporary(), 4, "the one that was already high enough is left alone")
 for _, name in ipairs(NAMES) do assert(own[name] == ({ SoftTargetInteract = "1", SoftTargetInteractRange = "10", SoftTargetInteractArc = "0", SoftTargetIconGameObject = "0", SoftTargetIconInteract = "1" })[name], name) end
-C.press(ON); same(values(), SET); C.press(OFF); same(MurgoldDB.nodes, nil); same(values(), DEFAULT); same(temporary(), 0)
+same(values(), SET); choose(false); same(values(), DEFAULT); same(temporary(), 0)
 -- Off, it listens to nothing that comes often, and never takes away a value it did not set
 for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_SOFT_INTERACT_CHANGED and not f.events.NAME_PLATE_UNIT_ADDED and not f.events.NAME_PLATE_UNIT_REMOVED) end
-local before = asked; C.press(OFF); same(asked, before); C.press(ON)
+local before = asked; ns.Nodes.sync(); same(asked, before); choose(true)
 
 -- Over the plant: in the middle of the game's small icon, which it covers, in the colours of the theme, with the coloured icon
 C.escape(); local p = add("nameplate1", true); pick(HERB)
@@ -97,8 +98,8 @@ remove("nameplate1"); assert(not medal()); pick(HERB); assert(not medal(), "no n
 remove("nameplate3"); assert(medal(), "the one of something else"); remove("nameplate1"); assert(not medal()); p:Show(); assert(not medal(), "the game uses a nameplate again for a creature"); object = { unit = "nameplate1", icon = "Mail" }; add("nameplate1"); assert(not medal())
 
 -- Off: at once, also in combat. The settings wait for the end of the fight
-pick(HERB); assert(medal()); ns.open("opts"); combat = true; C.press(OFF); assert(not medal()); same(values(), SET); pick(HERB); assert(not medal()); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), DEFAULT)
-combat = true; C.press(ON); same(values(), DEFAULT); C.press(OFF); C.press(ON); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET); local count = asked; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(asked, count, "once"); for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_REGEN_ENABLED, "nothing left to wait for") end
+pick(HERB); assert(medal()); ns.open("opts"); combat = true; choose(false); assert(not medal()); same(values(), SET); pick(HERB); assert(not medal()); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), DEFAULT)
+combat = true; choose(true); same(values(), DEFAULT); choose(false); choose(true); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET); local count = asked; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(asked, count, "once"); for _, f in ipairs(C.frames) do assert(not f.events.PLAYER_REGEN_ENABLED, "nothing left to wait for") end
 
 -- At logout nothing is left over the player's values, also in combat
 combat, leaving = true, true; C.fire("PLAYER_LOGOUT"); same(temporary(), 0); combat, leaving = false, false
@@ -110,7 +111,7 @@ start({ v = 1, nodes = true }); C.wait(3); same(values(), SET); temp = {}; C.fir
 -- A value the player changes during the game stays, through loading screens and fights
 own.SoftTargetInteractRange, temp.SoftTargetInteractRange = "5", nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), "3 5 2 1 1"); reset()
 -- Values that are high enough already are left alone, and stay when it is turned off
-own.SoftTargetInteractRange, own.SoftTargetInteract, own.SoftTargetIconGameObject = "20", "3", "1"; start({ v = 1, nodes = true }); C.wait(3); same(values(), "3 20 2 1 1"); same(temporary(), 1); ns.open("opts"); C.press(OFF); same(values(), "3 20 0 1 1"); reset()
+own.SoftTargetInteractRange, own.SoftTargetInteract, own.SoftTargetIconGameObject = "20", "3", "1"; start({ v = 1, nodes = true }); C.wait(3); same(values(), "3 20 2 1 1"); same(temporary(), 1); ns.open("opts"); choose(false); same(values(), "3 20 0 1 1"); reset()
 -- A setting this client does not have: the others are set
 own.SoftTargetInteractArc = nil; start({ v = 1, nodes = true }); C.wait(3); same(temp.SoftTargetInteractRange, "15"); same(temp.SoftTargetInteractArc, nil); reset()
 
@@ -121,15 +122,27 @@ temp = { SoftTargetInteract = "1", SoftTargetInteractRange = "20", SoftTargetInt
 MurgoldDB.nodes, style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal()); C_InputInterfaceStyle = nil
 
 -- Blackthornes_Farmer shows its own: Murgold keeps out, and says so
-local THEIRS = "Blackthornes_Farmer change déjà ces réglages du jeu : .*"
+local THEIRS = "Blackthornes_Farmer change déjà ces réglages du jeu :"
 for _, one in ipairs({ { true, {} }, { true, { nodeSparkle = true } }, { true, { nodeSparkle = false, lootBeacon = true } }, { true, { nodeSparkle = false, oneKeyFishing = true } }, { false, { nodeSparkle = false } }, { false, { nodeSparkle = false, lootBeacon = false } }, { false, nil } }) do
     BlackthornesFarmer, BlackthornesFarmerDB = {}, one[2]; start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); pick(HERB); ns.open("opts")
-    same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has("Tant que c'est choisi.*"), not one[1])
+    same(values(), one[1] and DEFAULT or SET); same(medal() ~= nil, not one[1]); same(has(THEIRS), one[1]); same(has(".*Tant que c'est coché.*"), not one[1])
+end
+-- Its card is grey then and takes no click: the choice is kept
+do
+    local function tint() return table.concat(select(3, C.find(CARD)).tint, " ", 1, 3) end
+    local function is(name) same(tint(), table.concat(ns.Skin.color[name], " ", 1, 3)) end
+    local tall = C.box(T.card(CARD))[4]
+    for _, choice in ipairs({ false, true }) do
+        choose(choice); assert(T.checked(CARD) == choice); is("option"); BlackthornesFarmerDB = { nodeSparkle = true }; ns.Window.draw()
+        same(T.checked(CARD), choice); is("muted"); assert(C.box(T.card(CARD))[4] < tall, "as high as its lines"); C.press(CARD); same(MurgoldDB.nodes, choice or nil); same(T.checked(CARD), choice)
+        BlackthornesFarmerDB = nil; ns.Window.draw(); same(T.checked(CARD), choice); is("option"); same(C.box(T.card(CARD))[4], tall)
+    end
+    C.wait(3); pick(HERB)
 end
 -- Told to during the game: the next thing that is picked is theirs, and the settings are given back
 assert(medal()); BlackthornesFarmerDB = { nodeSparkle = true }; pick(HERB); assert(not medal()); same(values(), DEFAULT)
 -- And no longer: the page that says so also does it
-C.escape(); BlackthornesFarmerDB = { nodeSparkle = false }; C.wait(5); same(values(), DEFAULT); ns.open("opts"); assert(has("Tant que c'est choisi.*")); same(values(), SET); pick(HERB); assert(medal()); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
+C.escape(); BlackthornesFarmerDB = { nodeSparkle = false }; C.wait(5); same(values(), DEFAULT); ns.open("opts"); assert(has(".*Tant que c'est coché.*")); same(values(), SET); pick(HERB); assert(medal()); BlackthornesFarmer, BlackthornesFarmerDB = nil, nil
 
 -- BetterFishing: its own values for the time of a cast, then what it read when it was loaded. What a written value does under a temporary one is not known:
 -- it stays below it, or takes its place
@@ -142,15 +155,15 @@ for _, way in ipairs({ { false, false }, { false, true }, { true, false }, { tru
     cast(); C.wait(10); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), "3 60 2 1 1", "the end of a fight is not the end of the cast")
     -- Cast again at once: still theirs
     channels(false); write(over, BACK); C.wait(1); cast(); C.wait(5); same(values(), "3 60 2 1 1")
-    channels(false); write(over, BACK); C.wait(3); same(values(), SET); ns.open("opts"); C.press(OFF); same(values(), DEFAULT); same(temporary(), 0)
+    channels(false); write(over, BACK); C.wait(3); same(values(), SET); ns.open("opts"); choose(false); same(values(), DEFAULT); same(temporary(), 0)
 end
 -- Without it, any channel: the player's values, then the ones of the picture. In a fight nothing is changed. Turned off meanwhile, it can be turned on again
 reset(); start({ v = 1, nodes = true }); C.wait(3); channels(true); C.wait(1); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 combat = true; channels(true); C.wait(1); channels(false); C.wait(3); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); same(values(), SET)
-channels(true); C.wait(1); ns.open("opts"); C.press(OFF); C.press(ON); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
+channels(true); C.wait(1); ns.open("opts"); choose(false); choose(true); same(values(), DEFAULT); channels(false); C.wait(3); same(values(), SET)
 
 -- The player changed one of them, then channels and turns it off: none of the others stays
-temp.SoftTargetInteract = nil; channels(true); C.wait(1); C.press(OFF); channels(false); C.wait(5); same(values(), DEFAULT); same(temporary(), 0); C.press(ON)
+temp.SoftTargetInteract = nil; channels(true); C.wait(1); choose(false); channels(false); C.wait(5); same(values(), DEFAULT); same(temporary(), 0); choose(true)
 -- The player raises one of them: it stays, and the others still give way
 temp.SoftTargetInteractRange, own.SoftTargetInteractRange = nil, "20"; channels(true); C.wait(1); channels(false); C.wait(3); same(values(), "3 20 2 1 1")
 channels(true); C.wait(1); same(values(), "1 20 0 0 1", "gives way again"); channels(false); C.wait(3); same(values(), "3 20 2 1 1")

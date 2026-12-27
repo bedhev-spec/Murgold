@@ -8,6 +8,7 @@ Modern.colors = {
     title = "f2eee5", text = "f2eee5", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
+    section = "b0bcbc", option = "f2eee5",
     onMain = "281b14", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
     rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
     line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
@@ -153,6 +154,59 @@ function Modern.window(win, front, top)
     local line = fill(top:CreateTexture(nil, "BORDER"), "465055") -- before the cross
     line:SetPoint("TOPRIGHT", -57, -21)
     line:SetSize(1, 30)
+end
+
+function Modern.section(band)
+    fill(band:CreateTexture(nil, "BACKGROUND"), "1c2428"):SetAllPoints(band)
+    for _, side in ipairs({ "TOP", "BOTTOM" }) do
+        local rule = fill(band:CreateTexture(nil, "BORDER"), "343f44")
+        rule:SetPoint(side .. "LEFT")
+        rule:SetPoint(side .. "RIGHT")
+        rule:SetHeight(1)
+    end
+end
+
+function Modern.option(b)
+    local ground, glow = plate(b, "060809")
+    fill(ground, "465055")
+    local face = fill(b:CreateTexture(nil, "BACKGROUND", nil, 1), "242c30")
+    face:SetPoint("TOPLEFT", 1, -1)
+    face:SetPoint("BOTTOMRIGHT", -1, 1)
+    return function(on) glow:SetShown(not on) end
+end
+
+function Modern.check(box)
+    local ground, line = slab(box)
+    local mark = {}
+    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
+        local stroke = box:CreateLine(nil, "ARTWORK")
+        stroke:SetThickness(2)
+        stroke:SetStartPoint("TOPLEFT", box, way[1], -way[2])
+        stroke:SetEndPoint("TOPLEFT", box, way[3], -way[4])
+        mark[index] = stroke
+    end
+    return function(on, usable)
+        tint(ground, on and (usable and "b08a68" or "465055") or "1c2428")
+        tint(line, usable and (on and "8e6c50" or "68777c") or "465055")
+        for _, stroke in ipairs(mark) do
+            stroke:SetShown(on)
+            fill(stroke, usable and "281b14" or "889396")
+        end
+    end
+end
+
+function Modern.switch(both)
+    local ground, line = slab(both)
+    tint(ground, "1c2428")
+    tint(line, "68777c")
+    return function(b)
+        local lit = shape(b, "LedgerFlatFill", 5, 0)
+        tint(lit, "b08a68")
+        return function(on)
+            lit:SetShown(on)
+            ns.Skin.dress(b.text, 14, on and "onMain" or "nav")
+        end
+    end
 end
 
 function Modern.divider(texture)

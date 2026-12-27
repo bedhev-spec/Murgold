@@ -8,6 +8,7 @@ Forever.colors = {
     title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
+    section = "ffd100", option = "ffffff",
     onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
@@ -232,6 +233,48 @@ function Forever.window(win, front, top)
     strip:SetColorTexture(.129, .075, .043)
     strip:SetPoint("TOPLEFT", 56, -3)
     strip:SetPoint("BOTTOMRIGHT", win, "TOPRIGHT", -5, -18)
+end
+
+-- The page of the settings: the band with the name of a section, and the card of a choice.
+function Forever.section(band)
+    local plate = band:CreateTexture(nil, "BACKGROUND")
+    plate:SetAllPoints(band)
+    slice(plate, "common-button-list-collapseExpand", 12, 10)
+end
+
+Forever.option = Forever.plate
+
+-- Returns what paints it: checked or not, and whether it can be changed.
+function Forever.check(box)
+    local face, mark = box:CreateTexture(nil, "ARTWORK", nil, 1), box:CreateTexture(nil, "ARTWORK", nil, 2)
+    for _, piece in ipairs({ face, mark }) do
+        piece:SetSize(21, 20)
+        piece:SetPoint("CENTER")
+    end
+    face:SetAtlas("checkbox-minimal")
+    return function(on, usable)
+        mark:SetAtlas(usable and "checkmark-minimal" or "checkmark-minimal-disabled")
+        mark:SetShown(on)
+        box:SetAlpha(usable and 1 or .6)
+    end
+end
+
+-- Two choices side by side in one frame. Returns what dresses one of them, and that returns what paints it: chosen or not.
+function Forever.switch(both)
+    local track = both:CreateTexture(nil, "BACKGROUND")
+    track:SetPoint("TOPLEFT", -7, 4) -- the art has an empty edge
+    track:SetPoint("BOTTOMRIGHT", 7, -7)
+    slice(track, "common-dropdown-bg", 12, 12)
+    return function(b)
+        local lit = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+        lit:SetPoint("TOPLEFT", -3, 3) -- so has this one
+        lit:SetPoint("BOTTOMRIGHT", 3, -3)
+        slice(lit, "Legacy-Challenge-Left-Sub-Tab-selected", 14, 10)
+        return function(on)
+            lit:SetShown(on)
+            ns.Skin.dress(b.text, 14, on and "tabOn" or "tab")
+        end
+    end
 end
 
 function Forever.divider(texture)

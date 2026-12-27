@@ -349,7 +349,7 @@ local function strata(w) while w do if w.strata then return STRATA[w.strata] end
 function C.under(x, y)
     local list = {}
     C.each(function(w)
-        if w.level and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
+        if w.level and w.mouse ~= false and (w.kind == "Button" or w.kind == "EditBox" or w.mouse) then
             local b, inside, up = C.box(w), true, w.parent
             if x < b[1] or x > b[1] + b[3] or y < b[2] or y > b[2] + b[4] then inside = false end
             while up do -- a scroll view cuts what is outside
