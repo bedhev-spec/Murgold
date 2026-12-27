@@ -122,6 +122,7 @@ local function walk()
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
+    if run.place == "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
     local inside = plain(IsInInstance())

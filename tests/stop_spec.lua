@@ -130,4 +130,7 @@ end
 fresh(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
 C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "a new farm"); C.press("Stop farm"); same(ns.Recorder.current(), nil)
 
+-- Started while the zone has no name, and no event when it has one
+fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.Recorder.current().place, ""); world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(has("Durotar")); world.zone = "Tanaris"; C.wait(3); same(ns.Recorder.current().place, "Durotar", "then only an event moves it"); C.press("Stop farm")
+
 print("ok")
