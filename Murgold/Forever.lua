@@ -76,7 +76,7 @@ function Forever.second(b)
     local plate = b:CreateTexture(nil, "BACKGROUND")
     plate:SetAllPoints(b)
     return function(state)
-        slice(plate, "common-button-tertiary-" .. state, 14, 11)
+        slice(plate, "common-button-tertiary-" .. state, math.min(14, b:GetWidth() / 2), 11) -- the page buttons are smaller than two edges
         b.text:SetAlpha(state == "disabled" and .45 or 1)
     end
 end

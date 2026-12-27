@@ -52,7 +52,7 @@ local function tour(theme)
     end
     T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
-    local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client")
+    local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
     next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
