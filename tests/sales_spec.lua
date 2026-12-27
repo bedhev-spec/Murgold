@@ -35,6 +35,12 @@ for count = 1, 9 do
     MurgoldDB.sales = sales; many[1].stop = many[1].stop + count -- another list
     local list = Sales.list(many, 0); same(#list, count, count); for _, one in ipairs(list) do same(one.count, one.name == "O" .. count and 3 or 2, count .. ", " .. one.name) end
 end
+-- As many sessions with the same newest one, but others: one was deleted, then those of all characters are read
+do
+    local old, gone = session("Player-1", NOW - 9 * HOUR, NOW - 8 * HOUR), session("Player-1", NOW - 7 * HOUR, NOW - 6 * HOUR); local other = session("Player-2", NOW - 5 * HOUR, NOW - 4 * HOUR)
+    MurgoldDB.sessions, MurgoldDB.sales = { old, gone, other }, { sale("Lin", 1, 1000, NOW - 9 * HOUR + 60), sale("Perle", 1, 2000, NOW - 5 * HOUR + 60) }
+    same(told(Sales.list({ live, gone, old }, 0)), "Lin 1 950"); table.remove(MurgoldDB.sessions, 2); same(told(Sales.list({ live, other, old }, 0)), "Perle 1 1900, Lin 1 950")
+end
 
 -- The item of a sale: by its name with the suffix, from the latest finished farm that gave it. None: no item
 local owl, new = link(10, "Robe de la chouette", "1eff00"), link(10, "Robe de la chouette", "0070dd")

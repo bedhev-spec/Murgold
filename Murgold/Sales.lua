@@ -58,7 +58,7 @@ end, true)
 -- A sale does not say whose it is: the session of its time does.
 function Sales.list(sessions, from)
     local known = links()
-    return once("list", { from, #sessions, sessions[1], known }, function()
+    return once("list", { from, #sessions, sessions[1], #MurgoldDB.sessions, known }, function()
         local list, current = {}, Purse.current()
         for _, one in pairs(add(function(at)
             local low, high = 1, #sessions + 1 -- by halves, to the latest one that had started
