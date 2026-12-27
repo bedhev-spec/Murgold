@@ -21,7 +21,7 @@ price("HV 9g 50s, prix de 8 j · vendeur 10s", { vendor = 1000, ah = 100000, age
 -- Far above the usual price: more than one and a half times, seen on three days, and worth a word
 local function usual(ah, middle, days, more) local item = { vendor = 100, ah = ah, usual = middle, days = days }; for key, value in pairs(more or {}) do item[key] = value end; return item end
 price("HV 1g 90s, d'habitude 95s · vendeur 1s", usual(20000, 10000, 3)); price("HV 1g 42s · vendeur 1s", usual(15000, 10000, 3)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000, 2)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000)); price("HV 9s 50c · vendeur 1s", usual(1000, 200, 9))
-price("HV 1g 90s, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 }))
+price("HV 1g 90s, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 })); price("HV 1g 90s l'unité, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 }), 5); price("HV 1g 90s l'unité, d'habitude 95s · vendeur 1s", usual(20000, 10000, 3), 5)
 
 -- The picture of the item in a line of the colour of its quality: the link names the quality, older ones have the colour. Its blue is lighter than the one of the game
 local function drawn()
@@ -39,6 +39,12 @@ for _, answer in ipairs({ function() end, function() error("client") end }) do C
 C_Item.GetItemIconByID = icon
 -- Coin has its own, and no second line
 saved({ vendor = 1 }, 1, { ev = { 60, 1, 0, 500 } }); local file, edge = drawn(); assert(tostring(file):find("Coin")); same(edge, "ffd100"); assert(has("Pièces") and not has("vendeur.*"))
+
+-- A bar behind each item, for its part of the best one
+saved({ vendor = 1000 }, 1, { ev = { 60, 1, 0, 4000, 60, 1, 1, 1 } }); local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .2 and C.box(w)[4] == 37 then bars[#bars + 1] = C.box(w)[3] end end, MurgoldWindow); same(#bars, 2); same(bars[1], 329); same(bars[2], 82.25)
+-- Two items without a click change places under the mouse: the tooltip is the one of the item that is there now
+local run = saved({ link = link(10, "Premier"), vendor = 1000 }); run.items[2] = { link = link(11, "Second"), vendor = 900 }; T.ns().Run.add(run, 61, 1, 2, 1); T.ns().Window.draw()
+C.move(C.find("Premier")); same(T.tooltip(), "[Premier]"); T.ns().Run.add(run, 62, 1, 2, 1); T.ns().Window.draw(); same(T.tooltip(), "[Second]")
 
 -- A long name is cut, its number is not and stays before the gold
 for _, one in ipairs({ { ("Long "):rep(20), true }, { "Court", false } }) do

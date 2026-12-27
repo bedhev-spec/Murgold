@@ -180,6 +180,9 @@ local function entries(theme)
     same(count, 6, theme)
 end
 entries("forever"); entries("modern")
+-- The edges of a button in Forever are never wider than the button
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms"); local cut = 0
+C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
 -- One that cannot be drawn: its name is there and opens its page
 do
     MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home

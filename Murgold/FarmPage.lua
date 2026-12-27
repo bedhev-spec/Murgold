@@ -86,10 +86,9 @@ local function advice(item, count)
     local vendor = "vendeur " .. money(own)
     if not ah then return vendor .. each .. (item.unsellable and "" or item.atVendor and ", HV ignoré" or ", pas de prix HV") end
     if own >= ah then return vendor .. each .. ", mieux qu'à l'HV (" .. money(ah) .. ")" end
-    local text = "HV " .. money(ah)
-    if (item.age or 0) > 7 then text = text .. each .. paint(", prix de " .. item.age .. " j", "old")
-    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then text = text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old")
-    else text = text .. each end
+    local text = "HV " .. money(ah) .. each
+    if (item.age or 0) > 7 then text = text .. paint(", prix de " .. item.age .. " j", "old")
+    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then text = text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old") end
     return text .. (own > 0 and " · " .. vendor or "")
 end
 
