@@ -112,7 +112,9 @@ local function walk()
     mark() -- the time per zone is shown while the farm runs
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
-    if plain(IsInInstance()) ~= false or plain(UnitOnTaxi("player")) ~= false then return end
+    local inside = plain(IsInInstance())
+    if inside then Path.leave(run, elapsed()) end
+    if inside ~= false or plain(UnitOnTaxi("player")) ~= false then return end
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
     if not spot then return end
     local x, y = spot:GetXY()

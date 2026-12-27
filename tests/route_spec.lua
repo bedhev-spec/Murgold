@@ -243,6 +243,25 @@ do
     is(0, 1, 100, 200); is(19, 1, 100, 200); is(20, 1, 300, 400); is(29, 1, 300, 400); is(999, 2, 500, 600); is(20, 1, 300, 400); same(Path.walk({ path = {} })(5), nil); same(Path.walk({})(5), nil)
 end
 
+-- A dungeon in the middle of the route: what falls there is on no map, before and after the farm is saved
+do
+    local one = { path = {} }; Path.leave(one, 1); same(#one.path, 0, "nothing before the first place")
+    Path.add(one, 3, 1446, .10, .10); Path.leave(one, 10.5); Path.leave(one, 13); Path.add(one, 60, 1446, .10, .105); Path.add(one, 63, 1449, .5, .5); Path.leave(one, 70)
+    for _ = 1, 2 do
+        same(#one.path, 5, "one part for each stay"); local maps, latest = Path.maps(one); same(table.concat(maps, " "), "1446 1449"); same(latest, 1449)
+        local at = Path.walk(one); for t, map in pairs({ [9] = 1446, [10] = 0, [59] = 0, [60] = 1446, [69] = 1449, [70] = 0 }) do same(at(t), map, t) end
+        same(#Path.lines(one, 1446), 0, "no line through the dungeon"); Path.pack(one)
+    end
+    -- In the game: the farm goes in and comes out
+    local inside, real = false, IsInInstance; IsInInstance = function() return inside end
+    world.map, world.at = 1446, { .30, .30 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); local mine = ns.Recorder.current(); C.press("Butin"); assert(has("Ici"))
+    ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 500); inside = true; C.wait(9); C.wait(10); assert(map() and has("Sortie") and not has("Ici"), "the map of the zone it left")
+    ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 7000); C.wait(10); same(#ns.Finds.places(mine, 1446), 1); same(select(2, ns.Finds.places(mine, 1446)), 500, "not the gold of the dungeon")
+    inside = false; world.at = { .30, .31 }; C.wait(4); C.wait(10); assert(has("Ici")); ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 30); same(select(2, ns.Finds.places(mine, 1446)), 530)
+    inside = true; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(10); IsInInstance = real; world.map, world.at = nil, nil
+    ns.State.farm(mine); C.press("Butin"); assert(map() and has("Départ") and has("Sortie") and not has("Fin"), "ended in the dungeon"); same(select(2, ns.Finds.places(mine, 1446)), 530, "saved"); table.remove(MurgoldDB.runs)
+end
+
 -- The gold on the map: a dot where it fell, the largest for the most; the three best finds beside their place, none over another or over a word
 local rich = farm(7, "Riche", "world", 1, 3600, { zones = { [1446] = 300, [1449] = 60 }, path = { { map = 1446, points = "0,5000,5000,100,5100,5000,200,9900,9900,300,2000,2000" }, { map = 1449, points = "400,5000,5000" } },
     items = {}, ev = { 0, 1, 0, 100, 50, 1, 0, 300, 400, 1, 0, 9000 } })

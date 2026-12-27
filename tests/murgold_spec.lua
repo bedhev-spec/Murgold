@@ -343,7 +343,7 @@ wear(1, 38, 32); wear(1, 37, 39); same(farm.repair, 109, "a merchant's discount 
 wear(1, 50, 0); same(farm.repair, 109, "repaired"); wear(1, 20, 500, "old helm"); same(farm.repair, 109, "other item"); wear(1, 19, nil); same(farm.repair, 109, "cost not known yet"); wear(1, 18, 540); same(farm.repair, 149, "counted later")
 wear(1, 17, 500); same(farm.repair, 149, "more wear, read at a discount: never less")
 level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200); level = ""; wear(5, 45, 80); same(farm.repair, 229, "level-up, then a death")
-open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 2); same(last().repair, 229)
+open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 3, "two maps, then the dungeon"); same(last().path[3].map, 0); same(last().repair, 229)
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 

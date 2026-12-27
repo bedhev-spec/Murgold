@@ -6,20 +6,20 @@ local WayPage = {}
 ns.WayPage = WayPage
 
 -- The zone the player chose in this farm. Else the one where the player is, or the one that lasted longest.
-local function chosen(run, maps)
+local function chosen(run, maps, latest)
     local best, picked = nil, State.zone and State.zone.run == run and State.zone.map
     for _, map in ipairs(maps) do
         if map == picked then return map end
         if not best or (run.zones[map] or 0) > (run.zones[best] or 0) then best = map end
     end
-    return run == State.live and #maps > 0 and run.path[#run.path].map or best
+    return run == State.live and latest or best
 end
 
 -- Nothing for a farm without a route, else the y below the map.
 function WayPage.draw(c)
     local run, y = State.run, 0
-    local maps = Path.maps(run)
-    local map = chosen(run, maps)
+    local maps, latest = Path.maps(run)
+    local map = chosen(run, maps, latest)
     if not map then return end
     if #maps > 1 then
         local x = 0
@@ -37,6 +37,6 @@ function WayPage.draw(c)
         end
         y = y + 26
     end
-    local live, last = run == State.live, run.path[#run.path].map
+    local live, last = run == State.live, run.path[#run.path].map -- in a dungeon: none of the maps
     return y + c:take("map", RouteMap.new, 0, y):show(run, map, map == run.path[1].map and "Départ" or "Entrée", map ~= last and "Sortie" or live and "Ici" or "Fin", live)
 end
