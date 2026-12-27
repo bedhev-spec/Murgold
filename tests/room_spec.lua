@@ -19,6 +19,8 @@ local function told(where, why, by, text)
         wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
     end
 end
+-- "1:00 Std." and "21. Dez." end with a dot: the text around them has none after it.
+local function dots(where, text) if text:find("..", 1, true) then error(where .. ": two dots: " .. text, 0) end end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
     local groups, order = {}, {}
@@ -31,6 +33,7 @@ local function look(where, frame)
         if w.kind == "Texture" and w.layer == "ARTWORK" and w.sub == 6 then return add(w, C.box(w), "an icon") end -- of an item, by its edge
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
         local text, b, up = C.plain(w.text), C.box(w), w.parent
+        dots(where, text)
         local wide = C.wide(w)
         if w.w and w.w > 0 and wide > w.w + .5 then told(where, "cut", wide - w.w, text) end
         local p = C.box(up)
@@ -68,6 +71,7 @@ end
 local function tour(language, theme)
     local tag = language .. " " .. (theme or "modern") .. " "
     local function see(where, frame) look(tag .. where, frame) end
+    local said = #T.chat
     C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
     MurgoldDB = { v = 1, theme = theme }
@@ -112,6 +116,9 @@ local function tour(language, theme)
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop farm"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop farm"); C.wait(1); see("short result"); MurgoldResult:Hide()
     world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); press("No thanks"); world.kind = "none"
+    -- In the chat: a farm that goes on after a login, the session, and the end of the farm
+    C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("gold"); C.wait(5); SlashCmdList.MURGOLD("rec")
+    for i = said + 1, #T.chat do dots(tag .. "chat", T.chat[i]) end
     -- Nothing yet
     MurgoldDB.runs, MurgoldDB.sessions, MurgoldDB.npc = {}, {}, {}; T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("")
     for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
