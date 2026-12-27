@@ -1,6 +1,6 @@
 -- The page of the player's choices, over the list and the detail: the look, the question at a dungeon, and the version.
 local _, ns = ...
-local Read, Skin, Canvas, State = ns.Read, ns.Skin, ns.Canvas, ns.State
+local Read, Skin, Controls, Canvas, State = ns.Read, ns.Skin, ns.Controls, ns.Canvas, ns.State
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
@@ -9,10 +9,17 @@ local GROUPS = {
     { title = "Thème", field = "theme", choices = { { nil, "Forever", "Comme les fenêtres du jeu" }, { "modern", "Modern", "Plat et sombre" } } },
     { title = "À l'entrée d'un donjon, en solo", field = "quiet", choices = { { nil, "Proposer un farm", "Un petit panneau, une fois par visite" }, { true, "Ne rien demander", "" } } },
 }
-local canvas
+local canvas, reload, refused
 
 -- frame: as large as the list and the detail.
-function SettingsPage.build(frame) canvas = Canvas.new(frame) end
+function SettingsPage.build(frame)
+    canvas = Canvas.new(frame)
+    reload = Controls.second(frame, 110, 30, "Recharger", function()
+        refused = InCombatLockdown()
+        if refused then return State.changed() end
+        ReloadUI()
+    end)
+end
 
 function SettingsPage.draw()
     local on = State.page == "opts"
@@ -33,13 +40,16 @@ function SettingsPage.draw()
                 c:text(one[2], 48, y, 14, chosen and "navOn" or "nav")
                 c:text(one[3], 200, y, 13, "muted")
                 c:area(16, y - 15, 460, 30, function()
-                    MurgoldDB[group.field] = one[1]
+                    MurgoldDB[group.field], refused = one[1], false
                     State.changed()
                 end)
             end
             y = y + 32
-            -- The game does not let an addon reload the interface, even from a click.
-            if group.field == "theme" and MurgoldDB.theme ~= Skin.theme then c:text("Tape /reload pour changer de thème.", 48, y, 14, "mark") end
+            if group.field == "theme" then
+                local other = MurgoldDB.theme ~= Skin.theme
+                if other then reload:SetPoint("LEFT", c:text(refused and "Impossible en combat. Réessaie après." or "Recharge l'interface pour changer de thème.", 48, y, 14, "mark"), "RIGHT", 14, 0) end
+                reload:SetShown(other)
+            end
             y = y + 40
         end
     end)

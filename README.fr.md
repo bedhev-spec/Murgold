@@ -51,7 +51,7 @@ Un `/reload` ne termine pas une session. Chaque personnage a la sienne.
 - **Donjons** : une ligne par donjon farmé, le meilleur or par heure en premier, pour voir lequel vaut le coup. Seul et en groupe font deux lignes. Chaque aile du Monastère écarlate a la sienne, au nom de son dernier boss. Les montants sont ceux d'habitude, d'après tes 20 derniers farms là-bas de 5 minutes ou plus, avec Auctionator. Le détail montre aussi la moyenne, coups de chance compris, un graphique avec une barre par farm, et les derniers farms : clique dessus pour en ouvrir un. Le petit bouton donjon d'un farm fait le chemin inverse.
 - **Ennemis** : tous les ennemis dont tu as ramassé le butin dans tes farms, avec leur or, le nombre de cadavres et l'or par cadavre (à partir de 10 cadavres). Le détail montre où tu les as trouvés et ce qu'ils ont donné. Un clic sur un ennemi d'un farm l'ouvre ici.
 - Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur dans ce farm. Clique encore pour annuler.
-- Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis tape `/reload`.
+- Deux thèmes : **Forever**, comme le jeu, et **Modern**, plat et sombre. Choisis dans **Réglages**, puis clique **Recharger** au même endroit, hors combat.
 - Clique un graphique pour l'agrandir, et passe la souris dessus pour lire les valeurs exactes.
 - **Réglages** montre aussi la version de Murgold.
 - La corbeille supprime un farm terminé ou une session terminée, après confirmation.
