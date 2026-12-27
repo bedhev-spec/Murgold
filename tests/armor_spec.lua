@@ -34,6 +34,8 @@ issecretvalue = function(v) return v == "hidden" end; wear({ [5] = { "hidden", "
 local function over() local _, _, x, y = shown(); C.move(1, 1); C.move(x, y); return tooltip() end
 same(over(), "Usure de l'équipement |   | Pièce la plus usée : 30 %", "no name"); wear({ [5] = { link(21, "Plastron"), 25, 100 } }); same(tooltip(), "Usure de l'équipement |   | Pièce la plus usée : Plastron, 25 %", "the mouse did not move")
 wear({}); same(tooltip(), nil, "hidden under the mouse"); wear({ [5] = { link(21, "Plastron"), 24, 100 } }); same(shown(), "24 %")
+over(); wear({ [7] = { link(23, "Jambières"), 24, 100 } }); same(tooltip(), "Usure de l'équipement |   | Pièce la plus usée : Jambières, 24 %", "another item, as worn")
+C.move(1, 1); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 7, true); assert(over():find("Jambières, 24 %%$"), "taken off, and the bar not drawn again yet"); C.wait(1); same(tooltip(), nil)
 C.move(1, 1); wear({ [5] = { link(21, "Plastron"), 23, 100 } }); same(tooltip(), nil, "it does not come back"); local _, _, _, _, text = shown(); same(text.parent.clicks, false, "the bar is dragged from here too")
 local at = T.at("Session, 1 farm"); C.move(at[1] + 3, at[2] + 3); assert(tooltip():find("^Or par heure")); wear({ [5] = { link(21, "Plastron"), 22, 100 } }); assert(tooltip():find("^Or par heure")); C.move(1, 1)
 
@@ -44,6 +46,12 @@ for left = 90, 81, -1 do world.gear = { [5] = { link(21, "Plastron"), left, 100 
 -- An error in the gold per hour does not take the armor away
 ns.Sessions.farming = function() error("gone") end; pcall(C.wait, 10); wear = function(gear) world.gear = gear; C.fire("UPDATE_INVENTORY_DURABILITY"); pcall(C.wait, 1) end
 wear({ [5] = { link(21, "Plastron"), 35, 100 } }); is("35 %", "tired"); ns.Sessions.farming = farming
+
+-- An error in the armor takes nothing else away: the gold per hour, the offer, Stop farm. A width that cannot be read does not hurry the gold per hour.
+local art, kinds = ns.Skin.glyph, 0; ns.Skin.glyph = function(texture, name, ...) if name == "armor" then error("gone") end return art(texture, name, ...) end
+wear({ [5] = { link(21, "Plastron"), 30, 100 } }); ns.Recorder.current().offer = "Le dernier boss est mort."; pcall(C.wait, 10); C.wait(1); assert(has(".*/ h") and has("Continuer") and has("Le dernier boss est mort%.")); ns.Skin.glyph = art
+local _, _, farms = C.find("Session, 1 farm"); farms.GetStringWidth = function() error("hidden") end; ns.Sessions.farming = function(...) kinds = kinds + 1; return farming(...) end
+for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); farms.GetStringWidth = nil; ns.Sessions.farming = farming; C.press("Stop farm"); same(ns.Recorder.current(), nil); rec()
 
 -- After the farm the next one starts with what is worn then
 C.wait(1); rec(); world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; C.wait(5); rec(); is("100 %", "fit"); rec()
