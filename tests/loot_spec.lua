@@ -20,8 +20,8 @@ price("vendeur 7s, pas de prix HV", { vendor = 700 }); price("vendeur 50c", { ve
 price("HV 9g 50s, prix de 8 j · vendeur 10s", { vendor = 1000, ah = 100000, age = 8 }); price("HV 9g 50s · vendeur 10s", { vendor = 1000, ah = 100000, age = 7 })
 -- Far above the usual price: more than one and a half times, seen on three days, and worth a word
 local function usual(ah, middle, days, more) local item = { vendor = 100, ah = ah, usual = middle, days = days }; for key, value in pairs(more or {}) do item[key] = value end; return item end
-price("HV 1g 90s, d'habitude 95s · vendeur 1s", usual(20000, 10000, 3)); price("HV 1g 42s · vendeur 1s", usual(15000, 10000, 3)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000, 2)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000)); price("HV 9s 50c · vendeur 1s", usual(1000, 200, 9))
-price("HV 1g 90s, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 })); price("HV 1g 90s l'unité, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 }), 5); price("HV 1g 90s l'unité, d'habitude 95s · vendeur 1s", usual(20000, 10000, 3), 5)
+price("HV 1g 90s, d'habitude 95s", usual(20000, 10000, 3)); price("HV 1g 42s · vendeur 1s", usual(15000, 10000, 3)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000, 2)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000)); price("HV 9s 50c · vendeur 1s", usual(1000, 200, 9))
+price("HV 1g 90s, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 })); price("HV 1g 90s l'unité, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 }), 5); price("HV 1g 90s l'unité, d'habitude 95s", usual(20000, 10000, 3), 5)
 
 -- The picture of the item in a line of the colour of its quality: the link names the quality, older ones have the colour. Its blue is lighter than the one of the game
 local function drawn()

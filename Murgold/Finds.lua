@@ -14,6 +14,11 @@ function Finds.items(run, part)
     return list
 end
 
+local function add(items, index, count, vendor, ah)
+    local one = items[index] or { count = 0, vendor = 0, ah = 0 }
+    items[index], one.count, one.vendor, one.ah = one, one.count + count, one.vendor + vendor, one.ah + ah
+end
+
 local BEFORE, AFTER = 2, 90 -- seconds around a kill in which its corpse is opened
 
 -- The loot sources of each boss, { [index in run.from] = true } by encounter id. Its name first. Else the first creature opened after the kill, if the farm never opened one of its kind
@@ -42,7 +47,7 @@ local function corpses(run)
 end
 
 -- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, vendor, ah,
--- items = as Finds.items }.
+-- items = as Finds.items }. Its hide is not his: the player gathered it.
 function Finds.bosses(run)
     local list, source = {}, corpses(run)
     for index, boss in ipairs(run.boss) do
@@ -53,10 +58,9 @@ function Finds.bosses(run)
         local gave = {}
         for i = 1, #run.ev, 4 do
             local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
-            if one.from and one.from[run.ev[i + 1]] and t >= boss.t - BEFORE and t < till - BEFORE then
+            if one.from and one.from[run.ev[i + 1]] and t >= boss.t - BEFORE and t < till - BEFORE and not (item > 0 and Read.isHide(run.items[item].link)) then
                 local vendor, ah = Run.value(run, item, count)
-                local got = gave[item] or { count = 0, vendor = 0, ah = 0 }
-                gave[item], got.count, got.vendor, got.ah = got, got.count + count, got.vendor + vendor, got.ah + ah
+                add(gave, item, count, vendor, ah)
                 one.vendor, one.ah = one.vendor + vendor, one.ah + ah
             end
         end
@@ -69,12 +73,13 @@ end
 function Finds.sources(run)
     local list, by, theirs, _, rest = {}, {}, {}, ns.Gathered.split(run)
     for _, kill in ipairs(Finds.bosses(run)) do
-        local one = by[kill.id] or { name = kill.name, kills = 0, ah = 0, boss = true, items = {} }
+        local one = by[kill.id] or { name = kill.name, kills = 0, ah = 0, boss = true, gave = {} }
         if not by[kill.id] then by[kill.id], list[#list + 1] = one, one end
         one.kills, one.ah = one.kills + 1, one.ah + kill.ah
-        for _, item in ipairs(kill.items) do one.items[#one.items + 1] = item end
+        for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
         for index in pairs(kill.from or {}) do one.npc, theirs[index] = run.from[index].npc, true end
     end
+    for _, one in ipairs(list) do one.items = Finds.items(run, { items = one.gave }) end
     for index, part in pairs(rest.from) do
         local from = run.from[index]
         if not theirs[index] then list[#list + 1] = { name = from.npc and Read.npcName(from.npc), npc = from.npc, kills = from.looted or 0, ah = part.ah, items = {} } end

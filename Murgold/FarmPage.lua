@@ -152,7 +152,7 @@ function FarmPage.sum(c, room)
     return here(c, (#run.boss > 0 and story or best)(c, y, room - below), room, others)
 end
 
--- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it.
+-- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.
 local function advice(item, count)
     local each, own, ah = count > 1 and " l'unité" or "", item.vendor or 0, Run.auction(item)
     local vendor = "vendeur " .. money(own)
@@ -160,7 +160,7 @@ local function advice(item, count)
     if own >= ah then return vendor .. each .. ", mieux qu'à l'HV (" .. money(ah) .. ")" end
     local text = "HV " .. money(ah) .. each
     if (item.age or 0) > 7 then text = text .. paint(", prix de " .. item.age .. " j", "old")
-    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then text = text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old") end
+    elseif item.usual and (item.days or 0) >= 3 and item.ah > item.usual * 1.5 and ah >= 1000 then return text .. paint(", d'habitude " .. money(Run.auction({ ah = item.usual })), "old") end
     return text .. (own > 0 and " · " .. vendor or "")
 end
 

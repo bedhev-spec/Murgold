@@ -49,9 +49,18 @@ local function who(...)
     for index, one in ipairs(ns.Finds.sources(run(...))) do out[index] = (one.boss and "*" or "") .. (one.name or "?") .. " x" .. one.kills .. " " .. one.ah .. " " .. #one.items .. " " .. (one.npc or "-") end
     return table.concat(out, ", ")
 end
-same(who({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 9, 2, 1 }, { 10, TRASH, 0, 50, 510, HEROD, 0, 7, 510, CHEST, 0, 900, 600, OTHER, 0, 20, 1510, HEROD, 0, 8, 1511, HEROD, 2, 1 }), "*Hérode x2 715 3 3975, Zombie x9 50 0 7272, Scalps x1 20 0 4543")
+same(who({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 9, 2, 1 }, { 10, TRASH, 0, 50, 510, HEROD, 0, 7, 510, CHEST, 0, 900, 600, OTHER, 0, 20, 1510, HEROD, 0, 8, 1511, HEROD, 2, 1 }), "*Hérode x2 715 2 3975, Zombie x9 50 0 7272, Scalps x1 20 0 4543")
 same(who({ herod(500, "Hérode") }, { 2, 0, 0 }, { 10, TRASH, 0, 50 }), "Zombie x2 50 0 7272, *Hérode x1 0 0 -", "a boss without loot is there too"); same(who({}, { 0, 0, 0 }, { 10, CHEST, 0, 900 }), "")
 MurgoldDB.npc[4543] = "Chef"; same(who({ { t = 500, id = 2, name = "Chef" } }, { 0, 1, 1 }, { 501, OTHER, 0, 8, 503, TRASH, 0, 4 }), "*Chef x1 8 1 4543, Zombie x0 4 0 7272")
+
+-- Killed twice: his best three of both kills, the same item once
+do
+    local boss = ns.Finds.sources(run({ herod(500, "Hérode"), herod(1500, "Hérode") }, { 0, 2, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1, 1510, HEROD, 1, 1, 1511, HEROD, 2, 2 }))[1]
+    same(#boss.items, 3); same(boss.items[1].index, 1); same(boss.items[2].index .. "x" .. boss.items[2].count, "2x3"); same(boss.items[2].ah, 2100); same(boss.ah, 95000 + 2100 + 50)
+    -- His hide was gathered: it is in that part only
+    local info = C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant = function(link) return 1, "", "", "", 1, link:find("Dent", 1, true) and 7 or 2, 6 end
+    local beast = run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 2, 1, 511, HEROD, 3, 1 }); same(ns.Finds.sources(beast)[1].ah, 50); same(ns.Finds.bosses(beast)[1].ah, 50); same((ns.Gathered.split(beast)).ah, 700); same(select(2, ns.Finds.story(beast, 9)), 700); C_Item.GetItemInfoInstant = info
+end
 
 -- On the page: at most ten lines, but every boss. His loot is on the line, his name opens his page
 do
