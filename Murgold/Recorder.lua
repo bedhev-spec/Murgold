@@ -57,7 +57,7 @@ function onPlace()
     C_Timer.After(PLACE_WAIT, function() if mine == places then checkPlace() end end)
 end
 
--- The place follows the player until the first loot, so Record can be pressed at the dungeon's door. Out of its dungeon, checkPlace changes it.
+-- The place follows the player until the first loot, or until it has a name, so Record can be pressed at the dungeon's door. Out of its dungeon, checkPlace changes it.
 local function arrive()
     if not run then return end
     mark()
@@ -65,9 +65,10 @@ local function arrive()
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
-    if #run.ev > 0 or place == "" then return end
+    if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind) then return end
     if instance ~= run.instance then run.offer = nil end
     run.kind, run.place, run.instance = kind, place, instance
+    Run.changed(run)
 end
 
 local function onWear()
@@ -122,7 +123,7 @@ local function walk()
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
-    if run.place == "" then arrive() end -- the zone may get its name without an event
+    if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
     local inside = plain(IsInInstance())
@@ -138,7 +139,10 @@ end
 function Recorder.start()
     if run then return end
     resume()
-    if run then return status() end -- a farm the hidden GUID had kept out of sight
+    if run then -- a farm the hidden GUID had kept out of sight
+        fresh = nil
+        return status()
+    end
     if not player then return say("le jeu cache encore ton personnage. Réessaie dans quelques secondes.") end
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))

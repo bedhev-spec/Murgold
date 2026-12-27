@@ -132,5 +132,13 @@ C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton fa
 
 -- Started while the zone has no name, and no event when it has one
 fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.Recorder.current().place, ""); world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(has("Durotar")); world.zone = "Tanaris"; C.wait(3); same(ns.Recorder.current().place, "Durotar", "then only an event moves it"); C.press("Stop farm")
+-- Its first loot came before the name: the farm takes the name all the same, and keeps it. The time stays on the last known map meanwhile
+fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); local map = C_Map.GetBestMapForUnit; C_Map.GetBestMapForUnit = function() end; for _ = 1, 10 do C.wait(3) end; same(next(ns.Recorder.current().zones), 1446); assert(ns.Recorder.current().zones[1446] >= 27, "hidden map"); C_Map.GetBestMapForUnit = map
+ns.open("all"); local version = ns.Run.version; world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(ns.Run.version > version, "the lists are told"); assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(3); same(ns.Recorder.current().place, "Durotar"); C.press("Stop farm"); same(MurgoldDB.runs[1].place, "Durotar"); MurgoldWindow:Hide()
+-- Loot in a dungeon that never told its name: the zone outside is not its place
+fresh(); world.kind, world.name = "party", ""; SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current().place, ""); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.kind, world.name = "none", "Kalimdor"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); same(ns.Recorder.current().kind, "dungeon"); same(ns.Recorder.current().place, ""); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
+-- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen
+fresh(); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
+C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop farm")
 
 print("ok")
