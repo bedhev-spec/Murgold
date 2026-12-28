@@ -409,6 +409,13 @@ local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
 local handler, told = CallErrorHandler, 0; CallErrorHandler = function() told = told + 1 end; chat = {}; C_Item.GetItemInfo = function() error("client") end; rec(); C_Item.GetItemInfo, CallErrorHandler = info, handler; assert(told > 0 and chat[#chat]:find("farm terminé"))
 same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
 
+-- An item that the client has not loaded when it is looted has its price a moment later, in the same farm; an error of the client loses no item
+do
+    rec(); loaded = false; open({ { id = 4306, count = 1, from = { corpse(1, 21), 1 } } }); got(4306); close(); same(active().items[1].vendor, nil); loaded = true; later(); same(active().items[1].vendor, 150, "during the farm")
+    local whole, told, tell = C_Item.GetItemInfo, 0, CallErrorHandler; CallErrorHandler = function() told = told + 1 end; C_Item.GetItemInfo = function() error("client") end; now = now + 5; local at = #active().ev; open({ { id = 400, count = 2, from = { corpse(1, 22), 2 } } }); got(400, 2); close(); C_Item.GetItemInfo, CallErrorHandler = whole, tell
+    same(told, 1); same(#active().ev, at + 4, "the item is there without its price"); now = now + 5; rec(); assert(last().items[2].vendor, "and has it at Stop"); table.remove(MurgoldDB.runs)
+end
+
 -- A name learned from a corpse shows also in the finished farms; one that is known changes nothing there
 do
     rec(); local past = ns.Run.past; MurgoldDB.npc[7011] = nil; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Run.past, past + 1)
