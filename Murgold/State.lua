@@ -59,12 +59,6 @@ end
 function State.firstPlace() return State.places()[1] or places()[1] end
 function State.firstSession() return State.sessions()[1] or ofSide(State.side())[1] or Sessions.list()[1] end
 
-function State.search(page, words)
-    State.find[page] = words ~= "" and words or nil
-    if State.page == page then State.at = 1 end
-    State.changed()
-end
-
 -- The lists in sections: the farms and the sessions. Returns the pages of Sections, how many lines there are, the side of the sessions, and the sections.
 local function closed()
     State.folded[State.page] = State.folded[State.page] or {}
@@ -99,6 +93,7 @@ local function bring(one)
 end
 local hid = -1
 local function moved() hid = GetTime() end
+local answered = -1
 -- Before a choice: a farm that started or stopped just now must not undo it at the next drawing. A page without farms stays.
 -- Returns true when the page shows another farm than the one the player clicked on.
 local function follow()
@@ -107,11 +102,18 @@ local function follow()
     if State.farming(page) then return State.run ~= run end
     State.page, State.at = page, at
 end
-function State.fold(key)
+function State.search(page, words)
     follow()
-    closed()[key] = not closed()[key] or nil
-    local pages = State.sections()
-    State.at = Sections.find(pages, key) or 1 -- it may have been open over several pages
+    State.find[page] = words ~= "" and words or nil
+    if State.page == page then State.at = 1 end
+    State.changed()
+end
+function State.fold(key)
+    if GetTime() - answered < .5 then return end -- the second click of a double click on a button of the question
+    local page, shut = State.page, not closed()[key] or nil -- as the player saw it: a new farm opens its section
+    follow()
+    State.folded[page][key] = shut
+    if State.page == page then State.at = Sections.find(State.sections(), key) or 1 end -- it may have been open over several pages
     moved()
     State.changed()
 end
@@ -143,7 +145,10 @@ end
 -- Everything the player chooses goes through here.
 function State.set(field, value)
     if field == "ask" then
-        if not value then moved() end -- a row is under the buttons of the question
+        if not value then -- a row or a section is under the buttons of the question
+            answered = GetTime()
+            moved()
+        end
     elseif follow() and field == "big" then value = false end
     State[field] = value
     if field == "page" then
@@ -178,6 +183,7 @@ function State.turn(side)
 end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
 function State.order(field, key, back)
+    follow() -- first: it may turn to a new farm, in the order of time
     State.back[field] = back
     State.set(field, key)
 end
@@ -196,6 +202,7 @@ end
 
 -- The graph under the dungeons, or more of them in its place. The page stays the one of the chosen dungeon.
 function State.showGraph(on)
+    follow()
     MurgoldDB.noGraph, hid = not on or nil, GetTime()
     if not toPlace() then State.at = 1 end
     State.changed()

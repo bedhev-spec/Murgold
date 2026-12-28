@@ -85,6 +85,14 @@ open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec");
 do
     local function begin(page) open(runs()); C.press(page); C.wait(2); SlashCmdList.MURGOLD("rec") end
     begin("Tous les farms"); fold("Dernière heure"); C.wait(3); assert(State.closed("hour"), "folded"); SlashCmdList.MURGOLD("rec")
+    -- the section of the new farm, closed before: the click opens it; on a page that has not the new farm, it folds what it showed; a column turns round
+    begin("Tous les farms"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3); State.folded.all = { hour = true }; State.changed(); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Dernière heure"); assert(ns.Recorder.current() and not State.closed("hour"), "opened"); C.wait(3); assert(not State.closed("hour")); SlashCmdList.MURGOLD("rec")
+    begin("Tous les farms"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); State.order("sort", "ah", false); C.wait(3); SlashCmdList.MURGOLD("rec"); State.order("sort", "ah", true); C.wait(3); same(State.back.sort, true); SlashCmdList.MURGOLD("rec"); State.order("sort", "date", false); C.wait(3)
+    -- the period of "Mon or", the graph of the dungeons, the search
+    begin("Mon or"); C.press("7 j"); same(MurgoldDB.period, "week"); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
+    begin("Donjons"); State.showGraph(false); C.wait(3); same(State.page, "places"); same(MurgoldDB.noGraph, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.showGraph(true)
+    begin("Sessions"); State.search("ses", "z"); C.wait(3); same(State.page, "ses"); same(State.find.ses, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("ses", "")
+    begin("Tous les farms"); State.search("all", "z"); C.wait(3); same(State.page, "all"); same(State.find.all, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("all", "")
     begin("Sessions"); State.set("ses", ns.Purse.current()); C.wait(3); same(State.page, "ses"); SlashCmdList.MURGOLD("rec")
     begin("Ennemis"); State.order("mobSort", "name", false); C.wait(3); same(State.page, "mobs"); same(State.mobSort, "name"); SlashCmdList.MURGOLD("rec"); State.order("mobSort", "gold", false)
     begin("Sessions"); MurgoldDB.sessions[1] = { rules = 1, guid = "Player-2", who = "Thrall", start = T.start - 100, stop = T.start, from = 0, to = 0, gold = {}, days = {} }; State.everyone(true); C.wait(3); same(State.page, "ses"); same(State.all, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.everyone(false)
@@ -93,6 +101,7 @@ do
 end
 -- The second click of a double click on "Annuler" chooses no line under it
 open(runs()); C.press("Tous les farms"); State.farm(MurgoldDB.runs[1]); C.wait(1); State.set("ask", true); do local x, y = C.find("Annuler"); C.click(x, y); same(State.ask, false); C.click(x, y); same(State.run, MurgoldDB.runs[1]) end C.wait(1)
+State.set("ask", true); State.set("ask", false); State.fold("hour"); assert(not State.closed("hour"), "nor folds a section"); C.wait(1); State.fold("hour"); assert(State.closed("hour")); C.wait(1); State.fold("hour"); C.wait(1)
 -- A farm dropped without loot: the section of the one that is shown then opens
 open(runs()); C.press("Tous les farms"); fold("Récent"); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(State.closed("recent")); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.run.place, "Delta"); same(on(), 1)
 -- Closed and opened again after a search: on the page of the chosen one, for farms, sessions and dungeons
@@ -113,7 +122,7 @@ C.wait(1); C.press("Par date"); State.set("ask", true); C.press("Supprimer"); sa
 -- Sessions: by date only, with the sums of a section; the switch keeps the characters
 do
     local function session(ago, who, guid, up, down) local from = T.start - ago * HOUR; return { rules = 1, guid = guid, who = who, start = from, stop = from + 1800, from = 1000, to = 1000 + up - down, gold = { 60, up - down }, days = { [tonumber(date("%Y%m%d", from))] = { earned = { loot = up }, spent = { repair = down } } } } end
-    open({}); MurgoldDB.sessions = { session(40, "Rexxar Mok'Nathal", "Player-1", 100, 900), session(30, "Rexxar Mok'Nathal", "Player-1", 200, 0), session(20, "Jaina", "Player-2", 5000, 0) }; ns.Window.draw(); C.press("Sessions")
+    open({}); MurgoldDB.sessions = { session(40, "Rexxar Mok'Nathal", "Player-1", 100, 900), session(30, "Rexxar Mok'Nathal", "Player-1", 200, 0), session(18, "Jaina", "Player-2", 5000, 0) }; ns.Window.draw(); C.press("Sessions")
     assert(has("Dernière heure") and not has("Par date") and not has("Par lieu")); same(band("Cette semaine"), "Cette semaine | 2 sessions | " .. money(300) .. " | " .. money(900) .. " | " .. C.plain(ns.Prices.signed(-600)))
     fold("Cette semaine"); C.press("Autres personnages"); assert(has("Récent")); same(on(), 1); C.press("Ce personnage"); assert(State.closed("week")); State.set("ses", MurgoldDB.sessions[1]); assert(not State.closed("week")); same(on(), 1)
     -- The next one after a delete: its section opens

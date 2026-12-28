@@ -32,7 +32,7 @@ end
 local function choose(change)
     return function()
         change()
-        State.changed()
+        State.set("page", "gold")
     end
 end
 
