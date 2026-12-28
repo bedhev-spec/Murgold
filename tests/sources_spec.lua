@@ -260,4 +260,9 @@ C.press("Réglages"); pick("Automatique"); same(told(farm), "tsm 5 - -"); same(t
 -- What Automatic took for the farm in progress, also when it is not the first one
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 } }); login(); settings(); assert(now("Auctionator")); start(1); C.press("Réglages"); assert(now("TSM")); stop()
 
+-- An addon that is ready late, during a farm: until its prices are asked, vendor gold is never shown as auction gold; then the farm has them, without another loot
+addons({}); login(); start(1, 2); settings(); C.press("Tous les farms"); same(told(run()), "none - -"); assert(has("Or vendeur") and not has("Or %(HV%)"))
+local reprice = ns.Recorder.reprice; ns.Recorder.reprice = function() end; addons({ Auctionator = { [1] = 30, [2] = 31 } }); C.wait(1); ns.Window.draw(); same(ns.Sources.kind(), "ah"); same(told(run()), "none - -"); same(select(3, ns.Farms.numbers(run())), nil); do local all = table.concat(C.texts(), " / "); assert(all:find("Or estimé avec HV / — /", 1, true) and all:find("Or via vendeur / 3c", 1, true) and not has("Désenchantement"), all) end
+ns.Recorder.reprice = reprice; C.wait(.6); same(told(run()), "first 30 31"); same(ns.Farms.priced(run()), true); C.wait(2); assert(has("Or estimé avec HV")); same(told(stop()), "first 30 31")
+
 print("ok")

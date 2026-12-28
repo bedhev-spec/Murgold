@@ -134,6 +134,7 @@ function Bar.refresh()
     if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
+    if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
     bar.gold:SetText(money(Run.totals(run).ah))
     local open, tall = MurgoldDB.graph, 0
     if open then

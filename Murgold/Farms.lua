@@ -19,7 +19,7 @@ end
 -- Was there an addon to tell the prices? In progress, only now counts.
 function Farms.priced(run)
     if run.stop then return not run.noAH end
-    return Sources.kind() == "ah"
+    return Sources.kind() == "ah" and not run.noAH
 end
 -- Totals, seconds, then gold and gold per hour as farms are compared now. Both last ones may be nil.
 function Farms.numbers(run)
