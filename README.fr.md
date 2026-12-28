@@ -85,6 +85,8 @@ Les images montrent l'addon en anglais. Les personnages, les farms et les prix s
 
 ### Thème Forever
 
+![Page Mon or dans le thème Murgold et dans le thème Forever, côte à côte](.github/readme/themes.png)
+
 ![Page des ennemis dans le thème Forever, avec l'or et le butin d'un ennemi](.github/readme/forever-theme.png)
 
 ## FAQ

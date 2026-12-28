@@ -85,6 +85,8 @@ Die Bilder zeigen das Addon auf Englisch. Die Charaktere, Farms und Preise sind 
 
 ### Forever-Design
 
+![Seite Mein Gold im Murgold-Design und im Forever-Design, nebeneinander](.github/readme/themes.png)
+
 ![Seite der Gegner im Forever-Design, mit dem Gold und der Beute eines Gegners](.github/readme/forever-theme.png)
 
 ## FAQ

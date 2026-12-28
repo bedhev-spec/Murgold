@@ -85,6 +85,8 @@ The pictures show the addon in English. The characters, farms and prices are mad
 
 ### Forever theme
 
+![My gold page in the Murgold theme and in the Forever theme, side by side](.github/readme/themes.png)
+
 ![Enemies page in the Forever theme, with the gold and loot of one enemy](.github/readme/forever-theme.png)
 
 ## FAQ
