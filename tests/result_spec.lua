@@ -28,7 +28,7 @@ fresh(); farm(5000, 3600, 229); assert(has("Pas encore assez de farms ici pour c
 fresh({ 0, 0, 0 }); farm(5000, 3600); assert(has("Pas encore assez de farms ici pour comparer"), "nothing to divide by")
 fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 min : trop peu pour une moyenne") and not has("Par heure"))
 fresh(USUAL); farm(5000, 300); assert(has("Par heure") and has("40 % de moins que d'habitude ici") and has(money(60000)))
-fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("Par heure") and has("95 % de moins que d'habitude ici") and not has("HV", MurgoldResult), "compared at vendor prices"); Auctionator = T.shop; C.wait(1); ns.Run.changed({}); C.wait(1); assert(has("L'addon de prix n'est pas chargé : pas de prix HV") and has("Or via vendeur") and not has("Par heure"), "an addon that comes later says nothing about this farm")
+fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("Par heure") and has("95 % de moins que d'habitude ici") and not has("HV", MurgoldResult), "compared at vendor prices"); Auctionator = T.shop; C.wait(1); ns.Run.changed({}); C.wait(1); assert(has("L'addon de prix n'était pas chargé : pas de prix HV%.") and has("Or via vendeur") and not has("Par heure"), "an addon that comes later says nothing about this farm")
 
 -- The colour of the answer, the auction gold and not the vendor one, and the space under the last line, with or without repairs
 local function color(text) local _, _, w = C.find(text, 1, MurgoldResult); return table.concat(w.tint, " ", 1, 3) end

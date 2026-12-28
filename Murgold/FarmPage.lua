@@ -147,14 +147,13 @@ local function here(c, y, low, others)
     return y - 2
 end
 
--- What the auction gold is made of: a bar in two colours, and a line for each part. Nothing without prices or gold.
+-- What the first amount of the page is made of: a bar in two colours, and a line for each part. Nothing without that amount.
 local function parts(c, y)
     local run = State.run
-    local sum, seconds = Farms.numbers(run)
-    local ah = Farms.priced(run) and sum.ah or 0
-    if ah <= 0 then return y end
-    local base, good, count = Farms.parts(run, "ah")
-    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * (base / ah) + .5)))
+    local _, seconds, gold = Farms.numbers(run)
+    if (gold or 0) <= 0 then return y end
+    local base, good, count = Farms.parts(run, Sources.kind())
+    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * (base / gold) + .5)))
     local gap = cut > 0 and 2 or 0
     c:rect(0, y + 4, cut, 8, "ah", 1)
     c:rect(cut + gap, y + 4, WIDTH - cut - gap, 8, "gain", 1)

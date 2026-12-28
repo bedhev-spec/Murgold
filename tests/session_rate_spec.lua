@@ -28,7 +28,7 @@ local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = 
 
 -- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: both count, at vendor prices, and the tooltip says so
 done.noAH = true; C.wait(1); last(630); says("1 farm", "env. 34g 28s / h")
-local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "env. " .. C.plain(ns.Prices.money((100 + 60000) / (600 + 640) * 3600)) .. " / h"); local line = T.at("Session, 2 farms"); C.move(line[1] + 3, line[2] + 3); same(tooltip(), (ABOUT:gsub("aux prix HV", "aux prix vendeur"))); done.noAH = nil
+local shop = Auctionator; Auctionator = nil; C.wait(1); assert(has("Session, 2 farms"), "at once, not at the next ten seconds"); C.wait(9); says("2 farms", "env. " .. C.plain(ns.Prices.money((100 + 60000) / (600 + 640) * 3600)) .. " / h"); local line = T.at("Session, 2 farms"); C.move(line[1] + 3, line[2] + 3); same(tooltip(), (ABOUT:gsub("aux prix HV", "aux prix vendeur"))); done.noAH = nil
 Auctionator = shop; C.wait(10); says("2 farms", "env. 34g .*"); same(tooltip(), ABOUT, "with the mouse still there"); C.move(1, 1); C.wait(10); assert(has("Session, 2 farms") and not GameTooltip.shown, "no tooltip comes back")
 
 -- It stops at the first farm of before the login

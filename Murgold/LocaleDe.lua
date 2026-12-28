@@ -89,7 +89,6 @@ ns.LocaleDe = {
     ["Close"] = "Schließen",
     ["%1 item without a price, not counted"] = "%1 Gegenstand ohne Preis, nicht gezählt",
     ["%1 items without a price, not counted"] = "%1 Gegenstände ohne Preis, nicht gezählt",
-    ["The price addon is not loaded: no AH prices"] = "Preis-Addon nicht geladen: keine AH-Preise",
     ["Under 5 minutes: too short for an average"] = "Unter 5 Min.: zu kurz für einen Durchschnitt",
     ["Not enough farms here to compare yet"] = "Noch zu wenige Farms hier zum Vergleichen",
     ["As usual here"] = "Wie hier üblich",

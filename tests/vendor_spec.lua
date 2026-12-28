@@ -46,9 +46,14 @@ local runs = MurgoldDB.runs
 ns.open("all"); addon(false); State.farm(runs[4])
 assert(has("Or via vendeur") and has(money(8000)) and has("Or estimé avec HV") and has(money(102000)) and has("Vendeur par heure", MurgoldWindow)); same(ns.Run.usual(runs, runs[4], "vendor"), 6000); same(ns.Run.usual(runs, runs[4], "ah"), nil, "two farms with auction prices")
 assert(C.line(money(8000) .. " par heure") and C.line(money(6000) .. " habituel ici"), C.texts and table.concat(C.texts(), "\n")); assert(has("Prix HV du .*"), "of its own amount")
+do local n, b = 0, T.at("Verts et mieux × 1"); C.each(function(w) if w.kind == "FontString" and C.plain(w.text or "") == money(1000) and math.abs(C.box(w)[2] + C.box(w)[4] / 2 - b[2] - b[4] / 2) < 1 then n = n + 1 end end); same(n, 2, "the parts of the first amount, and per hour") end
 State.farm(runs[5]); assert(not has("Or estimé avec HV") and C.line(money(5000) .. " par heure") and C.line("dont " .. money(3000) .. " en pièces") and has("L'addon de prix n'est pas chargé : farms comparés aux prix vendeur%."))
 C.press("Butin"); assert(has("Total au vendeur")); State.farm(runs[4]); C.press("Butin"); assert(has("Total, taxe HV de 5 %% déduite") and has(money(102000))); C.press("Résumé")
 State.farm(runs[1]); assert(has("Vendeur par heure")); set({ gave(1, "Seul", "world", 9, 500, 0, true) }); State.farm(MurgoldDB.runs[1]); assert(has("Le prochain sera comparé à celui%-ci%.") and not has("Sans prix HV.*")); addon(true); assert(has("Sans prix HV, il ne sera pas comparé%."))
+-- Two farms only: the one before, at vendor prices too
+set({ gave(1, "Deux", "world", 9, 2000, 9), gave(2, "Deux", "world", 5, 4000, 0) }); addon(false); State.farm(MurgoldDB.runs[2]); assert(C.line(money(11000) .. " / h la dernière fois")); addon(true); assert(C.line(money(857000) .. " / h la dernière fois"))
+-- What is kept is worked out again
+do local calls, f = 0, nil; f = Farms.kept(function() calls = calls + 1; return ns.Sources.kind() end, true); addon(false); same(f(), "vendor"); f(); same(calls, 1); addon(true); same(f(), "ah"); f(); same(calls, 2) end
 -- The same page with the addon: as always
 set(runs); State.farm(runs[4]); assert(C.line(money(102000) .. " par heure") and not has(".*habituel ici") and has(money(8000)))
 

@@ -164,18 +164,18 @@ function Bar.refresh()
         rewrite(bar.armor)
     end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
-    local step = math.floor(seconds / CALM)
-    if bar.run ~= run or bar.step ~= step then
+    local step, kind = math.floor(seconds / CALM), Sources.kind()
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Run.rate(gold, spent)
         bar.count = Text.farms(count)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        local known = rate and Sources.kind()
+        local known = rate and kind
         if known ~= bar.known then
             bar.known = known
             rewrite(bar) -- it says at which prices, or why there is no amount
         end
-        bar.run, bar.step = run, step -- after an error above it is tried again at the next tick
+        bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
         fit()
     end
 end
