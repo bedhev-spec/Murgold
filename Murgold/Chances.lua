@@ -1,9 +1,10 @@
--- What a weapon or an armor gives when disenchanted, by quality and item level: the numbers published for the original game (warcraft.wiki.gg/wiki/Disenchanting_tables). Forever may differ a little.
+-- What a weapon or an armor gives when disenchanted, by quality and item level: the numbers published for the original game (warcraft.wiki.gg/wiki/Disenchanting_tables),
+-- and what players got on Forever where that differs (wowhead.com/forever, December 2026): green weapons of level 21 to 30, and blue gear of level 16 to 20, which is no sure shard.
 local _, ns = ...
 local Chances = {}
 ns.Chances = Chances
 
-local WEAPON, GREEN, BLUE, NEXUS = 2, 2, 3, 20725
+local WEAPON, GREEN, BLUE, NEXUS, GREATER_MAGIC = 2, 2, 3, 20725, 10939
 -- Up to this item level: dust, fewest, most, essence, fewest, most, shard.
 local STEPS = {
     { 15, 10940, 1, 2, 10938, 1, 2 },
@@ -26,17 +27,22 @@ local function add(list, chance, material, few, most)
     end
 end
 
--- { chance in %, count, material, ... }. Empty for an epic, a low blue, a green weapon of level 21 to 30 and outside these levels: the known lists do not agree there.
+-- { chance in %, count, material, ... }. Empty for an epic, a blue below level 16 and outside these levels: not known well enough on Forever.
 function Chances.of(class, quality, level)
     local list, step = {}, nil
     for i = #STEPS, 1, -1 do if level <= STEPS[i][1] then step = STEPS[i] end end
     if not step or level < 5 then return list end
     local till, dust, few, most, essence, low, high, shard = unpack(step)
-    if quality == GREEN then
+    local early = quality == BLUE and till == 20 -- a blue that is no sure shard yet
+    if quality == GREEN or early then
         local weapon = class == WEAPON
         local first, third = shard and 75 or 80, not shard and 0 or till == 25 and 10 or weapon and till > 50 and 3 or 5
         local second = 100 - first - third
-        if weapon and (till == 25 or till == 30) then return list end
+        if weapon and (till == 25 or till == 30) then essence = GREATER_MAGIC end
+        if early then -- as a green, with one more dust, and one more essence from a weapon
+            few, most = few + 1, most + 1
+            if weapon then low, high = low + 1, high + 1 end
+        end
         add(list, weapon and second or first, dust, few, most)
         add(list, weapon and first or second, essence, low, high)
         if shard then add(list, third, shard, 1, 1) end
