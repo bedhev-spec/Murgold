@@ -61,7 +61,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 The pictures show the addon in English. The characters, farms and prices are made up.
 
-![My gold: what the character has and earned this month, its gold over time, where it comes from, and the best farms](.github/readme/my-gold.png)
+![My gold: what the character has, earned and spent over 30 days, its gold over time, where it comes from, and the best farms](.github/readme/my-gold.png)
 
 ![All farms, with the summary of a Zul'Farrak farm: gold with auction and vendor prices, gold over time and each boss with what it left](.github/readme/farm.png)
 

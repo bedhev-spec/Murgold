@@ -61,7 +61,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 Les images montrent l'addon en anglais. Les personnages, les farms et les prix sont inventés.
 
-![Mon or : ce que le personnage possède et a gagné ce mois-ci, son or au fil du temps, d'où il vient, et les meilleurs farms](.github/readme/my-gold.png)
+![Mon or : ce que le personnage possède, a gagné et dépensé sur 30 jours, son or au fil du temps, d'où il vient, et les meilleurs farms](.github/readme/my-gold.png)
 
 ![Tous les farms, avec le résumé d'un farm à Zul'Farrak : or à l'hôtel des ventes et au vendeur, or au fil du temps, et chaque boss avec ce qu'il a laissé](.github/readme/farm.png)
 
