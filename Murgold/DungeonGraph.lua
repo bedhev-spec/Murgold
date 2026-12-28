@@ -1,6 +1,6 @@
--- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
+-- The two graphs of the chosen dungeon, under the list, below a bar that hides them: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
 local _, ns = ...
-local Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
+local Skin, Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -9,9 +9,9 @@ local LINES, BARS = 10, 40 -- farms shown: the latest that count
 local CUT = 3 -- times the usual amount: one lucky farm must not flatten the others
 local SLOTS = 6 -- at least: one farm alone is no wall
 local NAMED = 12 -- farms, at most, with their amount above
-local LEFT, TOP = 14, 331 -- of the line above
+local LEFT, TOP, HIGH = 14, 328, 28 -- of the bar above
 
-local canvas
+local canvas, bar
 
 -- The item that gave the most of a farm: name, auction gold. Nil when it is no more than a quarter of it.
 local function best(run)
@@ -150,10 +150,39 @@ local function bars(c, x, y, of)
     return { { "ah", L("Coins, gray and white"), true }, { "gain", L("Green or better"), true }, not of.few and { "text", L("Usual") } or nil }
 end
 
+-- The bar over the graph; or, when it is hidden, the one that brings it back, at the foot of the list. of: a line of Dungeons.
+local function drawBar(of)
+    local hidden = MurgoldDB.noGraph
+    local can, width = of.usual or not hidden, hidden and 520 or SIZE.width
+    bar.frame:ClearAllPoints()
+    if hidden then bar.frame:SetPoint("BOTTOMLEFT", LEFT, 9) else bar.frame:SetPoint("TOPLEFT", LEFT, -TOP) end
+    bar.frame:SetSize(width, HIGH)
+    bar.frame:SetEnabled(can and true or false)
+    bar:draw(function(c)
+        c:rect(0, 0, width, HIGH, "mark", 0, can and .36 or .08)
+        c:outline(0, 0, width, HIGH, "mark", 1, can and .8 or .25)
+        c:rect(0, 0, 3, HIGH, can and "mark" or "muted", 2)
+        local title = c:text(not can and L("No farm graph yet") or hidden and L("Show detailed farm graph") or L("Farm graph"), 14, HIGH / 2, can and 15 or 14, can and "heading" or "muted")
+        local x, right = 26 + math.ceil(title:GetStringWidth()), width - (can and 34 or 14)
+        if not hidden then right = right - math.ceil(c:text(L("Hide"), right, HIGH / 2 + 1, 13, "body", "RIGHT"):GetStringWidth()) - 12 end
+        c:text(of.place .. " · " .. Text.farms(#of.farms), x, HIGH / 2 + 1, 13, can and "body" or "muted", "LEFT", right - x)
+        if can then c:glyph("down", width - 23, HIGH / 2 - 5, 10, "title", hidden) end
+    end)
+end
+
 function DungeonGraph.build(parent)
+    local button = CreateFrame("Button", nil, parent)
+    Skin.fill(button:CreateTexture(nil, "HIGHLIGHT"), "text", .08):SetAllPoints(button)
+    button:SetScript("OnClick", function()
+        if not State.calm() then return end
+        State.showGraph(MurgoldDB.noGraph)
+        if not MurgoldDB.noGraph then Skin.arrive(canvas.frame) end
+    end)
+    button:Hide() -- until it has a place
+    bar = Canvas.new(button)
     canvas = Canvas.new(CreateFrame("Frame", nil, parent))
     canvas.frame:SetPoint("TOPLEFT")
-    canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + SIZE.height)
+    canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + 59 + SIZE.height)
 end
 
 -- Drawn again only when one of its farms changed: the window draws at each loot. The totals of a farm are a new table after each change in it.
@@ -170,17 +199,22 @@ end
 -- of: a line of Dungeons, or nil when there is none to show.
 function DungeonGraph.show(of)
     if not canvas then return end -- build failed, and said so
-    canvas.frame:SetShown(of ~= nil)
-    if not of or not changed(of) then return end
+    local open = of ~= nil and not MurgoldDB.noGraph
+    canvas.frame:SetShown(open)
+    bar.frame:SetShown(of ~= nil)
+    if of then drawBar(of) end
+    if not open or not changed(of) then return end
     canvas:draw(function(c)
-        c:rect(LEFT, TOP, SIZE.width, 1, "columnLine")
-        if not of.usual then return c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 100, 13, "muted", "CENTER") end
+        if not of.usual then
+            c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 107, 14, "text", "CENTER")
+            return c:text(L("It takes a farm of 5 minutes or more, with a price addon."), LEFT + SIZE.width / 2, TOP + 129, 13, "muted", "CENTER")
+        end
         local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
         local function pick(way) return function()
             MurgoldDB.byFarm = way
             State.changed()
         end end
-        Blocks.choices(c, LEFT, TOP + 18, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
-        Blocks.key((byFarm and bars or lines)(c, LEFT, TOP + 30, of))(c, LEFT + SIZE.width, TOP + 18)
+        Blocks.choices(c, LEFT, TOP + 47, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
+        Blocks.key((byFarm and bars or lines)(c, LEFT, TOP + 59, of))(c, LEFT + SIZE.width, TOP + 47)
     end)
 end

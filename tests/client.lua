@@ -163,6 +163,7 @@ function A:SetToAlpha(a) self.to = a end
 function A:SetDuration(seconds) self.seconds = seconds end
 function A:SetLooping(way) self.looping = way end
 function A:Play() self.playing, self.plays = true, self.plays + 1 end
+function A:Stop() self.playing = false end
 function A:IsPlaying() return self.playing or false end
 
 local F = kinds.FontString

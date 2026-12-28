@@ -109,6 +109,19 @@ function Skin.mark(parent)
     return mark
 end
 
+-- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.
+function Skin.arrive(frame)
+    if not frame.arrival then
+        frame.arrival = frame:CreateAnimationGroup()
+        local fade = frame.arrival:CreateAnimation("Alpha")
+        fade:SetFromAlpha(0)
+        fade:SetToAlpha(1)
+        fade:SetDuration(.2)
+    end
+    frame.arrival:Stop()
+    frame.arrival:Play()
+end
+
 -- A flat ground and a thin line, for a frame with BackdropTemplate.
 function Skin.backdrop(frame, ground, alpha, line)
     local g, l = Skin.rgb(ground), Skin.rgb(line)

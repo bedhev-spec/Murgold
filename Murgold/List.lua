@@ -10,9 +10,10 @@ local WIDTH = 686
 local TITLES = { ses = "Sessions", all = L("All farms"), places = L("Dungeons"), world = L("Open world"), mobs = L("Enemies") }
 local canvas, pager, everyone
 local rows = {}
+local grown -- the dungeons had the whole page at the last drawing
 
 local function row(index)
-    local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
+    local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() if State.calm() then rows[index].pressed() end end)
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
     b:SetPoint("TOPLEFT", 14, -98 - (index - 1) * 56)
     b.mark = Skin.mark(b)
@@ -116,11 +117,15 @@ function List.draw()
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
         if #list == 0 then c:text(State.find[State.page] and kind.lost or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
-    Skin.try(DungeonGraph.show, State.page == "places" and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
+    Skin.try(DungeonGraph.show, State.page == "places" and #list > 0 and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
     for i = 1, math.max(per, #rows) do
         local one = i <= per and list[(State.at - 1) * per + i]
         if one then fill(i, kind.columns, kind.row(one, side)) elseif rows[i] then rows[i]:Hide() end
     end
+    if grown == false and State.page == "places" and MurgoldDB.noGraph then
+        for i = 5, #rows do if rows[i]:IsShown() then Skin.arrive(rows[i]) end end
+    end
+    grown = MurgoldDB.noGraph == true
     everyone:SetShown(side ~= nil and not State.all)
     everyone.back:SetShown(side ~= nil and State.all)
     Search.place(side and 186 or 0)

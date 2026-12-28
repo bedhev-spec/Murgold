@@ -5,7 +5,7 @@ local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Text = ns.Fa
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
 local State = { page = "gold", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
 ns.State = State
-function State.per() return State.page == "places" and 4 or 8 end -- rows of a page: under the dungeons there is a graph
+function State.per() return State.page == "places" and not MurgoldDB.noGraph and 4 or 8 end -- rows of a page: under the dungeons there is a graph
 
 local function ofFarms(page) return page == "all" or page == "world" end
 
@@ -128,6 +128,16 @@ function State.everyone(on)
     turned = GetTime()
     State.set("all", on)
 end
+
+-- The graph under the dungeons, or more of them in its place. The page stays the one of the chosen dungeon.
+local hid = -1
+function State.showGraph(on)
+    MurgoldDB.noGraph, hid = not on or nil, GetTime()
+    if not toPlace() then State.at = 1 end
+    State.changed()
+end
+-- Lines come where the bar of the graph was: the second click of a double click chooses none.
+function State.calm() return GetTime() - hid >= .5 end
 
 local shrunk = -1
 function State.grow(graph)
