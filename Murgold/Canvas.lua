@@ -78,6 +78,9 @@ function Canvas:glyph(name, x, y, size, tint, upsideDown)
     return icon
 end
 
+-- The mark of what is in progress, 16 px wide and high. Its own pool: the animation stays on it.
+function Canvas:record(x, y) return self:take("record", Skin.mark, x, y) end
+
 -- An item of the game, in a thin line of the colour of its quality.
 local function newEdge(frame) return frame:CreateTexture(nil, "ARTWORK", nil, 6) end
 local function newIcon(frame)
