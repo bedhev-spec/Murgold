@@ -38,12 +38,12 @@ function Farms.parts(run)
     return base, good, count
 end
 
--- The farms of a page ("all", "world") in the order of a column, back to front or not, the farm in progress included.
+-- The farms of a kind ("all", "world", "dungeon") in the order of a column, back to front or not, the farm in progress included.
 -- By date nothing is added up: the list only needs the numbers of the rows it shows.
-function Farms.list(page, sort, back)
+function Farms.list(kind, sort, back)
     local list, key, active = {}, {}, Recorder.current()
     local function add(run)
-        if page ~= "all" and run.kind ~= page then return end
+        if kind ~= "all" and run.kind ~= kind then return end
         list[#list + 1] = run
         if sort == "date" then return end
         local _, _, ah, rate = Farms.numbers(run)
@@ -72,11 +72,11 @@ function Farms.others(run)
     return list
 end
 
-function Farms.newest(page)
+function Farms.newest(kind)
     local best = Recorder.current()
-    if best and (page == "all" or best.kind == page) then return best end
+    if best and (kind == "all" or best.kind == kind) then return best end
     best = nil
-    for _, run in ipairs(MurgoldDB.runs) do if (page == "all" or run.kind == page) and (not best or run.start > best.start) then best = run end end
+    for _, run in ipairs(MurgoldDB.runs) do if (kind == "all" or run.kind == kind) and (not best or run.start > best.start) then best = run end end
     return best
 end
 

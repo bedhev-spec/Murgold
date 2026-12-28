@@ -1,12 +1,13 @@
 -- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
-local Search, Dungeons, DungeonGraph, Blocks = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks
+local Search, Dungeons, DungeonGraph, Blocks, Sections, Run = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks, ns.Sections, ns.Run
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
 
 local WIDTH = 686
+local HEAD = 103 -- where the sections start
 local TITLES = { ses = "Sessions", all = L("All farms"), places = L("Dungeons"), world = L("Open world"), mobs = L("Enemies") }
 local canvas, pager, everyone
 local rows = {}
@@ -14,8 +15,8 @@ local grown -- the dungeons had the whole page at the last drawing
 
 local function row(index)
     local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() if State.calm() then rows[index].pressed() end end)
+    b:SetPoint("TOPLEFT", 14, -HEAD) -- fill moves it; after an error before that it still has a place
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
-    b:SetPoint("TOPLEFT", 14, -98 - (index - 1) * 56)
     b.mark = Skin.mark(b)
     b.mark:SetPoint("LEFT", 12, 9)
     b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
@@ -26,9 +27,10 @@ local function row(index)
     rows[index] = b
     return b
 end
--- cells: three of { text, colour }.
-local function fill(index, columns, on, live, name, sub, cells, click)
+-- y: its top. cells: three of { text, colour }.
+local function fill(index, y, columns, on, live, name, sub, cells, click)
     local b = rows[index] or row(index)
+    b:SetPoint("TOPLEFT", 14, -y)
     b:Select(on)
     b.mark:SetShown(live)
     if live then b.mark.play() end
@@ -49,17 +51,34 @@ end
 
 -- What the list shows: how many there are, in words, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
 -- right side }, its rows, and one row, given the side of the sessions: chosen, in progress, name, second line, cells, click.
-local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), order = "sort",
-    columns = { { "date", L("Date") }, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
-function FARMS.all() return State.farms(State.page) end
+-- sums: for a list in sections, what some lines give together, by number of the cell: { text, colour }.
+local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), lost = L("No farm found."), order = "sort",
+    columns = { {}, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
+function FARMS.sums(runs)
+    local gold, time = 0, 0
+    for _, run in ipairs(runs) do
+        local _, seconds, ah = Farms.numbers(run)
+        if ah then gold, time = gold + ah, time + seconds end
+    end
+    local rate = Run.rate(gold, time)
+    return { [1] = { time > 0 and money(gold) or "—" }, [3] = { rate and money(rate) or "—" } }
+end
 function FARMS.row(run)
     local live, sum, seconds, ah, rate = run == State.live, Farms.numbers(run)
     return run == State.run, live, Text.place(run.place), (live and L("In progress") or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
         { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, function() State.set("run", run) end
 end
 
-local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No character found."),
-    columns = { { nil, L("Character") }, { nil, L("Earned"), 430 }, { nil, L("Spent"), 534 }, { nil, L("Result"), 646 } }, all = State.sessions }
+local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No session found."),
+    columns = { { nil, L("Character") }, { nil, L("Earned"), 430 }, { nil, L("Spent"), 534 }, { nil, L("Result"), 646 } } }
+function SESSIONS.sums(list)
+    local came, went = 0, 0
+    for _, ses in ipairs(list) do
+        local earned, spent = Purse.totals(ses)
+        came, went = came + Purse.sum(earned), went + Purse.sum(spent)
+    end
+    return { { money(came) }, { money(went) }, { signed(came - went), came < went and "down" or "up" } }
+end
 function SESSIONS.row(ses, side)
     local earned, spent = Purse.totals(ses)
     earned, spent = Purse.sum(earned), Purse.sum(spent)
@@ -90,20 +109,59 @@ function DUNGEONS.row(one)
         { { #one.farms, tint }, { usual and money(usual.ah) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
 end
 
-local KINDS = { ses = SESSIONS, mobs = ENEMIES, places = DUNGEONS } -- the other pages are farms
+local bands = {}
+local function band(index)
+    local b = CreateFrame("Button", nil, canvas.frame)
+    bands[index] = b
+    b:SetSize(WIDTH - 28, Sections.BAND - 5)
+    b:SetPoint("TOPLEFT", 14, -HEAD)
+    Skin.try(Skin.art.section, b)
+    Skin.fill(b:CreateTexture(nil, "HIGHLIGHT"), "text", .06):SetAllPoints(b)
+    b.canvas = Canvas.new(CreateFrame("Frame", nil, b))
+    b.canvas.frame:SetAllPoints(b)
+    b:SetScript("OnMouseDown", function() b.pressed = b.key end) -- a drawing before the button goes up may move the bands
+    b:SetScript("OnClick", function() if b.pressed then State.fold(b.pressed) end end)
+    return b
+end
+-- The name of a section, how many lines it has and what they give together: that stays while it is closed.
+local function drawBand(index, kind, part)
+    local b, of = bands[index] or band(index), part.of
+    b.key = of.key
+    b:SetPoint("TOPLEFT", 14, -HEAD - part.y)
+    b.canvas:draw(function(c)
+        if State.closed(of.key) then c:text("›", 11, 12, 17, "caption") else c:glyph("down", 9, 10, 8, "caption") end
+        local sums = kind.sums(of.list)
+        local name = c:text(of.name, 26, 14, 14, "heading")
+        c:text(kind.count(#of.list) .. (part.more and "  ·  " .. L("continued") or ""), 38 + math.ceil(name:GetStringWidth()), 14, 13, "muted")
+        for i, sum in pairs(sums) do c:number(sum[1], kind.columns[i + 1][3], 14, 13, sum[2] or "caption", "RIGHT") end
+    end)
+    b:Show()
+end
+
+local OTHERS = { ses = SESSIONS, mobs = ENEMIES }
 function List.draw()
-    local kind = KINDS[State.page] or FARMS
-    local list, side = kind.all()
-    local per, order = State.per(), kind.order and State[kind.order]
-    local pages = math.max(1, math.ceil(#list / per))
+    local kind = State.dungeons() and DUNGEONS or OTHERS[State.page] or FARMS
+    local list, side, count, pages, parts
+    if kind.sums then
+        parts, count, side = State.sections()
+        pages = #parts
+    else
+        list = kind.all()
+        count, pages = #list, math.max(1, math.ceil(#list / State.per()))
+    end
     State.at = math.min(State.at, pages)
+    local order, switch = kind.order and State[kind.order], nil
+    if side then
+        switch = { { L("This character"), side == "mine", function() State.turn("mine") end }, { L("Other characters"), side == "others", function() State.turn("others") end } }
+    elseif State.page ~= "ses" and State.page ~= "mobs" then
+        local way = State.way(State.page)
+        switch = { { L("By date"), way == "date", function() State.arrange("date") end }, { L("By place"), way == "place", function() State.arrange("place") end } }
+    end
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
-        if kind.count then c:text(kind.count(#list), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
-        if side then -- in place of the name of the first column
-            Blocks.choices(c, 14, 81, { { L("This character"), side == "mine", function() State.turn("mine") end }, { L("Other characters"), side == "others", function() State.turn("others") end } })
-        end
-        for index = side and 2 or 1, #kind.columns do
+        if kind.count then c:text(kind.count(count), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
+        if switch then Blocks.choices(c, 14, 81, switch) end -- in place of the name of the first column
+        for index = switch and 2 or 1, #kind.columns do
             local column = kind.columns[index]
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
@@ -115,14 +173,27 @@ function List.draw()
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
-        if #list == 0 then c:text(State.find[State.page] and kind.lost or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
+        if count == 0 then c:text(State.find[State.page] and kind.lost or State.page == "places" and DUNGEONS.none or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
     end)
-    Skin.try(DungeonGraph.show, State.page == "places" and #list > 0 and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
-    for i = 1, math.max(per, #rows) do
-        local one = i <= per and list[(State.at - 1) * per + i]
-        if one then fill(i, kind.columns, kind.row(one, side)) elseif rows[i] then rows[i]:Hide() end
+    Skin.try(DungeonGraph.show, State.dungeons() and count > 0 and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
+    local used, titles = 0, 0
+    local function line(one, y)
+        used = used + 1
+        fill(used, y, kind.columns, kind.row(one, side))
     end
-    if grown == false and State.page == "places" and MurgoldDB.noGraph then
+    if parts then
+        for _, part in ipairs(parts[State.at]) do
+            titles = titles + 1
+            drawBand(titles, kind, part)
+            for i = part.from, part.to do line(part.of.list[i], HEAD + part.y + Sections.BAND + (i - part.from) * Sections.ROW) end
+        end
+    else
+        local per = State.per()
+        for i = (State.at - 1) * per + 1, math.min(count, State.at * per) do line(list[i], 98 + used * Sections.ROW) end
+    end
+    for i = used + 1, #rows do rows[i]:Hide() end
+    for i = titles + 1, #bands do bands[i]:Hide() end
+    if grown == false and State.dungeons() and MurgoldDB.noGraph then
         for i = 5, #rows do if rows[i]:IsShown() then Skin.arrive(rows[i]) end end
     end
     grown = MurgoldDB.noGraph and true or false

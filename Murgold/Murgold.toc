@@ -41,6 +41,8 @@ Compare.lua
 Dungeons.lua
 Best.lua
 Enemies.lua
+Finder.lua
+Sections.lua
 State.lua
 # The look
 Forever.lua

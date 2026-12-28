@@ -50,7 +50,7 @@ local function tour(theme)
             end
         end)
     end
-    T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
+    T.change(5000); SlashCmdList.MURGOLD(""); look("ses"); T.another(); look("tabs")
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
     local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
@@ -67,7 +67,7 @@ local function tour(theme)
     end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
-    C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
+    C.press("Tous les farms"); look("all"); C.press("Par lieu"); look("by place"); ns.State.fold(ns.Run.spot(MurgoldDB.runs[2])); look("folded"); C.press("Par date"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss")

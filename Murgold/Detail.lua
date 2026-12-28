@@ -9,7 +9,7 @@ ns.Detail = Detail
 local WIDTH, COLUMN = ns.Blocks.WIDTH, ns.Blocks.COLUMN
 local INSET = 10 -- of the amounts, in a frame
 local LOW = 588 -- of the part that scrolls
-local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
+local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about what has one page: an enemy, a dungeon, all characters, a session of the one being played
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = ComparePage.tab }
 
 local pane, view, head, sums, body, bin, gate, dot
@@ -72,8 +72,9 @@ end
 
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
-    local onEnemies, onPlaces, onSessions = State.page == "mobs", State.page == "places", State.page == "ses"
+    local onEnemies, onPlaces, onSessions = State.page == "mobs", State.dungeons(), State.page == "ses"
     local alone = onEnemies or onPlaces or onSessions and State.all -- one page: no tabs, nothing to delete
+    local own = onSessions and State.own()
     local of
     if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
     pane:SetShown(of ~= nil)
@@ -123,7 +124,7 @@ function Detail.draw()
             if live then c:record(WIDTH - width - 23, at.about - 8) end
             c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - (live and 27 or 24))
         end
-        c:rect(0, at.tabs + 30, WIDTH, 1, "line")
+        if not own then c:rect(0, at.tabs + 30, WIDTH, 1, "line") end
         if compare then
             c:text(L("Never counted in the gold of this farm."), 0, LOW - 10, 13, "muted")
         elseif loot then
@@ -132,7 +133,7 @@ function Detail.draw()
             c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
     end
-    local top = alone and at.about + NO_TABS or at.tabs + TABS
+    local top = (alone or own) and at.about + NO_TABS or at.tabs + TABS
     head:draw(words)
     local from, low = top - 1, top + 76 -- of the frame; where the picture ends, here for amounts that raise an error
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
@@ -144,7 +145,7 @@ function Detail.draw()
     if not loot then top = low + 6 end
     Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
-        local mine = not alone and (one.field == "sesTab") == onSessions and not (one.value == "compare" and MurgoldDB.noCompare)
+        local mine = not alone and not own and (one.field == "sesTab") == onSessions and not (one.value == "compare" and MurgoldDB.noCompare)
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end

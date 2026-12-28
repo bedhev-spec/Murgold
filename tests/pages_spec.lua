@@ -32,11 +32,11 @@ MurgoldDB.runs[5] = farm(5, "F5", "world", 50, 3600, { noAH = true })
 C.wait(HOUR); T.change(500); ns.open()
 
 -- Pages and orders: equal farms newest first; each page starts at its top and shows its newest farm
-press("Tous les farms"); same(listed(), "F9 F8 F7 F6 F5 F4 F3 F2"); 
-press("›"); same(listed(), "F1"); press("Monde ouvert"); same(listed(), "F8 F7 F6 F5 F4 F3 F2 F1"); assert(C.find("F8", 2), "the newest of the page is open"); 
-press("Tous les farms", "Or %(HV%)"); same(listed(), "F9 F8 F7 F6 F4 F3 F2 F1"); press("›"); same(listed(), "F5"); assert(has("—")); press("F5"); assert(not has(money(AH)) and has("Or estimé avec HV"))
--- The last one of a page is deleted: the page before it
-bin(); press("Supprimer"); assert(has("1 sur 1")); same(listed(), "F9 F8 F7 F6 F4 F3 F2 F1"); same(#MurgoldDB.runs, 8)
+press("Tous les farms"); same(listed(), "F9 F8 F7 F6 F5 F4"); 
+press("›"); same(listed(), "F3 F2 F1"); press("Monde ouvert"); same(listed(), "F8 F7 F6 F5 F4 F3"); press("›"); same(listed(), "F2 F1"); press("‹"); assert(C.find("F8", 2), "the newest of the page is open"); 
+press("Tous les farms", "Or %(HV%)"); same(listed(), "F9 F8 F7 F6 F4 F3", "in each section"); press("›"); same(listed(), "F2 F1 F5"); assert(has("—")); press("F5"); assert(not has(money(AH)) and has("Or estimé avec HV"))
+-- One of the last page is deleted: the first page, with the farm that takes its place
+bin(); press("Supprimer"); assert(has("1 sur 2")); same(listed(), "F9 F8 F7 F6 F4 F3", "on the page of the newest farm, that is open now"); same(#MurgoldDB.runs, 8)
 
 -- A farm that starts while the question is open does not take its place
 press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
@@ -83,10 +83,11 @@ local x, y = C.find("Or au cours du farm"); left, gy = x - select(3, C.find("Or 
 local tiny = farm(21, "Fine", "dungeon", .5, 3600, { ev = { 10, 1, 0, 1000000 } }); for i = 1, 200 do for _, v in ipairs({ 20 + i * 17, 1, 0, 500 }) do tiny.ev[#tiny.ev + 1] = v end end
 MurgoldDB.runs[#MurgoldDB.runs + 1] = tiny; press("Monde ouvert", "Tous les farms", "Fine"); local tops = {}; for _, b in ipairs(painted("ah")) do if b[4] == 2 and b[3] > 2 then tops[#tops + 1] = b end end
 assert(#tops > 5 and #tops < 40, #tops); table.sort(tops, function(a, b) return a[1] < b[1] end); for i = 2, #tops do assert(tops[i][2] < tops[i - 1][2], "it only rises") end
-local grid = painted("axis")[1]; local pixel = (grid[2] - tops[1][2] - 1) / 1000000; assert(math.abs(grid[2] - tops[#tops][2] - 1 - pixel * 1100000) < 1, "the end of the line is the total")
--- By date only the farms that are shown are added up
+local grid; for _, b in ipairs(painted("axis")) do if b[2] > gy and (not grid or b[2] > grid[2]) and b[2] < gy + 200 then grid = b end end; local pixel = (grid[2] - tops[1][2] - 1) / 1000000; assert(math.abs(grid[2] - tops[#tops][2] - 1 - pixel * 1100000) < 1, "the end of the line is the total")
+-- By date only the farms of the sections that are shown are added up, and only once
 local asked, numbers = 0, ns.Farms.numbers; ns.Farms.numbers = function(run) asked = asked + 1; return numbers(run) end; for i = 1, 30 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(100 + i, "P" .. i, "world", 500 + i, 3600, coin) end
-press("Tous les farms"); assert(asked < 14, asked); ns.Farms.numbers = numbers
+press("Monde ouvert"); asked = 0; press("Tous les farms"); local shown, bands = 0, {}; for _, part in ipairs(ns.State.sections()[1]) do shown = shown + #part.of.list; bands[#bands + 1] = part.of.key end; assert(shown < 14 and #MurgoldDB.runs > 35, shown); assert(asked <= 2 * shown + 2, asked); ns.Farms.numbers = numbers
+local value, valued = ns.Run.value, 0; ns.Run.value = function(run, ...) if run ~= ns.State.run then valued = valued + 1 end; return value(run, ...) end; ns.Window.draw(); same(valued, 0); press("›"); ns.Window.draw(); valued = 0; ns.Window.draw(); press("‹", "›"); same(valued, 0, "kept"); press("‹"); for _, run in ipairs(MurgoldDB.runs) do ns.Run.changed(run) end; ns.Window.draw(); assert(valued > 0, "counted"); ns.Run.value = value
 
 -- Sessions: colours, a graph that crosses zero, farms of that character and time only
 MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = ns.Purse.current().from + 40000, to = ns.Purse.current().from, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
@@ -101,7 +102,7 @@ local bands = painted("band", color.band[4]); same(#bands, 3); for _, b in ipair
 local gains, losses = painted("gain"), painted("loss"); assert(#gains > 1 and #losses > 1); local zero; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.axis[1] then zero = C.box(w)[2] end end)
 for _, b in ipairs(gains) do assert(b[2] + b[4] <= zero + 2, "gain above zero") end; for _, b in ipairs(losses) do assert(b[2] >= zero - 2 and b[2] < gy + 176, "loss below zero, inside the graph") end
 -- Per day: the last day under the right edge
-press("Toutes ses sessions"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy, graph = y, "Par jour"; assert(over(1):find("Résultat", 1, true)); press("Toutes ses sessions")
+T.another(); press("Toutes ses sessions"); assert(has("%-5g") and has("0"), "marks on both sides of zero"); x, y = C.find("Par jour"); left = x - select(3, C.find("Par jour")):GetStringWidth() / 2; gy, graph = y, "Par jour"; assert(over(1):find("Résultat", 1, true)); press("Toutes ses sessions")
 -- Another session opens on its own page
 C.press("Perte", 1); assert(has("Or à la déconnexion")); bin(); press("Supprimer"); assert(has("1 session") and has("Or maintenant")); same(#MurgoldDB.sessions, 0)
 -- A farm in progress is part of the session in progress
@@ -118,7 +119,7 @@ press("Tous les farms", "Jumeau"); same(view.offset, 0); assert(has("Objet 30"))
 
 -- Three pages of farms, one at a time; another page starts at its first one. The foot tells the day of the prices: the day of Stop farm
 MurgoldDB.runs = {}; for i = 1, 20 do MurgoldDB.runs[i] = farm(i, "N" .. i, "world", 400 - i, 3600, coin) end; MurgoldDB.runs[21] = farm(21, "Nuit", "dungeon", 100, 3600, { stop = start - 20 * HOUR })
-press("Sessions", "Tous les farms", "›"); assert(has("2 sur 3")); press("Monde ouvert"); assert(has("1 sur 3")); press("Tous les farms", "Nuit"); assert(has("Prix HV du " .. ns.Text.day(start - 20 * HOUR) .. ", .*"))
+press("Sessions", "Tous les farms", "›"); assert(has("2 sur 4")); press("Monde ouvert"); assert(has("1 sur 3")); press("Tous les farms", "Nuit"); assert(has("Prix HV du " .. ns.Text.day(start - 20 * HOUR) .. ", .*"))
 
 -- Closed in the middle of a drag: the place is kept
 local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w.parent == MurgoldWindow then handle = w end end
@@ -134,7 +135,7 @@ for i = 5, 24 do runs[i].seconds = i <= 14 and 299 or 3600 end; ns.Run.changed(n
 
 -- Gold per hour is not gold: a short farm can be the best.
 MurgoldDB.runs = { farm(1, "Long", "dungeon", 90, 7200, { ev = { 60, 1, 0, 30000 } }), farm(2, "Court", "dungeon", 80, 600, { ev = { 60, 1, 0, 10000 } }) }
-ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); press("HV par heure"); same(listed(), "Court Long"); press("Date")
+ns.open(); press("Tous les farms", "Or %(HV%)"); same(listed(), "Long Court"); press("HV par heure"); same(listed(), "Court Long"); press("Par date")
 local crowd = farm(9, "Ici", "world", 1, 3600, { from = {}, ev = {}, items = { { link = T.link(40, "Rien"), vendor = 1 }, { link = T.link(41, "Vieux"), vendor = 1, ah = 90, atVendor = true, age = 3 }, { link = T.link(42, "Récent"), vendor = 1, ah = 90, age = 7 } } })
 for i = 1, 9 do crowd.from[i] = { npc = 900 + i, looted = i }; for _, v in ipairs({ i, i, 0, 1000 - i }) do crowd.ev[#crowd.ev + 1] = v end end; for i = 1, 3 do for _, v in ipairs({ 20, 1, i, 1 }) do crowd.ev[#crowd.ev + 1] = v end end
 MurgoldDB.runs = { crowd }; press("Monde ouvert", "Ici", "Résumé")
@@ -186,9 +187,9 @@ do
     ns.Plot.drawFlags({ c = c, top = top, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
 end
 
--- One of two on the second page is deleted: the list goes to the farm that is shown then
+-- One of three on the second page is deleted: the list goes to the farm that is shown then
 MurgoldDB.runs = {}; for i = 1, 10 do MurgoldDB.runs[i] = farm(i, "G" .. i, "world", 100 - i * 5, 3600, coin) end
-ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("page", "all"); ns.State.order("sort", "date", false); press("›"); same(listed(), "G2 G1"); press("G1"); C.wait(1); bin(); press("Supprimer"); same(ns.State.run.place, "G10"); same(listed(), "G10 G9 G8 G7 G6 G5 G4 G3")
+ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("page", "all"); ns.State.order("sort", "date", false); press("›"); same(listed(), "G3 G2 G1"); press("G1"); C.wait(1); bin(); press("Supprimer"); same(ns.State.run.place, "G10"); same(listed(), "G10 G9 G8 G7 G6 G5 G4")
 
 -- A click area that is not drawn any more holds nothing: a deleted farm leaves the memory
 do

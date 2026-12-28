@@ -89,7 +89,7 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
-        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "State",
+        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
@@ -116,7 +116,7 @@ local function picked(label)
         if is(w, "rich") and b[4] > 15 and b[1] <= text[1] and b[1] + b[3] >= text[1] + text[3] and b[2] <= text[2] and b[2] + b[4] >= text[2] + text[4] then fills[#fills + 1] = b end
         if is(w, "frame") and b[3] == 1 then lines[#lines + 1] = b end
     end, label.parent)
-    same(#fills == 1, label.tint[1] == colors.picked[1] and label.tint[3] == colors.picked[3], "its colour and the one of its text")
+    same(#fills == 1, label.tint[1] == colors.picked[1] and label.tint[3] == colors.picked[3], "its colour and the one of its text"); same(label.shade == 0, #fills == 1, "no shadow on it")
     if not fills[1] then return false end
     local at, left, right = fills[1], false, false
     for _, b in ipairs(lines) do
@@ -126,5 +126,8 @@ local function picked(label)
     return true
 end
 
-return { C = C, same = same, has = has, at = at, card = card, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+-- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
+local function another() ns.State.own = function() return false end; ns.Window.draw() end
+
+return { another = another, C = C, same = same, has = has, at = at, card = card, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

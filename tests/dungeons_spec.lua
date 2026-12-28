@@ -75,7 +75,7 @@ assert(has(money(1015)) and C.line("1 h 00 d'habitude") and has("D'habitude, sur
 C.move(C.find("D'habitude, sur tes 20 derniers farms.")); assert(tooltip():find("^Médiane")); C.move(C.find("En moyenne .*")); assert(tooltip():find("^Tout l'or")); C.move(C.find("2 farms non comptés.")); assert(tooltip():find("^Moins de 5 minutes")); C.move(1, 1)
 -- The latest farms, those that do not count with a dash; a click opens the farm, on its page of the list; the menu comes back to the dungeon
 local rows = 0; for _, text in ipairs(C.texts()) do if text:find("^%d.* · 1 h 00$") or text:find("^%d.* · 4 min$") then rows = rows + 1 end end; same(rows, 20); assert(has("—"))
-State.tab = "loot"; C.press(".* · 4 min"); same(State.page, "all"); same(State.run, list[26]); same(State.tab, "sum"); assert(has("2 sur 5") and has("Donjon · 4 min · .*"), table.concat(C.texts(), "\n")); local lit = 0; C.each(function(w) if w.cells and w.on then lit = lit + 1; assert(w.name.text == "Mara") end end); same(lit, 1)
+State.tab = "loot"; C.press(".* · 4 min"); same(State.page, "all"); same(State.run, list[26]); same(State.tab, "sum"); assert(has("%d sur 6") and has("Donjon · 4 min · .*"), table.concat(C.texts(), "\n")); local lit = 0; C.each(function(w) if w.cells and w.on then lit = lit + 1; assert(w.name.text == "Mara") end end); same(lit, 1)
 C.press("Donjons"); assert(has("Seul · 27 farms"))
 -- From a farm to its dungeon, whatever the order of the list
 C.press("Tous les farms"); State.set("run", list[28]); same(#small(), 2); local gate; for _, b in ipairs(small()) do if b.icon and C.box(b)[1] < C.box(small()[1])[1] + 1 and (not gate or C.box(b)[1] < C.box(gate)[1]) then gate = b end end

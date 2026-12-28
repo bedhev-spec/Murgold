@@ -9,7 +9,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
 C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and not has("Choisis .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
-C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
+assert(not has("Toutes ses sessions") and not has("Cette session"), "My gold has them"); T.another(); C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 -- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
 for screen, scale in pairs({ [1366] = 1, [1229] = 1229 / 1330, [1024] = 1024 / 1330 }) do UIParent.GetWidth, UIParent.GetHeight = function() return screen end, function() return 768 end; ns.open(); same(MurgoldWindow.w, 1300); same(MurgoldWindow.scale, scale, screen); C.escape() end; UIParent.GetWidth, UIParent.GetHeight = nil, nil
@@ -50,11 +50,11 @@ local gx, gy = C.find("Depuis la connexion"); C.move(gx + 100, gy + 80); assert(
 -- Over time, all characters or one
 C.press("Toutes ses sessions"); C.press("Tous les personnages"); assert(has("+5g 00s", nil)); assert(has("Résultat", nil) and has("D'où vient l'or")); assert(has("7g 00s") or has("8g 20s"), "all"); C.wait(1); C.press("Revenir à la session"); assert(has("5g 00s") and not has("8g 20s")); C.press("Cette session")
 
--- Farms: newest first, eight on a page
+-- Farms: newest first, as many on a page as fit with their sections
 C.press("Tous les farms"); assert(has("9 farms") and has("1 sur 2")); same(#C.texts() > 0, true); assert(at("Gnomeregan")[2] < at("Uldaman")[2])
 assert(not has("Theka")); C.press("›"); assert(has("2 sur 2")); assert(not C.press("›").enabled); C.press("‹"); assert(has("1 sur 2")); assert(not C.press("‹").enabled)
 -- By gold, by gold per hour: what has no number is last
-C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.press("HV par heure"); assert(has("1 sur 2"), "a new order starts at the first page"); C.press("›"); same(select(2, C.find("Uldaman")) ~= nil, true); C.press("Date")
+C.press("Or %(HV%)"); C.press("›"); assert(has("—"), "no auction price"); C.press("HV par heure"); assert(has("1 sur 2"), "a new order starts at the first page"); C.press("›"); same(select(2, C.find("Uldaman")) ~= nil, true); C.press("Par date")
 
 -- Two farms with the same order by date, gold and gold per hour: a second click on a column turns the list round, and its arrow
 do
@@ -62,16 +62,16 @@ do
     local function order() names = {}; C.each(function(w) if w.kind == "Button" and w.cells then names[#names + 1] = w.name.text end end) return table.concat(names, " ") end
     local up; ns.Skin.glyph = function(texture, name, tint, upsideDown) if name == "down" and tint == "title" then up = upsideDown or false end return turned(texture, name, tint, upsideDown) end
     MurgoldDB.runs = { T.farm(1, "Old", "world", 50, 3600, { ev = { 60, 1, 0, 100 } }), T.farm(2, "New", "world", 40, 3600, { ev = { 60, 1, 0, 900 } }), T.farm(3, "None", "world", 60, 3600, { noAH = true }) }
-    ns.Run.changed(saved[1]); C.press("Sessions"); C.press("Tous les farms"); same(order(), "New Old None"); same(up, false)
-    C.press("Date"); same(order(), "None Old New"); same(up, true); C.press("Date"); same(order(), "New Old None"); same(up, false)
+    ns.Run.changed(saved[1]); C.press("Sessions"); C.press("Tous les farms"); same(order(), "New Old None"); same(up, nil, "no arrow by date")
     for _, column in ipairs({ "Or %(HV%)", "HV par heure" }) do
         C.press(column); same(order(), "New Old None"); same(up, false); C.press(column); same(order(), "Old New None", "no number is last both ways"); same(up, true)
     end
-    C.press("Date"); same(order(), "New Old None", "another column starts the usual way")
+    C.press("Par date"); same(order(), "New Old None", "the lit choice brings the newest first back"); same(ns.State.sort, "date"); assert(not ns.State.back.sort); C.press("Par date"); same(order(), "New Old None", "and does nothing then")
+    C.press("Or %(HV%)"); C.press("Or %(HV%)"); C.press("HV par heure"); same(up, false, "another column starts the usual way"); C.press("Par date")
     -- Equal amounts: the newest first, both ways. A farm opened from elsewhere is on the page that shows it
     MurgoldDB.runs = {}; for i = 1, 9 do MurgoldDB.runs[i] = T.farm(i, "Same" .. i, "world", 100 - i, 3600, { ev = { 60, 1, 0, 100 } }) end; ns.Run.changed(saved[1])
     C.press("Or %(HV%)"); assert(order():find("^Same9 Same8")); C.press("Or %(HV%)"); assert(order():find("^Same9 Same8"))
-    C.press("Date"); C.press("Date"); C.press("Sessions"); ns.State.farm(MurgoldDB.runs[9]); assert(has("2 sur 2")); same(order(), "Same9"); C.press("Date")
+    C.press("Par date"); C.press("Sessions"); ns.State.farm(MurgoldDB.runs[1]); assert(has("2 sur 2")); assert(order():find("Same1$"))
     ns.Skin.glyph, MurgoldDB.runs = turned, saved; ns.Run.changed(saved[1]); ns.State.run = nil; ns.Window.draw()
 end
 
@@ -126,7 +126,7 @@ SlashCmdList.MURGOLD("rec"); draws("coin of a farm", 1, function() C.fire("CHAT_
 C.press("Tous les farms"); bin(); C.press("Supprimer")
 
 -- Drawn again and again: nothing new is made
-local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Toutes ses sessions", "Cette session", "Tous les farms", "Butin", "Résumé" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
+T.another(); local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Toutes ses sessions", "Cette session", "Tous les farms", "Butin", "Résumé", "Par lieu", "Par date" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
 -- Every text stays inside the window
 C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.box(w); local m = C.box(MurgoldWindow); assert(b[1] >= m[1] - 1 and b[1] + b[3] <= m[1] + m[3] + 1 and b[2] >= m[2] - 1 and b[2] + b[4] <= m[2] + m[4] + 1, "outside: " .. C.plain(w.text)) end end, MurgoldWindow)
 

@@ -19,13 +19,16 @@ local function crowd() -- ten of this character, ten of two others, in turns
     local list = {}; for i = 1, 20 do list[i] = i % 2 == 0 and session(100 - i, "Rexxar Mok'Nathal", ME) or session(100 - i, i > 10 and "Jaina" or "Thrall", i > 10 and "Player-2" or "Player-3") end; return unpack(list)
 end
 
--- It opens on the character being played: dates in place of the name, no search. The others: the name, then the date, as ever
+-- It opens on the character being played: dates in place of the name. The others: the name, then the date
 for _, theme in ipairs({ "forever", "modern" }) do
     local old, jaina = session(30, "Rexxar Mok'Nathal", ME), session(20, "Jaina", "Player-2"); open(theme, old, jaina)
-    same(names(), "Maintenant|" .. when(old)); assert(has("2 sessions") and has("En cours · 10 min") and has("30 min") and not has("Personnage") and not field()); same(State.ses, ns.Purse.current()); same(lit(), "Maintenant")
+    same(names(), "Maintenant|" .. when(old)); assert(has("2 sessions") and has("En cours · 10 min") and has("30 min") and not has("Personnage") and field()); same(State.ses, ns.Purse.current()); same(lit(), "Maintenant")
     C.press(OTHERS); same(names(), "Jaina"); same(State.ses, jaina); same(lit(), "Jaina"); assert(has("1 session") and has(when(jaina) .. " · 30 min") and field() and not has("Personnage"))
     local one, two, gold = at(MINE), at(OTHERS), at("Gagné"); assert(one[1] + one[3] < two[1] and two[1] + two[3] + 7 < gold[1], "in the line of the columns"); assert(math.abs(one[2] + one[4] / 2 - gold[2] - gold[4] / 2) < 2)
-    C.press(MINE); same(State.ses, ns.Purse.current()); same(lit(), "Maintenant"); assert(not field())
+    C.press(MINE); same(State.ses, ns.Purse.current()); same(lit(), "Maintenant")
+    -- Its sessions are one page, without tabs, as "My gold" has them all; those of the others have both
+    assert(not has("Cette session") and not has("Toutes ses sessions")); C.press(when(old)); same(State.ses, old); assert(not has("Toutes ses sessions")); C.press(OTHERS); C.press("Toutes ses sessions"); assert(State.long() and has("Période")); C.press(MINE); assert(not State.long() and not has("Période") and has("Résultat"))
+    State.sesTab = "days"; ns.Window.draw(); assert(not State.long() and not has("Période")); State.sesTab = "one"; C.press(MINE); C.press("Maintenant")
 end
 
 -- The other side opens on its newest one, on page 1. The side that is open stays as it is, also at the second click of a double click
@@ -35,9 +38,9 @@ C.press(MINE); same(State.ses, ns.Purse.current()); same(State.at, 1); assert(ha
 
 -- An old search hides nothing of this character, and is over on the way back
 C.press(OTHERS); field():SetText("thrall"); assert(has("5 sessions")); C.press(MINE); assert(has("11 sessions") and not has("Aucun personnage trouvé.")); C.press(OTHERS); same(field():GetText(), ""); assert(has("10 sessions"))
-field():SetText("thrall"); State.set("ses", ns.Purse.current()); assert(has("11 sessions") and not field(), "from elsewhere, the words are still there"); C.press(OTHERS); assert(has("10 sessions")); same(State.ses, MurgoldDB.sessions[19])
+field():SetText("thrall"); State.set("ses", ns.Purse.current()); assert(has("11 sessions")); same(field():GetText(), "", "from elsewhere: words that would hide it are gone"); C.press(OTHERS); assert(has("10 sessions")); same(State.ses, MurgoldDB.sessions[19])
 -- The keys go back to the game when the field hides
-field():SetFocus(); State.set("ses", ns.Purse.current()); same(C.focus, nil)
+field():SetFocus(); State.set("page", "mobs"); same(C.focus, nil); State.set("page", "ses"); State.set("ses", ns.Purse.current())
 
 -- A session opened from elsewhere brings its side and its page
 State.set("ses", MurgoldDB.sessions[1]); same(lit(), "Thrall"); same(State.at, 2); State.set("ses", MurgoldDB.sessions[2]); same(lit(), when(MurgoldDB.sessions[2])); same(State.at, 2)

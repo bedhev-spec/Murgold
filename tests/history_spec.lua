@@ -21,7 +21,7 @@ local function at(moment_, ...)
     MurgoldDB = { v = 1, theme = "forever" } -- the places below are the ones of this theme
     T.load(true); ns = T.ns(); now = time()
     T.gold(1000000 - GetMoney()); ns.Purse.current().from, ns.Purse.current().to = 1000000, 1000000
-    MurgoldDB.sessions = { ... }
+    MurgoldDB.sessions = { ... }; T.another() -- the page itself; switch_spec checks who has it
 end
 local function read(span, all) return ns.History.read(not all and ns.Purse.current() or nil, span) end
 local function shape(of) return #of.bars .. " " .. of.unit end

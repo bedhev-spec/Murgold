@@ -97,7 +97,7 @@ local function tour(language, theme)
 
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
-    press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
+    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
     press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
     do -- a best dungeon with too few farms, alone and in a group
@@ -108,7 +108,7 @@ local function tour(language, theme)
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
     press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
-    press("All farms"); see("all farms")
+    press("All farms"); see("all farms"); press("By place"); see("all farms, by place"); for i = 2, 3 do ns.State.set("at", i); see("all farms, by place " .. i) end; ns.State.search("all", "zzz"); see("no farm found"); ns.State.search("all", ""); press("By date")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
     assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
@@ -125,7 +125,7 @@ local function tour(language, theme)
     for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     MurgoldDB.noGraph = true; for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("no graph " .. one.key) end; MurgoldDB.noGraph = nil; ns.State.changed()
-    local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
+    local x, y = C.find(L("Dungeon, date, character")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); ns.State.find = {}; press("By date"); see("dungeons, by date"); press("By place"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
     for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end

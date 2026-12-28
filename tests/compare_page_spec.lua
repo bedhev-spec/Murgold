@@ -115,7 +115,7 @@ local SET = "Comparer la vente et le désenchantement"
 load_(); same(MurgoldDB.noCompare, nil); C.press("Désenchantement"); C.press("Réglages"); assert(has("Farms") and T.checked(SET)); assert(at("Afficher le bouton de la minicarte")[2] < at(SET)[2] and at(SET)[2] < at("En jeu")[2])
 C.press(SET); same(MurgoldDB.noCompare, true); assert(not T.checked(SET)); C.press("Tous les farms"); assert(not has("Désenchantement") and has("Butin") and has("Or estimé avec HV") and not has(BET)); assert(MurgoldDB.runs[2].items[1].de == MANY)
 C.press("Réglages"); C.press(SET); same(MurgoldDB.noCompare, nil); C.press("Tous les farms"); assert(has("Désenchantement") and has("Or estimé avec HV")); C.press("Désenchantement"); assert(has(BET)); C.press(SEE); MurgoldDB.noCompare = true; ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has(BET) and has("Or estimé avec HV"))
-C.press("Sessions"); assert(has("Cette session") and not has("Désenchantement"))
+C.press("Sessions"); assert(has("Résultat") and not has("Désenchantement"))
 -- Nothing of it is in the other pages: the same words with and without the values
 local function words(with)
     local run = load_(); if not with then for _, one in ipairs(run.items) do one.de = nil end; run.enchanter = nil; ns.Run.changed(run) end

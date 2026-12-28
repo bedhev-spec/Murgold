@@ -58,6 +58,10 @@ function Skin.dress(text, size, name)
             text:SetText(words)
         end
     end
+    if (name == "picked") ~= (text.bare or false) then -- dark on gold: the shadow of the game's font would smear it
+        text.bare = name == "picked"
+        text:SetShadowColor(0, 0, 0, text.bare and 0 or 1)
+    end
     text:SetTextColor(unpack(color[name]))
 end
 

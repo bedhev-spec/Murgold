@@ -78,7 +78,7 @@ local function height(run) return at(when(run) .. " · " .. (run == second and "
 assert(C.line(money(1000) .. " / h la dernière fois")); first.seconds = 299; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.seconds, first.noAH = 3600, true; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.noAH = nil; ns.Run.changed(first)
 C.press(when(third) .. " · 1 h 00"); same(ns.State.run, third); assert(C.line(money(2000) .. " / h la dernière fois"))
 -- A farm on another page of the list: the list goes there
-for id = 6, 14 do MurgoldDB.runs[id] = farm(id, "Ailleurs", "world", 35, 60) end; ns.Run.changed(third); ns.State.farm(third); same(ns.State.at, 1); C.press(when(first) .. " · 1 h 00"); same(ns.State.run, first); same(ns.State.at, 2); assert(has("2 sur 2"))
+for id = 6, 14 do MurgoldDB.runs[id] = farm(id, "Ailleurs", "world", 35, 60) end; ns.Run.changed(third); ns.State.farm(third); same(ns.State.at, 1); C.press(when(first) .. " · 1 h 00"); same(ns.State.run, first); same(ns.State.at, 3); assert(has("3 sur 3")); do local shown = 0; C.each(function(w) if w.cells and w.on and w:IsVisible() then shown = shown + 1 end end); same(shown, 1, "the page that has it") end
 for id = 6, 14 do MurgoldDB.runs[id] = nil end; ns.Run.changed(first)
 -- Before the last boss of the Monastery, in progress: its wing is not known, so nothing to compare
 do local kept, wing = MurgoldDB.runs, farm(1, "Monastère écarlate", "dungeon", 1, 600, { instance = 189, boss = {} }); wing.stop = nil; open(wing); assert(has("Aile encore inconnue") and has("Son dernier boss dira laquelle%.") and not has("Premier farm ici")); MurgoldDB.runs = kept; ns.Run.changed(wing) end

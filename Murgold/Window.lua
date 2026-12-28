@@ -19,7 +19,7 @@ local function footText()
     if State.page == "ses" then return L("The character's real gold, from login to logout.") end
     if State.page == "opts" then return L("The same settings for all your characters.") end
     if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
-    if State.page == "places" then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
+    if State.dungeons() then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return L("The price addon was not loaded: gold at vendor only.") end
     local other = State.run.source and ns.Sources.of(State.run) -- not Auctionator

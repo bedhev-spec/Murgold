@@ -126,10 +126,10 @@ during({ { 1000, { 100, 1, 0, 10000 } }, { 1000, { 100, 1, 0, 20000 } } }); asse
 -- Ten farms at most, of a dungeon with more
 show(flat(30, 50000), function(i) return { seconds = i <= 20 and 9000 or 3600 } end); assert(has("10 derniers farms") and has("1 h 00") and not has("2 h 30"))
 
--- Four dungeons on a page, with the graph below them; eight lines on the other pages
+-- Four dungeons on a page, with the graph below them; on the other pages six lines and three sections
 local function rows() local n = 0; C.each(function(w) if w.kind == "Button" and w.w == 658 and w.h == 54 and w:IsVisible() then n = n + 1; assert(State.page ~= "places" or C.box(w)[2] + 54 < at("Farm par farm")[2]) end end, root); return n end
 local many = {}; for i = 1, 10 do many[i] = farm(i, "Lieu" .. i, "dungeon", i, 3600, { ev = { 60, 1, 0, 1000 * i } }) end; MurgoldDB.runs = many; Run.changed(many[1]); State.place = nil; ns.open("places"); same(rows(), 4); assert(has("1 sur 3")); assert(has("Lieu10") and not has("Lieu6"))
-State.set("place", Run.spot(many[1])); assert(has("3 sur 3"), "the page of the chosen one"); same(rows(), 2); C.press("Tous les farms"); same(rows(), 8); assert(has("1 sur 2") and not has("Farm par farm")); C.press("Donjons"); same(rows(), 2)
+State.set("place", Run.spot(many[1])); assert(has("3 sur 3"), "the page of the chosen one"); same(rows(), 2); C.press("Tous les farms"); same(rows(), 6); assert(has("1 sur 2") and not has("Farm par farm")); C.press("Donjons"); same(rows(), 2)
 -- A dungeon without a farm that counts, and none at all
 many[1].noAH = true; Run.changed(many[1]); ns.Window.draw(); assert(has("Pas encore de graphique pour ce donjon.") and not has("Farm par farm")); MurgoldDB.runs = {}; Run.changed(many[1]); State.place = nil; ns.Window.draw(); assert(not has("Pas encore de graphique.*") and not has("Farm par farm"))
 

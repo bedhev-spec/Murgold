@@ -1,11 +1,11 @@
--- The search fields over the list: a character on the sessions, a dungeon on the dungeons. State keeps the words and filters the lists.
+-- The search fields over the list: by place, date and character. State keeps the words, Finder looks for them.
 local _, ns = ...
 local Read, Skin, Controls, State = ns.Read, ns.Skin, ns.Controls, ns.State
 local Search = {}
 ns.Search = Search
 
 local RIGHT = -20 -- from the right side of the list
-local HINTS = { ses = ns.L("Search characters"), places = ns.L("Search dungeons") }
+local HINTS = { all = ns.L("Place, date, character"), world = ns.L("Zone, date, character"), places = ns.L("Dungeon, date, character"), ses = ns.L("Date, place, character") }
 local boxes = {}
 
 local function clearer(box)
@@ -27,7 +27,7 @@ end
 
 local function field(frame, page, about)
     local box = CreateFrame("EditBox", nil, frame)
-    box:SetSize(page == "ses" and 220 or 300, 30) -- a button stands beside the one of the sessions
+    box:SetSize(page == "ses" and 200 or 300, 30) -- a button stands beside the one of the sessions
     box:SetPoint("TOPRIGHT", RIGHT, -16)
     box:SetAutoFocus(false)
     box:SetMaxLetters(40)
@@ -84,7 +84,7 @@ function Search.place(room) boxes.ses:SetPoint("TOPRIGHT", RIGHT - room, -16) en
 
 function Search.draw()
     for page, box in pairs(boxes) do
-        box:SetShown(State.page == page and not State.big and (page ~= "ses" or State.side() ~= "mine"))
+        box:SetShown(State.page == page and not State.big)
         if State.ask then box:ClearFocus() end
         local words = State.find[page] or ""
         if words ~= box.words then -- emptied from elsewhere. Not compared with the text: the client may tell a new letter a moment later

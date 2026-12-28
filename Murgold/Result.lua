@@ -108,7 +108,7 @@ C_Timer.NewTicker(.5, function()
     local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end
-    local there = open and State.run == done and (State.page == "all" or State.page == "world") -- the window shows it already
+    local there = open and State.run == done and State.farming() -- the window shows it already
     if Recorder.current() or there or open and shown then return Result.hide() end
     if open then return end -- waits until the window is closed
     if Recorder.done then show() elseif version ~= Run.version then panel.canvas:draw(draw) end -- prices that came after Stop

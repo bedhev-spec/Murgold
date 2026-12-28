@@ -175,6 +175,7 @@ function F:SetFont(file, size)
     return true
 end
 function F:SetShadowOffset(x, y) self.shadow = { x, y } end
+function F:SetShadowColor(r, g, b, a) assert(r and g and b); self.shade = a or 1 end
 function F:SetText(text)
     text = text and tostring(text) or ""
     if text ~= self.text or text == "" then self.stale = nil end
@@ -245,7 +246,7 @@ function B:SetHighlightAtlas() end
 local E = kinds.EditBox
 for name in ("SetAutoFocus SetMaxLetters SetTextInsets"):gmatch("%a+") do E[name] = function() end end
 function E:SetFontObject(font) assert(font == "GameFontNormal"); self.font = 12 end
-E.GetFont, E.SetFont, E.SetShadowOffset, E.SetTextColor = F.GetFont, F.SetFont, F.SetShadowOffset, F.SetTextColor
+E.GetFont, E.SetFont, E.SetShadowOffset, E.SetShadowColor, E.SetTextColor = F.GetFont, F.SetFont, F.SetShadowOffset, F.SetShadowColor, F.SetTextColor
 function E:GetText() return self.text or "" end
 function E:SetText(text)
     self.text, self.stale = text, nil
