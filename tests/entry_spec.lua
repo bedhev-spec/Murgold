@@ -76,6 +76,9 @@ local function placed(name)
     local p, out = box(), {}
     for _, what in ipairs({ name, QUESTION }) do local b = C.box(select(3, C.find(what))); same(b[1] - p[1], 18, "left"); assert(b[1] + b[3] <= p[1] + p[3] - 18 + .01, "stays inside"); out[#out + 1] = b[2] + b[4] / 2 - p[2] end
     for _, what in ipairs({ "Non merci", "Start farm" }) do local b = C.box(select(3, C.find(what)).parent); out[#out + 1] = b[1] - p[1]; out[#out + 1] = b[3]; same(p[2] + p[4] - b[2] - b[4], 16); same(b[4], 32) end
+    assert(select(3, C.find(name)).font > select(3, C.find(QUESTION)).font, "the name is larger")
+    local ground, line; C.each(function(w) if w.kind == "Texture" and w.color and w:IsVisible() then local b = C.box(w); if b[3] == 336 and b[4] == 56 then ground = true elseif b[3] == 336 and b[4] == 1 then line = b[2] - p[2] end end end, panel())
+    assert(ground, "a ground, also without a picture"); same(math.floor(line + .5), 58, "the line under it")
     return ("%.0f %.0f | %.0f %.0f | %.0f %.0f | %.0f %.0f"):format(p[3], p[4], unpack(out))
 end
 local LAYOUT = "340 147 | 30 80 | 18 148 | 174 148"

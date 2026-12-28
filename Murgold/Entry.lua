@@ -28,6 +28,7 @@ local function ask(place, instance)
     if not panel then
         panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { L("No thanks"), answer(false) }, EDGE)
         for _, b in ipairs({ panel.yes, panel.no }) do b:SetWidth((WIDE - 8) / 2) end
+        panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
         Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings."), unpack(Skin.color.tip)) end)
