@@ -135,7 +135,7 @@ end
 local function barName(of, index) -- in its tooltip
     local at = of.bars[index].at
     if of.unit == "month" then return Text.month(at) end
-    return of.unit == "week" and L("From %1 to %2", Text.date(at), Text.date(at + 6 * 86400)) or Text.date(at)
+    return of.unit == "week" and L("From %1 to %2", Text.date(math.max(at, of.from)), Text.date(at + 6 * 86400)) or Text.date(at)
 end
 function Graph.bars(c, x, y, of, big)
     local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 0, 0, of.bars

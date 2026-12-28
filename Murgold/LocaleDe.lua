@@ -55,6 +55,7 @@ ns.LocaleDe = {
     ["Mail"] = "Post",
     ["Trainer"] = "Lehrer",
     ["Flights"] = "Flüge",
+    ["Not recorded"] = "Nicht erfasst",
     ["Trades"] = "Handel",
     ["Other"] = "Sonstiges",
     ["unknown boss"] = "unbekannter Boss",

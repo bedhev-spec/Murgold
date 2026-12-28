@@ -9,7 +9,7 @@ local RELOAD = 600 -- a /reload never takes longer; an older session was left wh
 local NAMES = { -- earned, spent
     quest = { L("Quests"), L("Quests") }, loot = { L("Coin looted"), L("Coin looted") }, merchant = { L("Vendor sales"), L("Vendor purchases") },
     auction = { L("AH sales"), L("AH buys and fees") }, repair = { L("Repairs"), L("Repairs") }, mail = { L("Mail"), L("Mail") },
-    trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") },
+    trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") }, gap = { L("Not recorded"), L("Not recorded") }, -- between two sessions: see History
 }
 
 local session, player -- the session in progress, and the character's GUID once the game shows it
@@ -47,7 +47,7 @@ end
 Purse.sum = sum
 
 function Purse.current() return session end
-function Purse.length(of) return (of == session and time() or of.stop) - of.start end
+function Purse.length(of) return math.max(0, (of == session and time() or of.stop) - of.start) end -- the clock may go back
 
 -- Nothing happened in it: not worth keeping.
 function Purse.empty(of)
@@ -119,10 +119,13 @@ end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 
--- Reasons as rows, the largest first. index: 1 earned, 2 spent.
+-- Reasons as rows { name, copper, quiet = it has no reason }, the largest first, that one last. index: 1 earned, 2 spent.
 function Purse.rows(list, index)
     local rows = {}
-    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper } end
-    table.sort(rows, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.name < b.name end)
+    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper, reason = NAMES[reason] and reason or "other", quiet = reason == "gap" } end
+    table.sort(rows, function(a, b)
+        if a.quiet ~= b.quiet then return b.quiet end
+        return a.copper > b.copper or a.copper == b.copper and a.name < b.name
+    end)
     return rows
 end
