@@ -127,11 +127,11 @@ MurgoldDB.window = nil; handle.scripts.OnDragStart(); MurgoldWindow.moved = { "T
 
 -- The usual gold of a place: the median of the farms before this one, from three on, as in the page
 local function usual(...) local runs = {}; for i, gold in ipairs({ ... }) do runs[i] = farm(i, "Ici", "world", 100 - i, 3600, { ev = { 60, 1, 0, gold } }) end; return runs, farm(50, "Ici", "world", 10, 3600, coin) end
-local runs, now = usual(100, 600); same(ns.Run.usual(runs, now), nil); runs, now = usual(600, 100, 200); same(ns.Run.usual(runs, now), 200); runs, now = usual(100, 800, 200, 400); same(ns.Run.usual(runs, now), 300)
-runs[5] = farm(5, "Ici", "world", 5, 3600, { ev = { 60, 1, 0, 90000 } }); same(ns.Run.usual(runs, now), 300, "not a later one"); runs[6] = farm(6, "Ici", "world", 50, 3600, { ev = { 60, 1, 0, 90000 }, noAH = true }); same(select(2, ns.Run.usual(runs, now)), 4)
+local runs, now = usual(100, 600); same(ns.Run.usual(runs, now, "ah"), nil); runs, now = usual(600, 100, 200); same(ns.Run.usual(runs, now, "ah"), 200); runs, now = usual(100, 800, 200, 400); same(ns.Run.usual(runs, now, "ah"), 300)
+runs[5] = farm(5, "Ici", "world", 5, 3600, { ev = { 60, 1, 0, 90000 } }); same(ns.Run.usual(runs, now, "ah"), 300, "not a later one"); runs[6] = farm(6, "Ici", "world", 50, 3600, { ev = { 60, 1, 0, 90000 }, noAH = true }); same(select(2, ns.Run.usual(runs, now, "ah")), 4)
 -- Only the 20 latest: an old one that gave a lot changes nothing any more
-local long_ = {}; for i = 1, 24 do long_[i] = i <= 4 and 90000 or 100 + i end; runs, now = usual(unpack(long_)); local gold, count = ns.Run.usual(runs, now); same(count, 20); same(gold, 114.5)
-for i = 5, 24 do runs[i].seconds = i <= 14 and 299 or 3600 end; ns.Run.changed(now); gold, count = ns.Run.usual(runs, now); same(count, 14, "a short one takes no place"); same(gold, 121.5)
+local long_ = {}; for i = 1, 24 do long_[i] = i <= 4 and 90000 or 100 + i end; runs, now = usual(unpack(long_)); local gold, count = ns.Run.usual(runs, now, "ah"); same(count, 20); same(gold, 114.5)
+for i = 5, 24 do runs[i].seconds = i <= 14 and 299 or 3600 end; ns.Run.changed(now); gold, count = ns.Run.usual(runs, now, "ah"); same(count, 14, "a short one takes no place"); same(gold, 121.5)
 
 -- Gold per hour is not gold: a short farm can be the best.
 MurgoldDB.runs = { farm(1, "Long", "dungeon", 90, 7200, { ev = { 60, 1, 0, 30000 } }), farm(2, "Court", "dungeon", 80, 600, { ev = { 60, 1, 0, 10000 } }) }

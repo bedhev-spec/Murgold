@@ -10,7 +10,7 @@ This is an early version. Part of it has been tested in the game, the rest only 
 
 There is no release yet. To try Murgold, close the game and copy the `Murgold` folder of this repository into `Interface/AddOns`. Launch Forever, then click the murloc on the minimap or type `/murgold`.
 
-Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold only gives the vendor result, and it cannot compare your farms with each other.
+Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold compares your farms at vendor prices. If you install one later, the farms you recorded before stay in your lists with their vendor gold, but they are not compared with the new ones.
 
 ## Record a farm
 
@@ -18,7 +18,7 @@ Install a price addon too if you want auction prices: [Auctionator](https://www.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
-A panel then shows the gold with auction prices, the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
+A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
 While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
@@ -39,7 +39,7 @@ Both pages list what you **sold at the auction house**, by item, with the gold y
 - **All farms** and **Open world** list your farms by date, gold or gold per hour. The list is in sections: the last hour, the last day, this week, then each month. Click a section to fold it; its totals stay in view. **By place** makes a section for each place instead.
 - The search field over the lists of farms, dungeons and sessions finds a place, a date or a character. You can type several words, such as `tanaris dec`. In the sessions, it also finds the places you farmed.
 - **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
-- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21, or for any item below item level 5 or above 65, because the known lists do not agree there. Farms recorded with an older version have no values there. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
+- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The tab is there only for farms recorded with a price addon. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21, or for any item below item level 5 or above 65, because the known lists do not agree there. Farms recorded with an older version have no values there. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each of the last 40, split in the same two parts. **Hide** puts the graph away, and twice as many dungeons fit on the page. **By date** lists each farm in a dungeon instead.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
@@ -52,8 +52,8 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
-- **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own.
-- **Compare selling and disenchanting** adds the Disenchanting tab to each farm. It is on by default.
+- **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
+- **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
 - **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
@@ -85,6 +85,8 @@ The pictures show the addon in English. The characters, farms and prices are mad
 
 ### Forever theme
 
+![My gold page in the Murgold theme and in the Forever theme, side by side](.github/readme/themes.png)
+
 ![Enemies page in the Forever theme, with the gold and loot of one enemy](.github/readme/forever-theme.png)
 
 ## FAQ
@@ -97,7 +99,7 @@ In a group, only your share of the coin counts. Quest rewards, crafted items, pu
 
 ### What is "usual" for a dungeon?
 
-It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more, with a price addon. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
+It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more. With a price addon, it uses auction prices, and only farms recorded with one count. Without one, it uses vendor prices, and all of them count. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
 
 ### Does a farm survive a `/reload` or a logout?
 

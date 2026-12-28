@@ -243,19 +243,26 @@ local function now(name)
     end
     return found
 end
+-- Amber is for what is missing only
+local function tinted(text, name) local tint = select(3, C.find(text)).tint; for i = 1, 3 do same(tint[i], ns.Skin.color[name][i], text) end end
 local function settings() ns.open(); C.press("Réglages") end
 local function pick(name) C.press(name); for _, one in ipairs(NAMES) do same(lit(one), one == name, name .. ", " .. one) end end
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6 } }); login(); settings(); assert(has("Prix de l'HV") and lit("Automatique") and now("Auctionator")); local before = -1; for _, name in ipairs(NAMES) do local x = T.at(name)[1]; assert(x > before, name); before = x end
-for i, key in ipairs({ "auctionator", "tsm", "auctioneer", "profiteer" }) do pick(NAMES[i + 1]); same(MurgoldDB.prices, key); assert(i < 4 and now(NAMES[i + 1]) or i == 4 and not now("Profiteer") and has("Profiteer n'est pas chargé : pas de prix HV%."), key) end
-login(MurgoldDB); settings(); assert(lit("Profiteer"), "after a login"); pick("Automatique"); same(MurgoldDB.prices, nil); C.addons = {}; ns.Window.draw(); assert(has("Aucun addon de prix n'est chargé%.") and not has("En ce moment :"))
+for i, key in ipairs({ "auctionator", "tsm", "auctioneer", "profiteer" }) do pick(NAMES[i + 1]); same(MurgoldDB.prices, key); assert(i < 4 and now(NAMES[i + 1]) or i == 4 and not now("Profiteer") and has("Profiteer introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%."), key) end
+login(MurgoldDB); settings(); assert(lit("Profiteer"), "after a login"); tinted("Profiteer introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%.", "old"); pick("Automatique"); same(MurgoldDB.prices, nil); tinted("En ce moment :", "muted"); C.addons = {}; ns.Window.draw(); assert(has("Aucun addon de prix n'est chargé%. Nous recommandons Auctionator%.") and not has("En ce moment :")); tinted("Aucun addon de prix n'est chargé%. Nous recommandons Auctionator%.", "old")
 MurgoldDB.prices = "gone"; C.addons = { TradeSkillMaster = true }; ns.Window.draw(); assert(now("TSM") and lit("Automatique"), "a name of another version: automatic")
 local wide = C.box(T.card("Prix de l'HV")); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.prices, "gone", "only its names take a click")
 -- It counts at once for the farm in progress; a finished one keeps its own, and its name stands below it
 addons({ Auctionator = { [1] = 30, [2] = 31 }, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6, [2] = 7 } }); login(); start(1, 2); local old = stop(); C.wait(3); start(1, 2); settings(); same(told(run()), "first 30 31")
-pick("TSM"); same(told(run()), "tsm 5 -"); assert(now("TSM")); pick("Auctioneer"); same(told(run()), "auctioneer 6 7"); pick("Profiteer"); same(told(run()), "none - -"); same(ns.Farms.priced(run()), false); assert(has("Profiteer n'est pas chargé.*")); C.press("Tous les farms"); assert(has("L'addon de prix n'était pas chargé : or via vendeur seulement%."))
+pick("TSM"); same(told(run()), "tsm 5 -"); assert(now("TSM")); pick("Auctioneer"); same(told(run()), "auctioneer 6 7"); pick("Profiteer"); same(told(run()), "none - -"); same(ns.Farms.priced(run()), false); assert(has("Profiteer introuvable : .*")); C.press("Tous les farms"); assert(has("L'addon de prix n'est pas chargé : farms comparés aux prix vendeur%."))
 C.press("Réglages"); got(3); same(told(run()), "none - - -", "it never takes another one"); pick("TSM"); same(told(run()), "tsm 5 - -"); C.press("Tous les farms"); assert(has("Prix HV du moment %(TSM%), fixés.*")); farm = stop(); same(told(farm), "tsm 5 - -"); ns.State.farm(farm); assert(has("Prix HV du .* %(TSM%), fixés.*"))
 C.press("Réglages"); pick("Automatique"); same(told(farm), "tsm 5 - -"); same(told(old), "first 30 31"); ns.State.farm(old); assert(has("Prix HV du [^(]*, fixés.*"))
 -- What Automatic took for the farm in progress, also when it is not the first one
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 } }); login(); settings(); assert(now("Auctionator")); start(1); C.press("Réglages"); assert(now("TSM")); stop()
+
+-- An addon that is ready late, during a farm: until its prices are asked, vendor gold is never shown as auction gold; then the farm has them, without another loot
+addons({}); login(); start(1, 2); settings(); C.press("Tous les farms"); same(told(run()), "none - -"); assert(has("Or vendeur") and not has("Or %(HV%)"))
+local reprice = ns.Recorder.reprice; ns.Recorder.reprice = function() end; addons({ Auctionator = { [1] = 30, [2] = 31 } }); C.wait(1); ns.Window.draw(); same(ns.Sources.kind(), "ah"); same(told(run()), "none - -"); same(select(3, ns.Farms.numbers(run())), nil); do local all = table.concat(C.texts(), " / "); assert(all:find("Or estimé avec HV / — /", 1, true) and all:find("Or via vendeur / 3c", 1, true) and not has("Désenchantement"), all) end
+ns.Recorder.reprice = reprice; C.wait(.6); same(told(run()), "first 30 31"); same(ns.Farms.priced(run()), true); C.wait(2); assert(has("Or estimé avec HV")); same(told(stop()), "first 30 31")
 
 print("ok")

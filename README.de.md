@@ -10,7 +10,7 @@ Das ist eine frühe Version. Ein Teil wurde im Spiel getestet, der Rest nur in e
 
 Es gibt noch keine veröffentlichte Version. Um Murgold auszuprobieren, schließe das Spiel und kopiere den Ordner `Murgold` aus diesem Repository nach `Interface/AddOns`. Starte Forever und klicke dann auf den Murloc an der Minimap oder gib `/murgold` ein.
 
-Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) oder [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Ohne Preis-Addon zeigt Murgold nur das Ergebnis beim Händler und kann deine Farms nicht miteinander vergleichen.
+Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) oder [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Ohne Preis-Addon vergleicht Murgold deine Farms zu Händlerpreisen. Installierst du später eines, bleiben die vorher aufgezeichneten Farms mit ihrem Händlergold in deinen Listen, werden aber nicht mit den neuen verglichen.
 
 ## Eine Farm aufzeichnen
 
@@ -18,7 +18,7 @@ Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort und deine Tode.
 3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
 
-Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses, das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
+Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses (ohne Preis-Addon zu Händlerpreisen), das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
 Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
 
@@ -39,7 +39,7 @@ Beide Seiten listen auf, was du **im Auktionshaus verkauft** hast, nach Gegensta
 - **Alle Farms** und **Offene Welt** listen deine Farms nach Datum, Gold oder Gold pro Stunde auf. Die Liste hat Abschnitte: die letzte Stunde, der letzte Tag, diese Woche, dann jeder Monat. Ein Klick auf einen Abschnitt klappt ihn zu, seine Summen bleiben sichtbar. **Nach Ort** macht stattdessen einen Abschnitt für jeden Ort.
 - Das Suchfeld über den Listen der Farms, Dungeons und Sessions findet einen Ort, ein Datum oder einen Charakter. Du kannst mehrere Wörter eingeben, zum Beispiel `tanaris dez`. Bei den Sessions findet es auch die Orte deiner Farms.
 - **Übersicht** erzählt eine Farm der Reihe nach, mit dem, was jeder Boss oder seltene Gegner hinterlassen hat. Ein Balken teilt ihr Gold in zwei Teile: Münzen, graue und weiße Gegenstände auf der einen Seite, grüne und bessere auf der anderen. **Beute** zeigt, woher das Gold stammt, dann jeden Gegenstand und wo er sich am besten verkauft. Hast du den Gegenstand in den letzten 30 Tagen verkauft, steht in seiner AH-Zeile auch, zu welchem Preis.
-- **Entzaubern**, der dritte Reiter einer Farm, zeigt für jede Waffe und Rüstung ab grüner Qualität den Preis im Auktionshaus, den Preis beim Händler und was das Entzaubern bringen könnte. **Chancen ansehen** öffnet die Einzelheiten. Entzaubern ist eine Wette und zählt deshalb nie zum Gold einer Farm. Es funktioniert mit jedem Preis-Addon: Die Materialien haben die Preise des Addons, das diese Farm nutzt. Für epische Gegenstände, für blaue unter Gegenstandsstufe 21 und für alle Gegenstände unter Gegenstandsstufe 5 oder über 65 werden keine Chancen gezeigt, weil sich die bekannten Listen dort widersprechen. Farms, die mit einer älteren Version aufgezeichnet wurden, haben dort keine Werte. Ein goldener Punkt auf dem Reiter zeigt, dass sich das Entzaubern bei mindestens einem Gegenstand lohnen könnte. Er pulsiert nicht mehr, sobald du den Reiter geöffnet hast.
+- **Entzaubern**, der dritte Reiter einer Farm, zeigt für jede Waffe und Rüstung ab grüner Qualität den Preis im Auktionshaus, den Preis beim Händler und was das Entzaubern bringen könnte. **Chancen ansehen** öffnet die Einzelheiten. Entzaubern ist eine Wette und zählt deshalb nie zum Gold einer Farm. Den Reiter gibt es nur bei Farms, die mit einem Preis-Addon aufgezeichnet wurden. Es funktioniert mit jedem Preis-Addon: Die Materialien haben die Preise des Addons, das diese Farm nutzt. Für epische Gegenstände, für blaue unter Gegenstandsstufe 21 und für alle Gegenstände unter Gegenstandsstufe 5 oder über 65 werden keine Chancen gezeigt, weil sich die bekannten Listen dort widersprechen. Farms, die mit einer älteren Version aufgezeichnet wurden, haben dort keine Werte. Ein goldener Punkt auf dem Reiter zeigt, dass sich das Entzaubern bei mindestens einem Gegenstand lohnen könnte. Er pulsiert nicht mehr, sobald du den Reiter geöffnet hast.
 - In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast, und deine besten Funde.
 - **Dungeons** stellt den Dungeon mit dem meisten Gold pro Stunde an den Anfang. Solo-Farms und Farms in einer Gruppe werden getrennt gezählt, und jeder Flügel des Scharlachroten Klosters hat eine eigene Zeile. Unter der Liste vergleicht ein Diagramm die Farms des gewählten Dungeons: das Gold im Lauf der letzten zehn oder das Gold pro Stunde jeder der letzten 40, genauso geteilt. **Ausblenden** entfernt das Diagramm, dann passen doppelt so viele Dungeons auf die Seite. **Nach Datum** listet stattdessen jede Farm in einem Dungeon auf.
 - **Gegner** listet alle Gegner auf, die du geplündert hast, mit ihrem Gold und ab 10 Leichen auch dem Gold pro Leiche.
@@ -52,8 +52,8 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 - Wähle ein Design: **Murgold**, flach und dunkel, oder **Forever**, wie die Fenster des Spiels. Klicke danach außerhalb des Kampfes auf **Neu laden**.
 - **Minimap-Button anzeigen** zeigt oder versteckt diesen Button. `/murgold` funktioniert auch ohne ihn.
-- **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen.
-- **Verkaufen und Entzaubern vergleichen** fügt jeder Farm den Reiter Entzaubern hinzu. Das ist standardmäßig eingeschaltet.
+- **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen. Wenn das gewählte Addon nicht geladen ist, nimmt Murgold kein anderes: Es nutzt die Händlerpreise. Diese Seite sagt dir, wenn dieses Addon fehlt.
+- **Verkaufen und Entzaubern vergleichen** fügt jeder Farm mit Preisen des Auktionshauses den Reiter Entzaubern hinzu. Das ist standardmäßig eingeschaltet.
 - **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das ist standardmäßig eingeschaltet.
 - **Ein Bild über Kräutern und Erzen zeigen** zeigt ein Bild über dem Kraut oder Erz in deiner Nähe. Das ist standardmäßig ausgeschaltet; die FAQ erklären, was dabei mit der Interaktionstaste des Spiels geschieht.
 
@@ -85,6 +85,8 @@ Die Bilder zeigen das Addon auf Englisch. Die Charaktere, Farms und Preise sind 
 
 ### Forever-Design
 
+![Seite Mein Gold im Murgold-Design und im Forever-Design, nebeneinander](.github/readme/themes.png)
+
 ![Seite der Gegner im Forever-Design, mit dem Gold und der Beute eines Gegners](.github/readme/forever-theme.png)
 
 ## FAQ
@@ -97,7 +99,7 @@ In einer Gruppe zählt nur dein Anteil an den Münzen. Questbelohnungen, hergest
 
 ### Was heißt „üblich“ bei einem Dungeon?
 
-Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindestens 5 Minuten gedauert haben, mit einem Preis-Addon. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunden.
+Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindestens 5 Minuten gedauert haben. Mit einem Preis-Addon gelten die Preise des Auktionshauses, und nur Farms, die mit einem Preis-Addon aufgezeichnet wurden, zählen. Ohne Preis-Addon gelten die Händlerpreise, und alle zählen. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunden.
 
 ### Übersteht eine Farm ein `/reload` oder einen Logout?
 

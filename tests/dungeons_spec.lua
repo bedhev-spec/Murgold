@@ -20,12 +20,12 @@ local function only() return Dungeons.list("rate")[1] end
 runs({}); same(#Dungeons.list("rate"), 0)
 
 -- The figures of 1, 2, 3 and 4 farms: medians, and the mean by time
-runs({ gave("ZF", 100, 60) }); local one = only(); same(one.usual.rate, 100); same(one.usual.ah, 100); same(one.usual.seconds, 3600); same(one.usual.count, 1); same(one.few, true)
-runs({ gave("ZF", 100, 60), gave("ZF", 300, 30) }); one = only(); same(one.usual.rate, 350); same(one.usual.ah, 200); same(one.usual.seconds, 2700); same(one.usual.mean, 400 / 5400 * 3600); same(one.few, true)
+runs({ gave("ZF", 100, 60) }); local one = only(); same(one.usual.rate, 100); same(one.usual.gold, 100); same(one.usual.seconds, 3600); same(one.usual.count, 1); same(one.few, true)
+runs({ gave("ZF", 100, 60), gave("ZF", 300, 30) }); one = only(); same(one.usual.rate, 350); same(one.usual.gold, 200); same(one.usual.seconds, 2700); same(one.usual.mean, 400 / 5400 * 3600); same(one.few, true)
 runs({ gave("ZF", 100, 60), gave("ZF", 90000, 60), gave("ZF", 300, 60) }); one = only(); same(one.usual.rate, 300, "one lucky farm does not move it"); same(one.usual.mean, 90400 / 3); same(one.few, false)
 runs({ gave("ZF", 100, 60), gave("ZF", 200, 60), gave("ZF", 400, 60), gave("ZF", 90000, 60) }); same(only().usual.rate, 300)
 -- The vendor gold has its own median
-runs({ farm(1, "ZF", "dungeon", 9, 3600) }); same(only().usual.vendor, T.VENDOR); same(only().usual.ah, T.AH)
+runs({ farm(1, "ZF", "dungeon", 9, 3600) }); same(only().usual.vendor, T.VENDOR); same(only().usual.gold, T.AH)
 
 -- Too short, or without auction prices: listed, not counted
 runs({ gave("ZF", 100, 60), gave("ZF", 900, 4), gave("ZF", 900, 60, { noAH = true }), gave("ZF", 700, 5) }); one = only(); same(#one.farms, 4); same(#one.counted, 2); same(one.usual.count, 2); same(one.few, true); same(one.farms[1], MurgoldDB.runs[4], "the newest first"); same(one.counted[2], MurgoldDB.runs[1])
@@ -35,7 +35,7 @@ runs({ gave("ZF", 900, 4) }); one = only(); same(one.usual, nil); same(one.few, 
 local many = { gave("ZF", 90000, 60) }; for i = 2, 21 do many[i] = gave("ZF", i <= 11 and 100 or 200, 60) end
 runs(many); one = only(); same(#one.farms, 21); same(one.usual.count, 20); same(one.usual.rate, 150); same(one.usual.mean, 150)
 -- The usual gold of a farm there now is the same amount
-same(Run.usual(MurgoldDB.runs, farm(99, "ZF", "dungeon", 0, 3600)), 150)
+same(Run.usual(MurgoldDB.runs, farm(99, "ZF", "dungeon", 0, 3600), "ah"), 150)
 
 -- Alone and in a group are two lines; the open world is none
 runs({ gave("ZF", 100, 60), gave("ZF", 200, 60, GROUP), farm(50, "ZF", "world", 1, 3600), gave("Uldaman", 300, 60) }); same(lines("rate"), "Uldaman ZF+ ZF"); assert(Dungeons.get(Run.spot(MurgoldDB.runs[1])) ~= Dungeons.get(Run.spot(MurgoldDB.runs[2]))); same(Dungeons.get("dungeon|alone|Rien"), nil)
@@ -44,20 +44,20 @@ runs({ gave("ZF", 100, 60), gave("ZF", 200, 60, GROUP), farm(50, "ZF", "world", 
 local list = {}
 for i = 1, 3 do list[#list + 1] = gave("Long", 500, 120); list[#list + 1] = gave("Court", 300, 30); list[#list + 1] = gave("B", 300, 30) end
 for _ = 1, 4 do list[#list + 1] = gave("Vide", 900, 2) end; list[#list + 1] = gave("Peu", 90000, 60)
-runs(list); same(lines("rate"), "B Court Long Peu Vide"); same(lines("ah"), "Long B Court Peu Vide"); same(lines("count"), "Vide B Court Long Peu")
+runs(list); same(lines("rate"), "B Court Long Peu Vide"); same(lines("gold"), "Long B Court Peu Vide"); same(lines("count"), "Vide B Court Long Peu")
 
 -- Farms of two characters among those that make the figures
 runs({ gave("ZF", 100, 60), gave("ZF", 100, 60, { guid = "Player-2" }), gave("ZF", 100, 60) }); same(only().people, 2)
 many[1].guid = "Player-2"; runs(many); same(only().people, 1, "the old one makes no figure")
 
 -- Kept until a farm changes: an item at the vendor price, a deletion, a farm that ends. The farm in progress is not there.
-runs({ farm(1, "ZF", "dungeon", 9, 3600), farm(2, "ZF", "dungeon", 8, 3600) }); same(only().usual.ah, T.AH)
+runs({ farm(1, "ZF", "dungeon", 9, 3600), farm(2, "ZF", "dungeon", 8, 3600) }); same(only().usual.gold, T.AH)
 local totals, reads = Run.totals, 0; Run.totals = function(...) reads = reads + 1; return totals(...) end
-only(); Dungeons.list("ah"); Dungeons.list("count"); same(reads, 0, "another order adds nothing up again"); Run.totals = totals
-for _, run in ipairs(MurgoldDB.runs) do Run.swap(run, run.items[1]) end; same(only().usual.ah, T.VENDOR)
+only(); Dungeons.list("gold"); Dungeons.list("count"); same(reads, 0, "another order adds nothing up again"); Run.totals = totals
+for _, run in ipairs(MurgoldDB.runs) do Run.swap(run, run.items[1]) end; same(only().usual.gold, T.VENDOR)
 ns.Farms.delete(MurgoldDB.runs[1]); same(#only().farms, 1); ns.Farms.delete(MurgoldDB.runs[1]); same(only(), nil)
 T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); Run.add(run, 1, Run.source(run, 8127), 0, 500); same(only(), nil)
-C.wait(600); SlashCmdList.MURGOLD("rec"); same(only().place, "Uldaman"); same(only().farms[1], run); same(only().usual.ah, 500)
+C.wait(600); SlashCmdList.MURGOLD("rec"); same(only().place, "Uldaman"); same(only().farms[1], run); same(only().usual.gold, 500)
 
 -- The page. Nothing yet, then one line for each, the best gold per hour first, and the detail of the first one
 T.world.kind = "none"; local has, at, tooltip, State = T.has, T.at, T.tooltip, ns.State
@@ -114,10 +114,10 @@ do
     same(by[NAME .. ", Hérode"], 3); same(by[NAME .. ", Doan"], 1); same(by[NAME .. ", autres farms"], 3); same(by[NAME .. ", boss inconnu"], 1); same(by[NAME], 1, "the game hid the dungeon"); same(by.ZF, 1); same(#Dungeons.list("rate"), 6)
     -- "Habituel ici" of a farm there now is the amount of its line; the way from the farm leads to it
     local function others(run) return #ns.Farms.others(run) > 0 end -- the way to its line
-    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not others(now), "never in a group"); now.party = { 3600 }; assert(others(now) and not others(farm(99, "Ailleurs", "dungeon", 0, 3600)))
+    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now, "ah"), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not others(now), "never in a group"); now.party = { 3600 }; assert(others(now) and not others(farm(99, "Ailleurs", "dungeon", 0, 3600)))
     -- Before its last boss, a farm in progress is of no wing yet
-    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now), nil); assert(not others(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now), 200); assert(others(now))
-    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now) and others(now), "a finished one is one of the others")
+    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now, "ah"), nil); assert(not others(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now, "ah"), 200); assert(others(now))
+    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now, "ah") and others(now), "a finished one is one of the others")
     -- The game hid the name of the boss in the newest farm only
     list[3].boss[1].name, list[3].boss[2].name = nil, nil; Run.changed(list[3]); same(Dungeons.get(Run.spot(list[3])).place, NAME .. ", Hérode")
     ns.Window.draw(); State.set("run", list[2]); State.set("place", Run.spot(list[2])); assert(has(NAME .. ", Hérode") and has("Seul · 3 farms"))

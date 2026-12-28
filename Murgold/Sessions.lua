@@ -1,6 +1,6 @@
 -- The gold sessions as the window asks for them: all of them, and their farms.
 local _, ns = ...
-local Purse, Recorder, Run = ns.Purse, ns.Recorder, ns.Run
+local Purse, Recorder, Run, Sources = ns.Purse, ns.Recorder, ns.Run, ns.Sources
 local Sessions = {}
 ns.Sessions = Sessions
 
@@ -42,15 +42,15 @@ function Sessions.delete(of)
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
 end
 
--- All the farms since the login, active and its seconds included: how many, their gold with auction prices, their seconds. A farm
--- that goes on from the session before counts as a whole, one without auction prices not at all. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
+-- All the farms since the login, active and its seconds included: how many, their gold as farms are compared now, their seconds. A farm
+-- that goes on from the session before counts as a whole, one without that price not at all. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
 function Sessions.farming(active, seconds)
-    local session, runs = Purse.current(), MurgoldDB.runs
-    local since, count, gold = session and session.start or active.start, 1, Run.totals(active).ah
+    local session, runs, kind = Purse.current(), MurgoldDB.runs, Sources.kind()
+    local since, count, gold = session and session.start or active.start, 1, Run.totals(active)[kind]
     for i = #runs, 1, -1 do
         local run = runs[i]
         if run.stop <= since then break end
-        if run.guid == active.guid and not run.noAH then count, gold, seconds = count + 1, gold + Run.totals(run).ah, seconds + run.seconds end
+        if run.guid == active.guid and Run.told(run, kind) then count, gold, seconds = count + 1, gold + Run.totals(run)[kind], seconds + run.seconds end
     end
     return count, gold, seconds
 end

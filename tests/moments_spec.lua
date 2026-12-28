@@ -26,7 +26,7 @@ ns.Recorder.stop(); C.now = C.now + 1.2; C.press("Stop farm"); same(ns.Recorder.
 
 -- No Auctionator: no auction result, during the farm as after it
 local shop = Auctionator; Auctionator = nil
-fresh(); C.wait(5); C.press("Start farm"); coin(); C.wait(400); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("L'addon de prix n'était pas chargé : .*")); C.press("Stop farm"); assert(select(3, ns.Farms.numbers(ns.State.run)) == nil and has("L'addon de prix n'était pas chargé : .*") and not has("Prix HV du .*"))
+fresh(); C.wait(5); C.press("Start farm"); coin(); C.wait(400); local function vendor() local sum, _, gold = ns.Farms.numbers(ns.State.run); return gold == sum.vendor and has("L'addon de prix n'est pas chargé : farms comparés aux prix vendeur%.") and not has("Prix HV .*") end; assert(vendor()); C.press("Stop farm"); assert(vendor())
 local x, y = C.find("Or au cours du farm"); C.move(x + 180, y + 60); assert(tooltip():find("Vendeur = 1g 02s", 1, true) and not tooltip():find("HV", 1, true), tooltip()); assert(not has("HV") and has("Vendeur", nil)); C.press("Butin"); assert(has("Total au vendeur") and not has("Total, taxe .*")); C.press("Résumé")
 Auctionator = shop; C.press("F3"); assert(has("Prix HV du .*") and select(3, ns.Farms.numbers(ns.State.run)) == 10000)
 
@@ -64,7 +64,7 @@ assert(not first.sub.text:find("1 h 00", 1, true), "the farm in progress is firs
 
 -- Start farm goes away under the mouse: not lit when it comes back
 local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Start farm"); same(begin.over, false); C.wait(5)
-shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
+shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; C.wait(1); ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
 
 -- A list back to front turns round again when a farm starts: the new farm is first
 fresh(); C.press("Tous les farms"); C.press("Or %(HV%)"); C.press("Or %(HV%)"); assert(ns.State.back.sort); rec(); C.wait(5); assert(not ns.State.back.sort); assert(select(2, C.find("En cours.*")) < select(2, C.find("F1")), "on top")

@@ -16,7 +16,7 @@ same(Read.common(nil), false, "a damaged save")
 
 -- Every item goes to one of the two parts, so they add up to the auction gold of the farm
 local function told(run)
-    local base, good, count = Farms.parts(run)
+    local base, good, count = Farms.parts(run, "ah")
     same(base + good, Run.totals(run).ah, "the two parts are the farm")
     return base .. " " .. good .. " " .. count
 end

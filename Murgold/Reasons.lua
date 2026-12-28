@@ -129,6 +129,7 @@ function on.PLAYER_INTERACTION_MANAGER_FRAME_SHOW(kind)
     place, left = reason, nil
     cost = nil
     onDurability()
+    if (cost or 0) > 0 then xpcall(ns.Wear.paid, CallErrorHandler, cost, true) end -- before anything is repaired; 0 at a merchant who does not repair
 end
 function on.PLAYER_INTERACTION_MANAGER_FRAME_HIDE(kind)
     if place and windows[plain(kind)] == place then left = GetTime() end
@@ -169,6 +170,7 @@ hooksecurefunc("RepairAllItems", function(guild)
     local all = plain(GetRepairAllCost()) or 0
     if all == 0 then all = cost or 0 end
     cost = nil -- what falls now is this repair, not one item
+    xpcall(ns.Wear.paid, CallErrorHandler, all)
     if guild then return end
     -- Asked twice, by a double click or by two addons: paid once.
     for i = #hints, 1, -1 do if hints[i].all and hints[i].amount == -all then table.remove(hints, i) end end

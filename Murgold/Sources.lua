@@ -81,6 +81,15 @@ end
 -- The first that can be used now, with the choice of the player, or nil: no auction prices.
 function Sources.now() return usable()[1] end
 
+local kind, frame, choice
+-- What farms are compared at now: "ah", or "vendor" without anyone to tell auction prices. The only place that decides it: a list never holds both, as a farm always looks better at auction prices.
+-- Looked up once in a frame: a list asks for each of its farms.
+function Sources.kind()
+    local now = GetTime()
+    if frame ~= now or choice ~= MurgoldDB.prices then kind, frame, choice = Sources.now() and "ah" or "vendor", now, MurgoldDB.prices end
+    return kind
+end
+
 -- The one that tells the prices of a farm, or nil. Without a farm, and in the saves of before, Auctionator.
 function Sources.of(farm)
     if farm and farm.noAH then return end

@@ -129,8 +129,11 @@ function Run.grouped(run)
     return seconds > 0
 end
 
--- Long enough, and with auction prices: the others say nothing about a place.
-function Run.counts(run) return run.seconds >= SHORT and not run.noAH end
+-- kind, here and below: what farms are compared at, "ah" or "vendor", from Sources.kind.
+-- Does a finished farm have that price?
+function Run.told(run, kind) return kind == "vendor" or not run.noAH end
+-- And long enough: the others say nothing about a place.
+function Run.counts(run, kind) return run.seconds >= SHORT and Run.told(run, kind) end
 
 -- Farms that can be compared have the same one: the place and its wing, alone and in a group kept apart.
 function Run.spot(run)
@@ -153,28 +156,28 @@ local function median(list)
     return (list[math.floor(half + 0.5)] + list[math.floor(half) + 1]) / 2
 end
 
--- What farms that count give, the newest first: medians of the auction gold per hour (rate), vendor gold per hour, auction gold and seconds,
+-- What farms that count give, the newest first: medians of the gold per hour (rate), vendor gold per hour, gold and seconds,
 -- and mean, all their gold by all their time. Only the latest: level, gear and prices change. count: how many. Nil without any.
-function Run.typical(farms)
+function Run.typical(farms, kind)
     local count = math.min(#farms, Run.RECENT)
     if count == 0 then return end
-    local rate, vendor, ah, seconds, gold, time = {}, {}, {}, {}, 0, 0
+    local rate, vendor, gold, seconds, all, time = {}, {}, {}, {}, 0, 0
     for i = 1, count do
         local sum, length = Run.totals(farms[i]), farms[i].seconds
-        rate[i], vendor[i], ah[i], seconds[i] = Run.rate(sum.ah, length), Run.rate(sum.vendor, length), sum.ah, length
-        gold, time = gold + sum.ah, time + length
+        rate[i], vendor[i], gold[i], seconds[i] = Run.rate(sum[kind], length), Run.rate(sum.vendor, length), sum[kind], length
+        all, time = all + sum[kind], time + length
     end
-    return { count = count, rate = median(rate), vendor = median(vendor), ah = median(ah), seconds = median(seconds), mean = Run.rate(gold, time) }
+    return { count = count, rate = median(rate), vendor = median(vendor), gold = median(gold), seconds = median(seconds), mean = Run.rate(all, time) }
 end
 
 -- The usual gold per hour of a place: the median of the latest farms there before this one, from three on. Second value: how many.
-function Run.usual(runs, run)
+function Run.usual(runs, run, kind)
     if Run.open(run) then return end
     local farms, spot = {}, Run.spot(run)
     for i = #runs, 1, -1 do
         local other = runs[i]
-        if #farms < Run.RECENT and other ~= run and other.place == run.place and other.start < run.start and Run.counts(other) and Run.spot(other) == spot then farms[#farms + 1] = other end
+        if #farms < Run.RECENT and other ~= run and other.place == run.place and other.start < run.start and Run.counts(other, kind) and Run.spot(other) == spot then farms[#farms + 1] = other end
     end
     if #farms < 3 then return end
-    return Run.typical(farms).rate, #farms
+    return Run.typical(farms, kind).rate, #farms
 end

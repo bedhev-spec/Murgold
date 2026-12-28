@@ -1,7 +1,7 @@
 -- The detail of one farm: summary with its graph, loot.
 local _, ns = ...
 local Blocks, WayPage, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.WayPage, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
-local paint, WIDTH, L, P = ns.Skin.paint, ns.Blocks.WIDTH, ns.L, ns.P
+local paint, Sources, WIDTH, L, P = ns.Skin.paint, ns.Sources, ns.Blocks.WIDTH, ns.L, ns.P
 local FarmPage = {}
 ns.FarmPage = FarmPage
 
@@ -29,28 +29,32 @@ local function notes(run)
     return list
 end
 
--- Its amounts, and under them what they do not say by themselves.
+-- Its amounts, first the one that farms are compared at, and under them what they do not say by themselves.
 function FarmPage.figures(c, y)
-    local run = State.run
-    local sum, _, ah, rate = Farms.numbers(run)
-    local usual, count = Run.usual(MurgoldDB.runs, run)
+    local run, kind = State.run, Sources.kind()
+    local sum, _, gold, rate = Farms.numbers(run)
+    local usual, count = Run.usual(MurgoldDB.runs, run, kind)
     local perHour, why = Blocks.average(rate)
-    if not ah then perHour, why = "—", NO_AH end
-    local first, last = { L("Estimated gold (AH)"), ah and money(ah) or "—", "text", { L("%1 per hour"), perHour, why } }, nil
-    for _, other in ipairs(Farms.others(run)) do if other.start < run.start and Run.counts(other) then last = last or other end end
+    if not gold then perHour, why = "—", NO_AH end
+    local priced, last = Farms.priced(run), nil
+    local ah, vendor = { L("Estimated gold (AH)"), priced and money(sum.ah) or "—", "text" }, { L("Gold at vendor"), money(sum.vendor), "text" }
+    local first = kind == "ah" and ah or vendor
+    first[4] = { L("%1 per hour"), perHour, why }
+    for _, other in ipairs(Farms.others(run)) do if other.start < run.start and Run.counts(other, kind) then last = last or other end end
     if usual then
         first[5] = { L("%1 usual here"), money(usual),
             Run.grouped(run) and L("Median of your %1 previous farms here, in a group.", count) or L("Median of your %1 previous farms here, solo.", count) }
     elseif last then
-        first[5] = { L("%1 / h last time"), money(Run.rate(Run.totals(last).ah, last.seconds)) }
+        first[5] = { L("%1 / h last time"), money(Run.rate(Run.totals(last)[kind], last.seconds)) }
     end
-    y = Blocks.figures(c, y, { first, { L("Gold at vendor"), money(sum.vendor), "text", sum.coin > 0 and { L("incl. %1 in coin"), money(sum.coin) } or nil } })
+    if sum.coin > 0 then vendor[#vendor + 1] = { L("incl. %1 in coin"), money(sum.coin) } end
+    y = Blocks.figures(c, y, { first, first == ah and vendor or priced and ah or nil })
     for _, text in ipairs(notes(run)) do
         c:text(text, 0, y + 9, 13, "muted")
         y = y + 18
     end
     if run.repair > 0 then
-        Blocks.repairs(c, y + 9, run, (ah or sum.vendor) - run.repair)
+        Blocks.repairs(c, y + 9, run, (gold or sum.vendor) - run.repair)
         y = y + 18
     end
     local state, deaths = { run.level and L("Level %1", run.level) }, run.deaths or 0
@@ -117,13 +121,13 @@ end
 -- The end of the page: this farm among the others of its place, down to low. For the first one an empty place that says what comes.
 local function here(c, y, low, others)
     local run = State.run
-    y = Blocks.title(c, y, L("Your farms here") .. (#others > 0 and paint(" · " .. #others + 1, "muted") or ""), #others > 0 and L("AH per hour"))
+    y = Blocks.title(c, y, L("Your farms here") .. (#others > 0 and paint(" · " .. #others + 1, "muted") or ""), #others > 0 and Farms.perHour())
     if #others == 0 then
-        local height, _, seconds = math.max(64, low - y - 2), Farms.numbers(run)
+        local height, _, seconds, gold = math.max(64, low - y - 2), Farms.numbers(run)
         c:dashes(0, y, WIDTH, height)
         local open = Run.open(run)
         c:text(open and L("Wing not known yet") or L("First farm here"), WIDTH / 2, y + height / 2 - 9, 14, "body", "CENTER")
-        c:text(open and L("Its last boss will tell which one.") or not Run.rate(0, seconds) and L("Too short to compare: 5 minutes needed.") or Farms.priced(run) and L("The next one will be compared with it.") or L("Without AH prices, it will not be compared."), WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
+        c:text(open and L("Its last boss will tell which one.") or not Run.rate(0, seconds) and L("Too short to compare: 5 minutes needed.") or gold and L("The next one will be compared with it.") or L("Without AH prices, it will not be compared."), WIDTH / 2, y + height / 2 + 11, 13, "muted", "CENTER")
         return y + height
     end
     local list, rate, top = { run }, {}, 1
@@ -143,13 +147,13 @@ local function here(c, y, low, others)
     return y - 2
 end
 
--- What the auction gold is made of: a bar in two colours, and a line for each part. Nothing without prices or gold.
+-- What the first amount of the page is made of: a bar in two colours, and a line for each part. Nothing without that amount.
 local function parts(c, y)
     local run = State.run
-    local _, seconds, ah = Farms.numbers(run)
-    if (ah or 0) <= 0 then return y end
-    local base, good, count = Farms.parts(run)
-    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * (base / ah) + .5)))
+    local _, seconds, gold = Farms.numbers(run)
+    if (gold or 0) <= 0 then return y end
+    local base, good, count = Farms.parts(run, Sources.kind())
+    local cut = good <= 0 and WIDTH or base <= 0 and 0 or math.max(1, math.min(WIDTH - 3, math.floor((WIDTH - 2) * (base / gold) + .5)))
     local gap = cut > 0 and 2 or 0
     c:rect(0, y + 4, cut, 8, "ah", 1)
     c:rect(cut + gap, y + 4, WIDTH - cut - gap, 8, "gain", 1)

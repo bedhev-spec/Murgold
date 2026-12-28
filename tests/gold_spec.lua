@@ -27,6 +27,10 @@ function UnitIsDeadOrGhost() return false end
 function IsInInstance() return false end
 function GetRepairAllCost() return repair, repair > 0 end
 function InRepairMode() return repairing end
+local gear, off = {}, 1 -- [slot] = { link, now, max, cost }, and what a merchant asks of a cost
+function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot][1] end
+function GetInventoryItemDurability(slot) if gear[slot] then return gear[slot][2], gear[slot][3] end end
+C_TooltipInfo = { GetInventoryItem = function(_, slot) local cost = gear[slot][4]; return { repairCost = cost and math.floor(cost * off + .5) } end }
 function GetPlayerTradeMoney() return offer[1] end
 function GetTargetTradeMoney() return offer[2] end
 function GetInboxHeaderInfo(i) return nil, nil, inbox[i].from, inbox[i].subject, inbox[i].copper, inbox[i].cod or 0 end
@@ -274,5 +278,38 @@ fire("PLAYER_LOGOUT"); load_(true); money(9); clock = clock - 3000; chat = {}; S
 now = (math.floor(now / 86400) + 1) * 86400 - 60; money(100); wait(70); money(200); wait(3)
 local days, count = {}, 0; for key, day in pairs(open().days) do count = count + 1; days[#days + 1] = key .. "=" .. sum(day.earned) end
 table.sort(days); same(count, 2); assert(days[1]:find("=100$") and days[2]:find("=200$"), table.concat(days, " "))
+
+-- What a farm costs in repairs is what the merchant takes: the game tells it without the discount of the reputation, Repair all shows that discount
+do
+    load_(true); wait(30); local Wear = ns.Wear
+    local function damage(costs) for slot, cost in ipairs(costs) do gear[slot] = { "item" .. slot, 100 - math.floor(cost / 100), 100, cost } end; fire("UPDATE_INVENTORY_DURABILITY") end
+    local function fresh(guid) gear = {}; for slot = 1, 3 do gear[slot] = { "item" .. slot, 100, 100, 0 } end; Wear.reset(guid or me) end
+    -- How the merchant tells the discount: in the price of each item, or only in the whole bill. bags: what is damaged there
+    local function pay(share, told, bags)
+        off = told and share or 1; repair = (bags or 0); for slot = 1, 3 do repair = repair + math.floor((gear[slot][4] or 0) * share + .5) end
+        RepairAllItems(); repair = 0; for slot = 1, 3 do gear[slot][2], gear[slot][4] = 100, 0 end; off = 1; fire("UPDATE_INVENTORY_DURABILITY")
+    end
+    local function farm(costs, guid) fresh(guid); for slot, cost in ipairs(costs) do gear[slot][2], gear[slot][4] = 99 - math.floor(cost / 100), cost end; return Wear.read() end
+    local COSTS = { 2000, 1827, 1500 } -- 53s 27c, a farm of 26 December 2026: 47s 94c were paid
+    same(farm(COSTS), 5327, "before the first repair"); pay(.9, true, 700); same(MurgoldDB.discount[me], .9); same(farm(COSTS), 4794, "as paid")
+    pay(1, true); same(farm(COSTS), 5327, "a merchant without a discount"); pay(.9, false); same(farm(COSTS), 4794, "only in the bill"); pay(.9, false, 700); same(MurgoldDB.discount[me], .9, "the bags are in the bill: no answer")
+    load_(false); Wear = ns.Wear; same(farm(COSTS), 4794, "after /reload"); same(farm(COSTS, "Player-2"), 5327, "another character")
+    -- Many small costs: no copper is lost on the way
+    fresh(); local sum = 0; for i = 1, 100 do gear[1][2], gear[1][4] = 100 - i, i * 7; sum = sum + Wear.read() end; same(sum, 630)
+    -- No answer: a small bill, damage or an item it has not read, a price that is not there, a hidden character; and a damaged save
+    local function never(why) same(MurgoldDB.discount[me], .9, why); fresh() end
+    farm({ 9, 8, 7 }); pay(.5, true); never("a few copper"); farm(COSTS); gear[1][2] = 1; pay(.5, true); never("not read yet"); farm(COSTS); gear[1][1] = "other"; pay(.5, true); never("another item")
+    farm(COSTS); gear[2][4] = nil; pay(.5, true); never("a price is missing"); farm(COSTS); me, hidden["secret"] = "secret", true; pay(.5, true); me = "Player-1"; never("hidden"); pay(.5, true); never("nothing damaged")
+    farm({ 2000, 1900, 205 }); gear[3][4] = nil; pay(1, true); never("without a cheap item it looks like another discount"); farm(COSTS); pay(.9, false, 148); never("a bill between two discounts"); farm(COSTS); pay(1.1, false); never("dearer")
+    -- The same farm goes on after its repair; the guild paid; one look at the window is enough, but not at a merchant who does not repair
+    MurgoldDB.discount[me] = nil; farm(COSTS); pay(.9, true); gear[1][2], gear[1][4] = 80, 1000; same(Wear.read(), 900, "after the repair")
+    MurgoldDB.discount[me] = nil; farm(COSTS); off = .9; RepairAllItems(true); same(MurgoldDB.discount[me], .9, "the guild")
+    off = 1; MurgoldDB.discount[me] = nil; farm(COSTS); off, repair = .9, 0; show(MERCHANT); same(MurgoldDB.discount[me], nil, "does not repair"); hide(MERCHANT); off, repair = .9, 4794; show(MERCHANT); same(MurgoldDB.discount[me], .9, "the window"); hide(MERCHANT)
+    off, repair = 1, 5327; show(MERCHANT); same(MurgoldDB.discount[me], .9, "a look does not say that there is no discount"); RepairAllItems(); same(MurgoldDB.discount[me], 1, "the repair does"); hide(MERCHANT); off, repair = 1, 0
+    for _, bad in ipairs({ "x", 0, 7, -1, 0 / 0 }) do MurgoldDB.discount[me] = bad; same(farm(COSTS), 5327, tostring(bad)) end
+    -- Damage outside a farm is read too, for the repair that follows
+    MurgoldDB.discount[me] = nil; fresh(); damage(COSTS); pay(.9, true); same(MurgoldDB.discount[me], .9)
+    MurgoldDB.discount = "gone"; load_(true); same(type(MurgoldDB.discount), "table")
+end
 
 print("ok")

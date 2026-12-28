@@ -128,9 +128,9 @@ function Detail.draw()
         if compare then
             c:text(L("Never counted in the gold of this farm."), 0, LOW - 10, 13, "muted")
         elseif loot then
-            local sum, _, ah = Farms.numbers(of)
-            c:text(ah and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
-            c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
+            local sum, priced = ns.Run.totals(of), Farms.priced(of)
+            c:text(priced and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
+            c:number(money(priced and sum.ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
     end
     local top = (alone or own) and at.about + NO_TABS or at.tabs + TABS
@@ -145,13 +145,13 @@ function Detail.draw()
     if not loot then top = low + 6 end
     Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
-        local mine = not alone and not own and (one.field == "sesTab") == onSessions and not (one.value == "compare" and MurgoldDB.noCompare)
+        local mine = not alone and not own and (one.field == "sesTab") == onSessions and (one.value ~= "compare" or State.compares())
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
     if compare and of.stop then seen[of] = true end -- during the farm that tab had nothing to show
     dot.still = seen[of]
-    dot:SetShown(not alone and not onSessions and not MurgoldDB.noCompare and worth(of))
+    dot:SetShown(not alone and not onSessions and State.compares() and worth(of))
     dot.play()
     bin:SetShown(not live and not onDays and not alone)
     view:SetPoint("TOPLEFT", at.side[3], -top)

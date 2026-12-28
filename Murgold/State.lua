@@ -3,7 +3,7 @@ local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Finder, Sections = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Purse, ns.Finder, ns.Sections
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field. folded: by page, the keys of the sections that are closed.
-local State = { page = "gold", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {}, folded = {} }
+local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {}, folded = {} }
 ns.State = State
 function State.per() return State.page == "places" and not MurgoldDB.noGraph and 4 or 8 end -- rows of a page without sections: under the dungeons there is a graph
 
@@ -291,9 +291,12 @@ function State.follow()
     end
 end
 
+-- Has the farm shown the tab "Disenchanting"? Without auction prices there is nothing to compare.
+function State.compares() return not MurgoldDB.noCompare and State.run and Farms.priced(State.run) or false end
+
 -- Before the list and the detail are drawn: what the page shows when nothing is chosen, or when the chosen one is gone.
 function State.settle()
-    if MurgoldDB.noCompare then
+    if not State.compares() then
         if State.tab == "compare" then State.tab = "sum" end
         if State.big == "compare" then State.big = false end
     end

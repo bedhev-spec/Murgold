@@ -10,7 +10,7 @@ C'est une première version. Une partie a été testée dans le jeu, le reste se
 
 Il n'y a pas encore de version publiée. Pour essayer Murgold, ferme le jeu et copie le dossier `Murgold` de ce dépôt dans `Interface/AddOns`. Lance Forever, puis clique sur le murloc de la minicarte ou tape `/murgold`.
 
-Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) ou [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Sans addon de prix, Murgold donne seulement le résultat au vendeur et ne peut pas comparer tes farms entre eux.
+Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) ou [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Sans addon de prix, Murgold compare tes farms aux prix du vendeur. Si tu en installes un plus tard, les farms notés avant restent dans tes listes avec leur or au vendeur, mais ils ne sont pas comparés aux nouveaux.
 
 ## Enregistrer un farm
 
@@ -18,7 +18,7 @@ Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Au
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu et tes morts.
 3. Clique **Stop farm**, ou refais le même raccourci.
 
-Un panneau montre alors l'or aux prix de l'hôtel des ventes, l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
+Un panneau montre alors l'or aux prix de l'hôtel des ventes (aux prix du vendeur sans addon de prix), l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
 
 Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là. Sous l'or se trouve l'or par heure de tous tes farms depuis la connexion. Le plastron montre l'état de ta pièce d'équipement la plus usée, du vert au rouge. La flèche ouvre un graphique de l'or, et tu peux glisser la barre pour la déplacer.
 
@@ -39,7 +39,7 @@ Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reç
 - **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. La liste est en sections : la dernière heure, le dernier jour, cette semaine, puis chaque mois. Clique une section pour la replier ; ses totaux restent visibles. **Par lieu** fait plutôt une section pour chaque lieu.
 - Le champ de recherche au-dessus des listes de farms, de donjons et de sessions trouve un lieu, une date ou un personnage. Tu peux taper plusieurs mots, par exemple `tanaris déc`. Dans les sessions, il trouve aussi les lieux où tu as fait un farm.
 - **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. Une barre partage son or en deux : les pièces, les objets gris et blancs d'un côté, les objets verts et mieux de l'autre. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux. Si tu as vendu cet objet dans les 30 derniers jours, sa ligne HV dit aussi à quel prix.
-- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21, ni pour aucun objet sous le niveau d'objet 5 ou au-dessus de 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
+- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. L'onglet n'existe que pour les farms enregistrés avec un addon de prix. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21, ni pour aucun objet sous le niveau d'objet 5 ou au-dessus de 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
 - **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun des 40 derniers, partagé de la même façon. **Masquer** retire le graphique, et la page montre alors deux fois plus de donjons. **Par date** liste plutôt chaque farm fait dans un donjon.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
@@ -52,8 +52,8 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
-- **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens.
-- **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm. C'est allumé par défaut.
+- **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens. Si l'addon que tu as choisi n'est pas chargé, Murgold n'en prend pas un autre : il utilise les prix du vendeur. Cette page te dit quand cet addon manque.
+- **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm qui a des prix de l'hôtel des ventes. C'est allumé par défaut.
 - **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. C'est allumé par défaut.
 - **Montrer une image sur les plantes et les minerais** affiche une image au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut ; la FAQ explique l'effet sur la touche d'interaction du jeu.
 
@@ -85,6 +85,8 @@ Les images montrent l'addon en anglais. Les personnages, les farms et les prix s
 
 ### Thème Forever
 
+![Page Mon or dans le thème Murgold et dans le thème Forever, côte à côte](.github/readme/themes.png)
+
 ![Page des ennemis dans le thème Forever, avec l'or et le butin d'un ennemi](.github/readme/forever-theme.png)
 
 ## FAQ
@@ -97,7 +99,7 @@ En groupe, seule ta part des pièces compte. Les récompenses de quête, les obj
 
 ### Que veut dire « d'habitude » pour un donjon ?
 
-C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minutes ou plus, avec un addon de prix. Les farms seul et en groupe ne sont jamais comparés entre eux, ni les ailes du Monastère écarlate. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
+C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minutes ou plus. Avec un addon de prix, elle utilise les prix de l'hôtel des ventes, et seuls les farms notés avec un addon comptent. Sans addon, elle utilise les prix du vendeur, et tous comptent. Les farms seul et en groupe ne sont jamais comparés entre eux, ni les ailes du Monastère écarlate. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 
