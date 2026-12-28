@@ -384,10 +384,11 @@ ns.LocaleFr = {
     ["Open Murgold with its minimap button."] = "Ouvre Murgold avec son bouton sur la minicarte.",
     -- The page of the gold
     ["My gold"] = "Mon or",
+    ["Today"] = "Aujourd'hui",
     ["7 days"] = "7 j",
     ["15 days"] = "15 j",
     ["6 months"] = "6 mois",
-    ["On %1"] = "Le %1",
+    ["Gold at the start · %1"] = "Or au départ · %1",
     ["Where it comes from"] = "D'où il vient",
     ["Where it goes"] = "Où il va",
     ["Best farms"] = "Meilleurs farms",

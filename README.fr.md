@@ -30,7 +30,7 @@ Les sessions n'ont besoin d'aucun bouton. De la connexion à la déconnexion, Mu
 
 Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, une ligne dans le chat donne le résultat de la dernière.
 
-**Mon or** montre au fil du temps le personnage que tu joues. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
+**Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
 
 Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné a un point d'interrogation comme image. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
 

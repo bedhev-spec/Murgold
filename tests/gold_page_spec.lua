@@ -33,19 +33,29 @@ start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same
 -- The statement adds up, and every reason is there with its share, on one scale for both sides
 start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
 assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min")); do local mark; C.each(function(w) if w.kind == "Frame" and w.anim then assert(not mark); mark = w end end, select(3, C.find("Meilleurs farms")).parent); assert(mark.anim:IsPlaying(), "the record mark") end
-assert(has("Le 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
+assert(has("Or au départ · 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
 assert(has("Ventes HV") and has("55 %%") and has("Pièces ramassées") and has("18 %%") and has("Quêtes") and has("< 1 %%") and has("Réparations") and has("100 %%")); assert(not has("99g 00s"), "nothing of another character")
 assert(has("Non enregistré") and has("27 %%"), "gold that changed between two sessions"); C.move(C.find("Non enregistré")); assert(tooltip():find("désactivé", 1, true)); C.move(1, 1)
 do
     local wide = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == 0 and (w.color[4] == .4 or w.color[4] == .25) then wide[#wide + 1] = w.w end end); table.sort(wide)
     same(#wide, 5); same(math.floor(wide[5] / wide[3] * 100 + .5), 300, "two bars, 60g and 20g"); assert(math.abs(wide[5] / wide[2] - 6) < .01, "60g earned, 10g spent"); same(wide[1], 3, "never nothing")
 end
--- The six periods; the choice is saved, and an unknown one is the first choice
+-- The other periods; the choice is saved, and an unknown one is the first choice
 for _, one in ipairs({ { "week", "7 j", "%+29g 99s" }, { "half", "15 j", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
     C.press(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
 end
 C.press("7 j"); same(MurgoldDB.period, "week"); same(select(2, table.concat(C.texts(), "|"):gsub("Rien", "")), 1, "nothing spent"); assert(has("Non enregistré") and not has("Ventes HV")); assert(has("Du .* à aujourd'hui")); C.press("1 an"); assert(has("Enregistré depuis le .*"))
 MurgoldDB.period = "decade"; ns.Window.draw(); same(MurgoldDB.period, "decade"); assert(has("Du .* à aujourd'hui")); C.press("30 j"); same(MurgoldDB.period, "month")
+-- Today: from midnight, or from the first gold that is known when that is later. What was earned yesterday evening is not in it
+do
+    local clock, saved = C.clock, MurgoldDB; local noon = date("*t", now); noon = time({ year = noon.year, month = noon.month, day = noon.day, hour = 12 }); C.clock = C.clock + noon - now; now = noon
+    start({ session(ME, noon - 26 * HOUR, 300000, { loot = 200000 }, {}), session(ME, noon - 8 * HOUR, 500000, { quest = 600000 }, { repair = 100000 }) }, { run(1, "Uldaman", "dungeon", 1, 3600, 100000), run(2, "Durotar", "world", .2, 1800, 100000) })
+    local x, week = C.find("Aujourd'hui"), C.find("7 j"); assert(x < week, "before the other ones"); C.press("Aujourd'hui"); same(MurgoldDB.period, "today"); assert(T.picked(select(3, C.find("Aujourd'hui"))))
+    assert(has("Or au départ · " .. C.plain(ns.Text.day(now)):gsub("%p", "%%%0")) and has("50g 00s") and has("%+60g 00s") and has("%-10g 00s") and has("%+50g 00s") and has("100g 00s"), table.concat(C.texts(), "|")); assert(has("Durotar") and not has("Uldaman"), "the farms of today"); assert(not has("Du .* à aujourd'hui") and not has("Enregistré depuis .*") and has(C.plain(ns.Text.date(now)):gsub("%p", "%%%0")))
+    C.press("7 j"); assert(has("30g 00s") and has("%+80g 00s") and has("Uldaman")); C.press("Aujourd'hui"); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
+    start({ session(ME, noon - 2 * HOUR, 700000, { quest = 300000 }, {}) }); C.press("Aujourd'hui"); assert(has("70g 00s") and has("%+30g 00s"), "the first gold that is known"); C.press("30 j"); assert(has("70g 00s")); same(errors, 0)
+    C.clock = clock; now = time(); start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
+end
 -- The two graphs, and their mouse; a click opens nothing
 do
     local x, y = C.find("Or au fil du temps"); C.move(x + 400, y + 100); assert(tooltip():find("Or = ", 1, true), tooltip()); C.click(x + 400, y + 100); same(ns.State.big, false)

@@ -46,7 +46,7 @@ local function statement(c, of, known)
     local y, high, wide = STATEMENT, 64, WIDTH - CARD - GAP
     local net, up, down = known and of.close - of.open, Purse.sum(of.earned), Purse.sum(of.spent)
     Skin.art.box(c, LEFT, y, wide, high)
-    for i, one in ipairs({ { L("On %1", (date("%Y", of.from) == date("%Y") and Text.day or Text.date)(of.from)), known and money(of.open) }, { L("Earned"), signed(up), "up" }, { L("Spent"), down > 0 and signed(-down) or money(0), "down" } }) do
+    for i, one in ipairs({ { L("Gold at the start · %1", (date("%Y", of.from) == date("%Y") and Text.day or Text.date)(of.from)), known and money(of.open) }, { L("Earned"), signed(up), "up" }, { L("Spent"), down > 0 and signed(-down) or money(0), "down" } }) do
         local x = LEFT + (i - 1) * wide / 3
         if i > 1 then c:rect(x, y + 12, 1, high - 24, "line", -3) end
         c:text(one[1], x + 16, y + 18, 13, "caption")
@@ -112,13 +112,13 @@ local function farms(c, guid, from)
         click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—")
 end
 
-local function graph(c, of, known, hidden)
+local function graph(c, of, known, hidden, span)
     local y, right = CHART, RIGHT - 14
     Skin.art.box(c, LEFT, y, WIDTH, 204)
     Blocks.choices(c, LEFT + 12, y + 20, { { L("Gold over time"), not bars, choose(function() bars = false end) }, { L("Earned and spent"), bars, choose(function() bars = true end) } })
     if hidden then c:text(L("The game hides this character here: only this session is counted."), right, y + 20, 12, "caption", "RIGHT")
     elseif bars then Blocks.key({ { "gain", L("Earned"), true }, { "loss", L("Spent"), true }, { "text", L("Result") } })(c, right, y + 20)
-    else c:text(of.whole and L("Recorded since %1", Text.date(of.from)) or L("%1 to today", Text.date(of.from)), right, y + 20, 12, "muted", "RIGHT") end
+    else c:text(of.whole and L("Recorded since %1", Text.date(of.from)) or span == "today" and Text.date(of.from) or L("%1 to today", Text.date(of.from)), right, y + 20, 12, "muted", "RIGHT") end
     if bars then return Graph.bars(c, LEFT + 14, y + 34, of, SIZE) end
     if known then return Graph.gold(c, LEFT + 14, y + 34, of, SIZE) end
     c:text(L("The game has not shown your gold yet."), LEFT + WIDTH / 2, y + 100, 13, "muted", "CENTER")
@@ -141,7 +141,7 @@ local function paint(c)
     reasons(c, LEFT, L("Where it comes from"), came, Purse.sum(of.earned), "gain", top, step)
     reasons(c, LEFT + CARD + GAP, L("Where it goes"), went, Purse.sum(of.spent), "loss", top, step)
     ns.Skin.try(farms, c, ses.guid, History.since(span) - 43200) -- also farms older than the first session. A damaged one must not keep the graph away
-    graph(c, of, known, not ses.guid)
+    graph(c, of, known, not ses.guid, span)
 end
 
 function GoldPage.build(frame) page, canvas = frame, Canvas.new(frame) end
