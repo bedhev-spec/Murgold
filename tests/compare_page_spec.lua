@@ -135,6 +135,9 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local plays, made = mark.anim.plays, C.made; for _ = 1, 3 do C.wait(10) end; same(mark.anim.plays, plays); same(C.made, made)
     C.press("Désenchantement"); same(dot(), mark); assert(not mark.anim:IsPlaying(), "seen"); C.press("Résumé"); assert(not dot().anim:IsPlaying()); C.escape(); ns.open("all"); assert(not dot().anim:IsPlaying())
     C.press("Uldaman"); same(dot(), nil); C.press("Zul'Farrak"); assert(dot() and not mark.anim:IsPlaying())
+    -- Another farm has its own; one whose tab was open while it was in progress saw nothing yet
+    local seen, twin = ns.State.run, {}; for k, v in pairs(ns.State.run) do twin[k] = v end; twin.id, twin.stop = 900, nil; MurgoldDB.runs[#MurgoldDB.runs + 1] = twin; ns.Run.changed(twin)
+    ns.State.farm(twin); same(dot(), nil); C.press("Désenchantement"); C.press("Résumé"); twin.stop = seen.stop; ns.Run.changed(twin); ns.Window.draw(); assert(dot().anim:IsPlaying()); ns.State.farm(seen); assert(not dot().anim:IsPlaying())
 end
 -- Not where a sale is better, without the tab, on a dungeon, an enemy or a session; nor after an error, that is told once
 local plain = gear(); for _, one in ipairs(plain) do one.vendor = 9000000 end

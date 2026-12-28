@@ -58,7 +58,7 @@ outside(1446); local seen = pictures(); assert(#seen >= 4 and seen[1]:find("^144
 outside(1449); assert(pictures()[1]:find("^1449"), "another zone"); world.kind, world.id = "party", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.press("Non merci"); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman", "the map is gone")
 -- A dungeon without a picture, and an error of the game: the panel is whole
 world.id = 999; farm(5000, 60); same(#pictures(), 0); assert(has("Uldaman") and has("Fermer"))
-local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
+local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
 
 -- Where the bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)

@@ -19,7 +19,7 @@ local worth = Farms.kept(function(run)
     local ok, list = Skin.try(ns.Compare.items, run) -- told once, and the page is there
     for _, one in ipairs(ok and list or {}) do if one.guess.best == "de" then return true end end
     return false
-end)
+end, true)
 local at -- sizes of the theme
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Disenchanting") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
@@ -148,7 +148,7 @@ function Detail.draw()
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
-    if compare then seen[of] = true end
+    if compare and of.stop then seen[of] = true end -- during the farm that tab had nothing to show
     dot.still = seen[of]
     dot:SetShown(not alone and not onSessions and not MurgoldDB.noCompare and worth(of))
     dot.play()

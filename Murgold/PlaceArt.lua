@@ -82,7 +82,7 @@ function PlaceArt.strip(width, height)
             end, { 0, (1 - tall) / 2, 1, tall }, "ARTWORK") ~= nil
         end
         local found = last.found
-        if id and not found then last = nil end -- the client may have it later
+        if id and found == false then last = nil end -- the client may have it later; after an error it is nil
         if file then
             local art, tall = c:take("picture", newPicture, x, y), 2 * height / width -- it is twice as wide as high
             local top = (1 - tall) * .35

@@ -62,6 +62,7 @@ start({ session(ME, now - 100 * DAY, 1000000, {}, {}) }, {
     run(9, "Tanaris", "world", 7, 600, 900000), run(10, "Durotar", "world", 6, 900, 50000), run(11, "Tanaris", "world", 5, 3600, 150000), run(12, "Azshara", "world", 4, 3600, 7000000, { guid = "Player-2" }),
 })
 assert(has("Meilleur donjon") and has("Uldaman") and has("Seul · 3 farms") and has("20g 00s"), "the median of three, not one lucky farm: " .. table.concat(C.texts(), "|"))
+do for i = 1, 4 do MurgoldDB.runs[i].instance = 70 end; MurgoldDB.runs[10].zones = { [1411] = 900 }; ns.Window.draw(); local seen, shades = 0, 0; C.each(function(w) if w.kind == "Texture" and w:IsVisible() then if tostring(w.file):find("BACKGROUND%-Uldaman") then seen = seen + 1 end; if w.gradient then shades = shades + 1 end end end, MurgoldWindow); same(seen, 1, "its picture"); same(shades, 2, "a shade on both") end
 assert(has("Durotar") and has(".* · 15 min") and not has("Azshara") and not has("Tanaris"), "from 15 minutes"); C.move(C.find("Uldaman")); assert(tooltip():find("Ce personnage", 1, true)); C.move(1, 1)
 C.press("Uldaman"); same(page(), "places"); same(ns.State.place, ns.Run.spot(MurgoldDB.runs[1])); C.press("Mon or"); C.press("Durotar"); same(page(), "all"); same(ns.State.run, MurgoldDB.runs[10]); C.press("Mon or")
 C.press("15 j"); assert(has("Gnomeregan") and has("Seul · trop peu de farms")); C.press("7 j"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); C.press("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
