@@ -3,7 +3,7 @@ local _, ns = ...
 local Chances = {}
 ns.Chances = Chances
 
-local WEAPON, GREEN, BLUE, NEXUS, GREATER_MAGIC = 2, 2, 3, 20725, 10939
+local WEAPON, GREEN, BLUE, NEXUS = 2, 2, 3, 20725
 -- Up to this item level: dust, fewest, most, essence, fewest, most, shard.
 local STEPS = {
     { 15, 10940, 1, 2, 10938, 1, 2 },
@@ -26,7 +26,7 @@ local function add(list, chance, material, few, most)
     end
 end
 
--- { chance in %, count, material, ... }. Empty for an epic, a low blue and outside these levels: the known lists do not agree there.
+-- { chance in %, count, material, ... }. Empty for an epic, a low blue, a green weapon of level 21 to 30 and outside these levels: the known lists do not agree there.
 function Chances.of(class, quality, level)
     local list, step = {}, nil
     for i = #STEPS, 1, -1 do if level <= STEPS[i][1] then step = STEPS[i] end end
@@ -36,7 +36,7 @@ function Chances.of(class, quality, level)
         local weapon = class == WEAPON
         local first, third = shard and 75 or 80, not shard and 0 or till == 25 and 10 or weapon and till > 50 and 3 or 5
         local second = 100 - first - third
-        if weapon and (till == 25 or till == 30) then essence = GREATER_MAGIC end
+        if weapon and (till == 25 or till == 30) then return list end
         add(list, weapon and second or first, dust, few, most)
         add(list, weapon and first or second, essence, low, high)
         if shard then add(list, third, shard, 1, 1) end

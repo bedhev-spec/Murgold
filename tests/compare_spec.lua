@@ -49,7 +49,7 @@ local levels = { { GREEN, 4 }, { GREEN, 5, 4 }, { GREEN, 20, 5 }, { GREEN, 21, 6
 for _, class in ipairs({ WEAPON, ARMOR }) do
     local list = {}; for i, one in ipairs(levels) do list[i] = { class, one[1], one[2], WORN, 100, 200 } end
     local run = record(list)
-    for i, one in ipairs(levels) do same(#run.items[i].de, 4 * (one[3] or 0), class .. ", quality " .. one[1] .. ", level " .. one[2]) end
+    for i, one in ipairs(levels) do same(#run.items[i].de, 4 * (not (class == WEAPON and one[2] == 21 and one[1] == GREEN) and one[3] or 0), class .. ", quality " .. one[1] .. ", level " .. one[2]) end
 end
 shop()
 for _, class in ipairs({ WEAPON, ARMOR }) do
