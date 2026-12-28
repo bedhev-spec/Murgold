@@ -4,7 +4,6 @@ local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Sessions, Blocks, Wear, Offers, L = ns.Sessions, ns.Blocks, ns.Wear, ns.Offers, ns.L
 local Bar = {}
-ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
 local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button

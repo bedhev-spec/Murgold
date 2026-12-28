@@ -121,8 +121,8 @@ end
 -- Of one session, or of all.
 function SessionPage.figures(c, y)
     if State.long() then
-        local of, now = State.history, Purse.current()
-        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds, (of.earned.gap or 0) - (of.spent.gap or 0)), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open) })
+        local of = State.history
+        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds, (of.earned.gap or 0) - (of.spent.gap or 0)), owned(State.all, of.close, of.open) })
     end
     local of = State.ses
     local earned, spent = Purse.totals(of)
@@ -163,7 +163,7 @@ function SessionPage.days(c)
         c:text(L("Per character"), 0, y + 18, 14, "heading")
         y = y + 30
         for _, one in ipairs(of.owners) do
-            Blocks.row(c, y + 9, one.name, money(one.copper), 13)
+            Blocks.row(c, y + 9, one.name, money(one.copper))
             y = y + 20
         end
         y = y - 2

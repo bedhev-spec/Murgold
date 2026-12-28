@@ -136,7 +136,7 @@ local function here(c, y, low, others)
     for _, one in ipairs(list) do
         local mine, when = one == run, Text.when(one.start)
         local more = " · " .. (mine and L("this farm") or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
-        Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", 13, (rate[one] or 0) / top, mine and .55 or .22)
+        Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
         y = y + 20
     end

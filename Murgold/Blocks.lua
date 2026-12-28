@@ -110,17 +110,17 @@ end
 
 -- One line of a list: its name, what matters less, its amount. share, tint: of its bar, as in Blocks.row. Returns the y below.
 function Blocks.line(c, y, name, more, amount, share, click, tint)
-    Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, 13, share, nil, tint)
+    Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, share, nil, tint)
     if click then c:area(0, y, WIDTH, 18, click) end
     return y + 20
 end
 
 -- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.
-function Blocks.row(c, y, name, amount, size, share, alpha, tint)
+function Blocks.row(c, y, name, amount, share, alpha, tint)
     local edge = share and 5 or 0
     if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, tint or "ah", 0, alpha or .32) end
-    c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
-    c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
+    c:text(name, edge, y, 13, "body", "LEFT", WIDTH - 80)
+    c:number(amount, WIDTH - edge, y, 14, "text", "RIGHT")
 end
 
 -- A name, cut when it is long, and what stands after it, never cut. after may be nil.

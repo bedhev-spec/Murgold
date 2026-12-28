@@ -11,13 +11,13 @@ local plain = Read.plain
 ns.Locale.use(plain(GetLocale()))
 
 -- The parts of a client sentence around its %s and %d, as a Lua pattern.
-local function pattern(sentence, text)
+local function pattern(sentence)
     sentence = sentence:gsub("%%%d%$", "%%"):gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0")
-    return "^" .. sentence:gsub("%%s", text):gsub("%%d", "(%%d+)") .. "$"
+    return "^" .. sentence:gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)") .. "$"
 end
-local function match(text, name, capture)
+local function match(text, name)
     local sentence = _G[name]
-    if type(sentence) == "string" then return text:match(pattern(sentence, capture)) end
+    if type(sentence) == "string" then return text:match(pattern(sentence)) end
 end
 
 -- A link holds the player's level: without this, the same item is another one after a level-up.
@@ -31,8 +31,8 @@ end
 function Read.lootLine(text)
     text = plain(text)
     if type(text) ~= "string" then return end
-    local link, count = match(text, "LOOT_ITEM_SELF_MULTIPLE", "(.+)")
-    if not link then link, count = match(text, "LOOT_ITEM_SELF", "(.+)"), 1 end
+    local link, count = match(text, "LOOT_ITEM_SELF_MULTIPLE")
+    if not link then link, count = match(text, "LOOT_ITEM_SELF"), 1 end
     if link and link:find("|Hitem:%d") then return Read.link(link), tonumber(count) end
 end
 
@@ -54,7 +54,7 @@ end
 function Read.moneyLine(text)
     if plain(text) == nil then return nil, true end
     for _, name in ipairs({ "YOU_LOOT_MONEY_GUILD", "YOU_LOOT_MONEY", "LOOT_MONEY_SPLIT_GUILD", "LOOT_MONEY_SPLIT" }) do
-        local coins = match(text, name, "(.+)")
+        local coins = match(text, name)
         if coins then
             local copper = Read.coins(coins)
             return copper, copper == nil, name:find("SPLIT") ~= nil
@@ -65,7 +65,7 @@ end
 -- The item in the subject of an auction house mail that brings the gold of a sale.
 function Read.soldItem(subject)
     subject = plain(subject)
-    return type(subject) == "string" and match(subject, "AUCTION_SOLD_MAIL_SUBJECT", "(.+)") or nil
+    return type(subject) == "string" and match(subject, "AUCTION_SOLD_MAIL_SUBJECT") or nil
 end
 
 -- "creature" and its id, or another kind of loot source: "gather", "bag", "other".
