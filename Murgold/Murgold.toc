@@ -33,12 +33,12 @@ Recorder.lua
 Sessions.lua
 History.lua
 Farms.lua
-Best.lua
 Sales.lua
 Gathered.lua
 Finds.lua
 Compare.lua
 Dungeons.lua
+Best.lua
 Enemies.lua
 State.lua
 # The look

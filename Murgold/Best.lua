@@ -31,7 +31,10 @@ local best = Farms.kept(function(guid, from)
         if not better and one.few == dungeon.few then better = one.rate > dungeon.rate or one.rate == dungeon.rate and one.key < dungeon.key end
         if better then dungeon = one end
     end
-    if dungeon then dungeon.place, dungeon.grouped = Run.where(dungeon.run), Run.grouped(dungeon.run) end
+    if dungeon then -- named as on the page of the dungeons
+        local one = ns.Dungeons.get(dungeon.key)
+        dungeon.place, dungeon.grouped = one.place, one.grouped
+    end
     return { dungeon = dungeon, world = world }
 end, true)
 

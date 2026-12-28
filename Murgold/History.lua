@@ -13,13 +13,19 @@ local BACK = { week = { 0, 6 }, half = { 0, 14 }, month = { 0, 29 }, quarter = {
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end
 local function keyOf(at) return tonumber(date("%Y%m%d", at)) end
 
+-- The noon of the first day of a period, or nil for all the time.
+local function since(span)
+    local now, back = date("*t"), BACK[span]
+    return back and noon(now.year, now.month - back[1], now.day - back[2])
+end
+History.since = since
+
 -- The bars, oldest first: { at, key, up, down }, one per day, week or month. key: its first day, as in the days of a session. Then their unit,
 -- and the noon of the first day of the period: the first week or month may have begun before it.
 -- first: where the history starts, so a long span over a young save still has bars that say something.
 local function bars(span, first)
-    local now, from, back = date("*t"), date("*t", first), BACK[span]
-    local start = noon(from.year, from.month, from.day)
-    if back then start = math.max(start, noon(now.year, now.month - back[1], now.day - back[2])) end
+    local now, from = date("*t"), date("*t", first)
+    local start = math.max(noon(from.year, from.month, from.day), since(span) or 0)
     local days = math.floor((noon(now.year, now.month, now.day) - start) / DAY + .5) + 1
     local list, unit, count = {}, "day", days
     if days > 185 then -- six months are weeks
