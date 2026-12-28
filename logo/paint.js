@@ -215,7 +215,6 @@ function ink(im, width = 3.2, color = "#2a1208", strength = .9) {
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 const smax = (a, b, k) => -smin(-a, -b, k);
 const capsule = (p, a, b, ra, rb = ra) => { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], t = clamp(dot(ap, ab) / dot(ab, ab)); return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t) - mix(ra, rb, t); };
-const ellipsoid = (x, y, z, a, b, c) => { const k = Math.hypot(x / a, y / b, z / c), m = Math.hypot(x / (a * a), y / (b * b), z / (c * c)); return m < 1e-9 ? -Math.min(a, b, c) : k * (k - 1) / m; };
 // Rotation matrix rows from angles (about x, then y, then z); apply(m, v) takes world to local.
 function turn(ax, ay, az) {
   const [a, b, c, d, e, f] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay), Math.cos(az), Math.sin(az)];
@@ -255,17 +254,7 @@ const goldLayer = (g, opt) => shade(g, (i, x, y, z, n, ao, sh) => gold(n, x, y, 
 const disc = (cx, cy, r, soft = 1.5) => blur(field((x, y) => clamp(r - Math.hypot(x - cx, y - cy) + .5)), soft);
 const fill = (mask, color) => { const im = image(), f = typeof color === "function" ? color : () => color; for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) if (mask.d[i] > 0) { im.d.set(f(x, y, i), i * 4); im.d[i * 4 + 3] = mask.d[i]; } return im; };
 
-// Ivory tooth from a left and right root to a tip, bowed a little.
-function fang([ax, ay], [bx, by], [tx, ty]) {
-  const m = shape([[ax, ay, 1], [(ax + bx) / 2, Math.min(ay, by) - 4], [bx, by, 1], [mix(bx, tx, .55) + (bx - ax) * .07, mix(by, ty, .5)], [tx, ty, 1], [mix(ax, tx, .5) - (bx - ax) * .1, mix(ay, ty, .5)]], .8);
-  return ink(fill(m, (x, y) => {
-    const v = clamp((y - (ay + by) / 2) / (ty - (ay + by) / 2)), l = mix(ax, tx, v), r = mix(bx, tx, v), u = clamp((x - l) / Math.max(4, r - l));
-    const t = smooth(1.05, .1, u) * .75 + .25 * v + fbm(x / 14, y / 20) * .12 - smooth(.3, 0, v) * .4;
-    return ramp(["#8a6040", "#dfbd90", "#fcefd2", "#fffdf4"].map(hex), t);
-  }), 2.4, "#2a0d08", .95);
-}
-
 // box: the square of the canvas to keep, so that each logo sits centred and fills its frame.
 function save(name, im, box = [0, 0, N, N]) { writePNG(path.join(__dirname, name), resize(im, 512, 512, box)); }
 
-module.exports = { N, clamp, mix, smooth, mix3, hex, norm, dot, image, plane, readTGA, writePNG, resize, blur, channel, luma, field, crisp, mascot, cutout, noise, fbm, shape, over, tint, mul, map, shift, LIGHT, march, gold, ramp, GOLD, shade, ink, smin, smax, capsule, ellipsoid, turn, apply, coin, ring, goldLayer, disc, fill, fang, save };
+module.exports = { N, clamp, mix, smooth, mix3, hex, norm, dot, image, plane, readTGA, writePNG, resize, blur, channel, luma, field, crisp, mascot, cutout, noise, fbm, shape, over, tint, mul, map, shift, LIGHT, march, gold, ramp, GOLD, shade, ink, smin, smax, capsule, turn, apply, coin, ring, goldLayer, disc, fill, save };
