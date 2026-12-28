@@ -42,8 +42,9 @@ function Wear.read()
     return whole
 end
 
--- Everything is being repaired, for this much. Only a merchant takes off the discount of the reputation; the costs read before do not have it.
+-- At a merchant who repairs everything for this much. Only a merchant takes off the discount of the reputation; the costs read before do not have it.
 -- all: also counts what is damaged in the bags, so the prices of the worn items come first. A discount is a multiple of 5 %: anything else is no answer.
+-- shortcut: a damaged item put on while the window is open is read with the discount, and can spoil the answer until the next repair. Mark it if a player reports it.
 function Wear.paid(all)
     local full, here, count = 0, 0, 0
     for slot = 1, 18 do

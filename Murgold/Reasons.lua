@@ -129,6 +129,7 @@ function on.PLAYER_INTERACTION_MANAGER_FRAME_SHOW(kind)
     place, left = reason, nil
     cost = nil
     onDurability()
+    if cost then xpcall(ns.Wear.paid, CallErrorHandler, cost) end -- before anything is repaired
 end
 function on.PLAYER_INTERACTION_MANAGER_FRAME_HIDE(kind)
     if place and windows[plain(kind)] == place then left = GetTime() end
