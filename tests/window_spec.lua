@@ -150,4 +150,11 @@ C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wa
 -- The first drawing fails: nothing stays over the window
 T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire"))
 
+-- The clock of the computer is set back during a session: its line stays in the graph
+for _, back in ipairs({ 300, 3000, 7200 }) do
+    MurgoldDB = nil; T.load(true); C.wait(3000); T.change(400); C.clock = C.clock - back; C.wait(20); T.change(50000); C.wait(20); T.ns().open("ses"); T.ns().State.grow()
+    local win = C.box(MurgoldWindow); C.each(function(w) if w.kind == "Texture" and w.color then local b = C.box(w); assert(b[3] >= 0 and b[1] >= win[1] - 1 and b[1] + b[3] <= win[1] + win[3] + 1, back .. ": " .. b[1] .. " " .. b[3]) end end, MurgoldWindow)
+    C.escape(); C.escape(); C.clock = C.clock + back
+end
+
 print("ok")
