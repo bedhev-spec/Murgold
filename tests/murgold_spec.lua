@@ -391,7 +391,14 @@ do
     rec(); coin("Vous ramassez 5 Cuivre"); start(1, 200); start(2, 300); got(300); rec(); farm = last(); same(#farm.ev, 8); got(300); same(#farm.ev, 8, "received before the end"); got(200); same(#farm.ev, 12); same(goldOf_(farm, "other"), 5 + 14200 + 9800); got(200); same(#farm.ev, 12, "once")
     rec(); coin("Vous ramassez 5 Cuivre"); start(3, 200); start(4, nil); rec(); farm = last(); now = now + 301; got(200); same(#farm.ev, 4, "too late"); start(5, 200); got(200); same(#farm.ev, 4, "no farm")
     rec(); open({ roll(200, 13) }); start(6, 200); coin("Vous ramassez 5 Cuivre"); close(); rec(); farm = last(); got(200); same(goldOf_(farm, 80), 5 + 9800, "its corpse"); same(#farm.ev, 8); got(200); same(#farm.ev, 8, "one item")
-    for _ = 1, 15 do table.remove(MurgoldDB.runs) end
+    -- The farm in progress saw a roll for the item: it is its own, though an older one never got the same item
+    local function goes(n, ...) rec(); coin("Vous ramassez 5 Cuivre"); for i, id in ipairs({ ... }) do start(n * 10 + i, id) end end
+    goes(1, 200); rec(); local older = last(); goes(2, 200); got(200); same(#older.ev, 4, "the older farm"); same(goldOf("other"), 5 + 9800, "the one in progress"); got(200); same(#older.ev, 8, "the next one is for the older farm"); rec()
+    -- Two rolls for one item, both won after the end; one of them on a corpse that this player opened; and beside an old corpse where it was left
+    goes(3, 200, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "two rolls"); got(200); same(#farm.ev, 12)
+    rec(); open({ roll(200, 14) }); start(41, 200); close(); coin("Vous ramassez 5 Cuivre"); start(42, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "a window and a roll"); same(goldOf_(farm, 80) + goldOf_(farm, "other"), 5 + 2 * 9800); got(200); same(#farm.ev, 12)
+    rec(); open({ roll(200, 15) }); close(); coin("Vous ramassez 5 Cuivre"); now = now + 301; start(51, 200); rec(); farm = last(); got(200); same(#farm.ev, 8, "beside an old corpse")
+    for _ = 1, 20 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
