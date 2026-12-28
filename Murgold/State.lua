@@ -249,13 +249,15 @@ function State.follow()
         end
         return
     end
+    local last = State.live
+    State.live = run -- first: after an error below, the next click must not do this again
     if run then
         State.big, State.run, State.tab, State.at, State.sort, State.back.sort = false, run, "sum", 1, "date", false
         if State.farming() ~= run.kind then State.page = "all" end
         bring(run)
-    elseif State.run == State.live then
+    elseif State.run == last then
         State.tab = "sum"
-        if not State.live.id then -- no loot: it is gone
+        if not last.id then -- no loot: it is gone
             State.run = Farms.newest(State.farming() or "all")
             if State.farming() then
                 State.big = false
@@ -263,7 +265,6 @@ function State.follow()
             end
         end
     end
-    State.live = run
 end
 
 -- Before the list and the detail are drawn: what the page shows when nothing is chosen, or when the chosen one is gone.
