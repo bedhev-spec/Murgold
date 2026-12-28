@@ -245,6 +245,16 @@ assert(open() ~= before); same(MurgoldDB.sessions[#MurgoldDB.sessions], before);
 -- Readable only at logout
 fire("PLAYER_LOGOUT"); before = open(); hidden[me] = true; load_(true); money(35); hidden[me] = nil; fire("PLAYER_LOGOUT"); assert(open() ~= before); same(open().to - open().from, 35)
 
+-- Hidden from the login until after one /reload or two: one session, not the one of before. After a real logout nobody knows whose it was
+for reloads = 1, 2 do
+    fire("PLAYER_LOGOUT"); before = open(); hidden[me] = true; load_(true); local began = time(); money(36); wait(60)
+    for _ = 1, reloads do fire("PLAYER_LOGOUT"); assert(MurgoldDB.unknown); same(open(), before); load_(false); same(MurgoldDB.unknown, nil); money(4) end
+    hidden[me] = nil; fire("PLAYER_ENTERING_WORLD", false, false); assert(open() ~= before); same(open().start, began); same(open().to - open().from, 36 + 4 * reloads); same(MurgoldDB.sessions[#MurgoldDB.sessions], before); fire("PLAYER_LOGOUT"); same(MurgoldDB.unknown, nil); load_(false)
+end
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(37); fire("PLAYER_LOGOUT"); hidden[me] = nil; load_(true); same(open().from, gold); same(MurgoldDB.unknown, nil); same(open(), ns.Purse.current())
+-- The same with the addon turned off for a day in between
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(38); fire("PLAYER_LOGOUT"); hidden[me] = nil; now = now + 86400; load_(false); same(open().from, gold); same(MurgoldDB.unknown, nil); money(3); fire("PLAYER_LOGOUT")
+
 -- Another character has its own session; the first one closes at its own next login
 n = #MurgoldDB.sessions; me = "Player-2"; load_(true); same(#MurgoldDB.sessions, n); money(40); wait(3); fire("PLAYER_LOGOUT"); assert(MurgoldDB.open["Player-1"] and MurgoldDB.open["Player-2"]); me = "Player-1"
 load_(true); same(#MurgoldDB.sessions, n + 1); same(MurgoldDB.sessions[n + 1].guid, "Player-1")
