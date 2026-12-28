@@ -8,7 +8,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
-C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
+C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and not has("Choisis .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 -- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
@@ -134,7 +134,7 @@ local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w:IsV
 handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; handle.scripts.OnDragStop(); same(MurgoldDB.window[1], "TOPLEFT"); C.fire("PLAYER_LOGOUT"); load_(false); ns.open(); same(C.box(MurgoldWindow)[1], 40); same(C.box(MurgoldWindow)[2], 30)
 
 -- The first farm starts while the window is closed on an empty page: it is open when the window comes back
-MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Meilleures trouvailles") and not T.has("Choisis un farm dans la liste."))
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Meilleures trouvailles") and T.has("Or au cours du farm") and not T.has("0 min"), "no time twice under a young graph")
 
 -- A double click on "Réduire", which is over the delete button, asks nothing; a click later does
 C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")

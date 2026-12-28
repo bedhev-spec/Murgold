@@ -64,7 +64,7 @@ T.world.kind = "none"; local has, at, tooltip, State = T.has, T.at, T.tooltip, n
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
 local function listed() local names = {}; C.each(function(w) if w.kind == "Button" and w.cells then names[#names + 1] = w.name.text end end) return table.concat(names, " ") end
 local function small() local list = {}; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then list[#list + 1] = w end end) return list end
-runs({}); ns.open("places"); assert(has("Donjons") and has("Aucun donjon%. Termine un farm dans un donjon pour le voir ici%.") and has("Choisis un donjon dans la liste%.")); C.press("HV par farm"); C.press("HV par heure")
+runs({}); ns.open("places"); assert(has("Donjons") and has("Aucun donjon%. Termine un farm dans un donjon pour le voir ici%.") and not has("Choisis .*")); C.press("HV par farm"); C.press("HV par heure")
 list = {}; for i = 1, 25 do list[i] = gave("Mara", 1000 + i, 60) end; list[26] = gave("Mara", 900, 4); list[27] = gave("Mara", 900, 60, { noAH = true })
 for i = 1, 3 do list[#list + 1] = gave("Mara", 5000, 60, GROUP); list[#list + 1] = farm(60 + i, "Tanaris", "world", 3, 3600) end; list[#list + 1] = gave("Peu", 90000, 62); list[#list + 1] = gave("Vide", 1, 2)
 runs(list); ns.Window.draw(); same(listed(), "Mara Mara Peu Vide"); assert(not has("%d+ donjons?")); assert(has("D'après tes 20 derniers farms de chaque donjon%. Taxe HV de 5 %% déduite%."))

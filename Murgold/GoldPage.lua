@@ -146,9 +146,9 @@ local function farms(c, guid, from)
     local one, run = found.dungeon, found.world and found.world.run
     cell(c, y + 41, L("Best dungeon"), one and { rate = one.rate, name = one.place, click = function() State.set("place", one.key) end,
         about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. Text.farms(one.count) .. (one.few and " · " .. L("too few to say") or ""),
-        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, L("No dungeon farm in this period."), dungeon(c, x + 12, y + 41, one and one.run))
+        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—", dungeon(c, x + 12, y + 41, one and one.run))
     cell(c, y + 138, L("Best single farm in the open world"), run and { rate = found.world.rate, name = Text.place(run.place), about = Text.day(run.start) .. " · " .. Text.duration(run.seconds),
-        click = function() State.farm(run) end }, L("No farm of 15 minutes or more in this period."), map(x + 12, y + 138, run))
+        click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—", map(x + 12, y + 138, run))
 end
 
 local function graph(c, of, known, hidden)
