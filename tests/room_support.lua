@@ -23,6 +23,40 @@ local function told(where, why, by, text)
 end
 -- "1:00 Std." and "21. Dez." end with a dot: the text around them has none after it.
 local function dots(where, text) if text:find("..", 1, true) then error(where .. ": two dots: " .. text, 0) end end
+-- The game does not wrap a tooltip: no line of one is longer than this, in characters.
+local MOST, reading = 60, "?"
+local function short(text)
+    for line in C.plain(text):gmatch("[^\n]+") do
+        local long = select(2, line:gsub("[^\128-\191]", ""))
+        if long > MOST then told(reading, "a long tooltip line", long, line) end
+    end
+end
+for _, name in ipairs({ "SetText", "AddLine", "AddDoubleLine" }) do
+    local write = GameTooltip[name]
+    GameTooltip[name] = function(self, text, more, ...)
+        short(name == "AddDoubleLine" and text .. " = " .. more or text)
+        return write(self, text, more, ...)
+    end
+end
+-- The mouse over every part that is shown, and along each graph.
+local function hover(where, frame)
+    reading = where
+    C.each(function(w)
+        local enter = w.scripts and w.scripts.OnEnter
+        if not enter then return end
+        enter(w)
+        if w.info then
+            local b = C.box(w)
+            for i = 0, 100 do
+                C.mouse = { b[1] + b[3] * i / 100, b[2] + b[4] / 2 }
+                w.scripts.OnUpdate(w)
+            end
+        end
+        if w.scripts.OnLeave then w.scripts.OnLeave(w) end
+        GameTooltip:Hide()
+    end, frame)
+    C.mouse = nil
+end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
     local groups, order, areas = {}, {}, {}
@@ -83,7 +117,7 @@ end
 -- Every page and small panel, in one language and one look.
 local function tour(language, theme)
     local tag = language .. " " .. (theme or "modern") .. " "
-    local function see(where, frame) look(tag .. where, frame) end
+    local function see(where, frame) look(tag .. where, frame); hover(tag .. where, frame) end
     local said = #T.chat
     C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
@@ -108,6 +142,7 @@ local function tour(language, theme)
     for _, of in ipairs(MurgoldDB.sessions) do for i, name in ipairs({ "Bâton", "Robe", "Sceau", "Dent", "Heaume", "Anneau", "Orbe", "Runes", "Perle" }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = name, count = i == 2 and 1 or 123, price = 28888 - i, cut = 1444, deposit = 100, got = 27544 - i, time = of.start + 60 } end end
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
+    hover(tag .. "minimap", Minimap)
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
