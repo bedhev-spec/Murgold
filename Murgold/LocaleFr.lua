@@ -142,6 +142,9 @@ ns.LocaleFr = {
     ["This cannot be undone."] = "Cette action est définitive.",
     ["Delete"] = "Supprimer",
     ["Cancel"] = "Annuler",
+    ["This character"] = "Ce personnage",
+    ["Other characters"] = "Autres personnages",
+    ["Now"] = "Maintenant",
     -- Detail: what the pages share, and one farm
     ["Summary"] = "Résumé",
     ["Loot"] = "Butin",

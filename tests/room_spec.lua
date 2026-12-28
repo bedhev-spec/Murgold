@@ -95,7 +95,7 @@ local function tour(language, theme)
     for _, of in ipairs(MurgoldDB.sessions) do for i, name in ipairs({ "Bâton", "Robe", "Sceau", "Dent", "Heaume", "Anneau", "Orbe", "Runes", "Perle" }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = name, count = i == 2 and 1 or 123, price = 28888 - i, cut = 1444, deposit = 100, got = 27544 - i, time = of.start + 60 } end end
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
-    SlashCmdList.MURGOLD(""); see("session")
+    SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
     ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
