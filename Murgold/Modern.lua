@@ -46,6 +46,29 @@ end
 -- Rounded, with a line around.
 local function slab(frame) return shape(frame, "LedgerFlatFill", 5, 0), shape(frame, "LedgerFlatEdge", 5, 1) end
 
+-- The game's scrollbar, flat: a rail as high as the view, a thumb, no arrows. Its art is hidden by alpha, as the game sets the thumb's again at each state.
+function Modern.scrollBar(bar)
+    local track, thumb = bar.Track, bar.Track.Thumb
+    ns.Skin.fill(track:CreateTexture(nil, "BACKGROUND"), "line"):SetAllPoints()
+    local knob, held = thumb:CreateTexture(nil, "ARTWORK"), false
+    knob:SetWidth(6)
+    knob:SetPoint("TOP")
+    knob:SetPoint("BOTTOM")
+    local function paint(bright) ns.Skin.fill(knob, bright and "text" or "muted") end
+    thumb:HookScript("OnEnter", function() paint(true) end)
+    thumb:HookScript("OnLeave", function() paint(held) end)
+    thumb:HookScript("OnMouseDown", function(_, button) held = held or button == "LeftButton" end) -- bright already: the mouse is on it
+    -- Released elsewhere, or still on the 4 px around it that also take the mouse.
+    thumb:HookScript("OnMouseUp", function(_, button) if button == "LeftButton" then held = false; paint(thumb:IsMouseOver(4, -4, -4, 4)) end end)
+    thumb:HookScript("OnHide", function() held = false; paint(false) end)
+    paint(false)
+    for _, part in ipairs({ track.Begin, track.Middle, track.End, thumb.Begin, thumb.Middle, thumb.End }) do part:SetAlpha(0) end
+    bar.Back:Hide() -- hidden, not gone: the bar still updates them
+    bar.Forward:Hide()
+    track:ClearAllPoints()
+    track:SetAllPoints(bar)
+end
+
 -- looks: per state { ground, line }.
 local function flat(looks)
     return function(b)

@@ -365,10 +365,20 @@ local function newBar(bar)
     thumb.shown = false
     bar.Track, track.Thumb = track, thumb
     local function release(_, button) if button == "LeftButton" then bar:UnregisterUpdate() end end
+    for key, atlas in pairs({ Begin = "minimal-scrollbar-track-top", Middle = "!minimal-scrollbar-track-middle", End = "minimal-scrollbar-track-bottom" }) do
+        track[key] = new("Texture", track, "ARTWORK"); track[key]:SetAtlas(atlas)
+        thumb[key] = new("Texture", thumb, "ARTWORK")
+    end
+    -- ButtonStateBehaviorMixin: the atlases of the thumb are set again at each change of state
+    local function art() for _, key in ipairs({ "Begin", "Middle", "End" }) do thumb[key]:SetAtlas("minimal-scrollbar-thumb-" .. key .. (thumb.down and "-down" or thumb.over and "-over" or "")) end end
+    art()
+    thumb.scripts.OnEnter = function() thumb.over = true; art() end
+    thumb.scripts.OnLeave = function() thumb.over = false; art() end
     for key, way in pairs({ Back = -1, Forward = 1 }) do
         local arrow = new("Button", bar)
         arrow.w, arrow.h, arrow.enabled = 17, 11, false
         arrow:SetPoint(way < 0 and "TOP" or "BOTTOM", bar)
+        arrow.Texture = new("Texture", arrow, "ARTWORK"); arrow.Texture:SetAtlas("minimal-scrollbar-arrow-" .. key)
         arrow.scripts.OnMouseDown = function(self) if self.enabled then held(bar, function() bar:ScrollStepInDirection(way) end) end end
         arrow.scripts.OnMouseUp = release
         bar[key] = arrow
@@ -386,11 +396,12 @@ local function newBar(bar)
     track.scripts.OnMouseUp = release
     thumb.scripts.OnMouseDown = function(_, button)
         if button ~= "LeftButton" then return end
+        thumb.down = true; art()
         local room = track:GetHeight_() - thumb.h
         local low, high = cursor() - (1 - bar.pct_) * room, cursor() + bar.pct_ * room
         bar:SetScript("OnUpdate", function() bar:SetScrollPercentage(1 - (math.max(low, math.min(high, cursor())) - low) / (high - low)) end)
     end
-    thumb.scripts.OnMouseUp = release
+    thumb.scripts.OnMouseUp = function(self, button) thumb.down = false; art(); release(self, button) end
 end
 ScrollUtil = { InitScrollFrameWithScrollBar = function(view, bar)
     local function scrolled(self, offset)

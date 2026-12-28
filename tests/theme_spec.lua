@@ -41,7 +41,7 @@ local function tour(theme)
     local places, used = {}, { atlas = {}, file = {}, font = {}, words = {} }
     local function look(where, small)
         C.each(function(w)
-            if w.atlas then used.atlas[w.atlas] = true end
+            if w.atlas and not (w.alpha == 0 and w.atlas:find("minimal%-scrollbar")) then used.atlas[w.atlas] = true end -- Murgold keeps the game's bar, its art unseen
             if w.file then used[(w.kind == "FontString" or w.kind == "EditBox") and "font" or "file"][w.file] = true end
             if w.kind == "FontString" and w.text ~= "" and w.file then used.words[#used.words + 1] = w.text end
             if w.kind == "FontString" and w.text ~= "" and not (w.text:find("^Premier farm ici") or w.text:find("^Le prochain sera") or w.text:find("^Trop court pour")) then -- in the middle of what is left of the page

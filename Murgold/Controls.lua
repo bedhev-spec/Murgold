@@ -176,6 +176,7 @@ local function native(bar, view)
     bar:SetHideIfUnscrollable(true)
     bar.Track:SetHitRectInsets(-4, -4, 0, 0)
     bar:HookScript("OnHide", bar.UnregisterUpdate) -- hidden in the middle of a drag
+    Skin.try(Skin.art.scrollBar, bar) -- the theme's look: after an error, the game's
 end
 
 -- A view of width x height on a taller child: view.child, view:Fit(height of the content).

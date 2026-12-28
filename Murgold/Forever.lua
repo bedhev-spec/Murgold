@@ -22,6 +22,7 @@ Forever.page = { side = { 5, -3, 8 }, name = 26, about = 67, tabs = 84, bin = 12
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
 function Forever.lead() return 0 end
+function Forever.scrollBar() end -- the game's bar is right here
 Forever.fonts = {} -- to load at login: the client has its own
 
 -- Client art stretched with whole corners. Its own cut wins: margins by hand would stay on it.

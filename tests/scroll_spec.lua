@@ -25,40 +25,47 @@ local function down(x, y) local top = C.move(x, y); top.scripts.OnMouseDown(top,
 local function up(top) top.scripts.OnMouseUp(top, "LeftButton") end
 local function move(x, y) C.mouse = { x, y }; C.frame() end
 
+-- In both looks: the track of Murgold's is longer, over the whole view, and it has no arrows
+for _, theme in ipairs({ false, "forever" }) do
+MurgoldDB = { v = 1, theme = theme or nil }
 load_()
 local view, bar = make()
 view:Fit(1000); C.layout()
 assert(bar:IsShown()); same(view:GetVerticalScroll(), 0)
 local track, thumb = bar.Track, bar.Track.Thumb
 local x = middle(track)
+local from, long = C.box(track)[2], C.box(track)[4]
+same(from, theme and 19 or 0, "the track"); same(long, theme and 162 or 200)
 assert(C.box(bar)[1] - C.box(view)[1] >= 300, "beside the view")
 same(table.concat(track.insets, " "), "-4 -4 0 0", "a wider zone to click")
 
 -- A click on the track moves one page toward the mouse, not to it
 local page = .95 * 200
-C.click(x, 175); near(view:GetVerticalScroll(), page, "a page down"); C.frame(1); near(view:GetVerticalScroll(), page, "released")
-C.click(x, 175); near(view:GetVerticalScroll(), 2 * page, "a second page")
-C.click(x, 21); near(view:GetVerticalScroll(), page, "a page up")
+C.click(x, from + long - 6); near(view:GetVerticalScroll(), page, "a page down"); C.frame(1); near(view:GetVerticalScroll(), page, "released")
+C.click(x, from + long - 6); near(view:GetVerticalScroll(), 2 * page, "a second page")
+C.click(x, from + 2); near(view:GetVerticalScroll(), page, "a page up")
 -- Held, it goes on until the thumb is under the mouse
-local held = down(x, 175); near(view:GetVerticalScroll(), 2 * page); C.frame(.6); near(view:GetVerticalScroll(), 3 * page, "repeated"); up(held); C.frame(.6); near(view:GetVerticalScroll(), 3 * page)
+local held = down(x, from + long - 6); near(view:GetVerticalScroll(), 2 * page); C.frame(.6); near(view:GetVerticalScroll(), 3 * page, "repeated"); up(held); C.frame(.6); near(view:GetVerticalScroll(), 3 * page)
 view:Top(); same(view:GetVerticalScroll(), 0)
 
 -- The thumb keeps the point it was taken by
 local top = C.box(thumb)[2]
 local grabbed = down(x, top + 5); same(grabbed, thumb); move(x, top + 5); same(view:GetVerticalScroll(), 0, "taken: nothing moves")
-move(x, top + 25); near(C.box(thumb)[2], top + 20, "the thumb follows"); local at = view:GetVerticalScroll(); near(at, 20 / (162 - C.box(thumb)[4]) * 800)
+move(x, top + 25); near(C.box(thumb)[2], top + 20, "the thumb follows"); local at = view:GetVerticalScroll(); near(at, 20 / (long - C.box(thumb)[4]) * 800)
 -- A redraw during a drag neither moves the page nor ends the drag
 view:Fit(1000); C.layout(); near(view:GetVerticalScroll(), at, "drawn again"); move(x, top + 45); near(C.box(thumb)[2], top + 40, "still dragged")
 move(x, 900); near(view:GetVerticalScroll(), 800, "not past the end"); up(grabbed); move(x, 30); near(view:GetVerticalScroll(), 800, "released")
 
--- The wheel moves 44, the arrows too
+-- The wheel moves 44, the arrows too, where they show
 view:Top(); C.wheel(view, -1); near(view:GetVerticalScroll(), 44); C.wheel(view, -1); near(view:GetVerticalScroll(), 88); C.wheel(view, 1); near(view:GetVerticalScroll(), 44)
-local arrow = down(middle(bar.Forward)); near(view:GetVerticalScroll(), 88); C.frame(.6); near(view:GetVerticalScroll(), 132, "held"); up(arrow); C.frame(.6); near(view:GetVerticalScroll(), 132)
-arrow = down(middle(bar.Back)); up(arrow); near(view:GetVerticalScroll(), 88)
-
+if theme then
+    view:Top(); C.wheel(view, -1); C.wheel(view, -1); C.wheel(view, 1)
+    local arrow = down(middle(bar.Forward)); near(view:GetVerticalScroll(), 88); C.frame(.6); near(view:GetVerticalScroll(), 132, "held"); up(arrow); C.frame(.6); near(view:GetVerticalScroll(), 132)
+    arrow = down(middle(bar.Back)); up(arrow); near(view:GetVerticalScroll(), 88)
+end
 -- Content that gets shorter: the page stays inside, at once
 for _ = 1, 30 do C.wheel(view, -1) end; near(view:GetVerticalScroll(), 800)
-view:Fit(500); near(view:GetVerticalScroll(), 300, "before the client has its new range"); C.layout(); near(view:GetVerticalScroll(), 300); near(C.box(thumb)[2] + C.box(thumb)[4], 181, "the thumb at the end")
+view:Fit(500); near(view:GetVerticalScroll(), 300, "before the client has its new range"); C.layout(); near(view:GetVerticalScroll(), 300); near(C.box(thumb)[2] + C.box(thumb)[4], from + long, "the thumb at the end")
 view:Fit(150); same(view:GetVerticalScroll(), 0); assert(not bar:IsShown(), "it all fits: no bar"); C.layout(); assert(not bar:IsShown())
 view:Fit(200); assert(not bar:IsShown(), "just as tall")
 view:Fit(1000); assert(bar:IsShown(), "shown at once")
@@ -67,6 +74,48 @@ view:Fit(150); C.layout(); view:SetVerticalScroll(50); view:Top(); same(view:Get
 -- Hidden in the middle of a drag: the drag ends
 view:Fit(1000); C.layout(); down(middle(thumb)); assert(bar.scripts.OnUpdate); view:Fit(150); same(bar.scripts.OnUpdate, nil)
 same(C.reported[1], nil)
+
+end
+
+-- The look of Murgold: a flat rail and thumb, none of the game's art, no arrows. That of Forever is left as it is
+local function art(bar)
+    local list = {}
+    local function walk(w, seen)
+        seen = seen and w.shown and (w.alpha or 1) > 0
+        if w.kind == "Texture" and w.atlas and seen then list[#list + 1] = w.atlas end
+        for _, kid in ipairs(w.kids) do walk(kid, seen) end
+    end
+    walk(bar, true)
+    return #list
+end
+local function flat(w) local list = {}; for _, kid in ipairs(w.kids) do if kid.kind == "Texture" and not kid.atlas and kid.color then list[#list + 1] = kid end end return list end
+local function tinted(knob, name, why) for i = 1, 3 do same(knob.color[i], ns.Skin.color[name][i], why) end end
+MurgoldDB = { v = 1, theme = "forever" }
+load_()
+view, bar = make(); view:Fit(1000); C.layout()
+same(art(bar), 8, "the game's art"); same(#flat(bar.Track), 0); same(#flat(bar.Track.Thumb), 0); assert(bar.Back:IsShown() and bar.Forward:IsShown())
+MurgoldDB = { v = 1 }
+load_()
+view, bar = make(); view:Fit(1000); C.layout()
+local track, thumb = bar.Track, bar.Track.Thumb
+same(art(bar), 0, "none of the game's art"); assert(not bar.Back:IsShown() and not bar.Forward:IsShown(), "no arrows")
+local rail, knob = flat(track)[1], flat(thumb)[1]
+for i = 1, 4 do same(C.box(rail)[i], ({ C.box(bar)[1], C.box(view)[2], 8, 200 })[i], "the rail, as high as the view") end; tinted(rail, "line")
+same(C.box(knob)[3], 6); same(C.box(knob)[2], C.box(thumb)[2]); same(C.box(knob)[4], C.box(thumb)[4]); near(C.box(knob)[1] + 3, C.box(thumb)[1] + 4, "in the middle")
+tinted(knob, "muted", "at rest")
+local x, y = middle(thumb)
+C.move(x, y); tinted(knob, "text", "under the mouse"); same(art(bar), 0, "the game sets its art again, still unseen"); assert(thumb.Middle.atlas:find("over$"), "the game's own scripts still run")
+C.move(x + 100, y); tinted(knob, "muted", "left")
+local held = down(x, y); tinted(knob, "text", "taken"); C.move(x + 100, y + 50); tinted(knob, "text", "dragged, the mouse elsewhere"); same(art(bar), 0)
+up(held); tinted(knob, "muted", "released outside")
+C.move(5, 5); held = down(x, C.box(thumb)[2] + 4); up(held); tinted(knob, "text", "released on it")
+C.move(x + 100, y); held = down(middle(thumb)); view:Fit(150); assert(not bar:IsShown()); view:Fit(1000); C.layout(); tinted(knob, "muted", "hidden during a drag")
+same(C.reported[1], nil)
+-- An error in the painting keeps the bar, with the game's look
+load_()
+ns.Modern.scrollBar = function() error("no paint") end
+view, bar = make(); view:Fit(1000); C.layout(); same(#C.reported, 1); assert(bar:IsShown() and bar.Forward:IsShown()); C.wheel(view, -1); near(view:GetVerticalScroll(), 44)
+MurgoldDB = nil
 
 -- Without the template, or without the script that ties the two: no error at a drawing, and the wheel still works
 for _, missing in ipairs({ "noScrollBar", "ScrollUtil" }) do
@@ -96,6 +145,8 @@ for _, theme in ipairs({ false, "forever" }) do
     local one = barOf(detail.parent); assert(one:IsShown(), "a long loot")
     local text, card, track_ = C.box(detail), C.box(detail.parent), C.box(one.Track)
     local border = theme and 5 or 0 -- of the card of Forever
+    assert(track_[1] + track_[3] <= card[1] + card[3] - border + .5, "the track inside the card")
+    if not theme then same(track_[2], text[2], "the rail from the top of the view"); near(track_[4], text[4], "to its end") end
     for _, arrowOf in ipairs({ one.Back, one.Forward }) do
         local b = C.box(arrowOf)
         assert(b[1] >= text[1] + text[3], "clear of the text")
