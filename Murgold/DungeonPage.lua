@@ -28,7 +28,7 @@ function DungeonPage.figures(c, y)
     local usual = Dungeons.get(State.place).usual
     return Blocks.figures(c, y, {
         { L("AH per hour"), usual and money(usual.rate) or "—", "text", usual and { L("%1 at vendor"), money(usual.vendor) } },
-        { L("AH per farm"), usual and money(usual.ah) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
+        { L("AH per farm"), usual and money(usual.gold) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
     })
 end
 

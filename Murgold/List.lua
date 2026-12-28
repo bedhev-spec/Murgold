@@ -54,7 +54,7 @@ end
 -- right side }, its rows, and one row, given the side of the sessions: chosen, in progress, name, second line, cells, click.
 -- sums: for a list in sections, what some lines give together, by number of the cell: { text, colour }.
 local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), lost = L("No farm found."), order = "sort",
-    columns = { {}, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
+    columns = { {}, { "gold", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
 function FARMS.sums(runs)
     local gold, time = 0, 0
     for _, run in ipairs(runs) do
@@ -92,22 +92,22 @@ function SESSIONS.row(ses, side)
 end
 
 local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",
-    columns = { { nil, L("Enemy") }, { "ah", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
+    columns = { { nil, L("Enemy") }, { "gold", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
 ENEMIES.all = State.mobs
 function ENEMIES.row(enemy)
     local places = {}
     for index, place in ipairs(enemy.places) do places[index] = Text.place(place[1]) end
     return enemy.npc == State.mob, false, Read.npcName(enemy.npc), table.concat(places, ", "),
-        { { enemy.priced and money(enemy.ah) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
+        { { enemy.priced and money(enemy.gold) or "—" }, { enemy.looted }, { enemy.priced and enemy.each and money(enemy.each) or "—" } }, function() State.set("mob", enemy.npc) end
 end
 
 local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeons. Finish a farm in a dungeon to see it here."), order = "placeSort",
-    columns = { {}, { "count", "Farms", 414 }, { "ah", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } } }
+    columns = { {}, { "count", "Farms", 414 }, { "gold", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } } }
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
     local usual, tint = one.usual, one.few and "muted" or "body"
     return one.key == State.place, false, one.place, (one.grouped and L("In a group") or L("Solo")) .. (usual and " · " .. L("%1 usually", Text.duration(usual.seconds)) or "") .. (one.few and " · " .. L("too few farms") or ""),
-        { { #one.farms, tint }, { usual and money(usual.ah) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
+        { { #one.farms, tint }, { usual and money(usual.gold) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
 end
 
 local bands = {}

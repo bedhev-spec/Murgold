@@ -70,7 +70,7 @@ do
 end
 
 -- Double clicks: the order of a column stays when the list is arranged, and what comes under the button of a question is not chosen
-open(runs()); C.press("Tous les farms"); C.press(HV); C.press("Par lieu"); C.press("Par lieu"); same(State.sort, "ah"); C.wait(1); C.press("Par lieu"); same(State.sort, "date")
+open(runs()); C.press("Tous les farms"); C.press(HV); C.press("Par lieu"); C.press("Par lieu"); same(State.sort, "gold"); C.wait(1); C.press("Par lieu"); same(State.sort, "date")
 C.wait(1); C.press("Par date"); C.wait(1); State.farm(MurgoldDB.runs[1]); State.set("ask", true); C.press("Supprimer"); do local chosen, x, y = State.run, C.find("Gamma"); C.click(x, y); same(State.run, chosen, "too soon"); C.wait(1); C.click(x, y); same(State.run.place, "Gamma") end
 -- A farm without loot that enters a dungeon: the list goes to all farms, and has it whatever was searched or closed there
 for _, hide in ipairs({ function() State.search("all", "gamma") end, function() State.fold("hour") end }) do
@@ -87,7 +87,7 @@ do
     begin("Tous les farms"); fold("Dernière heure"); C.wait(3); assert(State.closed("hour"), "folded"); SlashCmdList.MURGOLD("rec")
     -- the section of the new farm, closed before: the click opens it; on a page that has not the new farm, it folds what it showed; a column turns round
     begin("Tous les farms"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3); State.folded.all = { hour = true }; State.changed(); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Dernière heure"); assert(ns.Recorder.current() and not State.closed("hour"), "opened"); C.wait(3); assert(not State.closed("hour")); SlashCmdList.MURGOLD("rec")
-    begin("Tous les farms"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); State.order("sort", "ah", false); C.wait(3); SlashCmdList.MURGOLD("rec"); State.order("sort", "ah", true); C.wait(3); same(State.back.sort, true); SlashCmdList.MURGOLD("rec"); State.order("sort", "date", false); C.wait(3)
+    begin("Tous les farms"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); State.order("sort", "gold", false); C.wait(3); SlashCmdList.MURGOLD("rec"); State.order("sort", "gold", true); C.wait(3); same(State.back.sort, true); SlashCmdList.MURGOLD("rec"); State.order("sort", "date", false); C.wait(3)
     -- the period of "Mon or", the graph of the dungeons, the search
     begin("Mon or"); C.press("30 jours"); C.press("7 jours"); same(MurgoldDB.period, "week"); same(State.menu, false); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
     open(runs()); C.press("Mon or"); C.press("30 jours"); same(State.menu, true); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all", "a farm starts"); same(State.menu, false); C.press("Mon or"); same(State.menu, false); SlashCmdList.MURGOLD("rec")

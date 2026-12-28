@@ -47,7 +47,7 @@ function Farms.list(kind, sort, back)
         list[#list + 1] = run
         if sort == "date" then return end
         local _, _, ah, rate = Farms.numbers(run)
-        key[run] = sort == "ah" and ah or sort == "rate" and rate or -1
+        key[run] = sort == "gold" and ah or sort == "rate" and rate or -1
     end
     for _, run in ipairs(MurgoldDB.runs) do add(run) end
     if active then add(active) end

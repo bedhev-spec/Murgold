@@ -158,13 +158,13 @@ end
 function Run.typical(farms)
     local count = math.min(#farms, Run.RECENT)
     if count == 0 then return end
-    local rate, vendor, ah, seconds, gold, time = {}, {}, {}, {}, 0, 0
+    local rate, vendor, gold, seconds, all, time = {}, {}, {}, {}, 0, 0
     for i = 1, count do
         local sum, length = Run.totals(farms[i]), farms[i].seconds
-        rate[i], vendor[i], ah[i], seconds[i] = Run.rate(sum.ah, length), Run.rate(sum.vendor, length), sum.ah, length
-        gold, time = gold + sum.ah, time + length
+        rate[i], vendor[i], gold[i], seconds[i] = Run.rate(sum.ah, length), Run.rate(sum.vendor, length), sum.ah, length
+        all, time = all + sum.ah, time + length
     end
-    return { count = count, rate = median(rate), vendor = median(vendor), ah = median(ah), seconds = median(seconds), mean = Run.rate(gold, time) }
+    return { count = count, rate = median(rate), vendor = median(vendor), gold = median(gold), seconds = median(seconds), mean = Run.rate(all, time) }
 end
 
 -- The usual gold per hour of a place: the median of the latest farms there before this one, from three on. Second value: how many.

@@ -46,7 +46,7 @@ Dungeons.gave = Farms.kept(function(key)
     return gave
 end, true)
 
--- In the order of a column: "count", or by gold "ah" or "rate": then those with too few farms come after the others, and those without any amount last, also back to front.
+-- In the order of a column: "count", or by gold "gold" or "rate": then those with too few farms come after the others, and those without any amount last, also back to front.
 Dungeons.list = Farms.kept(function(sort, back)
     local list = {}
     for _, one in pairs(all()) do list[#list + 1] = one end

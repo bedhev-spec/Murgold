@@ -10,7 +10,7 @@ function EnemyPage.figures(c, y)
     if not of.each then perCorpse, why = "—", L("Under 10 corpses: too few for an average.") end
     if not of.priced then perCorpse, why = "—", L("The price addon was not loaded: no AH prices.") end
     return Blocks.figures(c, y, {
-        { L("Estimated gold (AH)"), of.priced and money(of.ah) or "—", "text", { L("%1 per corpse"), perCorpse, why } },
+        { L("Estimated gold (AH)"), of.priced and money(of.gold) or "—", "text", { L("%1 per corpse"), perCorpse, why } },
         { L("Gold at vendor"), money(of.vendor), "text" },
     })
 end
