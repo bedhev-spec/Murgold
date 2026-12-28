@@ -78,7 +78,7 @@ function Graph.run(c, x, y, run, seconds, priced, size)
 end
 
 function Graph.session(c, x, y, of, farms, big)
-    local size, height, points = big and BIG or SMALL, big and BIG.height or 158, of.gold
+    local size, height, points = big and BIG or SMALL, big and BIG.height or 158, Purse.line(of)
     local length, low, high = math.max(Purse.length(of), 1), 0, 0
     for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
     local pad = math.max(high - low, 10000) * .06

@@ -50,6 +50,13 @@ end
 Purse.sum = sum
 
 function Purse.current() return session end
+-- The line of the graph { t, copper since the login, ... }; that of a finished session is saved as text, see Save.
+function Purse.line(of)
+    if type(of.line) ~= "string" then return of.gold end
+    local points = {}
+    for value in of.line:gmatch("[^,]+") do points[#points + 1] = tonumber(value) end
+    return points
+end
 function Purse.length(of) return math.max(0, (of == session and time() or of.stop) - of.start) end -- the clock may go back
 
 -- Nothing happened in it: not worth keeping.

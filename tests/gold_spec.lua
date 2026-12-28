@@ -259,6 +259,14 @@ fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(38); fire("PLAYER_L
 n = #MurgoldDB.sessions; me = "Player-2"; load_(true); same(#MurgoldDB.sessions, n); money(40); wait(3); fire("PLAYER_LOGOUT"); assert(MurgoldDB.open["Player-1"] and MurgoldDB.open["Player-2"]); me = "Player-1"
 load_(true); same(#MurgoldDB.sessions, n + 1); same(MurgoldDB.sessions[n + 1].guid, "Player-1")
 
+-- The line of a finished session becomes a text at the next login, once, with the same points. One that is damaged is only lost itself
+do
+    load_(true); for i = 1, 4 do now = now + 40; money(i * 10 - 25) end; wait(3); local one = open(); local points = table.concat(one.gold, " "); assert(#one.gold == 8, points); now = now + 60; fire("PLAYER_LOGOUT"); load_(true)
+    same(MurgoldDB.sessions[#MurgoldDB.sessions], one); same(one.line, nil, "closed just now"); same(table.concat(ns.Purse.line(one), " "), points); fire("PLAYER_LOGOUT"); load_(true)
+    for _ = 1, 2 do same(type(one.line), "string"); same(#one.gold, 0, "an older version finds an empty one"); same(table.concat(ns.Purse.line(one), " "), points); load_(false) end
+    one.line, one.gold = nil, { 5, {}, 6 }; load_(false); same(#ns.Purse.line(one), 0);
+end
+
 -- A session across midnight is split by day
 now = (math.floor(now / 86400) + 1) * 86400 - 60; money(100); wait(70); money(200); wait(3)
 local days, count = {}, 0; for key, day in pairs(open().days) do count = count + 1; days[#days + 1] = key .. "=" .. sum(day.earned) end
