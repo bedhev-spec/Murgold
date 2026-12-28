@@ -105,7 +105,7 @@ local function story(c, y, low, bosses)
     y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor")) - 2
     for _, one in ipairs(list) do y = moment(c, y, one, one.ah / top) end
     if rest > 0 then
-        c:text(L("Coin and small items"), LEFT, y + 10, 13, "muted")
+        c:text(L("Coin and small items"), 0, y + 10, 13, "strong")
         c:number(money(rest), WIDTH - 5, y + 10, 14, "muted", "RIGHT")
         y = y + 18
     end

@@ -42,6 +42,7 @@ local function rows(pattern) local n = 0; for _, text in ipairs(C.texts(MurgoldW
 -- On the page: a line for each, the rest on the last one, and they add up to the farm
 open(made({ 60, TROLL, 1, 2, 70, TROLL, 0, 30, 510, CHIEF, 2, 1, 511, CHIEF, 3, 1, 512, CHIEF, 4, 1, 905, RIVAL, 0, 25 }, CHIEFS))
 assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); assert(at("Troll")[2] < at("Chef")[2] and at("Chef")[2] < at("Rival")[2] and at("Rival")[2] < at("Pièces et petits objets")[2])
+same(at("Pièces et petits objets")[1], at("1 min")[1], "under the times"); assert(select(3, C.find("Pièces et petits objets")).file:find("SemiBold"))
 assert(has("1 min") and has("8 min") and has("15 min")); assert(C.line("Objet 1 × 2") and C.line("Objet 2 et 2 autres") and has("Seulement des pièces"), table.concat(C.texts(MurgoldWindow), "\n")); assert(has(money(200)) and has(money(61)) and has(money(25)) and has(money(30)))
 C.move(C.find("Objet 2")); same(T.tooltip(), "[Objet 2]"); C.press("Chef"); same(ns.State.mob, 3); same(ns.State.page, "mobs")
 -- One more thing: the word is alone. A boss nobody opened. Gathered, fished and unknown
