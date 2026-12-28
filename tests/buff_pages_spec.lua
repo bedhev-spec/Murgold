@@ -53,6 +53,9 @@ for _, theme in ipairs({ "modern", "forever" }) do
     same(hover(areas()[2]), "[spell 1] | 81 % du farm"); same(hover(areas()[1]), "[spell 2] | 100 % du farm"); same(hover(areas()[3]), "[spell 3] | 5 % du farm")
     local first, last = C.box(areas()[1]), C.box(areas()[3]); same(first[3], 22); same(last[1] - first[1], 52); same(first[2], last[2])
     assert(first[2] > select(2, C.find("Buffs", 1, MurgoldWindow)) - 22 and first[2] < select(2, C.find("Buffs", 1, MurgoldWindow)))
+    -- A damaged save: more than 12 entries, one longer than the farm
+    local many = {}; for i = 1, 13 do many[i] = { id = i, t = 3600 } end; many[1].t = 99999
+    run.buffs = many; ns.Run.changed(run); ns.Window.draw(); same(#areas(), 12); same(hover(areas()[1]), "[spell 1] | 100 % du farm")
     -- No row: nobody looked, an empty list, the setting off, a farm in progress
     for why, buffs in pairs({ ["nobody looked"] = false, ["none"] = {} }) do
         run.buffs = buffs or nil; ns.Run.changed(run); ns.Window.draw(); assert(not has("Buffs") and ids() == "", why)
@@ -71,7 +74,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
     dungeon()
     assert(has(TITLE) and has("Durée habituelle"), table.concat(C.texts(), "\n"))
     assert(has("48 min avec %(3%) · 52 min sans %(5%)") and has("52 min avec %(3%) · 48 min sans %(5%)") and has("50 min avec %(3%) · 50 min sans %(5%)"), table.concat(C.texts(), "\n"))
-    color("4 min plus vite", "up"); color("4 min plus lent", "down"); color("pas de différence", "muted")
+    color("4 min plus rapide", "up"); color("4 min plus lent", "down"); color("pas de différence", "muted")
     same(ids(), "1 3 2"); assert(has("Aura 1") and has("Aura 2") and has("Aura 3") and pictured(135001))
     assert(has("1 autre buff : il faut 3 farms avec et 3 sans%."))
     local function y(text) return select(2, C.find(text, 1, MurgoldWindow)) end
