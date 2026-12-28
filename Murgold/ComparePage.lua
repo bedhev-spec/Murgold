@@ -73,6 +73,8 @@ local function cards(c, y, list)
     -- Still alike unless one of them lacks room that the other can spare: "Händler" is longer than "AH".
     left = math.min(math.max(left, need[1]), math.max(ROOM - wide - need[2], math.min(need[1], left)))
     local widths = { left, ROOM - wide - left, wide }
+    local over = (need[1] + need[2] + need[3] - ROOM) / 3 -- all three too long: each gives up as much of its APART
+    if over > 0 then widths = { need[1] - over, need[2] - over, need[3] - over } end
     for _, row in ipairs(rows) do
         local x, top = IN, row.top + 40
         for i, text in ipairs(row.texts) do

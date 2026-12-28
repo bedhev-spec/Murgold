@@ -82,7 +82,7 @@ local function lines() local n = 0; for _, b in ipairs(painted("line", MurgoldWi
 do local count, a, b, c = inline(); same(count, 7); same(a, b); assert(math.abs(a - c) < .01, "thirds"); assert(lines() >= 2 * count, "frames") end
 do local see = C.box(select(3, C.find(SEE))); assert(math.abs(see[2] + see[4] / 2 - sized("guess", 52)[1][2] - 52 - 18) < 1, "18 under the warning") end; same(sized("well", 72)[1][2], sized("guess", 52)[1][2] + 52 + 34)
 local function dashed(x, y, w, h) local n = 0; for _, b in ipairs(painted("guess", MurgoldWindow)) do if math.min(b[3], b[4]) <= 1.5 and b[1] >= x - 1 and right(b) <= x + w + 1 and b[2] >= y - 1 and b[2] + b[4] <= y + h + 1 then n = n + 1 end end return n end
-do local bets = sized("guess", 25); same(#bets, 2); for _, b in ipairs(bets) do same(b[3], cells()[3][3], "the whole cell"); assert(dashed(unpack(b)) >= 12, "dashes") end end
+do local bets = sized("guess", 25); same(#bets, 2); assert(dashed(unpack(sized("guess", 52)[1])) >= 12, "the warning has its dashes"); for _, b in ipairs(bets) do same(b[3], cells()[3][3], "the whole cell"); assert(dashed(unpack(b)) >= 12, "dashes") end end
 C.move(sized("well", 72)[1][1] + 3, sized("well", 72)[1][2] + 68); same(tooltip(), "[Lame]", "the whole card")
 -- As high as its cards: one needs no bar, twelve do, and the last is not cut
 local function view() local found; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Blocks.WIDTH then found = w end end, MurgoldWindow); return found end
@@ -102,7 +102,16 @@ do local _, a, b = inline(); assert(a > b + 5, "the long price has its room") en
 for locale, one in pairs({ enUS = { "Disenchanting", "AH | 9g 50s | Vendor | 10s | Dez. | ~19s to 2g 85s" }, deDE = { "Entzaubern", "AH | 9g 50s | Händler | 10s | Entz. | ~19s bis 2g 85s" } }) do
     C.locale = locale; load_(); C.press(one[1]); same(under("Lame"), one[2], locale)
 end
-C.locale = nil
+-- With the real letters, in the theme of Murgold: a word never touches its amount, when all three are too long together or the vendor alone is
+C.letters, C.locale = dofile("tests/letters.lua"), "deDE"
+for _, ah in ipairs({ 12636316, false }) do
+    load_({ items = { item(1, "Robe", { ah = ah or nil, vendor = 122300, de = { 50, 1, 901, 110000, 50, 1, 902, 1600000 } }) }, ev = events(1) }); MurgoldDB.theme = "modern"; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); ns.open("all"); C.press("Zul'Farrak"); C.press("Entzaubern"); same(inline(), 1)
+    for _, cell in ipairs(cells()) do
+        local in_ = {}; C.each(function(one) local b = one.kind == "FontString" and one.text ~= "" and C.box(one); if b and b[1] >= cell[1] and b[1] < cell[1] + cell[3] and math.abs(b[2] + b[4] / 2 - cell[2] - cell[4] / 2) < 4 then in_[#in_ + 1] = b end end, MurgoldWindow)
+        table.sort(in_, function(x, y) return x[1] < y[1] end); same(#in_, 2); assert(right(in_[1]) < in_[2][1] and right(in_[2]) <= right(cell), "touching: " .. right(in_[1]) - in_[2][1])
+    end
+end
+C.letters, C.locale = nil, nil
 -- In both themes
 for _, theme in ipairs({ "forever", "modern" }) do
     load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); ns.open("all"); C.press("Zul'Farrak"); C.press("Désenchantement"); same(inline(), 7, theme); same(#sized("gain", 25), 5, theme); same(#sized("guess", 25), 2, theme)
