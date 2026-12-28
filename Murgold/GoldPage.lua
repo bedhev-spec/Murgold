@@ -46,7 +46,7 @@ local function statement(c, of, known)
     local y, high, wide = STATEMENT, 64, WIDTH - CARD - GAP
     local net, up, down = known and of.close - of.open, Purse.sum(of.earned), Purse.sum(of.spent)
     Skin.art.box(c, LEFT, y, wide, high)
-    for i, one in ipairs({ { L("On %1", Text.day(of.from)), known and money(of.open) }, { L("Earned"), signed(up), "up" }, { L("Spent"), down > 0 and signed(-down) or money(0), "down" } }) do
+    for i, one in ipairs({ { L("On %1", (date("%Y", of.from) == date("%Y") and Text.day or Text.date)(of.from)), known and money(of.open) }, { L("Earned"), signed(up), "up" }, { L("Spent"), down > 0 and signed(-down) or money(0), "down" } }) do
         local x = LEFT + (i - 1) * wide / 3
         if i > 1 then c:rect(x, y + 12, 1, high - 24, "line", -3) end
         c:text(one[1], x + 16, y + 18, 13, "caption")
@@ -117,8 +117,11 @@ local function map(x, y, run)
     if zone and zone.key == key then return zone.found end
     zone = { key = key } -- first: an error is told once
     local part = CELL / INSIDE * 1.5 -- the maps are 3 by 2
-    zone.found = MapArt.paint(page, tiles, id, x, y, INSIDE, -1, newTile, { 0, (1 - part) / 2, 1, part }, "ARTWORK") ~= nil
-    return zone.found
+    for _, tile in ipairs(tiles) do tile:Hide() end -- an error must not leave the map of another zone
+    local found = MapArt.paint(page, tiles, id, x, y, INSIDE, -1, newTile, { 0, (1 - part) / 2, 1, part }, "ARTWORK") ~= nil
+    zone.found = found
+    if id and not found then zone = nil end -- the client may have it later
+    return found
 end
 
 -- One of the best farms, or why there is none. drawn: there is a picture behind it.
@@ -177,7 +180,7 @@ local function paint(c)
     local step = math.min(ROW, math.floor(ROWS / math.max(#came, #went, 1)))
     reasons(c, LEFT, L("Where it comes from"), came, Purse.sum(of.earned), "gain", top, step)
     reasons(c, LEFT + CARD + GAP, L("Where it goes"), went, Purse.sum(of.spent), "loss", top, step)
-    farms(c, ses.guid, of.from)
+    ns.Skin.try(farms, c, ses.guid, History.since(span) - 43200) -- also farms older than the first session. A damaged one must not keep the graph away
     graph(c, of, known, not ses.guid)
 end
 

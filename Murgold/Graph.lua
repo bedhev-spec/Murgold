@@ -115,7 +115,7 @@ function Graph.gold(c, x, y, of, big)
     local height = size.height or 140
     local low, high = of.open, of.open
     for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
-    local pad = math.max((high - low) * .06, high * .005, 600) -- a flat line has round amounts beside it too
+    local pad = math.max((high - low) * .06, high == low and high * .005 or 0, 600) -- a flat line has round amounts beside it too
     low, high = low < high / 2 and 0 or math.max(0, low - pad), high + pad -- from 0, unless that would flatten the line
     local p = Plot.new(c, x, y, size, height, 10, size == BIG and Plot.NAMED or size.right, low, high, of.length)
     p.start, p.id = of.open, "gold"

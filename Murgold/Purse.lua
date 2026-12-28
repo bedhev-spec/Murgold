@@ -77,6 +77,8 @@ local function keep()
     if before then xpcall(close, CallErrorHandler, before) end -- a damaged one must not stop the new one
 end
 
+C_Timer.NewTicker(3, function() if new then keep() end end)
+
 local function onGold(now)
     if not session or not now then return end
     if not gold then
