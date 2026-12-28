@@ -18,7 +18,7 @@ Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Au
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu et tes morts.
 3. Clique **Stop farm**, ou refais le même raccourci.
 
-Un panneau montre alors l'or aux prix de l'hôtel des ventes, l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
+Un panneau montre alors l'or aux prix de l'hôtel des ventes (aux prix du vendeur sans addon de prix), l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
 
 Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là. Sous l'or se trouve l'or par heure de tous tes farms depuis la connexion. Le plastron montre l'état de ta pièce d'équipement la plus usée, du vert au rouge. La flèche ouvre un graphique de l'or, et tu peux glisser la barre pour la déplacer.
 

@@ -18,7 +18,7 @@ Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort und deine Tode.
 3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
 
-Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses, das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
+Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses (ohne Preis-Addon zu Händlerpreisen), das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
 Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
 
