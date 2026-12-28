@@ -10,7 +10,7 @@ This is an early version. Part of it has been tested in the game, the rest only 
 
 There is no release yet. To try Murgold, close the game and copy the `Murgold` folder of this repository into `Interface/AddOns`. Launch Forever, then click the murloc on the minimap or type `/murgold`.
 
-Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold only gives the vendor result, and it cannot compare your farms with each other.
+Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold compares your farms at vendor prices. If you install one later, the farms you recorded before stay in your lists with their vendor gold, but they are not compared with the new ones.
 
 ## Record a farm
 
@@ -97,7 +97,7 @@ In a group, only your share of the coin counts. Quest rewards, crafted items, pu
 
 ### What is "usual" for a dungeon?
 
-It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more, with a price addon. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
+It is the median gold per hour of your 20 latest farms there that lasted 5 minutes or more. With a price addon, it uses auction prices, and only farms recorded with one count. Without one, it uses vendor prices, and all of them count. Farms alone and in a group are never compared with each other, nor are the wings of Scarlet Monastery. One lucky find does not change it much. The detail of a dungeon also gives the average, lucky finds included.
 
 ### Does a farm survive a `/reload` or a logout?
 

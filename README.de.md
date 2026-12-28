@@ -10,7 +10,7 @@ Das ist eine frühe Version. Ein Teil wurde im Spiel getestet, der Rest nur in e
 
 Es gibt noch keine veröffentlichte Version. Um Murgold auszuprobieren, schließe das Spiel und kopiere den Ordner `Murgold` aus diesem Repository nach `Interface/AddOns`. Starte Forever und klicke dann auf den Murloc an der Minimap oder gib `/murgold` ein.
 
-Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) oder [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Ohne Preis-Addon zeigt Murgold nur das Ergebnis beim Händler und kann deine Farms nicht miteinander vergleichen.
+Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) oder [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Ohne Preis-Addon vergleicht Murgold deine Farms zu Händlerpreisen. Installierst du später eines, bleiben die vorher aufgezeichneten Farms mit ihrem Händlergold in deinen Listen, werden aber nicht mit den neuen verglichen.
 
 ## Eine Farm aufzeichnen
 
@@ -97,7 +97,7 @@ In einer Gruppe zählt nur dein Anteil an den Münzen. Questbelohnungen, hergest
 
 ### Was heißt „üblich“ bei einem Dungeon?
 
-Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindestens 5 Minuten gedauert haben, mit einem Preis-Addon. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunden.
+Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindestens 5 Minuten gedauert haben. Mit einem Preis-Addon gelten die Preise des Auktionshauses, und nur Farms, die mit einem Preis-Addon aufgezeichnet wurden, zählen. Ohne Preis-Addon gelten die Händlerpreise, und alle zählen. Solo-Farms und Farms in einer Gruppe werden nie miteinander verglichen, ebenso wenig die Flügel des Scharlachroten Klosters. Ein einzelner Glücksfund ändert den Median kaum. Die Seite eines Dungeons nennt auch den Durchschnitt, inklusive Glücksfunden.
 
 ### Übersteht eine Farm ein `/reload` oder einen Logout?
 

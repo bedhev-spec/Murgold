@@ -10,7 +10,7 @@ C'est une première version. Une partie a été testée dans le jeu, le reste se
 
 Il n'y a pas encore de version publiée. Pour essayer Murgold, ferme le jeu et copie le dossier `Murgold` de ce dépôt dans `Interface/AddOns`. Lance Forever, puis clique sur le murloc de la minicarte ou tape `/murgold`.
 
-Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) ou [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Sans addon de prix, Murgold donne seulement le résultat au vendeur et ne peut pas comparer tes farms entre eux.
+Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) ou [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Sans addon de prix, Murgold compare tes farms aux prix du vendeur. Si tu en installes un plus tard, les farms notés avant restent dans tes listes avec leur or au vendeur, mais ils ne sont pas comparés aux nouveaux.
 
 ## Enregistrer un farm
 
@@ -97,7 +97,7 @@ En groupe, seule ta part des pièces compte. Les récompenses de quête, les obj
 
 ### Que veut dire « d'habitude » pour un donjon ?
 
-C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minutes ou plus, avec un addon de prix. Les farms seul et en groupe ne sont jamais comparés entre eux, ni les ailes du Monastère écarlate. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
+C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minutes ou plus. Avec un addon de prix, elle utilise les prix de l'hôtel des ventes, et seuls les farms notés avec un addon comptent. Sans addon, elle utilise les prix du vendeur, et tous comptent. Les farms seul et en groupe ne sont jamais comparés entre eux, ni les ailes du Monastère écarlate. Un coup de chance la change peu. Le détail d'un donjon donne aussi la moyenne, coups de chance compris.
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 
