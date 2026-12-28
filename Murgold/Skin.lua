@@ -129,7 +129,7 @@ function Skin.arrive(frame)
     frame.arrival:Play()
 end
 
--- A frame comes up from below, or goes down and hides, as it fades. Without the animation it is only there, or gone, at once.
+-- A frame comes up from below, or goes down and hides, as it fades. The caller draws the state it ends in.
 local WAY, SECONDS = 28, .25
 function Skin.slide(frame, away)
     local name = away and "leaving" or "coming"

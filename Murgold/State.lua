@@ -207,7 +207,7 @@ function State.showGraph(on)
     if not toPlace() then State.at = 1 end
     State.changed()
 end
--- Lines come where the bar of the graph was, or a section: the second click of a double click chooses none.
+-- Lines come where the graph was, or a section: the second click of a double click chooses none.
 function State.calm() return GetTime() - hid >= .5 end
 
 local shrunk = -1
