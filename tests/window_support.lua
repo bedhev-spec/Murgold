@@ -116,8 +116,8 @@ local function picked(label)
         if is(w, "rich") and b[4] > 15 and b[1] <= text[1] and b[1] + b[3] >= text[1] + text[3] and b[2] <= text[2] and b[2] + b[4] >= text[2] + text[4] then fills[#fills + 1] = b end
         if is(w, "frame") and b[3] == 1 then lines[#lines + 1] = b end
     end, label.parent)
-    same(#fills == 1, label.tint[1] == colors.picked[1] and label.tint[3] == colors.picked[3], "its colour and the one of its text"); local thick = label.shade == 1 and label.dark and label.dark[1] == colors.picked[1] and label.shadow[1] < 1 and label.shadow[2] == 0
-    same(label.shade == 0 or thick or false, #fills == 1, "no black shadow on it"); if fills[1] then same(thick or false, ns.Skin.theme == "forever", "bold with the font of the game") elseif ns.Skin.theme then same(label.shadow == nil or label.shadow[2] == -1, true, "its shadow again") end
+    same(#fills == 1, label.tint[1] == colors.picked[1] and label.tint[3] == colors.picked[3], "its colour and the one of its text"); local thick = label.shade == 1 and label.dark and label.dark[1] == colors.picked[1] and label.shadow[1] > 0 and label.shadow[1] < 1 and label.shadow[2] == 0
+    same(label.shade == 0 or thick or false, #fills == 1, "no black shadow on it"); if fills[1] then same(thick or false, ns.Skin.theme == "forever", "bold with the font of the game") elseif ns.Skin.theme then local dark, at = label.dark or { 0, 0, 0 }, label.shadow or { 1, -1 }; same(dark[1] + dark[2] + dark[3], 0, "a black shadow again"); same(ns.Skin.theme ~= "forever" or at[1] == 1 and at[2] == -1, true, "and where it was") end
     if not fills[1] then return false end
     local at, left, right = fills[1], false, false
     for _, b in ipairs(lines) do

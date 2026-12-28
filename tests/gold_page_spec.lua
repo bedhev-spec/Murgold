@@ -86,9 +86,11 @@ do
     local function names() local n = 0; for _, one in ipairs(ns.History.PERIODS) do if has(C.plain(one[2])) then n = n + 1 end end return n end
     local function open() C.wait(1); C.press("30 jours"); same(State.menu, true); same(names(), 7) end
     same(names(), 1, "closed"); open(); same(select(3, C.find("30 jours")).tint[1], ns.Skin.color.picked[1], "the chosen one")
+    local text, ground = C.box(select(3, C.find("30 jours"))), 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == ns.Skin.color.rich[1] and w.color[2] == ns.Skin.color.rich[2] then local b = C.box(w); if b[4] > 20 and b[1] < text[1] and b[1] + b[3] > text[1] + text[3] and b[2] < text[2] and b[2] + b[4] > text[2] + text[4] then ground = ground + 1 end end end, select(3, C.find("30 jours")).parent); same(ground, 1, "the ground of the chosen one")
     C.click(C.find("Meilleur donjon")); same(names(), 1, "beside it"); same(page(), "gold"); open(); C.press("30 jours", 2); same(names(), 1, "the button")
     open(); C.escape(); assert(MurgoldWindow:IsShown()); same(names(), 1, "Escape"); C.escape(); assert(not MurgoldWindow:IsShown(), "the second one closes the window"); ns.open()
     open(); C.press("Mon or"); same(names(), 1, "its own page"); open(); C.press("Donjons"); C.press("Mon or"); same(names(), 1, "another page")
+    open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); assert(not MurgoldWindow:IsShown(), "the cross closes the window at once"); ns.open(); same(names(), 1)
     -- The second click of a double click on a name does not open the farm that was under it
     open(); local x, y = C.find("1 an"); C.click(x, y); C.click(x, y); same(MurgoldDB.period, "year"); same(page(), "gold"); T.period("30 jours"); C.wait(1)
     -- It stays open while time passes, and nothing new is made when it opens again

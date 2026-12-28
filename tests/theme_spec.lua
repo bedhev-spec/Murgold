@@ -209,6 +209,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
 end
 -- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
 MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
+-- The bold of the chosen name goes with the choice, and the other one gets its shadow back
+C.wait(1); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu")))); C.press("Par lieu"); assert(T.picked(select(3, C.find("Par lieu"))) and not T.picked(select(3, C.find("Par date")))); C.wait(1); C.press("Par date"); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu"))))
 for _, name in ipairs({ "Résumé", "Butin" }) do
     local b = select(3, C.find(name)).parent; local ground, art; for _, w in ipairs(b.kids) do if w.color and w.sub == -1 then ground = w elseif tostring(w.atlas):find("Options_Tab") then art = art or w end end
     assert(ground.color[4] >= .8 and ground.layer == art.layer, name); local g, t = C.box(ground), C.box(b); assert(g[1] > t[1] and g[1] + g[3] < t[1] + t[3] and g[4] > 15, name)
