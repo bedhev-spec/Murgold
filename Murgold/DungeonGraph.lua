@@ -175,7 +175,7 @@ function DungeonGraph.build(parent)
     b:SetScript("OnClick", function()
         if not State.calm() then return end
         State.showGraph(MurgoldDB.noGraph)
-        if button.frame:IsShown() then Skin.slide(canvas.frame, MurgoldDB.noGraph) end -- the drawing may have turned the page
+        Skin.slide(canvas.frame, MurgoldDB.noGraph)
     end)
     b:Hide() -- until it has a place
     button = Canvas.new(b)
@@ -212,7 +212,7 @@ function DungeonGraph.show(of)
         local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
         local function pick(way) return function()
             MurgoldDB.byFarm = way
-            State.changed()
+            State.set("at", State.at)
         end end
         local room = SIZE.width - (button.width or 0) - 16 - Blocks.choices(c, LEFT, TOP + MIDDLE, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
         local parts = (byFarm and bars or lines)(c, LEFT, TOP + 48, of)

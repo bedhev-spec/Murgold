@@ -39,7 +39,7 @@ local page, version, side, reload, refused
 local function choose(one, value)
     MurgoldDB[one.field], refused = value, false
     if one.done then one.done() end
-    State.changed()
+    State.set("page", "opts")
 end
 
 -- y: the middle of the line, from the top.
@@ -62,7 +62,7 @@ end
 local function reloadButton(card)
     reload = Controls.second(card, 110, 28, L("Reload"), function()
         refused = InCombatLockdown()
-        if refused then return State.changed() end
+        if refused then return State.set("page", "opts") end
         ReloadUI()
     end)
     reload:SetPoint("LEFT", card.about, "RIGHT", 14, 0)

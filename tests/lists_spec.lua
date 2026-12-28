@@ -91,6 +91,8 @@ do
     -- the period of "Mon or", the graph of the dungeons, the search
     begin("Mon or"); C.press("7 j"); same(MurgoldDB.period, "week"); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
     begin("Donjons"); State.showGraph(false); C.wait(3); same(State.page, "places"); same(MurgoldDB.noGraph, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.showGraph(true)
+    begin("Donjons"); C.press("Farm par farm"); C.wait(3); same(State.page, "places"); same(MurgoldDB.byFarm, true); SlashCmdList.MURGOLD("rec"); MurgoldDB.byFarm = nil
+    begin("Réglages"); C.press("Forever"); C.wait(3); same(State.page, "opts"); same(MurgoldDB.theme, "forever"); SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil
     begin("Sessions"); State.search("ses", "z"); C.wait(3); same(State.page, "ses"); same(State.find.ses, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("ses", "")
     begin("Tous les farms"); State.search("all", "z"); C.wait(3); same(State.page, "all"); same(State.find.all, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("all", "")
     begin("Sessions"); State.set("ses", ns.Purse.current()); C.wait(3); same(State.page, "ses"); SlashCmdList.MURGOLD("rec")
