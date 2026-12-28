@@ -46,7 +46,7 @@ print(f'Order of {len(order)} files: ok')
 TEXT = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 LANGUAGES = ('LocaleFr', 'LocaleDe')
 # French on purpose: saved words, the letters of the search and of the fonts.
-FRENCH = {'Read', 'Text', 'Offers', 'Skin'}
+FRENCH = {'Text', 'Offers', 'Skin'}
 
 
 def arguments(source, at):

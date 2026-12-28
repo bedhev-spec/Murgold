@@ -8,7 +8,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
-C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and not has("Choisis .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
+C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 assert(not has("Toutes ses sessions") and not has("Cette session"), "My gold has them"); T.another(); C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 -- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
@@ -111,7 +111,7 @@ C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the sessio
 C.press("Donjons"); C.wait(5); C.press("Start farm"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Start farm")); assert(not bin(), "not a farm in progress")
 C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Start farm") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
 -- Stopped without loot: it is gone, and the page shows another one
-C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms") and not has("Choisis un farm.*"))
+C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms"))
 -- A question on the screen is not drawn over while the time goes
 bin(); C.wait(2); assert(has("Annuler")); C.escape(); C.escape(); assert(not MurgoldWindow:IsShown()); ns.open(); assert(not has("Annuler"))
 -- Closed with the button while the large graph is open: closed at once, and small at the next opening
@@ -160,4 +160,5 @@ for _, back in ipairs({ 300, 3000, 7200 }) do
     C.escape(); C.escape(); C.clock = C.clock + back
 end
 
+assert(tostring(MurgoldMinimapButton.kids[1].file):find("Media\\Minimap$"), "a picture of its own")
 print("ok")

@@ -126,7 +126,6 @@ function R:SetShown(on)
 end
 function R:Show() self:SetShown(true) end
 function R:Hide() self:SetShown(false) end
-function R:GetParent() return self.parent end
 function R:SetParent(parent)
     for i, kid in ipairs(self.parent.kids) do if kid == self then table.remove(self.parent.kids, i) break end end
     self.parent = parent; parent.kids[#parent.kids + 1] = self
@@ -151,7 +150,6 @@ function T:SetBlendMode(mode) self.blend = mode end
 function T:SetHorizTile() end
 function T:AddMaskTexture(mask) assert(mask.kind == "Texture" and mask.parent == self.parent); self.mask = mask end
 function T:SetVertTile() end
-function T:SetDesaturated() end
 function T:SetSnapToPixelGrid(on) self.snap = on end
 function T:SetTexelSnappingBias(n) self.bias = n end
 local function group(w) w.anim = setmetatable({ plays = 0, owner = w }, metas.Anim); return w.anim end

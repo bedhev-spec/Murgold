@@ -72,7 +72,7 @@ scale(20000); assert(high("2g") > .6 and has("1g")); scale(); assert(high("1g") 
 -- Two bosses close to each other: their names on two rows of the large view
 C.click(left + 100, gy + 60); assert(math.abs(at("Archaedas")[2] - at("Ironaya")[2]) >= 17, "one above the other")
 local wide = select(3, C.find("Réduire")).parent.parent.level
-C.each(function(w) if w.atlas == "Legacy-Tree-Frame-divider-Vertical" then assert(w.parent.level < wide, "no divider over the large graph") end end)
+do local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 1 and w.points.TOP and w.points.BOTTOM and w.parent.parent == MurgoldWindow then n = n + 1; assert(w.parent.level < wide, "no divider over the large graph") end end); same(n, 2) end
 local foot = at("0", 2)[2]; for _, b in ipairs(painted("flag")) do assert(b[2] + b[4] > foot - 20, "a boss line goes down to the axis") end; same(#painted("flag"), 4, "two here, two in the small graph below")
 local drawn, listed_ = 0, ns.List.draw; ns.List.draw = function() drawn = drawn + 1; listed_() end; ns.Window.draw(); same(drawn, 0, "nothing is drawn under the large graph"); press("Réduire"); same(drawn, 1); ns.List.draw = listed_
 -- A long farm: finds at the same place of the graph are one rise

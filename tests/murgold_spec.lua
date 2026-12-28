@@ -6,7 +6,7 @@ local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000,
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
@@ -21,8 +21,6 @@ local function widget(name)
     function w:CreateFontString() local text = widget(); frames[#frames + 1] = text; return text end
     function w:RegisterForDrag(button) self.drag = button end
     function w:GetStringWidth() return 200 end
-    function w:SetChecked(on) self.checked = on end
-    function w:GetChecked() return self.checked end
     function w:SetVertexColor(tint) self.tint = tint end
     return setmetatable(w, { __index = quiet })
 end
