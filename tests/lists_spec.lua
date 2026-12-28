@@ -93,7 +93,7 @@ do
     begin("Donjons"); State.showGraph(false); C.wait(3); same(State.page, "places"); same(MurgoldDB.noGraph, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.showGraph(true)
     begin("Donjons"); C.press("Farm par farm"); C.wait(3); same(State.page, "places"); same(MurgoldDB.byFarm, true); SlashCmdList.MURGOLD("rec"); MurgoldDB.byFarm = nil
     begin("Réglages"); C.press("Forever"); C.wait(3); same(State.page, "opts"); same(MurgoldDB.theme, "forever"); SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil
-    open(runs()); C.press("Réglages"); C.press("Forever"); C.wait(2); local fight = InCombatLockdown; InCombatLockdown = function() return true end; SlashCmdList.MURGOLD("rec"); C.press("Recharger"); C.wait(3); same(State.page, "opts"); InCombatLockdown = fight; SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil -- "Recharger" is refused in a fight
+    open(runs()); C.press("Réglages"); C.press("Forever"); C.wait(2); function InCombatLockdown() return true end; SlashCmdList.MURGOLD("rec"); C.press("Recharger"); C.wait(3); same(State.page, "opts"); function InCombatLockdown() return false end; SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil -- "Recharger" is refused in a fight
     begin("Sessions"); State.search("ses", "z"); C.wait(3); same(State.page, "ses"); same(State.find.ses, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("ses", "")
     begin("Tous les farms"); State.search("all", "z"); C.wait(3); same(State.page, "all"); same(State.find.all, "z"); SlashCmdList.MURGOLD("rec"); C.wait(1); State.search("all", "")
     begin("Sessions"); State.set("ses", ns.Purse.current()); C.wait(3); same(State.page, "ses"); SlashCmdList.MURGOLD("rec")
