@@ -41,20 +41,22 @@ field():SetFocus(); State.set("ses", ns.Purse.current()); same(C.focus, nil)
 
 -- A session opened from elsewhere brings its side and its page
 State.set("ses", MurgoldDB.sessions[1]); same(lit(), "Thrall"); same(State.at, 2); State.set("ses", MurgoldDB.sessions[2]); same(lit(), when(MurgoldDB.sessions[2])); same(State.at, 2)
-State.set("ses", MurgoldDB.sessions[19]); local x, y = C.find(when(MurgoldDB.sessions[17]) .. " · 30 min", 2); if not x then x, y = C.find(when(MurgoldDB.sessions[17]) .. " · 30 min") end; C.click(x, y); same(State.ses, MurgoldDB.sessions[17]); same(lit(), "Jaina")
+State.set("ses", MurgoldDB.sessions[19]); local x, y = C.find(when(MurgoldDB.sessions[17]) .. " · 30 min", 2); C.click(x, y); same(State.ses, MurgoldDB.sessions[17]); same(lit(), "Jaina")
 
 -- A delete goes on with the newest one of the same side
 C.press(OTHERS); State.set("ses", MurgoldDB.sessions[17]); delete(); same(State.ses, MurgoldDB.sessions[18]); same(State.ses.guid, "Player-2"); assert(has("9 sessions"))
 C.press(MINE); C.press(when(MurgoldDB.sessions[16])); delete(); same(State.ses, ns.Purse.current()); assert(has("10 sessions"))
+C.press("›"); C.press(when(MurgoldDB.sessions[2])); same(State.at, 2); delete(); same(State.at, 1); same(lit(), "Maintenant")
 -- The last one of the others: back to this character, without the switch and without the search that found it
 open(nil, session(30, "Rexxar Mok'Nathal", ME), session(20, "Jaina", "Player-2")); C.press(OTHERS); field():SetText("jaina"); delete()
 same(State.ses, ns.Purse.current()); assert(has("2 sessions") and not has(MINE) and not has(OTHERS) and has("Personnage") and not has("Tous les personnages")); same(names(), "Rexxar Mok'Nathal|Rexxar Mok'Nathal"); same(field():GetText(), "")
 
 -- One character alone: no switch, and the list as ever
-open(nil, session(30, "Rexxar Mok'Nathal", ME)); assert(not has(MINE) and has("Personnage") and field()); same(names(), "Rexxar Mok'Nathal|Rexxar Mok'Nathal"); State.turn("others"); same(State.ses, ns.Purse.current()); assert(has("2 sessions"))
+open(nil, session(30, "Rexxar Mok'Nathal", ME)); assert(not has(MINE) and has("Personnage") and field()); same(names(), "Rexxar Mok'Nathal|Rexxar Mok'Nathal"); State.set("sesTab", "days"); State.turn("others"); same(State.ses, ns.Purse.current()); same(State.sesTab, "days", "nothing to turn to"); assert(has("2 sessions"))
 
 -- All characters: the list keeps its side; the other side closes it, as a click on a session does
 open(nil, crowd()); C.press("Tous les personnages"); assert(State.all and has("11 sessions") and has(MINE)); same(lit(), ""); C.press(OTHERS); same(State.all, false); same(State.ses, MurgoldDB.sessions[19]); C.wait(1); C.press("Tous les personnages"); assert(has("10 sessions")); C.wait(1); C.press("Revenir à la session"); same(State.ses, MurgoldDB.sessions[19])
+C.wait(1); C.press("Tous les personnages"); same(lit(), ""); C.press("Thrall"); same(State.all, false); same(lit(), "Thrall"); State.set("ses", MurgoldDB.sessions[19])
 -- The side stays over another page, the large graph and a closed window
 C.press("Tous les farms"); C.press("Sessions"); assert(has("10 sessions")); State.grow(); C.escape(); assert(has("10 sessions")); C.escape(); ns.open(); assert(has("10 sessions")); same(lit(), "Jaina")
 
