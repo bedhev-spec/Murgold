@@ -92,8 +92,8 @@ end
 local KINDS = { ses = SESSIONS, mobs = ENEMIES, places = DUNGEONS } -- the other pages are farms
 function List.draw()
     local kind = KINDS[State.page] or FARMS
-    local list, order = kind.all(), kind.order and State[kind.order]
-    local per, side = State.per(), State.page == "ses" and State.side() or nil
+    local list, side = kind.all()
+    local per, order = State.per(), kind.order and State[kind.order]
     local pages = math.max(1, math.ceil(#list / per))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)

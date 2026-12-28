@@ -56,9 +56,9 @@ local function ofSide(side)
     for _, of in ipairs(list) do if mine(of) == (side == "mine") then some[#some + 1] = of end end
     return some
 end
-function State.sessions()
+function State.sessions() -- and their side
     local side = State.side()
-    return side == "mine" and ofSide(side) or found("ses", ofSide(side)) -- the search looks for another character
+    return side == "mine" and ofSide(side) or found("ses", ofSide(side)), side -- the search looks for another character
 end
 function State.firstPlace() return State.places()[1] or places()[1] end
 function State.firstSession() return State.sessions()[1] or ofSide(State.side())[1] or Sessions.list()[1] end
