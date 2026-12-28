@@ -1,6 +1,6 @@
 -- The detail of one dungeon: what a farm there usually gives, and the latest ones.
 local _, ns = ...
-local Blocks, State, Dungeons, Run, Text, money = ns.Blocks, ns.State, ns.Dungeons, ns.Run, ns.Text, ns.Prices.money
+local Blocks, State, Dungeons, Farms, Run, Sources, Text, money = ns.Blocks, ns.State, ns.Dungeons, ns.Farms, ns.Run, ns.Sources, ns.Text, ns.Prices.money
 local WIDTH, L, P = ns.Blocks.WIDTH, ns.L, ns.P
 local DungeonPage = {}
 ns.DungeonPage = DungeonPage
@@ -19,16 +19,16 @@ local function notes(of)
         add(L("On average %1 / h, lucky finds included.", money(usual.mean)), L("All the gold of these farms divided by all their time."))
     end
     if of.people > 1 then add(L("Farms of %1 characters, mixed.", of.people)) end
-    if left > 0 then add(P(left, "%1 farm not counted.", "%1 farms not counted."), L("Under 5 minutes, or the price addon was not loaded.")) end
-    if not usual then add(L("It takes a farm of 5 minutes or more, with a price addon.")) end
+    if left > 0 then add(P(left, "%1 farm not counted.", "%1 farms not counted."), Sources.kind() == "ah" and L("Under 5 minutes, or the price addon was not loaded.") or L("Under 5 minutes.")) end
+    if not usual then add(Dungeons.need()) end
     return list
 end
 
 function DungeonPage.figures(c, y)
-    local usual = Dungeons.get(State.place).usual
+    local usual, atAH = Dungeons.get(State.place).usual, Sources.kind() == "ah"
     return Blocks.figures(c, y, {
-        { L("AH per hour"), usual and money(usual.rate) or "—", "text", usual and { L("%1 at vendor"), money(usual.vendor) } },
-        { L("AH per farm"), usual and money(usual.gold) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
+        { Farms.perHour(), usual and money(usual.rate) or "—", "text", usual and atAH and { L("%1 at vendor"), money(usual.vendor) } or nil },
+        { atAH and L("AH per farm") or L("Vendor per farm"), usual and money(usual.gold) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
     })
 end
 
@@ -40,20 +40,20 @@ function DungeonPage.draw(c)
         if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end
         y = y + 18
     end
-    local gave, last, rate, top = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1
-    local unit = gave.priced and L("AH") or L("Vendor")
+    local gave, last, rate, top, kind = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1, Sources.kind()
+    local unit = gave.priced and Farms.unit() or L("Vendor")
     y = Blocks.finds(c, y, L("Best finds here"), unit, gave.items, MOST, L("Nothing found"))
     if #gave.sources > 0 then y = Blocks.title(c, y, L("Best gold sources here"), unit) end
     for i = 1, math.min(#gave.sources, MOST) do y = Blocks.source(c, y, gave.sources[i], gave.sources[1].ah > 0 and gave.sources[i].ah / gave.sources[1].ah or 0) end
-    y = Blocks.title(c, y, L("Latest farms"), L("AH per hour"))
+    y = Blocks.title(c, y, L("Latest farms"), Farms.perHour())
     for i = 1, last do
         local run = of.farms[i]
-        rate[i] = Run.counts(run, "ah") and Run.rate(Run.totals(run).ah, run.seconds) or 0
+        rate[i] = Run.counts(run, kind) and Run.rate(Run.totals(run)[kind], run.seconds) or 0
         top = math.max(top, rate[i])
     end
     for i = 1, last do
         local run = of.farms[i]
-        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run, "ah") and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
+        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run, kind) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
     end
     return y - 2
 end

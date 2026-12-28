@@ -109,7 +109,8 @@ function ENEMIES.row(enemy)
 end
 
 local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeons. Finish a farm in a dungeon to see it here."), order = "placeSort",
-    columns = { {}, { "count", "Farms", 414 }, { "gold", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } } }
+    columns = { {}, { "count", "Farms", 414 }, { "gold", L("AH per farm"), 526 }, { "rate", L("AH per hour"), 646 } },
+    vendor = { {}, { "count", "Farms", 374 }, { "gold", L("Vendor per farm"), 500 }, { "rate", L("Vendor per hour"), 646 } } }
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
     local usual, tint = one.usual, one.few and "muted" or "body"

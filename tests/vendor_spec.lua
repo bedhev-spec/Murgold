@@ -59,4 +59,29 @@ local asked, now = 0, ns.Sources.now; ns.Sources.now = function() asked = asked 
 -- The choice of the player counts at once, in the same frame
 Auctionator = shop; C.wait(1); same(ns.Sources.kind(), "ah"); MurgoldDB.prices = "tsm"; same(ns.Sources.kind(), "vendor"); MurgoldDB.prices = nil; same(ns.Sources.kind(), "ah"); same(C.reported[1], nil)
 
+-- Dungeons: with the addon "Rich" comes first and "Bare" has no amount; without it all have one, at vendor prices, and "Rich" is the last
+local function dungeons()
+    local list = {}; for i = 1, 3 do list[#list + 1] = gave(i, "Rich", "dungeon", 100 - i, 1000 * i, 1); list[#list + 1] = gave(10 + i, "Coins", "dungeon", 80 - i, 9000, 0); list[#list + 1] = gave(20 + i, "Bare", "dungeon", 60 - i, 4000, 1, true) end; return list
+end
+local AT, Dungeons = { Rich = 1, Coins = 2, Bare = 3 }, nil
+for _, theme in ipairs({ "modern", "forever" }) do
+    begin(theme); set(dungeons()); Dungeons = ns.Dungeons; runs = MurgoldDB.runs; addon(true); ns.open("places"); State.placeSort = "rate"; ns.Window.draw()
+    same(rows(), table.concat({ "Rich 3 " .. money(97000) .. " " .. money(97000), "Coins 3 " .. money(9000) .. " " .. money(9000), "Bare 3 — —" }, ", "), theme); State.set("place", ns.Run.spot(runs[AT.Bare])); assert(has("Pas encore de graphique pour ce donjon.") and has("Il faut un farm de 5 min ou plus, avec un addon de prix%.") and has("3 farms non comptés%."))
+    addon(false); same(rows(), table.concat({ "Coins 3 " .. money(9000) .. " " .. money(9000), "Bare 3 " .. money(5000) .. " " .. money(5000), "Rich 3 " .. money(3000) .. " " .. money(3000) }, ", "))
+    assert(has("Vendeur par heure") and has("Vendeur par farm") and not has(".*HV.*", MurgoldWindow), "no word about the auction house"); assert(not has("Pas encore de graphique.*") and not has(".*non comptés?%.") and has("D'après tes 20 derniers farms de chaque donjon, aux prix vendeur%.") and C.find("Farm par farm"))
+    -- The graphs and the finds of a farm with auction prices: at vendor prices too, and back at auction prices with the addon
+    State.set("place", ns.Run.spot(runs[AT.Rich])); local gave_ = Dungeons.gave(State.place); same(gave_.items[1].ah, 6000, "the coins first"); same(gave_.items[2].ah, 3000); same(gave_.sources[1].ah, 9000); same(C.plain(ns.Text.item(gave_.items[2].item)), "Bâton")
+    local function hover() local x, y = C.find("Farm par farm", 1, MurgoldWindow); C.move(x + 300, y + 100); return T.tooltip() end
+    assert(hover():find("Dernier[^|]* = " .. money(4000) .. " | ") and hover():find("Pire[^|]* = " .. money(2000) .. "$"), hover()); C.press("Farm par farm"); assert(hover():find("Vendeur par heure = ", 1, true) and hover():find("Or vendeur = ", 1, true) and not hover():find("HV", 1, true), hover())
+    addon(true); assert(hover():find("HV par heure = ", 1, true) and hover():find("Or (HV) = ", 1, true), hover()); same(Dungeons.gave(State.place).items[1].ah, 285000); same(Dungeons.get(State.place).usual.rate, 97000); same(ns.Run.totals(runs[AT.Rich]).ah, 96000, "the farm itself is as before"); same(C.reported[1], nil)
+end
+-- Too short: the reason does not speak of an addon
+set({ gave(1, "Court", "dungeon", 5, 100, 0, true, { seconds = 200 }) }); addon(false); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); assert(has("Il faut un farm de 5 min ou plus%.") and has("1 farm non compté%."))
+
+-- My gold: the best dungeon and the best farm of the open world, at the prices of now
+begin(); runs = dungeons(); for _, run in ipairs({ gave(40, "Loin", "world", 9, 500, 8), gave(41, "Près", "world", 8, 9500, 0, true) }) do runs[#runs + 1] = run end; for _, run in ipairs(runs) do run.guid = ns.Purse.current().guid end; set(runs)
+local function best() local of = ns.Best.of(ns.Purse.current().guid, 0); return ("%s %d, %s %d"):format(of.dungeon.place, of.dungeon.rate, of.world.run.place, of.world.rate) end
+addon(true); ns.open("gold"); MurgoldDB.period = "year"; ns.Window.draw(); same(best(), "Rich 97000, Loin 760500"); assert(has("estimé aux prix HV") and has("HV par heure.*") and has("Or réel du personnage.*prix HV.*"))
+addon(false); same(best(), "Coins 9000, Près 9500"); assert(has("aux prix vendeur") and has("Vendeur par heure.*") and has(money(9500)) and not has(".*HV.*", MurgoldWindow)); addon(true); same(best(), "Rich 97000, Loin 760500"); same(C.reported[1], nil)
+
 print("ok")

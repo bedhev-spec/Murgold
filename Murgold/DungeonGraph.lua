@@ -1,6 +1,6 @@
 -- The two graphs of the chosen dungeon, under the list, with a button that hides them: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
 local _, ns = ...
-local Skin, Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
+local Skin, Canvas, Plot, Blocks, Run, Farms, Dungeons, Sources, State, Text, money, L = ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.Dungeons, ns.Sources, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -13,22 +13,22 @@ local LEFT, TOP, HIGH, MIDDLE = 14, 339, 23, 12 -- of the button, beside the cho
 
 local canvas, button
 
--- The item that gave the most of a farm: name, auction gold. Nil when it is no more than a quarter of it.
-local function best(run)
+-- The item that gave the most of a farm: name, gold. Nil when it is no more than a quarter of it.
+local function best(run, kind)
     local sum, top, gold = Run.totals(run), nil, 0
     for item, part in pairs(sum.items) do
-        if item > 0 and (part.ah > gold or part.ah == gold and top and item < top) then top, gold = item, part.ah end
+        if item > 0 and (part[kind] > gold or part[kind] == gold and top and item < top) then top, gold = item, part[kind] end
     end
-    if gold > sum.ah / 4 then return Text.item(run.items[top]), gold end
+    if gold > sum[kind] / 4 then return Text.item(run.items[top]), gold end
 end
 
--- The auction gold of a farm over its time, as the points of Plot.steps, and the most it had.
-local function curve(run)
+-- The gold of a farm over its time, as the points of Plot.steps, and the most it had.
+local function curve(run, kind)
     local ev, points, units, gold, peak, last = run.ev, {}, {}, 0, 0, nil
     local pixel = run.seconds / SIZE.width -- one point for each: a long farm has thousands of loots, and the mouse reads them at every move
     for i = 1, #ev, 4 do
         local t, item = ev[i], ev[i + 2]
-        units[item] = units[item] or select(2, Run.value(run, item, 1))
+        units[item] = units[item] or select(kind == "ah" and 2 or 1, Run.value(run, item, 1))
         gold = gold + units[item] * ev[i + 3]
         peak = math.max(peak, gold)
         if not last or t - last >= pixel then
@@ -42,10 +42,10 @@ end
 
 local THIN = { thick = 1, alpha = .38 }
 -- The latest farm, the best and the worst by the gold they gave, and the others behind them.
-local function lines(c, x, y, of)
+local function lines(c, x, y, of, kind)
     local list, top, low, length, high = {}, 1, 1, 1, 100
     for i = 1, math.min(#of.counted, LINES) do
-        local one = curve(of.counted[i])
+        local one = curve(of.counted[i], kind)
         list[i], length, high = one, math.max(length, one.run.seconds), math.max(high, one.peak)
         if one.gold > list[top].gold then top = i end
         if one.gold < list[low].gold then low = i end
@@ -93,7 +93,7 @@ local function lines(c, x, y, of)
     return key
 end
 
-local function bars(c, x, y, of)
+local function bars(c, x, y, of, kind)
     local farms = of.counted
     local count, usual = math.min(#farms, BARS), of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
@@ -102,8 +102,8 @@ local function bars(c, x, y, of)
     local low, good, firsts, side = {}, {}, {}, 0 -- the two parts per hour, and the first one in words
     for i = 1, count do
         local run = at(i)
-        rates[i], names[i] = Run.rate(Run.totals(run).ah, run.seconds), Text.day(run.start)
-        low[i], good[i] = Farms.parts(run)
+        rates[i], names[i] = Run.rate(Run.totals(run)[kind], run.seconds), Text.day(run.start)
+        low[i], good[i] = Farms.parts(run, kind)
         low[i], good[i] = Run.rate(low[i], run.seconds), Run.rate(good[i], run.seconds)
         amounts[i], firsts[i] = whole(rates[i]), whole(low[i])
         top, several = math.max(top, rates[i]), several or run.guid ~= at(1).guid
@@ -149,13 +149,13 @@ local function bars(c, x, y, of)
         local index = math.min(count, math.floor(t) + 1)
         local run = at(index)
         GameTooltip:AddLine(Text.when(run.start))
-        add(L("AH per hour"), money(rates[index]))
+        add(Farms.perHour(), money(rates[index]))
         add(L("Coins, gray and white"), money(low[index]) .. " " .. L("/ h"))
         add(L("Green or better"), money(good[index]) .. " " .. L("/ h"))
-        add(L("Gold (AH)"), money(Run.totals(run).ah))
+        add(kind == "ah" and L("Gold (AH)") or L("Vendor gold"), money(Run.totals(run)[kind]))
         add(L("Length"), Text.duration(run.seconds))
         if several then add(L("Character"), Text.who(run)) end
-        local item, gold = best(run)
+        local item, gold = best(run, kind)
         if item then add(L("Best item"), item .. " " .. money(gold)) end
         return index - .5
     end)
@@ -197,11 +197,11 @@ function DungeonGraph.build(parent)
     canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + 48 + SIZE.height)
 end
 
--- Drawn again only when one of its farms changed: the window draws at each loot. The totals of a farm are a new table after each change in it.
+-- Drawn again only when one of its farms or the kind of price changed: the window draws at each loot. The totals of a farm are a new table after each change in it.
 local drawn = {}
-local function changed(of)
-    local now = { MurgoldDB.byFarm or false }
-    for i = 1, math.min(#of.counted, BARS) do now[i + 1] = Run.totals(of.counted[i]) end
+local function changed(of, kind)
+    local now = { MurgoldDB.byFarm or false, kind }
+    for i = 1, math.min(#of.counted, BARS) do now[i + 2] = Run.totals(of.counted[i]) end
     local same = #now == #drawn
     for i = 1, #now do same = same and now[i] == drawn[i] end
     drawn = now
@@ -211,15 +211,15 @@ end
 -- of: a line of Dungeons, or nil when there is none to show.
 function DungeonGraph.show(of)
     if not canvas then return end -- build failed, and said so
-    local open = of ~= nil and not MurgoldDB.noGraph
+    local open, kind = of ~= nil and not MurgoldDB.noGraph, Sources.kind()
     canvas.frame:SetShown(open) -- hidden at once, also in the middle of a slide
     button.frame:SetShown(of ~= nil)
     if of then Skin.try(drawButton, of) end -- an error in it must not keep the graph of another dungeon on the screen
-    if not open or not changed(of) then return end
+    if not open or not changed(of, kind) then return end
     canvas:draw(function(c)
         if not of.usual then
             c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 107, 14, "text", "CENTER")
-            return c:text(L("It takes a farm of 5 minutes or more, with a price addon."), LEFT + SIZE.width / 2, TOP + 129, 13, "muted", "CENTER")
+            return c:text(Dungeons.need(), LEFT + SIZE.width / 2, TOP + 129, 13, "muted", "CENTER")
         end
         local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
         local function pick(way) return function()
@@ -228,7 +228,7 @@ function DungeonGraph.show(of)
         end end
         local room = SIZE.width - (button.width or 0) - 16 - Blocks.choices(c, LEFT, TOP + MIDDLE, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
         c:rect(LEFT, TOP + 28, SIZE.width, 1, "columnLine", 0)
-        local parts = (byFarm and bars or lines)(c, LEFT, TOP + 48, of)
+        local parts = (byFarm and bars or lines)(c, LEFT, TOP + 48, of, kind)
         for _, part in ipairs(parts) do room = room - math.ceil(Plot.width(part[2], 12)) - 29 end
         local below = room < 0 -- long words, in French and German
         Blocks.key(parts)(c, LEFT + SIZE.width - (below and 0 or (button.width or 0) + 16), TOP + (below and 38 or MIDDLE))

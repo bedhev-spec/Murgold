@@ -1,6 +1,6 @@
 -- The page of the character that is played: what it owns, where its gold comes from and goes, its best farms, and its gold over time.
 local _, ns = ...
-local Skin, Canvas, Graph, Blocks, Plot, State, Purse, History, Best, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.Plot, ns.State, ns.Purse, ns.History, ns.Best, ns.PlaceArt, ns.Text
+local Skin, Canvas, Graph, Blocks, Plot, State, Purse, History, Farms, Best, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.Plot, ns.State, ns.Purse, ns.History, ns.Farms, ns.Best, ns.PlaceArt, ns.Text
 local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
 local GoldPage = {}
 ns.GoldPage = GoldPage
@@ -93,7 +93,7 @@ local function cell(c, y, title, one, none)
     c:outline(x, y, INSIDE, CELL, "rich", 3, .6)
     local gold = c:number(money(one.rate), x + INSIDE - 12, y + 42, 18, "text", "RIGHT")
     c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
-    local unit = c:text(L("AH per hour") .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
+    local unit = c:text(Farms.perHour() .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
     c:text(one.about, x + 12, y + 68, 13, "body", "LEFT", INSIDE - 36 - math.ceil(unit:GetStringWidth()))
     c:area(x, y, INSIDE, CELL, function() if State.calm() then one.click() end end, one.tip)
 end
@@ -101,7 +101,7 @@ end
 local function farms(c, guid, from)
     local x, y, found = RIGHT - CARD, REASONS, Best.of(guid, from)
     Skin.art.box(c, x, y, CARD, 236)
-    heading(c, x, y, L("Best farms"), L("estimated at AH prices"))
+    heading(c, x, y, L("Best farms"), ns.Sources.kind() == "ah" and L("estimated at AH prices") or L("at vendor prices"))
     local one, run = found.dungeon, found.world and found.world.run
     dungeon(c, x + 12, y + 41, one and one.run)
     world(c, x + 12, y + 138, run)

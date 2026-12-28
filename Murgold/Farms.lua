@@ -33,11 +33,11 @@ end
 function Farms.unit() return Sources.kind() == "ah" and L("AH") or L("Vendor") end
 function Farms.perHour() return Sources.kind() == "ah" and L("AH per hour") or L("Vendor per hour") end
 
--- The auction gold in two parts: coins with the gray and white items, then what is green or better, and how many pieces that is.
-function Farms.parts(run)
+-- The gold at a kind of price in two parts: coins with the gray and white items, then what is green or better, and how many pieces that is.
+function Farms.parts(run, kind)
     local base, good, count = 0, 0, 0
     for index, one in pairs(Run.totals(run).items) do
-        if index == 0 or Read.common(run.items[index].link) then base = base + one.ah else good, count = good + one.ah, count + one.count end
+        if index == 0 or Read.common(run.items[index].link) then base = base + one[kind] else good, count = good + one[kind], count + one.count end
     end
     return base, good, count
 end

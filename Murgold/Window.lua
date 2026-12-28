@@ -14,14 +14,15 @@ local CALM = 10 -- seconds between two drawings when only the time passed
 local win, foot
 
 local function footText()
-    if State.page == "gold" then return L("The real gold of the character you play. Best farms: AH prices, 5% cut deducted.") end
+    local atAH = ns.Sources.kind() == "ah"
+    if State.page == "gold" then return atAH and L("The real gold of the character you play. Best farms: AH prices, 5% cut deducted.") or L("The real gold of the character you play. Best farms: vendor prices.") end
     if State.page == "ses" and State.all then return L("The real gold of all your characters, together.") end
     if State.page == "ses" then return L("The character's real gold, from login to logout.") end
     if State.page == "opts" then return L("The same settings for all your characters.") end
     if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
-    if State.dungeons() then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
+    if State.dungeons() then return atAH and L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) or L("From your last %1 farms in each dungeon, at vendor prices.", ns.Run.RECENT) end
     if not State.run then return "" end
-    if not Farms.priced(State.run) then return ns.Sources.kind() == "ah" and L("The price addon was not loaded: gold at vendor only.") or L("The price addon is not loaded: farms are compared at vendor prices.") end
+    if not Farms.priced(State.run) then return atAH and L("The price addon was not loaded: gold at vendor only.") or L("The price addon is not loaded: farms are compared at vendor prices.") end
     local other = State.run.source and ns.Sources.of(State.run) -- not Auctionator
     if State.run == State.live then return other and L("Current AH prices (%1), fixed at Stop farm. 5% cut deducted.", other.name) or L("Current AH prices, fixed at Stop farm. 5% cut deducted.") end
     if other then return L("AH prices from %1 (%2), fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop), other.name) end
