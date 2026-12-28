@@ -4,7 +4,7 @@
 
 Hat sich dein letzter Besuch in Zul'Farrak gelohnt, oder hast du 50 Minuten lang nur für Reparaturen gearbeitet? Murgold zeichnet deine Farms in World of Warcraft: Forever auf und sagt dir, was sie eingebracht haben, zu Preisen des Auktionshauses und beim Händler. Außerdem verfolgt es dein Gold vom Login bis zum Logout. So siehst du, woher es kommt und wohin es geht.
 
-Das ist eine frühe Version. Ein Teil wurde im Spiel getestet, der Rest nur in einem simulierten Client. Das Addon ist auf Englisch, Französisch und Deutsch: Es folgt der Sprache deines Spiels, und in jeder anderen Sprache erscheint es auf Englisch.
+Das ist eine frühe Version, im Spiel getestet. Das Addon ist auf Englisch, Französisch und Deutsch: Es folgt der Sprache deines Spiels, und in jeder anderen Sprache erscheint es auf Englisch.
 
 ## Installation
 
@@ -44,7 +44,7 @@ Beide Seiten listen auf, was du **im Auktionshaus verkauft** hast, nach Gegensta
 - **Entzaubern**, der dritte Reiter einer Farm, zeigt für jede Waffe und Rüstung ab grüner Qualität den Preis im Auktionshaus, den Preis beim Händler und was das Entzaubern bringen könnte. **Chancen ansehen** öffnet die Einzelheiten. Entzaubern ist eine Wette und zählt deshalb nie zum Gold einer Farm. Den Reiter gibt es nur bei Farms, die mit einem Preis-Addon aufgezeichnet wurden. Es funktioniert mit jedem Preis-Addon: Die Materialien haben die Preise des Addons, das diese Farm nutzt. Bei epischen Gegenständen beginnt das ab Gegenstandsstufe 40. Ein epischer Gegenstand ab Gegenstandsstufe 56 gibt auf Forever möglicherweise keinen Kristall: Murgold zeigt den Wert, empfiehlt es aber nie. Ein goldener Punkt auf dem Reiter zeigt, dass sich das Entzaubern bei mindestens einem Gegenstand lohnen könnte. Er pulsiert nicht mehr, sobald du den Reiter geöffnet hast.
 - In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast, und deine besten Funde.
 - **Dungeons** stellt den Dungeon mit dem meisten Gold pro Stunde an den Anfang. Solo-Farms und Farms in einer Gruppe werden getrennt gezählt, und jeder Flügel des Scharlachroten Klosters hat eine eigene Zeile. Unter der Liste vergleicht ein Diagramm die Farms des gewählten Dungeons: das Gold im Lauf der letzten zehn oder das Gold pro Stunde jeder der letzten 40, genauso geteilt. **Ausblenden** entfernt das Diagramm, dann passen doppelt so viele Dungeons auf die Seite. **Nach Datum** listet stattdessen jede Farm in einem Dungeon auf.
-- Auf der Seite eines Dungeons vergleicht **Hat dich ein Buff schneller gemacht?** die übliche Dauer deiner letzten Farms dort mit und ohne einen Buff, sobald es 3 mit und 3 ohne gibt. Das ist nur ein Hinweis: Auch deine Stufe und Ausrüstung ändern sich. Buffs werden ab Murgold 1.1 notiert, ältere Farms bleiben außen vor.
+- Auf der Seite eines Dungeons vergleicht **Hat dich ein Buff schneller gemacht?** die übliche Dauer deiner letzten Farms dort mit und ohne einen Buff, sobald es 3 mit und 3 ohne gibt. Das ist nur ein Hinweis: Auch deine Stufe und Ausrüstung ändern sich. Farms aus der Zeit, bevor Murgold Buffs notierte, bleiben außen vor.
 - **Gegner** listet alle Gegner auf, die du geplündert hast, mit ihrem Gold und ab 10 Leichen auch dem Gold pro Leiche.
 
 Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der Beute einer Farm auf einen Gegenstand mit Auktionspreis, um ihn zum Händlerpreis zu zählen, und klicke noch einmal, um das rückgängig zu machen. Der Papierkorb löscht eine beendete Farm oder Session, nachdem du es bestätigt hast.
