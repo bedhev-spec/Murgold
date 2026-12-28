@@ -135,6 +135,12 @@ end
 -- Drawn again and again, folded, by place: nothing new is made
 do local function round() for _, page in ipairs({ "Tous les farms", "Monde ouvert", "Donjons", "Sessions" }) do C.press(page); if page ~= "Sessions" then C.wait(1); C.press("Par lieu"); C.wait(1); C.press("Par date") end end; State.fold("hour"); State.fold("hour"); C.wait(2) end; open(runs()); round(); round(); local made = C.made; for _ = 1, 4 do round() end; same(C.made, made) end
 same(#C.reported, 0)
+-- Without sections too, the first row stays free of the line under the names of the columns
+for _, name in ipairs({ "Ennemis", "Donjons" }) do
+    open({ farm(1, "Uldaman", "dungeon", 20, 3600), farm(2, "Tanaris", "world", 10, 3600) }); C.press(name); if name == "Donjons" then C.wait(1); C.press("Par lieu") end
+    local under, first; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w.w == 658 then under = math.min(under or 1e9, C.box(w)[2]) elseif w.cells then first = math.min(first or 1e9, C.box(w)[2]) end end, MurgoldWindow)
+    same(first - under - 1, 2, name)
+end
 -- A line that cannot be drawn leaves both arrows as they were: the pages still end at the first one
 do
     local runs = {}; for i = 1, 30 do runs[i] = farm(i, "Uldaman", "dungeon", 12 * (31 - i), 3600) end
