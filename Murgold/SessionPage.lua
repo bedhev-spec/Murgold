@@ -77,9 +77,9 @@ local function sold(c, y, total, most, list)
     return y
 end
 
--- The result over some seconds, with what it makes per hour.
-local function result(net, seconds)
-    local rate = Run.rate(net, seconds)
+-- The result over some seconds, with what it makes per hour. gap: the part of it that came between the sessions, in no time.
+local function result(net, seconds, gap)
+    local rate = Run.rate(net - (gap or 0), seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
     return { L("Result"), signed(net), net < 0 and "down" or "up", { L("%1 per hour"), perHour, why } }
 end
@@ -122,7 +122,7 @@ end
 function SessionPage.figures(c, y)
     if State.long() then
         local of, now = State.history, Purse.current()
-        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open) })
+        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds, (of.earned.gap or 0) - (of.spent.gap or 0)), owned(State.all or now and now.guid == State.ses.guid, of.close, of.open) })
     end
     local of = State.ses
     local earned, spent = Purse.totals(of)

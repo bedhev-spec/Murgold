@@ -35,7 +35,9 @@ function Sessions.several()
     return false
 end
 
+Sessions.deleted = 0 -- how many, for what is kept from them
 function Sessions.delete(of)
+    Sessions.deleted = Sessions.deleted + 1
     for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
 end

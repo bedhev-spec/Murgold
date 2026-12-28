@@ -89,7 +89,7 @@ local asked, numbers = 0, ns.Farms.numbers; ns.Farms.numbers = function(run) ask
 press("Tous les farms"); assert(asked < 14, asked); ns.Farms.numbers = numbers
 
 -- Sessions: colours, a graph that crosses zero, farms of that character and time only
-MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = 100000, to = 60000, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
+MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = ns.Purse.current().from + 40000, to = ns.Purse.current().from, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
 MurgoldDB.open["Player-9"] = { rules = 1, guid = "Player-9", who = "Vide", start = start, stop = start + 5, days = {}, gold = {} }
 local function during(id, place, from, to, guid) return farm(id, place, "world", 0, 60, { guid = guid or "Player-1", start = start + from * HOUR, seconds = (to - from) * HOUR, clock = { 0, start + from * HOUR } }) end
 MurgoldDB.runs = { during(1, "Avant", -42, -39), during(2, "Dedans", -36, -35), during(3, "Après", -31, -28), during(4, "Autre", -36, -35, "Player-2") }

@@ -24,7 +24,7 @@ MurgoldDB.runs = {
     farm(7, "Tanaris", "world", 60, 3600, { ev = { 60, 1, 0, 40000 } }), farm(8, "Tanaris", "world", 50, 7200, { party = { [1] = 10, [5] = 7190 } }), farm(9, "Gnomeregan", "dungeon", 40, 3600, { who = "Jaina", guid = "Player-2" }),
 }
 local function day(ago) return tonumber(date("%Y%m%d", start - ago * HOUR)) end
-MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = start - 91 * HOUR, stop = start - 88 * HOUR, from = 100000, to = 90000, gold = { 600, 20000, 7200, -10000 },
+MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = start - 91 * HOUR, stop = start - 88 * HOUR, from = GetMoney() + 10000, to = GetMoney(), gold = { 600, 20000, 7200, -10000 },
     days = { [day(91)] = { earned = { loot = 20000 }, spent = { repair = 25000, flight = 5000 } } } } }
 MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = start - 41 * HOUR, stop = start - 38 * HOUR, from = 0, to = 50000, gold = { 60, 50000 }, days = { [day(41)] = { earned = { auction = 50000 }, spent = {} } } }
 MurgoldDB.open["Player-1"] = nil

@@ -169,7 +169,7 @@ function State.settle()
     end
     State.ses = State.ses or State.firstSession()
     State.all = State.all and Sessions.several() -- the last session of the others was deleted
-    if State.page == "ses" and State.long() and State.ses then State.history = History.read(not State.all and State.ses or nil, State.span) end
+    if State.page == "ses" and State.long() and State.ses then State.history = History.of(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
         local best = State.mobs()[1]
         State.mob = best and best.npc

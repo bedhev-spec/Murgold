@@ -85,6 +85,11 @@ end
 -- At logout nothing can wait.
 function Reasons.flush() settle(true) end
 function Reasons.waiting() return #changes > 0 end
+function Reasons.pending() -- their gold
+    local sum = 0
+    for _, change in ipairs(changes) do sum = sum + change.amount end
+    return sum
+end
 
 local windows = {}
 for kind, reason in pairs({ Merchant = "merchant", MailInfo = "mail", Auctioneer = "auction", TaxiNode = "flight", Trainer = "trainer",

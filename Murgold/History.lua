@@ -1,100 +1,132 @@
 -- The gold of one character, or of all, over a longer time: what they owned, what came and went, and why.
 local _, ns = ...
-local Purse, Sessions, Text = ns.Purse, ns.Sessions, ns.Text
+local Purse, Reasons, Sessions, Text = ns.Purse, ns.Reasons, ns.Sessions, ns.Text
 local History = {}
 ns.History = History
 
 local DAY = 86400
 History.SHORT = 2 * DAY -- a history this short shows hours
 History.SPANS = { { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "year", ns.L("1 year") }, { "all", ns.L("All") } } -- as State.span has it, and as shown
+local BACK = { week = { 0, 6 }, half = { 0, 14 }, month = { 0, 29 }, quarter = { 0, 90 }, six = { 6, 0 }, year = { 12, 0 } } -- months and days before today
 
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end
+local function keyOf(at) return tonumber(date("%Y%m%d", at)) end
 
--- The bars, oldest first: { at, key, up, down }, one per day, week or month. key: its first day, as in the days of a session.
+-- The bars, oldest first: { at, key, up, down }, one per day, week or month. key: its first day, as in the days of a session. Then their unit,
+-- and the noon of the first day of the period: the first week or month may have begun before it.
 -- first: where the history starts, so a long span over a young save still has bars that say something.
 local function bars(span, first)
-    local now, from = date("*t"), date("*t", first)
+    local now, from, back = date("*t"), date("*t", first), BACK[span]
     local start = noon(from.year, from.month, from.day)
-    if span == "month" then start = math.max(start, noon(now.year, now.month, now.day - 29))
-    elseif span == "quarter" then start = math.max(start, noon(now.year, now.month, now.day - 90))
-    elseif span == "year" then start = math.max(start, noon(now.year, now.month - 11, 1)) end
+    if back then start = math.max(start, noon(now.year, now.month - back[1], now.day - back[2])) end
     local days = math.floor((noon(now.year, now.month, now.day) - start) / DAY + .5) + 1
     local list, unit, count = {}, "day", days
-    if days > 182 then
+    if days > 185 then -- six months are weeks
         from = date("*t", start)
         unit, count = "month", (now.year - from.year) * 12 + now.month - from.month + 1
     elseif days > 31 then unit, count = "week", math.ceil(days / 7) end
-    for back = count - 1, 0, -1 do
+    for ago = count - 1, 0, -1 do
         local at
-        if unit == "month" then at = noon(now.year, now.month - back, 1) else at = noon(now.year, now.month, now.day - (unit == "week" and 7 * back + 6 or back)) end
-        list[#list + 1] = { at = at, key = tonumber(date("%Y%m%d", at)), up = 0, down = 0 }
+        if unit == "month" then at = noon(now.year, now.month - ago, 1) else at = noon(now.year, now.month, now.day - (unit == "week" and 7 * ago + 6 or ago)) end
+        list[#list + 1] = { at = at, key = keyOf(at), up = 0, down = 0 }
     end
-    return list, unit
+    return list, unit, start
 end
 
--- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, length, points: the line of
--- what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it, earned and spent by reason, count and seconds: of its sessions,
+local function add(list, reason, copper) list[reason] = (list[reason] or 0) + copper end
+
+-- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, whole: it is the whole history, length,
+-- points: the line of what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it,
+-- earned and spent by reason, "gap" is the gold that changed between two sessions, count and seconds: of its sessions,
 -- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: all that were read, the newest first }.
+-- open + earned - spent = close. Gold that still waits for its reason is not there yet.
 function History.read(ses, span)
-    local list = {}
-    for _, of in ipairs(Sessions.list()) do if not ses or of.guid == ses.guid then list[#list + 1] = of end end -- newest first
+    local list, order, current = {}, {}, Purse.current()
+    for _, of in ipairs(Sessions.list()) do if not ses or of == ses or ses.guid and of.guid == ses.guid then list[#list + 1] = of end end -- newest first
+    for i = #list, 1, -1 do if list[i] ~= current then order[#order + 1] = list[i] end end
+    if #order < #list then order[#list] = current end -- last, also after a session from a clock that was ahead: its gold is the gold of now
     local now = time()
     local first = math.min(list[#list].start, now) -- the clock of the computer may have been ahead
     local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0, sessions = list }
-    out.bars, out.unit = bars(span, first)
-    local begin = date("*t", out.bars[1].at)
+    local start
+    out.bars, out.unit, start = bars(span, first)
+    local begin, today = date("*t", start), keyOf(start)
     out.from = math.max(first, time({ year = begin.year, month = begin.month, day = begin.day, hour = 0 }))
-    out.length = math.max(now - out.from, 1)
+    out.whole, out.length = out.from == first, math.max(now - out.from, 1)
+
+    local where = {} -- the bar of a day, false before the period
+    local function barOf(key)
+        if where[key] == nil then
+            local index = key >= today and #out.bars or 0
+            while index > 0 and key < out.bars[index].key do index = index - 1 end
+            where[key] = out.bars[index] or false
+        end
+        return where[key]
+    end
+    local function book(bar, up, reason, copper)
+        local side = up and "up" or "down"
+        bar[side] = bar[side] + copper
+        add(up and out.earned or out.spent, reason, copper)
+    end
 
     -- A character counts from the start with the first gold that is known of it: its first session is not a gain.
     -- With all of them, a session whose character the game hides is left out: its gold may already be there.
     local owned, total = {}, 0
     local function known(of) return of.to and (ses or of.guid) and (of.guid or 0) end
-    for i = #list, 1, -1 do
-        local who = known(list[i])
+    for _, of in ipairs(order) do
+        local who = known(of)
         if who and not owned[who] then
-            owned[who] = list[i].from
-            total = total + list[i].from
+            owned[who] = of.from
+            total = total + of.from
         end
     end
     if next(owned) then out.open = total end
     local points = out.points
     local function put(who, at, copper)
-        if copper == owned[who] then return end
-        at = math.min(at, now)
-        total, owned[who] = total + copper - owned[who], copper
-        if at <= out.from then out.open = total else points[#points + 1], points[#points + 2] = at - out.from, total end
-    end
-    local names = {}
-    local where = {} -- the bar of a day, nil before the first
-    for i = #list, 1, -1 do
-        local of = list[i]
-        local who, seconds = known(of), Purse.length(of)
-        local stop = of.start + seconds
-        if who then
-            names[who] = Text.who(of)
-            put(who, of.start, of.from)
-            -- What happened inside a session is only seen in a short history, or when it began before the period.
-            if out.length < History.SHORT or of.start < out.from and stop > out.from then
-                for k = 1, #of.gold, 2 do put(who, of.start + of.gold[k], of.from + of.gold[k + 1]) end
-            end
-            put(who, stop, of.to)
+        local change = copper - owned[who]
+        if change == 0 then return end
+        total, owned[who] = total + change, copper
+        if at <= out.from then
+            out.open = out.open + change
+        else
+            points[#points + 1], points[#points + 2] = math.max(math.min(at, now) - out.from, points[#points - 1] or 0), total
         end
-        if stop >= out.from then
+    end
+    local names, inside = {}, {} -- inside: the characters that already have a session in the period
+    for _, of in ipairs(order) do
+        local who, seconds = known(of), Purse.length(of)
+        local stop, net = of.start + seconds, 0
+        local counts = stop >= out.from
+        if counts then
             out.count, out.seconds = out.count + 1, out.seconds + math.min(seconds, stop - out.from)
             for key, day in pairs(of.days) do
-                local bar = where[key]
-                if bar == nil then
-                    local index = #out.bars
-                    while index > 0 and key < out.bars[index].key do index = index - 1 end
-                    bar = out.bars[index] or false
-                    where[key] = bar
-                end
+                local bar = barOf(key)
                 if bar then
-                    for reason, copper in pairs(day.earned) do bar.up, out.earned[reason] = bar.up + copper, (out.earned[reason] or 0) + copper end
-                    for reason, copper in pairs(day.spent) do bar.down, out.spent[reason] = bar.down + copper, (out.spent[reason] or 0) + copper end
+                    for reason, copper in pairs(day.earned) do net = net + copper book(bar, true, reason, copper) end
+                    for reason, copper in pairs(day.spent) do net = net - copper book(bar, false, reason, copper) end
                 end
             end
+        end
+        if who then
+            names[who] = Text.who(of)
+            local last, from = of == current and of.to - Reasons.pending() or of.to, of.from
+            local over = counts and of.start < out.from -- it began before the period: owned at midnight is what its days since then leave
+            if over then from = last - net end
+            if counts and (inside[who] or not over) then
+                local gap, at = from - owned[who], math.max(of.start, out.from + 1)
+                if gap ~= 0 then book(barOf(keyOf(math.min(at, now))) or out.bars[1], gap > 0, "gap", math.abs(gap)) end
+                put(who, at, from)
+            else
+                put(who, out.from, from)
+            end
+            inside[who] = inside[who] or counts
+            -- What happened inside a session is only seen in a short history, or when it began before the period.
+            if over or out.length < History.SHORT then
+                for k = 1, #of.gold, 2 do
+                    if of.start + of.gold[k] > out.from then put(who, of.start + of.gold[k], of.from + of.gold[k + 1]) end
+                end
+            end
+            put(who, counts and math.max(stop, out.from + 1) or stop, last)
         end
     end
     out.close = out.open and total
@@ -105,4 +137,14 @@ function History.read(ses, span)
         out.owners = owners
     end
     return out
+end
+
+-- The same, read again only when something in it may have changed: the window draws every few seconds, and a year has a thousand sessions.
+local kept, asked
+function History.of(ses, span)
+    local now = Purse.current()
+    local key = table.concat({ span, ses and tostring(ses.guid or ses) or "", tostring(MurgoldDB.sessions), #MurgoldDB.sessions, Sessions.deleted,
+        tostring(now), tostring(now and now.guid), tostring(now and now.to), Reasons.pending(), math.floor(time() / 60) }, " ")
+    if key ~= asked then kept, asked = History.read(ses, span), key end
+    return kept
 end
