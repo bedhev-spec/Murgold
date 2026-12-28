@@ -167,7 +167,7 @@ local function mail(copper, subject, invoice) return { copper = copper, subject 
 inbox = { mail(9700, "x", { "seller", "Essence de feu", "Jaina", 10000, 0, 200, 500, nil, nil, nil, 2 }), mail(4000, "Vente aux enchères réussie : Cuir épais"),
     mail(5000, "salut"), mail(800, "Augmenter l'offre pour Cuir épais"), mail(0, "Vente annulée : Cuir épais.") }
 show(MAIL); TakeInboxMoney(1); wait(1); money(9700); same(news(), "auction+9700")
-local sale = MurgoldDB.sales[1]; same(sale.item, "Essence de feu"); same(sale.count, 2); same(sale.price, 10000); same(sale.deposit, 200); same(sale.cut, 500); same(sale.got, 9700); same(sale.time, time() - 3)
+local sale = MurgoldDB.sales[1]; same(sale.item, "Essence de feu"); same(sale.count, 2); same(sale.price, 10000); same(sale.deposit, 200); same(sale.cut, 500); same(sale.got, 9700); same(sale.guid, me); same(sale.time, time() - 3)
 AutoLootMailItem(2); wait(6); money(4000); same(news(), "auction+4000", "a slow server"); same(MurgoldDB.sales[2].item, "Cuir épais"); same(MurgoldDB.sales[2].got, 4000)
 TakeInboxMoney(3); money(5000); same(news(), "mail+5000"); TakeInboxMoney(4); money(800); same(news(), "mail+800", "a lost bid"); TakeInboxMoney(5); money(-30); same(news(), "mail-30", "postage")
 -- As the client gave it on 26 December 2026: the invoice has every amount and an empty name
@@ -255,9 +255,10 @@ for reloads = 1, 2 do
     for _ = 1, reloads do fire("PLAYER_LOGOUT"); assert(MurgoldDB.unknown); same(open(), before); load_(false); same(MurgoldDB.unknown, nil); money(4) end
     hidden[me] = nil; fire("PLAYER_ENTERING_WORLD", false, false); assert(open() ~= before); same(open().start, began); same(open().to - open().from, 36 + 4 * reloads); same(MurgoldDB.sessions[#MurgoldDB.sessions], before); fire("PLAYER_LOGOUT"); same(MurgoldDB.unknown, nil); load_(false)
 end
-fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(37); fire("PLAYER_LOGOUT"); hidden[me] = nil; load_(true); same(open().from, gold); same(MurgoldDB.unknown, nil); same(open(), ns.Purse.current())
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(37); fire("PLAYER_LOGOUT"); hidden[me] = nil; local lost, many = MurgoldDB.unknown, #MurgoldDB.sessions; load_(true); same(open().from, gold); same(MurgoldDB.unknown, nil); same(open(), ns.Purse.current())
+do local kept = 0; for i = many + 1, #MurgoldDB.sessions do if MurgoldDB.sessions[i] == lost then kept = kept + 1 end end; same(kept, 1, "without a character, but kept"); same(lost.guid, nil); same(lost.to - lost.from, 37) end
 -- The same with the addon turned off for a day in between
-fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(38); fire("PLAYER_LOGOUT"); hidden[me] = nil; now = now + 86400; load_(false); same(open().from, gold); same(MurgoldDB.unknown, nil); money(3); fire("PLAYER_LOGOUT")
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(38); fire("PLAYER_LOGOUT"); hidden[me] = nil; lost = MurgoldDB.unknown; now = now + 86400; load_(false); same(MurgoldDB.sessions[#MurgoldDB.sessions - 1] == lost or MurgoldDB.sessions[#MurgoldDB.sessions] == lost, true); same(open().from, gold); same(MurgoldDB.unknown, nil); money(3); fire("PLAYER_LOGOUT")
 
 -- Another character has its own session; the first one closes at its own next login
 n = #MurgoldDB.sessions; me = "Player-2"; load_(true); same(#MurgoldDB.sessions, n); money(40); wait(3); fire("PLAYER_LOGOUT"); assert(MurgoldDB.open["Player-1"] and MurgoldDB.open["Player-2"]); me = "Player-1"

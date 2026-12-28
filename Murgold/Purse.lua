@@ -28,7 +28,7 @@ function Reasons.book(reason, amount, at, sale)
     add(session.days[key][side], reason, copper)
     Purse.booked = Purse.booked + 1
     if sale then
-        sale.time, sale.got = at, copper
+        sale.time, sale.got, sale.guid = at, copper, session.guid -- whose it is, also when its session is deleted
         MurgoldDB.sales[#MurgoldDB.sales + 1] = sale
     end
 end
@@ -114,6 +114,8 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
             new = true
         end
+        local left = MurgoldDB.unknown
+        if left and left ~= session then pcall(close, left) end -- nobody knows whose it was, but its gold is not lost
         MurgoldDB.unknown = nil
     end
     keep()
