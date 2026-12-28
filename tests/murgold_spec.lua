@@ -62,7 +62,7 @@ function UnitName(unit) return unit == "player" and "Rexxar" or world.targetName
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
 function GetRealZoneText() return world.zone end
-local members, spot, taxi, tick, gear, names = 0, nil, false, nil, {}, 0
+local members, spot, taxi, tick, gear, names, creatures = 0, nil, false, nil, {}, 0, {}
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
 C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function(_, fn) later = fn end }
@@ -95,7 +95,10 @@ C_Item = {
 }
 C_TooltipInfo = { GetInventoryItem = function(_, slot) return { lines = {}, repairCost = gear[slot].cost } end, GetHyperlink = function(text)
     if text:find("^unit:") then names = names + 1 end
-    if text:find("^unit:") then return world.kind == "none" and { lines = { { leftText = "Bandit" } } } or nil end
+    if text:find("^unit:") then -- a corpse of a dungeon is hidden; a made-up creature is not
+        local id = tonumber(text:match("^unit:Creature%-0%-0%-0%-0%-(%d+)%-0000000000$")); local name = id and creatures[id]
+        return name and { lines = { { leftText = name } } } or nil
+    end
     local g = good(text)
     return { lines = { { type = 0 }, { type = 11, price = g[7] or g[3] } } }
 end }
@@ -267,9 +270,9 @@ for n, from in ipairs({ { corpse(94, 1), 1 }, {} }) do
     now = now + 400; kept = total().vendor; open({ { id = 11288, count = 1, from = from } }); close()
     slots = n == 1 and {} or { { id = 4306, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); close(); got(11288); same(total().vendor, kept + 1, "the roll")
 end
--- Area loot asks the name of each corpse once
+-- Area loot asks the name of a kind of creature once
 now, names = now + 400, 0; local many = {}; for n = 1, 9 do many[#many + 1], many[#many + 2] = corpse(95, n), 1 end
-open({ { id = 4306, count = 9, from = many }, { id = 100, count = 9, from = many } }); close(); same(names, 9)
+open({ { id = 4306, count = 9, from = many }, { id = 100, count = 9, from = many } }); close(); same(names, 1)
 
 -- Bosses: both events for one kill, a wipe, and the same boss again later
 fire("ENCOUNTER_END", 594, "Antu'sul", 1, 5, 1); fire("BOSS_KILL", 594, "Antu'sul"); fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); same(#active().boss, 1)
@@ -300,11 +303,15 @@ world.map = 77; now = now + 10; local before77 = active().zones[1446]; tick(); s
 world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor)
 MurgoldDB.active["Player-2"] = nil
 
--- Names: the game in the open world, then the other addons, then the number
+-- Names: the game, then the other addons, then the number
 same(ns.Read.npcName(8127), "Créature #8127")
 BlackthornesFarmer = { FOREVER_NPC_NAMES = { [203139] = "New" }, NPC_NAMES = { [8127] = "Antu'sul EN" } }; same(ns.Read.npcName(203139), "New"); same(ns.Read.npcName(8127), "Antu'sul EN")
 ForeverDungeonJournalDB = { runLogNames = { [8127] = "Antu'sul" } }; same(ns.Read.npcName(8127), "Antu'sul")
-same(ns.Read.npcName(555, corpse(555, 1)), "Bandit"); same(MurgoldDB.npc[555], "Bandit", "learned")
+creatures[555] = "Bandit"; same(ns.Read.npcName(555, corpse(555, 1)), "Bandit"); same(MurgoldDB.npc[555], "Bandit", "learned")
+-- In a dungeon too, and long after the farm. The first answer may be empty or hidden: asked again after 5 seconds, not at each drawing
+names = 0; for _ = 1, 9 do same(ns.Read.npcName(556), "Créature #556") end; same(names, 1); creatures[556] = "secret"; hidden["secret"] = true; now = now + 5; same(ns.Read.npcName(556), "Créature #556")
+creatures[556] = "Trogg"; now = now + 4; same(ns.Read.npcName(556), "Créature #556"); now = now + 1; local past = ns.Read.learned; same(ns.Read.npcName(556), "Trogg"); same(names, 3); same(ns.Read.learned, past + 1, "what is kept of finished farms is worked out again")
+same(ns.Read.npcName(556), "Trogg"); same(names, 3); same(ns.Read.learned, past + 1)
 
 -- Prices: gray and bound items never use the auction house; the tooltip wins; no Auctionator price
 local run = active()
@@ -443,8 +450,8 @@ end
 
 -- A name learned from a corpse shows also in the finished farms; one that is known changes nothing there
 do
-    rec(); local past = ns.Run.past; MurgoldDB.npc[7011] = nil; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Run.past, past + 1)
-    now = now + 5; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Run.past, past + 1); now = now + 5; local class = world.class; world.class = "rare"; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Run.past, past + 2, "a rare"); world.class, MurgoldDB.rare[7011] = class, nil; world.target = nil; now = now + 5; rec(); table.remove(MurgoldDB.runs)
+    rec(); local past = ns.Read.learned; MurgoldDB.npc[7011] = nil; creatures[7011] = "Ogre"; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Read.learned, past + 1)
+    now = now + 5; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, past + 1); now = now + 5; local class = world.class; world.class = "rare"; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, past + 2, "a rare"); world.class, MurgoldDB.rare[7011] = class, nil; world.target = nil; now = now + 5; rec(); table.remove(MurgoldDB.runs)
 end
 -- Auctionator fails at Stop: the prices known so far stay
 local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
