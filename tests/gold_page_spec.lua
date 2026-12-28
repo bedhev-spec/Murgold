@@ -32,7 +32,7 @@ end
 start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same(page(), "gold"); assert(has("Meilleurs farms")); C.press("Donjons"); C.escape(); SlashCmdList.MURGOLD(""); same(page(), "places"); C.escape()
 -- The statement adds up, and every reason is there with its share, on one scale for both sides
 start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
-assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min"))
+assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min")); do local mark; C.each(function(w) if w.kind == "Frame" and w.anim then assert(not mark); mark = w end end, select(3, C.find("Meilleurs farms")).parent); assert(mark.anim:IsPlaying(), "the record mark") end
 assert(has("Le 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
 assert(has("Ventes HV") and has("55 %%") and has("Pièces ramassées") and has("18 %%") and has("Quêtes") and has("< 1 %%") and has("Réparations") and has("100 %%")); assert(not has("99g 00s"), "nothing of another character")
 assert(has("Non enregistré") and has("27 %%"), "gold that changed between two sessions"); C.move(C.find("Non enregistré")); assert(tooltip():find("désactivé", 1, true)); C.move(1, 1)

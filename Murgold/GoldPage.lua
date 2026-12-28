@@ -171,8 +171,7 @@ local function paint(c)
     for i, one in ipairs(History.PERIODS) do list[i] = { one[2], one[1] == span, choose(function() MurgoldDB.period = one[1] end) } end
     Blocks.choices(c, RIGHT, 31, list, true)
     local x = LEFT + 6 + math.ceil(c:text(Text.who(ses), LEFT + 6, 31, 25, "page"):GetStringWidth()) + 16
-    c:glyph("ring", x, 23, 16, "record")
-    c:glyph("dot", x + 4, 27, 8, "record")
+    c:record(x, 23)
     c:text(L("Session in progress · %1", Text.duration(Purse.length(ses))), x + 24, 32, 13, "caption")
     statement(c, of, known)
     local came, went, top = Purse.rows(of.earned, 1), Purse.rows(of.spent, 2), 1
