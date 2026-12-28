@@ -27,10 +27,12 @@ for _, theme in ipairs({ "forever", "modern" }) do
     for _, mark in ipairs({ list, detail }) do
         local b, red = C.box(mark), ns.Skin.color.record; same(b[3], 16); same(b[4], 16); same(#mark.kids, 2)
         for _, part in ipairs(mark.kids) do local p = C.box(part); assert(tostring(part.file):find("Glyphs$")); same(part.tint[1], red[1]); same(part.tint[2], red[2]); same(p[1] + p[3] / 2, b[1] + 8); same(p[2] + p[4] / 2, b[2] + 8) end
-        same(mark.anim.looping, "BOUNCE"); same(mark.anim:IsPlaying(), true); same(mark.anim.plays, 1)
+        same(mark.anim.looping, "BOUNCE"); local fade = mark.anim.fade; same(fade.kind, "Alpha"); same(fade.from, 1); assert(fade.to >= .2 and fade.to <= .5 and fade.seconds >= .8 and fade.seconds <= 2, "discreet"); assert(not mark.mouse, "the row below takes the click"); same(mark.anim:IsPlaying(), true); same(mark.anim.plays, 1)
     end
     same(left("Maintenant", list.parent) - C.box(list)[1], 23); assert(math.abs(left("En cours", detail.parent) - C.box(detail)[1] - 23) < 1)
     local about = select(3, C.find(".* à maintenant .*", 1, detail.parent)); assert(C.box(about)[1] + C.box(about)[3] < C.box(detail)[1])
+
+    same(list.parent.name.w + 35, 322, "a long name ends where the others do"); same(about.w + 4, C.box(detail)[1] - C.box(about)[1])
 
     -- Drawn again and again it goes on, and nothing new is made
     local made = C.made; for _ = 1, 5 do C.wait(10) end; same(list.anim.plays, 1); same(detail.anim.plays, 1); same(C.made, made)
@@ -42,6 +44,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.press("Autres personnages"); a, b = marks(); same(a, nil); same(b, nil); C.press("Ce personnage")
     -- The window closed and opened, the whole interface hidden and shown: it plays, without waiting for a drawing
     C.escape(); same(list.anim:IsPlaying(), false); SlashCmdList.MURGOLD(""); same(list.anim:IsPlaying(), true); same(detail.anim:IsPlaying(), true)
+    -- Escape on the large graph: the window shows itself again while it is being hidden. A drawing later both play
+    State.grow(); C.escape(); assert(MurgoldWindow:IsShown() and not State.big); C.wait(10); same(list.anim:IsPlaying(), true); same(detail.anim:IsPlaying(), true)
     UIParent:Hide(); UIParent:Show(); same(list.anim:IsPlaying(), true); same(detail.anim:IsPlaying(), true)
 
     -- A farm in progress has the same mark, a finished one none
@@ -55,6 +59,8 @@ local canvas = ns.Canvas.new(frame); local mark, icon
 canvas:draw(function(c) mark = c:record(5, 7) end); local b = C.box(mark); same(b[1], 15); same(b[2], 17)
 canvas:draw(function(c) icon = c:glyph("dot", 5, 7, 9, "record") end); assert(icon ~= mark and not icon.anim and not mark:IsShown() and not mark.anim:IsPlaying())
 canvas:draw(function(c) same(c:record(20, 7), mark); c:glyph("dot", 5, 7, 9, "record") end); same(mark.anim:IsPlaying(), true); same(mark.anim.plays, 2); same(C.box(mark)[1], 30)
+-- A client that lets it go on while it is hidden: it is not started again
+mark:Hide(); mark.anim:Play(); local plays = mark.anim.plays; mark:Show(); same(mark.anim.plays, plays)
 
 assert(not C.reported[1], C.reported[1])
 print("ok")

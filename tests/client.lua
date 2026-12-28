@@ -155,8 +155,10 @@ function T:SetTexelSnappingBias(n) self.bias = n end
 local function group(w) w.anim = setmetatable({ plays = 0 }, metas.Anim); return w.anim end
 T.CreateAnimationGroup = group
 local A = kinds.Anim
-for name in ("SetFromAlpha SetToAlpha SetDuration"):gmatch("%a+") do A[name] = function() end end
-function A:CreateAnimation() return setmetatable({}, metas.Anim) end
+function A:CreateAnimation(kind) self.fade = setmetatable({ kind = kind }, metas.Anim); return self.fade end
+function A:SetFromAlpha(a) self.from = a end
+function A:SetToAlpha(a) self.to = a end
+function A:SetDuration(seconds) self.seconds = seconds end
 function A:SetLooping(way) self.looping = way end
 function A:Play() self.playing, self.plays = true, self.plays + 1 end
 function A:IsPlaying() return self.playing or false end

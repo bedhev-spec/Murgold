@@ -95,7 +95,7 @@ C.press("Revenir à la session"); same(State.all, true, "the second click of a d
 -- Who has the gold: the richest first, together what is shown as owned now
 local rich, poor = select(2, C.find("Rexxar Mok'Nathal")), select(2, C.find("Jaina")); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
 C.move(C.find("Revenir à la session")); assert(tooltip():find("Montre à nouveau la session choisie", 1, true)); C.move(1, 1)
--- Back to the session and to the tab it had; a click on a session does it too, on its first tab. Nothing to delete meanwhile.
+-- Back to the session and to the tab it had; the other side of the switch does it too, on the first tab. Nothing to delete meanwhile.
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0)
 C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.press("Autres personnages"); same(State.all, false); same(State.sesTab, "one"); same(State.ses.who, "Jaina"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Revenir à la session"); same(State.ses.who, "Jaina"); same(State.sesTab, "one")
 -- It stays on over another page, a closed window and the large graph; the last session of the others is deleted: no button, nobody else

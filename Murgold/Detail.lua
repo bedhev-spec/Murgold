@@ -114,7 +114,7 @@ function Detail.draw()
             local label = (live or right) and c:text(live and L("In progress") or right, WIDTH, at.about, 13, "body", "RIGHT")
             local width = label and math.ceil(label:GetStringWidth()) or 0
             if live then c:record(WIDTH - width - 23, at.about - 8) end
-            c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - (live and 31 or 24))
+            c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - (live and 27 or 24))
         end
         c:rect(0, at.tabs + 30, WIDTH, 1, "line")
         if compare then
