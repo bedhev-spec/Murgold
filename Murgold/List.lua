@@ -30,6 +30,7 @@ local function fill(index, columns, on, live, name, sub, cells, click)
     local b = rows[index] or row(index)
     b:Select(on)
     b.mark:SetShown(live)
+    if live then b.mark.play() end
     b.name:SetPoint("LEFT", live and 35 or 12, 9)
     b.name:SetWidth(live and 287 or 310)
     b.name:SetText(name)
