@@ -10,7 +10,7 @@ Forever.colors = {
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
     section = "ffd100", option = "ffffff",
     onMain = "ffd100", picked = "1a0f07", frame = "7a6148", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
-    rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
+    rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "5e4d37",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
@@ -76,8 +76,7 @@ function Forever.second(b)
     local plate = b:CreateTexture(nil, "BACKGROUND")
     plate:SetAllPoints(b)
     return function(state)
-        slice(plate, "common-button-tertiary-" .. state, math.min(14, b:GetWidth() / 2), 11) -- the page buttons are smaller than two edges
-        b.text:SetAlpha(state == "disabled" and .45 or 1)
+        slice(plate, "common-button-tertiary-" .. state, 14, 11)
     end
 end
 
@@ -168,7 +167,11 @@ function Forever.tab(b)
     right:SetPoint("BOTTOMRIGHT")
     middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
     middle:SetPoint("TOPRIGHT", right, "TOPLEFT")
+    local ground = b:CreateTexture(nil, "BACKGROUND", nil, -1) -- the art is half clear: a tab is over the picture of a place
+    ground:SetPoint("TOPLEFT", left, 4, -4)
+    ground:SetPoint("BOTTOMRIGHT", right, -4, 0)
     return function(on, over)
+        ns.Skin.fill(ground, "well", on and .92 or .8)
         local kind = on and "Options_Tab_Active_" or "Options_Tab_"
         left:SetAtlas(kind .. "Left", true)
         middle:SetAtlas(kind .. "Middle", true)

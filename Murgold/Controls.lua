@@ -80,7 +80,7 @@ local function button(kind, tint)
     return function(parent, width, height, caption, click)
         local b = CreateFrame("Button", nil, parent)
         b:SetSize(width, height)
-        b.tint, b.text = tint, Skin.label(b, 14, tint)
+        b.text = Skin.label(b, 14, tint)
         b.text:SetPoint("CENTER")
         b.text:SetText(caption)
         b:SetScript("OnClick", click)
@@ -115,6 +115,26 @@ function Controls.square(parent, glyph, tint, click)
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
     look(b, "square", glyph)
+    b:SetScript("OnClick", click)
+    return b
+end
+
+-- Turns a page: flat, as the few choices side by side. sign: "‹" or "›".
+function Controls.arrow(parent, sign, click)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(28, 28)
+    local line, ground = b:CreateTexture(nil, "BACKGROUND", nil, 0), b:CreateTexture(nil, "BACKGROUND", nil, 1)
+    line:SetAllPoints(b)
+    ground:SetPoint("TOPLEFT", 1, -1)
+    ground:SetPoint("BOTTOMRIGHT", -1, 1)
+    Skin.fill(ground, "well")
+    b.text = Skin.label(b, 25, "title")
+    b.text:SetPoint("CENTER", 0, 2)
+    b.text:SetText(sign)
+    states(b, function(state)
+        Skin.fill(line, state == "hover" and "rich" or "frame")
+        b.text:SetAlpha(state == "disabled" and .3 or 1)
+    end)
     b:SetScript("OnClick", click)
     return b
 end

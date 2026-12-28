@@ -172,12 +172,14 @@ function List.draw()
         for index = switch and 2 or 1, #kind.columns do
             local column = kind.columns[index]
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
-            local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
+            local mark = on and 13 or 0 -- room for the arrow
+            local text = c:text(column[2], right and right - mark or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
             local width = text:GetStringWidth()
             if column[1] then
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
                 local back = on and not State.back[kind.order] -- now: a farm that starts before the button goes up changes the order
-                c:area(right and right - width - 16 or 22, 70, width + 20, 24, function() State.order(kind.order, column[1], back) end)
+                c:area(right and right - mark - width - 4 or 22, 70, width + mark + 8, 24, function() -- no wider: the next column is close
+                    State.order(kind.order, column[1], back) end)
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
@@ -231,8 +233,8 @@ function List.build(frame)
     everyone = button(frame, Controls.main, L("All characters"), true, L("The gold earned and spent by all your characters,\ntogether in one place, and how it changed."))
     everyone.back = button(frame, Controls.second, L("Back to the session"), false, L("Shows the session chosen in the list again."))
     Search.build(frame)
-    pager = { next = Controls.second(frame, 22, 22, "›", function() State.set("at", State.at + 1) end), back = Controls.second(frame, 22, 22, "‹", function() State.set("at", State.at - 1) end) }
-    pager.next:SetPoint("BOTTOMRIGHT", -22, 12)
+    pager = { next = Controls.arrow(frame, "›", function() State.set("at", State.at + 1) end), back = Controls.arrow(frame, "‹", function() State.set("at", State.at - 1) end) }
+    pager.next:SetPoint("BOTTOMRIGHT", -14, 9)
     pager.text = Skin.label(frame, 14, "body")
     pager.text:SetPoint("RIGHT", pager.next, "LEFT", -12, 0)
     pager.back:SetPoint("RIGHT", pager.text, "LEFT", -12, 0)

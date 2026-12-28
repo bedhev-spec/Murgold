@@ -53,9 +53,9 @@ end
 -- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height. right: x is where they end.
 -- large: as high as a button. Returns how wide it is.
 function Blocks.choices(c, x, middle, list, right, large)
-    local size, high, widths, all = large and 14 or 13, large and 28 or 21, {}, 1
+    local size, high, widths, all = large and 14 or 13, large and 28 or 23, {}, 1
     for index, one in ipairs(list) do
-        widths[index] = math.ceil(Plot.width(one[1], size, "picked")) + (large and 28 or 16)
+        widths[index] = math.ceil(Plot.width(one[1], size, "picked")) + (large and 28 or 24)
         all = all + widths[index] + 1
     end
     if right then x = x - all end

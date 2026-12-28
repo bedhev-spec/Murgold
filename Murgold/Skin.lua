@@ -44,23 +44,31 @@ function Skin.paint(text, name) return code[name] .. text .. "|r" end
 function Skin.dress(text, size, name)
     local font = Skin.art.font(name, size)
     if text.number then size = size + Skin.art.numbers end
-    if text.size ~= size or text.face ~= font then
+    local changed = text.size ~= size or text.face ~= font
+    if changed then
         text.size, text.face = size, font
         local file, _, flags = text:GetFont()
         local ok, done
         if font then ok, done = pcall(text.SetFont, text, font, size, "") end -- a file it cannot read: false, nothing or an error
         if not (ok and done) then text:SetFont(file, size, flags) end
         if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
-        -- The client draws nothing new for a text that stays the same, also in another font or size.
+    end
+    local bare = name == "picked" -- dark on gold: a black shadow would smear it
+    if bare ~= (text.bare or false) then
+        text.bare, changed = bare, true
+        if font then text:SetShadowColor(0, 0, 0, bare and 0 or 1)
+        else -- the game's font has no bold: its shadow is the same letters again, a little to the right
+            local c = color.picked
+            if bare then text:SetShadowColor(c[1], c[2], c[3], 1) else text:SetShadowColor(0, 0, 0, 1) end
+            text:SetShadowOffset(bare and .8 or 1, bare and 0 or -1)
+        end
+    end
+    if changed then -- the client draws nothing new for a text that stays the same, also in another font or size
         local words = text:GetText()
         if words and words ~= "" then
             text:SetText("")
             text:SetText(words)
         end
-    end
-    if (name == "picked") ~= (text.bare or false) then -- dark on gold: the shadow of the game's font would smear it
-        text.bare = name == "picked"
-        text:SetShadowColor(0, 0, 0, text.bare and 0 or 1)
     end
     text:SetTextColor(unpack(color[name]))
 end

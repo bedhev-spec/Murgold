@@ -183,7 +183,7 @@ function F:SetFont(file, size)
     return true
 end
 function F:SetShadowOffset(x, y) self.shadow = { x, y } end
-function F:SetShadowColor(r, g, b, a) assert(r and g and b); self.shade = a or 1 end
+function F:SetShadowColor(r, g, b, a) assert(r and g and b); self.shade, self.dark = a or 1, { r, g, b } end
 function F:SetText(text)
     text = text and tostring(text) or ""
     if text ~= self.text or text == "" then self.stale = nil end

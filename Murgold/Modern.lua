@@ -44,22 +44,20 @@ end
 -- Rounded, with a line around.
 local function slab(frame) return shape(frame, "LedgerFlatFill", 5, 0), shape(frame, "LedgerFlatEdge", 5, 1) end
 
--- looks: per state { ground or nil for none, line, colour of the text when it is not its own }.
+-- looks: per state { ground, line }.
 local function flat(looks)
     return function(b)
         local ground, line = slab(b)
         return function(state)
             local look = looks[state] or looks.normal
-            ground:SetShown(look[1] ~= nil)
-            if look[1] then tint(ground, look[1]) end
+            tint(ground, look[1])
             tint(line, look[2])
-            b.text:SetTextColor(unpack(look[3] and ns.Skin.rgb(look[3]) or ns.Skin.color[b.tint]))
         end
     end
 end
 Modern.main = flat({ normal = { "b08a68", "8e6c50" }, hover = { "c29a78", "8e6c50" }, pressed = { "a28062", "8e6c50" } })
 Modern.danger = flat({ normal = { "8c3d36", "6e2f2a" }, hover = { "a84c43", "6e2f2a" }, pressed = { "6f302b", "6e2f2a" } })
-Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" }, disabled = { nil, "465055", "889396" } })
+Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" } })
 
 function Modern.field(box)
     local ground, line = slab(box)

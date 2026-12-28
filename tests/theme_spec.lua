@@ -121,7 +121,7 @@ local function ground(b) for _, kid in ipairs(b.kids) do if kid.kind == "Texture
 SlashCmdList.MURGOLD(""); C.press("Tous les farms")
 local start, label = button("Start farm"); same(hex(label.tint), "281b14"); assert(label.file:find("SemiBold")); same(label.shadow[1], 0, "no shadow")
 same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
-local back, text = button("‹"); same(back.enabled, false); same(ground(back).shown, false, "nothing before the first page"); same(hex(text.tint), "889396")
+local back, text = button("‹"); same(back.enabled, false); same(text.alpha, .3, "nothing before the first page"); same(hex(text.tint), "f2eee5")
 ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")
 local box = CreateFrame("Frame", nil, MurgoldWindow); box:SetSize(18, 18); local check = ns.Modern.check(box)
 for _, one in ipairs({ { true, true, "b08a68" }, { true, false, "465055" }, { false, true, "1c2428" }, { false, false, "1c2428" } }) do check(one[1], one[2]); same(hex(ground(box).tint), one[3], "the box of a setting") end; box:Hide()
@@ -207,8 +207,14 @@ for _, theme in ipairs({ "forever", "modern" }) do
     squares[1].scripts.OnMouseDown(squares[1]); same(squares[1].kids[2].atlas, theme == "forever" and "common-button-square-gray-down" or nil, "pressed"); squares[1].scripts.OnMouseUp(squares[1])
     squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
 end
+-- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
+for _, name in ipairs({ "Résumé", "Butin" }) do
+    local b = select(3, C.find(name)).parent; local ground, art; for _, w in ipairs(b.kids) do if w.color and w.sub == -1 then ground = w elseif tostring(w.atlas):find("Options_Tab") then art = art or w end end
+    assert(ground.color[4] >= .8 and ground.layer == art.layer, name); local g, t = C.box(ground), C.box(b); assert(g[1] > t[1] and g[1] + g[3] < t[1] + t[3] and g[4] > 15, name)
+end
 -- The edges of a button in Forever are never wider than the button
-MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms"); local cut = 0
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Réglages"); MurgoldDB.theme = nil; T.ns().State.set("ask", true); local cut = 0
 C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
 -- One that cannot be drawn: its name is there and opens its page
 do
