@@ -76,8 +76,8 @@ end
 -- late: it fails only when it paints, after it was made
 local function broken() error("broken") end
 local function text(words) local at; C.each(function(w) if w.kind == "FontString" and w.text == words then at = at or w end end); return at end
-for _, one in ipairs({ { "art", "panel" }, { "art", "light" }, { "art", "main" }, { "art", "main", "late" }, { "art", "second" }, { "art", "square" }, { "art", "square", "late" }, { "Text", "clock" } }) do for _, theme in ipairs({ "forever", "modern" }) do
-    fresh(); MurgoldDB.theme, MurgoldDB.graph = theme, true; ns.Skin.use(theme); local reported = #C.reported; local home = one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = one[3] and function() return broken end or broken
+for _, one in ipairs({ { "art", "panel" }, { "art", "mark" }, { "art", "main" }, { "art", "main", "late" }, { "art", "second" }, { "art", "square" }, { "art", "square", "late" }, { "Text", "clock" } }) do for _, theme in ipairs({ "forever", "modern" }) do
+    fresh(); MurgoldDB.theme, MurgoldDB.graph = theme, true; ns.Skin.use(theme); local reported = #C.reported; local home = one[2] == "mark" and ns.Skin or one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = one[3] and function() return broken end or broken
     for farm = 1, 2 do
         SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm
         assert(has("Stop farm"), why); loot()

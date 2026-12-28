@@ -226,13 +226,6 @@ function Modern.divider(texture)
     texture:SetWidth(1)
 end
 
-function Modern.light(bar)
-    local dot = bar:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(9, 9)
-    ns.Skin.glyph(dot, "dot", "record")
-    return dot
-end
-
 function Modern.close(b)
     b:SetSize(36, 36)
     b:SetPoint("TOPRIGHT", -12, -18)

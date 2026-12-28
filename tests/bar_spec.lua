@@ -47,6 +47,8 @@ local function widget(parent)
     function w:CreateAnimationGroup() self.blink = widget(); return self.blink end
     function w:CreateAnimation() return widget() end
     function w:Play() self.playing = true end
+    function w:IsPlaying() return self.playing or false end
+    function w:IsVisible() return self.shown and (not parent or parent:IsVisible()) end
     return setmetatable(w, { __index = quiet })
 end
 UIParent = widget()
@@ -121,7 +123,8 @@ loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.tex
 active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; ns.Run.changed(active()); tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}; ns.Run.changed(active())
 local totals, asked = ns.Run.totals, 0; local value = ns.Run.value; ns.Run.value = function(...) asked = asked + 1; return value(...) end; wait(1); local first = asked; wait(1); wait(1); same(asked, first, "added up again only after a change"); ns.Run.value = value
 
-assert(bar().kids[2].blink.playing, "the dot blinks"); bar().kids[2].blink.playing = false
+local function light() for _, kid in ipairs(bar().kids) do if kid.blink then return kid.blink end end end
+assert(light().playing, "the red mark pulses"); light().playing = false
 
 -- Outside a dungeon nothing is offered
 fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
@@ -130,7 +133,7 @@ fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
 click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
 
 -- Record at the door, then a dungeon whose last boss is known
-rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(bar().kids[2].blink.playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
+rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.")

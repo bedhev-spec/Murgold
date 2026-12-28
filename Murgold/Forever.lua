@@ -304,24 +304,6 @@ function Forever.divider(texture)
     texture:SetWidth(12)
 end
 
--- The red light of the farm bar, that breathes.
-function Forever.light(bar)
-    local dot = bar:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(20, 20)
-    dot:SetAtlas("common-radiobutton-dot")
-    dot:SetDesaturated(true)
-    dot:SetVertexColor(unpack(ns.Skin.color.record))
-    local blink = dot:CreateAnimationGroup()
-    local fade = blink:CreateAnimation("Alpha")
-    fade:SetFromAlpha(1)
-    fade:SetToAlpha(.35)
-    fade:SetDuration(.8)
-    blink:SetLooping("BOUNCE")
-    bar:SetScript("OnShow", function() blink:Play() end)
-    blink:Play()
-    return dot
-end
-
 function Forever.close(b)
     b:SetSize(24, 24)
     b:SetPoint("TOPRIGHT", 1, 0)
