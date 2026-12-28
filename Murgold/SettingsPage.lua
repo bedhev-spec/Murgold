@@ -12,11 +12,11 @@ local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
     return L("From a few yards away. Keeps the game's interact key on while checked.")
 end
--- Who tells the prices now: of the farm in progress, or of the next one.
+-- Who tells the prices now: of the farm in progress, or of the next one. Its name comes apart: it is bold.
 local function aboutPrices()
     local run, chosen = ns.Recorder.current(), Sources.chosen()
     local now = run and run.items[1] and Sources.of(run) or Sources.now()
-    if now then return L("Now: %1.", now.name) end
+    if now then return L("Now:"), now.name end
     return chosen and L("%1 is not loaded: no AH prices.", chosen.name) or L("No price addon is loaded.")
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
@@ -144,9 +144,14 @@ function SettingsPage.build(frame)
     side.frame:SetPoint("BOTTOMRIGHT")
 end
 
-local function drawCard(one, about, usable)
+local function drawCard(one, usable, about, strong)
     local card = one.card
     card.about:SetText(about)
+    if strong and not card.strong then
+        card.strong = Skin.label(card, 13, "heading")
+        card.strong:SetPoint("LEFT", card.about, "RIGHT", 5, 0)
+    end
+    if card.strong then card.strong:SetText(strong or "") end
     if not card.check then return end
     card:EnableMouse(usable)
     card.check(not MurgoldDB[one.field] == not one.on, usable)
@@ -180,7 +185,8 @@ function SettingsPage.draw()
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]
-            drawCard(one, type(one.about) == "function" and one.about() or one.about, one.field ~= "nodes" or not Nodes.rival())
+            local usable = one.field ~= "nodes" or not Nodes.rival()
+            if type(one.about) == "function" then drawCard(one, usable, one.about()) else drawCard(one, usable, one.about) end
         end
     end
     for _, b in ipairs(THEME.buttons) do b.paint(MurgoldDB.theme == b.value) end
