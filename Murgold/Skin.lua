@@ -155,6 +155,7 @@ function Skin.slide(frame, away)
         if away then group:SetScript("OnFinished", function() frame:Hide() end) end
         frame[name] = group
     end
+    if frame.leaving then frame.leaving:Stop() end -- its end must not hide what comes back
     frame:Show()
     frame[name]:Play()
 end

@@ -175,12 +175,13 @@ function DungeonGraph.build(parent)
     b:SetScript("OnClick", function()
         if not State.calm() then return end
         State.showGraph(MurgoldDB.noGraph)
-        Skin.slide(canvas.frame, MurgoldDB.noGraph)
+        if button.frame:IsShown() then Skin.slide(canvas.frame, MurgoldDB.noGraph) end -- the drawing may have turned the page
     end)
     b:Hide() -- until it has a place
     button = Canvas.new(b)
     canvas = Canvas.new(CreateFrame("Frame", nil, parent))
     canvas.frame:SetPoint("TOPLEFT")
+    canvas.frame:SetScript("OnHide", function(self) if MurgoldDB.noGraph then self:Hide() end end) -- with the window or the whole interface, in the middle of a slide that then never ends
     canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + 48 + SIZE.height)
 end
 
@@ -199,7 +200,7 @@ end
 function DungeonGraph.show(of)
     if not canvas then return end -- build failed, and said so
     local open = of ~= nil and not MurgoldDB.noGraph
-    canvas.frame:SetShown(open) -- also ends a slide
+    canvas.frame:SetShown(open) -- hidden at once, also in the middle of a slide
     button.frame:SetShown(of ~= nil)
     if of then Skin.try(drawButton, of) end -- an error in it must not keep the graph of another dungeon on the screen
     if not open or not changed(of) then return end

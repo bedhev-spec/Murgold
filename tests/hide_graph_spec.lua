@@ -50,6 +50,9 @@ do
     MurgoldDB = { v = 1 }; C.now = 3500; open(); same(slides(), "0 0"); tap(); assert(graph() and rows() == 8 and has(SHOW), "on its way out"); C.wait(.3); assert(not graph(), "gone")
     tap(); assert(graph() and rows() == 4); C.wait(.3); assert(graph(), "it stays"); same(slides(), "1 1")
     tap(); ns.Window.draw(); assert(not graph(), "drawn meanwhile"); tap(); C.wait(.3); assert(graph(), "an old end hides nothing"); tap(); C.escape(); C.wait(2); ns.open("places"); assert(not graph(), "closed meanwhile"); tap(); C.wait(.3); assert(graph()); same(slides(), "3 3"); same(#C.reported, 0)
+    -- the whole interface hidden in the middle; a click before a late end; a farm that started just before the click
+    tap(); C.wait(.1); UIParent:Hide(); C.wait(1); UIParent:Show(); assert(not graph(), "hidden with the interface"); tap(); C.wait(.3); tap(); local late; C.each(function(w) if w.leaving then late = w end end, MurgoldWindow); State.showGraph(true); ns.Skin.slide(late); if late.leaving.playing then late.leaving.finished() end; assert(graph(), "a late end")
+    C.wait(1); tap(); C.wait(1); local _, b = bar(); SlashCmdList.MURGOLD("rec"); C.click(b[1] + b[3] / 2, b[2] + b[4] / 2); same(State.page, "places"); assert(graph() and rows() == 4); C.wait(1); SlashCmdList.MURGOLD("rec")
 end
 
 -- A dungeon whose farms are too short: shown, it says so and still hides; hidden, the button says so and takes no click. Another dungeon brings it back.
