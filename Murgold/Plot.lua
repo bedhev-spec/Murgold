@@ -126,8 +126,11 @@ end
 local function newHover(frame)
     local f = CreateFrame("Button", nil, frame)
     f.cross = f:CreateTexture(nil, "OVERLAY")
-    f.dots = { f:CreateTexture(nil, "OVERLAY", nil, 1), f:CreateTexture(nil, "OVERLAY", nil, 1) }
-    for _, dot in ipairs(f.dots) do dot:SetSize(9, 9) end
+    f.dots = {} -- as many as a graph has thick lines
+    for i = 1, 3 do
+        f.dots[i] = f:CreateTexture(nil, "OVERLAY", nil, 1)
+        f.dots[i]:SetSize(9, 9)
+    end
     local function clear()
         f:SetScript("OnUpdate", nil)
         f.cross:Hide()
