@@ -357,7 +357,10 @@ do
     local function dagger(now_, cost) return { link = link(200), now = now_, max = 50, cost = cost } end
     now = now + 5; gear[16], gear[17] = dagger(50, 0), dagger(20, 45); rec(); local farm = active()
     for _ = 1, 3 do gear[16], gear[17] = gear[17], gear[16]; fire("PLAYER_EQUIPMENT_CHANGED", 16, false); fire("PLAYER_EQUIPMENT_CHANGED", 17, false); same(farm.repair, 0, "changed hands") end
-    gear[17].now, gear[17].cost = gear[17].now - 1, gear[17].cost + 3; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 3); rec(); gear[16], gear[17] = nil, nil
+    gear[17].now, gear[17].cost = gear[17].now - 1, gear[17].cost + 3; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 3)
+    -- Damage of one piece, its cost not known yet or its own event still to come, then another piece changes: it counts
+    gear[17].now, gear[17].cost = gear[17].now - 1, nil; fire("UPDATE_INVENTORY_DURABILITY"); gear[5] = { link = link(4306), now = 50, max = 50, cost = 0 }; fire("PLAYER_EQUIPMENT_CHANGED", 5, false); gear[17].cost = 13; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 13, "cost known later")
+    gear[17].now, gear[17].cost = gear[17].now - 1, 15; gear[5] = nil; fire("PLAYER_EQUIPMENT_CHANGED", 5, true); same(farm.repair, 15, "before its own event"); rec(); gear[16], gear[17] = nil, nil
 end
 
 -- Stop while a roll is open: the item still goes to that farm, to its corpse, also when the next farm has started. Not what is common, not after five minutes, not twice
