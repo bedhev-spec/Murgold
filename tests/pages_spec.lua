@@ -186,4 +186,8 @@ do
     ns.Plot.drawFlags({ c = c, top = top, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
 end
 
+-- One of two on the second page is deleted: the list goes to the farm that is shown then
+MurgoldDB.runs = {}; for i = 1, 10 do MurgoldDB.runs[i] = farm(i, "G" .. i, "world", 100 - i * 5, 3600, coin) end
+ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("page", "all"); ns.State.order("sort", "date", false); press("›"); same(listed(), "G2 G1"); press("G1"); C.wait(1); bin(); press("Supprimer"); same(ns.State.run.place, "G10"); same(listed(), "G10 G9 G8 G7 G6 G5 G4 G3")
+
 print("ok")
