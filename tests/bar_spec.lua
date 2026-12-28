@@ -5,6 +5,7 @@ local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", 
 
 unpack = unpack or table.unpack -- the game has Lua 5.1
 C_Texture = { GetAtlasInfo = function() return {} end }
+C_AddOns = { IsAddOnLoaded = function() return false end }
 function issecretvalue(v) return hidden[v] == true end
 CallErrorHandler = error
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.

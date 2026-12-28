@@ -191,10 +191,12 @@ local function largest(run, most, bosses, only)
             one.count, one.ah = one.count + count, one.ah + ah
         end
     end
-    table.sort(finds, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.t < b.t end)
+    local large = {} -- before the sorting: a long farm has thousands of finds
+    for _, one in ipairs(finds) do if one.ah > sum.ah * LEAST then large[#large + 1] = one end end
+    table.sort(large, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.t < b.t end)
     local list, seen = {}, {}
-    for _, one in ipairs(finds) do
-        if #list < most and not seen[one.item] and one.ah > sum.ah * LEAST then seen[one.item], list[#list + 1] = true, one end
+    for _, one in ipairs(large) do
+        if #list < most and not seen[one.item] then seen[one.item], list[#list + 1] = true, one end
     end
     return list
 end

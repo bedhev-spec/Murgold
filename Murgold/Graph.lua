@@ -11,9 +11,11 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     local height, big = size.height or 142, size == BIG
     local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
     local least = Run.totals(run).ah * .04 -- smaller finds are never named
+    local own, auction = {}, {} -- of one piece of each item: a long farm has thousands of events, drawn again every 2 s
     for i = 1, #run.ev, 4 do
         local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
-        local atVendor, atAuction = Run.value(run, item, count)
+        if not own[item] then own[item], auction[item] = Run.value(run, item, 1) end
+        local atVendor, atAuction = own[item] * count, auction[item] * count
         a, v = a + atAuction, v + atVendor
         ah[#ah + 1], ah[#ah + 2], vendor[#vendor + 1], vendor[#vendor + 2] = t, a, t, v
         if item > 0 and atAuction > least then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
