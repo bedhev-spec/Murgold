@@ -27,7 +27,7 @@ end
 
 local function field(frame, page, about)
     local box = CreateFrame("EditBox", nil, frame)
-    box:SetSize(220, 30)
+    box:SetSize(page == "ses" and 220 or 300, 30) -- a button stands beside the one of the sessions
     box:SetPoint("TOPRIGHT", RIGHT, -16)
     box:SetAutoFocus(false)
     box:SetMaxLetters(40)

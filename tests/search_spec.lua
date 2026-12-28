@@ -59,14 +59,14 @@ open(nil, function() State.find.places = "ulda" end); State.find.places = "ulda"
 
 -- Its place in both themes: on the title band, clear of the title, the count and the button; gold or copper with the focus
 for _, theme in ipairs({ "forever", "modern" }) do
-    open(theme); local function band(left) local b = C.box(field()); same(b[3], 220); same(b[4], 30); assert(b[1] >= left + 20, theme .. " " .. b[1] .. " " .. left); return b end
-    local count, all = at("12 sessions"), select(3, C.find("Tous les personnages")).parent; local b = band(count[1] + count[3]); all = C.box(all); same(b[1] + b[3] + 10, all[1]); same(b[2], all[2]); same(b[4], all[4])
+    open(theme); local function band(left, wide) local b = C.box(field()); same(b[3], wide); same(b[4], 30); assert(b[1] >= left + 20, theme .. " " .. b[1] .. " " .. left); return b end
+    local count, all = at("12 sessions"), select(3, C.find("Tous les personnages")).parent; local b = band(count[1] + count[3], 220); all = C.box(all); same(b[1] + b[3] + 10, all[1]); same(b[2], all[2]); same(b[4], all[4])
     local hint = at(CHARACTER); assert(hint[1] + hint[3] < b[1] + b[3] - 8, "the hint fits")
-    C.press("Donjons"); local title = select(3, C.find("Donjons", 2)); local d = band(C.box(title)[1] + C.box(title)[3]); same(d[1] + d[3], all[1] + all[3]); same(d[2], b[2])
+    C.press("Donjons"); local title = select(3, C.find("Donjons", 2)); local d = band(C.box(title)[1] + C.box(title)[3], 300); same(d[1] + d[3], all[1] + all[3]); same(d[2], b[2])
     local function gold() local n = 0; for _, kid in ipairs(field().kids) do if kid.kind == "Texture" and (kid.blend == "ADD" and kid.shown or theme == "modern" and tostring(kid.file):find("FlatEdge") and kid.tint[1] > .7) then n = n + 1 end end return n end
     same(gold(), 0); into(); same(gold(), theme == "forever" and 9 or 1); C.key("Escape"); same(gold(), 0)
     if theme == "forever" then -- nine pieces that cover the field once, the corners as in the art
-        local area = 0; for _, kid in ipairs(field().kids) do if tostring(kid.atlas):find("search%-border") and not kid.blend then local p = C.box(kid); area = area + p[3] * p[4]; same(kid.slice, nil); local top, tall = p[2] - d[2], p[4]; same(tall, top == 6 and 18 or 6); assert(math.abs(kid.coord[3] - (top == 0 and 0 or top == 6 and .3 or .7)) < .001 and math.abs(kid.coord[4] - (top == 0 and .3 or top == 6 and .7 or 1)) < .001) end end; same(area, 220 * 30)
+        local area = 0; for _, kid in ipairs(field().kids) do if tostring(kid.atlas):find("search%-border") and not kid.blend then local p = C.box(kid); area = area + p[3] * p[4]; same(kid.slice, nil); local top, tall = p[2] - d[2], p[4]; same(tall, top == 6 and 18 or 6); assert(math.abs(kid.coord[3] - (top == 0 and 0 or top == 6 and .3 or .7)) < .001 and math.abs(kid.coord[4] - (top == 0 and .3 or top == 6 and .7 or 1)) < .001) end end; same(area, 300 * 30)
     end
 end
 -- One character: no button beside it, so it stands at the right
