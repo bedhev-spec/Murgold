@@ -1,6 +1,6 @@
 -- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
-local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
+local Skin, Controls, Canvas, State, Farms, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search, Dungeons, DungeonGraph, Blocks, Sections, Run = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks, ns.Sections, ns.Run
 local Plot = ns.Plot
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
