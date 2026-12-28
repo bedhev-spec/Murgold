@@ -70,7 +70,9 @@ function Plot.times(p)
         for i = 0, math.floor(length / step) do marks[#marks + 1] = i * step / length end
     end
     for _, part in ipairs(marks) do
-        p.c:text(part == 0 and "0" or Text.duration(length * part), p.x(length * part), p.foot, p.size.font, "muted", part == 0 and "LEFT" or part == 1 and "RIGHT" or "CENTER")
+        if part == 0 or length * part >= 60 then -- no "0 min"
+            p.c:text(part == 0 and "0" or Text.duration(length * part), p.x(length * part), p.foot, p.size.font, "muted", part == 0 and "LEFT" or part == 1 and "RIGHT" or "CENTER")
+        end
     end
 end
 

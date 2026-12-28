@@ -72,14 +72,14 @@ same(errors, 0)
 -- The game tells who it is a while after a login in a dungeon; the map of a zone comes late; one farm of the save is damaged
 do
     local real, me = UnitGUID, nil; UnitGUID = function(unit) if unit == "player" and not me then return nil end return real(unit) end
-    start({}); assert(has("Le jeu cache ton personnage ici.*")); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
+    start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
     local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
     C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
     MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 
 -- Nothing yet: a character of this minute
-start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Aucun farm de donjon sur cette période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Enregistré depuis le .*")); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
+start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Aucun farm de donjon sur cette période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Enregistré depuis le .*")); assert(has("16:30") and not C.find("16:30", 2, select(3, C.find("Meilleurs farms")).parent), "the hour once"); C.press("Gagné et dépensé"); assert(has("Pas d'or gagné ni dépensé%.")); C.press("Or au fil du temps"); same(errors, 0)
 -- Its gold is not known, then it is 0
 do
     local real = GetMoney; GetMoney = function() return 0 end; UIParent.kids, C.frames, C.tickers, C.timers, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil; MurgoldDB = { v = 1 }

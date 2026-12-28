@@ -121,7 +121,7 @@ function Graph.gold(c, x, y, of, big)
     p.start, p.id = of.open, "gold"
     local marks, short = big and 8 or 2, of.length < ns.History.SHORT
     if short then
-        marks = math.max(1, math.min(marks, math.floor(of.length / 60))) -- no hour twice
+        marks = math.min(marks, math.floor(of.length / 60)) -- no hour twice
     elseif size.still and of.length < 8 * 86400 then -- one name per day, where it begins
         local first = date("*t", of.from)
         marks = -1
@@ -131,9 +131,10 @@ function Graph.gold(c, x, y, of, big)
         end
     end
     for i = 0, marks do
-        local at = of.from + of.length * i / marks
+        local t = i == 0 and 0 or of.length * i / marks
+        local at = of.from + t
         local text = short and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
-        c:text(text, p.x(of.length * i / marks), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
+        c:text(text, p.x(t), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
     end
     Plot.steps(p, points, 5, function() return "coin" end, size.wash)
     if size == BIG then Plot.tail(p, L("Gold"), money(of.close), p.y(of.close)) end
@@ -161,6 +162,7 @@ function Graph.bars(c, x, y, of, big)
     local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #bars)
     local bar, zero = math.min(big and 20 or 7, (p.right - p.left) / #bars * .75), p.y(0)
     p.thick, p.id = bar + 2, "bars"
+    if Purse.sum(of.earned) + Purse.sum(of.spent) == 0 then c:text(L("No gold earned or spent."), (p.left + p.right) / 2, zero - 16, 13, "muted", "CENTER") end
     local step = math.max(1, math.ceil((#bars - 1) / (big and 10 or 3))) -- between two names
     for i, one in ipairs(bars) do
         local middle = p.x(i - .5)
