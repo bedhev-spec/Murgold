@@ -13,7 +13,7 @@ local function open(theme, more)
     MurgoldDB.runs = {}
     for i, place in ipairs({ "Zul'Farrak", "Zul'Farrak", "Monastère écarlate", "Uldaman", "Scholomance", "Stratholme", "Maraudon", "Gnomeregan", "Mortemines", "Ombrecroc" }) do MurgoldDB.runs[i] = farm(i, place, "dungeon", 100 - i, 3600, { party = i == 2 and { 60, 60, 60 } or { 3600 }, ev = { 60, 1, 0, 1000 * i } }) end
     ns.Run.changed(MurgoldDB.runs); if more then more() end
-    SlashCmdList.MURGOLD("")
+    SlashCmdList.MURGOLD(""); if State.side() then C.press("Autres personnages") end -- the search is on their side
 end
 local function field() local found; C.each(function(w) if w.kind == "EditBox" then assert(not found, "one at a time"); found = w end end); return found end
 local function into(text) local b = C.box(field()); C.click(b[1] + 60, b[2] + 15); if text then C.type(text) end end
@@ -22,17 +22,17 @@ local function names() local list = {}; C.each(function(w) if w.name and w.cells
 local function lens() local b = C.box(field()); return b[1] + b[3] - 15, b[2] + 15 end -- the middle of the cross
 
 -- Sessions: every letter counts, without capitals or accents, anywhere in the name; the count and the pager follow, the detail stays
-open(); assert(has(CHARACTER) and has("13 sessions") and has("1 sur 2")); local chosen = State.ses
-C.press("›"); same(State.at, 2); into("h"); same(State.at, 1, "back on the first page"); assert(not has(CHARACTER) and has("4 sessions"), "Rexxar Mok'Nathal has one too"); C.type("ELE"); same(table.concat(names(), ","), "Hélène Œilnoir,Hélène Œilnoir,Hélène Œilnoir"); assert(has("3 sessions") and has("1 sur 1")); same(State.ses, chosen); assert(has("Tous les personnages"), "it counts everyone")
-C.click(lens()); assert(has("13 sessions")); C.press("›"); into("j"); assert(has("9 sessions") and has("1 sur 2"), "back on the first of two pages"); field():SetText(""); for typed, count in pairs({ ["œil"] = 3, OEIL = 3, ["é"] = 4, ["mok’n"] = 1, ["  jaina "] = 9, ["port"] = 9, [" "] = 13, ["%a"] = 0, ["."] = 0 }) do into(typed); same(#State.sessions(), count, typed); field():SetText("") end
+open(); assert(has(CHARACTER) and has("12 sessions") and has("1 sur 2")); local chosen = State.ses
+C.press("›"); same(State.at, 2); into("h"); same(State.at, 1, "back on the first page"); assert(not has(CHARACTER) and has("3 sessions"), "Rexxar Mok'Nathal is not one of the others"); C.type("ELE"); same(table.concat(names(), ","), "Hélène Œilnoir,Hélène Œilnoir,Hélène Œilnoir"); assert(has("3 sessions") and has("1 sur 1")); same(State.ses, chosen); assert(has("Tous les personnages"), "it counts everyone")
+C.click(lens()); assert(has("12 sessions")); C.press("›"); into("j"); assert(has("9 sessions") and has("1 sur 2"), "back on the first of two pages"); field():SetText(""); for typed, count in pairs({ ["œil"] = 3, OEIL = 3, ["é"] = 3, ["  jaina "] = 9, ["port"] = 9, [" "] = 12, ["%a"] = 0, ["."] = 0 }) do into(typed); same(#State.sessions(), count, typed); field():SetText("") end
 -- Nothing found; the detail and the sessions of everyone are still there
 into("zzz"); assert(has("Aucun personnage trouvé.") and has("0 session") and has("1 sur 1") and #names() == 0); same(State.ses, chosen); assert(has("Résultat")); C.press("Tous les personnages"); assert(State.all and has("Tous les personnages") and has("Aucun personnage trouvé.")); C.wait(1); C.press("Revenir à la session")
 -- Its cross, only when there is something to empty
-into(); local x, y = lens(); C.move(x, y); same(tooltip(), "Effacer la recherche"); C.click(x, y); same(field():GetText(), ""); assert(has("13 sessions") and field():HasFocus() and not has(CHARACTER), "still typing"); same(tooltip(), nil); C.key("Escape"); assert(has(CHARACTER)); C.click(x, y); same(field():HasFocus(), true, "no cross on an empty field")
+into(); local x, y = lens(); C.move(x, y); same(tooltip(), "Effacer la recherche"); C.click(x, y); same(field():GetText(), ""); assert(has("12 sessions") and field():HasFocus() and not has(CHARACTER), "still typing"); same(tooltip(), nil); C.key("Escape"); assert(has(CHARACTER)); C.click(x, y); same(field():HasFocus(), true, "no cross on an empty field")
 
 -- Escape and Enter leave the field and keep the words; the next Escape closes the window, and the words are gone when it opens again
 for _, key in ipairs({ "Escape", "Enter" }) do into("jaina"); C.key(key); same(C.focus, nil); assert(MurgoldWindow:IsShown() and has("9 sessions") and not has(CHARACTER)); field():SetText("") end
-into("jaina"); C.key("Escape"); C.escape(); assert(not MurgoldWindow:IsShown()); SlashCmdList.MURGOLD(""); assert(has("13 sessions") and has(CHARACTER)); same(field():GetText(), ""); field():SetText("jaina"); C.press("Donjons"); C.escape(); SlashCmdList.MURGOLD(""); C.press("Sessions"); same(field():GetText(), ""); assert(has(CHARACTER), "emptied while it was hidden")
+into("jaina"); C.key("Escape"); C.escape(); assert(not MurgoldWindow:IsShown()); SlashCmdList.MURGOLD(""); assert(has("12 sessions") and has(CHARACTER)); same(field():GetText(), ""); field():SetText("jaina"); C.press("Donjons"); C.escape(); SlashCmdList.MURGOLD(""); C.press("Sessions"); same(field():GetText(), ""); assert(has(CHARACTER), "emptied while it was hidden")
 -- A click anywhere else gives the keys back to the game, on a row too: the row is chosen
 into("jaina"); C.press("Jaina Portvaillant"); same(C.focus, nil); same(State.ses.who, "Jaina Portvaillant"); assert(has("9 sessions")); into(); C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); assert(field():HasFocus(), "a click in the field"); C.mouse = { 5, 5 }; C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); same(C.focus, nil, "in the world")
 into(); C.fire("PLAYER_REGEN_DISABLED"); same(C.focus, nil, "a fight, with the mouse on the field"); into(); field().IsMouseOver = function() return "hidden" end; issecretvalue = function(v) return v == "hidden" end; C.fire("GLOBAL_MOUSE_DOWN", "LeftButton"); same(C.focus, nil, "the game hides where the mouse is"); field().IsMouseOver = nil; issecretvalue = function() return false end; same(next(field().events), nil, "it listens only while it has the keys")
@@ -60,7 +60,7 @@ open(nil, function() State.find.places = "ulda" end); State.find.places = "ulda"
 -- Its place in both themes: on the title band, clear of the title, the count and the button; gold or copper with the focus
 for _, theme in ipairs({ "forever", "modern" }) do
     open(theme); local function band(left) local b = C.box(field()); same(b[3], 220); same(b[4], 30); assert(b[1] >= left + 20, theme .. " " .. b[1] .. " " .. left); return b end
-    local count, all = at("13 sessions"), select(3, C.find("Tous les personnages")).parent; local b = band(count[1] + count[3]); all = C.box(all); same(b[1] + b[3] + 10, all[1]); same(b[2], all[2]); same(b[4], all[4])
+    local count, all = at("12 sessions"), select(3, C.find("Tous les personnages")).parent; local b = band(count[1] + count[3]); all = C.box(all); same(b[1] + b[3] + 10, all[1]); same(b[2], all[2]); same(b[4], all[4])
     local hint = at(CHARACTER); assert(hint[1] + hint[3] < b[1] + b[3] - 8, "the hint fits")
     C.press("Donjons"); local title = select(3, C.find("Donjons", 2)); local d = band(C.box(title)[1] + C.box(title)[3]); same(d[1] + d[3], all[1] + all[3]); same(d[2], b[2])
     local function gold() local n = 0; for _, kid in ipairs(field().kids) do if kid.kind == "Texture" and (kid.blend == "ADD" and kid.shown or theme == "modern" and tostring(kid.file):find("FlatEdge") and kid.tint[1] > .7) then n = n + 1 end end return n end
@@ -70,7 +70,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     end
 end
 -- One character: no button beside it, so it stands at the right
-open(nil, function() MurgoldDB.sessions = {} end); local b, w = C.box(field()), C.box(MurgoldWindow); same(b[1] + b[3], w[1] + 6 + 184 + 686 - 20)
+open(nil, function() MurgoldDB.sessions = {} end); local b, w = C.box(field()), C.box(MurgoldWindow); same(b[1] + b[3], w[1] + 6 + 184 + 686 - 20); into("mok’n"); same(#State.sessions(), 1); C.type("z"); assert(has("Aucun personnage trouvé."))
 
 -- Art that the client no longer has: the window opens and the search works
 local info = C_Texture.GetAtlasInfo; C_Texture.GetAtlasInfo = function(name) if not name:find("search") then return info(name) end end

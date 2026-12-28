@@ -1,6 +1,6 @@
 -- What the window shows, and everything the player can choose in it. The other modules read it; the window draws again at each change.
 local _, ns = ...
-local Farms, Dungeons, Enemies, Sessions, History, Recorder, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Text
+local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Purse, ns.Text
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
 local State = { page = "gold", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
@@ -41,9 +41,27 @@ function State.farms(page) return Farms.list(page, State.sort, State.back.sort) 
 function State.mobs() return Enemies.list(State.mobSort, State.back.mobSort) end
 local function places() return Dungeons.list(State.placeSort, State.back.placeSort) end
 function State.places() return found("places", places()) end
-function State.sessions() return found("ses", Sessions.list()) end
+-- Whose sessions the list shows: of the character being played ("mine") or of the others, with a switch between them. Nil when there is no switch: all of them.
+-- It is the side of the chosen session, so the list always has what the detail shows.
+local function mine(of)
+    local now = Purse.current()
+    return of == now or now ~= nil and of.guid ~= nil and of.guid == now.guid
+end
+function State.side()
+    if Sessions.several() then return (not State.ses or mine(State.ses)) and "mine" or "others" end
+end
+local function ofSide(side)
+    local list, some = Sessions.list(), {}
+    if not side then return list end
+    for _, of in ipairs(list) do if mine(of) == (side == "mine") then some[#some + 1] = of end end
+    return some
+end
+function State.sessions()
+    local side = State.side()
+    return side == "mine" and ofSide(side) or found("ses", ofSide(side)) -- the search looks for another character
+end
 function State.firstPlace() return State.places()[1] or places()[1] end
-function State.firstSession() return State.sessions()[1] or Sessions.list()[1] end
+function State.firstSession() return State.sessions()[1] or ofSide(State.side())[1] or Sessions.list()[1] end
 
 function State.search(page, words)
     State.find[page] = words ~= "" and words or nil
@@ -88,6 +106,13 @@ function State.set(field, value)
     end
     State.changed()
 end
+-- The other side of the sessions, from its newest one.
+function State.turn(side)
+    local now = State.side()
+    if not now or now == side then return end -- the second click of a double click
+    State.find.ses = nil
+    State.set("ses", ofSide(side)[1])
+end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
 function State.order(field, key, back)
     State.back[field] = back
@@ -122,8 +147,10 @@ function State.spot()
 end
 function State.delete()
     if State.page == "ses" then
+        local side = State.side()
         Sessions.delete(State.ses)
-        State.ses = nil
+        if side and not State.side() then State.find.ses = nil end -- nobody else is left to look for
+        State.ses = State.firstSession() -- of the same side: that is still the one of the deleted session
     else
         Farms.delete(State.run)
         State.run, State.zone = Farms.newest(State.page), nil
