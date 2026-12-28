@@ -95,7 +95,7 @@ function Plot.steps(p, points, level, paint, wash, look)
     end
     local i = 1
     while points[i] do
-        local x = p.x(points[i])
+        local x = math.max(at, math.min(p.right, p.x(points[i]))) -- the clock of the computer may have been set back meanwhile
         while points[i + 2] and p.x(points[i + 2]) - x < LINE do i = i + 2 end
         local new = points[i + 1]
         if new ~= value and math.abs(p.y(new) - p.y(value)) >= 1 then
