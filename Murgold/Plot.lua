@@ -6,7 +6,7 @@ local Plot = {}
 ns.Plot = Plot
 
 -- Room around the plot, and how many marks it wants on the gold axis. left: at least; the amounts of the axis make their own room, so a small graph starts under its title.
-local SMALL = { width = Skin.SIDE - 33, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
+local SMALL = { width = Skin.SIDE - 38, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = Skin.SIDE + 646, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
 local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing. ground: another colour than "plot". wash: as in Plot.steps, under the line of the gold
 local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 174, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list

@@ -87,7 +87,7 @@ C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); T.anot
 -- The amounts do not scroll with the page, and what explains them still answers
 for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name = "Chef " .. index } end; monastery.seconds = 100; ns.Run.changed(monastery); open(monastery)
 local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 600 then view = w end end, MurgoldWindow)
-local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
+local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; C.wheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
 C.move(C.find("par heure")); assert(T.tooltip():find("5 minutes"), T.tooltip())
 -- In Forever it ends with the ribbon, before the edge of the card
 MurgoldDB.theme = "forever"; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse = {}, {}, {}, {}, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot; ns.open("all"); open(MurgoldDB.runs[1]); same(C.box(select(3, seen()))[3], 407)

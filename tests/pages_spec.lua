@@ -113,8 +113,8 @@ local long = farm(30, "Butin long", "dungeon", 1, 3600, { ev = {}, items = {} })
 for i = 1, 30 do long.items[i] = { link = T.link(100 + i, "Objet " .. i), vendor = 10 }; for _, v in ipairs({ i, 1, i, 1 }) do long.ev[#long.ev + 1] = v end end
 MurgoldDB.runs = { long, during(2, "Dedans", -36, -35) }; press("Tous les farms", "Butin long", "Butin")
 local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end)
-view.scripts.OnMouseWheel(view, -1); same(view.offset, 44); view.scripts.OnMouseWheel(view, -1); same(view.offset, 88); C.wait(10); C.wait(10); same(view.offset, 88); view.scripts.OnMouseWheel(view, 1); same(view.offset, 44)
-press("Résumé"); same(view.offset, 0); press("Butin"); view.scripts.OnMouseWheel(view, -1); MurgoldDB.runs[3] = farm(31, "Jumeau", "dungeon", 2, 3600, { ev = long.ev, items = long.items })
+C.wheel(view, -1); same(view.offset, 44); C.wheel(view, -1); same(view.offset, 88); C.wait(10); C.wait(10); same(view.offset, 88); C.wheel(view, 1); same(view.offset, 44)
+press("Résumé"); same(view.offset, 0); press("Butin"); C.wheel(view, -1); MurgoldDB.runs[3] = farm(31, "Jumeau", "dungeon", 2, 3600, { ev = long.ev, items = long.items })
 press("Tous les farms", "Jumeau"); same(view.offset, 0); assert(has("Objet 30")); press("Tous les farms", "Dedans"); assert(not has("Objet 30") and has("Bâton"), "nothing is left of a longer page")
 
 -- Three pages of farms, one at a time; another page starts at its first one. The foot tells the day of the prices: the day of Stop farm

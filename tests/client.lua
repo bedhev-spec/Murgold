@@ -4,8 +4,8 @@ local C = client
 unpack = unpack or table.unpack -- the game has Lua 5.1
 math.log10 = math.log10 or function(n) return math.log(n) / math.log(10) end
 
-local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, EditBox = {}, GameTooltip = {}, Anim = {} }
-local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", EditBox = "Frame", GameTooltip = "Frame" }
+local kinds = { Region = {}, Texture = {}, FontString = {}, Line = {}, Frame = {}, Button = {}, Slider = {}, ScrollFrame = {}, EditBox = {}, GameTooltip = {}, Anim = {}, EventFrame = {} }
+local base = { Texture = "Region", FontString = "Region", Line = "Region", Frame = "Region", Button = "Frame", Slider = "Frame", ScrollFrame = "Frame", EditBox = "Frame", GameTooltip = "Frame", EventFrame = "Frame" }
 for kind, methods in pairs(kinds) do
     local up = base[kind]
     setmetatable(methods, { __index = up and kinds[up] or function(_, name) error("no method " .. tostring(name) .. " on a " .. kind, 3) end })
@@ -286,8 +286,128 @@ function S:SetValue(v)
     if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, v) end
 end
 local V = kinds.ScrollFrame
-function V:SetScrollChild(kid) kid.scrollOf = self end
-function V:SetVerticalScroll(v) self.offset = v end
+function V:SetScrollChild(kid) kid.scrollOf, self.child_ = self, kid end
+function V:GetVerticalScroll() return self.offset or 0 end
+-- The range follows the layout, a frame later: see C.layout.
+function V:GetVerticalScrollRange() return self.range or 0 end
+function V:SetVerticalScroll(v)
+    v = math.floor(v * 1000 + .5) / 1000
+    if v == (self.offset or 0) then return end
+    self.offset = v
+    if self.scripts.OnVerticalScroll then self.scripts.OnVerticalScroll(self, v) end
+end
+-- What the client does before it draws: a scroll view whose range changed is told.
+function C.layout()
+    for _, view in ipairs(C.frames) do
+        if view.kind == "ScrollFrame" and view.child_ then
+            local range = math.max(0, view.child_.h - view.h)
+            if range ~= (view.range or 0) then
+                view.range = range
+                if view.scripts.OnScrollRangeChanged then view.scripts.OnScrollRangeChanged(view, 0, range) end
+            end
+        end
+    end
+end
+-- A turn of the wheel: -1 goes down.
+function C.wheel(view, way) C.layout(); view.scripts.OnMouseWheel(view, way) end
+function W:SetHitRectInsets(left, right, top, bottom) assert(left and right and top and bottom); self.insets = { left, right, top, bottom } end
+
+-- MinimalScrollBar with ScrollBarMixin, and ScrollUtil.InitScrollFrameWithScrollBar, as in Blizzard_SharedXML on the branch forever:
+-- only what Murgold uses or what the player can do to it.
+local E_ = kinds.EventFrame
+local function saturate(v) return math.max(0, math.min(1, v)) end
+local function scrollable(bar) return bar.visible_ > 1e-6 and bar.visible_ < 1 - 1e-6 end
+local function cursor() return 1080 - C.mouse[2] end
+function E_:Update()
+    local track, thumb = self.Track, self.Track.Thumb
+    local long = track:GetHeight_()
+    local high = math.min(long, math.max(23, long * self.visible_))
+    thumb:SetHeight(high)
+    thumb:SetPoint("TOP", track, "TOP", 0, -(long - high) * self.pct_)
+    thumb:SetShown(scrollable(self) and math.max(23, long * self.visible_) <= long)
+    self.Back.enabled, self.Forward.enabled = scrollable(self) and self.pct_ > 0, scrollable(self) and self.pct_ < 1
+    if self.hide_ then self:SetShown(scrollable(self)) end
+end
+function E_:SetScrollPercentage(pct)
+    self.pct_ = saturate(pct)
+    self:Update()
+    if self.onScroll_ then self.onScroll_[2](self.onScroll_[1], self.pct_) end
+end
+function E_:GetScrollPercentage() return self.pct_ end
+function E_:SetVisibleExtentPercentage(v) self.visible_ = saturate(v); self:Update() end
+function E_:SetPanExtentPercentage(v) self.pan_ = saturate(v) end
+function E_:SetHideIfUnscrollable(hide) self.hide_ = hide; self:Update() end
+function E_:RegisterCallback(event, fn, owner) assert(event == "OnScroll"); self.onScroll_ = { owner, fn } end
+function E_:ScrollStepInDirection(way) self:SetScrollPercentage(self.pct_ + self.pan_ * way) end
+function E_:UnregisterUpdate() self:SetScript("OnUpdate", nil) end
+-- Held: again after .5 s, then every .1 s.
+local function held(bar, again)
+    local elapsed, delay = 0, .5
+    again()
+    bar:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + (dt or 0)
+        if elapsed > delay then elapsed, delay = 0, .1; again() end
+    end)
+end
+local function newBar(bar)
+    bar.w, bar.h, bar.pct_, bar.visible_, bar.pan_ = 8, 560, 0, 0, .1
+    local track = new("Frame", bar)
+    track.w, track.mouse = 8, true
+    track:SetPoint("TOP", bar, "TOP", 0, -19)
+    track:SetPoint("BOTTOM", bar, "BOTTOM", 0, 19)
+    function track:GetHeight_()
+        local placed, box = pcall(C.box, self)
+        return placed and box[4] or 0 -- as the client, before the view has a place
+    end
+    local thumb = new("Button", track)
+    thumb.w, thumb.h, thumb.insets = 8, 23, { -4, -4, -4, -4 }
+    thumb:SetPoint("TOP", track)
+    thumb.shown = false
+    bar.Track, track.Thumb = track, thumb
+    local function release(_, button) if button == "LeftButton" then bar:UnregisterUpdate() end end
+    for key, way in pairs({ Back = -1, Forward = 1 }) do
+        local arrow = new("Button", bar)
+        arrow.w, arrow.h, arrow.enabled = 17, 11, false
+        arrow:SetPoint(way < 0 and "TOP" or "BOTTOM", bar)
+        arrow.scripts.OnMouseDown = function(self) if self.enabled then held(bar, function() bar:ScrollStepInDirection(way) end) end end
+        arrow.scripts.OnMouseUp = release
+        bar[key] = arrow
+    end
+    local function beyond(way) local b = C.box(thumb); if way < 0 then return cursor() > 1080 - b[2] end return cursor() < 1080 - b[2] - b[4] end
+    track.scripts.OnMouseDown = function(_, button)
+        if button ~= "LeftButton" or not scrollable(bar) then return end
+        local way = beyond(-1) and -1 or beyond(1) and 1
+        if not way then return end
+        held(bar, function()
+            local span = 1 / bar.visible_ - 1
+            if beyond(way) and span > 0 then bar:SetScrollPercentage(bar.pct_ + way * .95 / span) end
+        end)
+    end
+    track.scripts.OnMouseUp = release
+    thumb.scripts.OnMouseDown = function(_, button)
+        if button ~= "LeftButton" then return end
+        local room = track:GetHeight_() - thumb.h
+        local low, high = cursor() - (1 - bar.pct_) * room, cursor() + bar.pct_ * room
+        bar:SetScript("OnUpdate", function() bar:SetScrollPercentage(1 - (math.max(low, math.min(high, cursor())) - low) / (high - low)) end)
+    end
+    thumb.scripts.OnMouseUp = release
+end
+ScrollUtil = { InitScrollFrameWithScrollBar = function(view, bar)
+    local function scrolled(self, offset)
+        local range = self:GetVerticalScrollRange()
+        bar:SetScrollPercentage(range > 0 and offset / range or 0)
+    end
+    view:SetScript("OnVerticalScroll", scrolled)
+    view.SetPanExtent = function(self, extent) self.panExtent = extent end
+    view:SetPanExtent(30)
+    view:SetScript("OnScrollRangeChanged", function(self, _, range)
+        scrolled(self, self:GetVerticalScroll())
+        bar:SetVisibleExtentPercentage(self.h > 0 and self.h / (range + self.h) or 0)
+        bar:SetPanExtentPercentage(range > 0 and saturate(self.panExtent / range) or 0)
+    end)
+    view:SetScript("OnMouseWheel", function(_, way) bar:ScrollStepInDirection(-way) end)
+    bar:RegisterCallback("OnScroll", function(owner, pct) owner:SetVerticalScroll(pct * owner:GetVerticalScrollRange()) end, view)
+end }
 
 local G = kinds.GameTooltip
 function G:SetOwner(w) self.owner, self.lines = w, {} end
@@ -324,7 +444,10 @@ C.addons = { Auctionator = true }
 C_Texture = { GetAtlasInfo = function(name) return C.atlas(name) end }
 NineSliceUtil = { ApplyLayoutByName = function(frame, name) assert(name == "PortraitFrameTemplate"); frame.nine = name end }
 function CreateFrame(kind, name, parent, template)
+    local bar = template == "MinimalScrollBar"
+    if bar then assert(kind == "EventFrame" and not C.noScrollBar, "no such template: " .. template) end
     local w = new(kind, parent)
+    if bar then newBar(w) end
     w.template = template
     if name then _G[name] = w end
     return w
@@ -346,10 +469,10 @@ end
 function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
 -- The client is about to draw once.
 C.fonts = {} -- each file and size that was asked for
-function C.frame()
+function C.frame(dt)
     local list = {}
     for _, f in ipairs(C.frames) do if f.scripts.OnUpdate and f:IsVisible() then list[#list + 1] = f end end
-    for _, f in ipairs(list) do f.scripts.OnUpdate(f) end
+    for _, f in ipairs(list) do f.scripts.OnUpdate(f, dt) end
 end
 function C.wait(seconds)
     C.now = C.now + seconds
@@ -413,6 +536,7 @@ function C.under(x, y)
 end
 -- Moves the mouse there; returns the frame on top.
 function C.move(x, y)
+    C.layout() -- a frame passed before the player does anything
     C.mouse = { x, y }
     local top = C.under(x, y)[1]
     if top ~= C.over then
@@ -428,8 +552,8 @@ function C.click(x, y)
     if not top then error("nothing to click at " .. x .. ", " .. y, 2) end
     C.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
     if top.kind == "EditBox" then top:SetFocus() end
-    if top.scripts.OnMouseDown then top.scripts.OnMouseDown(top) end
-    if top.scripts.OnMouseUp then top.scripts.OnMouseUp(top) end
+    if top.scripts.OnMouseDown then top.scripts.OnMouseDown(top, "LeftButton") end
+    if top.scripts.OnMouseUp then top.scripts.OnMouseUp(top, "LeftButton") end
     if top.enabled and top.scripts.OnClick then top.scripts.OnClick(top) end
     return top
 end

@@ -58,7 +58,7 @@ local function grounds(root)
 end
 if not ns.Recorder.current() then SlashCmdList.MURGOLD("rec") end; C.wait(1); if not has(TITLE) then toggle() end; same(#grounds(), 1, "the graph of the bar"); same(grounds()[1].sub, -1)
 ns.open("all"); ns.State.tab = "sum"; ns.Window.draw(); local ground = grounds(MurgoldWindow); same(#ground, 1); same(ground[1].sub, -1)
-local x, y, w, h = unpack(C.box(ground[1])); local mark = C.box(select(3, C.find("0", 1, MurgoldWindow))); assert(w > 200 and w < 385 and h > 90 and h < 142 and mark[1] + mark[3] < x, "the amounts stay outside")
+local x, y, w, h = unpack(C.box(ground[1])); local mark = C.box(select(3, C.find("0", 1, MurgoldWindow))); assert(w > 200 and w < 380 and h > 90 and h < 142 and mark[1] + mark[3] < x, "the amounts stay outside")
 ns.State.set("big", true); C.each(function(b) if b.kind == "FontString" and b.text == "Réduire" then same(#grounds(b.parent.parent), 0, "the large graph") end end)
 ns.State.set("big", false); C.escape()
 -- The graph fails: the bar and its Stop are there all the same

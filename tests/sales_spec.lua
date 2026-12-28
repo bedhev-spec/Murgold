@@ -125,7 +125,7 @@ two.guid = nil; ns.Run.changed({}); C.wait(61); ns.Window.draw(); same(#State.hi
 C.press("30 jours"); rows, order = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
 -- The picture and the tooltip of an item that a farm gave; the question mark of the game for another one, without a tooltip
 look(two); local files = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 7 and w.file and w.w == 25 and w:IsVisible() then files[#files + 1] = w.file end end, MurgoldWindow); table.sort(files); same(table.concat(files, " "), "100011 134400")
-local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then view = w end end); for _ = 1, 30 do view.scripts.OnMouseWheel(view, -1) end
+local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then view = w end end); for _ = 1, 30 do C.wheel(view, -1) end
 local function over(name) local b = C.box(select(3, C.find(name, 1, view.child))); C.move(b[1] + 2, b[2] + 4); return T.tooltip() end; same(over("Lin"), "[Lin]"); same(over("Runes"), nil); C.move(1, 1)
 -- A sale that comes from the mailbox while the page is open
 C.wait(1); ns.State.set("ses", live); same(read(), nil); ns.Reasons.book("auction", 1050, time(), sale("Lin", 2, 1000)); ns.Window.draw(); rows, order, total, last = read(); same(order, "Lin"); same(rows.Lin[1], money(950)); same(total, money(1050)); same(last[2], money(100)); same(#C.reported, 0)

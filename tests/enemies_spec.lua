@@ -85,8 +85,8 @@ local even = {}; for _, one in ipairs(ns.Enemies.items(555)) do even[#even + 1] 
 
 -- A long detail keeps its place when loot comes, and starts at its top for another enemy
 for i = 3, 40 do MurgoldDB.runs[i] = farm(i, "Lieu " .. i, "world", i, 3600, { from = { { npc = 101, looted = 20 }, { npc = 102, looted = 1 } }, ev = { 60, 1, 0, 100 * i, 70, 2, 0, 5 } }) end
-ns.Run.changed(run); C.wait(10); press("Or %(HV%)", "Bête1"); local bar; C.each(function(w) if w.kind == "Slider" then bar = w end end)
-bar:SetValue(100); ns.Run.changed(run); C.wait(10); same(bar:GetValue(), 100); press("Bête2"); same(bar:GetValue(), 0)
+ns.Run.changed(run); C.wait(10); press("Or %(HV%)", "Bête1"); local bar; C.each(function(w) if w.kind == "ScrollFrame" then bar = w end end)
+C.layout(); bar:SetVerticalScroll(100); ns.Run.changed(run); C.wait(10); same(bar:GetVerticalScroll(), 100); press("Bête2"); same(bar:GetVerticalScroll(), 0)
 
 -- Out of a dungeon without loot, then loot before the game tells the place: the enemy is where the farm is
 do

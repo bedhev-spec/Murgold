@@ -165,38 +165,47 @@ function Controls.tab(parent, caption, click)
     return b
 end
 
+-- The scrollbar of the game beside a view: arrows, a thumb that keeps the point it was taken by, a page for each click on its track.
+local STEP = 44 -- of the wheel
+local function native(bar, view)
+    bar:SetPoint("TOPLEFT", view, "TOPRIGHT", 4.5, 0) -- its arrows are 17 wide around its 8
+    bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", 4.5, 0)
+    bar:SetFrameLevel(view:GetFrameLevel() + 5) -- over the rows, under the question and the large page
+    ScrollUtil.InitScrollFrameWithScrollBar(view, bar)
+    view:SetPanExtent(STEP)
+    bar:SetHideIfUnscrollable(true)
+    bar.Track:SetHitRectInsets(-4, -4, 0, 0)
+    bar:HookScript("OnHide", bar.UnregisterUpdate) -- hidden in the middle of a drag
+end
+
 -- A view of width x height on a taller child: view.child, view:Fit(height of the content).
 function Controls.scroll(parent, width, height)
-    local view, bar = CreateFrame("ScrollFrame", nil, parent), CreateFrame("Slider", nil, parent)
+    local view, room = CreateFrame("ScrollFrame", nil, parent), 0
     view.child = CreateFrame("Frame", nil, view)
     view.child:SetSize(width, height)
     view:SetScrollChild(view.child)
-    bar:SetWidth(6)
-    bar:SetPoint("TOPLEFT", view, "TOPRIGHT", 5, 0)
-    bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", 5, 0)
-    bar:SetOrientation("VERTICAL")
-    Skin.fill(bar:CreateTexture(nil, "BACKGROUND"), "track"):SetAllPoints(bar)
-    bar:SetThumbTexture(Skin.white)
-    local thumb = bar:GetThumbTexture()
-    thumb:SetVertexColor(unpack(Skin.color.thumb))
-    bar:SetScript("OnValueChanged", function(_, value) view:SetVerticalScroll(value) end)
     view:EnableMouseWheel(true)
-    view:SetScript("OnMouseWheel", function(_, way) bar:SetValue(bar:GetValue() - way * 44) end)
+    -- Without the game's bar, or after an error in it, the wheel still works.
+    local made, bar = Skin.try(CreateFrame, "EventFrame", nil, parent, "MinimalScrollBar")
+    if not (made and Skin.try(native, bar, view)) then
+        if made then bar:Hide() end
+        bar = nil
+        view:SetScript("OnVerticalScroll", nil)
+        view:SetScript("OnScrollRangeChanged", nil)
+        view:SetScript("OnMouseWheel", function(_, way) view:SetVerticalScroll(math.max(0, math.min(room, view:GetVerticalScroll() - way * STEP))) end)
+    end
     function view:Size(tall)
         height = tall
         self:SetSize(width, tall)
     end
     function view:Fit(content)
-        local room = math.max(0, content - height)
+        room = math.max(0, content - height)
         self.child:SetHeight(math.max(content, 1))
-        thumb:SetSize(6, math.max(24, height * height / math.max(content, height)))
-        bar:SetMinMaxValues(0, room) -- also brings the value back inside
-        bar:SetShown(room > 0)
-        if room == 0 then self:SetVerticalScroll(0) end
+        -- The game tells a new range later, and only when it changes.
+        if bar then bar:SetVisibleExtentPercentage(room > 0 and height / content or 1) end
+        if self:GetVerticalScroll() > room then self:SetVerticalScroll(room) end -- the frame does not do it
     end
-    function view:Top() bar:SetValue(0) end
-    bar:SetMinMaxValues(0, 0)
-    bar:SetValue(0)
+    function view:Top() self:SetVerticalScroll(0) end
     view:Size(height)
     return view
 end

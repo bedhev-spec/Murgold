@@ -96,10 +96,10 @@ local list = {}; for i = 1, 14 do list[i] = item(i, "Objet " .. i, { vendor = 10
 run = load_({ items = list, ev = events(14) }); run.enchanter = false; for _, one in ipairs(list) do one.unsellable = true end; ns.Run.changed(run); C.press("Désenchantement")
 do -- the tab too: from its top again after the loot
     local top, tab = at("Objet 14")[2]; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Blocks.WIDTH then tab = w end end, MurgoldWindow)
-    for _ = 1, 3 do tab.scripts.OnMouseWheel(tab, -1) end; assert(at("Objet 14")[2] < top - 100); C.press("Butin"); C.press("Désenchantement"); same(at("Objet 14")[2], top)
+    for _ = 1, 3 do C.wheel(tab, -1) end; assert(at("Objet 14")[2] < top - 100); C.press("Butin"); C.press("Désenchantement"); same(at("Objet 14")[2], top)
 end
 C.press(SEE); local view; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Plot.BIG.width then view = w end end, MurgoldWindow)
-same(view.child.h, 14 * 50 + 1); local x, y = at("Objet 14", 2)[1], at("Objet 14", 2)[2]; view.scripts.OnMouseWheel(view, -1); assert(at("Objet 14", 2)[2] < y, "down"); for _ = 1, 20 do view.scripts.OnMouseWheel(view, -1) end; local last = at("Objet 1", 2); local win = C.box(MurgoldWindow); assert(last[2] + 30 < win[2] + win[4] - 36, "the last one can be read")
+same(view.child.h, 14 * 50 + 1); local x, y = at("Objet 14", 2)[1], at("Objet 14", 2)[2]; C.wheel(view, -1); assert(at("Objet 14", 2)[2] < y, "down"); for _ = 1, 20 do C.wheel(view, -1) end; local last = at("Objet 1", 2); local win = C.box(MurgoldWindow); assert(last[2] + 30 < win[2] + win[4] - 36, "the last one can be read")
 ns.Window.draw(); same(at("Objet 1", 2)[2], last[2], "a new drawing keeps the place"); C.press(BACK); C.wait(1); MurgoldDB.runs[1].enchanter, MurgoldDB.runs[1].noAH = true, nil; MurgoldDB.runs[1].items = list; MurgoldDB.runs[1].ev = events(14); ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("run", MurgoldDB.runs[1]); C.press(SEE); same(at("Objet 14", 2)[2], y, "another farm")
 
 -- Without Enchanting everything is shown: what can be sent keeps its advice, what is bound is sold, and the page says why
