@@ -113,6 +113,7 @@ function R:SetAlpha(a) self.alpha = a end
 function R:IsShown() return self.shown end
 function R:IsVisible() local w = self; while w do if not w.shown then return false end w = w.parent end return true end
 local function tell(w, name)
+    if w.anim and name == "OnHide" then w.anim.playing = false end -- the game stops what is not seen
     if w.scripts and w.scripts[name] then w.scripts[name](w) end
     for _, kid in ipairs(w.kids) do if kid.shown and kid.level then tell(kid, name) end end
 end
@@ -153,10 +154,16 @@ function T:SetVertTile() end
 function T:SetDesaturated() end
 function T:SetSnapToPixelGrid(on) self.snap = on end
 function T:SetTexelSnappingBias(n) self.bias = n end
-function T:CreateAnimationGroup() return setmetatable({}, metas.Anim) end
+local function group(w) w.anim = setmetatable({ plays = 0 }, metas.Anim); return w.anim end
+T.CreateAnimationGroup = group
 local A = kinds.Anim
-for name in ("SetFromAlpha SetToAlpha SetDuration SetLooping Play"):gmatch("%a+") do A[name] = function() end end
-function A:CreateAnimation() return setmetatable({}, metas.Anim) end
+function A:CreateAnimation(kind) self.fade = setmetatable({ kind = kind }, metas.Anim); return self.fade end
+function A:SetFromAlpha(a) self.from = a end
+function A:SetToAlpha(a) self.to = a end
+function A:SetDuration(seconds) self.seconds = seconds end
+function A:SetLooping(way) self.looping = way end
+function A:Play() self.playing, self.plays = true, self.plays + 1 end
+function A:IsPlaying() return self.playing or false end
 
 local F = kinds.FontString
 function F:GetFont() return self.file or self.number and "ARIALN" or "FRIZQT__", self.font, "" end
@@ -186,6 +193,7 @@ function L:SetThickness(n) self.thick = n end
 function L:SetColorTexture(r, g, b, a) self.color = { r, g, b, a or 1 } end
 
 local W = kinds.Frame
+W.CreateAnimationGroup = group
 function W:CreateTexture(name, layer, template, sub) assert(not name and not template); return new("Texture", self, layer or "ARTWORK", sub) end
 function W:CreateMaskTexture() return new("Texture", self, "ARTWORK") end
 function W:CreateLine(name, layer) assert(not name); return new("Line", self, layer or "ARTWORK") end

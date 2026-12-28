@@ -143,6 +143,9 @@ ns.LocaleDe = {
     ["This cannot be undone."] = "Das kann nicht rückgängig gemacht werden.",
     ["Delete"] = "Löschen",
     ["Cancel"] = "Abbrechen",
+    ["This character"] = "Dieser Charakter",
+    ["Other characters"] = "Andere Charaktere",
+    ["Now"] = "Jetzt",
     -- Detail: what the pages share, and one farm
     ["Summary"] = "Übersicht",
     ["Loot"] = "Beute",

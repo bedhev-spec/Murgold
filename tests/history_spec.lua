@@ -98,14 +98,14 @@ for _, one in ipairs({ { "30 j", "month" }, { "1 an", "year" }, { "Tout", "all" 
 -- All characters: a button over the list, that turns into the way back. The list keeps its sessions, none of them is lit.
 local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end
 C.move(C.find("Tous les personnages")); assert(tooltip():find("^Tous les personnages | L'or gagné et dépensé par tous tes personnages"), tooltip()); same(lit(), 1); C.press("30 j")
-C.wait(1); C.press("Tous les personnages"); same(State.all, true); same(lit(), 0); assert(has("4 sessions") and not has("Cette session") and not has("Toutes ses sessions") and has("Or réel de tous tes personnages, ensemble%.") and has("Revenir à la session")); assert(not has("Tous les personnages", nil) or not C.find("Tous les personnages", 2), "only the title of the page")
+C.wait(1); C.press("Tous les personnages"); same(State.all, true); same(lit(), 0); assert(has("3 sessions") and not has("Cette session") and not has("Toutes ses sessions") and has("Or réel de tous tes personnages, ensemble%.") and has("Revenir à la session")); assert(not has("Tous les personnages", nil) or not C.find("Tous les personnages", 2), "only the title of the page")
 C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); C.press("Tout")
 -- Who has the gold: the richest first, together what is shown as owned now
-local rich, poor = select(2, C.find("Rexxar Mok'Nathal", 4)), select(2, C.find("Jaina", 2)); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
+local rich, poor = select(2, C.find("Rexxar Mok'Nathal")), select(2, C.find("Jaina")); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
 C.move(C.find("Revenir à la session")); assert(tooltip():find("Montre à nouveau la session choisie", 1, true)); C.move(1, 1)
--- Back to the session and to the tab it had; a click on a session does it too, on its first tab. Nothing to delete meanwhile.
+-- Back to the session and to the tab it had; the other side of the switch does it too, on the first tab. Nothing to delete meanwhile.
 local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 then bins = bins + 1 end end); same(bins, 0)
-C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.press("Jaina"); same(State.all, false); same(State.sesTab, "one"); same(State.ses.who, "Jaina"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Revenir à la session"); same(State.ses.who, "Jaina"); same(State.sesTab, "one")
+C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.press("Autres personnages"); same(State.all, false); same(State.sesTab, "one"); same(State.ses.who, "Jaina"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Revenir à la session"); same(State.ses.who, "Jaina"); same(State.sesTab, "one")
 -- It stays on over another page, a closed window and the large graph; the last session of the others is deleted: no button, nobody else
 C.wait(1); C.press("Tous les personnages"); C.press("Tous les farms"); assert(not has("Revenir à la session")); C.press("Sessions"); assert(has("Par personnage")); State.set("big", true); C.escape(); same(State.big, false); same(State.all, true); C.escape(); ns.open(); assert(has("Par personnage"))
 local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Revenir à la session"); same(view.offset, 0, "another page starts at its top"); C.wait(1); C.press("Tous les personnages")
@@ -134,7 +134,7 @@ C.wait(1); C.press("Réduire"); same(State.big, false); C.wait(1)
 grow("Or du personnage"); assert(large("Or du personnage") and not large("Par semaine") and has("100g 00s")); C.wait(1); C.press("Réduire"); C.wait(1)
 local x, y = C.find("Par semaine"); C.click(x + 100, y + 70); assert(large("Par semaine")); C.wait(1); C.press("Réduire"); C.wait(1); x, y = C.find("Or du personnage"); C.click(x + 100, y + 70); assert(large("Or du personnage")); C.wait(1); C.press("Réduire")
 -- Another character through one of its sessions; its last known gold
-C.press("›", 1); C.press("Jaina"); assert(has("Or à la déconnexion")); C.press("Toutes ses sessions"); assert(has("Or à la déconnexion") and has("1 session · 1 h 00 de jeu") and has("3g 00s", nil)); C.press("Cette session")
+C.press("Autres personnages"); same(State.ses.who, "Jaina"); assert(has("Or à la déconnexion")); C.press("Toutes ses sessions"); assert(has("Or à la déconnexion") and has("1 session · 1 h 00 de jeu") and has("3g 00s", nil)); C.press("Cette session")
 
 -- A session that began the evening before a period: only what came after midnight counts, on its own day
 local before, first = moment(2026, 11, 26, 23), moment(2026, 11, 27, 1)

@@ -35,13 +35,14 @@ do -- what was earned and spent, side by side, over the whole width
 end
 
 -- Sessions: the newest first, with the amounts of each
-assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)
+local older = C.plain(ns.Text.when(MurgoldDB.sessions[1].start))
+assert(has("2 sessions") and has("Ce personnage") and not has("Jaina")); same(at("-1g 00s")[2] > at("+1g 00s")[2], true); assert(at(older)[2] > at("Maintenant")[2])
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
 assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s au début") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
-C.press("Rexxar Mok'Nathal", 2); do local of = ns.State.ses; local gold = of.gold; of.gold = { 60, -20000 }; ns.Window.draw(); assert(has("%-2g"), "the axis of a loss alone is in gold too"); of.gold = gold; ns.Window.draw() end assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
+C.press(older); do local of = ns.State.ses; local gold = of.gold; of.gold = { 60, -20000 }; ns.Window.draw(); assert(has("%-2g"), "the axis of a loss alone is in gold too"); of.gold = gold; ns.Window.draw() end assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time
-C.press("Jaina"); assert(has("Ventes HV") and has("Farm enregistré") and has("Rien"))
+C.press("Autres personnages"); assert(has("1 session") and has("Jaina") and has("Ventes HV") and has("Farm enregistré") and has("Rien"))
 
 -- The mouse on the graph: time, gold, farm
 local gx, gy = C.find("Depuis la connexion"); C.move(gx + 100, gy + 80); assert(tooltip():find("Depuis la connexion = +5g 00s", 1, true) and tooltip():find("Farm = Gnomeregan", 1, true), tooltip()); C.move(1, 1); same(tooltip(), nil)
@@ -104,7 +105,7 @@ C.press("Tous les farms"); C.press("Zul'Farrak")
 local function bin() C.now = C.now + 1; for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
 assert(bin()); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.click(C.find("Gnomeregan")); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.press("Annuler"); assert(not has("Annuler")); same(#MurgoldDB.runs, 9)
 bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("8 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
-C.press("Sessions"); C.press("Rexxar Mok'Nathal"); assert(not bin(), "not the session in progress"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
+C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the session in progress"); C.press("Autres personnages"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
 C.press("Donjons"); C.wait(5); C.press("Start farm"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Start farm")); assert(not bin(), "not a farm in progress")

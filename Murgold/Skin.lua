@@ -87,6 +87,28 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
+-- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out.
+function Skin.mark(parent)
+    local mark = CreateFrame("Frame", nil, parent)
+    mark:SetSize(16, 16)
+    for name, size in pairs({ ring = 16, dot = 9 }) do
+        local part = mark:CreateTexture(nil, "OVERLAY")
+        part:SetSize(size, size)
+        part:SetPoint("CENTER")
+        Skin.glyph(part, name, "record")
+    end
+    local breath = mark:CreateAnimationGroup()
+    local fade = breath:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(.35)
+    fade:SetDuration(1.2)
+    breath:SetLooping("BOUNCE")
+    -- At each drawing too: the window that shows itself again in its OnHide may leave the animation stopped.
+    function mark.play() if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end end
+    mark:SetScript("OnShow", mark.play)
+    return mark
+end
+
 -- A flat ground and a thin line, for a frame with BackdropTemplate.
 function Skin.backdrop(frame, ground, alpha, line)
     local g, l = Skin.rgb(ground), Skin.rgb(line)

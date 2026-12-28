@@ -1,7 +1,7 @@
 -- The middle of the window: one page of sessions, farms, dungeons or enemies, its columns and its pager.
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
-local Search, Dungeons, DungeonGraph = ns.Search, ns.Dungeons, ns.DungeonGraph
+local Search, Dungeons, DungeonGraph, Blocks = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
@@ -15,10 +15,8 @@ local function row(index)
     local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() rows[index].pressed() end)
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
     b:SetPoint("TOPLEFT", 14, -98 - (index - 1) * 56)
-    b.dot = b:CreateTexture(nil, "OVERLAY")
-    b.dot:SetSize(9, 9)
-    b.dot:SetPoint("LEFT", 12, 9)
-    Skin.glyph(b.dot, "dot", "record")
+    b.mark = Skin.mark(b)
+    b.mark:SetPoint("LEFT", 12, 9)
     b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
     for _, label in ipairs({ b.name, b.sub }) do label:SetJustifyH("LEFT") end
     b.sub:SetPoint("LEFT", 12, -11)
@@ -31,9 +29,10 @@ end
 local function fill(index, columns, on, live, name, sub, cells, click)
     local b = rows[index] or row(index)
     b:Select(on)
-    b.dot:SetShown(live)
-    b.name:SetPoint("LEFT", live and 28 or 12, 9)
-    b.name:SetWidth(live and 294 or 310)
+    b.mark:SetShown(live)
+    if live then b.mark.play() end
+    b.name:SetPoint("LEFT", live and 35 or 12, 9)
+    b.name:SetWidth(live and 287 or 310)
     b.name:SetText(name)
     Skin.dress(b.name, 16, on and "nameOn" or "name")
     b.sub:SetText(sub)
@@ -48,7 +47,7 @@ local function fill(index, columns, on, live, name, sub, cells, click)
 end
 
 -- What the list shows: how many there are, in words, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
--- right side }, its rows, and one row: chosen, in progress, name, second line, cells, click.
+-- right side }, its rows, and one row, given the side of the sessions: chosen, in progress, name, second line, cells, click.
 local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), order = "sort",
     columns = { { "date", L("Date") }, { "ah", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
 function FARMS.all() return State.farms(State.page) end
@@ -60,12 +59,14 @@ end
 
 local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No character found."),
     columns = { { nil, L("Character") }, { nil, L("Earned"), 430 }, { nil, L("Spent"), 534 }, { nil, L("Result"), 646 } }, all = State.sessions }
-function SESSIONS.row(ses)
+function SESSIONS.row(ses, side)
     local earned, spent = Purse.totals(ses)
     earned, spent = Purse.sum(earned), Purse.sum(spent)
     local live, with = ses == Purse.current(), #Sessions.farms(ses)
-    return ses == State.ses and not State.all, live, Text.who(ses),
-        (live and L("In progress") or Text.when(ses.start)) .. " · " .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
+    local when, name = live and L("In progress") or Text.when(ses.start), Text.who(ses)
+    if side == "mine" then when, name = live and when, live and L("Now") or when end
+    return ses == State.ses and not State.all, live, name,
+        (when and when .. " · " or "") .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
         { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
 end
 
@@ -92,13 +93,17 @@ local KINDS = { ses = SESSIONS, mobs = ENEMIES, places = DUNGEONS } -- the other
 function List.draw()
     local kind = KINDS[State.page] or FARMS
     local list, order = kind.all(), kind.order and State[kind.order]
-    local per = State.per()
+    local per, side = State.per(), State.page == "ses" and State.side() or nil
     local pages = math.max(1, math.ceil(#list / per))
     State.at = math.min(State.at, pages)
     canvas:draw(function(c)
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
         if kind.count then c:text(kind.count(#list), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
-        for _, column in ipairs(kind.columns) do
+        if side then -- in place of the name of the first column
+            Blocks.choices(c, 14, 81, { { L("This character"), side == "mine", function() State.turn("mine") end }, { L("Other characters"), side == "others", function() State.turn("others") end } })
+        end
+        for index = side and 2 or 1, #kind.columns do
+            local column = kind.columns[index]
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local text = c:text(column[2], right and right - (on and 13 or 0) or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
             local width = text:GetStringWidth()
@@ -114,12 +119,11 @@ function List.draw()
     Skin.try(DungeonGraph.show, State.page == "places" and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
     for i = 1, math.max(per, #rows) do
         local one = i <= per and list[(State.at - 1) * per + i]
-        if one then fill(i, kind.columns, kind.row(one)) elseif rows[i] then rows[i]:Hide() end
+        if one then fill(i, kind.columns, kind.row(one, side)) elseif rows[i] then rows[i]:Hide() end
     end
-    local offered = State.page == "ses" and Sessions.several()
-    everyone:SetShown(offered and not State.all)
-    everyone.back:SetShown(offered and State.all)
-    Search.place(offered and 186 or 0)
+    everyone:SetShown(side ~= nil and not State.all)
+    everyone.back:SetShown(side ~= nil and State.all)
+    Search.place(side and 186 or 0)
     pager.text:SetText(L("%1 of %2", State.at, pages))
     pager.back:SetEnabled(State.at > 1)
     pager.next:SetEnabled(State.at < pages)
