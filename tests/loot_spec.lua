@@ -70,4 +70,11 @@ for _, one in ipairs({ { ("Long "):rep(20), true }, { "Court", false } }) do
     local gold; C.each(function(w) if w.number and C.plain(w.text) == "1g 20s" and math.abs(C.box(w)[2] - own[2]) < 5 then gold = C.box(w) end end, MurgoldWindow)
     same((name.w or 0) > 0, one[2], "cut"); assert(math.abs(own[1] + own[3] + 4 - count[1]) < .01 and count[1] + count[3] <= gold[1] - 8, one[1])
 end
+-- A double click on an item changes one item, though the list is sorted again under the mouse; a click later, or another one on the same item, counts
+do
+    local run = saved({ vendor = 1 }, 1, { items = { { link = link(1, "Perle"), vendor = 1, ah = 90000 }, { link = link(2, "Rubis"), vendor = 1, ah = 80000 } }, ev = { 60, 1, 1, 1, 60, 1, 2, 1 } })
+    C.wait(1); local x, y = C.find("Perle"); C.click(x, y); assert(run.items[1].atVendor); C.click(x, y); same(run.items[2].atVendor, nil, "the one that came under the mouse")
+    C.wait(1); C.click(x, y); same(run.items[2].atVendor, true, "a second later"); C.press("Rubis"); same(run.items[2].atVendor, nil, "back at once")
+end
+
 print("ok")
