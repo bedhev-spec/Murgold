@@ -7,7 +7,10 @@ ns.Controls = Controls
 -- Dragged by handle, the frame itself by default. Its place is kept in MurgoldDB[key].
 function Controls.movable(frame, key, first, handle)
     handle = handle or frame
-    local function put(at) frame:SetPoint(at[1], UIParent, at[2], at[3], at[4]) end
+    local function put(at)
+        frame:ClearAllPoints() -- the client may have put a frame with a name where another character left it
+        frame:SetPoint(at[1], UIParent, at[2], at[3], at[4])
+    end
     if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
     if not MurgoldDB[key] then put(first) end
     frame:SetClampedToScreen(true)
