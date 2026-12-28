@@ -8,9 +8,11 @@ This is an early version. Part of it has been tested in the game, the rest only 
 
 ## Install
 
-There is no release yet. To try Murgold, close the game and copy the `Murgold` folder of this repository into `Interface/AddOns`. Launch Forever, then click the murloc on the minimap or type `/murgold`.
+Download the ZIP of the latest version from the [releases](https://github.com/bedhev-spec/Murgold/releases), close the game and extract the `Murgold` folder into `Interface/AddOns`. Launch Forever, then click the murloc on the minimap or type `/murgold`.
 
 Install a price addon too if you want auction prices: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) or [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Without one, Murgold compares your farms at vendor prices. If you install one later, the farms you recorded before stay in your lists with their vendor gold, but they are not compared with the new ones.
+
+A price addon may only know the prices it has seen: if it has none, scan the auction house before you farm. An item without an auction price counts at its vendor price, and a farm keeps the prices it had when you stopped it.
 
 ## Record a farm
 
@@ -39,7 +41,7 @@ Both pages list what you **sold at the auction house**, by item, with the gold y
 - **All farms** and **Open world** list your farms by date, gold or gold per hour. The list is in sections: the last hour, the last day, this week, then each month. Click a section to fold it; its totals stay in view. **By place** makes a section for each place instead.
 - The search field over the lists of farms, dungeons and sessions finds a place, a date or a character. You can type several words, such as `tanaris dec`. In the sessions, it also finds the places you farmed.
 - **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
-- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The tab is there only for farms recorded with a price addon. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21, or for any item below item level 5 or above 65, because the known lists do not agree there. Farms recorded with an older version have no values there. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
+- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The tab is there only for farms recorded with a price addon. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21, for green weapons of item level 21 to 30, or for any item below item level 5 or above 65, because the known lists do not agree there. Farms recorded with an older version have no values there. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each of the last 40, split in the same two parts. **Hide** puts the graph away, and twice as many dungeons fit on the page. **By date** lists each farm in a dungeon instead.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
@@ -59,7 +61,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 ## Screenshots
 
-The pictures show the addon in English. The characters, farms and prices are made up.
+The pictures show the addon in English, drawn outside the game. The characters, farms and prices are made up.
 
 ![My gold: what the character has, earned and spent over 30 days, its gold over time, where it comes from, and the best farms](.github/readme/my-gold.png)
 
@@ -117,6 +119,6 @@ Report bugs or suggest improvements in [GitHub Issues](https://github.com/bedhev
 
 ## Legal
 
-Murgold is released under the [MIT License](LICENSE). Its fonts keep their own licences, in `Murgold/Media`.
+Murgold is released under the [MIT License](LICENSE). Its fonts keep their own licences, in `Murgold/Media`. The disenchanting chances come from the [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Disenchanting_tables) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); Forever may differ.
 
 Murgold is an unofficial fan project. It is not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and Warcraft are trademarks of Blizzard Entertainment, Inc.
