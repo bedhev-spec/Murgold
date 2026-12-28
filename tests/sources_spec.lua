@@ -109,7 +109,7 @@ end
 -- Only a positive number is a price, in whole copper
 for _, bad in ipairs({ 0, -5, .4, "12", 0 / 0, math.huge, true, {} }) do addons({ TradeSkillMaster = { [1] = bad, [2] = 12.7 } }); login(); start(1, 2); same(told(stop()), "tsm - 12", tostring(bad)) end
 -- What else each one knows. One price for all versions of an item is marked
-local BEAR = "|cff1eff00|Hitem:5::::::1205:77:42::::::|h[Objet de l'ours]|h|r"
+local BEAR = "|cff1eff00|Hitem:5:::::::::1486::1:1:12748:1:28:5247:::::|h[Objet de l'ours]|h|r"
 for _, folder in ipairs(ORDER) do
     addons({ [folder] = { [1] = 5, [5] = 6 } }); login(); start(1); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(BEAR)); farm = stop(); frames(5); local one, bear = farm.items[1], farm.items[2]; same(told(farm), (KEY[folder] or "first") .. " 5 6")
     same(one.age, ({ Auctionator = 2, ForeverProfiteer = 3 })[folder], folder); same(one.listed, folder == "ForeverProfiteer" and 7 or nil, folder); same(one.base, nil, folder); same(bear.base, (folder == "TradeSkillMaster" or folder == "ForeverProfiteer") and true or nil, folder)
