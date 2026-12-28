@@ -6,7 +6,7 @@ ns.Skin = Skin
 
 local color, code = Skin.color, {}
 local SHARED = { -- what stands for something in the graphs and on the map
-    record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
@@ -87,15 +87,15 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
--- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out.
-function Skin.mark(parent)
+-- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out. tint: another colour, for something else.
+function Skin.mark(parent, tint)
     local mark = CreateFrame("Frame", nil, parent)
     mark:SetSize(16, 16)
     for name, size in pairs({ ring = 16, dot = 9 }) do
         local part = mark:CreateTexture(nil, "OVERLAY")
         part:SetSize(size, size)
         part:SetPoint("CENTER")
-        Skin.glyph(part, name, "record")
+        Skin.glyph(part, name, tint or "record")
     end
     local breath = mark:CreateAnimationGroup()
     local fade = breath:CreateAnimation("Alpha")
@@ -104,7 +104,10 @@ function Skin.mark(parent)
     fade:SetDuration(1.2)
     breath:SetLooping("BOUNCE")
     -- At each drawing too: the window that shows itself again in its OnHide may leave the animation stopped.
-    function mark.play() if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end end
+    function mark.play()
+        if mark.still then return breath:Stop() end
+        if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end
+    end
     mark:SetScript("OnShow", mark.play)
     return mark
 end

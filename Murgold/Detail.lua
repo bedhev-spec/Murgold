@@ -12,7 +12,14 @@ local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = ComparePage.tab }
 
-local pane, view, head, sums, body, bin, gate
+local pane, view, head, sums, body, bin, gate, dot
+local seen = setmetatable({}, { __mode = "k" }) -- the farms whose tab "Disenchanting" was open since the login
+-- Is an item of this farm better disenchanted? Asked again only after a change: the detail is drawn at each loot.
+local worth = Farms.kept(function(run)
+    local ok, list = Skin.try(ns.Compare.items, run) -- told once, and the page is there
+    for _, one in ipairs(ok and list or {}) do if one.guess.best == "de" then return true end end
+    return false
+end)
 local at -- sizes of the theme
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Disenchanting") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
@@ -43,6 +50,11 @@ function Detail.build(parent)
             local b = Controls.tab(pane, one_[2], function() State.set(set[1], one_[1]) end)
             b:SetPoint("TOPLEFT", at.side[3] + x, -at.tabs)
             x = x + b:GetWidth() + 4
+            if one_[1] == "compare" then
+                dot = Skin.mark(b, "worth")
+                dot:SetPoint("TOPRIGHT", 3, 3)
+                dot:Hide()
+            end
             tabs[#tabs + 1] = { b = b, field = set[1], value = one_[1] }
         end
     end
@@ -136,6 +148,10 @@ function Detail.draw()
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
+    if compare then seen[of] = true end
+    dot.still = seen[of]
+    dot:SetShown(not alone and not onSessions and not MurgoldDB.noCompare and worth(of))
+    dot.play()
     bin:SetShown(not live and not onDays and not alone)
     view:SetPoint("TOPLEFT", at.side[3], -top)
     view:Size(LOW - top - (loot and 27 or 0))

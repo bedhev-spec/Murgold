@@ -125,4 +125,22 @@ local function words(with)
 end
 same(words(true), words(false)); same(#C.reported, 0, C.reported[1])
 
+-- A golden mark on the tab when something is better disenchanted. It breathes until the tab was open, then it is still
+local function dot() local found; C.each(function(w) if w.anim and w:IsVisible() then assert(not found, "one mark"); found = w end end, MurgoldWindow); return found end
+for _, theme in ipairs({ "forever", "modern" }) do
+    load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); ns.open("all"); C.press("Zul'Farrak")
+    local mark = dot(); local tab, b, gold = C.box(select(3, C.find("Désenchantement")).parent), C.box(mark), ns.Skin.color.worth
+    assert(mark.anim:IsPlaying() and not mark.mouse); assert(b[1] < tab[1] + tab[3] and b[1] + b[3] > tab[1] + tab[3] and b[2] < tab[2] and b[1] > C.box(select(3, C.find("Désenchantement")))[1] + C.box(select(3, C.find("Désenchantement")))[3], "on the corner, clear of the word")
+    for _, part in ipairs(mark.kids) do for i = 1, 3 do same(part.tint[i], gold[i]) end end
+    local plays, made = mark.anim.plays, C.made; for _ = 1, 3 do C.wait(10) end; same(mark.anim.plays, plays); same(C.made, made)
+    C.press("Désenchantement"); same(dot(), mark); assert(not mark.anim:IsPlaying(), "seen"); C.press("Résumé"); assert(not dot().anim:IsPlaying()); C.escape(); ns.open("all"); assert(not dot().anim:IsPlaying())
+    C.press("Uldaman"); same(dot(), nil); C.press("Zul'Farrak"); assert(dot() and not mark.anim:IsPlaying())
+end
+-- Not where a sale is better, without the tab, on a dungeon, an enemy or a session; nor after an error, that is told once
+local plain = gear(); for _, one in ipairs(plain) do one.vendor = 9000000 end
+load_({ items = plain }); same(dot(), nil); load_(); assert(dot()); C.press("Réglages"); C.press(SET); C.press("Tous les farms"); same(dot(), nil); C.press("Réglages"); C.press(SET); C.press("Tous les farms"); assert(dot())
+for _, page in ipairs({ "places", "mobs" }) do ns.State.set("page", page); same(dot(), nil, page) end
+ns.State.set("page", "all"); local items = ns.Compare.items; ns.Compare.items = function() error("broken") end; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; for _ = 1, 3 do ns.Window.draw() end
+same(#C.reported, 1); same(dot(), nil); assert(has("Or estimé avec HV")); ns.Compare.items, C.reported = items, {}
+
 print("ok")
