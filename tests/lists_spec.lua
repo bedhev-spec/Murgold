@@ -9,8 +9,8 @@ local function again(saved) MurgoldDB = saved; T.load(not saved); ns = T.ns(); S
 local function open(runs, theme) C.wait(1); again(nil); MurgoldDB.theme = theme; MurgoldDB.runs = runs; ns.Run.changed(runs); C.wait(600); ns.open(); State.run = nil end
 local function names() local list = {}; C.each(function(w) if w.kind == "Button" and w.cells then list[#list + 1] = C.plain(w.name.text) end end, MurgoldWindow); return table.concat(list, " ") end
 -- The texts of a band, from left to right: its arrow is not a text when it is open
-local function band(name)
-    local x, y, w = C.find(name); if not w then return end
+local function band(name, index)
+    local _, y, w = C.find(name, index or 1, MurgoldWindow); if not w then return end
     local list = {}; C.each(function(one) if one.kind == "FontString" and one.text ~= "" and math.abs(C.box(one)[2] + C.box(one)[4] / 2 - y) < 6 and C.box(one)[1] < C.box(MurgoldWindow)[1] + 860 and C.box(one)[1] > C.box(MurgoldWindow)[1] + 185 then list[#list + 1] = one end end, MurgoldWindow)
     table.sort(list, function(a, b) return C.box(a)[1] < C.box(b)[1] end); for i, one in ipairs(list) do list[i] = C.plain(one.text) end; return table.concat(list, " | ")
 end
@@ -47,7 +47,7 @@ open(runs()); C.press("Tous les farms"); do local over = C.move(C.find("Récent"
 open(runs()); C.press("Tous les farms"); C.press(HV); same(names(), "Delta Gamma Alpha Beta Alpha", "no price is last"); C.press(HV); same(names(), "Delta Gamma Alpha Alpha Beta"); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu")))); C.press("Par date"); same(names(), "Delta Alpha Gamma Beta Alpha"); same(State.sort, "date")
 
 -- By place: each its own band with all its farms, a dungeon with how it was farmed. Kept for this page alone, also after a /reload
-C.wait(1); C.press("Par lieu"); same(names(), "Delta Alpha Alpha Gamma Beta"); same(band("Beta  ·  seul"), "Beta  ·  seul | 1 farm | " .. money(20000) .. " | " .. money(40000)); same(select(1, band("Gamma")), "Gamma | 1 farm | " .. money(30000) .. " | " .. money(30000)); assert(not has("Récent"))
+C.wait(1); C.press("Par lieu"); same(names(), "Delta Alpha Alpha Gamma Beta"); same(band("Beta", 2), "Beta | ·  seul | 1 farm | " .. money(20000) .. " | " .. money(40000)); same(select(1, band("Gamma")), "Gamma | 1 farm | " .. money(30000) .. " | " .. money(30000)); assert(not has("Récent"))
 fold("Gamma"); C.press("Monde ouvert"); same(names(), "Delta Alpha Gamma Alpha", "by date there"); C.press("Tous les farms"); same(names(), "Delta Alpha Alpha Beta", "still by place, and closed")
 same(MurgoldDB.group.all, "place"); same(MurgoldDB.group.world, nil); again(MurgoldDB); C.wait(1); ns.open(); C.press("Tous les farms"); same(names(), "Delta Alpha Alpha Gamma Beta", "by place, all open"); assert(T.picked(select(3, C.find("Par lieu"))))
 -- What a damaged save may have there
@@ -69,6 +69,15 @@ do
     State.farm(MurgoldDB.runs[1]); C.press("Par lieu"); State.set("run", MurgoldDB.runs[4]); same(on(), 1)
 end
 
+-- Double clicks: the order of a column stays when the list is arranged, and what comes under the button of a question is not chosen
+open(runs()); C.press("Tous les farms"); C.press(HV); C.press("Par lieu"); C.press("Par lieu"); same(State.sort, "ah"); C.wait(1); C.press("Par lieu"); same(State.sort, "date")
+C.wait(1); C.press("Par date"); C.wait(1); State.farm(MurgoldDB.runs[1]); State.set("ask", true); C.press("Supprimer"); do local chosen, x, y = State.run, C.find("Gamma"); C.click(x, y); same(State.run, chosen, "too soon"); C.wait(1); C.click(x, y); same(State.run.place, "Gamma") end
+-- A farm without loot that enters a dungeon: the list goes to all farms, and has it whatever was searched or closed there
+for _, hide in ipairs({ function() State.search("all", "gamma") end, function() State.fold("hour") end }) do
+    T.world.kind, T.world.zone = "none", "Tanaris"; open(runs()); C.press("Tous les farms"); hide(); C.press("Monde ouvert"); SlashCmdList.MURGOLD("rec"); C.wait(3); local live = ns.Recorder.current(); same(State.page, "world"); same(on(), 1)
+    T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "all"); same(State.run, live); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+end
+
 -- Dungeons: by place the lines and their graph, by date each farm with its own page
 open({ farm(1, "Uldaman", "dungeon", 200, 3600), farm(2, "Uldaman", "dungeon", 30, 3600), farm(3, "Tanaris", "world", 20, 3600), farm(4, "Scholomance", "dungeon", 10, 3600) }); C.press("Donjons"); assert(T.picked(select(3, C.find("Par lieu"))) and State.dungeons()); same(#names(), #"Uldaman Scholomance")
 C.press("Par date"); same(names(), "Scholomance Uldaman Uldaman"); assert(has("3 farms") and has("Récent") and has("Cette semaine") and has("Or estimé avec HV") and has("Or au cours du farm")); same(State.run, MurgoldDB.runs[4]); C.press(names():match("%S+$"), 2) ; assert(State.page == "places")
@@ -82,6 +91,8 @@ do
     open({}); MurgoldDB.sessions = { session(40, "Rexxar Mok'Nathal", "Player-1", 100, 900), session(30, "Rexxar Mok'Nathal", "Player-1", 200, 0), session(20, "Jaina", "Player-2", 5000, 0) }; ns.Window.draw(); C.press("Sessions")
     assert(has("Dernière heure") and not has("Par date") and not has("Par lieu")); same(band("Cette semaine"), "Cette semaine | 2 sessions | " .. money(300) .. " | " .. money(900) .. " | " .. C.plain(ns.Prices.signed(-600)))
     fold("Cette semaine"); C.press("Autres personnages"); assert(has("Récent")); same(on(), 1); C.press("Ce personnage"); assert(State.closed("week")); State.set("ses", MurgoldDB.sessions[1]); assert(not State.closed("week")); same(on(), 1)
+    -- The next one after a delete: its section opens
+    C.wait(1); fold("Dernière heure"); State.set("ses", MurgoldDB.sessions[2]); State.set("ask", true); C.press("Supprimer"); same(State.ses, ns.Purse.current()); assert(not State.closed("hour")); same(on(), 1)
 end
 -- Drawn again and again, folded, by place: nothing new is made
 do local function round() for _, page in ipairs({ "Tous les farms", "Monde ouvert", "Donjons", "Sessions" }) do C.press(page); if page ~= "Sessions" then C.wait(1); C.press("Par lieu"); C.wait(1); C.press("Par date") end end; State.fold("hour"); State.fold("hour"); C.wait(2) end; open(runs()); round(); round(); local made = C.made; for _ = 1, 4 do round() end; same(C.made, made) end

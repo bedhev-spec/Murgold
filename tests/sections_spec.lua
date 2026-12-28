@@ -7,7 +7,7 @@ local HOUR, DAY = 3600, 86400
 local function moment(y, m, d, h) return time({ year = y, month = m, day = d, hour = h or 12 }) end
 local function at(when) C.clock = when - math.floor(C.now); same(time(), when) end
 local function ended(id, stop, place, kind, more) local run = farm(id, place or "Tanaris", kind or "world", 1, 600, more); run.start, run.stop = stop - 600, stop; return run end
-local function show(all) local out = {}; for i, of in ipairs(all) do local ids = {}; for j, one in ipairs(of.list) do ids[j] = one.id end; out[i] = of.name .. ": " .. table.concat(ids, " ") end; return table.concat(out, " | ") end
+local function show(all) local out = {}; for i, of in ipairs(all) do local ids = {}; for j, one in ipairs(of.list) do ids[j] = one.id end; out[i] = of.name .. (of.how ~= "" and "  " .. of.how or "") .. ": " .. table.concat(ids, " ") end; return table.concat(out, " | ") end
 
 -- By date: by the moment a farm ended. The border of each section, on both sides
 local now = moment(2026, 12, 28); at(now)
@@ -27,6 +27,10 @@ MurgoldDB.runs = { ended(1, now - 9 * DAY), ended(2, now - 8 * DAY, "Uldaman", "
 local r = MurgoldDB.runs; same(show(Sections.of({ r[6], r[5], r[4], r[3], r[2], r[1] }, "place")), "Tanaris: 6 1 | Uldaman  ·  seul: 5 2 | Uldaman: 4 | Uldaman  ·  en groupe: 3")
 same(show(Sections.of({ r[1], r[2], r[6] }, "place")), "Tanaris: 1 6 | Uldaman  ·  seul: 2", "by its newest farm, wherever that is in the list")
 local running = ended(7, now, "Uldaman", "dungeon"); running.stop = nil; same(show(Sections.of({ running, r[5], r[6] }, "place", running)), "Uldaman  ·  seul: 7 5 | Tanaris: 6")
+
+-- A wing that is not known yet has a section of its own, not the one of the finished farms without a boss
+local bare, going = ended(8, now - 9 * DAY, "Monastère écarlate", "dungeon", { instance = 189, boss = {} }), ended(9, now, "Monastère écarlate", "dungeon", { instance = 189, boss = {} }); going.stop = nil; MurgoldDB.runs = { bare }; ns.Run.changed(bare)
+same(show(Sections.of({ going, bare }, "place", going)), "Monastère écarlate  ·  seul: 9 | Monastère écarlate, autres farms  ·  seul: 8"); going.boss = { { t = 1, id = 448, name = "Hérode" } }; ns.Run.changed(going); same(show(Sections.of({ going, bare }, "place", going)), "Monastère écarlate, Hérode  ·  seul: 9 | Monastère écarlate, autres farms  ·  seul: 8")
 
 -- The pages. A full one has eight lines at most and always its bands; nothing is lost, nothing is twice
 local function made(...) local all = {}; for i, count in ipairs({ ... }) do all[i] = { key = i, name = "S" .. i, list = {} }; for j = 1, count do all[i].list[j] = i * 1000 + j end end; return all end

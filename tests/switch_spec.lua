@@ -37,7 +37,7 @@ C.press(OTHERS); same(State.ses, MurgoldDB.sessions[19]); same(State.at, 1); ass
 C.press(MINE); same(State.ses, ns.Purse.current()); same(State.at, 1); assert(has("11 sessions"))
 
 -- An old search hides nothing of this character, and is over on the way back
-C.press(OTHERS); field():SetText("thrall"); assert(has("5 sessions")); C.press(MINE); assert(has("11 sessions") and not has("Aucun personnage trouvé.")); C.press(OTHERS); same(field():GetText(), ""); assert(has("10 sessions"))
+C.press(OTHERS); field():SetText("thrall"); assert(has("5 sessions")); C.press(MINE); assert(has("11 sessions") and not has("Aucune session trouvée.")); C.press(OTHERS); same(field():GetText(), ""); assert(has("10 sessions"))
 field():SetText("thrall"); State.set("ses", ns.Purse.current()); assert(has("11 sessions")); same(field():GetText(), "", "from elsewhere: words that would hide it are gone"); C.press(OTHERS); assert(has("10 sessions")); same(State.ses, MurgoldDB.sessions[19])
 -- The keys go back to the game when the field hides
 field():SetFocus(); State.set("page", "mobs"); same(C.focus, nil); State.set("page", "ses"); State.set("ses", ns.Purse.current())

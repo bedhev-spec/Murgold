@@ -2,6 +2,7 @@
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Enemies, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Enemies, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search, Dungeons, DungeonGraph, Blocks, Sections, Run = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks, ns.Sections, ns.Run
+local Plot = ns.Plot
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
@@ -130,10 +131,17 @@ local function drawBand(index, kind, part)
     b:SetPoint("TOPLEFT", 14, -HEAD - part.y)
     b.canvas:draw(function(c)
         if State.closed(of.key) then c:text("›", 11, 12, 17, "caption") else c:glyph("down", 9, 10, 8, "caption") end
-        local sums = kind.sums(of.list)
-        local name = c:text(of.name, 26, 14, 14, "heading")
-        c:text(kind.count(#of.list) .. (part.more and "  ·  " .. L("continued") or ""), 38 + math.ceil(name:GetStringWidth()), 14, 13, "muted")
-        for i, sum in pairs(sums) do c:number(sum[1], kind.columns[i + 1][3], 14, 13, sum[2] or "caption", "RIGHT") end
+        local left = WIDTH -- where the first total begins
+        for i, sum in pairs(kind.sums(of.list)) do
+            local right = kind.columns[i + 1][3]
+            left = math.min(left, right - math.ceil(c:number(sum[1], right, 14, 13, sum[2] or "caption", "RIGHT"):GetStringWidth()))
+        end
+        local count = kind.count(#of.list) .. (part.more and "  ·  " .. L("continued") or "")
+        local how = of.how ~= "" and 8 + math.ceil(Plot.width(of.how, 14, "heading")) or 0
+        local wide = math.min(math.ceil(Plot.width(of.name, 14, "heading")), left - 12 - math.ceil(Plot.width(count, 13, "muted")) - 12 - how - 26) -- a long name is cut, never what follows it
+        c:text(of.name, 26, 14, 14, "heading", "LEFT", wide)
+        c:text(of.how, 34 + wide, 14, 14, "heading")
+        c:text(count, 38 + wide + how, 14, 13, "muted")
     end)
     b:Show()
 end

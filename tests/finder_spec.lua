@@ -16,7 +16,7 @@ local runs = {
 MurgoldDB.runs = runs; ns.Run.changed(runs)
 for typed, found in pairs({
     [""] = "1 2 3 4", ["   "] = "1 2 3 4", tanaris = "1 4", TANA = "1 4", ecarl = "2", ["ÉCARLATE"] = "2", ["l'hiver"] = "3", ["berceau-de"] = "3", -- a place
-    ["28/08"] = "2", ["28/08/2026"] = "2", ["2025"] = "3", ["août"] = "1 2", aout = "1 2", ["décembre"] = "3", ["28 déc"] = "3", ["5 sept"] = "4", ["05/09"] = "4", -- a date, however it is typed
+    ["28/08"] = "2", ["28/08/2026"] = "2", ["2025"] = "3", ["août"] = "1 2", aout = "1 2", ["décembre"] = "3", ["28 déc"] = "3", ["5 sept"] = "4", ["05/09"] = "4", ["28.08"] = "2", ["28.8"] = "", ["05.09.2026"] = "4", -- a date, however it is typed
     ["hélène"] = "3 4", oeilnoir = "3 4", rexxar = "1 2", ["mok'nathal"] = "1 2", -- a character
     ["tanaris helene"] = "4", ["helene tanaris"] = "4", ["  tanaris   sept "] = "4", ["tanaris décembre"] = "", ["rexxar 28/08 mona"] = "2", -- every word, in any order
     zzz = "", ["%d"] = "", ["["] = "", ["tana.is"] = "", -- nothing here is a pattern

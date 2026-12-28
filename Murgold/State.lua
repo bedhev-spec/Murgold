@@ -107,8 +107,8 @@ function State.fold(key)
     State.changed()
 end
 function State.arrange(way)
-    if State.way(State.page) == way then -- it is lit: only the order of a column can go
-        if State.farming() and (State.sort ~= "date" or State.back.sort) then State.order("sort", "date", false) end
+    if State.way(State.page) == way then -- it is lit: only the order of a column can go, but not by the second click of a double click
+        if State.calm() and State.farming() and (State.sort ~= "date" or State.back.sort) then State.order("sort", "date", false) end
         return
     end
     if type(MurgoldDB.group) ~= "table" then MurgoldDB.group = {} end
@@ -212,12 +212,14 @@ function State.delete()
         Sessions.delete(State.ses)
         if side and not State.side() then State.find.ses = nil end -- nobody else is left to look for
         State.ses, State.at = State.firstSession(), 1 -- of the same side: that is still the one of the deleted session
+        reveal(State.ses)
     else
         Farms.delete(State.run)
         local kind = State.farming() or "all"
         State.run, State.zone = Finder.farms(Farms.list(kind, "date"), State.find[State.page])[1] or Farms.newest(kind), nil
         reveal(State.run)
     end
+    moved() -- a row is under the button of the question
     State.set("ask", false)
 end
 
@@ -236,7 +238,10 @@ function State.follow()
     if State.run and State.run ~= run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.farming() or "all") end
     if run == State.live then
         local kind = State.farming()
-        if run and State.run == run and kind and kind ~= "all" and kind ~= run.kind then State.page = "all" end
+        if run and State.run == run and kind and kind ~= "all" and kind ~= run.kind then
+            State.page = "all"
+            bring(run)
+        end
         return
     end
     if run then

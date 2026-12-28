@@ -10,11 +10,12 @@ function GetUnitName() return ME end
 -- French as it was before the other languages: a little cut in Forever with some amounts, and it does not change.
 local FRENCH = { ["En moyenne %d%d%dg .*"] = true, ["En groupe · %d h %d+ d'habitude · trop peu de farms"] = true, ["vendeur .* l'unité, mieux qu'à l'HV %(.*%)"] = true }
 local function old(language, text) if language == "frFR" then for one in pairs(FRENCH) do if text:find("^" .. one .. "$") then return true end end end end
+local LONG = "Monastère écarlate, Grand Inquisiteur Blanche-Crinière" -- cut on purpose, so that its totals have their room
 local wrong, known = {}, {}
 local function told(where, why, by, text)
     text = text:gsub("\n", " / ")
     local key = where:match("^%S+ %S+") .. why .. text:gsub("%d+", "0") -- once for each text, whatever its amount
-    if not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
+    if not (why == "cut" and text == LONG) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
         known[key] = true
         wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
     end
@@ -108,7 +109,12 @@ local function tour(language, theme)
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
     press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
-    press("All farms"); see("all farms"); press("By place"); see("all farms, by place"); for i = 2, 3 do ns.State.set("at", i); see("all farms, by place " .. i) end; ns.State.search("all", "zzz"); see("no farm found"); ns.State.search("all", ""); press("By date")
+    press("All farms"); see("all farms");
+    do -- a wing with the longest name, over two pages: its band has its totals too
+        local runs, long, L_ = MurgoldDB.runs, {}, L; for i = 1, 12 do long[i] = keep(60 + i, 20 + i, { instance = 189, boss = { boss(300, 450, "Grand Inquisiteur Blanche-Crinière") }, party = two }); long[i].place = "Monastère écarlate" end
+        MurgoldDB.runs = long; ns.Run.changed({}); press("By place"); assert(C.find("Monastère écarlate, Grand Inquisiteur Blanche%-Crinière")); see("a long place"); ns.State.set("at", 2); assert(C.find("12.*" .. L_("continued"))); see("a long place, continued"); press("By date"); MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
+    end
+    press("By place"); see("all farms, by place"); for i = 2, 3 do ns.State.set("at", i); see("all farms, by place " .. i) end; ns.State.search("all", "zzz"); see("no farm found"); ns.State.search("all", ""); press("By date")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
     assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")

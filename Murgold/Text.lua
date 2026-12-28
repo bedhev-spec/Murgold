@@ -32,8 +32,8 @@ function Text.title(at) -- "December 2026"; "mai" is also a short name, so small
     local name = FULL[tonumber(date("%m", at))]
     return name:sub(1, 1):upper() .. name:sub(2) .. date(" %Y", at)
 end
--- All the ways to type a date in a search: 28 Dec 2026, December, 28/12.
-function Text.dates(at) return Text.date(at) .. " " .. FULL[tonumber(date("%m", at))] .. date(" %d/%m/%Y", at) end
+-- All the ways to type a date in a search: 28 Dec 2026, December, 28/12, 28.12.
+function Text.dates(at) return Text.date(at) .. " " .. FULL[tonumber(date("%m", at))] .. date(" %d/%m/%Y %d.%m.%Y", at) end
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 

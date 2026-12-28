@@ -26,7 +26,7 @@ local NAMES = { hour = L("Last hour"), recent = L("Recent"), week = L("This week
 local spots, past = nil, nil
 local function byPlace(run)
     if run.kind ~= "dungeon" then return "world|" .. run.place end
-    if not run.stop then return Run.spot(run) end
+    if not run.stop then return Run.open(run) and "open|" .. run.place or Run.spot(run) end -- its wing may not be known yet
     if past ~= Run.past then spots, past = setmetatable({}, { __mode = "k" }), Run.past end
     local spot = spots[run] or Run.spot(run)
     spots[run] = spot
@@ -34,12 +34,12 @@ local function byPlace(run)
 end
 local function placeName(run, key)
     if run.kind ~= "dungeon" then return Text.place(run.place) end
-    local line = Dungeons.get(key)
-    return (line and line.place or Run.where(run)) .. "  ·  " .. (Run.grouped(run) and L("in a group") or L("solo"))
+    local line, how = Dungeons.get(key), "·  " .. (Run.grouped(run) and L("in a group") or L("solo"))
+    return line and line.place or Run.open(run) and Text.place(run.place) or Run.where(run), how
 end
 
 -- list: farms or sessions, that keep their order inside a section. way: "date", the newest section first, or "place", the last place first.
--- current: what is in progress. Returns { key, name, list }, ...
+-- current: what is in progress. Returns { key, name, how: a dungeon was farmed, or "", list }, ...
 function Sections.of(list, way, current)
     local by, all, now = {}, {}, time()
     for _, one in ipairs(list) do
@@ -47,7 +47,11 @@ function Sections.of(list, way, current)
         if way == "place" then key, rank = byPlace(one), -one.start else key, rank = byDate(one, stop, now) end
         local of = by[key]
         if not of then
-            of = { key = key, rank = rank, list = {}, name = way == "place" and placeName(one, key) or NAMES[key] or Text.title(stop) }
+            of = { key = key, rank = rank, list = {}, name = NAMES[key] or Text.title(stop), how = "" }
+            if way == "place" then
+                local name, how = placeName(one, key)
+                of.name, of.how = name, how or ""
+            end
             by[key], all[#all + 1] = of, of
         end
         of.rank = math.min(of.rank, rank)

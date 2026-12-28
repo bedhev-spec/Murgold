@@ -123,7 +123,7 @@ end
 -- Two zones of one farm with as many lines: each has its own
 twin.zones, twin.path = { [1446] = 90, [1449] = 80 }, { { map = 1446, 0, 1000, 1000, 3, 1500, 1000 }, { map = 1449, 0, 6000, 6000, 3, 6300, 6000 } }; MurgoldDB.runs[5] = twin; ns.Run.changed(twin)
 C.press("Tous les farms"); C.press("Tanaris 2"); C.press("Butin"); C.press("Cratère d'Un'Goro 1 min"); old = start(); assert(ns.State.zone.run == twin); C.press("Tanaris 2 min"); assert(old ~= start(), "the lines of the other zone")
-C.press("Résumé"); ns.State.delete(); same(ns.State.zone, nil, "a deleted farm is not kept in memory"); assert(MurgoldDB.runs[5] == nil)
+C.press("Résumé"); ns.State.delete(); same(ns.State.zone, nil, "a deleted farm is not kept in memory"); assert(MurgoldDB.runs[5] == nil); C.wait(1)
 -- The word of a place at the right edge is written to its left; the tiles are as small as the map
 MurgoldDB.runs[1].path[2] = { map = 1449, 0, 9900, 5000, 3, 9500, 5000 }; C.press("Tanaris"); C.press("Butin"); local mx, _, mark = C.find("Entrée"); local edge = C.box(map()); assert(mx + mark:GetStringWidth() / 2 < edge[1] + edge[3])
 C.press("Tanaris 17 min"); local low = 0; for _, tile in ipairs(map().tiles) do if tile.shown then local b = C.box(tile); low = math.max(low, b[2] + b[4]) end end; edge = C.box(map()); assert(low <= edge[2] + edge[4] and low > edge[2] + edge[4] - 3)

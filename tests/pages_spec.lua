@@ -39,7 +39,7 @@ press("Tous les farms", "Or %(HV%)"); same(listed(), "F9 F8 F7 F6 F4 F3", "in ea
 bin(); press("Supprimer"); assert(has("1 sur 2")); same(listed(), "F9 F8 F7 F6 F4 F3", "on the page of the newest farm, that is open now"); same(#MurgoldDB.runs, 8)
 
 -- A farm that starts while the question is open does not take its place
-press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
+C.wait(1); press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
 -- It is then followed; in the list it is in progress. Without loot it leaves nothing on the screen.
 assert(has("En cours") and has("En cours · .*") and has("Prix HV du moment, .*")); toggle(); assert(not has("En cours · .*") and has("Prix HV du %d.*") and not has("Rien pour l'instant")); same(#MurgoldDB.runs, 7)
 press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Meilleures trouvailles"), "on its first page"); toggle()

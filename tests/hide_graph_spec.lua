@@ -25,7 +25,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
     -- Hidden: eight, and the bar at the foot beside the pager
     press(); same(MurgoldDB.noGraph, true); same(rows(), 8); assert(not graph() and not has(HIDE) and has(SHOW) and has("Donjon A · 3 farms") and has("1 sur 2")); _, b = bar(); last = at("Donjon H"); assert(b[2] >= last[2] + 34, "below the last line"); assert(b[1] + b[3] < at("‹")[1] - 6, "beside the pager"); same(State.place, ns.Run.spot(MurgoldDB.runs[1]))
     -- Kept after a /reload, and the other pages do not change
-    open(); same(rows(), 8); assert(has(SHOW) and not graph()); C.press("Tous les farms"); assert(rows() >= 6 and not has(SHOW)); C.press("Donjons"); assert(has(SHOW))
+    open(); same(rows(), 8); assert(has(SHOW) and not graph()); C.press("Tous les farms"); same(rows(), 7); assert(not has(SHOW)); C.press("Donjons"); assert(has(SHOW))
     -- Back again
     C.wait(1); press(); same(MurgoldDB.noGraph, nil); same(rows(), 4); assert(graph() and has(HIDE)); C.wait(1)
     -- The page is the one of the chosen dungeon, both ways
