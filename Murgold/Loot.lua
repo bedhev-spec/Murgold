@@ -14,7 +14,7 @@ local run, clock -- the run in progress, and the function that tells its seconds
 local window -- last loot window: { open, closed, key, guid, coin, part }
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
-local rolls = {} -- the rolls that the farm in progress saw, as in pending. Only its end needs them: nobody sees the window of a corpse that a groupmate opened
+local rolls = {} -- the rolls that the farm in progress saw, as in pending: nobody sees the window of a corpse that a groupmate opened. A lost one stays: the game does not tell
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
@@ -49,12 +49,12 @@ end
 function Loot.follow(to, seconds)
     local seen, twins = #pending, {}
     for _, roll in ipairs(not to and rolls or {}) do
-        local twin -- what a window showed is one of the rolls, not one more
-        for i = 1, seen do
+        local over, twin = GetTime() - roll.t > ROLL_WAIT, nil -- what a window showed is one of the rolls, not one more
+        for i = 1, over and 0 or seen do
             local wait = pending[i]
-            if not twin and wait.id == roll.id and not twins[wait] and GetTime() - wait.t <= ROLL_WAIT then twin = wait end
+            if not twin and wait.id == roll.id and wait.key ~= "bag" and not twins[wait] and GetTime() - wait.t <= ROLL_WAIT then twin = wait end
         end
-        if twin then twins[twin] = true else pending[#pending + 1] = roll end
+        if twin then twins[twin] = true elseif not over then pending[#pending + 1] = roll end
     end
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses

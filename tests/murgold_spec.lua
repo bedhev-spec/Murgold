@@ -398,7 +398,10 @@ do
     goes(3, 200, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "two rolls"); got(200); same(#farm.ev, 12)
     rec(); open({ roll(200, 14) }); start(41, 200); close(); coin("Vous ramassez 5 Cuivre"); start(42, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "a window and a roll"); same(goldOf_(farm, 80) + goldOf_(farm, "other"), 5 + 2 * 9800); got(200); same(#farm.ev, 12)
     rec(); open({ roll(200, 15) }); close(); coin("Vous ramassez 5 Cuivre"); now = now + 301; start(51, 200); rec(); farm = last(); got(200); same(#farm.ev, 8, "beside an old corpse")
-    for _ = 1, 20 do table.remove(MurgoldDB.runs) end
+    -- A roll that was lost long ago is not the new one; an item left in a container is not the one a groupmate's corpse rolls for
+    rec(); coin("Vous ramassez 5 Cuivre"); start(61, 200); now = now + 301; open({ roll(200, 16) }); start(62, 200); close(); rec(); farm = last(); got(200); got(200); same(#farm.ev, 8, "one item, the old roll was lost")
+    rec(); coin("Vous ramassez 5 Cuivre"); open({ { id = 200, count = 1, from = { "Item-0-1", 1 } } }); close(); start(71, 200); rec(); farm = last(); now = now + 10; got(200); same(#farm.ev, 8, "beside a container")
+    for _ = 1, 22 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
