@@ -30,18 +30,18 @@ Les sessions n'ont besoin d'aucun bouton. De la connexion à la déconnexion, Mu
 
 Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, une ligne dans le chat donne le résultat de la dernière.
 
-**Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
+**Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. La page montre aussi d'où vient l'or et où il part, l'or au fil du temps, et sous **Meilleurs farms** le meilleur donjon et le meilleur farm de 15 minutes ou plus dans le monde ouvert. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
 
 Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné a un point d'interrogation comme image. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
 
 ## Trouver ce qui rapporte
 
 - **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. La liste est en sections : la dernière heure, le dernier jour, cette semaine, puis chaque mois. Clique une section pour la replier ; ses totaux restent visibles. **Par lieu** fait plutôt une section pour chaque lieu.
-- Le champ de recherche au-dessus des listes trouve un lieu, une date ou un personnage. Tu peux taper plusieurs mots, par exemple `tanaris déc`. Dans les sessions, il trouve aussi les lieux où tu as fait un farm.
+- Le champ de recherche au-dessus des listes de farms, de donjons et de sessions trouve un lieu, une date ou un personnage. Tu peux taper plusieurs mots, par exemple `tanaris déc`. Dans les sessions, il trouve aussi les lieux où tu as fait un farm.
 - **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. Une barre partage son or en deux : les pièces, les objets gris et blancs d'un côté, les objets verts et mieux de l'autre. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux. Si tu as vendu cet objet dans les 30 derniers jours, sa ligne HV dit aussi à quel prix.
-- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21 et au-dessus du niveau d'objet 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
+- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21, ni pour aucun objet sous le niveau d'objet 5 ou au-dessus de 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
-- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun, partagé de la même façon. **Masquer** retire le graphique, et la page montre alors deux fois plus de donjons. **Par date** liste plutôt chaque farm fait dans un donjon.
+- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun des 40 derniers, partagé de la même façon. **Masquer** retire le graphique, et la page montre alors deux fois plus de donjons. **Par date** liste plutôt chaque farm fait dans un donjon.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
 
 Clique un graphique du panneau de droite pour l'agrandir. Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur, et clique encore pour annuler. La corbeille supprime un farm terminé ou une session terminée, après confirmation.
@@ -60,6 +60,8 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 ## Captures d'écran
 
 Les images montrent l'addon en anglais. Les personnages, les farms et les prix sont inventés.
+
+![Mon or : ce que le personnage possède et a gagné ce mois-ci, son or au fil du temps, d'où il vient, et les meilleurs farms](.github/readme/my-gold.png)
 
 ![Tous les farms, avec le résumé d'un farm à Zul'Farrak : or à l'hôtel des ventes et au vendeur, or au fil du temps, et chaque boss avec ce qu'il a laissé](.github/readme/farm.png)
 
