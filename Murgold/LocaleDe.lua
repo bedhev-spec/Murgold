@@ -259,6 +259,7 @@ ns.LocaleDe = {
     ["Sell or disenchant?"] = "Verkaufen oder entzaubern?",
     ["Item"] = "Gegenstand",
     ["Auction house"] = "Auktionshaus",
+    ["Dez."] = "Entz.",
     ["Disenchant?"] = "Entzaubern?",
     ["less than selling"] = "weniger als beim Verkauf",
     ["more"] = "mehr",

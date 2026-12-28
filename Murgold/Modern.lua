@@ -23,7 +23,7 @@ local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-S
 local FONTS = { page = BRAND, strong = BOLD, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
 -- How far a name in a list moves to stand under the others: these capitals have no free pixel at their left in this font.
 function Modern.lead(text) return text:find("^[ATVWY]") and 1 or 0 end
-Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
+Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 11, 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
 local function tint(texture, hex, alpha)
