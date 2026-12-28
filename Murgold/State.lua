@@ -291,9 +291,12 @@ function State.follow()
     end
 end
 
+-- Has the farm shown the tab "Disenchanting"? Without auction prices there is nothing to compare.
+function State.compares() return not MurgoldDB.noCompare and State.run and Farms.priced(State.run) or false end
+
 -- Before the list and the detail are drawn: what the page shows when nothing is chosen, or when the chosen one is gone.
 function State.settle()
-    if MurgoldDB.noCompare then
+    if not State.compares() then
         if State.tab == "compare" then State.tab = "sum" end
         if State.big == "compare" then State.big = false end
     end

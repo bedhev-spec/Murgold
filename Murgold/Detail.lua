@@ -145,13 +145,13 @@ function Detail.draw()
     if not loot then top = low + 6 end
     Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
-        local mine = not alone and not own and (one.field == "sesTab") == onSessions and not (one.value == "compare" and MurgoldDB.noCompare)
+        local mine = not alone and not own and (one.field == "sesTab") == onSessions and (one.value ~= "compare" or State.compares())
         one.b:SetShown(mine)
         if mine then one.b:Select(State[one.field] == one.value) end
     end
     if compare and of.stop then seen[of] = true end -- during the farm that tab had nothing to show
     dot.still = seen[of]
-    dot:SetShown(not alone and not onSessions and not MurgoldDB.noCompare and worth(of))
+    dot:SetShown(not alone and not onSessions and State.compares() and worth(of))
     dot.play()
     bin:SetShown(not live and not onDays and not alone)
     view:SetPoint("TOPLEFT", at.side[3], -top)
