@@ -34,6 +34,7 @@ local function exact(change)
     end
     for _ = 1, count or 0 do
         local found = table.remove(hints, first)
+        if found.reason == "quest" then turnedIn = -100 end -- it has its gold: another change is not from it
         Reasons.book(found.reason, found.amount, change.at, found.sale)
     end
     return count ~= nil
@@ -55,8 +56,8 @@ local function infer(change)
         or amount > 0 and near(change, looted) and "loot"
         or change.t >= flew and near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
         or change.place or amount < 0 and near(change, turnedIn) and "quest"
-        or change.corpse and "loot" or "other"
-    if amount > 0 and (reason == "trainer" or reason == "flight") then reason = "other" end
+        or change.corpse and not near(change, turnedIn) and "loot" or "other" -- a quest may give another amount than it said
+    if amount > 0 and (reason == "trainer" or reason == "flight") then reason = change.corpse and "loot" or "other" end
     Reasons.book(reason, amount, change.at)
 end
 
@@ -140,7 +141,13 @@ function on.CHAT_MSG_MONEY(text)
 end
 -- The coin line may be missing or give another amount. The last event counts: a loot window may never say that it closed.
 local function onCorpse() corpse = GetTime() end
-on.LOOT_READY, on.LOOT_OPENED, on.LOOT_SLOT_CLEARED, on.LOOT_CLOSED = onCorpse, onCorpse, onCorpse, onCorpse
+on.LOOT_READY, on.LOOT_OPENED = onCorpse, onCorpse
+-- The window was open before: gold that waits came from it, also when it was read for longer than WAIT.
+function on.LOOT_SLOT_CLEARED()
+    onCorpse()
+    for _, change in ipairs(changes) do change.corpse = change.amount > 0 end
+end
+on.LOOT_CLOSED = on.LOOT_SLOT_CLEARED
 local function onOffer() mine, theirs = plain(GetPlayerTradeMoney()) or 0, plain(GetTargetTradeMoney()) or 0 end
 function on.TRADE_SHOW() mine, theirs = 0, 0 end
 on.PLAYER_TRADE_MONEY, on.TRADE_MONEY_CHANGED = onOffer, onOffer
