@@ -67,7 +67,7 @@ local function close(done)
     Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(done.stop - done.start), money(earned), money(spent)))
 end
 
--- The game may hide the character's own GUID at a login inside a dungeon: the session waits in memory for it.
+-- The game may hide the character's own GUID at a login inside a dungeon: the session waits for it in memory, and in MurgoldDB.unknown during a /reload.
 local function keep()
     player = player or plain(UnitGUID("player"))
     if not (player and new) then return end
@@ -99,14 +99,15 @@ local on = {}
 function on.PLAYER_ENTERING_WORLD(login, reload)
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
-        session = not login and player and MurgoldDB.open[player] or nil
+        session = not login and (MurgoldDB.unknown or player and MurgoldDB.open[player]) or nil
         local whole = session and pcall(Purse.empty, session) and type(session.from) == type(session.to) and (not session.to or type(session.to) == "number")
         if whole and time() - session.stop < RELOAD then -- a damaged one is not taken back
-            gold = session.to
+            gold, new = session.to, session == MurgoldDB.unknown
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
             new = true
         end
+        MurgoldDB.unknown = nil
     end
     keep()
     local now = plain(GetMoney())
@@ -119,7 +120,7 @@ function on.PLAYER_LOGOUT()
     if not session then return end
     keep()
     Reasons.flush()
-    session.stop, MurgoldDB.last = time(), player
+    session.stop, MurgoldDB.last, MurgoldDB.unknown = time(), player, new and session or nil
 end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
