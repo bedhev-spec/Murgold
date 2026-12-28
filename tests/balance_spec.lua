@@ -82,14 +82,15 @@ do
     years(0); local now_ = ns.Purse.current(); coins(1 - GetMoney()); C.wait(5); now_.from, now_.to, now_.days = 1, 1, {}; local close = read("month").close
     coins(400); same(now_.to, 401); same(read("month").close, close, "it waits"); C.wait(5); same(read("month").close, close + 400); same(read("month").earned.other, 400); adds("a change")
     -- Hidden by the game: only the session in progress is its own
-    now_.guid = nil; local alone = ns.History.read(now_, "all"); same(alone.count, 1); same(alone.open + 400, alone.close); now_.guid = ME
+    now_.guid = nil; local alone = ns.History.read(now_, "all"); same(alone.count, 1); same(alone.open + 400, alone.close); adds("hidden"); now_.guid = ME
 end
 -- The window asks again at each drawing: read once, until the gold, the period, the minute or the sessions change
 do
     at(today, session(ME, today - 3 * DAY, 1000000, 10, 10)); coins(0); C.wait(5); ns.Purse.current().days = {}; local me, of = ns.Purse.current(), ns.History.of
     local first = of(me, "month"); same(of(me, "month"), first); C.wait(60); assert(of(me, "month") ~= first, "a minute later"); first = of(me, "month")
     assert(of(me, "year") ~= first); first = of(me, "month"); assert(of(nil, "month") ~= first); first = of(me, "month")
-    coins(5); assert(of(me, "month") ~= first, "gold"); first = of(me, "month"); C.wait(5); same(of(me, "month").earned.other, 5, "its reason")
+    coins(5); same(of(me, "month"), first, "it waits"); C.wait(5); assert(of(me, "month") ~= first); first = of(me, "month"); same(first.earned.other, 5, "its reason"); same(first.close, me.to)
+    coins(500); coins(-500); C.wait(5); same(of(me, "month").earned.other, 505, "the gold is the same, what came and went is not"); same(of(me, "month").spent.other, 500)
     first = of(me, "month"); ns.Sessions.delete(MurgoldDB.sessions[1]); assert(of(me, "month") ~= first, "a deleted session")
     MurgoldDB.open["Player-3"] = session("Player-3", today - 4 * DAY, 0, 4, 0); first = of(nil, "month"); ns.Sessions.delete(MurgoldDB.open["Player-3"]); assert(of(nil, "month") ~= first, "one that was open")
 end
