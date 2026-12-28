@@ -48,12 +48,12 @@ function DungeonPage.draw(c)
     y = Blocks.title(c, y, L("Latest farms"), L("AH per hour"))
     for i = 1, last do
         local run = of.farms[i]
-        rate[i] = Run.counts(run) and Run.rate(Run.totals(run).ah, run.seconds) or 0
+        rate[i] = Run.counts(run, "ah") and Run.rate(Run.totals(run).ah, run.seconds) or 0
         top = math.max(top, rate[i])
     end
     for i = 1, last do
         local run = of.farms[i]
-        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
+        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run, "ah") and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
     end
     return y - 2
 end

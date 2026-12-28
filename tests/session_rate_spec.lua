@@ -26,9 +26,10 @@ local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.item
 -- A farm of another character that ends meanwhile, for example from another window of the game, is left out
 local other = T.farm(9, "Uldaman", "dungeon", 0, 600); other.guid, other.stop = "Player-2", time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = other; C.wait(10); assert(has("Session, 2 farms")); table.remove(MurgoldDB.runs)
 
--- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: no average
-done.noAH = true; C.wait(1); last(630); says("1 farm", "env. 34g 28s / h"); done.noAH = nil; C.wait(10); assert(has("Session, 2 farms"))
-local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "— / h"); local line = T.at("Session, 2 farms"); C.move(line[1] + 3, line[2] + 3); assert(tooltip():find("Il faut un addon de prix%.$")); C.move(1, 1); Auctionator = shop; C.wait(10); assert(not has("— / h") and not GameTooltip.shown, "no tooltip comes back")
+-- A farm without auction prices is left out: its vendor gold would pull the average down. No Auctionator now: both count, at vendor prices, and the tooltip says so
+done.noAH = true; C.wait(1); last(630); says("1 farm", "env. 34g 28s / h")
+local shop = Auctionator; Auctionator = nil; C.wait(10); says("2 farms", "env. " .. C.plain(ns.Prices.money((100 + 60000) / (600 + 640) * 3600)) .. " / h"); local line = T.at("Session, 2 farms"); C.move(line[1] + 3, line[2] + 3); same(tooltip(), (ABOUT:gsub("aux prix HV", "aux prix vendeur"))); done.noAH = nil
+Auctionator = shop; C.wait(10); says("2 farms", "env. 34g .*"); same(tooltip(), ABOUT, "with the mouse still there"); C.move(1, 1); C.wait(10); assert(has("Session, 2 farms") and not GameTooltip.shown, "no tooltip comes back")
 
 -- It stops at the first farm of before the login
 local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(10); assert(asked > 0); ns.Run.totals = totals

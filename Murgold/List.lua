@@ -2,7 +2,7 @@
 local _, ns = ...
 local Skin, Controls, Canvas, State, Farms, Sessions, Purse, Read, Text = ns.Skin, ns.Controls, ns.Canvas, ns.State, ns.Farms, ns.Sessions, ns.Purse, ns.Read, ns.Text
 local Search, Dungeons, DungeonGraph, Blocks, Sections, Run = ns.Search, ns.Dungeons, ns.DungeonGraph, ns.Blocks, ns.Sections, ns.Run
-local Plot = ns.Plot
+local Plot, Sources = ns.Plot, ns.Sources
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
@@ -28,7 +28,7 @@ local function row(index)
     rows[index] = b
     return b
 end
--- y: its top. cells: three of { text, colour }.
+-- y: its top. cells: up to three of { text, colour }.
 local function fill(index, y, columns, on, live, name, sub, cells, click)
     local b = rows[index] or row(index)
     b:SetPoint("TOPLEFT", 14, -y)
@@ -40,34 +40,41 @@ local function fill(index, y, columns, on, live, name, sub, cells, click)
     b.name:SetText(name)
     Skin.dress(b.name, 16, on and "nameOn" or "name")
     b.sub:SetText(sub)
-    for i, cell in ipairs(cells) do
-        b.cells[i]:ClearAllPoints()
-        b.cells[i]:SetPoint("RIGHT", b, "LEFT", columns[i + 1][3], 0)
-        b.cells[i]:SetText(cell[1])
-        b.cells[i]:SetTextColor(unpack(Skin.color[cell[2] or "body"]))
+    for i, label in ipairs(b.cells) do
+        local cell = cells[i]
+        label:SetShown(cell ~= nil)
+        if cell then
+            label:ClearAllPoints()
+            label:SetPoint("RIGHT", b, "LEFT", columns[i + 1][3], 0)
+            label:SetText(cell[1])
+            label:SetTextColor(unpack(Skin.color[cell[2] or "body"]))
+        end
     end
     b.click = click
     b:Show()
 end
 
 -- What the list shows: how many there are, in words, what to say when there is none or when the search finds none, the field of its order, its columns { key of the order, name,
--- right side }, its rows, and one row, given the side of the sessions: chosen, in progress, name, second line, cells, click.
+-- right side }, the ones when farms are compared at vendor prices (vendor), its rows, and one row, given the side of the sessions: chosen, in progress, name, second line, cells, click.
 -- sums: for a list in sections, what some lines give together, by number of the cell: { text, colour }.
 local FARMS = { count = Text.farms, none = L("No farms. Press Start farm to begin."), lost = L("No farm found."), order = "sort",
-    columns = { {}, { "gold", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } } }
+    columns = { {}, { "gold", L("Gold (AH)"), 434 }, { nil, L("Vendor gold"), 546 }, { "rate", L("AH per hour"), 646 } },
+    vendor = { {}, { "gold", L("Vendor gold"), 500 }, { "rate", L("Vendor per hour"), 646 } } }
 function FARMS.sums(runs)
-    local gold, time = 0, 0
+    local all, time = 0, 0
     for _, run in ipairs(runs) do
-        local _, seconds, ah = Farms.numbers(run)
-        if ah then gold, time = gold + ah, time + seconds end
+        local _, seconds, gold = Farms.numbers(run)
+        if gold then all, time = all + gold, time + seconds end
     end
-    local rate = Run.rate(gold, time)
-    return { [1] = { time > 0 and money(gold) or "—" }, [3] = { rate and money(rate) or "—" } }
+    local rate = Run.rate(all, time)
+    return { [1] = { time > 0 and money(all) or "—" }, [Sources.kind() == "ah" and 3 or 2] = { rate and money(rate) or "—" } }
 end
 function FARMS.row(run)
-    local live, sum, seconds, ah, rate = run == State.live, Farms.numbers(run)
+    local live, sum, seconds, gold, rate = run == State.live, Farms.numbers(run)
+    local cells = { { gold and money(gold) or "—" }, { rate and money(rate) or "—" } }
+    if Sources.kind() == "ah" then table.insert(cells, 2, { money(sum.vendor) }) end
     return run == State.run, live, Text.place(run.place), (live and L("In progress") or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
-        { { ah and money(ah) or "—" }, { money(sum.vendor) }, { rate and money(rate) or "—" } }, function() State.set("run", run) end
+        cells, function() State.set("run", run) end
 end
 
 local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No session found."),
@@ -125,7 +132,7 @@ local function band(index)
     return b
 end
 -- The name of a section, how many lines it has and what they give together: that stays while it is closed.
-local function drawBand(index, kind, part)
+local function drawBand(index, kind, columns, part)
     local b, of = bands[index] or band(index), part.of
     b.key = of.key
     b:SetPoint("TOPLEFT", 14, -HEAD - part.y)
@@ -133,7 +140,7 @@ local function drawBand(index, kind, part)
         if State.closed(of.key) then c:text("›", 11, 12, 17, "caption") else c:glyph("down", 9, 10, 8, "caption") end
         local left = WIDTH -- where the first total begins
         for i, sum in pairs(kind.sums(of.list)) do
-            local right = kind.columns[i + 1][3]
+            local right = columns[i + 1][3]
             left = math.min(left, right - math.ceil(c:number(sum[1], right, 14, 13, sum[2] or "caption", "RIGHT"):GetStringWidth()))
         end
         local count = kind.count(#of.list) .. (part.more and "  ·  " .. L("continued") or "")
@@ -149,6 +156,7 @@ end
 local OTHERS = { ses = SESSIONS, mobs = ENEMIES }
 function List.draw()
     local kind = State.dungeons() and DUNGEONS or OTHERS[State.page] or FARMS
+    local columns = Sources.kind() == "vendor" and kind.vendor or kind.columns
     local list, side, count, pages, parts
     if kind.sums then
         parts, count, side = State.sections()
@@ -173,8 +181,8 @@ function List.draw()
         local label = c:text(TITLES[State.page], 20, 31, 25, "page")
         if kind.count then c:text(kind.count(count), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
         if switch then Blocks.choices(c, 14, 81, switch) end -- in place of the name of the first column
-        for index = switch and 2 or 1, #kind.columns do
-            local column = kind.columns[index]
+        for index = switch and 2 or 1, #columns do
+            local column = columns[index]
             local on, right = column[1] and column[1] == order, column[3] and column[3] + 14
             local mark = on and 13 or 0 -- room for the arrow
             local text = c:text(column[2], right and right - mark or 26, 82, 13, on and "columnOn" or "column", right and "RIGHT" or "LEFT")
@@ -193,12 +201,12 @@ function List.draw()
     local used, titles = 0, 0
     local function line(one, y)
         used = used + 1
-        fill(used, y, kind.columns, kind.row(one, side))
+        fill(used, y, columns, kind.row(one, side))
     end
     if parts then
         for _, part in ipairs(parts[State.at]) do
             titles = titles + 1
-            drawBand(titles, kind, part)
+            drawBand(titles, kind, columns, part)
             for i = part.from, part.to do line(part.of.list[i], HEAD + part.y + Sections.BAND + (i - part.from) * Sections.ROW) end
         end
     else

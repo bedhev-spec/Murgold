@@ -1,17 +1,17 @@
 -- The farms as the window asks for them: their numbers, a page of them in order, the newest one.
 local _, ns = ...
-local Run, Recorder, Sources, Read = ns.Run, ns.Recorder, ns.Sources, ns.Read
+local Run, Recorder, Sources, Read, L = ns.Run, ns.Recorder, ns.Sources, ns.Read, ns.L
 local Farms = {}
 ns.Farms = Farms
 
--- fn(of, back) again only after a change in a farm, or another farm in progress: the window draws every ten seconds, and adding up all farms is the longest work here.
+-- fn(of, back) again only after a change in a farm, another farm in progress, or another kind of price: the window draws every ten seconds, and adding up all farms is the longest work here.
 -- past: fn reads only finished farms, so the loot of the one in progress changes nothing.
 function Farms.kept(fn, past)
-    local version, active, key, way, value
+    local version, active, key, way, kind, value
     return function(of, back)
-        local now = Recorder.current()
+        local now, price = Recorder.current(), Sources.kind()
         local latest = past and Run.past or Run.version
-        if version ~= latest or active ~= now or key ~= of or way ~= back then version, active, key, way, value = latest, now, of, back, fn(of, back) end
+        if version ~= latest or active ~= now or key ~= of or way ~= back or kind ~= price then version, active, key, way, kind, value = latest, now, of, back, price, fn(of, back) end
         return value
     end
 end
@@ -19,15 +19,19 @@ end
 -- Was there an addon to tell the prices? In progress, only now counts.
 function Farms.priced(run)
     if run.stop then return not run.noAH end
-    return Sources.now() ~= nil
+    return Sources.kind() == "ah"
 end
--- Totals, seconds, auction gold and auction gold per hour. Both last ones may be nil.
+-- Totals, seconds, then gold and gold per hour as farms are compared now. Both last ones may be nil.
 function Farms.numbers(run)
     local sum, active, seconds = Run.totals(run), Recorder.current()
     seconds = run == active and seconds or run.seconds
-    local ah = Farms.priced(run) and sum.ah or nil
-    return sum, seconds, ah, ah and Run.rate(ah, seconds)
+    local kind = Sources.kind()
+    local gold = (kind == "vendor" or Farms.priced(run)) and sum[kind] or nil
+    return sum, seconds, gold, gold and Run.rate(gold, seconds)
 end
+-- That kind of price in words: alone, and per hour.
+function Farms.unit() return Sources.kind() == "ah" and L("AH") or L("Vendor") end
+function Farms.perHour() return Sources.kind() == "ah" and L("AH per hour") or L("Vendor per hour") end
 
 -- The auction gold in two parts: coins with the gray and white items, then what is green or better, and how many pieces that is.
 function Farms.parts(run)
@@ -46,8 +50,8 @@ function Farms.list(kind, sort, back)
         if kind ~= "all" and run.kind ~= kind then return end
         list[#list + 1] = run
         if sort == "date" then return end
-        local _, _, ah, rate = Farms.numbers(run)
-        key[run] = sort == "gold" and ah or sort == "rate" and rate or -1
+        local _, _, gold, rate = Farms.numbers(run)
+        key[run] = sort == "gold" and gold or sort == "rate" and rate or -1
     end
     for _, run in ipairs(MurgoldDB.runs) do add(run) end
     if active then add(active) end

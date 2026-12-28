@@ -128,9 +128,9 @@ function Detail.draw()
         if compare then
             c:text(L("Never counted in the gold of this farm."), 0, LOW - 10, 13, "muted")
         elseif loot then
-            local sum, _, ah = Farms.numbers(of)
-            c:text(ah and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
-            c:number(money(ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
+            local sum, priced = ns.Run.totals(of), Farms.priced(of)
+            c:text(priced and L("Total, 5% AH cut deducted") or L("Total at vendor"), 0, LOW - 10, 13, "muted")
+            c:number(money(priced and sum.ah or sum.vendor), WIDTH, LOW - 10, 14, "part", "RIGHT")
         end
     end
     local top = (alone or own) and at.about + NO_TABS or at.tabs + TABS

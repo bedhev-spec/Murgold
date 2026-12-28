@@ -14,7 +14,7 @@ local best = Farms.kept(function(guid, from)
     local by, dungeon, world = {}, nil, nil
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
-        if run.guid == guid and run.stop >= from and Run.counts(run) then
+        if run.guid == guid and run.stop >= from and Run.counts(run, "ah") then
             if run.kind == "dungeon" then
                 local key = Run.spot(run)
                 by[key] = by[key] or { key = key, farms = {} }
@@ -26,7 +26,7 @@ local best = Farms.kept(function(guid, from)
         end
     end
     for _, one in pairs(by) do
-        one.run, one.count, one.few, one.rate = one.farms[1], #one.farms, #one.farms < ENOUGH, Run.typical(one.farms).rate
+        one.run, one.count, one.few, one.rate = one.farms[1], #one.farms, #one.farms < ENOUGH, Run.typical(one.farms, "ah").rate
         local better = not dungeon or dungeon.few and not one.few
         if not better and one.few == dungeon.few then better = one.rate > dungeon.rate or one.rate == dungeon.rate and one.key < dungeon.key end
         if better then dungeon = one end

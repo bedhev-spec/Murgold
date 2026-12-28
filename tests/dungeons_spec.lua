@@ -35,7 +35,7 @@ runs({ gave("ZF", 900, 4) }); one = only(); same(one.usual, nil); same(one.few, 
 local many = { gave("ZF", 90000, 60) }; for i = 2, 21 do many[i] = gave("ZF", i <= 11 and 100 or 200, 60) end
 runs(many); one = only(); same(#one.farms, 21); same(one.usual.count, 20); same(one.usual.rate, 150); same(one.usual.mean, 150)
 -- The usual gold of a farm there now is the same amount
-same(Run.usual(MurgoldDB.runs, farm(99, "ZF", "dungeon", 0, 3600)), 150)
+same(Run.usual(MurgoldDB.runs, farm(99, "ZF", "dungeon", 0, 3600), "ah"), 150)
 
 -- Alone and in a group are two lines; the open world is none
 runs({ gave("ZF", 100, 60), gave("ZF", 200, 60, GROUP), farm(50, "ZF", "world", 1, 3600), gave("Uldaman", 300, 60) }); same(lines("rate"), "Uldaman ZF+ ZF"); assert(Dungeons.get(Run.spot(MurgoldDB.runs[1])) ~= Dungeons.get(Run.spot(MurgoldDB.runs[2]))); same(Dungeons.get("dungeon|alone|Rien"), nil)
@@ -114,10 +114,10 @@ do
     same(by[NAME .. ", Hérode"], 3); same(by[NAME .. ", Doan"], 1); same(by[NAME .. ", autres farms"], 3); same(by[NAME .. ", boss inconnu"], 1); same(by[NAME], 1, "the game hid the dungeon"); same(by.ZF, 1); same(#Dungeons.list("rate"), 6)
     -- "Habituel ici" of a farm there now is the amount of its line; the way from the farm leads to it
     local function others(run) return #ns.Farms.others(run) > 0 end -- the way to its line
-    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not others(now), "never in a group"); now.party = { 3600 }; assert(others(now) and not others(farm(99, "Ailleurs", "dungeon", 0, 3600)))
+    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now, "ah"), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not others(now), "never in a group"); now.party = { 3600 }; assert(others(now) and not others(farm(99, "Ailleurs", "dungeon", 0, 3600)))
     -- Before its last boss, a farm in progress is of no wing yet
-    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now), nil); assert(not others(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now), 200); assert(others(now))
-    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now) and others(now), "a finished one is one of the others")
+    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now, "ah"), nil); assert(not others(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now, "ah"), 200); assert(others(now))
+    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now, "ah") and others(now), "a finished one is one of the others")
     -- The game hid the name of the boss in the newest farm only
     list[3].boss[1].name, list[3].boss[2].name = nil, nil; Run.changed(list[3]); same(Dungeons.get(Run.spot(list[3])).place, NAME .. ", Hérode")
     ns.Window.draw(); State.set("run", list[2]); State.set("place", Run.spot(list[2])); assert(has(NAME .. ", Hérode") and has("Seul · 3 farms"))

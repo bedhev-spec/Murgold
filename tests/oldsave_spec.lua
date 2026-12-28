@@ -133,7 +133,7 @@ ah, vendor = sums(2)
 same(ah, 3000 + 38000 + 500, "the ring stays at the vendor price")
 same(vendor, 3000 + 2000 + 500)
 same(sums(3), 300)
-assert(ns.Run.counts(MurgoldDB.runs[1]) and not ns.Run.counts(MurgoldDB.runs[3]), "without auction prices it is compared with nothing")
+for index, want in ipairs({ true, true, false }) do same(ns.Run.counts(MurgoldDB.runs[index], "ah"), want, "without auction prices it is compared with nothing at auction prices"); same(ns.Run.counts(MurgoldDB.runs[index], "vendor"), true) end
 
 -- Every page and tab opens, with what the save holds.
 local function page(name, ...)

@@ -19,11 +19,11 @@ local all = Farms.kept(function()
             local _, boss = ns.Offers.wing(run)
             if boss and not one.boss then one.place, one.boss = Run.where(run), boss end -- the game may have hidden its name in the newest farm
             one.since = math.min(one.since, run.start) -- a farm of another character may have ended before
-            if Run.counts(run) then one.counted[#one.counted + 1] = run end
+            if Run.counts(run, "ah") then one.counted[#one.counted + 1] = run end
         end
     end
     for _, one in pairs(by) do
-        one.usual, one.few, one.people = Run.typical(one.counted), #one.counted < ENOUGH, 0
+        one.usual, one.few, one.people = Run.typical(one.counted, "ah"), #one.counted < ENOUGH, 0
         local seen = {}
         for i = 1, one.usual and one.usual.count or 0 do
             local guid = one.counted[i].guid

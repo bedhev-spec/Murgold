@@ -143,6 +143,12 @@ local function tour(language, theme)
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     MurgoldDB.noGraph = true; for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("no graph " .. one.key) end; MurgoldDB.noGraph = nil; ns.State.changed()
     local x, y = C.find(L("Dungeon, date, character")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); ns.State.find = {}; press("By date"); see("dungeons, by date"); press("By place"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
+    do -- the same pages without a price addon: at vendor prices
+        C.addons.Auctionator = nil; C.wait(1); press("All farms"); press("By date"); see("vendor, all farms"); press("Vendor per hour"); see("vendor, sorted"); press("Vendor gold"); see("vendor, by gold"); press("By place"); see("vendor, by place"); press("By date")
+        for _, i in ipairs({ 1, 3, 12 }) do ns.State.farm(MurgoldDB.runs[i]); see("vendor, farm " .. i); ns.State.set("tab", "loot"); see("vendor, loot " .. i) end
+        press("Dungeons"); see("vendor, dungeons"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("vendor, dungeon " .. one.key) end; press("Farm by farm"); see("vendor, farm by farm"); press("Enemies"); see("vendor, enemies"); ns.State.set("mob", 5677); see("vendor, enemy, few"); ns.State.set("mob", 8127); see("vendor, enemy"); press("My gold"); see("vendor, gold"); press("Sessions"); see("vendor, sessions")
+        C.addons.Auctionator = true; C.wait(1)
+    end
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
     for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end

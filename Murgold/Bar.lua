@@ -2,7 +2,7 @@
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
-local Sessions, Blocks, Wear, Offers, L = ns.Sessions, ns.Blocks, ns.Wear, ns.Offers, ns.L
+local Sessions, Sources, Blocks, Wear, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Wear, ns.Offers, ns.L
 local Bar = {}
 
 local WIDTH = Prompt.WIDTH
@@ -85,10 +85,10 @@ local function build()
     bar.about = Controls.tip(bar, function(tip)
         tip:SetText(L("Gold per hour of your session"))
         tip:AddLine(" ")
-        tip:AddLine(L("Average of your farms since login, at AH prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
+        tip:AddLine(Sources.kind() == "ah" and L("Average of your farms since login, at AH prices.\nThe time between two farms does not count.") or L("Average of your farms since login, at vendor prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
         if bar.known then return end
         tip:AddLine(" ")
-        tip:AddLine(ns.Sources.now() and select(2, Blocks.average()) or L("A price addon is needed."), unpack(Skin.color.muted))
+        tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted))
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { L("Continue"), acts(function()
@@ -167,13 +167,13 @@ function Bar.refresh()
     local step = math.floor(seconds / CALM)
     if bar.run ~= run or bar.step ~= step then
         local count, gold, spent = Sessions.farming(run, seconds)
-        local rate = ns.Sources.now() and Run.rate(gold, spent)
+        local rate = Run.rate(gold, spent)
         bar.count = Text.farms(count)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        local known = rate ~= nil
+        local known = rate and Sources.kind()
         if known ~= bar.known then
             bar.known = known
-            rewrite(bar) -- it says why there is no amount
+            rewrite(bar) -- it says at which prices, or why there is no amount
         end
         bar.run, bar.step = run, step -- after an error above it is tried again at the next tick
         fit()

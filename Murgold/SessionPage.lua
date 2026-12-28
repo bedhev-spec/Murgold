@@ -91,10 +91,10 @@ end
 local function farms(c, y, title, list)
     local top = 1
     for _, run in ipairs(list) do top = math.max(top, select(3, Farms.numbers(run)) or 0) end
-    y = Blocks.title(c, y, title, L("AH"))
+    y = Blocks.title(c, y, title, Farms.unit())
     for _, run in ipairs(list) do
-        local _, seconds, ah = Farms.numbers(run)
-        y = Blocks.line(c, y, Text.place(run.place), Text.duration(seconds), ah and money(ah) or "—", (ah or 0) / top, function() State.farm(run) end)
+        local _, seconds, gold = Farms.numbers(run)
+        y = Blocks.line(c, y, Text.place(run.place), Text.duration(seconds), gold and money(gold) or "—", (gold or 0) / top, function() State.farm(run) end)
     end
     return y
 end
