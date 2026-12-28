@@ -44,8 +44,9 @@ end
 
 -- At a merchant who repairs everything for this much. Only a merchant takes off the discount of the reputation; the costs read before do not have it.
 -- all: also counts what is damaged in the bags, so the prices of the worn items come first. A discount is a multiple of 5 %: anything else is no answer.
--- shortcut: a damaged item put on while the window is open is read with the discount, and can spoil the answer until the next repair. Mark it if a player reports it.
-function Wear.paid(all)
+-- opened: the window only opened. The prices may not have the discount yet, so "no discount" waits for the repair.
+-- shortcut: a damaged item put on, or a farm started, while the window is open is read with the discount, and can spoil the answer until the next repair. Mark it if a player reports it.
+function Wear.paid(all, opened)
     local full, here, count = 0, 0, 0
     for slot = 1, 18 do
         local now, max = GetInventoryItemDurability(slot)
@@ -61,7 +62,7 @@ function Wear.paid(all)
     local paid = here < full and here or all
     local share = full > 0 and math.floor(paid / full * 20 + .5) / 20 or 0
     -- Each item is rounded: a small bill says nothing.
-    if count > full * .02 or share < .5 or share > 1 or math.abs(paid - full * share) > count then return end
+    if count > full * .02 or share < .5 or share > 1 or opened and share == 1 or math.abs(paid - full * share) > count then return end
     local guid = plain(UnitGUID("player"))
     if guid then rate, MurgoldDB.discount[guid] = share, share end
 end

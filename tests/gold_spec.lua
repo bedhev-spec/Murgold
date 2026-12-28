@@ -304,7 +304,8 @@ do
     -- The same farm goes on after its repair; the guild paid; one look at the window is enough, but not at a merchant who does not repair
     MurgoldDB.discount[me] = nil; farm(COSTS); pay(.9, true); gear[1][2], gear[1][4] = 80, 1000; same(Wear.read(), 900, "after the repair")
     MurgoldDB.discount[me] = nil; farm(COSTS); off = .9; RepairAllItems(true); same(MurgoldDB.discount[me], .9, "the guild")
-    off, repair = 1, 0; MurgoldDB.discount[me] = nil; farm(COSTS); show(MERCHANT); same(MurgoldDB.discount[me], nil, "does not repair"); hide(MERCHANT); off, repair = .9, 4794; show(MERCHANT); same(MurgoldDB.discount[me], .9, "the window"); hide(MERCHANT); off, repair = 1, 0
+    off = 1; MurgoldDB.discount[me] = nil; farm(COSTS); off, repair = .9, 0; show(MERCHANT); same(MurgoldDB.discount[me], nil, "does not repair"); hide(MERCHANT); off, repair = .9, 4794; show(MERCHANT); same(MurgoldDB.discount[me], .9, "the window"); hide(MERCHANT)
+    off, repair = 1, 5327; show(MERCHANT); same(MurgoldDB.discount[me], .9, "a look does not say that there is no discount"); RepairAllItems(); same(MurgoldDB.discount[me], 1, "the repair does"); hide(MERCHANT); off, repair = 1, 0
     for _, bad in ipairs({ "x", 0, 7, -1, 0 / 0 }) do MurgoldDB.discount[me] = bad; same(farm(COSTS), 5327, tostring(bad)) end
     -- Damage outside a farm is read too, for the repair that follows
     MurgoldDB.discount[me] = nil; fresh(); damage(COSTS); pay(.9, true); same(MurgoldDB.discount[me], .9)
