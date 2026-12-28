@@ -1,12 +1,12 @@
 -- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
-local Recorder, Run, Farms, Finds, State, Canvas, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Canvas, ns.Prompt, ns.Text, ns.Prices.money
+local Recorder, Run, Farms, Finds, State, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Prompt, ns.Text, ns.Prices.money
 local Sources, L, P = ns.Sources, ns.L, ns.P
 local Result = {}
 ns.Result = Result
 
 local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
-local HEAD = { x = 2 - EDGE, y = 2 - EDGE, width = Prompt.WIDTH - 4, height = 62 } -- the top of the panel, inside its thin line
+local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel, run, version, since
 
@@ -43,14 +43,10 @@ local function draw(c)
     local sum, _, gold, rate = Farms.numbers(run)
     local kind = gold and Sources.kind() or "vendor" -- of the amounts
     local text, tint = verdict(rate, gold)
-    c:rect(HEAD.x, HEAD.y, HEAD.width, HEAD.height, "head", -8) -- where the place has no picture
-    ns.Skin.try(place, c, HEAD.x, HEAD.y, run) -- an error here must not keep the result away
+    local y = Prompt.head(c, HEAD, place, run) + 12
     c:text(L("Farm finished"), 0, -8, 12, "caption")
     c:text(Text.place(run.place), 0, 13, 20, "page", "LEFT", WIDE - 70)
     c:text(Text.duration(run.seconds), WIDE, 13, 14, "body", "RIGHT")
-    local y = HEAD.y + HEAD.height
-    c:rect(HEAD.x, y, HEAD.width, 1, "rich", 3, .75)
-    y = y + 12
     local half = (WIDE - 10) / 2
     figure(c, 0, y, rate and half or WIDE, kind == "ah" and L("Estimated gold (AH)") or L("Gold at vendor"), sum[kind], "rich", .75)
     if rate then figure(c, half + 10, y, half, L("Per hour"), rate, "line") end
@@ -80,15 +76,11 @@ local function build()
         Result.hide()
         State.farm(run)
         ns.open()
-    end) }, { L("Close"), calm(Result.hide) }, true)
+    end) }, { L("Close"), calm(Result.hide) }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
-    local body = CreateFrame("Frame", nil, panel)
-    body:SetPoint("TOPLEFT", EDGE, -EDGE)
-    body:SetSize(WIDE, 1)
-    panel.canvas = Canvas.new(body)
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"

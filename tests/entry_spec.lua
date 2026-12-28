@@ -60,27 +60,36 @@ local under = C.box(select(3, C.find("Stop farm")).parent); assert(sx > under[1]
 C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put
-fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); local _, _, text = C.find(QUESTION); same(C.box(text.parent)[1], 100); same(C.box(text.parent)[2], 200)
+local function panel() return select(3, C.find("Start farm")).parent.parent end
+local function box() return C.box(panel()) end
+fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); same(box()[1], 100); same(box()[2], 200)
 local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages.", 1, true))
 
--- As narrow as its text and its buttons, everything centred; a long name does not make it wider than the farm bar
-local function box() return C.box(select(3, C.find(".*" .. QUESTION)).parent) end
-local function middle(what, why) local b = C.box(select(3, C.find(what)).parent); return b[1] + b[3] / 2 end
-fresh(); into("Uldaman", 70); C.wait(2); local b = box(); same(b[3], 272); local mid = b[1] + b[3] / 2
-same(math.floor(mid - middle("Non merci") + .5), 58); same(math.floor(middle("Start farm") - mid + .5), 58)
-into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 71); C.wait(2); same(box()[3], ns.Prompt.WIDTH); same(C.box(select(3, C.find("Un donjon.*")))[3], ns.Prompt.WIDTH - 46, "the name stays inside")
--- The space over the name, under it, over the buttons and under them; also with a name on two lines
-local function spaces(name)
-    local p, title, text = box(), C.box(select(3, C.find(name))), C.box(select(3, C.find(QUESTION))); local b = C.box(select(3, C.find("Start farm")).parent)
-    for i, one in ipairs({ { title[2] - p[2], 24 }, { text[2] - title[2] - title[4], 8 }, { b[2] - text[2] - text[4], 16 }, { p[2] + p[4] - b[2] - b[4], 24 } }) do assert(math.abs(one[1] - one[2]) < .01, i .. ": " .. one[1]) end
-    assert(select(3, C.find(name)).font > select(3, C.find(QUESTION)).font, "the name is larger")
-    return title[4]
+-- As in the approved picture: the name over the dungeon, a line, the question, then both buttons over the whole width
+local function picture()
+    local list, p = {}, box()
+    C.each(function(w) if w.kind == "Texture" and w:IsVisible() and tostring(w.file):find("LFG") then list[#list + 1] = w end end, panel())
+    if list[1] then local b = C.box(list[1]); same(("%.0f %.0f %.0f %.0f"):format(b[1] - p[1], b[2] - p[2], b[3], b[4]), "2 2 336 56", "inside the thin line") end
+    return #list, list[1] and list[1].file:match("BACKGROUND%-(.*)")
 end
-local two = spaces("Un donjon.*"); into("Zul'Farrak", 209); C.wait(2); assert(spaces("Zul'Farrak") < two)
-into("Uldaman", 70); C.wait(2); same(box()[3], b[3], "narrow again")
+local function placed(name)
+    local p, out = box(), {}
+    for _, what in ipairs({ name, QUESTION }) do local b = C.box(select(3, C.find(what))); same(b[1] - p[1], 18, "left"); assert(b[1] + b[3] <= p[1] + p[3] - 18 + .01, "stays inside"); out[#out + 1] = b[2] + b[4] / 2 - p[2] end
+    for _, what in ipairs({ "Non merci", "Start farm" }) do local b = C.box(select(3, C.find(what)).parent); out[#out + 1] = b[1] - p[1]; out[#out + 1] = b[3]; same(p[2] + p[4] - b[2] - b[4], 16); same(b[4], 32) end
+    return ("%.0f %.0f | %.0f %.0f | %.0f %.0f | %.0f %.0f"):format(p[3], p[4], unpack(out))
+end
+local LAYOUT = "340 147 | 30 80 | 18 148 | 174 148"
+for _, theme in ipairs({ "murgold", "forever" }) do
+    fresh(); MurgoldDB.theme = theme; T.load(true); ns = T.ns(); C.wait(2); into("Uldaman", 70); C.wait(2); same(placed("Uldaman"), LAYOUT, theme); local count, file = picture(); same(count, 1); same(file, "Uldaman")
+    -- Another dungeon: its own picture. One without any, and one whose number the game hides: the same panel
+    into("Zul'Farrak", 209); C.wait(2); count, file = picture(); same(count, 1); same(file, "ZulFarak")
+    into("Un donjon au nom vraiment très long, bien plus long que la barre du farm", 999); C.wait(2); same(picture(), 0); same(placed("Un donjon.*"), LAYOUT, "a long name")
+    into("Uldaman", 70); C.wait(2); same(picture(), 1); world.kind, world.name, world.id = "party", "Zul'Farrak", nil; screen(); C.wait(2); same(picture(), 0); same(placed("Zul'Farrak"), LAYOUT)
+end
+-- An error with the picture is told, and the question is there all the same
+fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; C.press("Start farm"); assert(ns.Recorder.current())
 
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
-local function panel() return select(3, C.find(".*" .. QUESTION)).parent end
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()
 C.press("Non merci"); same(MurgoldDB.bar[3], 100); outside(); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
 outside(); T.load(false); C.wait(2); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)
