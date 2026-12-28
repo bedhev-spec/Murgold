@@ -352,6 +352,14 @@ open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 
+-- Two of the same dagger change hands: the older damage of one is not wear, what comes after is
+do
+    local function dagger(now_, cost) return { link = link(200), now = now_, max = 50, cost = cost } end
+    now = now + 5; gear[16], gear[17] = dagger(50, 0), dagger(20, 45); rec(); local farm = active()
+    for _ = 1, 3 do gear[16], gear[17] = gear[17], gear[16]; fire("PLAYER_EQUIPMENT_CHANGED", 16, false); fire("PLAYER_EQUIPMENT_CHANGED", 17, false); same(farm.repair, 0, "changed hands") end
+    gear[17].now, gear[17].cost = gear[17].now - 1, gear[17].cost + 3; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 3); rec(); gear[16], gear[17] = nil, nil
+end
+
 -- Stop while a roll is open: the item still goes to that farm, to its corpse, also when the next farm has started. Not what is common, not after five minutes, not twice
 do
     local function goldOf_(run, key) local i = source(run, key); return i and (ns.Run.totals(run).from[i] or { vendor = 0 }).vendor or 0 end
