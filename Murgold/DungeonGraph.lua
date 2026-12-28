@@ -98,6 +98,7 @@ local function bars(c, x, y, of, kind)
     local count, usual = math.min(#farms, BARS), of.usual.rate
     local function at(i) return farms[count + 1 - i] end -- from the left
     local function whole(rate) return money(rate < 100 and rate or math.floor(rate / 100) * 100) end
+    local perHour = Farms.perHour() -- in words, as the bars were drawn
     local rates, names, amounts, top, several, day, amount = {}, {}, {}, 0, false, 0, 0
     local low, good, firsts, side = {}, {}, {}, 0 -- the two parts per hour, and the first one in words
     for i = 1, count do
@@ -149,7 +150,7 @@ local function bars(c, x, y, of, kind)
         local index = math.min(count, math.floor(t) + 1)
         local run = at(index)
         GameTooltip:AddLine(Text.when(run.start))
-        add(Farms.perHour(), money(rates[index]))
+        add(perHour, money(rates[index]))
         add(L("Coins, gray and white"), money(low[index]) .. " " .. L("/ h"))
         add(L("Green or better"), money(good[index]) .. " " .. L("/ h"))
         add(kind == "ah" and L("Gold (AH)") or L("Vendor gold"), money(Run.totals(run)[kind]))

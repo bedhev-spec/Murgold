@@ -84,6 +84,11 @@ end
 set({ gave(1, "Court", "dungeon", 5, 100, 0, true, { seconds = 200 }) }); addon(false); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); assert(has("Il faut un farm de 5 min ou plus%.") and has("1 farm non compté%."))
 
 -- My gold: the best dungeon and the best farm of the open world, at the prices of now
+-- Just after an addon comes: all the farms are without auction prices, and no page says that they are too few or not there
+begin(); do local list = {}; for i = 1, 4 do list[i] = gave(i, "Avant", "dungeon", 9 - i, 4000, 0, true, { guid = ns.Purse.current().guid }) end; set(list) end
+addon(true); ns.open("places"); same(rows(), "Avant 4 — —"); assert(has("Seul") and not has(".*trop peu de farms.*")); ns.open("gold"); assert(has("Aucun farm de donjon avec prix HV%.") and has("Aucun farm d'au moins 15 min avec prix HV%.")); addon(false); assert(has("Avant") and has("Aucun farm d'au moins 15 min sur la période%."))
+-- An addon that is ready late, without a click: the window follows at its next look, not after ten seconds
+ns.open("all"); assert(has("Or vendeur")); C.wait(10 - GetTime() % 10 + .5); assert(has("Or vendeur")); Auctionator = shop; C.wait(3); assert(has("Or %(HV%)"))
 begin(); runs = dungeons(); for _, run in ipairs({ gave(40, "Loin", "world", 9, 500, 8), gave(41, "Près", "world", 8, 9500, 0, true) }) do runs[#runs + 1] = run end; for _, run in ipairs(runs) do run.guid = ns.Purse.current().guid end; set(runs)
 local function best() local of = ns.Best.of(ns.Purse.current().guid, 0); return ("%s %d, %s %d"):format(of.dungeon.place, of.dungeon.rate, of.world.run.place, of.world.rate) end
 addon(true); ns.open("gold"); MurgoldDB.period = "year"; ns.Window.draw(); same(best(), "Rich 97000, Loin 760500"); assert(has("estimé aux prix HV") and has("HV par heure.*") and has("Or réel du personnage.*prix HV.*"))
