@@ -385,7 +385,13 @@ do
     farm = ended(8, roll(200, 8)); local after = ended(9, roll(100, 9)); got(200); same(goldOf_(farm, 80), 5 + 9800, "after a farm with leftovers"); same(#after.ev, 4)
     farm = ended(10, roll(200, 10)); after = ended(11, roll(200, 11)); got(200); same(#farm.ev, 4); same(goldOf_(after, 80), 5 + 9800); got(200); same(goldOf_(farm, 80), 5 + 9800)
     farm = ended(12, roll(200, 12)); now = now + 301; got(200); same(#farm.ev, 4, "five minutes later")
-    for _ = 1, 12 do table.remove(MurgoldDB.runs) end
+    -- A corpse that a groupmate opened: a roll without a window here. Once, in the farm that saw the roll start, and not when this player has the window too
+    local rolled = {}; function GetLootRollItemLink(n) return rolled[n] and link(rolled[n]) end; function GetLootRollItemInfo() return 1, "x", 1 end
+    local function start(n, id) rolled[n] = id; fire("START_LOOT_ROLL", n, 60000) end
+    rec(); coin("Vous ramassez 5 Cuivre"); start(1, 200); start(2, 300); got(300); rec(); farm = last(); same(#farm.ev, 8); got(300); same(#farm.ev, 8, "received before the end"); got(200); same(#farm.ev, 12); same(goldOf_(farm, "other"), 5 + 14200 + 9800); got(200); same(#farm.ev, 12, "once")
+    rec(); coin("Vous ramassez 5 Cuivre"); start(3, 200); start(4, nil); rec(); farm = last(); now = now + 301; got(200); same(#farm.ev, 4, "too late"); start(5, 200); got(200); same(#farm.ev, 4, "no farm")
+    rec(); open({ roll(200, 13) }); start(6, 200); coin("Vous ramassez 5 Cuivre"); close(); rec(); farm = last(); got(200); same(goldOf_(farm, 80), 5 + 9800, "its corpse"); same(#farm.ev, 8); got(200); same(#farm.ev, 8, "one item")
+    for _ = 1, 15 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes
