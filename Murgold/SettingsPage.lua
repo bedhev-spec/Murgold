@@ -49,26 +49,13 @@ local function label(frame, size, tint, x, y)
     return text
 end
 
--- The choices of a card side by side, the chosen one lit.
-local function switch(card, one)
-    local all = CreateFrame("Frame", nil, card)
-    all:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
-    local dress, x = Skin.art.switch(all), 2
-    one.buttons = {}
-    for index, choice in ipairs(one.choices) do
-        local b = CreateFrame("Button", nil, all)
-        b.value = choice.key
-        b.text = Skin.label(b, 14, "tabOn")
-        b.text:SetPoint("CENTER")
-        b.text:SetText(choice.name)
-        b:SetSize(math.ceil(b.text:GetStringWidth()) + 28, 24)
-        b:SetPoint("TOPLEFT", x, -2)
-        b:SetScript("OnClick", function() choose(one, b.value) end)
-        b.paint = dress(b)
-        x = x + b:GetWidth() + 1
-        one.buttons[index] = b
-    end
-    all:SetSize(x + 1, 28)
+-- The choices of a card, beside its name. chosen: as the save has it.
+local function drawChoices(one, chosen)
+    one.canvas:draw(function(c)
+        local list = {}
+        for index, choice in ipairs(one.choices) do list[index] = { choice.name, choice.key == chosen, function() choose(one, choice.key) end } end
+        one.canvas.frame:SetWidth(Blocks.choices(c, 0, 14, list, false, true))
+    end)
 end
 
 -- The button that applies another theme.
@@ -90,7 +77,9 @@ local function newCard(parent, one)
     card.title:SetText(one.name)
     if high then
         card:EnableMouse(false) -- only its names take a click
-        switch(card, one)
+        one.canvas = Canvas.new(CreateFrame("Frame", nil, card))
+        one.canvas.frame:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
+        one.canvas.frame:SetSize(1, 28)
         if one == THEME then reloadButton(card) end
         return card
     end
@@ -189,8 +178,8 @@ function SettingsPage.draw()
             if type(one.about) == "function" then drawCard(one, usable, one.about()) else drawCard(one, usable, one.about) end
         end
     end
-    for _, b in ipairs(THEME.buttons) do b.paint(MurgoldDB.theme == b.value) end
-    for _, b in ipairs(PRICES.buttons) do b.paint((Sources.chosen() or {}).key == b.value) end
+    drawChoices(THEME, MurgoldDB.theme)
+    drawChoices(PRICES, (Sources.chosen() or {}).key)
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
     if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again afterwards.") or L("Reload the interface to change the theme.")) end

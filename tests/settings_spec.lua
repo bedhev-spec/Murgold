@@ -16,11 +16,7 @@ local MINI, QUIET, PICTURE = "Afficher le bouton de la minicarte", "Proposer un 
 -- One of the two themes. The name of the window is also the one of a theme: the second one is the button.
 local function nth(name) return name == "Murgold" and 2 or 1 end
 local function pick(name) C.press(name, nth(name)) end
-local function chosen(name) -- lit
-    local lit = false
-    for _, kid in ipairs(select(3, C.find(name, nth(name))).parent.kids) do lit = lit or kid.kind == "Texture" and kid.shown end
-    return lit
-end
+local function chosen(name) return T.picked(select(3, C.find(name, nth(name)))) end
 
 MurgoldDB = nil; open()
 assert(has("Version 0.2.0") and has("Les mêmes réglages pour tous tes personnages.") and has("Réglages", MurgoldWindow), table.concat(C.texts(), "\n"))

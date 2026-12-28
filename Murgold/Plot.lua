@@ -34,12 +34,12 @@ local function amount(copper, silver)
 end
 
 local meter -- a hidden text that measures
-function Plot.width(text, size)
+function Plot.width(text, size, name)
     if not meter then
         meter = Skin.label(UIParent, size, "body")
         meter:Hide()
     end
-    Skin.dress(meter, size, "body")
+    Skin.dress(meter, size, name or "body")
     meter:SetText(text)
     return meter:GetStringWidth()
 end

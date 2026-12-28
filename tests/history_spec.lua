@@ -93,7 +93,7 @@ C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or 
 -- The periods: they do not touch the word before them nor each other, the last one ends where the page ends, a click counts on the whole button
 local function box(text) return C.box(select(3, C.find(text))) end
 local before = box("Période"); for _, name in ipairs({ "30 j", "3 mois", "1 an", "Tout" }) do local b = box(name); assert(before[1] + before[3] + 14 < b[1], name); before = b end
-local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] - before[1] - before[3]; assert(gap >= 6.5 and gap <= 8, gap)
+local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] - before[1] - before[3]; assert(gap >= 7 and gap <= 10, gap)
 for _, one in ipairs({ { "30 j", "month" }, { "1 an", "year" }, { "Tout", "all" } }) do local b = box(one[1]); C.click(b[1] - 5, b[2] - 2); same(State.span, one[2]); C.click(b[1] + b[3] + 5, b[2] + b[4] + 2); same(State.span, one[2]) end
 -- All characters: a button over the list, that turns into the way back. The list keeps its sessions, none of them is lit.
 local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end

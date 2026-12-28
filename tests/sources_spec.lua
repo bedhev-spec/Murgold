@@ -233,7 +233,7 @@ for _, one in ipairs({ { {}, "Auctionator" }, { { source = "tsm" }, "TSM" }, { {
 
 -- The setting. Automatic is not saved; what it says is true now
 local NAMES = { "Automatique", "Auctionator", "TSM", "Auctioneer", "Profiteer" }
-local function lit(name) local on = false; for _, kid in ipairs(select(3, C.find(name, 1, MurgoldWindow)).parent.kids) do on = on or kid.kind == "Texture" and kid.shown end; return on end
+local function lit(name) return T.picked(select(3, C.find(name, 1, MurgoldWindow))) end
 -- "En ce moment :" and, right after it in bold, the name of the addon
 local function now(name)
     if not has("En ce moment :") then return false end

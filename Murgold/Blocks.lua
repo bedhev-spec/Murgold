@@ -50,22 +50,27 @@ function Blocks.repairs(c, y, run, left)
     Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
 end
 
--- A few small buttons in a row, one of them chosen. list: { name, chosen, click }. middle: of their height. right: x is where they end.
-function Blocks.choices(c, x, middle, list, right)
-    local y, height, widths, all = middle - 11, 21, {}, -5
+-- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height. right: x is where they end.
+-- large: as high as a button. Returns how wide it is.
+function Blocks.choices(c, x, middle, list, right, large)
+    local size, high, widths, all = large and 14 or 13, large and 28 or 21, {}, 1
     for index, one in ipairs(list) do
-        widths[index] = math.ceil(Plot.width(one[1], 13)) + 14
-        all = all + widths[index] + 5
+        widths[index] = math.ceil(Plot.width(one[1], size, "picked")) + (large and 28 or 16)
+        all = all + widths[index] + 1
     end
     if right then x = x - all end
+    local y = middle - math.ceil(high / 2)
+    c:rect(x, y, all, high, "well", -1)
+    c:outline(x, y, all, high, "frame", 1)
     for index, one in ipairs(list) do
         local on, width = one[2], widths[index]
-        if on then c:rect(x, y, width, height, "mark", 0, .2) end
-        c:outline(x, y, width, height, on and "mark" or "muted", 1, on and .9 or .45)
-        c:text(one[1], x + width / 2, middle, 13, on and "title" or "body", "CENTER")
-        c:area(x, y, width, height, one[3])
-        x = x + width + 5
+        if on then c:rect(x + 1, y + 1, width, high - 2, "rich", 0) end
+        if index > 1 then c:rect(x, y + 1, 1, high - 2, "frame", 1) end
+        c:text(one[1], x + 1 + width / 2, middle, size, on and "picked" or "body", "CENTER")
+        c:area(x + 1, y + 1, width, high - 2, one[3])
+        x = x + width + 1
     end
+    return all
 end
 
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
