@@ -70,6 +70,7 @@ function Prices.read(item, farm)
     if not ok then return there end -- it keeps what is known
     item.ah, item.age, item.usual, item.days, item.listed, item.base = price or nil, age, nil, nil, listed, nil
     if price and source.more then pcall(source.more, item) end
+    if type(item.age) ~= "number" then item.age = nil end -- it is saved, and the pages compare it
     return there
 end
 

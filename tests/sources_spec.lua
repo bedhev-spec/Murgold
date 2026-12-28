@@ -214,6 +214,7 @@ goods[SHARD].away = nil; login(); start(21); same(#run().items[1].de, 4); goods[
 addons({ Auctionator = { [1] = 5 } }); Auctionator.API.v1.GetAuctionAgeByItemLink = function() error("no age") end
 Auctionator.Utilities, Auctionator.Database = { DBKeyFromLink = function(_, call) call({ "1" }) end }, { GetPrice = function() return 5 end, GetPriceHistory = function() return { { minSeen = 7, available = 3 } } end }
 login(); start(1); farm = stop(); same(told(farm), "first 5"); same(farm.items[1].age, nil); same(farm.items[1].usual, 7); same(farm.items[1].days, 1); same(farm.items[1].listed, 3)
+Auctionator.API.v1.GetAuctionAgeByItemLink = function() return "2" end; login(); start(1); farm = stop(); same(told(farm), "first 5"); same(farm.items[1].age, nil, "only a number is saved")
 -- A farm of another version in progress, and no addon: no price stays
 addons({}); login(); start(1); run().source, run().noAH, run().items[1].ah = "other", nil, 50; reload(); same(told(run()), "none -"); stop()
 
