@@ -144,6 +144,8 @@ function T:SetTexCoord(...) assert(select("#", ...) == 4); self.coord = { ... } 
 function T:SetDrawLayer(layer, sub) assert(sub >= -8 and sub <= 7); self.layer, self.sub = layer, sub end
 function T:SetTextureSliceMargins(...) self.slice = { ... } end
 function T:ClearTextureSlice() self.slice = nil end
+function T:SetGradient(way, from, to) assert((way == "HORIZONTAL" or way == "VERTICAL") and from.r and to.r and self.color, "colours over a colour"); self.gradient = { from, to } end
+function CreateColor(r, g, b, a) return { r = r, g = g, b = b, a = a or 1 } end
 function T:SetBlendMode(mode) self.blend = mode end
 function T:SetHorizTile() end
 function T:AddMaskTexture(mask) assert(mask.kind == "Texture" and mask.parent == self.parent); self.mask = mask end

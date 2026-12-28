@@ -49,8 +49,8 @@ end
 local ALL = { 0, 0, 1, 1 }
 
 -- Draws it from x, y of a frame, this wide. tiles: those made so far. make(): a new one. view: the part to draw, { left, top, width, height } in parts of 1,
--- or nil for all of it. Returns its height, or nil without a map or a picture.
-function MapArt.paint(frame, tiles, map, x, y, width, level, make, view)
+-- or nil for all of it. layer: "BACKGROUND", or another one. Returns its height, or nil without a map or a picture.
+function MapArt.paint(frame, tiles, map, x, y, width, level, make, view, layer)
     local used = 0
     local wide, high = nil, nil
     if map then
@@ -64,7 +64,7 @@ function MapArt.paint(frame, tiles, map, x, y, width, level, make, view)
                 tile:SetTexelSnappingBias(0)
                 tiles[used] = tile
             end
-            tile:SetDrawLayer("BACKGROUND", level + over)
+            tile:SetDrawLayer(layer or "BACKGROUND", level + over)
             tile:SetTexture(file)
             tile.at = { left, top, w, h, u, v }
         end)

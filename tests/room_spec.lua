@@ -98,7 +98,10 @@ local function tour(language, theme)
     SlashCmdList.MURGOLD(""); see("session")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
-    ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
+    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
+    press("Earned and spent"); see("gold, bars"); press("Gold over time")
+    do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
+    press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
     press("All farms"); see("all farms")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
