@@ -37,7 +37,7 @@ function Wear.read()
     return rise
 end
 
--- Damage from before the run does not count.
+-- Damage from before the run does not count, nor that of a worn twin of the item before: both have the same link.
 function Wear.reset()
     worn = {}
     Wear.read()
