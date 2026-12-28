@@ -209,6 +209,11 @@ for _, theme in ipairs({ "forever", "modern" }) do
 end
 -- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
 MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
+-- A closed tab is lower than the open one, and so is its text
+do
+    local function high(name) local text = select(3, C.find(name)); return C.box(text)[2] - C.box(text.parent)[2] end
+    local open, closed = high("Résumé"), high("Butin"); same(closed - open, 3); C.press("Butin"); same(high("Butin"), open); same(high("Résumé"), closed); C.press("Résumé"); same(high("Résumé"), open)
+end
 -- The bold of the chosen name goes with the choice, and the other one gets its shadow back
 C.wait(1); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu")))); C.press("Par lieu"); assert(T.picked(select(3, C.find("Par lieu"))) and not T.picked(select(3, C.find("Par date")))); C.wait(1); C.press("Par date"); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu"))))
 for _, name in ipairs({ "Résumé", "Butin" }) do

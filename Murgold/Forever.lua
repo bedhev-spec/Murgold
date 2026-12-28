@@ -176,6 +176,7 @@ function Forever.tab(b)
         left:SetAtlas(kind .. "Left", true)
         middle:SetAtlas(kind .. "Middle", true)
         right:SetAtlas(kind .. "Right", true)
+        b.text:SetPoint("BOTTOM", 0, on and 7 or 4) -- the art of a closed one is lower
         ns.Skin.dress(b.text, 14, on and "tabOn" or over and "tabOver" or "tab")
     end
 end
