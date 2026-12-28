@@ -38,6 +38,10 @@ function PlaceArt.build(parent)
     flat = Skin.fill(pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL), "plot")
 end
 
+-- The picture of the dungeon of a farm, or nil.
+local function file(name) return name and "Interface\\LFGFrame\\UI-LFG-BACKGROUND-" .. name end
+function PlaceArt.file(run) return file(NAMES[run.instance]) end
+
 -- The zone where the farm lasted longest.
 local function zone(run)
     local best
@@ -46,10 +50,11 @@ local function zone(run)
     end
     return best
 end
+PlaceArt.zone = zone
 
 local function paint()
     picture:SetShown(name ~= nil)
-    if name then picture:SetTexture("Interface\\LFGFrame\\UI-LFG-BACKGROUND-" .. name) end
+    if name then picture:SetTexture(file(name)) end
     picture:SetPoint("TOPLEFT", box[1] + box[2] / 2 - high, -box[3])
     picture:SetSize(2 * high, high)
     local wide = (high + ABOVE) * 1.5 + 85 -- the maps are 3 by 2, and end a little below the fade

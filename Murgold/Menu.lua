@@ -5,7 +5,7 @@ local Menu = {}
 ns.Menu = Menu
 
 local WIDTH = 184
-local MENUS = { { "ses", "Sessions" }, { "all", L("All farms") }, { "places", L("Dungeons") }, { "world", L("Open world") }, { "mobs", L("Enemies") }, { "opts", L("Settings") } }
+local MENUS = { { "gold", L("My gold") }, { "ses", "Sessions" }, { "all", L("All farms") }, { "places", L("Dungeons") }, { "world", L("Open world") }, { "mobs", L("Enemies") }, { "opts", L("Settings") } }
 local TIP_START = L("Records your farm until Stop farm:\nloot, coin, enemies, bosses, time, place and route.\nAt the end: estimated gold at AH prices, and gold at vendor.\n\nYour session's gold is tracked even without this button.")
 
 local start

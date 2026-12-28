@@ -8,7 +8,7 @@ ns.Plot = Plot
 -- Room around the plot, and how many marks it wants on the gold axis. left: at least; the amounts of the axis make their own room, so a small graph starts under its title.
 local SMALL = { width = Skin.SIDE - 33, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = Skin.SIDE + 646, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
-local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing
+local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing. ground: another colour than "plot". wash: as in Plot.steps, under the line of the gold
 local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 200, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
@@ -51,7 +51,7 @@ function Plot.new(c, x, y, size, height, top, right, low, high, length)
     local silver = math.max(high, -low) < 10000
     for _, v in ipairs(marks) do left = math.max(left, Plot.width(amount(v, silver), size.font) + 6) end -- "2499,95g" needs more room than "40g"
     p.left = x + left
-    if size ~= BIG then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, "plot", -1) end -- the large one has a dark ground already
+    if size ~= BIG then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, size.ground or "plot", -1) end -- the large one has a dark ground already
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
     for _, v in ipairs(marks) do
@@ -79,7 +79,7 @@ end
 -- p.start: what it has before the first point. paint(copper) names the colour; wash: how strong the ground between the line and zero is.
 -- look: { thick, alpha, stop = the time where the line ends }, each may be nil.
 function Plot.steps(p, points, level, paint, wash, look)
-    local c, zero = p.c, p.y(0)
+    local c, zero = p.c, math.min(p.y(0), p.bottom) -- the graph may begin above 0
     local thick, alpha = look and look.thick or LINE, look and look.alpha
     local at, value = p.left, p.start or 0
     local function flat(to)

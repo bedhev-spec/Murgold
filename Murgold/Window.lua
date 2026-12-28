@@ -1,7 +1,7 @@
--- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, SettingsPage, Question.
+-- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, GoldPage, SettingsPage, Question.
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Recorder, Text, L = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Recorder, ns.Text, ns.L
-local Menu, Search, List, Detail, Large, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.SettingsPage, ns.Question
+local Menu, Search, List, Detail, Large, GoldPage, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.GoldPage, ns.SettingsPage, ns.Question
 local Window = {}
 ns.Window = Window
 
@@ -14,6 +14,7 @@ local CALM = 10 -- seconds between two drawings when only the time passed
 local win, foot
 
 local function footText()
+    if State.page == "gold" then return L("The real gold of the character you play. Best farms: AH prices, 5% cut deducted.") end
     if State.page == "ses" and State.all then return L("The real gold of all your characters, together.") end
     if State.page == "ses" then return L("The character's real gold, from login to logout.") end
     if State.page == "opts" then return L("The same settings for all your characters.") end
@@ -35,12 +36,13 @@ function Window.draw()
     Skin.try(Question.draw)
     Skin.try(Search.draw)
     Skin.try(State.settle)
-    if not State.big and State.page ~= "opts" then -- the large graph and the settings hide them
+    if not State.big and State.page ~= "opts" and State.page ~= "gold" then -- the large graph and the wide pages hide them
         Skin.try(List.draw)
         Skin.try(Detail.draw)
     end
     Skin.try(function() foot:SetText(footText()) end)
     Skin.try(Large.draw)
+    Skin.try(GoldPage.draw)
     Skin.try(SettingsPage.draw)
 end
 State.changed = Window.draw
@@ -85,7 +87,7 @@ local function build()
     Skin.fill(right:CreateTexture(nil, "BACKGROUND"), "side"):SetAllPoints(right)
     Skin.try(Detail.build, right)
 
-    for _, page in ipairs({ Large, SettingsPage }) do -- over the list and the detail
+    for _, page in ipairs({ Large, GoldPage, SettingsPage }) do -- over the list and the detail
         local wide = part(LEFT, MIDDLE + RIGHT)
         wide:Hide()
         wide:SetFrameLevel(win:GetFrameLevel() + 30)

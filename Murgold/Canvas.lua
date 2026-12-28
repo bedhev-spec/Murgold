@@ -54,13 +54,20 @@ local function newNumber(frame) return Skin.number(frame, 13) end
 function Canvas:number(...) return write(self, "number", newNumber, ...) end -- an amount alone
 
 local function newRect(frame) return frame:CreateTexture(nil, "ARTWORK") end
--- level: -1 to 7, the order over other rectangles; -1 is the ground of a graph.
+-- level: -8 to 7, the order over other rectangles; -1 is the ground of a graph.
 function Canvas:rect(x, y, width, height, name, level, alpha)
     if width <= 0 or height <= 0 then return end
     local rect = self:take("rect", newRect, x, y)
     rect:SetDrawLayer("ARTWORK", level or 0)
     rect:SetSize(width, height)
     Skin.fill(rect, name, alpha)
+end
+-- A thin line around.
+function Canvas:outline(x, y, width, height, name, level, alpha)
+    self:rect(x, y, width, 1, name, level, alpha)
+    self:rect(x, y + height - 1, width, 1, name, level, alpha)
+    self:rect(x, y, 1, height, name, level, alpha)
+    self:rect(x + width - 1, y, 1, height, name, level, alpha)
 end
 
 local function newGlyph(frame) return frame:CreateTexture(nil, "OVERLAY") end

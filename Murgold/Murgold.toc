@@ -33,6 +33,7 @@ Recorder.lua
 Sessions.lua
 History.lua
 Farms.lua
+Best.lua
 Sales.lua
 Gathered.lua
 Finds.lua
@@ -74,6 +75,7 @@ Search.lua
 List.lua
 Menu.lua
 Large.lua
+GoldPage.lua
 SettingsPage.lua
 Question.lua
 Window.lua
