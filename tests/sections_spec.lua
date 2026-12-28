@@ -9,9 +9,9 @@ local function at(when) C.clock = when - math.floor(C.now); same(time(), when) e
 local function ended(id, stop, place, kind, more) local run = farm(id, place or "Tanaris", kind or "world", 1, 600, more); run.start, run.stop = stop - 600, stop; return run end
 local function show(all) local out = {}; for i, of in ipairs(all) do local ids = {}; for j, one in ipairs(of.list) do ids[j] = one.id end; out[i] = of.name .. (of.how ~= "" and "  " .. of.how or "") .. ": " .. table.concat(ids, " ") end; return table.concat(out, " | ") end
 
--- By date: by the moment a farm ended. The border of each section, on both sides
+-- By date: by the moment a farm ended, and for a month by the one it began, as its line says. The border of each section, on both sides
 local now = moment(2026, 12, 28); at(now)
-same(show(Sections.of({ ended(1, now), ended(2, now - HOUR + 1), ended(3, now - HOUR), ended(4, now - DAY + 1), ended(5, now - DAY), ended(6, now - 7 * DAY + 1), ended(7, now - 7 * DAY), ended(8, moment(2026, 12, 1, 0)), ended(9, moment(2026, 12, 1, 0) - 1), ended(10, moment(2025, 12, 28)) }, "date")),
+same(show(Sections.of({ ended(1, now), ended(2, now - HOUR + 1), ended(3, now - HOUR), ended(4, now - DAY + 1), ended(5, now - DAY), ended(6, now - 7 * DAY + 1), ended(7, now - 7 * DAY), ended(8, moment(2026, 12, 1, 0) + 600), ended(9, moment(2026, 12, 1, 0) + 599), ended(10, moment(2025, 12, 28)) }, "date")),
     "Dernière heure: 1 2 | Récent: 3 4 | Cette semaine: 5 6 | Décembre 2026: 7 8 | Novembre 2026: 9 | Décembre 2025: 10")
 -- What is in progress is in the last hour, however long ago it began; a clock that was ahead too
 local live = ended(1, now - 40 * DAY); live.stop = nil; same(show(Sections.of({ live }, "date", live)), "Dernière heure: 1"); local session = ended(2, now - 3 * DAY); same(show(Sections.of({ session }, "date", session)), "Dernière heure: 2"); same(show(Sections.of({ session }, "date")), "Cette semaine: 2"); same(show(Sections.of({ ended(3, now + 5 * DAY) }, "date")), "Dernière heure: 3")

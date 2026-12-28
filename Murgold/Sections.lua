@@ -15,7 +15,7 @@ local function byDate(one, stop, now)
     if ago < HOUR then return "hour", 1 elseif ago < DAY then return "recent", 2 elseif ago < 7 * DAY then return "week", 3 end
     local month = months[one]
     if not month then
-        month = tonumber(date("%Y%m", stop))
+        month = tonumber(date("%Y%m", one.start)) -- as in its line and in the search
         months[one] = month
     end
     return month, 1000000 - month
@@ -47,7 +47,7 @@ function Sections.of(list, way, current)
         if way == "place" then key, rank = byPlace(one), -one.start else key, rank = byDate(one, stop, now) end
         local of = by[key]
         if not of then
-            of = { key = key, rank = rank, list = {}, name = NAMES[key] or Text.title(stop), how = "" }
+            of = { key = key, rank = rank, list = {}, name = NAMES[key] or Text.title(one.start), how = "" }
             if way == "place" then
                 local name, how = placeName(one, key)
                 of.name, of.how = name, how or ""
