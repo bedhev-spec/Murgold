@@ -44,7 +44,7 @@ local function reasons(c, y, earned, spent)
         local rows = Purse.rows(side[2], index)
         if #rows == 0 then rows[1] = { name = L("Nothing") } end
         for _, one in ipairs(rows) do
-            c:text(one.name, x, at + 11, 12, "muted")
+            c:text(one.name, x + ns.Skin.art.lead(one.name), at + 11, 12, "muted")
             if one.copper then c:number(money(one.copper), x + wide, at + 11, 13, "part", "RIGHT") end
             at = at + 18
         end

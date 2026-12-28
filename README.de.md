@@ -8,9 +8,11 @@ Das ist eine frühe Version. Ein Teil wurde im Spiel getestet, der Rest nur in e
 
 ## Installation
 
-Es gibt noch keine veröffentlichte Version. Um Murgold auszuprobieren, schließe das Spiel und kopiere den Ordner `Murgold` aus diesem Repository nach `Interface/AddOns`. Starte Forever und klicke dann auf den Murloc an der Minimap oder gib `/murgold` ein.
+Lade die ZIP-Datei der neuesten Version unter [Releases](https://github.com/bedhev-spec/Murgold/releases) herunter, schließe das Spiel und entpacke den Ordner `Murgold` nach `Interface/AddOns`. Starte Forever und klicke dann auf den Murloc an der Minimap oder gib `/murgold` ein.
 
 Installiere auch ein Preis-Addon, wenn du Preise des Auktionshauses möchtest: [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) oder [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Ohne Preis-Addon vergleicht Murgold deine Farms zu Händlerpreisen. Installierst du später eines, bleiben die vorher aufgezeichneten Farms mit ihrem Händlergold in deinen Listen, werden aber nicht mit den neuen verglichen.
+
+Ein Preis-Addon kennt unter Umständen nur Preise, die es schon gesehen hat: Hat es noch keine, scanne das Auktionshaus, bevor du farmst. Ein Gegenstand ohne Auktionspreis zählt zum Händlerpreis, und eine Farm behält die Preise, die beim Beenden galten.
 
 ## Eine Farm aufzeichnen
 
@@ -39,7 +41,7 @@ Beide Seiten listen auf, was du **im Auktionshaus verkauft** hast, nach Gegensta
 - **Alle Farms** und **Offene Welt** listen deine Farms nach Datum, Gold oder Gold pro Stunde auf. Die Liste hat Abschnitte: die letzte Stunde, der letzte Tag, diese Woche, dann jeder Monat. Ein Klick auf einen Abschnitt klappt ihn zu, seine Summen bleiben sichtbar. **Nach Ort** macht stattdessen einen Abschnitt für jeden Ort.
 - Das Suchfeld über den Listen der Farms, Dungeons und Sessions findet einen Ort, ein Datum oder einen Charakter. Du kannst mehrere Wörter eingeben, zum Beispiel `tanaris dez`. Bei den Sessions findet es auch die Orte deiner Farms.
 - **Übersicht** erzählt eine Farm der Reihe nach, mit dem, was jeder Boss oder seltene Gegner hinterlassen hat. Ein Balken teilt ihr Gold in zwei Teile: Münzen, graue und weiße Gegenstände auf der einen Seite, grüne und bessere auf der anderen. **Beute** zeigt, woher das Gold stammt, dann jeden Gegenstand und wo er sich am besten verkauft. Hast du den Gegenstand in den letzten 30 Tagen verkauft, steht in seiner AH-Zeile auch, zu welchem Preis.
-- **Entzaubern**, der dritte Reiter einer Farm, zeigt für jede Waffe und Rüstung ab grüner Qualität den Preis im Auktionshaus, den Preis beim Händler und was das Entzaubern bringen könnte. **Chancen ansehen** öffnet die Einzelheiten. Entzaubern ist eine Wette und zählt deshalb nie zum Gold einer Farm. Den Reiter gibt es nur bei Farms, die mit einem Preis-Addon aufgezeichnet wurden. Es funktioniert mit jedem Preis-Addon: Die Materialien haben die Preise des Addons, das diese Farm nutzt. Für epische Gegenstände, für blaue unter Gegenstandsstufe 21 und für alle Gegenstände unter Gegenstandsstufe 5 oder über 65 werden keine Chancen gezeigt, weil sich die bekannten Listen dort widersprechen. Farms, die mit einer älteren Version aufgezeichnet wurden, haben dort keine Werte. Ein goldener Punkt auf dem Reiter zeigt, dass sich das Entzaubern bei mindestens einem Gegenstand lohnen könnte. Er pulsiert nicht mehr, sobald du den Reiter geöffnet hast.
+- **Entzaubern**, der dritte Reiter einer Farm, zeigt für jede Waffe und Rüstung ab grüner Qualität den Preis im Auktionshaus, den Preis beim Händler und was das Entzaubern bringen könnte. **Chancen ansehen** öffnet die Einzelheiten. Entzaubern ist eine Wette und zählt deshalb nie zum Gold einer Farm. Den Reiter gibt es nur bei Farms, die mit einem Preis-Addon aufgezeichnet wurden. Es funktioniert mit jedem Preis-Addon: Die Materialien haben die Preise des Addons, das diese Farm nutzt. Für epische Gegenstände, für blaue unter Gegenstandsstufe 21, für grüne Waffen der Gegenstandsstufen 21 bis 30 und für alle Gegenstände unter Gegenstandsstufe 5 oder über 65 werden keine Chancen gezeigt, weil sich die bekannten Listen dort widersprechen. Farms, die mit einer älteren Version aufgezeichnet wurden, haben dort keine Werte. Ein goldener Punkt auf dem Reiter zeigt, dass sich das Entzaubern bei mindestens einem Gegenstand lohnen könnte. Er pulsiert nicht mehr, sobald du den Reiter geöffnet hast.
 - In der offenen Welt zeigt eine Karte deinen Weg, wo du das Gold erbeutet hast, und deine besten Funde.
 - **Dungeons** stellt den Dungeon mit dem meisten Gold pro Stunde an den Anfang. Solo-Farms und Farms in einer Gruppe werden getrennt gezählt, und jeder Flügel des Scharlachroten Klosters hat eine eigene Zeile. Unter der Liste vergleicht ein Diagramm die Farms des gewählten Dungeons: das Gold im Lauf der letzten zehn oder das Gold pro Stunde jeder der letzten 40, genauso geteilt. **Ausblenden** entfernt das Diagramm, dann passen doppelt so viele Dungeons auf die Seite. **Nach Datum** listet stattdessen jede Farm in einem Dungeon auf.
 - **Gegner** listet alle Gegner auf, die du geplündert hast, mit ihrem Gold und ab 10 Leichen auch dem Gold pro Leiche.
@@ -59,7 +61,7 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 ## Screenshots
 
-Die Bilder zeigen das Addon auf Englisch. Die Charaktere, Farms und Preise sind erfunden.
+Die Bilder zeigen das Addon auf Englisch, außerhalb des Spiels gezeichnet. Die Charaktere, Farms und Preise sind erfunden.
 
 ![Mein Gold: was der Charakter besitzt und in den letzten 30 Tagen eingenommen und ausgegeben hat, sein Gold im Verlauf, woher es kommt, und die besten Farms](.github/readme/my-gold.png)
 
@@ -117,6 +119,6 @@ Melde Fehler oder schlage Verbesserungen in den [GitHub Issues](https://github.c
 
 ## Rechtliches
 
-Murgold steht unter der [MIT-Lizenz](LICENSE). Seine Schriften behalten ihre eigenen Lizenzen, in `Murgold/Media`.
+Murgold steht unter der [MIT-Lizenz](LICENSE). Seine Schriften behalten ihre eigenen Lizenzen, in `Murgold/Media`. Die Chancen beim Entzaubern stammen aus dem [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Disenchanting_tables) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); Forever kann abweichen.
 
 Murgold ist ein inoffizielles Fanprojekt. Es ist weder mit Blizzard Entertainment verbunden noch von Blizzard Entertainment unterstützt. World of Warcraft und Warcraft sind Marken von Blizzard Entertainment, Inc.

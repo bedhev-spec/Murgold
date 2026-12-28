@@ -8,9 +8,11 @@ C'est une première version. Une partie a été testée dans le jeu, le reste se
 
 ## Installation
 
-Il n'y a pas encore de version publiée. Pour essayer Murgold, ferme le jeu et copie le dossier `Murgold` de ce dépôt dans `Interface/AddOns`. Lance Forever, puis clique sur le murloc de la minicarte ou tape `/murgold`.
+Télécharge le ZIP de la dernière version dans les [versions publiées](https://github.com/bedhev-spec/Murgold/releases), ferme le jeu et extrais le dossier `Murgold` dans `Interface/AddOns`. Lance Forever, puis clique sur le murloc de la minicarte ou tape `/murgold`.
 
 Installe aussi un addon de prix si tu veux les prix de l'hôtel des ventes : [Auctionator](https://www.curseforge.com/wow/addons/auctionator), TradeSkillMaster (TSM), [Auctioneer](https://www.curseforge.com/wow/addons/auctioneer-forever) ou [Forever Profiteer](https://www.curseforge.com/wow/addons/forever-profiteer). Sans addon de prix, Murgold compare tes farms aux prix du vendeur. Si tu en installes un plus tard, les farms notés avant restent dans tes listes avec leur or au vendeur, mais ils ne sont pas comparés aux nouveaux.
+
+Un addon de prix peut ne connaître que les prix qu'il a vus : s'il n'en a aucun, scanne l'hôtel des ventes avant de farmer. Un objet sans prix à l'hôtel des ventes compte au prix du vendeur, et un farm garde les prix du moment où tu l'as arrêté.
 
 ## Enregistrer un farm
 
@@ -39,7 +41,7 @@ Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reç
 - **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. La liste est en sections : la dernière heure, le dernier jour, cette semaine, puis chaque mois. Clique une section pour la replier ; ses totaux restent visibles. **Par lieu** fait plutôt une section pour chaque lieu.
 - Le champ de recherche au-dessus des listes de farms, de donjons et de sessions trouve un lieu, une date ou un personnage. Tu peux taper plusieurs mots, par exemple `tanaris déc`. Dans les sessions, il trouve aussi les lieux où tu as fait un farm.
 - **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. Une barre partage son or en deux : les pièces, les objets gris et blancs d'un côté, les objets verts et mieux de l'autre. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux. Si tu as vendu cet objet dans les 30 derniers jours, sa ligne HV dit aussi à quel prix.
-- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. L'onglet n'existe que pour les farms enregistrés avec un addon de prix. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21, ni pour aucun objet sous le niveau d'objet 5 ou au-dessus de 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
+- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. L'onglet n'existe que pour les farms enregistrés avec un addon de prix. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Aucune chance n'est montrée pour les objets épiques, pour les objets bleus sous le niveau d'objet 21, pour les armes vertes de niveau d'objet 21 à 30, ni pour aucun objet sous le niveau d'objet 5 ou au-dessus de 65, car les listes connues ne sont pas d'accord. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
 - **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun des 40 derniers, partagé de la même façon. **Masquer** retire le graphique, et la page montre alors deux fois plus de donjons. **Par date** liste plutôt chaque farm fait dans un donjon.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
@@ -59,7 +61,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 ## Captures d'écran
 
-Les images montrent l'addon en anglais. Les personnages, les farms et les prix sont inventés.
+Les images montrent l'addon en anglais, dessiné hors du jeu. Les personnages, les farms et les prix sont inventés.
 
 ![Mon or : ce que le personnage possède, a gagné et dépensé sur 30 jours, son or au fil du temps, d'où il vient, et les meilleurs farms](.github/readme/my-gold.png)
 
@@ -117,6 +119,6 @@ Signale un bug ou propose une amélioration dans les [issues GitHub](https://git
 
 ## Mentions légales
 
-Murgold est publié sous [licence MIT](LICENSE). Ses polices gardent leurs propres licences, dans `Murgold/Media`.
+Murgold est publié sous [licence MIT](LICENSE). Ses polices gardent leurs propres licences, dans `Murgold/Media`. Les chances de désenchantement viennent du [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Disenchanting_tables) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) ; Forever peut différer.
 
 Murgold est un projet de fan non officiel. Il n'est ni affilié à Blizzard Entertainment, ni approuvé par lui. World of Warcraft et Warcraft sont des marques de Blizzard Entertainment, Inc.

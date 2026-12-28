@@ -10,6 +10,7 @@ function Text.say(text) xpcall(DEFAULT_CHAT_FRAME.AddMessage, CallErrorHandler, 
 -- narrow: where there is room for "1 h 05".
 function Text.duration(seconds, narrow)
     local minutes = math.floor(seconds / 60 + 0.5)
+    if seconds < 300 then minutes = math.min(minutes, 4) end -- from 5 minutes on a farm is compared: never "5 min" beside "under 5 minutes"
     if narrow then return minutes < 60 and L("%1m", minutes) or L("%1h %2", math.floor(minutes / 60), ("%02d"):format(minutes % 60)) end
     return minutes < 60 and L("%1 min", minutes) or L("%1h %2m", math.floor(minutes / 60), ("%02d"):format(minutes % 60))
 end

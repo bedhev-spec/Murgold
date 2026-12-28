@@ -55,7 +55,7 @@ local links = Farms.kept(function()
 end, true)
 
 -- Those of these sessions, the newest first as in Sessions.list, from a time on: { name, item or nil, count, gold }, the most gold first.
--- A sale does not say whose it is: the session of its time does.
+-- The session of its time tells whose a sale is. sale.guid is not read yet: older sales have none.
 function Sales.list(sessions, from)
     local known = links()
     return once("list", { from, #sessions, sessions[1], #MurgoldDB.sessions, known }, function()

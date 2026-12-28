@@ -53,12 +53,12 @@ function Skin.dress(text, size, name)
         if not (ok and done) then text:SetFont(file, size, flags) end
         if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
     end
-    local bare = name == "picked" -- dark on gold: a black shadow would smear it
+    local bare = (name == "picked" or name == "strong") and name or false -- bold without a black shadow: dark on gold it would smear
     if bare ~= (text.bare or false) then
         text.bare, changed = bare, true
         if font then text:SetShadowColor(0, 0, 0, bare and 0 or 1)
         else -- the game's font has no bold: its shadow is the same letters again, a little to the right
-            local c = color.picked
+            local c = color[bare or name]
             if bare then text:SetShadowColor(c[1], c[2], c[3], 1) else text:SetShadowColor(0, 0, 0, 1) end
             text:SetShadowOffset(bare and .8 or 1, bare and 0 or -1)
         end

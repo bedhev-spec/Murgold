@@ -144,6 +144,18 @@ for _, answer in ipairs({ function() return false end, function() end, function(
     C.broken = answer; local plain = ns.Skin.label(MurgoldWindow, 13, "body"); plain:SetText("lisible"); C.broken = nil
     same(plain.text, "lisible"); same(plain.font, 13, "at the right size"); assert(not tostring(plain.file):find("ttf"), plain.file); plain:Hide()
 end
+-- Bold in Forever: the same letters again beside them, in their own colour, also when the text was drawn for something else before
+do
+    local Skin, plain = ns.Skin, ns.Skin.label(MurgoldWindow, 13, "onMain"); Skin.use("forever")
+    local function seen(name) Skin.dress(plain, 13, name); return hex(plain.dark) .. " " .. table.concat(plain.shadow, " ") end
+    same(seen("strong"), "efe6d6 0.8 0"); same(seen("picked"), "1a0f07 0.8 0"); same(seen("strong"), "efe6d6 0.8 0"); same(seen("body"), "000000 1 -1"); Skin.use(MurgoldDB.theme); plain:Hide()
+end
+-- The reasons of a session stand under each other: V has no free pixel at its left in the font of Murgold, the others have one
+do
+    local quest, sales = "Quêtes", "Ventes marchand"; local of, page = ns.Purse.current(), ns.State.page; of.days[date("%Y%m%d", of.start)] = { earned = { quest = 500, merchant = 400 }, spent = {} }; C.press("Sessions"); C.wait(12); ns.Window.draw()
+    local function left(name) return C.box(select(3, C.find(name)))[1] end
+    same(left(sales) - left(quest), 1); ns.Skin.use("forever"); ns.Window.draw(); same(left(sales) - left(quest), 0, "the font of the game"); ns.Skin.use(MurgoldDB.theme); ns.State.set("page", page); C.wait(1); ns.Window.draw()
+end
 -- Lines and grounds of the approved pictures
 local function painted(tint, w, h) local n = 0; C.each(function(t) if t.kind == "Texture" and t.color and hex(t.color) == tint then local b = C.box(t); if (not w or b[3] == w) and (not h or b[4] == h) then n = n + 1 end end end, MurgoldWindow); return n end
 local width = C.box(MurgoldWindow)[3] - 12; same(painted("242c30", width), 1, "the ground of the footer"); same(painted("b08a68", width, 1), 1, "copper above it")

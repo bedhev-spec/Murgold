@@ -15,7 +15,7 @@ expected = {path.relative_to(ROOT).as_posix(): path.read_bytes()
             for path in ADDON.rglob('*') if path.is_file()}
 source_toc = expected[TOC].decode('utf-8').splitlines()
 version_header = next(line for line in source_toc if line.startswith('## Version:'))
-assert '## Interface: 16001' in source_toc
+assert '## Interface: 16001, 16002' in source_toc
 assert '## Title: Murgold' in source_toc
 assert '## SavedVariables: MurgoldDB' in source_toc
 assert r'## IconTexture: Interface\AddOns\Murgold\Media\Icon' in source_toc

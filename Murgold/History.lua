@@ -45,16 +45,17 @@ local function add(list, reason, copper) list[reason] = (list[reason] or 0) + co
 -- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, whole: it is the whole history, length,
 -- points: the line of what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it,
 -- earned and spent by reason, "gap" is the gold that changed between two sessions, count and seconds: of its sessions,
--- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: all that were read, the newest first }.
+-- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: those whose gold is counted, the newest first }.
 -- open + earned - spent = close. Gold that still waits for its reason is not there yet.
 function History.read(ses, span)
-    local list, order, current = {}, {}, Purse.current()
+    local list, order, counted, current = {}, {}, {}, Purse.current()
     for _, of in ipairs(Sessions.list()) do if not ses or of == ses or ses.guid and of.guid == ses.guid then list[#list + 1] = of end end -- newest first
     for i = #list, 1, -1 do if list[i] ~= current then order[#order + 1] = list[i] end end
+    for _, of in ipairs(list) do if ses or of.guid or of == current then counted[#counted + 1] = of end end
     if #order < #list then order[#list] = current end -- last, also after a session from a clock that was ahead: its gold is the gold of now
     local now = time()
     local first = math.min(list[#list].start, now) -- the clock of the computer may have been ahead
-    local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0, sessions = list }
+    local out = { earned = {}, spent = {}, points = {}, count = 0, seconds = 0, sessions = counted }
     local start
     out.bars, out.unit, start = bars(span, first)
     local begin, today = date("*t", start), keyOf(start)

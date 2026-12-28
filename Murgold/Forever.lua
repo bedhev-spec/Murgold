@@ -5,7 +5,7 @@ ns.Forever = Forever
 
 -- The last two digits of eight are how solid it is.
 Forever.colors = {
-    title = "ffd100", text = "ffffff", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
+    title = "ffd100", text = "ffffff", strong = "efe6d6", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
     section = "ffd100", option = "ffffff",
@@ -21,6 +21,7 @@ Forever.page = { side = { 5, -3, 13 }, name = 26, about = 67, tabs = 84, bin = 1
 
 -- The file of the font for a colour name and a size; none here: each text keeps the client's own.
 function Forever.font() end
+function Forever.lead() return 0 end
 Forever.fonts = {} -- to load at login: the client has its own
 
 -- Client art stretched with whole corners. Its own cut wins: margins by hand would stay on it.

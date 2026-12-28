@@ -110,17 +110,24 @@ function Read.isHide(link)
     return ok and class == 7 and sub == 6
 end
 
+Read.learned = 0 -- raised at every new name or rare: what is kept of finished farms may be without it
+local AGAIN = 5 -- seconds: the first answer may be empty, while the client asks the server
+local asked = {} -- [creature id] = when the game was last asked for its name
+
 -- Name of a creature: learned before, then the game, DungeonJournal and Blackthornes. guid may be nil.
+-- The game hides the name of a corpse in a dungeon, but tells it for a made-up creature of the same id.
 function Read.npcName(id, guid)
     local name = MurgoldDB.npc[id]
     if name then return name end
     if guid and plain(UnitGUID("target")) == guid then name = plain(UnitName("target")) end
-    if not name and guid and C_TooltipInfo then
-        local ok, text = pcall(function() return plain(C_TooltipInfo.GetHyperlink("unit:" .. guid).lines[1].leftText) end)
+    if not name and C_TooltipInfo and GetTime() >= (asked[id] or 0) then
+        asked[id] = GetTime() + AGAIN
+        local ok, text = pcall(function() return plain(C_TooltipInfo.GetHyperlink(("unit:Creature-0-0-0-0-%d-0000000000"):format(id)).lines[1].leftText) end)
         name = ok and text
     end
-    if type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
+    if type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT and name ~= RETRIEVING_DATA then
         MurgoldDB.npc[id] = name
+        Read.learned = Read.learned + 1
         return name
     end
     local journal, farmer = ForeverDungeonJournalDB, BlackthornesFarmer
@@ -134,7 +141,7 @@ end
 function Read.learnRare(id, guid)
     for _, unit in ipairs({ "target", "mouseover" }) do
         local kind = plain(UnitGUID(unit)) == guid and plain(UnitClassification(unit))
-        if kind == "rare" or kind == "rareelite" then MurgoldDB.rare[id] = true end
+        if (kind == "rare" or kind == "rareelite") and not MurgoldDB.rare[id] then MurgoldDB.rare[id], Read.learned = true, Read.learned + 1 end
     end
 end
 

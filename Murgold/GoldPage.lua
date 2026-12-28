@@ -74,7 +74,7 @@ local function reasons(c, x, title, rows, total, tint, top, step)
         c:rect(at, y, wide, high, "well", -2)
         c:rect(at, y, math.max(3, wide * one.copper / top), high, one.quiet and "muted" or tint, 0, one.quiet and .25 or .4)
         c:icon(ICONS .. PICTURES[one.reason], x + 12, y, high, Skin.color.line)
-        c:text(one.name, at + 8, middle, step > 28 and 14 or 13, "text")
+        c:text(one.name, at + 8 + Skin.art.lead(one.name), middle, step > 28 and 14 or 13, "text")
         c:text(L("%1%", share < .01 and "< 1" or math.floor(share * 100 + .5)), at + wide - 6, middle, 12, "body", "RIGHT")
         c:number(money(one.copper), at + wide - 50, middle, 14, "text", "RIGHT")
         if one.quiet then c:area(x + 12, y, INSIDE, high, nil, L("Gold that changed while Murgold was off, or in a deleted session.")) end
@@ -111,7 +111,7 @@ local function farms(c, guid, from)
     world(c, x + 12, y + 138, run)
     cell(c, y + 41, L("Best dungeon"), one and { rate = one.rate, name = one.place, click = function() State.set("place", one.key) end,
         about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. (one.few and L("too few farms") or Text.farms(one.count)),
-        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—")
+        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No farm of 5 minutes or more in this period.") or "—")
     cell(c, y + 138, L("Best single farm in the open world"), run and { rate = found.world.rate, name = Text.place(run.place), about = Text.day(run.start) .. " · " .. Text.duration(run.seconds),
         click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—")
 end

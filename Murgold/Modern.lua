@@ -5,7 +5,7 @@ ns.Modern = Modern
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
 
 Modern.colors = {
-    title = "f2eee5", text = "f2eee5", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
+    title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
     section = "b0bcbc", option = "f2eee5",
@@ -20,7 +20,9 @@ Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
 Modern.page = { side = { 11, -8, 6 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
-local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
+local FONTS = { page = BRAND, strong = BOLD, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
+-- How far a name in a list moves to stand under the others: these capitals have no free pixel at their left in this font.
+function Modern.lead(text) return text:find("^[ATVWY]") and 1 or 0 end
 Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 

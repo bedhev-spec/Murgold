@@ -18,6 +18,7 @@ for language, words in pairs({ frFR = "0 mort,1 mort,2 morts", enUS = "0 deaths,
 -- Numbers, times and dates
 in_({ frFR = "3g 04s", enUS = "3g 04s", deDE = "3g 04s" }, function() return ns.Prices.money(30400) end)
 in_({ frFR = "1s 5c", enUS = "1s 5c", deDE = "1s 5k" }, function() return ns.Prices.money(105) end)
+in_({ frFR = "4 min", enUS = "4 min", deDE = "4 Min." }, function() return ns.Text.duration(299) end); in_({ frFR = "5 min", enUS = "5 min", deDE = "5 Min." }, function() return ns.Text.duration(300) end)
 in_({ frFR = "25 min", enUS = "25 min", deDE = "25 Min." }, function() return ns.Text.duration(1500) end)
 in_({ frFR = "1 h 05", enUS = "1h 05m", deDE = "1:05 Std." }, function() return ns.Text.duration(3900) end)
 in_({ frFR = "1er mars", enUS = "1 Mar", deDE = "1. März" }, function() return ns.Text.day(time({ year = 2026, month = 3, day = 1, hour = 12 })) end)

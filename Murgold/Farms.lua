@@ -4,14 +4,18 @@ local Run, Recorder, Sources, Read, L = ns.Run, ns.Recorder, ns.Sources, ns.Read
 local Farms = {}
 ns.Farms = Farms
 
--- fn(of, back) again only after a change in a farm, another farm in progress, or another kind of price: the window draws every ten seconds, and adding up all farms is the longest work here.
+-- fn(of, back) again only after a change in a farm, a new name of a creature, another farm in progress, or another kind of price: the window draws every ten seconds, and adding up all farms is the longest work here.
 -- past: fn reads only finished farms, so the loot of the one in progress changes nothing.
 function Farms.kept(fn, past)
-    local version, active, key, way, kind, value
+    local version, learned, active, key, way, kind, value
     return function(of, back)
         local now, price = Recorder.current(), Sources.kind()
         local latest = past and Run.past or Run.version
-        if version ~= latest or active ~= now or key ~= of or way ~= back or kind ~= price then version, active, key, way, kind, value = latest, now, of, back, price, fn(of, back) end
+        if version ~= latest or learned ~= Read.learned or active ~= now or key ~= of or way ~= back or kind ~= price then
+            local names = Read.learned -- fn may learn one itself: then it runs once more
+            version, active, key, way, kind, value = latest, now, of, back, price, fn(of, back)
+            learned = names
+        end
         return value
     end
 end

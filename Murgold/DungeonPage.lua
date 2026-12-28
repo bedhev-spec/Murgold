@@ -25,10 +25,11 @@ local function notes(of)
 end
 
 function DungeonPage.figures(c, y)
-    local usual, atAH = Dungeons.get(State.place).usual, Sources.kind() == "ah"
+    local of, atAH = Dungeons.get(State.place), Sources.kind() == "ah"
+    local usual = of.usual
     return Blocks.figures(c, y, {
         { Farms.perHour(), usual and money(usual.rate) or "—", "text", usual and atAH and { L("%1 at vendor"), money(usual.vendor) } or nil },
-        { atAH and L("AH per farm") or L("Vendor per farm"), usual and money(usual.gold) or "—", "text", usual and { L("%1 usually"), Text.duration(usual.seconds) } },
+        { atAH and L("AH per farm") or L("Vendor per farm"), usual and money(usual.gold) or "—", "text", usual and not of.few and { L("%1 usually"), Text.duration(usual.seconds) } or nil },
     })
 end
 
