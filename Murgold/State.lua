@@ -150,7 +150,7 @@ function State.delete()
         local side = State.side()
         Sessions.delete(State.ses)
         if side and not State.side() then State.find.ses = nil end -- nobody else is left to look for
-        State.ses = State.firstSession() -- of the same side: that is still the one of the deleted session
+        State.ses, State.at = State.firstSession(), 1 -- of the same side: that is still the one of the deleted session
     else
         Farms.delete(State.run)
         State.run, State.zone = Farms.newest(State.page), nil
