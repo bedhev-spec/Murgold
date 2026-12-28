@@ -27,6 +27,15 @@ for name in (path for path in expected if path.endswith('.tga')):
     sides = int.from_bytes(head[12:14], 'little'), int.from_bytes(head[14:16], 'little')
     assert head[2] == 2 and head[16] == 32 and all(side and side & (side - 1) == 0 for side in sides), name
 
+# The minimap button has a picture of its own: at 30 px, a smaller copy of the logo looks like the icons of the other addons.
+icon, button = expected['Murgold/Media/Icon.tga'], expected['Murgold/Media/Minimap.tga']
+for data, side in ((icon, 256), (button, 64)):  # 32-bit, bottom row first
+    assert data[0] == 0 and data[12:18] == side.to_bytes(2, 'little') * 2 + bytes((32, 8)), side
+gap = sum(abs(button[18 + (y * 64 + x) * 4 + c]
+              - sum(icon[18 + ((y * 4 + j) * 256 + x * 4 + i) * 4 + c] for j in range(4) for i in range(4)) / 16)
+          for y in range(64) for x in range(64) for c in range(4)) / (64 * 64 * 4)
+assert gap > 30, f'Minimap.tga is the logo made smaller: {gap:.1f}'
+
 # A font goes with its license.
 for name in (path for path in expected if path.endswith('.ttf')):
     assert b'SIL Open Font License' in expected[f"{name.split('-')[0]}-LICENSE.txt"], name
