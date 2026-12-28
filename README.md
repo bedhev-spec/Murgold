@@ -34,7 +34,7 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 
 **My gold** shows the character you play, today or over a longer time: what it had at the start, what it earned and spent, and what it has now. It also shows where the gold comes from and where it goes, the gold over time, and under **Best farms** the best dungeon and the best single farm of 15 minutes or more in the open world. For another one of your characters, open one of its sessions: **All sessions** shows it over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
 
-Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave has a question mark for a picture. Murgold does not say which farm a sold item came from, because the game does not tell.
+Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave gets its picture once Murgold has seen it in your bags as you open the auction house; until then it has a question mark. Murgold does not say which farm a sold item came from, because the game does not tell.
 
 ## Find what pays
 

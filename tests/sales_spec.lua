@@ -69,6 +69,43 @@ do
     ns.Run.changed(MurgoldDB.runs[1]); same(cost(function() Sales.list({ live }, NOW) end), 3001, "a finished farm"); same(cost(Sales.recent), 0); ipairs = real
 end
 
+-- What no farm gave is learned from the bags, when the auction house opens and only then
+do
+    local function auction(kind) C.fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", kind or Enum.PlayerInteractionType.Auctioneer) end
+    local cloth, newer, herb = link(14047, "Étoffe runique"), link(14048, "Étoffe runique"), link(8838, "Soleillette")
+    local bags, hidden = {}, {}
+    local function slot(of, bound) return { hyperlink = of, isBound = bound or false } end
+    C_Container = { GetContainerNumSlots = function(bag) if bag == 3 then error("no") end return bags[bag] and #bags[bag] or 0 end,
+        GetContainerItemInfo = function(bag, i) local one = bags[bag][i]; if one == "fails" then error("no") end return one or nil end }
+    issecretvalue = function(value) return hidden[value] or false end
+    NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5
+    MurgoldDB.sales, MurgoldDB.links = { sale("Étoffe runique", 24, 100, NOW) }, {}
+    ns.Run.changed(MurgoldDB.runs[1])
+    local function item() return Sales.list({ live }, 0)[1].item end
+    same(item(), nil, "not seen yet")
+    local secret, veiled = link(2, "Caché"), slot(link(3, "Voilé"), "?")
+    hidden[secret], hidden["?"] = true, true
+    bags[0] = { "fails", false, slot(link(1, "Lié"), true), slot(secret), veiled, { isBound = false }, slot(7), slot("du texte"), { hyperlink = link(4, "Sans savoir") } }
+    bags[5] = { slot(cloth) } -- the reagent bag
+    bags[6] = { slot(herb) } -- the bank
+    auction(Enum.PlayerInteractionType.MailInfo); auction(Enum.PlayerInteractionType.Merchant); same(next(MurgoldDB.links), nil, "the auction house alone")
+    auction()
+    same(MurgoldDB.links["Étoffe runique"], ns.Read.link(cloth), "with its accent, and the reagent bag")
+    local count = 0; for _ in pairs(MurgoldDB.links) do count = count + 1 end; same(count, 1, "nothing bound, hidden, failing or without a link")
+    same(item().link, ns.Read.link(cloth), "an old sale has its item, without a new sale or farm")
+    local changes = ns.Links.changes; auction(); same(ns.Links.changes, changes, "the same again: nothing")
+    bags[5] = { slot(newer) }; auction(); same(item().link, ns.Read.link(newer), "the newest")
+    -- The link of a farm comes first
+    bags[5] = { slot(link(999, "Robe de la chouette")) }; auction(); MurgoldDB.sales = { sale("Robe de la chouette", 1, 100, NOW) }; same(item().link, owl)
+    -- Damaged: no text, or no item link
+    for _, bad in ipairs({ 7, {}, true, "Runes", "|Hspell:1|h[Runes]|h" }) do
+        MurgoldDB.sales, MurgoldDB.links = { sale("Runes", 1, 100, NOW) }, { Runes = bad }; ns.Run.changed(MurgoldDB.runs[1]); same(item(), nil)
+    end
+    -- Nothing to read the bags with
+    C_Container = nil; auction(); same(#C.reported, 0); issecretvalue, NUM_TOTAL_EQUIPPED_BAG_SLOTS = nil, nil
+    MurgoldDB.links = {}
+end
+
 -- On the pages of the sessions: a list under the reasons. Its lines and the last one add up to "Ventes HV"
 local State = ns.State
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
@@ -127,6 +164,10 @@ C.press("30 jours"); rows, order = read(); same(order, "Lin, Runes, Robe de la c
 look(two); local files = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 7 and w.file and w.w == 25 and w:IsVisible() then files[#files + 1] = w.file end end, MurgoldWindow); table.sort(files); same(table.concat(files, " "), "100011 134400")
 local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then view = w end end); for _ = 1, 30 do C.wheel(view, -1) end
 local function over(name) local b = C.box(select(3, C.find(name, 1, view.child))); C.move(b[1] + 2, b[2] + 4); return T.tooltip() end; same(over("Lin"), "[Lin]"); same(over("Runes"), nil); C.move(1, 1)
+-- One that only the bags gave: its picture and its tooltip
+MurgoldDB.links.Runes = link(77, "Runes"); ns.Links.changes = ns.Links.changes + 1; look(two)
+files = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 7 and w.file and w.w == 25 and w:IsVisible() then files[#files + 1] = w.file end end, MurgoldWindow); table.sort(files); same(table.concat(files, " "), "100011 100077")
+for _ = 1, 30 do C.wheel(view, -1) end; same(over("Runes"), "[Runes]"); C.move(1, 1); MurgoldDB.links = {}
 -- A sale that comes from the mailbox while the page is open
 C.wait(1); ns.State.set("ses", live); same(read(), nil); ns.Reasons.book("auction", 1050, time(), sale("Lin", 2, 1000)); ns.Window.draw(); rows, order, total, last = read(); same(order, "Lin"); same(rows.Lin[1], money(950)); same(total, money(1050)); same(last[2], money(100)); same(#C.reported, 0)
 -- A deleted session takes its sales with it

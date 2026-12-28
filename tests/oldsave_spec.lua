@@ -202,7 +202,7 @@ MurgoldDB.runs[1].path = { { map = 1446, 0, 5000, 5000, 60, 5200, 5100, 120, 540
 T.load(true)
 ns = T.ns()
 C.wait(5)
-for _, part in ipairs({ "npc", "active", "runs", "open", "sessions", "sales" }) do same(type(MurgoldDB[part]), "table", part) end
+for _, part in ipairs({ "npc", "active", "runs", "open", "sessions", "sales", "links" }) do same(type(MurgoldDB[part]), "table", part) end
 ns.open("all")
 page("Tous les farms", "10g 64s")
 ns.State.farm(MurgoldDB.runs[1])

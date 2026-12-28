@@ -34,7 +34,7 @@ Gib `/murgold gold` ein, um die laufende Session zu sehen. Beim nächsten Login 
 
 **Mein Gold** zeigt den Charakter, den du spielst, heute oder über einen längeren Zeitraum: was er am Anfang hatte, was er eingenommen und ausgegeben hat und was er jetzt besitzt. Die Seite zeigt auch, woher das Gold kommt und wohin es geht, das Gold im Verlauf und unter **Beste Farms** den besten Dungeon und die beste einzelne Farm ab 15 Minuten in der offenen Welt. Für einen anderen deiner Charaktere öffnest du eine seiner Sessions: **Alle Sessions** zeigt ihn über 30 Tage, 3 Monate, 1 Jahr oder die ganze Zeit. **Alle Charaktere** zeigt dasselbe für alle zusammen und wer das Gold hat.
 
-Beide Seiten listen auf, was du **im Auktionshaus verkauft** hast, nach Gegenstand und mit dem Gold, das du nach Abzug der Gebühr bekommen hast. Ein Gegenstand, der aus keiner deiner Farms stammt, hat ein Fragezeichen als Bild. Murgold sagt nicht, aus welcher Farm ein verkaufter Gegenstand kommt, denn das Spiel verrät es nicht.
+Beide Seiten listen auf, was du **im Auktionshaus verkauft** hast, nach Gegenstand und mit dem Gold, das du nach Abzug der Gebühr bekommen hast. Ein Gegenstand, der aus keiner deiner Farms stammt, bekommt sein Bild, sobald Murgold ihn beim Öffnen des Auktionshauses in deinen Taschen gesehen hat; bis dahin hat er ein Fragezeichen. Murgold sagt nicht, aus welcher Farm ein verkaufter Gegenstand kommt, denn das Spiel verrät es nicht.
 
 ## Finden, was sich lohnt
 
