@@ -370,7 +370,6 @@ ns.LocaleDe = {
     ["Best single farm in the open world"] = "Beste Farm in der offenen Welt",
     ["No dungeon farm in this period."] = "Keine Dungeon-Farm in diesem Zeitraum.",
     ["No farm of 15 minutes or more in this period."] = "Keine Farm ab 15 Min. in diesem Zeitraum.",
-    ["too few to say"] = "zu wenige",
     ["This character, over this period. The page of the dungeon counts all your characters, and its latest farms."] = "Dieser Charakter, in diesem Zeitraum. Die Seite des Dungeons zählt alle deine Charaktere und ihre letzten Farms.",
     ["Gold over time"] = "Gold im Verlauf",
     ["Earned and spent"] = "Einnahmen und Ausgaben",

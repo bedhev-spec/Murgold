@@ -100,6 +100,11 @@ local function tour(language, theme)
     press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
     press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
+    do -- a best dungeon with too few farms, alone and in a group
+        local runs = MurgoldDB.runs
+        for _, party in ipairs({ { 3600 }, { 1800, [5] = 1800 } }) do MurgoldDB.runs = { keep(30, 5, { party = party }), keep(31, 9, { party = party }) }; ns.Run.changed({}); ns.Window.draw(); assert(C.find(".*" .. L("too few farms"))); see("gold, few farms") end
+        MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
+    end
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
     press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");

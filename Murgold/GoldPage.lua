@@ -134,8 +134,8 @@ local function cell(c, y, title, one, none, drawn)
     c:outline(x, y, INSIDE, CELL, "rich", 3, .6)
     local gold = c:number(money(one.rate), x + INSIDE - 12, y + 42, 18, "text", "RIGHT")
     c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
-    c:text(one.about, x + 12, y + 68, 13, "body")
-    c:text(L("AH per hour") .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
+    local unit = c:text(L("AH per hour") .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
+    c:text(one.about, x + 12, y + 68, 13, "body", "LEFT", INSIDE - 36 - math.ceil(unit:GetStringWidth()))
     c:area(x, y, INSIDE, CELL, one.click, one.tip)
 end
 
@@ -145,7 +145,7 @@ local function farms(c, guid, from)
     heading(c, x, y, L("Best farms"), L("estimated at AH prices"))
     local one, run = found.dungeon, found.world and found.world.run
     cell(c, y + 41, L("Best dungeon"), one and { rate = one.rate, name = one.place, click = function() State.set("place", one.key) end,
-        about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. Text.farms(one.count) .. (one.few and " · " .. L("too few to say") or ""),
+        about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. (one.few and L("too few farms") or Text.farms(one.count)),
         tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—", dungeon(c, x + 12, y + 41, one and one.run))
     cell(c, y + 138, L("Best single farm in the open world"), run and { rate = found.world.rate, name = Text.place(run.place), about = Text.day(run.start) .. " · " .. Text.duration(run.seconds),
         click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—", map(x + 12, y + 138, run))

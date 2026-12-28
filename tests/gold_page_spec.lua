@@ -64,7 +64,7 @@ start({ session(ME, now - 100 * DAY, 1000000, {}, {}) }, {
 assert(has("Meilleur donjon") and has("Uldaman") and has("Seul · 3 farms") and has("20g 00s"), "the median of three, not one lucky farm: " .. table.concat(C.texts(), "|"))
 assert(has("Durotar") and has(".* · 15 min") and not has("Azshara") and not has("Tanaris"), "from 15 minutes"); C.move(C.find("Uldaman")); assert(tooltip():find("Ce personnage", 1, true)); C.move(1, 1)
 C.press("Uldaman"); same(page(), "places"); same(ns.State.place, ns.Run.spot(MurgoldDB.runs[1])); C.press("Mon or"); C.press("Durotar"); same(page(), "all"); same(ns.State.run, MurgoldDB.runs[10]); C.press("Mon or")
-C.press("15 j"); assert(has("Gnomeregan") and has("Seul · 1 farm · trop peu pour juger")); C.press("7 j"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); C.press("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
+C.press("15 j"); assert(has("Gnomeregan") and has("Seul · trop peu de farms")); C.press("7 j"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); C.press("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
 -- A best farm that is deleted
 C.press("30 j"); C.press("Durotar"); ns.State.set("ask", true); C.press("Supprimer"); C.press("Mon or"); assert(has("Tanaris") and not has("Durotar"))
 same(errors, 0)
