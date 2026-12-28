@@ -25,6 +25,7 @@ Run.lua
 Path.lua
 # Recording the farm and the gold
 Wear.lua
+Buffs.lua
 Loot.lua
 Reasons.lua
 Purse.lua

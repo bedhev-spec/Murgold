@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Run, Path, Loot, Wear, Offers = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers
+local Read, Run, Path, Loot, Wear, Offers, Buffs = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers, ns.Buffs
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -132,6 +132,7 @@ local function walk()
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
+    Buffs.look(run)
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
@@ -184,6 +185,7 @@ function Recorder.stop()
     if read then done.repair = done.repair + cost end
     if not done.id then return say(L("farm without loot, not kept.")) end
     Recorder.done = done -- for Result, that looks for it
+    Buffs.stop(done)
     if done.kind == "dungeon" or not pcall(Path.pack, done) then done.path = nil end
     done.enchanter = Read.enchanter()
     Loot.settle(done, 1)
@@ -226,7 +228,11 @@ function on.PLAYER_EQUIPMENT_CHANGED(slot)
     Wear.forget(slot)
     onWear()
 end
-function on.PLAYER_LOGOUT() if run then mark() end end
+function on.PLAYER_LOGOUT()
+    if not run then return end
+    mark()
+    Buffs.look(run)
+end
 on.BOSS_KILL = onBoss
 function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
 for name in pairs(on) do events:RegisterEvent(name) end
