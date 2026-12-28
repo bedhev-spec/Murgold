@@ -1,6 +1,6 @@
 -- The page of the character that is played: what it owns, where its gold comes from and goes, its best farms, and its gold over time.
 local _, ns = ...
-local Skin, Canvas, Graph, Blocks, State, Purse, History, Best, MapArt, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.State, ns.Purse, ns.History, ns.Best, ns.MapArt, ns.PlaceArt, ns.Text
+local Skin, Canvas, Graph, Blocks, State, Purse, History, Best, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.State, ns.Purse, ns.History, ns.Best, ns.PlaceArt, ns.Text
 local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
 local GoldPage = {}
 ns.GoldPage = GoldPage
@@ -82,55 +82,14 @@ local function reasons(c, x, title, rows, total, tint, top, step)
     end
 end
 
-local function newPicture(frame)
-    local picture = frame:CreateTexture(nil, "ARTWORK", nil, -1)
-    picture:SetVertexColor(.85, .85, .85)
-    return picture
-end
-local function newShade(frame)
-    local shade, c = frame:CreateTexture(nil, "ARTWORK", nil, 2), Skin.color.well
-    shade:SetColorTexture(1, 1, 1)
-    shade:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], .3))
-    return shade
-end
-local tiles, zone = {}, nil -- of the map that is painted
-local function newTile()
-    local tile = page:CreateTexture(nil, "ARTWORK")
-    tile:SetVertexColor(.7, .7, .7)
-    return tile
-end
+local dungeon, world = PlaceArt.strip(INSIDE, CELL), PlaceArt.strip(INSIDE, CELL) -- behind the two best farms
 
--- The place of a farm behind its cell: the picture of the dungeon, or the middle of the map of the zone. Both are higher than the cell. Returns if there is one.
-local function dungeon(c, x, y, run)
-    local file = run and PlaceArt.file(run)
-    if not file then return end
-    local picture, part = c:take("picture", newPicture, x, y), 2 * CELL / INSIDE -- it is twice as wide as high
-    local top = (1 - part) * .35
-    picture:SetSize(INSIDE, CELL)
-    picture:SetTexture(file)
-    picture:SetTexCoord(0, 1, top, top + part)
-    return true
-end
-local function map(x, y, run)
-    local id = run and PlaceArt.zone(run)
-    local key = id and MapArt.key(id) or ""
-    if zone and zone.key == key then return zone.found end
-    zone = { key = key } -- first: an error is told once
-    local part = CELL / INSIDE * 1.5 -- the maps are 3 by 2
-    for _, tile in ipairs(tiles) do tile:Hide() end -- an error must not leave the map of another zone
-    local found = MapArt.paint(page, tiles, id, x, y, INSIDE, -1, newTile, { 0, (1 - part) / 2, 1, part }, "ARTWORK") ~= nil
-    zone.found = found
-    if id and not found then zone = nil end -- the client may have it later
-    return found
-end
-
--- One of the best farms, or why there is none. drawn: there is a picture behind it.
-local function cell(c, y, title, one, none, drawn)
+-- One of the best farms, or why there is none.
+local function cell(c, y, title, one, none)
     local x = RIGHT - CARD + 12
     c:rect(x, y, INSIDE, CELL, "well", -2)
     c:text(title, x + 12, y + 17, 13, "caption")
     if not one then return c:text(none, x + 12, y + 50, 13, "muted", "LEFT", INSIDE - 24) end
-    if drawn then c:take("shade", newShade, x, y):SetSize(INSIDE, CELL) end
     c:outline(x, y, INSIDE, CELL, "rich", 3, .6)
     local gold = c:number(money(one.rate), x + INSIDE - 12, y + 42, 18, "text", "RIGHT")
     c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
@@ -144,11 +103,13 @@ local function farms(c, guid, from)
     Skin.art.box(c, x, y, CARD, 236)
     heading(c, x, y, L("Best farms"), L("estimated at AH prices"))
     local one, run = found.dungeon, found.world and found.world.run
+    dungeon(c, x + 12, y + 41, one and one.run)
+    world(c, x + 12, y + 138, run)
     cell(c, y + 41, L("Best dungeon"), one and { rate = one.rate, name = one.place, click = function() State.set("place", one.key) end,
         about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. (one.few and L("too few farms") or Text.farms(one.count)),
-        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—", dungeon(c, x + 12, y + 41, one and one.run))
+        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—")
     cell(c, y + 138, L("Best single farm in the open world"), run and { rate = found.world.rate, name = Text.place(run.place), about = Text.day(run.start) .. " · " .. Text.duration(run.seconds),
-        click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—", map(x + 12, y + 138, run))
+        click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—")
 end
 
 local function graph(c, of, known, hidden)

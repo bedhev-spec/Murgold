@@ -45,9 +45,9 @@ function Blocks.figures(c, y, columns)
     return y + 52 + lines * 18
 end
 
--- What the farm cost in repairs, on one line. left: the gold without them, or nil.
+-- What the farm cost in repairs, on one line. left: the gold without them.
 function Blocks.repairs(c, y, run, left)
-    Blocks.sentence(c, 0, y, left and L("Repairs %1, leaves %2") or L("Repairs %1 not deducted"), money(run.repair), left and (left < 0 and signed(left) or money(left)))
+    Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
 end
 
 -- A few small buttons in a row, one of them chosen. list: { name, chosen, click }. middle: of their height. right: x is where they end.

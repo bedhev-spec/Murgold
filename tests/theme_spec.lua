@@ -151,22 +151,20 @@ local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Te
 local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "1d3a40"), "the open tab is underlined"); assert(not shown(other, "b08a68") and shown(other, "14191b") and shown(other, "465055"), "a plate behind a closed one")
 assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
 local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
-local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); ns.Modern.ribbon(panel, 46); same(#panel.kids, 0); panel:Hide()
--- Forever: stone over the flat ground, and a ribbon where there is one
-panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); ns.Forever.ribbon(panel, 46); same(#panel.kids, 3); panel:Hide()
+local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
+-- Forever: stone over the flat ground
+panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); panel:Hide()
 
--- The result of a farm in both themes: where its first line stands; in Forever on brown stone and a ribbon that ends above the amounts
-for theme, look in pairs({ forever = { 1, 2 }, modern = { 9, 0 } }) do
+-- The result of a farm in both themes: its first line in the picture of the place, over the amounts; in Forever on brown stone
+for _, theme in ipairs({ "forever", "modern" }) do
     MurgoldDB.theme = theme; T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1)
-    local box, ribbons, stone = C.box(MurgoldResult), 0, nil
+    local box, stone = C.box(MurgoldResult), nil
     local line, amount = C.box(select(3, C.find(run.place, 1, MurgoldResult))), C.box(select(3, C.find("Or .*", 1, MurgoldResult)))
-    same(line[2] + line[4] / 2 - box[2], 24 + look[1], theme)
+    assert(line[2] > box[2] + 20 and line[2] + line[4] < box[2] + 64 and amount[2] > box[2] + 64, theme)
     for _, kid in ipairs(MurgoldResult.kids) do
-        if kid.kind == "Texture" and kid.atlas and kid.atlas:find("Ribbon") then
-            ribbons = ribbons + 1; local band = C.box(kid); assert(band[2] < line[2] and band[2] + band[4] > line[2] + line[4] and band[2] + band[4] < amount[2], "behind the first line only")
-        elseif kid.kind == "Texture" and tostring(kid.file):find("Rock") then stone = kid end
+        if kid.kind == "Texture" and tostring(kid.file):find("Rock") then stone = kid end
     end
-    same(ribbons, look[2], theme); same(stone ~= nil, theme == "forever")
+    same(stone ~= nil, theme == "forever")
     if stone then local ground = C.box(stone); same(ground[3], box[3] - 4); same(ground[4], box[4] - 4); assert(stone.tint[1] > stone.tint[2] and stone.tint[2] > stone.tint[3], "brown") end
 end
 

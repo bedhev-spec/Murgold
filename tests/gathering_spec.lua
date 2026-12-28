@@ -54,7 +54,7 @@ local function money(copper) return C.plain(ns.Prices.money(copper)) end
 local mine, rest = ns.Gathered.split(run)
 local GOT, KILLED = 3 * 380 + 2 * 190 + 95 + 2 * 285 + 4 * 47, 950
 same(mine.ah, GOT); same(mine.vendor, 42 + 30 + 4); same(rest.ah, KILLED); same(rest.vendor, 640); same(mine.ah + rest.ah, sum.ah); same(rest.from[ns.Run.source(run, 2956)].ah, KILLED); assert(not rest.from[ns.Run.source(run, "gather")])
-local function result(price) assert(C.line("Récolte et coffres " .. price, MurgoldResult), table.concat(C.texts(MurgoldResult), "\n")) end
+local function result(price) local a, b = C.find("Récolte et coffres", 1, MurgoldResult), C.find(price, 1, MurgoldResult); assert(a and b, table.concat(C.texts(MurgoldResult), "\n")) end
 result(money(GOT))
 -- The space under the last line of the result stays the same, with and without that line
 local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
@@ -111,7 +111,7 @@ C.escape(); SlashCmdList.MURGOLD("rec"); loot(BEAST .. "E", { HIDE, 1 }); SlashC
 C_Item.GetItemInfoInstant = info
 -- The line of the result, and the one of the repairs below it
 C.wait(2); SlashCmdList.MURGOLD("rec"); loot(BEAST .. "F", { HIDE, 1 }); ns.Recorder.current().repair = 229; SlashCmdList.MURGOLD("rec"); C.wait(1); result(money(285))
-assert(at("Récolte et coffres")[2] < at("Réparations")[2]); assert(math.abs(space("Réparations") - gap) < .01, "the buttons go down with both")
+assert(at("Récolte et coffres")[2] < at("Réparations, non déduites")[2]); assert(math.abs(space("Réparations, non déduites") - gap) < .01, "the buttons go down with both")
 -- An error in the split keeps only its line away
 C.wait(2); SlashCmdList.MURGOLD("rec"); loot(BEAST .. "G", { HIDE, 1 }); local split = ns.Gathered.split; ns.Gathered.split = function() error("split") end; SlashCmdList.MURGOLD("rec"); C.wait(1)
 assert(MurgoldResult:IsShown() and has("Voir le farm", MurgoldResult) and not has("Récolte et coffres", MurgoldResult)); ns.Gathered.split = split

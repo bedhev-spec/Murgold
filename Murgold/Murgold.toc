@@ -52,6 +52,8 @@ Canvas.lua
 Plot.lua
 Graph.lua
 Blocks.lua
+MapArt.lua
+PlaceArt.lua
 # On the screen, without the window
 Prompt.lua
 BarGraph.lua
@@ -60,8 +62,6 @@ Result.lua
 Entry.lua
 Nodes.lua
 # The pages of the window
-MapArt.lua
-PlaceArt.lua
 RouteMap.lua
 WayPage.lua
 FarmPage.lua

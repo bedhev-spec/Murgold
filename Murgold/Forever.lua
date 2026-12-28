@@ -13,7 +13,6 @@ Forever.colors = {
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
-Forever.head = 1 -- where the first line of the result stands: in the middle of its ribbon
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
@@ -190,7 +189,7 @@ function Forever.panel(frame, kind)
 end
 
 -- The blue band behind a name. The art fades out on its right: its left half, and the same half mirrored.
-function Forever.ribbon(frame, bottom)
+local function ribbon(frame, bottom)
     local atlas = "Legacy-Challenge-Cards-Ribbon-Blue"
     local size = C_Texture.GetAtlasInfo(atlas)
     local u, v = 2 / size.width, 2 / size.height -- its empty edge
@@ -226,7 +225,7 @@ function Forever.card(pane)
     brownStone(cover)
     cover:SetPoint("TOPLEFT", 5, -5)
     cover:SetPoint("BOTTOMRIGHT", -5, 5)
-    Forever.ribbon(pane, 50)
+    ribbon(pane, 50)
 end
 
 -- The window's ground, frame and title strip. front, top: frames over its content.

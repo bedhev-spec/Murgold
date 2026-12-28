@@ -14,7 +14,6 @@ Modern.colors = {
     line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
-Modern.head = 9
 Modern.badge = { 58, 53, -36 }
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
@@ -150,7 +149,6 @@ function Modern.panel(frame, kind)
 end
 
 function Modern.card() end -- the side is its ground
-function Modern.ribbon() end
 
 function Modern.window(win, front, top)
     local case = win:CreateTexture(nil, "BACKGROUND")
