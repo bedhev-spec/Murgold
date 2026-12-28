@@ -170,8 +170,10 @@ same(ns.Skin.art, ns.Modern, "the choices of the player are kept"); same(Murgold
 -- A save from before the rares: none is known.
 assert(next(MurgoldDB.rare) == nil)
 
--- Looking changes nothing.
+-- Looking changes nothing. Only the line of a finished session is saved in another form: the same numbers in one text.
 local first = old()
+same(MurgoldDB.sessions[1].line, "60,10000,900,55000"); same(#MurgoldDB.sessions[1].gold, 0)
+for _, one in ipairs(MurgoldDB.sessions) do one.gold, one.line = ns.Purse.line(one), nil end
 first.sessions[3] = first.open["Player-1"]
 same(MurgoldDB.open["Player-1"], ns.Purse.current(), "a new session took its place")
 MurgoldDB.open["Player-1"], first.open["Player-1"] = nil, nil

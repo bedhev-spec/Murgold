@@ -129,8 +129,9 @@ function History.read(ses, span)
             inside[who] = inside[who] or counts
             -- What happened inside a session is only seen in a short history, or when it began before the period.
             if over or out.length < History.SHORT then
-                for k = 1, #of.gold, 2 do
-                    if of.start + of.gold[k] > out.from then put(who, of.start + of.gold[k], of.from + of.gold[k + 1]) end
+                local line = Purse.line(of)
+                for k = 1, #line, 2 do
+                    if of.start + line[k] > out.from then put(who, of.start + line[k], of.from + line[k + 1]) end
                 end
             end
             put(who, counts and math.max(stop, out.from + 1) or stop, last)
