@@ -15,7 +15,7 @@ local function idof(item) return tonumber(tostring(item):match("item:(%d+)") or 
 C_Item.GetItemInfo = function(item) local g = goods[idof(item)]; if g and not g.away then return "Objet", link(idof(item), "Objet"), g[2], g[3], 1, "", "", 1, "", 1, g[5], g[1], 0, g[4] end end
 
 -- Each addon with its prices by id. asked: how many questions it had
-local asked, prices = {}, {}
+local asked, prices, recent = {}, {}, {} -- recent: what TSM still tells of an item that nobody lists now
 -- Auctioneer knows its prices from the first loading screen on, not at PLAYER_LOGIN
 local ready, fire = false, C.fire
 C.fire = function(name, ...)
@@ -28,7 +28,10 @@ local function answer(name, item)
 end
 local MAKE = {
     Auctionator = function() Auctionator = { API = { v1 = { GetAuctionPriceByItemLink = function(_, item) return answer("Auctionator", item) end, GetAuctionPriceByItemID = function(_, id) return answer("Auctionator", id) end, GetAuctionAgeByItemLink = function() return 2 end } } } end,
-    TradeSkillMaster = function() TSM_API = { ToItemString = function(item) assert(type(item) == "string"); return idof(item) ~= 30 and "i:" .. idof(item) or nil end, GetCustomPriceValue = function(source, text) assert(source == "DBMinBuyout"); return answer("TradeSkillMaster", tostring(text):gsub("^i:", "")) end } end,
+    TradeSkillMaster = function() TSM_API = { ToItemString = function(item) assert(type(item) == "string"); return idof(item) ~= 30 and "i:" .. idof(item) or nil end, GetCustomPriceValue = function(source, text)
+        if source == "DBRecent" then return recent[idof((text:gsub("^i:", "")))] end
+        assert(source == "DBMinBuyout"); return answer("TradeSkillMaster", tostring(text):gsub("^i:", ""))
+    end } end,
     ["Auc-Advanced"] = function() AucAdvanced = { API = { GetMarketValue = function() error("not this one") end }, GetModule = function(name) return name == "Simple" and { GetPrice = function(item) assert(type(item) == "string"); if not ready then return end; return 1e6, 2e6, 3e6, 4e6, answer("Auc-Advanced", item) or 0 end } or nil end } end,
     ForeverProfiteer = function() ForeverProfiteer = { Market = { Current = function(id) assert(type(id) == "number"); return answer("ForeverProfiteer", id), 7, 3 * 86400 + 5 end } } end,
 }
@@ -36,7 +39,7 @@ local GLOBAL = { Auctionator = "Auctionator", TradeSkillMaster = "TSM_API", ["Au
 local ORDER, KEY = { "Auctionator", "TradeSkillMaster", "Auc-Advanced", "ForeverProfiteer" }, { TradeSkillMaster = "tsm", ["Auc-Advanced"] = "auctioneer", ForeverProfiteer = "profiteer" }
 -- Only these addons, each with its prices.
 local function addons(list)
-    asked, prices, C.addons = {}, {}, {}
+    asked, prices, recent, C.addons = {}, {}, {}, {}
     for folder, name in pairs(GLOBAL) do _G[name] = nil; if list[folder] then prices[folder], C.addons[folder] = list[folder], true; MAKE[folder]() end end
 end
 
@@ -119,6 +122,10 @@ for _, folder in ipairs(ORDER) do
     addons({ [folder] = { [1] = 5 } }); login(); start(1); prices[folder] = setmetatable({}, { __index = function() error("broken") end }); farm = stop(); frames(5); same(told(farm), (KEY[folder] or "first") .. " 5", folder)
 end
 
+-- TSM: the lowest price now, the recent one when nobody lists the item, also for a material
+addons({ TradeSkillMaster = { [1] = 5 }, ForeverProfiteer = { [3] = 9 } }); recent = { 70, 80 }; login(); start(1, 2, 3); same(told(run()), "tsm 5 80 -"); same(told(stop()), "tsm 5 80 -")
+addons({ TradeSkillMaster = {}, ForeverProfiteer = { 9 } }); recent = { 70 }; login(); start(1); same(told(stop()), "tsm 70", "it is not passed over")
+addons({ TradeSkillMaster = { [21] = 5 } }); recent = { [SHARD] = 60 }; login(); start(21); stop(); same(MurgoldDB.runs[1].items[1].de[4], 60)
 -- Only a positive number is a price, in whole copper
 for _, bad in ipairs({ 0, -5, .4, "12", 0 / 0, math.huge, true, {} }) do addons({ TradeSkillMaster = { [1] = bad, [2] = 12.7 } }); login(); start(1, 2); same(told(stop()), "tsm - 12", tostring(bad)) end
 -- What else each one knows. One price for all versions of an item is marked
