@@ -57,6 +57,29 @@ local function hover(where, frame)
     end, frame)
     C.mouse = nil
 end
+-- On the page of a session each part has its title in a band: the title 7 from its left, what is at the right 5 from its right.
+local banded = {} -- the titles that were seen
+local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms of this session", "Your latest farms", "Previous sessions", "Per character" }
+local function bands(where)
+    if ns.State.page ~= "ses" or ns.State.big or not MurgoldWindow then return end
+    for _, english in ipairs(PARTS) do
+        local _, _, title = C.find(L(english), 1, MurgoldWindow)
+        if title then
+            local text, band = C.box(title), nil
+            for _, w in ipairs(title.parent.kids) do
+                local b = w.kind == "Texture" and w.shown and w.h == 24 and C.box(w)
+                if b and b[2] <= text[2] and b[2] + b[4] >= text[2] + text[4] then band = b end
+            end
+            assert(band, where .. ": no band behind " .. english)
+            assert(math.abs(text[1] - band[1] - 7) < .01 and band[3] == ns.Blocks.WIDTH, where .. ": " .. english .. " out of its band")
+            for _, w in ipairs(title.parent.kids) do
+                local b = w ~= title and w.kind == "FontString" and w.shown and w.text ~= "" and C.box(w)
+                if b and math.abs(b[2] + b[4] / 2 - band[2] - 12) < .01 then assert(math.abs(b[1] + b[3] - band[1] - band[3] + 5) < .01, where .. ": " .. english .. ": the right of its band") end
+            end
+            banded[english] = true
+        end
+    end
+end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
     local groups, order, areas = {}, {}, {}
@@ -117,7 +140,7 @@ end
 -- Every page and small panel, in one language and one look.
 local function tour(language, theme)
     local tag = language .. " " .. (theme or "modern") .. " "
-    local function see(where, frame) look(tag .. where, frame); hover(tag .. where, frame) end
+    local function see(where, frame) look(tag .. where, frame); bands(tag .. where); hover(tag .. where, frame) end
     local said = #T.chat
     C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
@@ -235,5 +258,6 @@ end
 -- One spec for each language: together they take half a minute.
 return function(language)
     tour(language); tour(language, "forever")
+    for _, english in ipairs(PARTS) do assert(banded[english], "never seen: " .. english) end
     table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
 end

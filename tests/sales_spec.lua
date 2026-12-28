@@ -85,18 +85,18 @@ local green = ns.Skin.color.gain
 local function read()
     if not has("Vendu à l'HV") then return end
     local top, texts, out, rows, last, total = C.box(select(3, C.find("Vendu à l'HV"))), {}, {}, {}, nil, nil
-    C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text ~= "" then local b = C.box(w); if b[1] >= top[1] and b[2] > top[2] - 4 then texts[#texts + 1] = { b[1], b[2] + b[4] / 2, C.plain(w.text), b[3] } end end end, select(3, C.find("Vendu à l'HV")).parent)
+    C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text ~= "" then local b = C.box(w); if b[1] >= top[1] - 7 and b[2] > top[2] - 4 then texts[#texts + 1] = { b[1], b[2] + b[4] / 2, C.plain(w.text), b[3] } end end end, select(3, C.find("Vendu à l'HV")).parent)
     local function amount(y) for _, one in ipairs(texts) do if one[1] > top[1] + 200 and math.abs(one[2] - y) < 3 then return one[3] end end end
     total = amount(top[2] + top[4] / 2)
     table.sort(texts, function(a, b) return a[2] < b[2] end)
     for i, one in ipairs(texts) do
-        if math.abs(one[1] - top[1] - 39) < .1 then
+        if math.abs(one[1] - top[1] + 7 - 39) < .1 then
             if one[3]:find("^Cautions") or one[3]:find("cautions") then last = { one[3], amount(one[2]) } break end
             if amount(one[2]) then rows[#rows + 1] = one[3]; out[one[3]] = { amount(one[2]) }; for _, low in ipairs(texts) do if low[1] == one[1] and math.abs(low[2] - one[2] - 15) < .1 then out[one[3]][2] = low[3] end end end
         end
     end
     local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.h == 33 and w.color[1] == green[1] and w:IsVisible() then bars[#bars + 1] = C.box(w) end end, MurgoldWindow)
-    table.sort(bars, function(a, b) return a[2] < b[2] end); for i, name in ipairs(rows) do out[name][3] = bars[i][3] end; same(#bars, #rows)
+    table.sort(bars, function(a, b) return a[2] < b[2] end); for i, name in ipairs(rows) do out[name][3] = bars[i][3] end; same(#bars, #rows); if bars[1] then assert(math.abs(bars[1][2] - (top[2] + top[4] / 2) - 19) < .01, "30 from the top of the band to the content") end
     return out, table.concat(rows, ", "), total, last
 end
 local function look(of) State.set("ses", of); return read() end
