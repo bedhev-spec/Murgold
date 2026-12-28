@@ -18,7 +18,7 @@ function Report.session(waited)
     if not session then return end
     if not waited and Reasons.waiting() then return C_Timer.After(2.5, function() Report.session(true) end) end
     local earned, spent = Purse.totals(session)
-    say(L("Current session: %1 in %2.", signed(Purse.sum(earned) - Purse.sum(spent)), duration(time() - session.start)))
+    say(L("Current session: %1 in %2.", signed(Purse.sum(earned) - Purse.sum(spent)), duration(Purse.length(session))))
     side(L("Earned"), earned, 1)
     side(L("Spent"), spent, 2)
 end

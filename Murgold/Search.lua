@@ -84,7 +84,7 @@ function Search.place(room) boxes.ses:SetPoint("TOPRIGHT", RIGHT - room, -16) en
 
 function Search.draw()
     for page, box in pairs(boxes) do
-        box:SetShown(State.page == page and not State.big)
+        box:SetShown(State.page == page and not State.big and (page ~= "ses" or State.side() ~= "mine"))
         if State.ask then box:ClearFocus() end
         local words = State.find[page] or ""
         if words ~= box.words then -- emptied from elsewhere. Not compared with the text: the client may tell a new letter a moment later

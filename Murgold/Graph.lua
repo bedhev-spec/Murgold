@@ -11,9 +11,11 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     local height, big = size.height or 142, size == BIG
     local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
     local least = Run.totals(run).ah * .04 -- smaller finds are never named
+    local own, auction = {}, {} -- of one piece of each item: a long farm has thousands of events, drawn again every 2 s
     for i = 1, #run.ev, 4 do
         local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
-        local atVendor, atAuction = Run.value(run, item, count)
+        if not own[item] then own[item], auction[item] = Run.value(run, item, 1) end
+        local atVendor, atAuction = own[item] * count, auction[item] * count
         a, v = a + atAuction, v + atVendor
         ah[#ah + 1], ah[#ah + 2], vendor[#vendor + 1], vendor[#vendor + 2] = t, a, t, v
         if item > 0 and atAuction > least then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
@@ -78,7 +80,7 @@ function Graph.run(c, x, y, run, seconds, priced, size)
 end
 
 function Graph.session(c, x, y, of, farms, big)
-    local size, height, points = big and BIG or SMALL, big and BIG.height or 158, of.gold
+    local size, height, points = big and BIG or SMALL, big and BIG.height or 158, Purse.line(of)
     local length, low, high = math.max(Purse.length(of), 1), 0, 0
     for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
     local pad = math.max(high - low, 10000) * .06
@@ -106,23 +108,38 @@ function Graph.session(c, x, y, of, farms, big)
     return height
 end
 
+-- big: true, or the size for another page, as in Plot.
+local function sizeOf(big) return type(big) == "table" and big or big and BIG or SMALL end
+
 -- What was owned over a long time. It changes at the end of each session; within them too when it is short.
 function Graph.gold(c, x, y, of, big)
-    local size, height, points = big and BIG or SMALL, big and BIG.height or 140, of.points
+    local size, points = sizeOf(big), of.points
+    local height = size.height or 140
     local low, high = of.open, of.open
     for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
-    local pad = math.max(high - low, 10000) * .06
+    local pad = math.max((high - low) * .06, high == low and high * .005 or 0, 600) -- a flat line has round amounts beside it too
     low, high = low < high / 2 and 0 or math.max(0, low - pad), high + pad -- from 0, unless that would flatten the line
-    local p = Plot.new(c, x, y, size, height, 10, big and Plot.NAMED or size.right, low, high, of.length)
+    local p = Plot.new(c, x, y, size, height, 10, size == BIG and Plot.NAMED or size.right, low, high, of.length)
     p.start, p.id = of.open, "gold"
-    local marks = big and 8 or 2
-    for i = 0, marks do
-        local at = of.from + of.length * i / marks
-        local text = of.length < ns.History.SHORT and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
-        c:text(text, p.x(of.length * i / marks), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
+    local marks, short = big and 8 or 2, of.length < ns.History.SHORT
+    if short then
+        marks = math.min(marks, math.floor(of.length / 60)) -- no hour twice
+    elseif size.still and of.length < 8 * 86400 then -- one name per day, where it begins
+        local first = date("*t", of.from)
+        marks = -1
+        for n = 0, 8 do
+            local at = math.max(0, time({ year = first.year, month = first.month, day = first.day + n, hour = 0 }) - of.from)
+            if at < of.length * .95 and (n == 0 or at > of.length * .08) then c:text(Text.day(of.from + at), p.x(at), p.foot, size.font, "muted") end
+        end
     end
-    Plot.steps(p, points, 5, function() return "coin" end)
-    if big then Plot.tail(p, L("Gold"), money(of.close), p.y(of.close)) end
+    for i = 0, marks do
+        local t = i == 0 and 0 or of.length * i / marks
+        local at = of.from + t
+        local text = short and Text.hour(at) or of.unit == "month" and Text.month(at) or Text.day(at)
+        c:text(text, p.x(t), p.foot, size.font, "muted", i == 0 and "LEFT" or i == marks and "RIGHT" or "CENTER")
+    end
+    Plot.steps(p, points, 5, function() return "coin" end, size.wash)
+    if size == BIG then Plot.tail(p, L("Gold"), money(of.close), p.y(of.close)) end
     Plot.hover(p, function(t, add)
         local copper = t < (points[1] or t + 1) and of.open or Plot.at(points, t)
         GameTooltip:AddLine(Text.date(of.from + t))
@@ -135,10 +152,11 @@ end
 local function barName(of, index) -- in its tooltip
     local at = of.bars[index].at
     if of.unit == "month" then return Text.month(at) end
-    return of.unit == "week" and L("From %1 to %2", Text.date(at), Text.date(at + 6 * 86400)) or Text.date(at)
+    return of.unit == "week" and L("From %1 to %2", Text.date(math.max(at, of.from)), Text.date(at + 6 * 86400)) or Text.date(at)
 end
 function Graph.bars(c, x, y, of, big)
-    local size, height, high, low, bars = big and BIG or SMALL, big and BIG.height or 158, 0, 0, of.bars
+    local size, high, low, bars = sizeOf(big), 0, 0, of.bars
+    local height = size.height or 158
     for _, one in ipairs(bars) do high, low = math.max(high, one.up), math.max(low, one.down) end
     local least = math.max(high, low) -- of each side: 1g, or less when no bar reaches it
     least = least > 0 and math.max(100, math.min(10000, least)) or 10000
@@ -146,6 +164,7 @@ function Graph.bars(c, x, y, of, big)
     local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #bars)
     local bar, zero = math.min(big and 20 or 7, (p.right - p.left) / #bars * .75), p.y(0)
     p.thick, p.id = bar + 2, "bars"
+    if Purse.sum(of.earned) + Purse.sum(of.spent) == 0 then c:text(L("No gold earned or spent."), (p.left + p.right) / 2, zero - 16, 13, "muted", "CENTER") end
     local step = math.max(1, math.ceil((#bars - 1) / (big and 10 or 3))) -- between two names
     for i, one in ipairs(bars) do
         local middle = p.x(i - .5)

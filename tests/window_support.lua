@@ -89,18 +89,19 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
-        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Enemies", "State",
+        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
         "MapArt", "PlaceArt", "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
-        "Search", "List", "Menu", "Large", "SettingsPage", "Question", "Window",
+        "Search", "List", "Menu", "Large", "GoldPage", "SettingsPage", "Question", "Window",
         "Commands", "Launcher",
     }) do
         assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns)
     end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
+    load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page
 end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end

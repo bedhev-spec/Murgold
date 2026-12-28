@@ -61,7 +61,7 @@ C.press("Tanaris · 10 min"); same(State.page, "all"); same(State.run, MurgoldDB
 assert(has("Depuis la connexion") and has("D'où vient l'or") and not has("Pas d'or gagné ni dépensé%.") and not has("Tes derniers farms") and right(when(MurgoldDB.sessions[1])))
 State.set("ses", MurgoldDB.sessions[1]); assert(not has("Sessions précédentes"))
 -- A session on another page of the list: the list goes there
-for i = 5, 14 do MurgoldDB.sessions[i] = session(16 - i / 100, 5, 0, "Player-2") end; ns.Run.changed(MurgoldDB.runs[1]); State.set("ses", ns.Purse.current()); same(State.at, 1); local older = C.box(right(when(MurgoldDB.sessions[1]))); C.click(older[1] + 5, older[2] + 5); same(State.ses, MurgoldDB.sessions[1]); same(State.at, 2)
+for i = 5, 14 do MurgoldDB.sessions[i] = session(16 - i / 100, 0, 0) end; ns.Run.changed(MurgoldDB.runs[1]); State.set("ses", ns.Purse.current()); same(State.at, 1); local older = C.box(right(when(MurgoldDB.sessions[1]))); C.click(older[1] + 5, older[2] + 5); same(State.ses, MurgoldDB.sessions[1]); same(State.at, 2)
 for i = 5, 14 do MurgoldDB.sessions[i] = nil end; ns.Run.changed(MurgoldDB.runs[1])
 -- The farms of the session, the one in progress too
 local run = farm(4, "Uldaman", "dungeon", 30, 600); run.clock = { 0, MurgoldDB.sessions[1].start + 60 }; run.start, run.stop = MurgoldDB.sessions[1].start + 60, MurgoldDB.sessions[1].start + 660; MurgoldDB.runs = { run }; ns.Run.changed(run); ns.Window.draw(); assert(has("Farms de cette session") and right("Uldaman · 10 min") and right(money(T.AH))); C.press("Uldaman · 10 min"); same(State.run, run)

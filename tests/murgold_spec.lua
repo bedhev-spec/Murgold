@@ -352,6 +352,17 @@ open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 
+-- Two of the same dagger change hands: the older damage of one is not wear, what comes after is
+do
+    local function dagger(now_, cost) return { link = link(200), now = now_, max = 50, cost = cost } end
+    now = now + 5; gear[16], gear[17] = dagger(50, 0), dagger(20, 45); rec(); local farm = active()
+    for _ = 1, 3 do gear[16], gear[17] = gear[17], gear[16]; fire("PLAYER_EQUIPMENT_CHANGED", 16, false); fire("PLAYER_EQUIPMENT_CHANGED", 17, false); same(farm.repair, 0, "changed hands") end
+    gear[17].now, gear[17].cost = gear[17].now - 1, gear[17].cost + 3; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 3)
+    -- Damage of one piece, its cost not known yet or its own event still to come, then another piece changes: it counts
+    gear[17].now, gear[17].cost = gear[17].now - 1, nil; fire("UPDATE_INVENTORY_DURABILITY"); gear[5] = { link = link(4306), now = 50, max = 50, cost = 0 }; fire("PLAYER_EQUIPMENT_CHANGED", 5, false); gear[17].cost = 13; fire("UPDATE_INVENTORY_DURABILITY"); same(farm.repair, 13, "cost known later")
+    gear[17].now, gear[17].cost = gear[17].now - 1, 15; gear[5] = nil; fire("PLAYER_EQUIPMENT_CHANGED", 5, true); same(farm.repair, 15, "before its own event"); rec(); gear[16], gear[17] = nil, nil
+end
+
 -- Stop while a roll is open: the item still goes to that farm, to its corpse, also when the next farm has started. Not what is common, not after five minutes, not twice
 do
     local function goldOf_(run, key) local i = source(run, key); return i and (ns.Run.totals(run).from[i] or { vendor = 0 }).vendor or 0 end
@@ -408,6 +419,13 @@ now = now + 10; coin(secret); rise(111); rise(70); same(total().vendor, before +
 local info, kept = C_Item.GetItemInfo, #MurgoldDB.runs
 local handler, told = CallErrorHandler, 0; CallErrorHandler = function() told = told + 1 end; chat = {}; C_Item.GetItemInfo = function() error("client") end; rec(); C_Item.GetItemInfo, CallErrorHandler = info, handler; assert(told > 0 and chat[#chat]:find("farm terminé"))
 same(#MurgoldDB.runs, kept + 1, "kept"); assert(not active()); table.remove(MurgoldDB.runs)
+
+-- An item that the client has not loaded when it is looted has its price a moment later, in the same farm; an error of the client loses no item
+do
+    rec(); loaded = false; open({ { id = 4306, count = 1, from = { corpse(1, 21), 1 } } }); got(4306); close(); same(active().items[1].vendor, nil); loaded = true; later(); same(active().items[1].vendor, 150, "during the farm")
+    local whole, told, tell = C_Item.GetItemInfo, 0, CallErrorHandler; CallErrorHandler = function() told = told + 1 end; C_Item.GetItemInfo = function() error("client") end; now = now + 5; local at = #active().ev; open({ { id = 400, count = 2, from = { corpse(1, 22), 2 } } }); got(400, 2); close(); C_Item.GetItemInfo, CallErrorHandler = whole, tell
+    same(told, 1); same(#active().ev, at + 4, "the item is there without its price"); now = now + 5; rec(); assert(last().items[2].vendor, "and has it at Stop"); table.remove(MurgoldDB.runs)
+end
 
 -- A name learned from a corpse shows also in the finished farms; one that is known changes nothing there
 do

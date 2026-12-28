@@ -13,6 +13,11 @@ def arc(cx, cy, r, start, end):
     return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(start, end + 1, 5)]
 
 
+def coin(left, y, right):
+    """A coin seen from its side, 9 high."""
+    return arc(left + 4.5, y + 4.5, 4.5, 90, 270) + arc(right - 4.5, y + 4.5, 4.5, 270, 450)
+
+
 def blade(start):
     """A quarter of a turning portal: between two curved gaps of 1.35, from the hole (2.5) to an edge that grows from 6.5 to a tip at 7.9."""
     def side(r, way):  # an edge along a gap: way 1 is the first one, -1 the second
@@ -44,6 +49,7 @@ ICONS = [
                 [(4.9, 12.4), (13.1, 12.4), (13.9, 16.4), (9, 15.4), (4.1, 16.4)]]),  # armor
     (14, 1.6, [arc(6, 6, 4.2, 0, 360), [(9.2, 9.2), (12.6, 12.6)]]),  # search
     (10, 1.6, [[(1.5, 1.5), (8.5, 8.5)], [(8.5, 1.5), (1.5, 8.5)]]),  # close
+    (64, None, [*(coin(6, y, 38) for y in (8, 20, 32, 44)), coin(42, 32, 58), coin(42, 44, 58)]),  # gold: two piles of coins
 ]
 
 

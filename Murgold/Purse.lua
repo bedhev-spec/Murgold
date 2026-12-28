@@ -9,12 +9,14 @@ local RELOAD = 600 -- a /reload never takes longer; an older session was left wh
 local NAMES = { -- earned, spent
     quest = { L("Quests"), L("Quests") }, loot = { L("Coin looted"), L("Coin looted") }, merchant = { L("Vendor sales"), L("Vendor purchases") },
     auction = { L("AH sales"), L("AH buys and fees") }, repair = { L("Repairs"), L("Repairs") }, mail = { L("Mail"), L("Mail") },
-    trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") },
+    trainer = { L("Trainer"), L("Trainer") }, flight = { L("Flights"), L("Flights") }, trade = { L("Trades"), L("Trades") }, other = { L("Other"), L("Other") }, gap = { L("Not recorded"), L("Not recorded") }, -- between two sessions: see History
 }
 
 local session, player -- the session in progress, and the character's GUID once the game shows it
 local gold -- last known gold, nil until the game has it
 local new = false -- the session is not in MurgoldDB yet
+
+Purse.booked = 0 -- how many changes have their reason: what was read before is old
 
 local function add(list, reason, copper) list[reason] = (list[reason] or 0) + copper end
 
@@ -24,6 +26,7 @@ function Reasons.book(reason, amount, at, sale)
     local key = tonumber(date("%Y%m%d", at))
     session.days[key] = session.days[key] or { earned = {}, spent = {} }
     add(session.days[key][side], reason, copper)
+    Purse.booked = Purse.booked + 1
     if sale then
         sale.time, sale.got = at, copper
         MurgoldDB.sales[#MurgoldDB.sales + 1] = sale
@@ -47,7 +50,14 @@ end
 Purse.sum = sum
 
 function Purse.current() return session end
-function Purse.length(of) return (of == session and time() or of.stop) - of.start end
+-- The line of the graph { t, copper since the login, ... }; that of a finished session is saved as text, see Save.
+function Purse.line(of)
+    if type(of.line) ~= "string" then return of.gold end
+    local points = {}
+    for value in of.line:gmatch("[^,]+") do points[#points + 1] = tonumber(value) end
+    return points
+end
+function Purse.length(of) return math.max(0, (of == session and time() or of.stop) - of.start) end -- the clock may go back
 
 -- Nothing happened in it: not worth keeping.
 function Purse.empty(of)
@@ -61,10 +71,10 @@ local function close(done)
     local earned, spent = Purse.totals(done)
     earned, spent = sum(earned), sum(spent)
     MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
-    Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(done.stop - done.start), money(earned), money(spent)))
+    Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(Purse.length(done)), money(earned), money(spent)))
 end
 
--- The game may hide the character's own GUID at a login inside a dungeon: the session waits in memory for it.
+-- The game may hide the character's own GUID at a login inside a dungeon: the session waits for it in memory, and in MurgoldDB.unknown during a /reload.
 local function keep()
     player = player or plain(UnitGUID("player"))
     if not (player and new) then return end
@@ -73,6 +83,8 @@ local function keep()
     MurgoldDB.open[player] = session
     if before then xpcall(close, CallErrorHandler, before) end -- a damaged one must not stop the new one
 end
+
+C_Timer.NewTicker(3, function() if new then keep() end end)
 
 local function onGold(now)
     if not session or not now then return end
@@ -94,14 +106,15 @@ local on = {}
 function on.PLAYER_ENTERING_WORLD(login, reload)
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
-        session = not login and player and MurgoldDB.open[player] or nil
+        session = not login and (MurgoldDB.unknown or player and MurgoldDB.open[player]) or nil
         local whole = session and pcall(Purse.empty, session) and type(session.from) == type(session.to) and (not session.to or type(session.to) == "number")
         if whole and time() - session.stop < RELOAD then -- a damaged one is not taken back
-            gold = session.to
+            gold, new = session.to, session == MurgoldDB.unknown
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
             new = true
         end
+        MurgoldDB.unknown = nil
     end
     keep()
     local now = plain(GetMoney())
@@ -114,15 +127,18 @@ function on.PLAYER_LOGOUT()
     if not session then return end
     keep()
     Reasons.flush()
-    session.stop, MurgoldDB.last = time(), player
+    session.stop, MurgoldDB.last, MurgoldDB.unknown = time(), player, new and session or nil
 end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 
--- Reasons as rows, the largest first. index: 1 earned, 2 spent.
+-- Reasons as rows { name, copper, quiet = it has no reason }, the largest first, that one last. index: 1 earned, 2 spent.
 function Purse.rows(list, index)
     local rows = {}
-    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper } end
-    table.sort(rows, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.name < b.name end)
+    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper, reason = NAMES[reason] and reason or "other", quiet = reason == "gap" } end
+    table.sort(rows, function(a, b)
+        if a.quiet ~= b.quiet then return b.quiet end
+        return a.copper > b.copper or a.copper == b.copper and a.name < b.name
+    end)
     return rows
 end

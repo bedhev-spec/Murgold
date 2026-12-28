@@ -37,6 +37,12 @@ function Wear.read()
     return rise
 end
 
+-- Another item in this slot. A twin has the same link, also in the other hand, and its older damage is no wear; what the others still wait for stays.
+function Wear.forget(slot)
+    local link = ns.Read.link(GetInventoryItemLink("player", slot))
+    for at, one in pairs(worn) do if at == slot or one.link == link then worn[at] = nil end end
+end
+
 -- Damage from before the run does not count.
 function Wear.reset()
     worn = {}

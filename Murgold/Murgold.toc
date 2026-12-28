@@ -38,6 +38,7 @@ Gathered.lua
 Finds.lua
 Compare.lua
 Dungeons.lua
+Best.lua
 Enemies.lua
 State.lua
 # The look
@@ -74,6 +75,7 @@ Search.lua
 List.lua
 Menu.lua
 Large.lua
+GoldPage.lua
 SettingsPage.lua
 Question.lua
 Window.lua

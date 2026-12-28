@@ -8,7 +8,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
-C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and has("Choisis un farm dans la liste%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
+C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*") and not has("Choisis .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 -- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
@@ -24,7 +24,7 @@ MurgoldDB.runs = {
     farm(7, "Tanaris", "world", 60, 3600, { ev = { 60, 1, 0, 40000 } }), farm(8, "Tanaris", "world", 50, 7200, { party = { [1] = 10, [5] = 7190 } }), farm(9, "Gnomeregan", "dungeon", 40, 3600, { who = "Jaina", guid = "Player-2" }),
 }
 local function day(ago) return tonumber(date("%Y%m%d", start - ago * HOUR)) end
-MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = start - 91 * HOUR, stop = start - 88 * HOUR, from = 100000, to = 90000, gold = { 600, 20000, 7200, -10000 },
+MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = start - 91 * HOUR, stop = start - 88 * HOUR, from = GetMoney() + 10000, to = GetMoney(), gold = { 600, 20000, 7200, -10000 },
     days = { [day(91)] = { earned = { loot = 20000 }, spent = { repair = 25000, flight = 5000 } } } } }
 MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = start - 41 * HOUR, stop = start - 38 * HOUR, from = 0, to = 50000, gold = { 60, 50000 }, days = { [day(41)] = { earned = { auction = 50000 }, spent = {} } } }
 MurgoldDB.open["Player-1"] = nil
@@ -35,13 +35,14 @@ do -- what was earned and spent, side by side, over the whole width
 end
 
 -- Sessions: the newest first, with the amounts of each
-assert(has("3 sessions")); assert(at("Jaina")[2] > at("Rexxar Mok'Nathal")[2]); same(at("+5g 00s")[2] > at("+1g 00s")[2], true)
+local older = C.plain(ns.Text.when(MurgoldDB.sessions[1].start))
+assert(has("2 sessions") and has("Ce personnage") and not has("Jaina")); same(at("-1g 00s")[2] > at("+1g 00s")[2], true); assert(at(older)[2] > at("Maintenant")[2])
 local x = at("1g 20s"); assert(has("20s") and x[1] < at("20s")[1], "earned, then spent")
 assert(has("En cours · 10 min") and has("Or maintenant") and has("250g 85s") and C.line("249g 85s au début") and C.line("+5g 94s par heure"), table.concat(C.texts(), "\n"))
 -- Another one: its own numbers and reasons, largest first
-C.press("Rexxar Mok'Nathal", 2); do local of = ns.State.ses; local gold = of.gold; of.gold = { 60, -20000 }; ns.Window.draw(); assert(has("%-2g"), "the axis of a loss alone is in gold too"); of.gold = gold; ns.Window.draw() end assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
+C.press(older); do local of = ns.State.ses; local line = of.line; of.line = "60,-20000"; ns.Window.draw(); assert(has("%-2g"), "the axis of a loss alone is in gold too"); of.line = line; ns.Window.draw() end assert(has("-1g 00s", nil) and has("Or à la déconnexion") and C.line("-33s 33c par heure")); assert(at("Réparations")[2] < at("Vols")[2]); assert(has("2g 50s") and has("50s") and has("Pièces ramassées"))
 -- Its graph has the farm of that time
-C.press("Jaina"); assert(has("Ventes HV") and has("Farm enregistré") and has("Rien"))
+C.press("Autres personnages"); assert(has("1 session") and has("Jaina") and has("Ventes HV") and has("Farm enregistré") and has("Rien"))
 
 -- The mouse on the graph: time, gold, farm
 local gx, gy = C.find("Depuis la connexion"); C.move(gx + 100, gy + 80); assert(tooltip():find("Depuis la connexion = +5g 00s", 1, true) and tooltip():find("Farm = Gnomeregan", 1, true), tooltip()); C.move(1, 1); same(tooltip(), nil)
@@ -104,7 +105,7 @@ C.press("Tous les farms"); C.press("Zul'Farrak")
 local function bin() C.now = C.now + 1; for _, w in ipairs(C.frames) do if w.kind == "Button" and w:IsVisible() and C.box(w)[3] == 27 then local b = C.box(w); C.click(b[1] + 13, b[2] + 13); return true end end end
 assert(bin()); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.click(C.find("Gnomeregan")); assert(has("Supprimer le farm « Zul'Farrak » du .* %?")); C.press("Annuler"); assert(not has("Annuler")); same(#MurgoldDB.runs, 9)
 bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(#MurgoldDB.runs, 9); bin(); C.press("Supprimer"); same(#MurgoldDB.runs, 8); for _, run in ipairs(MurgoldDB.runs) do assert(run.id ~= 4) end; assert(has("8 farms") and not has("Zul'Farrak")); assert(has("Gnomeregan", nil))
-C.press("Sessions"); C.press("Rexxar Mok'Nathal"); assert(not bin(), "not the session in progress"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
+C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the session in progress"); C.press("Autres personnages"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
 C.press("Donjons"); C.wait(5); C.press("Start farm"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Start farm")); assert(not bin(), "not a farm in progress")
@@ -134,7 +135,7 @@ local handle; for _, w in ipairs(C.frames) do if w.scripts.OnDragStart and w:IsV
 handle.scripts.OnDragStart(); MurgoldWindow.moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; handle.scripts.OnDragStop(); same(MurgoldDB.window[1], "TOPLEFT"); C.fire("PLAYER_LOGOUT"); load_(false); ns.open(); same(C.box(MurgoldWindow)[1], 40); same(C.box(MurgoldWindow)[2], 30)
 
 -- The first farm starts while the window is closed on an empty page: it is open when the window comes back
-MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Meilleures trouvailles") and not T.has("Choisis un farm dans la liste."))
+MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.press("Tous les farms"); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().open(); assert(T.has("Meilleures trouvailles") and T.has("Or au cours du farm") and not T.has("0 min"), "no time twice under a young graph")
 
 -- A double click on "Réduire", which is over the delete button, asks nothing; a click later does
 C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")
@@ -144,9 +145,19 @@ C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm", 2)
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
 SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
 C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
+-- Started here or while the window was closed, then stopped from the bar before the next look: the button is right within 2 s
+C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started here")
+C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started while closed")
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window
 T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire"))
+
+-- The clock of the computer is set back during a session: its line stays in the graph
+for _, back in ipairs({ 300, 3000, 7200 }) do
+    MurgoldDB = nil; T.load(true); C.wait(3000); T.change(400); C.clock = C.clock - back; C.wait(20); T.change(50000); C.wait(20); T.ns().open("ses"); T.ns().State.grow()
+    local win = C.box(MurgoldWindow); C.each(function(w) if w.kind == "Texture" and w.color then local b = C.box(w); assert(b[3] >= 0 and b[1] >= win[1] - 1 and b[1] + b[3] <= win[1] + win[3] + 1, back .. ": " .. b[1] .. " " .. b[3]) end end, MurgoldWindow)
+    C.escape(); C.escape(); C.clock = C.clock + back
+end
 
 print("ok")

@@ -12,7 +12,7 @@ local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about an enemy, a dungeon or all characters, that have one page
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = ComparePage.tab }
 
-local pane, view, head, sums, body, bin, gate, empty
+local pane, view, head, sums, body, bin, gate
 local at -- sizes of the theme
 local tabs = {}
 local RUN_TABS, SESSION_TABS = { { "sum", L("Summary") }, { "loot", L("Loot") }, { "compare", L("Disenchanting") } }, { { "one", L("This session") }, { "days", L("All sessions") } }
@@ -48,8 +48,6 @@ function Detail.build(parent)
     end
     view = Controls.scroll(pane, WIDTH, 100)
     body = Canvas.new(view.child)
-    empty = Skin.label(parent, 14, "muted")
-    empty:SetPoint("CENTER", 0, 60)
 end
 
 -- The periods, the last one ends where the page ends.
@@ -60,7 +58,6 @@ local function periods(c)
     ns.Blocks.choices(c, WIDTH, at.about, list, true)
 end
 
-local NONE = { mobs = L("Choose an enemy in the list."), places = L("Choose a dungeon in the list.") }
 local shown -- what the pane showed last: another one starts at its top
 function Detail.draw()
     local onEnemies, onPlaces, onSessions = State.page == "mobs", State.page == "places", State.page == "ses"
@@ -68,9 +65,7 @@ function Detail.draw()
     local of
     if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
     pane:SetShown(of ~= nil)
-    empty:SetShown(not of)
-    empty:SetText(NONE[State.page] or L("Choose a farm in the list."))
-    if not of then return end
+    if not of then return end -- only when the list is empty, and it says so
     local onDays = onSessions and State.long()
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local compare = page == ComparePage.tab
@@ -113,8 +108,8 @@ function Detail.draw()
             end
             local label = (live or right) and c:text(live and L("In progress") or right, WIDTH, at.about, 13, "body", "RIGHT")
             local width = label and math.ceil(label:GetStringWidth()) or 0
-            if live then c:glyph("dot", WIDTH - width - 16, at.about - 4.5, 9, "record") end
-            c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - 24)
+            if live then c:record(WIDTH - width - 23, at.about - 8) end
+            c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - (live and 27 or 24))
         end
         c:rect(0, at.tabs + 30, WIDTH, 1, "line")
         if compare then

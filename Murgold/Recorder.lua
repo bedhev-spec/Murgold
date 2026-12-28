@@ -221,7 +221,10 @@ end
 on.ZONE_CHANGED_NEW_AREA = arrive
 on.GROUP_ROSTER_UPDATE = onGroup
 on.UPDATE_INVENTORY_DURABILITY = onWear
-on.PLAYER_EQUIPMENT_CHANGED = onWear
+function on.PLAYER_EQUIPMENT_CHANGED(slot)
+    Wear.forget(slot)
+    onWear()
+end
 function on.PLAYER_LOGOUT() if run then mark() end end
 on.BOSS_KILL = onBoss
 function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end

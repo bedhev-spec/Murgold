@@ -11,7 +11,7 @@ Forever.colors = {
     section = "ffd100", option = "ffffff",
     onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
-    line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
+    line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
 Forever.head = 1 -- where the first line of the result stands: in the middle of its ribbon
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
@@ -110,7 +110,7 @@ end
 
 -- The picture of a page: one of the game's, round, in the gold ring of its map. size: of the ring, which is returned to be placed.
 local ICONS = "Interface\\Icons\\INV_Misc_"
-local PICTURES = { ses = "Coin_01", all = "Bag_10", world = "Map_01", mobs = "Bone_HumanSkull_01", opts = "Gear_01" }
+local PICTURES = { gold = "Coin_17", ses = "Book_09", all = "Bag_10", world = "Map_01", mobs = "Bone_HumanSkull_01", opts = "Gear_01" }
 local function medal(b, page, size)
     local picture, ring, mask = b:CreateTexture(nil, "ARTWORK"), b:CreateTexture(nil, "OVERLAY"), b:CreateMaskTexture()
     ring:SetAtlas("Map_Faction_Ring")
@@ -285,6 +285,18 @@ function Forever.switch(both)
             ns.Skin.dress(b.text, 14, on and "tabOn" or "tab")
         end
     end
+end
+
+-- A card on a wide page, drawn by a canvas.
+local function newStone(frame)
+    local ground = frame:CreateTexture(nil, "ARTWORK", nil, -7)
+    ns.Skin.try(brownStone, ground)
+    return ground
+end
+function Forever.box(c, x, y, width, height)
+    c:take("stone", newStone, x, y):SetSize(width, height)
+    c:rect(x, y, width, height, "mid", -6, .3)
+    c:outline(x, y, width, height, "line", -4)
 end
 
 function Forever.divider(texture)

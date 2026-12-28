@@ -1,4 +1,4 @@
--- Every text has room, in the three languages and the two looks: none cut, none over another, none out of its button. Run from the repository root: python tests/run_tests.py
+-- Every text has room, in a language and the two looks: none cut, none over another, none out of its button. Run by the specs room_*.
 -- The letters are as wide as in the fonts. A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, world, farm, HOUR = T.C, T.world, T.farm, T.HOUR
@@ -95,10 +95,13 @@ local function tour(language, theme)
     for _, of in ipairs(MurgoldDB.sessions) do for i, name in ipairs({ "Bâton", "Robe", "Sceau", "Dent", "Heaume", "Anneau", "Orbe", "Runes", "Perle" }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = name, count = i == 2 and 1 or 123, price = 28888 - i, cut = 1444, deposit = 100, got = 27544 - i, time = of.start + 60 } end end
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
-    SlashCmdList.MURGOLD(""); see("session")
+    SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
-    ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
+    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
+    press("Earned and spent"); see("gold, bars"); press("Gold over time")
+    do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
+    press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
     press("All farms"); see("all farms")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
@@ -143,6 +146,8 @@ local function tour(language, theme)
     for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
     assert(not C.reported[1], C.reported[1])
 end
-for _, language in ipairs({ "frFR", "enUS", "deDE" }) do tour(language); tour(language, "forever") end
-table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
-print("ok")
+-- One spec for each language: together they take half a minute.
+return function(language)
+    tour(language); tour(language, "forever")
+    table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
+end

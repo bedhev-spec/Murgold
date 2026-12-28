@@ -112,6 +112,23 @@ local secret = "Vous ramassez 1 Or"; hidden[secret] = true; fire("CHAT_MSG_MONEY
 fire("CHAT_MSG_MONEY", secret); money(-40); same(news(), "other-40", "a hidden line explains no loss")
 fire("CHAT_MSG_MONEY", "Jaina ramasse 5 Or"); money(5); same(news(), "other+5", "another player's line")
 
+-- Coin of a corpse with no line, or a line with another amount: the loot window explains it, after every other reason
+for _, name in ipairs({ "LOOT_READY", "LOOT_OPENED", "LOOT_SLOT_CLEARED", "LOOT_CLOSED" }) do fire(name); wait(1); money(41); same(news(), "loot+41", name); wait(5) end
+fire("LOOT_READY"); fire("CHAT_MSG_MONEY", "Vous ramassez 30 Cuivre"); money(41); same(news(), "loot+41", "the line gives another amount"); wait(5)
+fire("LOOT_READY"); wait(3); money(41); same(news(), "other+41", "a window that never closed explains nothing later")
+money(41); wait(1); fire("LOOT_READY"); same(news(), "other+41", "the corpse came after the gold"); wait(5)
+fire("LOOT_READY"); money(-41); same(news(), "other-41", "no loss"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(700); same(news(), "quest+700", "a quest keeps its gold"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(800); same(news(), "other+800", "a quest that gives another amount is no coin of a corpse"); wait(5)
+fire("LOOT_READY"); show(MERCHANT); money(80); same(news(), "merchant+80", "a vendor keeps its gold"); hide(MERCHANT); wait(5)
+
+fire("LOOT_READY"); wait(5); money(41); fire("LOOT_SLOT_CLEARED"); same(news(), "loot+41", "taken by hand after a while"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(700); money(41); same(news(), "loot+41 quest+700", "a quest and a coin, in two changes"); wait(5)
+show(TRAINER); hide(TRAINER); wait(1); fire("LOOT_READY"); money(41); same(news(), "loot+41", "a trainer gives nothing"); wait(5)
+money(41); wait(1); fire("LOOT_READY"); fire("LOOT_CLOSED"); same(news(), "other+41", "gold from before the corpse, that closed at once"); wait(5)
+fire("QUEST_TURNED_IN", 9, 0, 700); wait(1); fire("QUEST_TURNED_IN", 10, 0, 0); money(700); money(-1000); same(news(), "quest+700 quest-1000", "a quest that pays, then one that costs"); wait(5)
+fire("QUEST_TURNED_IN", 9, 0, 0); fire("LOOT_READY"); money(41); same(news(), "loot+41", "a quest without gold gave none"); wait(5)
+
 -- A flight explains nothing from before it
 money(-90); wait(1); TakeTaxiNode(1); money(-110); same(news(), "flight-110 other-90"); wait(12)
 
@@ -228,9 +245,30 @@ assert(open() ~= before); same(MurgoldDB.sessions[#MurgoldDB.sessions], before);
 -- Readable only at logout
 fire("PLAYER_LOGOUT"); before = open(); hidden[me] = true; load_(true); money(35); hidden[me] = nil; fire("PLAYER_LOGOUT"); assert(open() ~= before); same(open().to - open().from, 35)
 
+-- Hidden from the login until after one /reload or two: one session, not the one of before. After a real logout nobody knows whose it was
+for reloads = 1, 2 do
+    fire("PLAYER_LOGOUT"); before = open(); hidden[me] = true; load_(true); local began = time(); money(36); wait(60)
+    for _ = 1, reloads do fire("PLAYER_LOGOUT"); assert(MurgoldDB.unknown); same(open(), before); load_(false); same(MurgoldDB.unknown, nil); money(4) end
+    hidden[me] = nil; fire("PLAYER_ENTERING_WORLD", false, false); assert(open() ~= before); same(open().start, began); same(open().to - open().from, 36 + 4 * reloads); same(MurgoldDB.sessions[#MurgoldDB.sessions], before); fire("PLAYER_LOGOUT"); same(MurgoldDB.unknown, nil); load_(false)
+end
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(37); fire("PLAYER_LOGOUT"); hidden[me] = nil; load_(true); same(open().from, gold); same(MurgoldDB.unknown, nil); same(open(), ns.Purse.current())
+-- The same with the addon turned off for a day in between
+fire("PLAYER_LOGOUT"); hidden[me] = true; load_(true); money(38); fire("PLAYER_LOGOUT"); hidden[me] = nil; now = now + 86400; load_(false); same(open().from, gold); same(MurgoldDB.unknown, nil); money(3); fire("PLAYER_LOGOUT")
+
 -- Another character has its own session; the first one closes at its own next login
 n = #MurgoldDB.sessions; me = "Player-2"; load_(true); same(#MurgoldDB.sessions, n); money(40); wait(3); fire("PLAYER_LOGOUT"); assert(MurgoldDB.open["Player-1"] and MurgoldDB.open["Player-2"]); me = "Player-1"
 load_(true); same(#MurgoldDB.sessions, n + 1); same(MurgoldDB.sessions[n + 1].guid, "Player-1")
+
+-- The line of a finished session becomes a text at the next login, once, with the same points. One that is damaged is only lost itself
+do
+    load_(true); for i = 1, 4 do now = now + 40; money(i * 10 - 25) end; wait(3); local one = open(); local points = table.concat(one.gold, " "); assert(#one.gold == 8, points); now = now + 60; fire("PLAYER_LOGOUT"); load_(true)
+    same(MurgoldDB.sessions[#MurgoldDB.sessions], one); same(one.line, nil, "closed just now"); same(table.concat(ns.Purse.line(one), " "), points); fire("PLAYER_LOGOUT"); load_(true)
+    for _ = 1, 2 do same(type(one.line), "string"); same(#one.gold, 0, "an older version finds an empty one"); same(table.concat(ns.Purse.line(one), " "), points); load_(false) end
+    one.line, one.gold = nil, { 5, {}, 6 }; load_(false); same(#ns.Purse.line(one), 0);
+end
+
+-- The clock of the computer is set back during a session: no negative time in the chat
+fire("PLAYER_LOGOUT"); load_(true); money(9); clock = clock - 3000; chat = {}; SlashCmdList.MURGOLD("gold"); wait(3); assert(said(" en 0 min"), table.concat(chat, "\n")); fire("PLAYER_LOGOUT"); chat = {}; load_(true); assert(said("Dernière session : +9c en 0 min"), table.concat(chat, "\n")); clock = clock + 3000
 
 -- A session across midnight is split by day
 now = (math.floor(now / 86400) + 1) * 86400 - 60; money(100); wait(70); money(200); wait(3)

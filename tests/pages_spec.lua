@@ -89,7 +89,7 @@ local asked, numbers = 0, ns.Farms.numbers; ns.Farms.numbers = function(run) ask
 press("Tous les farms"); assert(asked < 14, asked); ns.Farms.numbers = numbers
 
 -- Sessions: colours, a graph that crosses zero, farms of that character and time only
-MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = 100000, to = 60000, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
+MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Perte", start = start - 40 * HOUR, stop = start - 30 * HOUR, from = ns.Purse.current().from + 40000, to = ns.Purse.current().from, gold = { 7200, 20000, 21600, -40000 }, days = { [tonumber(date("%Y%m%d", start - 40 * HOUR))] = { earned = { loot = 20000 }, spent = { repair = 60000 } } } } }
 MurgoldDB.open["Player-9"] = { rules = 1, guid = "Player-9", who = "Vide", start = start, stop = start + 5, days = {}, gold = {} }
 local function during(id, place, from, to, guid) return farm(id, place, "world", 0, 60, { guid = guid or "Player-1", start = start + from * HOUR, seconds = (to - from) * HOUR, clock = { 0, start + from * HOUR } }) end
 MurgoldDB.runs = { during(1, "Avant", -42, -39), during(2, "Dedans", -36, -35), during(3, "Après", -31, -28), during(4, "Autre", -36, -35, "Player-2") }
@@ -143,7 +143,7 @@ press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); pr
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French
 local function session(who, guid, ago, copper) return { rules = 1, guid = guid, who = who, start = start - ago * 24 * HOUR, stop = start - ago * 24 * HOUR + 600, gold = {}, days = { [tonumber(date("%Y%m%d", start - ago * 24 * HOUR))] = { earned = { loot = copper }, spent = {} } } } end
-MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Jaina", "Toutes ses sessions", "30 j")
+MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Autres personnages", "Jaina", "Toutes ses sessions", "30 j")
 same(ns.Purse.sum(ns.State.history.earned), 320); C.press("Tous les personnages"); same(ns.State.all, true); same(ns.Purse.sum(ns.State.history.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.wait(1); C.press("Revenir à la session")
 same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er janv."); same(ns.Text.day(os.time({ year = 2026, month = 1, day = 21, hour = 12 })), "21 janv.")
 
@@ -184,6 +184,19 @@ do
     local top, _, rows = ns.Plot.flags(names, 60 * 900); same(rows, 8); assert(top <= 160, top)
     local c = {}; function c.rect(_, _, y) lines = lines + 1; if y == top then short = short + 1 end end; function c.text() texts = texts + 1 end
     ns.Plot.drawFlags({ c = c, top = top, bottom = 400 }, 0, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
+end
+
+-- One of two on the second page is deleted: the list goes to the farm that is shown then
+MurgoldDB.runs = {}; for i = 1, 10 do MurgoldDB.runs[i] = farm(i, "G" .. i, "world", 100 - i * 5, 3600, coin) end
+ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("page", "all"); ns.State.order("sort", "date", false); press("›"); same(listed(), "G2 G1"); press("G1"); C.wait(1); bin(); press("Supprimer"); same(ns.State.run.place, "G10"); same(listed(), "G10 G9 G8 G7 G6 G5 G4 G3")
+
+-- A click area that is not drawn any more holds nothing: a deleted farm leaves the memory
+do
+    local state, areas, held = T.ns().State, 0, 0
+    MurgoldDB.runs = {}; for i = 1, 12 do MurgoldDB.runs[i] = T.farm(i, "Zul'Farrak", "party", i, 1800, { map = 209 }) end; T.ns().Run.changed(MurgoldDB.runs[1])
+    for _, page in ipairs({ "gold", "places", "mobs", "ses", "world", "party", "gold", "opts" }) do state.set("page", page) end
+    for _, w in ipairs(C.frames) do if w.scripts.OnClick and (w.show or w.dots) and not w.shown then areas = areas + 1; if w.click or w.pressed or w.info then held = held + 1 end end end
+    assert(areas > 0, "no area found"); same(held, 0)
 end
 
 print("ok")

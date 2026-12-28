@@ -1,0 +1,93 @@
+-- "My gold", the page of the character that is played. Run from the repository root: python tests/run_tests.py
+-- A simulated client: a pass does not prove in-game behavior.
+local T = dofile("tests/window_support.lua")
+local C, same, tooltip, farm, HOUR = T.C, T.same, T.tooltip, T.farm, T.HOUR
+local function has(text) local _, _, title = C.find("Meilleurs farms"); return T.has(text, title and title.parent) end -- on this page: the list below it is still there
+local DAY, ME = 24 * HOUR, "Player-1"
+local ns, now, MIDNIGHT
+
+local function key(at) return tonumber(date("%Y%m%d", at)) end
+local function session(guid, at, from, earned, spent)
+    local one = { rules = 1, guid = guid, who = guid == ME and "Rexxar Mok'Nathal" or "Jaina", start = at, stop = at + HOUR, from = from, to = from, gold = {}, days = { [key(at)] = { earned = earned, spent = spent } } }
+    for _, copper in pairs(earned) do one.to = one.to + copper end
+    for _, copper in pairs(spent) do one.to = one.to - copper end
+    return one
+end
+-- The addon with saved sessions and farms. The session in progress has 100g.
+local function start(sessions, runs, login)
+    UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, nil, nil, {}, nil
+    GameTooltip:Hide(); MurgoldDB = { v = 1 }; T.load(login ~= false); ns = T.ns(); now = time()
+    T.gold(1000000 - GetMoney()); local me = ns.Purse.current(); if me.to then me.from, me.to = 1000000, 1000000 end
+    MurgoldDB.sessions, MurgoldDB.runs = sessions, runs or {}
+    ns.open("gold")
+end
+local function page() return ns.State.page end
+local errors = 0; function CallErrorHandler(e) errors = errors + 1; print(e) end
+now = time()
+local function run(id, place, kind, days, seconds, gold, more)
+    more = more or {}; more.ev, more.start, more.stop = { 60, 1, 0, gold }, now - days * DAY, now - days * DAY + seconds; return farm(id, place, kind, 0, seconds, more)
+end
+
+-- It opens first, and the window comes back on the page it had
+start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same(page(), "gold"); assert(has("Meilleurs farms")); C.press("Donjons"); C.escape(); SlashCmdList.MURGOLD(""); same(page(), "places"); C.escape()
+-- The statement adds up, and every reason is there with its share, on one scale for both sides
+start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
+assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min")); do local mark; C.each(function(w) if w.kind == "Frame" and w.anim then assert(not mark); mark = w end end, select(3, C.find("Meilleurs farms")).parent); assert(mark.anim:IsPlaying(), "the record mark") end
+assert(has("Le 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
+assert(has("Ventes HV") and has("55 %%") and has("Pièces ramassées") and has("18 %%") and has("Quêtes") and has("< 1 %%") and has("Réparations") and has("100 %%")); assert(not has("99g 00s"), "nothing of another character")
+assert(has("Non enregistré") and has("27 %%"), "gold that changed between two sessions"); C.move(C.find("Non enregistré")); assert(tooltip():find("désactivé", 1, true)); C.move(1, 1)
+do
+    local wide = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == 0 and (w.color[4] == .4 or w.color[4] == .25) then wide[#wide + 1] = w.w end end); table.sort(wide)
+    same(#wide, 5); same(math.floor(wide[5] / wide[3] * 100 + .5), 300, "two bars, 60g and 20g"); assert(math.abs(wide[5] / wide[2] - 6) < .01, "60g earned, 10g spent"); same(wide[1], 3, "never nothing")
+end
+-- The six periods; the choice is saved, and an unknown one is the first choice
+for _, one in ipairs({ { "week", "7 j", "%+29g 99s" }, { "half", "15 j", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
+    C.press(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
+end
+C.press("7 j"); same(MurgoldDB.period, "week"); same(select(2, table.concat(C.texts(), "|"):gsub("Rien", "")), 1, "nothing spent"); assert(has("Non enregistré") and not has("Ventes HV")); assert(has("Du .* à aujourd'hui")); C.press("1 an"); assert(has("Enregistré depuis le .*"))
+MurgoldDB.period = "decade"; ns.Window.draw(); same(MurgoldDB.period, "decade"); assert(has("Du .* à aujourd'hui")); C.press("30 j"); same(MurgoldDB.period, "month")
+-- The two graphs, and their mouse; a click opens nothing
+do
+    local x, y = C.find("Or au fil du temps"); C.move(x + 400, y + 100); assert(tooltip():find("Or = ", 1, true), tooltip()); C.click(x + 400, y + 100); same(ns.State.big, false)
+    C.press("Gagné et dépensé"); C.move(x + 401, y + 100); assert(tooltip():find("Dépensé = ", 1, true), tooltip()); assert(has("Résultat", nil)); C.press("Or au fil du temps"); C.move(1, 1)
+end
+-- Gold that comes while the page is open
+T.change(12345); assert(has("101g 23s")); assert(has("Autre")); same(errors, 0)
+
+-- The best farms: of this character, in the period
+local other = { guid = "Player-2" }
+start({ session(ME, now - 100 * DAY, 1000000, {}, {}) }, {
+    run(1, "Uldaman", "dungeon", 50, 3600, 9000000), run(2, "Uldaman", "dungeon", 20, 3600, 100000), run(3, "Uldaman", "dungeon", 19, 3600, 200000), run(4, "Uldaman", "dungeon", 18, 3600, 300000),
+    run(5, "Gnomeregan", "dungeon", 10, 3600, 800000), run(6, "Zul'Farrak", "dungeon", 9, 3600, 5000000, { guid = "Player-2" }), run(7, "Uldaman", "dungeon", 8, 200, 900000), run(8, "Gnomeregan", "dungeon", 8, 3600, 900000, { noAH = true }),
+    run(9, "Tanaris", "world", 7, 600, 900000), run(10, "Durotar", "world", 6, 900, 50000), run(11, "Tanaris", "world", 5, 3600, 150000), run(12, "Azshara", "world", 4, 3600, 7000000, { guid = "Player-2" }),
+})
+assert(has("Meilleur donjon") and has("Uldaman") and has("Seul · 3 farms") and has("20g 00s"), "the median of three, not one lucky farm: " .. table.concat(C.texts(), "|"))
+assert(has("Durotar") and has(".* · 15 min") and not has("Azshara") and not has("Tanaris"), "from 15 minutes"); C.move(C.find("Uldaman")); assert(tooltip():find("Ce personnage", 1, true)); C.move(1, 1)
+C.press("Uldaman"); same(page(), "places"); same(ns.State.place, ns.Run.spot(MurgoldDB.runs[1])); C.press("Mon or"); C.press("Durotar"); same(page(), "all"); same(ns.State.run, MurgoldDB.runs[10]); C.press("Mon or")
+C.press("15 j"); assert(has("Gnomeregan") and has("Seul · 1 farm · trop peu pour juger")); C.press("7 j"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); C.press("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
+-- A best farm that is deleted
+C.press("30 j"); C.press("Durotar"); ns.State.set("ask", true); C.press("Supprimer"); C.press("Mon or"); assert(has("Tanaris") and not has("Durotar"))
+same(errors, 0)
+
+-- The game tells who it is a while after a login in a dungeon; the map of a zone comes late; one farm of the save is damaged
+do
+    local real, me = UnitGUID, nil; UnitGUID = function(unit) if unit == "player" and not me then return nil end return real(unit) end
+    start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
+    local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
+    C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
+    MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
+end
+
+-- Nothing yet: a character of this minute
+start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Aucun farm de donjon sur cette période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Enregistré depuis le .*")); local hour = ns.Text.hour(MurgoldDB.open["Player-1"].start); assert(has(hour) and not C.find(hour, 2, select(3, C.find("Meilleurs farms")).parent), "the hour once"); C.press("Gagné et dépensé"); assert(has("Pas d'or gagné ni dépensé%.")); C.press("Or au fil du temps"); same(errors, 0)
+-- Its gold is not known, then it is 0
+do
+    local real = GetMoney; GetMoney = function() return 0 end; UIParent.kids, C.frames, C.tickers, C.timers, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil; MurgoldDB = { v = 1 }
+    ns = nil; T.load(true); ns = T.ns(); ns.open("gold"); if not ns.Purse.current().to then assert(has("—") and has("Le jeu n'a pas encore montré ton or%."), table.concat(C.texts(), "|")) end; C.press("Gagné et dépensé"); C.press("Or au fil du temps"); C.wait(6); assert(ns.Purse.current().to == 0 and not has("—")); same(errors, 0); GetMoney = real
+end
+-- Hidden by the game: this session alone, and the page says so
+start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman", "dungeon", 2, 3600, 100000) }); ns.Purse.current().guid = nil; ns.Window.draw(); assert(has("Le jeu cache ton personnage ici : .*") and not has("Uldaman") and not has("Pièces ramassées")); same(errors, 0)
+
+-- Other pages come back whole, and a farm that starts opens its own
+C.press("Sessions"); assert(not has("Meilleurs farms") and has("Or maintenant")); C.press("Mon or"); assert(has("Meilleurs farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); same(page(), "all"); assert(not has("Meilleurs farms")); same(errors, 0)
+print("ok")

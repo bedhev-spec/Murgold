@@ -216,7 +216,7 @@ local function onLoot(text)
             local this = farm.items[item]
             if not this.vendor then
                 local all = not old and Loot.settle(farm, item)
-                if old or all or Sources.full(farm, this) then Loot.price(farm, function(one) return all or one == this end) else Prices.read(this, farm) end
+                Loot.price(farm, function(one) return all or one == this end)
             end
             return add(key, guid, item, n, old)
         end

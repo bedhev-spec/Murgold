@@ -72,7 +72,7 @@ local function tour(theme)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss")
     local gear = MurgoldDB.runs[2]; gear.enchanter, gear.items[1].de, gear.items[3].de = true, {}, { 70, 1, 901, 100, 30, 1, 902, 90000 }; local ev = gear.ev; gear.ev = { 60, 1, 0, 60000, 600, 1, 1, 1, 1500, 3, 3, 1 }; ns.Run.changed(gear); C.press("Désenchantement"); look("compare"); C.press("Voir les chances"); look("chances"); C.press("Retour"); C.wait(1); gear.ev = ev; ns.Run.changed(gear)
-    C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
+    C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Mon or"); look("gold"); C.press("Gagné et dépensé"); look("gold bars"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
     C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
@@ -215,7 +215,7 @@ C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then loca
 -- One that cannot be drawn: its name is there and opens its page
 do
     MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home
-    same(#C.reported, told + 6, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
+    same(#C.reported, told + 7, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
 end
 
 print("ok")

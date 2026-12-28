@@ -79,12 +79,34 @@ function Skin.fill(texture, name, alpha)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11, search = 12, close = 13 }
+local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11, search = 12, close = 13, gold = 14 }
 function Skin.glyph(texture, name, tint, upsideDown)
     local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
     texture:SetTexCoord(x, x + .25, upsideDown and y + .25 or y, upsideDown and y or y + .25)
     texture:SetVertexColor(unpack(color[tint]))
+end
+
+-- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out.
+function Skin.mark(parent)
+    local mark = CreateFrame("Frame", nil, parent)
+    mark:SetSize(16, 16)
+    for name, size in pairs({ ring = 16, dot = 9 }) do
+        local part = mark:CreateTexture(nil, "OVERLAY")
+        part:SetSize(size, size)
+        part:SetPoint("CENTER")
+        Skin.glyph(part, name, "record")
+    end
+    local breath = mark:CreateAnimationGroup()
+    local fade = breath:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(.35)
+    fade:SetDuration(1.2)
+    breath:SetLooping("BOUNCE")
+    -- At each drawing too: the window that shows itself again in its OnHide may leave the animation stopped.
+    function mark.play() if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end end
+    mark:SetScript("OnShow", mark.play)
+    return mark
 end
 
 -- A flat ground and a thin line, for a frame with BackdropTemplate.

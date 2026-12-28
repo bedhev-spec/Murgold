@@ -68,8 +68,9 @@ for _, one in ipairs(LIST) do BY[one.key] = one end
 
 -- The addon itself: another one may stand in for it under its global name.
 local function there(one)
+    if not C_AddOns.IsAddOnLoaded(one.folder) then return false end -- first: the bar asks twice a second, and an error is slow
     local ok, call = pcall(one.call)
-    return ok and type(call) == "function" and C_AddOns.IsAddOnLoaded(one.folder)
+    return ok and type(call) == "function"
 end
 -- The one that the player chose in the settings, or nil: automatic.
 function Sources.chosen() return BY[MurgoldDB.prices] end
