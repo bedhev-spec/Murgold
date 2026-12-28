@@ -44,7 +44,7 @@ local LIST = {
         call = function() return TSM_API.GetCustomPriceValue end,
         price = function(item)
             local text = type(item) == "number" and "i:" .. item or TSM_API.ToItemString(item)
-            if text then return (TSM_API.GetCustomPriceValue("DBMinBuyout", text)) end
+            if text then return TSM_API.GetCustomPriceValue("DBMinBuyout", text) or (TSM_API.GetCustomPriceValue("DBRecent", text)) end -- recent: when nobody lists it now
         end },
     -- Not its market value: on Forever a few absurd listings make that hundreds of times the lowest price.
     { key = "auctioneer", folder = "Auc-Advanced", name = "Auctioneer",
