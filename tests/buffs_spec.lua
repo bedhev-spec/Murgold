@@ -110,11 +110,16 @@ MurgoldDB.noBuffs = true; start(aura(1)); after(201, aura(1)); MurgoldDB.noBuffs
 start(aura(1), aura(2, 3000)); after(400, aura(1), aura(2, 2600)); stop(); C.wait(500)
 run = start(aura(1)); is(run, ""); after(400, aura(1)); is(stop(), "1:400")
 
+-- A farm without loot is thrown away: the next one starts from nothing
+start(aura(1)); after(100, aura(1)); ns.Recorder.stop(); C.wait(500); run = start(aura(1)); is(run, ""); stop()
+
 -- Left out: under a minute, tracking, the Argent Dawn, mounts
 local function all()
     return aura(1, 3000, 59), aura(2, 3000, 60), aura(3), aura(2580), aura(2383), aura(1494), aura(17670), aura(458)
 end
 start(all()); after(400, all()); is(stop(), "2:400 3:400")
+-- Ghost auras
+start(aura(8326), aura(20584), aura(3)); after(400, aura(8326), aura(20584), aura(3)); is(stop(), "3:400")
 -- The game cannot tell a mount: the buff stays
 C_MountJournal = { GetMountFromSpell = function() error("no") end }; start(aura(458)); after(400, aura(458)); is(stop(), "458:400")
 C_MountJournal = nil; start(aura(458)); after(400, aura(458)); is(stop(), "458:400"); game()
@@ -157,4 +162,11 @@ for _, case in ipairs({ { 399, "1:400" }, { 400, "none" } }) do
     run = start(); run.buffs, run.seconds = nil, case[1]; C.fire("PLAYER_LOGOUT"); run.buffs, run.looked = nil, nil
     T.load(false); ns = T.ns(); after(1, aura(1)); after(400, aura(1)); is(stop(), case[2])
 end
+-- Started by this version, stopped by 1.0, which leaves unknown keys alone: partial buffs go at the next login
+local half = { id = 90, start = 1, stop = 2, seconds = 1, buffs = { { id = 1, t = 1 } }, looked = 1 }
+local whole = { id = 91, start = 3, stop = 4, seconds = 1, buffs = { { id = 1, t = 1 } } }
+MurgoldDB.runs = { half, whole }; T.load(true); ns = T.ns()
+same(text(half), "none"); same(half.looked, nil); same(text(whole), "1:1")
+-- A farm in progress keeps both
+start(aura(1)); after(100, aura(1)); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); run = ns.Recorder.current(); is(run, "1:100"); same(run.looked, 100)
 print("ok")

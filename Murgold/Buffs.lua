@@ -6,12 +6,14 @@ local Buffs = {}
 ns.Buffs = Buffs
 
 local SHORT, PART, MOST = 60, .05, 12 -- a shorter buff is an effect; kept from this part of the farm, at most this many
+Buffs.MOST = MOST
 local SKIP = {}
 for _, id in ipairs({
     2383, 2580, 2481, -- Find Herbs, Minerals, Treasure
     1494, 19878, 19879, 19880, 19882, 19883, 19884, 19885, 5225, -- Track: hunter, and the druid's Humanoids
     5500, 5502, -- Sense Demons, Sense Undead
     17670, 23930, 24198, 29112, 29113, -- Argent Dawn: Commission, Seal and Rune of the Dawn, both Marks of the Champion
+    8326, 20584, -- Ghost, Wisp Spirit
 }) do SKIP[id] = true end
 
 local of, at, seen -- the farm of the last good look, its GetTime, and { [id] = { ends, from } }
