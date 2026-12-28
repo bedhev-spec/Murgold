@@ -12,12 +12,12 @@ local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
     return L("From a few yards away. Keeps the game's interact key on while checked.")
 end
--- Who tells the prices now: of the farm in progress, or of the next one. Its name comes apart: it is bold.
+-- Who tells the prices now: of the farm in progress, or of the next one. Its name comes apart: it is bold. Third value: the colour when there is nobody.
 local function aboutPrices()
     local run, chosen = ns.Recorder.current(), Sources.chosen()
     local now = run and run.items[1] and Sources.of(run) or Sources.now()
     if now then return L("Now:"), now.name end
-    return chosen and L("%1 is not loaded: no AH prices.", chosen.name) or L("No price addon is loaded.")
+    return chosen and L("%1 not found: no AH prices. Choose Automatic or install it.", chosen.name) or L("No price addon is loaded. We recommend Auctionator."), nil, "old"
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the line below the name. done: what to do after a choice. choices: names side by side in place of a box, the first one is nil in the save.
@@ -135,9 +135,10 @@ function SettingsPage.build(frame)
     side.frame:SetPoint("BOTTOMRIGHT")
 end
 
-local function drawCard(one, usable, about, strong)
+local function drawCard(one, usable, about, strong, tint)
     local card = one.card
     card.about:SetText(about)
+    Skin.dress(card.about, 13, tint or "muted")
     if strong and not card.strong then
         card.strong = Skin.label(card, 13, "heading")
         card.strong:SetPoint("LEFT", card.about, "RIGHT", 5, 0)
