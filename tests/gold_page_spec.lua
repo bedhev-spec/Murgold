@@ -103,7 +103,7 @@ same(errors, 0)
 -- The game tells who it is a while after a login in a dungeon; the map of a zone comes late; one farm of the save is damaged
 do
     local real, me = UnitGUID, nil; UnitGUID = function(unit) if unit == "player" and not me then return nil end return real(unit) end
-    start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
+    start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*") and not has("Seuls les farms.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
     local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
     C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
     MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
