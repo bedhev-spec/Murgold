@@ -157,7 +157,7 @@ function List.draw()
         list = kind.all()
         count, pages = #list, math.max(1, math.ceil(#list / State.per()))
     end
-    State.at = math.min(State.at, pages)
+    State.at = math.max(1, math.min(State.at, pages))
     -- Before the lines: one that cannot be drawn must not leave the arrows of the page before
     pager.text:SetText(L("%1 of %2", State.at, pages))
     pager.back:SetEnabled(State.at > 1)
