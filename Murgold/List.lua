@@ -157,7 +157,11 @@ function List.draw()
         list = kind.all()
         count, pages = #list, math.max(1, math.ceil(#list / State.per()))
     end
-    State.at = math.max(1, math.min(State.at, pages))
+    State.at = math.min(State.at, pages)
+    -- Before the lines: one that cannot be drawn must not leave the arrows of the page before
+    pager.text:SetText(L("%1 of %2", State.at, pages))
+    pager.back:SetEnabled(State.at > 1)
+    pager.next:SetEnabled(State.at < pages)
     local order, switch = kind.order and State[kind.order], nil
     if side then
         switch = { { L("This character"), side == "mine", function() State.turn("mine") end }, { L("Other characters"), side == "others", function() State.turn("others") end } }
@@ -210,9 +214,6 @@ function List.draw()
     everyone:SetShown(side ~= nil and not State.all)
     everyone.back:SetShown(side ~= nil and State.all)
     Search.place(side and 186 or 0)
-    pager.text:SetText(L("%1 of %2", State.at, pages))
-    pager.back:SetEnabled(State.at > 1)
-    pager.next:SetEnabled(State.at < pages)
 end
 
 -- At the right of the title, over the sessions.

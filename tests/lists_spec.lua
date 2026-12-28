@@ -141,10 +141,10 @@ for _, name in ipairs({ "Ennemis", "Donjons" }) do
     local under, first; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w.w == 658 then under = math.min(under or 1e9, C.box(w)[2]) elseif w.cells then first = math.min(first or 1e9, C.box(w)[2]) end end, MurgoldWindow)
     same(first - under - 1, 3, name)
 end
--- A line that cannot be drawn leaves both arrows as they were: the pages still end at the first one
+-- A line that cannot be drawn does not stop the arrows: the first page is the end, and the next one can be reached
 do
     local runs = {}; for i = 1, 30 do runs[i] = farm(i, "Uldaman", "dungeon", 12 * (31 - i), 3600) end
     open(runs); C.press("Tous les farms"); C.wait(1); C.press("›"); same(State.at, 2); runs[30].seconds = nil; ns.Run.changed(runs[30])
-    for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); C.reported = {}
+    for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); assert(has("1 sur .*")); C.press("›"); same(State.at, 2); C.reported = {}
 end
 print("ok")
