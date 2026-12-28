@@ -67,7 +67,7 @@ local function reasons(c, y, earned, spent)
 end
 
 -- What was sold at the auction house, the most gold first, no more than most items. total: the auction gold of the page; what these items do not explain of it is on the last line.
-local QUESTION = 134400 -- the game's question mark, for an item that no farm gave
+local QUESTION = 134400 -- the game's question mark, for an item that neither a farm nor the bags gave
 local function sold(c, y, total, most, list)
     if #list == 0 then return y end
     local width, rest, top = Blocks.WIDTH, total, math.max(1, list[1].gold)
