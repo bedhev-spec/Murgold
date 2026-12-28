@@ -74,8 +74,7 @@ local ROW = 50
 ComparePage.TOP = 165 -- of the lines
 local KEY = Blocks.key({ { "loss", L("less than selling"), true, .8 }, { "gain", L("more"), true } })
 
--- list: of Compare.items.
-function ComparePage.head(c, list)
+function ComparePage.head(c)
     local run = State.run
     local title = c:text(Text.place(run.place), LEFT, 31, 25, "page")
     c:text(L("Sell or disenchant?") .. " · " .. Text.when(run.start), LEFT + 14 + title:GetStringWidth(), 33, 14, "caption")

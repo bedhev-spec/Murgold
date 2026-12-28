@@ -24,18 +24,41 @@ local USUAL = { 90000, 100000, 110000 }
 for _, one in ipairs({ { 122000, "22 % de mieux que d'habitude ici" }, { 82000, "18 % de moins que d'habitude ici" }, { 104000, "Comme d'habitude ici" }, { 96000, "Comme d'habitude ici" } }) do
     fresh(USUAL); farm(one[1], 3600); assert(up(), one[2]); assert(has("Uldaman", MurgoldResult) and has("1 h 00") and has("Or estimé avec HV") and has("Par heure") and has(one[2]), table.concat(C.texts(), "\n")); assert(not has("Réparations"))
 end
-fresh(); farm(5000, 3600, 229); assert(has("Pas encore assez de farms ici pour comparer") and has("Réparations") and has(money(229)) and has("non déduites"))
+fresh(); farm(5000, 3600, 229); assert(has("Pas encore assez de farms ici pour comparer") and has("Réparations, non déduites") and has(money(229)))
 fresh({ 0, 0, 0 }); farm(5000, 3600); assert(has("Pas encore assez de farms ici pour comparer"), "nothing to divide by")
-fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 minutes : trop peu pour une moyenne") and not has("Par heure"))
+fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 min : trop peu pour une moyenne") and not has("Par heure"))
 fresh(USUAL); farm(5000, 300); assert(has("Par heure") and has("40 % de moins que d'habitude ici") and has(money(60000)))
 fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("L'addon de prix n'est pas chargé : pas de prix HV") and not has("Par heure")); Auctionator = T.shop
 
 -- The colour of the answer, the auction gold and not the vendor one, and the space under the last line, with or without repairs
 local function color(text) local _, _, w = C.find(text, 1, MurgoldResult); return table.concat(w.tint, " ", 1, 3) end
 local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
-fresh(USUAL); farm(122000, 3600); same(color("22 %% de mieux.*"), table.concat(ns.Skin.color.up, " ", 1, 3)); local gap = space("22 %% de mieux.*"); local p, b = C.box(MurgoldResult), C.box(select(3, C.find("Fermer")).parent); assert(math.abs(p[2] + p[4] - b[2] - b[4] - 24) < .01)
+fresh(USUAL); farm(122000, 3600); same(color("22 %% de mieux.*"), table.concat(ns.Skin.color.up, " ", 1, 3)); local gap = space("22 %% de mieux.*"); local p, b = C.box(MurgoldResult), C.box(select(3, C.find("Fermer")).parent); assert(math.abs(p[2] + p[4] - b[2] - b[4] - 18) < .01)
 fresh(USUAL); rec(); local two = ns.Recorder.current(); C.wait(3600); two.items = { { link = T.link(10, "Dent"), vendor = 5000, ah = 82000 } }; ns.Run.add(two, 1, ns.Run.source(two, 8127), 1, 1); two.repair = 229; local read = ns.Prices.read; ns.Prices.read = function() return true end; SlashCmdList.MURGOLD("rec"); C.wait(1); ns.Prices.read = read
-same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(has(money(77900)) and not has(money(5000)), "less the 5 % of the auction house"); assert(math.abs(space("non déduites") - gap) < 8, "the buttons go down with the repairs")
+same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(has(money(77900)) and not has(money(5000)), "less the 5 % of the auction house"); assert(math.abs(space("Réparations, non déduites") - gap) < 8, "the buttons go down with the repairs")
+
+-- Behind the title the place of the farm, inside the thin line of the panel: the picture of the dungeon, or the map of the zone, never both
+local function pictures()
+    local list = {}
+    C.each(function(w)
+        if w.kind == "Texture" and w:IsVisible() and (tostring(w.file):find("LFG") or type(w.file) == "number") then
+            local p, b = C.box(MurgoldResult), C.box(w); list[#list + 1] = tostring(w.file)
+            assert(b[1] >= p[1] + 2 - .01 and b[2] >= p[2] + 2 - .01 and b[1] + b[3] <= p[1] + p[3] - 2 + .01 and b[2] + b[4] <= p[2] + 64 + .01, "in the head")
+        end
+    end, MurgoldResult)
+    table.sort(list); return list
+end
+local LFG = "Interface\\LFGFrame\\UI-LFG-BACKGROUND-"
+local function outside(map) -- a farm in the open world
+    world.kind, world.id = "none", nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); rec(); local of = ns.Recorder.current(); of.zones = { [map] = 60 }
+    ns.Run.add(of, 1, ns.Run.source(of, 8127), 0, 500); C.wait(3); of.zones = { [map] = 60 }; SlashCmdList.MURGOLD("rec"); C.wait(1); assert(up())
+end
+fresh(); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman"); assert(has("Farm terminé"))
+outside(1446); local seen = pictures(); assert(#seen >= 4 and seen[1]:find("^1446"), #seen)
+outside(1449); assert(pictures()[1]:find("^1449"), "another zone"); world.kind, world.id = "party", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.press("Non merci"); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman", "the map is gone")
+-- A dungeon without a picture, and an error of the game: the panel is whole
+world.id = 999; farm(5000, 60); same(#pictures(), 0); assert(has("Uldaman") and has("Fermer"))
+local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
 
 -- Where the bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)

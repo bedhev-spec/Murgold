@@ -24,7 +24,7 @@ local ah, gain, white, thin = ns.Skin.color.ah, ns.Skin.color.gain, ns.Skin.colo
 local function is(w, color) return w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[3] == color[3] end
 local root, wide = MurgoldWindow, ns.Plot.WIDE.width
 local function edge() return C.box(select(3, C.find(".*erniers? farms?", 1, root)).parent)[1] + 14 end
-local function each(fn) C.each(function(w) local b = w.kind == "Texture" and w.color and w:IsVisible() and C.box(w); if b and b[1] >= edge() - 1 and b[1] < edge() + wide and b[2] > at("Farm par farm")[2] + 14 then fn(w, b) end end, root) end
+local function each(fn) C.each(function(w) local b = w.kind == "Texture" and w.color and w:IsVisible() and C.box(w); if b and b[1] >= edge() - 1 and b[1] < edge() + wide and b[2] > at("Farm par farm")[2] + 41 then fn(w, b) end end, root) end -- in the graph, not in the key over it
 local function read()
     local bars, lines = {}, {}
     each(function(w, b)
@@ -114,22 +114,33 @@ local plot; each(function(w, b) if w.sub == -1 then plot = b end end); same(plot
 local function x(t) return plot[1] + plot[3] * t / 4000 end
 local function near(a, b, why) assert(math.abs(a - b) < 1.6, (why or "") .. ": " .. a .. " instead of " .. b) end
 local lastX, lastY = ends(ah, 1); local bestX, bestY = ends(gain, 1); near(lastX, x(3000), "the last"); near(bestX, x(2000), "the best"); near(ends(thin, .38), x(4000), "the others"); near((plot[2] + plot[4] - bestY) / (plot[2] + plot[4] - lastY), 2, "twice the gold")
-assert(has("Dernier") and has("Meilleur") and has("Les autres") and has("4 derniers farms") and not has("Habituel"))
-C.move(x(1000), plot[2] + 60); same(tooltip(), "Temps = 17 min | Dernier, " .. ns.Text.day(MurgoldDB.runs[4].start) .. " = " .. money(10000) .. " | Meilleur, " .. ns.Text.day(MurgoldDB.runs[2].start) .. " = " .. money(40000)); C.move(x(1510), plot[2] + 60); assert(tooltip():find("^Ukorz | ") and tooltip():find("= " .. money(20000), 1, true), tooltip()); C.move(x(3999), plot[2] + 60); assert(tooltip():find("^Boss | "), "a boss of a later moment stays inside")
+assert(has("Dernier") and has("Meilleur") and has("Pire") and has("L'autre") and has("4 derniers farms") and not has("Habituel"))
+C.move(x(1000), plot[2] + 60); same(tooltip(), "Temps = 17 min | Dernier, " .. ns.Text.day(MurgoldDB.runs[4].start) .. " = " .. money(10000) .. " | Meilleur, " .. ns.Text.day(MurgoldDB.runs[2].start) .. " = " .. money(40000) .. " | Pire, " .. ns.Text.day(MurgoldDB.runs[1].start) .. " = " .. money(10000)); C.move(x(1510), plot[2] + 60); assert(tooltip():find("^Ukorz | ") and tooltip():find("= " .. money(20000), 1, true), tooltip()); C.move(x(3999), plot[2] + 60); assert(tooltip():find("^Boss | "), "a boss of a later moment stays inside")
 local badges = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > at("Farm par farm")[2] and C.box(w)[1] < edge() + wide then badges = badges + 1; assert(C.box(w)[1] + C.box(w)[3] / 2 <= plot[1] + plot[3] + 1) end end, root); same(badges, 2)
 -- After the end of a farm its line has no dot
-local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 14 then n = n + 1 end end, root); return n end
-for t, count in pairs({ [1000] = 2, [2500] = 1, [3500] = 0 }) do C.move(x(t), plot[2] + 60); same(dots(), count, t) end
+local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 41 then n = n + 1 end end, root); return n end
+for t, count in pairs({ [900] = 3, [1100] = 2, [2500] = 1, [3500] = 0 }) do C.move(x(t), plot[2] + 60); same(dots(), count, t) end
 -- The legend names only what is drawn
 during({ { 1000, { 100, 1, 0, 10000 } } }); assert(has("Dernier farm") and has("Dernier") and not has("Meilleur") and not has("Les autres") and not has("L'autre")); C.move(plot[1] + 200, plot[2] + 60); assert(not tooltip():find("Meilleur"), tooltip())
-during({ { 1000, { 100, 1, 0, 10000 } }, { 1000, { 100, 1, 0, 20000 } } }); assert(has("L'autre") and not has("Meilleur")); during({ { 1000, { 100, 1, 0, 20000 } }, { 1000, { 100, 1, 0, 10000 } } }); assert(has("Meilleur") and not has("L'autre") and not has("Les autres"))
+local loss = ns.Skin.color.loss
+local function legend(gold) -- the names of the key and the colours of the thick lines, for farms that gave this much, the latest last
+    local list = {}; for i, copper in ipairs(gold) do list[i] = { 1000, { 100, 1, 0, copper } } end; during(list)
+    local names = {}; for _, name in ipairs({ "Dernier", "Dernier et meilleur", "Dernier et pire", "Meilleur", "Pire", "L'autre", "Les autres" }) do if has(name) then names[#names + 1] = name end end
+    for name, color in pairs({ ah = ah, gain = gain, loss = loss }) do if ends(color, 1) > 0 then names[name] = true end end
+    return table.concat(names, ", "), (names.ah and "orange " or "") .. (names.gain and "green " or "") .. (names.loss and "red" or "")
+end
+local function reads(gold, key, colors) local a, b = legend(gold); same(a, key); same(b, colors) end
+reads({ 10000, 20000 }, "Dernier et meilleur, Pire", "green red"); reads({ 20000, 10000 }, "Dernier et pire, Meilleur", "green red"); reads({ 10000, 30000, 20000 }, "Dernier, Meilleur, Pire", "orange green red")
+C.move(plot[1] + 200, plot[2] + 60); assert(tooltip():find("Dernier, .* | Meilleur, .* = " .. money(30000) .. " | Pire, .* = " .. money(10000)), tooltip())
+reads({ 10000, 15000, 30000, 20000 }, "Dernier, Meilleur, Pire, L'autre", "orange green red"); reads({ 10000, 15000, 16000, 30000, 20000 }, "Dernier, Meilleur, Pire, Les autres", "orange green red")
+reads({ 20000, 20000 }, "Dernier, L'autre", "orange "); reads({ 20000, 20000, 10000 }, "Dernier et pire, Meilleur, L'autre", "green red") -- the same gold: no best and no worst
 -- Ten farms at most, of a dungeon with more
 show(flat(30, 50000), function(i) return { seconds = i <= 20 and 9000 or 3600 } end); assert(has("10 derniers farms") and has("1 h 00") and not has("2 h 30"))
 
--- Four dungeons on a page, with the graph below them; eight lines on the other pages
+-- Four dungeons on a page, with the graph below them; on the other pages six lines and three sections
 local function rows() local n = 0; C.each(function(w) if w.kind == "Button" and w.w == 658 and w.h == 54 and w:IsVisible() then n = n + 1; assert(State.page ~= "places" or C.box(w)[2] + 54 < at("Farm par farm")[2]) end end, root); return n end
 local many = {}; for i = 1, 10 do many[i] = farm(i, "Lieu" .. i, "dungeon", i, 3600, { ev = { 60, 1, 0, 1000 * i } }) end; MurgoldDB.runs = many; Run.changed(many[1]); State.place = nil; ns.open("places"); same(rows(), 4); assert(has("1 sur 3")); assert(has("Lieu10") and not has("Lieu6"))
-State.set("place", Run.spot(many[1])); assert(has("3 sur 3"), "the page of the chosen one"); same(rows(), 2); C.press("Tous les farms"); same(rows(), 8); assert(has("1 sur 2") and not has("Farm par farm")); C.press("Donjons"); same(rows(), 2)
+State.set("place", Run.spot(many[1])); assert(has("3 sur 3"), "the page of the chosen one"); same(rows(), 2); C.press("Tous les farms"); same(rows(), 6); assert(has("1 sur 2") and not has("Farm par farm")); C.press("Donjons"); same(rows(), 2)
 -- A dungeon without a farm that counts, and none at all
 many[1].noAH = true; Run.changed(many[1]); ns.Window.draw(); assert(has("Pas encore de graphique pour ce donjon.") and not has("Farm par farm")); MurgoldDB.runs = {}; Run.changed(many[1]); State.place = nil; ns.Window.draw(); assert(not has("Pas encore de graphique.*") and not has("Farm par farm"))
 

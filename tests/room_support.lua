@@ -10,11 +10,12 @@ function GetUnitName() return ME end
 -- French as it was before the other languages: a little cut in Forever with some amounts, and it does not change.
 local FRENCH = { ["En moyenne %d%d%dg .*"] = true, ["En groupe · %d h %d+ d'habitude · trop peu de farms"] = true, ["vendeur .* l'unité, mieux qu'à l'HV %(.*%)"] = true }
 local function old(language, text) if language == "frFR" then for one in pairs(FRENCH) do if text:find("^" .. one .. "$") then return true end end end end
+local LONG = "Monastère écarlate, Grand Inquisiteur Blanche-Crinière" -- cut on purpose, so that its totals have their room
 local wrong, known = {}, {}
 local function told(where, why, by, text)
     text = text:gsub("\n", " / ")
     local key = where:match("^%S+ %S+") .. why .. text:gsub("%d+", "0") -- once for each text, whatever its amount
-    if not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
+    if not (why == "cut" and text == LONG) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
         known[key] = true
         wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
     end
@@ -23,7 +24,7 @@ end
 local function dots(where, text) if text:find("..", 1, true) then error(where .. ": two dots: " .. text, 0) end end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
-    local groups, order = {}, {}
+    local groups, order, areas = {}, {}, {}
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -31,6 +32,8 @@ local function look(where, frame)
     end
     C.each(function(w)
         if w.kind == "Texture" and w.layer == "ARTWORK" and w.sub == 6 then return add(w, C.box(w), "an icon") end -- of an item, by its edge
+        if w.kind == "Frame" and w.w == 18 and w.h == 18 and w.parent.kind == "Button" then return add(w, C.box(w), "a checkbox") end
+        if w.kind == "Button" and w.show then areas[#areas + 1] = w end -- of a canvas
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
         local text, b, up = C.plain(w.text), C.box(w), w.parent
         dots(where, text)
@@ -52,10 +55,19 @@ local function look(where, frame)
                 local two = list[j]; local a, b = one.b, two.b
                 local gap = b[1] - a[1] - a[3]
                 local icons = (one.text == "an icon" and 1 or 0) + (two.text == "an icon" and 1 or 0)
-                local least = (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
+                local least = two.text == "a checkbox" and 8 or (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
                 local down = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2])
                 if icons < 2 and gap < least - .01 and down > math.min(a[4], b[4]) * .4 then told(where, "over", gap, one.text .. " | " .. two.text) end
             end
+        end
+    end
+    -- What lights under the mouse holds a text whole or not at all
+    for _, area in ipairs(areas) do
+        local a = C.box(area)
+        for _, one in ipairs(groups[area.parent] or {}) do
+            local b = one.b
+            local down, cut = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2]), math.min(math.min(a[1] + a[3], b[1] + b[3]) - math.max(a[1], b[1]), math.max(a[1] - b[1], b[1] + b[3] - a[1] - a[3]))
+            if down > b[4] * .4 and cut > .5 then told(where, "lit in part", cut, one.text) end
         end
     end
 end
@@ -97,13 +109,23 @@ local function tour(language, theme)
 
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
-    press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
-    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
+    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
+    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("gold " .. span[1]) end; ns.State.drop(true); see("gold, periods"); ns.State.drop(false); C.wait(1)
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
+    do -- a best dungeon with too few farms, alone and in a group
+        local runs = MurgoldDB.runs
+        for _, party in ipairs({ { 3600 }, { 1800, [5] = 1800 } }) do MurgoldDB.runs = { keep(30, 5, { party = party }), keep(31, 9, { party = party }) }; ns.Run.changed({}); ns.Window.draw(); assert(C.find(".*" .. L("too few farms"))); see("gold, few farms") end
+        MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
+    end
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
     press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
-    press("All farms"); see("all farms")
+    press("All farms"); see("all farms");
+    do -- a wing with the longest name, over two pages: its band has its totals too
+        local runs, long, L_ = MurgoldDB.runs, {}, L; for i = 1, 12 do long[i] = keep(60 + i, 20 + i, { instance = 189, boss = { boss(300, 450, "Grand Inquisiteur Blanche-Crinière") }, party = two }); long[i].place = "Monastère écarlate" end
+        MurgoldDB.runs = long; ns.Run.changed({}); press("By place"); assert(C.find("Monastère écarlate, Grand Inquisiteur Blanche%-Crinière")); see("a long place"); ns.State.set("at", 2); assert(C.find("12.*" .. L_("continued"))); see("a long place, continued"); press("By date"); MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
+    end
+    press("By place"); see("all farms, by place"); for i = 2, 3 do ns.State.set("at", i); see("all farms, by place " .. i) end; ns.State.search("all", "zzz"); see("no farm found"); ns.State.search("all", ""); press("By date")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
     assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
@@ -119,11 +141,12 @@ local function tour(language, theme)
     for _, one in ipairs(gear) do one.de = {} end; MurgoldDB.runs[#MurgoldDB.runs].source = "auctioneer"; C.addons.Auctionator = nil; ns.Window.draw(); see("compare, no chances"); press("See the chances"); see("chances, none"); C.addons.Auctionator = true; press("Back"); C.wait(1)
     for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
-    local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
+    MurgoldDB.noGraph = true; for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("no graph " .. one.key) end; MurgoldDB.noGraph = nil; ns.State.changed()
+    local x, y = C.find(L("Dungeon, date, character")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); ns.State.find = {}; press("By date"); see("dungeons, by date"); press("By place"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
     for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end
-    local last = select(3, C.find("Profiteer", 1, MurgoldWindow)).parent; local card, button = C.box(last.parent.parent), C.box(last); assert(button[1] + button[3] + 14 <= card[1] + card[3], tag .. "the choices of the prices are wider than their card")
+    local last = select(3, C.find("Profiteer", 1, MurgoldWindow)).parent; local card, button = C.box(last.parent), C.box(last); assert(button[1] + button[3] + 14 <= card[1] + card[3], tag .. "the choices of the prices are wider than their card")
     do local low = select(3, C.find(L("Show a picture over herbs and ore"))).parent; local body; low, body = C.box(low), C.box(low.parent); assert(low[2] + low[4] + 12 <= body[2] + body[4], tag .. "the settings go under the bottom line") end
     AucAdvanced, C.addons["Auc-Advanced"] = { GetModule = function() return { GetPrice = function() return nil, nil, nil, nil, 5000 end } end }, true; C.press("Auctioneer"); see("settings, Auctioneer"); MurgoldDB.runs[8].source = "auctioneer"; ns.State.farm(MurgoldDB.runs[8]); see("farm, Auctioneer")
     C.wait(5); SlashCmdList.MURGOLD("rec"); local own = ns.Recorder.current(); own.source = "auctioneer"; ns.State.farm(own); see("farm in progress, Auctioneer"); C.wait(5); SlashCmdList.MURGOLD("rec"); AucAdvanced, C.addons["Auc-Advanced"], MurgoldDB.prices, MurgoldDB.runs[8].source = nil, nil, nil, nil

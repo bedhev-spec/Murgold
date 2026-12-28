@@ -33,19 +33,33 @@ start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same
 -- The statement adds up, and every reason is there with its share, on one scale for both sides
 start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
 assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min")); do local mark; C.each(function(w) if w.kind == "Frame" and w.anim then assert(not mark); mark = w end end, select(3, C.find("Meilleurs farms")).parent); assert(mark.anim:IsPlaying(), "the record mark") end
-assert(has("Le 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
+assert(has("Or au départ · 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
 assert(has("Ventes HV") and has("55 %%") and has("Pièces ramassées") and has("18 %%") and has("Quêtes") and has("< 1 %%") and has("Réparations") and has("100 %%")); assert(not has("99g 00s"), "nothing of another character")
 assert(has("Non enregistré") and has("27 %%"), "gold that changed between two sessions"); C.move(C.find("Non enregistré")); assert(tooltip():find("désactivé", 1, true)); C.move(1, 1)
 do
     local wide = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == 0 and (w.color[4] == .4 or w.color[4] == .25) then wide[#wide + 1] = w.w end end); table.sort(wide)
     same(#wide, 5); same(math.floor(wide[5] / wide[3] * 100 + .5), 300, "two bars, 60g and 20g"); assert(math.abs(wide[5] / wide[2] - 6) < .01, "60g earned, 10g spent"); same(wide[1], 3, "never nothing")
 end
--- The six periods; the choice is saved, and an unknown one is the first choice
-for _, one in ipairs({ { "week", "7 j", "%+29g 99s" }, { "half", "15 j", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
-    C.press(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
+-- The other periods; the choice is saved, and an unknown one is the first choice
+for _, one in ipairs({ { "week", "7 jours", "%+29g 99s" }, { "half", "15 jours", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
+    T.period(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
 end
-C.press("7 j"); same(MurgoldDB.period, "week"); same(select(2, table.concat(C.texts(), "|"):gsub("Rien", "")), 1, "nothing spent"); assert(has("Non enregistré") and not has("Ventes HV")); assert(has("Du .* à aujourd'hui")); C.press("1 an"); assert(has("Enregistré depuis le .*"))
-MurgoldDB.period = "decade"; ns.Window.draw(); same(MurgoldDB.period, "decade"); assert(has("Du .* à aujourd'hui")); C.press("30 j"); same(MurgoldDB.period, "month")
+T.period("7 jours"); same(MurgoldDB.period, "week"); same(select(2, table.concat(C.texts(), "|"):gsub("Rien", "")), 1, "nothing spent"); assert(has("Non enregistré") and not has("Ventes HV")); assert(has("Du .* à aujourd'hui")); T.period("1 an"); assert(has("Enregistré depuis le .*"))
+MurgoldDB.period = "decade"; ns.Window.draw(); same(MurgoldDB.period, "decade"); assert(has("Du .* à aujourd'hui")); T.period("30 jours"); same(MurgoldDB.period, "month")
+-- Today: from midnight, or from the first gold that is known when that is later. What was earned yesterday evening is not in it
+do
+    local clock, saved = C.clock, MurgoldDB; local noon = date("*t", now); noon = time({ year = noon.year, month = noon.month, day = noon.day, hour = 12 }); C.clock = C.clock + noon - now; now = noon
+    start({ session(ME, noon - 26 * HOUR, 300000, { loot = 200000 }, {}), session(ME, noon - 8 * HOUR, 500000, { quest = 600000 }, { repair = 100000 }) }, { run(1, "Uldaman", "dungeon", 1, 3600, 100000), run(2, "Durotar", "world", .2, 1800, 100000) })
+    T.period("Aujourd'hui"); same(MurgoldDB.period, "today"); assert(has("Aujourd'hui"))
+    assert(has("Or au départ · " .. C.plain(ns.Text.day(now)):gsub("%p", "%%%0")) and has("50g 00s") and has("%+60g 00s") and has("%-10g 00s") and has("%+50g 00s") and has("100g 00s"), table.concat(C.texts(), "|")); assert(has("Durotar") and not has("Uldaman"), "the farms of today"); assert(not has("Du .* à aujourd'hui") and not has("Enregistré depuis .*") and has(C.plain(ns.Text.date(now)):gsub("%p", "%%%0")))
+    T.period("7 jours"); assert(has("30g 00s") and has("%+80g 00s") and has("Uldaman")); T.period("Aujourd'hui"); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
+    -- The best farms begin at midnight, also on the days when the clock changes
+    local best, asked, from = ns.Best.of, nil, ns.History.since; ns.Best.of = function(guid, since) asked = since; return best(guid, since) end
+    for _, day in ipairs({ { 2026, 3, 29 }, { 2026, 10, 25 }, { 2026, 11, 1 }, { 2026, 7, 14 } }) do ns.History.since = function() return time({ year = day[1], month = day[2], day = day[3], hour = 12 }) end; asked = nil; ns.Window.draw(); same(date("%Y-%m-%d %H:%M", asked), ("%d-%02d-%02d 00:00"):format(day[1], day[2], day[3])) end
+    ns.Best.of, ns.History.since = best, from
+    start({ session(ME, noon - 2 * HOUR, 700000, { quest = 300000 }, {}) }); T.period("Aujourd'hui"); assert(has("70g 00s") and has("%+30g 00s"), "the first gold that is known"); T.period("30 jours"); assert(has("70g 00s")); same(errors, 0)
+    C.clock = clock; now = time(); start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
+end
 -- The two graphs, and their mouse; a click opens nothing
 do
     local x, y = C.find("Or au fil du temps"); C.move(x + 400, y + 100); assert(tooltip():find("Or = ", 1, true), tooltip()); C.click(x + 400, y + 100); same(ns.State.big, false)
@@ -62,11 +76,28 @@ start({ session(ME, now - 100 * DAY, 1000000, {}, {}) }, {
     run(9, "Tanaris", "world", 7, 600, 900000), run(10, "Durotar", "world", 6, 900, 50000), run(11, "Tanaris", "world", 5, 3600, 150000), run(12, "Azshara", "world", 4, 3600, 7000000, { guid = "Player-2" }),
 })
 assert(has("Meilleur donjon") and has("Uldaman") and has("Seul · 3 farms") and has("20g 00s"), "the median of three, not one lucky farm: " .. table.concat(C.texts(), "|"))
+do for i = 1, 4 do MurgoldDB.runs[i].instance = 70 end; MurgoldDB.runs[10].zones = { [1411] = 900 }; ns.Window.draw(); local seen, shades = 0, 0; C.each(function(w) if w.kind == "Texture" and w:IsVisible() then if tostring(w.file):find("BACKGROUND%-Uldaman") then seen = seen + 1 end; if w.gradient then shades = shades + 1 end end end, MurgoldWindow); same(seen, 1, "its picture"); same(shades, 2, "a shade on both") end
 assert(has("Durotar") and has(".* · 15 min") and not has("Azshara") and not has("Tanaris"), "from 15 minutes"); C.move(C.find("Uldaman")); assert(tooltip():find("Ce personnage", 1, true)); C.move(1, 1)
 C.press("Uldaman"); same(page(), "places"); same(ns.State.place, ns.Run.spot(MurgoldDB.runs[1])); C.press("Mon or"); C.press("Durotar"); same(page(), "all"); same(ns.State.run, MurgoldDB.runs[10]); C.press("Mon or")
-C.press("15 j"); assert(has("Gnomeregan") and has("Seul · 1 farm · trop peu pour juger")); C.press("7 j"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); C.press("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
+T.period("15 jours"); assert(has("Gnomeregan") and has("Seul · trop peu de farms")); T.period("7 jours"); assert(has("Aucun farm de donjon sur cette période%.") and has("Durotar")); T.period("3 mois"); assert(has("Uldaman") and has("Seul · 4 farms"))
+-- The list of periods: over the page, from the button, and gone after a choice, a click beside it, the button again, Escape (which keeps the window), another page or the cross
+do
+    local State = ns.State; T.period("30 jours"); C.wait(1)
+    local function names() local n = 0; for _, one in ipairs(ns.History.PERIODS) do if has(C.plain(one[2])) then n = n + 1 end end return n end
+    local function open() C.wait(1); C.press("30 jours"); same(State.menu, true); same(names(), 7) end
+    same(names(), 1, "closed"); open(); same(select(3, C.find("30 jours")).tint[1], ns.Skin.color.picked[1], "the chosen one")
+    local text, ground = C.box(select(3, C.find("30 jours"))), 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == ns.Skin.color.rich[1] and w.color[2] == ns.Skin.color.rich[2] then local b = C.box(w); if b[4] > 20 and b[1] < text[1] and b[1] + b[3] > text[1] + text[3] and b[2] < text[2] and b[2] + b[4] > text[2] + text[4] then ground = ground + 1 end end end, select(3, C.find("30 jours")).parent); same(ground, 1, "the ground of the chosen one")
+    C.click(C.find("Meilleur donjon")); same(names(), 1, "beside it"); same(page(), "gold"); open(); C.press("30 jours", 2); same(names(), 1, "the button")
+    open(); C.escape(); assert(MurgoldWindow:IsShown()); same(names(), 1, "Escape"); C.escape(); assert(not MurgoldWindow:IsShown(), "the second one closes the window"); ns.open()
+    open(); C.press("Mon or"); same(names(), 1, "its own page"); open(); C.press("Donjons"); C.press("Mon or"); same(names(), 1, "another page")
+    open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); assert(not MurgoldWindow:IsShown(), "the cross closes the window at once"); ns.open(); same(names(), 1)
+    -- The second click of a double click on a name does not open the farm that was under it
+    open(); local x, y = C.find("1 an"); C.click(x, y); C.click(x, y); same(MurgoldDB.period, "year"); same(page(), "gold"); T.period("30 jours"); C.wait(1)
+    -- It stays open while time passes, and nothing new is made when it opens again
+    open(); C.wait(30); same(names(), 7); C.escape(); local made = C.made; for _ = 1, 3 do open(); C.escape() end; same(C.made, made); C.wait(1)
+end
 -- A best farm that is deleted
-C.press("30 j"); C.press("Durotar"); ns.State.set("ask", true); C.press("Supprimer"); C.press("Mon or"); assert(has("Tanaris") and not has("Durotar"))
+T.period("30 jours"); C.press("Durotar"); ns.State.set("ask", true); C.press("Supprimer"); C.press("Mon or"); assert(has("Tanaris") and not has("Durotar"))
 same(errors, 0)
 
 -- The game tells who it is a while after a login in a dungeon; the map of a zone comes late; one farm of the save is damaged
@@ -78,12 +109,15 @@ do
     MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 
+-- An error on the page before its list was ever drawn: the list opens and its choice counts
+start({}); ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0
+
 -- Nothing yet: a character of this minute
 start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Aucun farm de donjon sur cette période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Enregistré depuis le .*")); local hour = ns.Text.hour(MurgoldDB.open["Player-1"].start); assert(has(hour) and not C.find(hour, 2, select(3, C.find("Meilleurs farms")).parent), "the hour once"); C.press("Gagné et dépensé"); assert(has("Pas d'or gagné ni dépensé%.")); C.press("Or au fil du temps"); same(errors, 0)
 -- Its gold is not known, then it is 0
 do
     local real = GetMoney; GetMoney = function() return 0 end; UIParent.kids, C.frames, C.tickers, C.timers, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil; MurgoldDB = { v = 1 }
-    ns = nil; T.load(true); ns = T.ns(); ns.open("gold"); if not ns.Purse.current().to then assert(has("—") and has("Le jeu n'a pas encore montré ton or%."), table.concat(C.texts(), "|")) end; C.press("Gagné et dépensé"); C.press("Or au fil du temps"); C.wait(6); assert(ns.Purse.current().to == 0 and not has("—")); same(errors, 0); GetMoney = real
+    ns = nil; T.load(true); ns = T.ns(); ns.open("gold"); if not ns.Purse.current().to then assert(has("—") and has("Le jeu n'a pas encore montré ton or%."), table.concat(C.texts(), "|")) end; C.press("Gagné et dépensé"); C.press("Or au fil du temps"); C.wait(6); C.wait(6); assert(ns.Purse.current().to == 0 and not has("—")); same(errors, 0); GetMoney = real
 end
 -- Hidden by the game: this session alone, and the page says so
 start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman", "dungeon", 2, 3600, 100000) }); ns.Purse.current().guid = nil; ns.Window.draw(); assert(has("Le jeu cache ton personnage ici : .*") and not has("Uldaman") and not has("Pièces ramassées")); same(errors, 0)

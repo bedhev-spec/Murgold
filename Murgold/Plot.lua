@@ -9,7 +9,7 @@ ns.Plot = Plot
 local SMALL = { width = Skin.SIDE - 33, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
 local BIG = { width = Skin.SIDE + 646, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
 local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing. ground: another colour than "plot". wash: as in Plot.steps, under the line of the gold
-local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 200, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
+local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 174, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
@@ -34,12 +34,12 @@ local function amount(copper, silver)
 end
 
 local meter -- a hidden text that measures
-function Plot.width(text, size)
+function Plot.width(text, size, name)
     if not meter then
         meter = Skin.label(UIParent, size, "body")
         meter:Hide()
     end
-    Skin.dress(meter, size, "body")
+    Skin.dress(meter, size, name or "body")
     meter:SetText(text)
     return meter:GetStringWidth()
 end
@@ -126,8 +126,11 @@ end
 local function newHover(frame)
     local f = CreateFrame("Button", nil, frame)
     f.cross = f:CreateTexture(nil, "OVERLAY")
-    f.dots = { f:CreateTexture(nil, "OVERLAY", nil, 1), f:CreateTexture(nil, "OVERLAY", nil, 1) }
-    for _, dot in ipairs(f.dots) do dot:SetSize(9, 9) end
+    f.dots = {} -- as many as a graph has thick lines
+    for i = 1, 3 do
+        f.dots[i] = f:CreateTexture(nil, "OVERLAY", nil, 1)
+        f.dots[i]:SetSize(9, 9)
+    end
     local function clear()
         f:SetScript("OnUpdate", nil)
         f.cross:Hide()

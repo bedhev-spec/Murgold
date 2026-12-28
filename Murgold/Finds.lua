@@ -12,19 +12,19 @@ function Finds.first(a, b)
 end
 local function richer(a, b) return a.ah > b.ah or a.ah == b.ah and (a.name or "") < (b.name or "") end
 
--- The items of a farm, or of a part of it (Gathered.split), the best first: { index (in run.items, 0 for coin), item (nil for coin), count, vendor, ah }.
+-- The items of a farm, or of a part of it (Gathered.split), the best first: { index (in run.items, 0 for coin), item (nil for coin), count, ah }.
 function Finds.items(run, part)
     local list = {}
     for index, one in pairs((part or Run.totals(run)).items) do
-        if one.count ~= 0 then list[#list + 1] = { index = index, item = run.items[index], count = one.count, vendor = one.vendor, ah = one.ah } end -- 0: it came out of a container
+        if one.count ~= 0 then list[#list + 1] = { index = index, item = run.items[index], count = one.count, ah = one.ah } end -- 0: it came out of a container
     end
     table.sort(list, function(a, b) return a.ah > b.ah or a.ah == b.ah and a.index < b.index end)
     return list
 end
 
-local function add(items, index, count, vendor, ah)
-    local one = items[index] or { count = 0, vendor = 0, ah = 0 }
-    items[index], one.count, one.vendor, one.ah = one, one.count + count, one.vendor + vendor, one.ah + ah
+local function add(items, index, count, ah)
+    local one = items[index] or { count = 0, ah = 0 }
+    items[index], one.count, one.ah = one, one.count + count, one.ah + ah
 end
 
 local NAMELESS = "Boss" -- the game may hide the name
@@ -60,22 +60,22 @@ end
 -- by: where the events of each source are in run.ev.
 local function fill(run, one, by, since, till)
     local gave, first = {}, nil
-    one.vendor, one.ah = 0, 0
+    one.ah = 0
     for index in pairs(one.from or {}) do
         for _, i in ipairs(by[index] or {}) do
             local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
             if t >= since and t < till and not (item > 0 and Read.isHide(run.items[item].link)) then
-                local vendor, ah = Run.value(run, item, count)
-                add(gave, item, count, vendor, ah)
+                local _, ah = Run.value(run, item, count)
+                add(gave, item, count, ah)
                 first = math.min(first or i, i)
-                one.t, one.vendor, one.ah = one.t or t, one.vendor + vendor, one.ah + ah
+                one.t, one.ah = one.t or t, one.ah + ah
             end
         end
     end
     one.items, one.npc = Finds.items(run, { items = gave }), first and run.from[run.ev[first + 1]].npc
 end
 
--- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, npc, vendor, ah,
+-- The bosses in order of time, each with what it gave from this kill to the next one: { t, id, name, from = its sources, or nil, npc, ah,
 -- items = as Finds.items }. One npc for all the kills of a boss: others may have his name.
 -- Then the rares, each once: rare = true, no id, kills = its corpses, t = of the first loot.
 function Finds.bosses(run)
@@ -115,7 +115,7 @@ function Finds.sources(run)
         local one = by[key] or { id = kill.id, name = kill.name, kills = 0, ah = 0, boss = true, rare = kill.rare, gave = {} }
         if not by[key] then by[key], list[#list + 1] = one, one end
         one.kills, one.ah = one.kills + kill.kills, one.ah + kill.ah
-        for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.vendor, item.ah) end
+        for _, item in ipairs(kill.items) do add(one.gave, item.index, item.count, item.ah) end
         one.from, one.npc = kill.from or {}, kill.npc
         for index in pairs(one.from) do theirs[index] = true end
     end

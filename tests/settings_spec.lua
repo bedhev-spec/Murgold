@@ -16,17 +16,13 @@ local MINI, QUIET, PICTURE = "Afficher le bouton de la minicarte", "Proposer un 
 -- One of the two themes. The name of the window is also the one of a theme: the second one is the button.
 local function nth(name) return name == "Murgold" and 2 or 1 end
 local function pick(name) C.press(name, nth(name)) end
-local function chosen(name) -- lit
-    local lit = false
-    for _, kid in ipairs(select(3, C.find(name, nth(name))).parent.kids) do lit = lit or kid.kind == "Texture" and kid.shown end
-    return lit
-end
+local function chosen(name) return T.picked(select(3, C.find(name, nth(name)))) end
 
 MurgoldDB = nil; open()
 assert(has("Version 0.2.0") and has("Les mêmes réglages pour tous tes personnages.") and has("Réglages", MurgoldWindow), table.concat(C.texts(), "\n"))
 
 -- The theme: the one of Murgold until the other is chosen, and first; the page says how to apply it, and only while it must be
-same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not chosen("Forever") and not has(HINT) and not has("Modern")); same(ns.Skin.art, ns.Modern); assert(T.at("Murgold", 2)[1] < T.at("Forever")[1])
+same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not chosen("Forever") and not has(HINT)); same(ns.Skin.art, ns.Modern); assert(T.at("Murgold", 2)[1] < T.at("Forever")[1])
 pick("Forever"); same(MurgoldDB.theme, "forever"); assert(chosen("Forever") and not chosen("Murgold") and has(HINT)); same(ns.Skin.art, ns.Modern, "nothing changes before /reload")
 pick("Forever"); same(MurgoldDB.theme, "forever", "twice"); pick("Murgold"); same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not has(HINT), "back: nothing to apply")
 for _, name in ipairs({ "Forever", "Murgold" }) do

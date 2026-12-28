@@ -82,7 +82,7 @@ C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monas
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))
 State.set("page", "places"); State.set("place", ns.Run.spot(unknown)); art, ground = seen(); same(#art, 0); assert(ground); State.set("place", ns.Run.spot(monastery)); art = seen(); same(#art, 1)
 same(at("Depuis le .*")[1], at("HV par farm", 2)[1], "over the second amount"); State.set("place", ns.Run.spot(unknown)); framed("HV par heure", "Derniers farms", nil, 2); same(at("Depuis le .*")[1], at("HV par farm", 2)[1], "also in a frame"); State.set("page", "mobs"); local all = MurgoldDB.runs; MurgoldDB.runs = { monastery }; ns.Run.changed(monastery); ns.Window.draw(); same(at("Monastère", 2)[1], at("Or via vendeur")[1], "the only place of an enemy"); MurgoldDB.runs = all; ns.Run.changed(monastery)
-C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); C.press("Toutes ses sessions"); art, ground = seen(); same(#art, 0); assert(ground); framed("Résultat", "1 session .*", nil, 2)
+C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); T.another(); C.press("Toutes ses sessions"); art, ground = seen(); same(#art, 0); assert(ground); framed("Résultat", "1 session .*", nil, 2)
 
 -- The amounts do not scroll with the page, and what explains them still answers
 for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name = "Chef " .. index } end; monastery.seconds = 100; ns.Run.changed(monastery); open(monastery)

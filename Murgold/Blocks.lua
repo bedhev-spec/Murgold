@@ -45,27 +45,32 @@ function Blocks.figures(c, y, columns)
     return y + 52 + lines * 18
 end
 
--- What the farm cost in repairs, on one line. left: the gold without them, or nil.
+-- What the farm cost in repairs, on one line. left: the gold without them.
 function Blocks.repairs(c, y, run, left)
-    Blocks.sentence(c, 0, y, left and L("Repairs %1, leaves %2") or L("Repairs %1 not deducted"), money(run.repair), left and (left < 0 and signed(left) or money(left)))
+    Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
 end
 
--- A few small buttons in a row, one of them chosen. list: { name, chosen, click }. middle: of their height. right: x is where they end.
-function Blocks.choices(c, x, middle, list, right)
-    local y, height, widths, all = middle - 11, 21, {}, -5
+-- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height. right: x is where they end.
+-- large: as high as a button. Returns how wide it is.
+function Blocks.choices(c, x, middle, list, right, large)
+    local size, high, widths, all = large and 14 or 13, large and 28 or 23, {}, 1
     for index, one in ipairs(list) do
-        widths[index] = math.ceil(Plot.width(one[1], 13)) + 14
-        all = all + widths[index] + 5
+        widths[index] = math.ceil(Plot.width(one[1], size, "picked")) + (large and 28 or 24)
+        all = all + widths[index] + 1
     end
     if right then x = x - all end
+    local y = middle - math.ceil(high / 2)
+    c:rect(x, y, all, high, "well", -1)
+    c:outline(x, y, all, high, "frame", 1)
     for index, one in ipairs(list) do
         local on, width = one[2], widths[index]
-        if on then c:rect(x, y, width, height, "mark", 0, .2) end
-        c:outline(x, y, width, height, on and "mark" or "muted", 1, on and .9 or .45)
-        c:text(one[1], x + width / 2, middle, 13, on and "title" or "body", "CENTER")
-        c:area(x, y, width, height, one[3])
-        x = x + width + 5
+        if on then c:rect(x + 1, y + 1, width, high - 2, "rich", 0) end
+        if index > 1 then c:rect(x, y + 1, 1, high - 2, "frame", 1) end
+        c:text(one[1], x + 1 + width / 2, middle, size, on and "picked" or "body", "CENTER")
+        c:area(x + 1, y + 1, width, high - 2, one[3])
+        x = x + width + 1
     end
+    return all
 end
 
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
@@ -105,17 +110,17 @@ end
 
 -- One line of a list: its name, what matters less, its amount. share, tint: of its bar, as in Blocks.row. Returns the y below.
 function Blocks.line(c, y, name, more, amount, share, click, tint)
-    Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, 13, share, nil, tint)
+    Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, share, nil, tint)
     if click then c:area(0, y, WIDTH, 18, click) end
     return y + 20
 end
 
 -- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.
-function Blocks.row(c, y, name, amount, size, share, alpha, tint)
+function Blocks.row(c, y, name, amount, share, alpha, tint)
     local edge = share and 5 or 0
     if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, tint or "ah", 0, alpha or .32) end
-    c:text(name, edge, y, size, "body", "LEFT", WIDTH - 80)
-    c:number(amount, WIDTH - edge, y, size + 1, "text", "RIGHT")
+    c:text(name, edge, y, 13, "body", "LEFT", WIDTH - 80)
+    c:number(amount, WIDTH - edge, y, 14, "text", "RIGHT")
 end
 
 -- A name, cut when it is long, and what stands after it, never cut. after may be nil.

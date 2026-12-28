@@ -52,4 +52,19 @@ for _, part in ipairs({ { "Menu", "draw" }, { "Menu", "build" }, { "Question", "
 end
 C.reported = {}
 
+-- The lists: when a farm starts, one error and not one for each click. Every page still opens, and all is well again without a /reload
+fresh(); ns.open("all"); do
+    local of = ns.Sections.of; ns.Sections.of = function() error("broken") end; SlashCmdList.MURGOLD("rec"); C.wait(3); assert(#C.reported > 0)
+    for _, page in ipairs({ { "Réglages", "opts" }, { "Mon or", "gold" }, { "Ennemis", "mobs" } }) do C.press(page[1]); same(ns.State.page, page[2]) end
+    ns.Sections.of = of; C.press("Tous les farms"); C.wait(11); C.reported = {}; C.wait(11); same(#C.reported, 0); same(ns.State.run, ns.Recorder.current()); SlashCmdList.MURGOLD("rec")
+end
+
+-- The art of the frame: the window opens the first time, with its title and the question before a delete
+for _, theme in ipairs({ "modern", "forever" }) do for _, name in ipairs({ "divider", "window", "close" }) do
+    MurgoldDB = nil; UIParent.kids, MurgoldWindow = {}, nil; MurgoldDB = { v = 1, theme = theme }; T.load(true); ns = T.ns(); local why = theme .. " " .. name; assert(ns.Skin.art[name], why); ns.Skin.art[name] = function() error("broken") end; C.wait(5)
+    MurgoldDB.runs = { T.farm(1, "Durotar", "world", 1, 600) }; C.reported = {}; ns.open("all"); assert(#C.reported > 0, why); assert(MurgoldWindow:IsShown() and has("Murgold", MurgoldWindow), why); C.reported = {}; C.wait(30); same(#C.reported, 0, why)
+    ns.State.farm(MurgoldDB.runs[1]); ns.State.set("ask", true); C.press("Supprimer"); same(#MurgoldDB.runs, 0, why); C.escape(); assert(not MurgoldWindow:IsShown(), why)
+end end
+C.reported = {}
+
 print("ok")

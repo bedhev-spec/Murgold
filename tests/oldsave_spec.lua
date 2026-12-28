@@ -156,7 +156,7 @@ page("Sessions", "Ce personnage")
 page("Autres personnages", "Jaina Portvaillant")
 for _, session in ipairs({ MurgoldDB.sessions[1], MurgoldDB.sessions[2], MurgoldDB.open["Player-2"] }) do
     ns.State.set("ses", session)
-    page("Toutes ses sessions")
+    T.another(); page("Toutes ses sessions")
     page("Cette session")
 end
 ns.State.set("ses", MurgoldDB.sessions[1])

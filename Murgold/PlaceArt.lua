@@ -50,7 +50,49 @@ local function zone(run)
     end
     return best
 end
-PlaceArt.zone = zone
+
+local function newPicture(frame)
+    local art = frame:CreateTexture(nil, "ARTWORK", nil, -1)
+    art:SetVertexColor(.85, .85, .85)
+    return art
+end
+local function newShade(frame)
+    local shade, c = frame:CreateTexture(nil, "ARTWORK", nil, 2), Skin.color.well
+    shade:SetColorTexture(1, 1, 1)
+    shade:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], .3))
+    return shade
+end
+
+-- For a wide cell of a canvas: draw(c, x, y, run) puts the place of that farm behind it, dark on the left for a text. It is the picture of the dungeon, or the middle of the
+-- map of the zone; both are higher than the cell. The cell stays where it is: the map is painted again only when it changes. run may be nil.
+function PlaceArt.strip(width, height)
+    local pieces, last = {}, nil -- of the map
+    return function(c, x, y, run)
+        local file = run and PlaceArt.file(run)
+        local id = run and run.kind == "world" and zone(run) or nil
+        local key = id and MapArt.key(id) or ""
+        if not last or last.key ~= key then
+            last = { key = key } -- first: an error is told once
+            for _, piece in ipairs(pieces) do piece:Hide() end -- an error must not leave the map of another zone
+            local tall = height / width * 1.5 -- the maps are 3 by 2
+            last.found = MapArt.paint(c.frame, pieces, id, x, y, width, -1, function()
+                local piece = c.frame:CreateTexture(nil, "ARTWORK")
+                piece:SetVertexColor(.7, .7, .7)
+                return piece
+            end, { 0, (1 - tall) / 2, 1, tall }, "ARTWORK") ~= nil
+        end
+        local found = last.found
+        if id and found == false then last = nil end -- the client may have it later; after an error it is nil
+        if file then
+            local art, tall = c:take("picture", newPicture, x, y), 2 * height / width -- it is twice as wide as high
+            local top = (1 - tall) * .35
+            art:SetSize(width, height)
+            art:SetTexture(file)
+            art:SetTexCoord(0, 1, top, top + tall)
+        end
+        if file or found then c:take("shade", newShade, x, y):SetSize(width, height) end
+    end
+end
 
 local function paint()
     picture:SetShown(name ~= nil)

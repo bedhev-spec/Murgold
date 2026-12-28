@@ -30,16 +30,18 @@ Sessions need no button. From login to logout, Murgold adds up what your charact
 
 Type `/murgold gold` to see the session in progress. At your next login, one line in the chat gives the result of the last one.
 
-**All sessions** shows one character over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
+**My gold** shows the character you play, today or over a longer time: what it had at the start, what it earned and spent, and what it has now. It also shows where the gold comes from and where it goes, the gold over time, and under **Best farms** the best dungeon and the best single farm of 15 minutes or more in the open world. For another one of your characters, open one of its sessions: **All sessions** shows it over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
 
 Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave has a question mark for a picture. Murgold does not say which farm a sold item came from, because the game does not tell.
 
 ## Find what pays
 
-- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
-- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21 and above item level 65, because the known lists do not agree there. Farms recorded with an older version have no values there.
+- **All farms** and **Open world** list your farms by date, gold or gold per hour. The list is in sections: the last hour, the last day, this week, then each month. Click a section to fold it; its totals stay in view. **By place** makes a section for each place instead.
+- The search field over the lists of farms, dungeons and sessions finds a place, a date or a character. You can type several words, such as `tanaris dec`. In the sessions, it also finds the places you farmed.
+- **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
+- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. It works with every price addon: the materials have the prices of the addon that this farm uses. No chances are shown for epics, for blue items below item level 21, or for any item below item level 5 or above 65, because the known lists do not agree there. Farms recorded with an older version have no values there. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
 - In the open world, a map shows your route, where the gold fell and your best finds.
-- **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each, split in the same two parts.
+- **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each of the last 40, split in the same two parts. **Hide** puts the graph away, and twice as many dungeons fit on the page. **By date** lists each farm in a dungeon instead.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
 Click a graph in the panel on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
@@ -58,6 +60,8 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 ## Screenshots
 
 The pictures show the addon in English. The characters, farms and prices are made up.
+
+![My gold: what the character has, earned and spent over 30 days, its gold over time, where it comes from, and the best farms](.github/readme/my-gold.png)
 
 ![All farms, with the summary of a Zul'Farrak farm: gold with auction and vendor prices, gold over time and each boss with what it left](.github/readme/farm.png)
 

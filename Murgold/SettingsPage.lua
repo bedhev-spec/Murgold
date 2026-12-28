@@ -12,11 +12,11 @@ local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
     return L("From a few yards away. Keeps the game's interact key on while checked.")
 end
--- Who tells the prices now: of the farm in progress, or of the next one.
+-- Who tells the prices now: of the farm in progress, or of the next one. Its name comes apart: it is bold.
 local function aboutPrices()
     local run, chosen = ns.Recorder.current(), Sources.chosen()
     local now = run and run.items[1] and Sources.of(run) or Sources.now()
-    if now then return L("Now: %1.", now.name) end
+    if now then return L("Now:"), now.name end
     return chosen and L("%1 is not loaded: no AH prices.", chosen.name) or L("No price addon is loaded.")
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
@@ -27,7 +27,7 @@ local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entr
     { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local SECTIONS = {
     { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
-    { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to each farm. Disenchanting is a bet: its result is never guaranteed.") } },
+    { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to each farm. Its result is never guaranteed.") } },
     GAME,
 }
 local SHORTCUTS = {
@@ -39,7 +39,7 @@ local page, version, side, reload, refused
 local function choose(one, value)
     MurgoldDB[one.field], refused = value, false
     if one.done then one.done() end
-    State.changed()
+    State.set("page", "opts")
 end
 
 -- y: the middle of the line, from the top.
@@ -49,33 +49,20 @@ local function label(frame, size, tint, x, y)
     return text
 end
 
--- The choices of a card side by side, the chosen one lit.
-local function switch(card, one)
-    local all = CreateFrame("Frame", nil, card)
-    all:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
-    local dress, x = Skin.art.switch(all), 2
-    one.buttons = {}
-    for index, choice in ipairs(one.choices) do
-        local b = CreateFrame("Button", nil, all)
-        b.value = choice.key
-        b.text = Skin.label(b, 14, "tabOn")
-        b.text:SetPoint("CENTER")
-        b.text:SetText(choice.name)
-        b:SetSize(math.ceil(b.text:GetStringWidth()) + 28, 24)
-        b:SetPoint("TOPLEFT", x, -2)
-        b:SetScript("OnClick", function() choose(one, b.value) end)
-        b.paint = dress(b)
-        x = x + b:GetWidth() + 1
-        one.buttons[index] = b
-    end
-    all:SetSize(x + 1, 28)
+-- The choices of a card, beside its name. chosen: as the save has it.
+local function drawChoices(one, chosen)
+    one.canvas:draw(function(c)
+        local list = {}
+        for index, choice in ipairs(one.choices) do list[index] = { choice.name, choice.key == chosen, function() choose(one, choice.key) end } end
+        one.canvas.frame:SetWidth(Blocks.choices(c, 0, 14, list, false, true))
+    end)
 end
 
 -- The button that applies another theme.
 local function reloadButton(card)
     reload = Controls.second(card, 110, 28, L("Reload"), function()
         refused = InCombatLockdown()
-        if refused then return State.changed() end
+        if refused then return State.set("page", "opts") end
         ReloadUI()
     end)
     reload:SetPoint("LEFT", card.about, "RIGHT", 14, 0)
@@ -90,10 +77,14 @@ local function newCard(parent, one)
     card.title:SetText(one.name)
     if high then
         card:EnableMouse(false) -- only its names take a click
-        switch(card, one)
+        one.canvas = Canvas.new(CreateFrame("Frame", nil, card))
+        one.canvas.frame:SetPoint("LEFT", card.title, "RIGHT", 14, 0)
+        one.canvas.frame:SetSize(1, 28)
         if one == THEME then reloadButton(card) end
         return card
     end
+    card.about:SetWidth(WIDTH - 2 * PAD - 32) -- a long text is cut before the box
+    card.about:SetJustifyH("LEFT")
     local box = CreateFrame("Frame", nil, card)
     box:SetSize(18, 18)
     box:SetPoint("RIGHT", -PAD - 2, 0)
@@ -144,9 +135,14 @@ function SettingsPage.build(frame)
     side.frame:SetPoint("BOTTOMRIGHT")
 end
 
-local function drawCard(one, about, usable)
+local function drawCard(one, usable, about, strong)
     local card = one.card
     card.about:SetText(about)
+    if strong and not card.strong then
+        card.strong = Skin.label(card, 13, "heading")
+        card.strong:SetPoint("LEFT", card.about, "RIGHT", 5, 0)
+    end
+    if card.strong then card.strong:SetText(strong or "") end
     if not card.check then return end
     card:EnableMouse(usable)
     card.check(not MurgoldDB[one.field] == not one.on, usable)
@@ -180,11 +176,12 @@ function SettingsPage.draw()
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]
-            drawCard(one, type(one.about) == "function" and one.about() or one.about, one.field ~= "nodes" or not Nodes.rival())
+            local usable = one.field ~= "nodes" or not Nodes.rival()
+            if type(one.about) == "function" then drawCard(one, usable, one.about()) else drawCard(one, usable, one.about) end
         end
     end
-    for _, b in ipairs(THEME.buttons) do b.paint(MurgoldDB.theme == b.value) end
-    for _, b in ipairs(PRICES.buttons) do b.paint((Sources.chosen() or {}).key == b.value) end
+    drawChoices(THEME, MurgoldDB.theme)
+    drawChoices(PRICES, (Sources.chosen() or {}).key)
     local other = MurgoldDB.theme ~= Skin.theme
     refused = refused and InCombatLockdown()
     if other then THEME.card.about:SetText(refused and L("Not possible in combat. Try again afterwards.") or L("Reload the interface to change the theme.")) end

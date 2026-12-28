@@ -6,7 +6,7 @@ ns.Skin = Skin
 
 local color, code = Skin.color, {}
 local SHARED = { -- what stands for something in the graphs and on the map
-    record = "ff3b30", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
@@ -44,14 +44,26 @@ function Skin.paint(text, name) return code[name] .. text .. "|r" end
 function Skin.dress(text, size, name)
     local font = Skin.art.font(name, size)
     if text.number then size = size + Skin.art.numbers end
-    if text.size ~= size or text.face ~= font then
+    local changed = text.size ~= size or text.face ~= font
+    if changed then
         text.size, text.face = size, font
         local file, _, flags = text:GetFont()
         local ok, done
         if font then ok, done = pcall(text.SetFont, text, font, size, "") end -- a file it cannot read: false, nothing or an error
         if not (ok and done) then text:SetFont(file, size, flags) end
         if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
-        -- The client draws nothing new for a text that stays the same, also in another font or size.
+    end
+    local bare = name == "picked" -- dark on gold: a black shadow would smear it
+    if bare ~= (text.bare or false) then
+        text.bare, changed = bare, true
+        if font then text:SetShadowColor(0, 0, 0, bare and 0 or 1)
+        else -- the game's font has no bold: its shadow is the same letters again, a little to the right
+            local c = color.picked
+            if bare then text:SetShadowColor(c[1], c[2], c[3], 1) else text:SetShadowColor(0, 0, 0, 1) end
+            text:SetShadowOffset(bare and .8 or 1, bare and 0 or -1)
+        end
+    end
+    if changed then -- the client draws nothing new for a text that stays the same, also in another font or size
         local words = text:GetText()
         if words and words ~= "" then
             text:SetText("")
@@ -87,15 +99,15 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
--- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out.
-function Skin.mark(parent)
+-- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out. tint: another colour, for something else.
+function Skin.mark(parent, tint)
     local mark = CreateFrame("Frame", nil, parent)
     mark:SetSize(16, 16)
     for name, size in pairs({ ring = 16, dot = 9 }) do
         local part = mark:CreateTexture(nil, "OVERLAY")
         part:SetSize(size, size)
         part:SetPoint("CENTER")
-        Skin.glyph(part, name, "record")
+        Skin.glyph(part, name, tint or "record")
     end
     local breath = mark:CreateAnimationGroup()
     local fade = breath:CreateAnimation("Alpha")
@@ -104,9 +116,56 @@ function Skin.mark(parent)
     fade:SetDuration(1.2)
     breath:SetLooping("BOUNCE")
     -- At each drawing too: the window that shows itself again in its OnHide may leave the animation stopped.
-    function mark.play() if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end end
+    function mark.play()
+        if mark.still then return breath:Stop() end
+        if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end
+    end
     mark:SetScript("OnShow", mark.play)
     return mark
+end
+
+-- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.
+function Skin.arrive(frame)
+    if not frame.arrival then
+        frame.arrival = frame:CreateAnimationGroup()
+        local fade = frame.arrival:CreateAnimation("Alpha")
+        fade:SetFromAlpha(0)
+        fade:SetToAlpha(1)
+        fade:SetDuration(.2)
+    end
+    frame.arrival:Stop()
+    frame.arrival:Play()
+end
+
+-- A frame comes up from below, or goes down and hides, as it fades. The caller draws the state it ends in.
+local WAY, SECONDS = 28, .25
+function Skin.slide(frame, away)
+    local name = away and "leaving" or "coming"
+    if not frame[name] then
+        local group = frame:CreateAnimationGroup()
+        local function step(kind, order, seconds)
+            local one = group:CreateAnimation(kind)
+            one:SetOrder(order)
+            one:SetDuration(seconds)
+            return one
+        end
+        if not away then -- first, in no time: down and out of sight
+            step("Translation", 1, 0):SetOffset(0, -WAY)
+            local out = step("Alpha", 1, 0)
+            out:SetFromAlpha(0)
+            out:SetToAlpha(0)
+        end
+        local move, fade = step("Translation", 2, SECONDS), step("Alpha", 2, SECONDS)
+        move:SetOffset(0, away and -WAY or WAY)
+        move:SetSmoothing(away and "IN" or "OUT")
+        fade:SetFromAlpha(away and 1 or 0)
+        fade:SetToAlpha(away and 0 or 1)
+        if away then group:SetScript("OnFinished", function() frame:Hide() end) end
+        frame[name] = group
+    end
+    if frame.leaving then frame.leaving:Stop() end -- its end must not hide what comes back
+    frame:Show()
+    frame[name]:Play()
 end
 
 -- A flat ground and a thin line, for a frame with BackdropTemplate.

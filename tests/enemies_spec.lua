@@ -14,7 +14,7 @@ end
 local function press(...) for _, one in ipairs({ ... }) do C.press(one) end end
 
 -- No farm yet
-ns.open(); press("Ennemis"); assert(has("0 ennemi") and has("Aucun ennemi. Ils viennent des farms que tu notes.") and not has("Choisis .*")); C.escape()
+ns.open(); press("Ennemis"); assert(has("0 ennemi") and has("Aucun ennemi. Ils viennent des farms que tu notes.")); C.escape()
 
 MurgoldDB.npc[8127], MurgoldDB.npc[7272] = "Antu'sul", "Troll"
 MurgoldDB.runs = { farm(1, "Zul'Farrak", "dungeon", 50, 3600), farm(2, "Tanaris", "world", 40, 3600), farm(3, "Zul'Farrak", "dungeon", 30, 3600, { noAH = true }) }

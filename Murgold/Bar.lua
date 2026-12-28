@@ -4,7 +4,6 @@ local _, ns = ...
 local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Sessions, Blocks, Wear, Offers, L = ns.Sessions, ns.Blocks, ns.Wear, ns.Offers, ns.L
 local Bar = {}
-ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
 local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
@@ -47,7 +46,10 @@ local function build()
     Skin.panel(bar, "bar")
     Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
 
-    Skin.try(function() Skin.art.light(bar):SetPoint("CENTER", bar, "LEFT", 17, 0) end)
+    Skin.try(function()
+        bar.mark = Skin.mark(bar)
+        bar.mark:SetPoint("CENTER", bar, "LEFT", 17, 0)
+    end)
 
     local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
         local _, seconds = Recorder.current()
@@ -129,6 +131,7 @@ function Bar.refresh()
     end
     if not bar then build() end
     bar:Show() -- with its Stop button, before anything that can fail
+    if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     bar.gold:SetText(money(Run.totals(run).ah))

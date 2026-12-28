@@ -27,7 +27,7 @@ function Large.draw()
     part:SetShown(compare)
     if compare then
         local list, tall = ns.Compare.items(State.run) or {}, nil
-        canvas:draw(function(c) ComparePage.head(c, list) end)
+        canvas:draw(function(c) ComparePage.head(c) end)
         rows:draw(function(c) tall = ComparePage.rows(c, list) end)
         view:Fit(tall)
         if shown ~= State.run then view:Top() end

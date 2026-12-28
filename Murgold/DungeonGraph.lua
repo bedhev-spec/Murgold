@@ -1,6 +1,6 @@
--- The two graphs of the chosen dungeon, under the list: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
+-- The two graphs of the chosen dungeon, under the list, with a button that hides them: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
 local _, ns = ...
-local Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
+local Skin, Canvas, Plot, Blocks, Run, Farms, State, Text, money, L = ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -9,9 +9,9 @@ local LINES, BARS = 10, 40 -- farms shown: the latest that count
 local CUT = 3 -- times the usual amount: one lucky farm must not flatten the others
 local SLOTS = 6 -- at least: one farm alone is no wall
 local NAMED = 12 -- farms, at most, with their amount above
-local LEFT, TOP = 14, 331 -- of the line above
+local LEFT, TOP, HIGH, MIDDLE = 14, 339, 23, 12 -- of the button, beside the choices
 
-local canvas
+local canvas, button
 
 -- The item that gave the most of a farm: name, auction gold. Nil when it is no more than a quarter of it.
 local function best(run)
@@ -41,26 +41,30 @@ local function curve(run)
 end
 
 local THIN = { thick = 1, alpha = .38 }
+-- The latest farm, the best and the worst by the gold they gave, and the others behind them.
 local function lines(c, x, y, of)
-    local list, top, length, high = {}, 1, 1, 100
+    local list, top, low, length, high = {}, 1, 1, 1, 100
     for i = 1, math.min(#of.counted, LINES) do
         local one = curve(of.counted[i])
         list[i], length, high = one, math.max(length, one.run.seconds), math.max(high, one.peak)
         if one.gold > list[top].gold then top = i end
+        if one.gold < list[low].gold then low = i end
     end
     local p = Plot.new(c, x, y, SIZE, SIZE.height, 14, SIZE.right, 0, high * 1.06, length)
     Plot.times(p)
-    local last, first = list[1], top > 1 and list[top] or nil
+    local last, best, worst = list[1], list[top], list[low]
+    if best.gold == worst.gold then best, worst = nil, nil end
+    local function tint(one) return one == best and "gain" or one == worst and "loss" or one == last and "ah" or nil end
     for _, boss in ipairs(last.run.boss) do
         local at = p.x(math.min(boss.t, length))
         c:rect(at, p.top, 1, p.bottom - p.top, "flag", 2)
         c:badge(at - 7, p.top - 14, 14)
     end
     for _, one in ipairs(list) do
-        local color, look = "caption", THIN
-        if one == last then color, look = "ah", {} elseif one == first then color, look = "gain", {} end
+        local color = tint(one)
+        local look = color and {} or THIN
         look.stop = one.run.seconds
-        Plot.steps(p, one.points, one == last and 6 or one == first and 5 or 4, function() return color end, nil, look)
+        Plot.steps(p, one.points, one == last and 6 or color and 5 or 4, function() return color or "caption" end, nil, look)
     end
     Plot.hover(p, function(t, add)
         for _, boss in ipairs(last.run.boss) do
@@ -69,14 +73,22 @@ local function lines(c, x, y, of)
                 break
             end
         end
-        local now, before = Plot.at(last.points, t), first and Plot.at(first.points, t)
         add(L("Time"), Text.duration(t))
-        add(L("Latest, %1", Text.day(last.run.start)), money(now))
-        if first then add(L("Best, %1", Text.day(first.run.start)), money(before)) end
-        return t, { t <= last.run.seconds and { now, "ah" } or false, first and t <= first.run.seconds and { before, "gain" } } -- none after the end of a line
+        local marks = {}
+        local function point(one, name)
+            local gold = Plot.at(one.points, t)
+            add(name, money(gold))
+            marks[#marks + 1] = t <= one.run.seconds and { gold, tint(one) } or false -- none after the end of a line
+        end
+        point(last, L("Latest, %1", Text.day(last.run.start)))
+        if best and best ~= last then point(best, L("Best, %1", Text.day(best.run.start))) end
+        if worst and worst ~= last then point(worst, L("Worst, %1", Text.day(worst.run.start))) end
+        return t, marks
     end)
-    local key, others = { { "ah", L("Latest") } }, #list - (first and 2 or 1)
-    if first then key[2] = { "gain", L("Best") } end
+    local key = { { tint(last), best == last and L("Latest and best") or worst == last and L("Latest and worst") or L("Latest") } }
+    if best and best ~= last then key[#key + 1] = { "gain", L("Best") } end
+    if worst and worst ~= last then key[#key + 1] = { "loss", L("Worst") } end
+    local others = #list - #key
     if others > 0 then key[#key + 1] = { "caption", others > 1 and L("The others") or L("The other") } end
     return key
 end
@@ -150,10 +162,39 @@ local function bars(c, x, y, of)
     return { { "ah", L("Coins, gray and white"), true }, { "gain", L("Green or better"), true }, not of.few and { "text", L("Usual") } or nil }
 end
 
+-- The button at the right over the graph; or, when it is hidden, the one that brings it back, at the foot of the list. of: a line of Dungeons.
+local function drawButton(of)
+    local hidden = MurgoldDB.noGraph
+    local can = of.usual or not hidden
+    local name = not can and L("No farm graph yet") or hidden and L("Show farm graph") or L("Hide")
+    local width = math.ceil(Plot.width(name, 13, "text")) + (can and 45 or 24)
+    button.width = width
+    button.frame:ClearAllPoints()
+    if hidden then button.frame:SetPoint("BOTTOMLEFT", LEFT, 12) else button.frame:SetPoint("TOPLEFT", LEFT + SIZE.width - width, -TOP) end
+    button.frame:SetSize(width, HIGH)
+    button.frame:SetEnabled(can and true or false)
+    button:draw(function(c)
+        c:rect(0, 0, width, HIGH, "well", 0)
+        c:outline(0, 0, width, HIGH, "frame", 1, can and 1 or .4)
+        c:text(name, 12, MIDDLE, 13, can and "text" or "muted")
+        if can then c:glyph("down", width - 21, 7, 9, "title", hidden) end
+    end)
+end
+
 function DungeonGraph.build(parent)
+    local b = CreateFrame("Button", nil, parent)
+    Skin.fill(b:CreateTexture(nil, "HIGHLIGHT"), "text", .08):SetAllPoints(b)
+    b:SetScript("OnClick", function()
+        if not State.calm() then return end
+        State.showGraph(MurgoldDB.noGraph)
+        Skin.slide(canvas.frame, MurgoldDB.noGraph)
+    end)
+    b:Hide() -- until it has a place
+    button = Canvas.new(b)
     canvas = Canvas.new(CreateFrame("Frame", nil, parent))
     canvas.frame:SetPoint("TOPLEFT")
-    canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + SIZE.height)
+    canvas.frame:SetScript("OnHide", function(self) if MurgoldDB.noGraph then self:Hide() end end) -- with the window or the whole interface, in the middle of a slide that then never ends
+    canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + 48 + SIZE.height)
 end
 
 -- Drawn again only when one of its farms changed: the window draws at each loot. The totals of a farm are a new table after each change in it.
@@ -170,17 +211,26 @@ end
 -- of: a line of Dungeons, or nil when there is none to show.
 function DungeonGraph.show(of)
     if not canvas then return end -- build failed, and said so
-    canvas.frame:SetShown(of ~= nil)
-    if not of or not changed(of) then return end
+    local open = of ~= nil and not MurgoldDB.noGraph
+    canvas.frame:SetShown(open) -- hidden at once, also in the middle of a slide
+    button.frame:SetShown(of ~= nil)
+    if of then Skin.try(drawButton, of) end -- an error in it must not keep the graph of another dungeon on the screen
+    if not open or not changed(of) then return end
     canvas:draw(function(c)
-        c:rect(LEFT, TOP, SIZE.width, 1, "columnLine")
-        if not of.usual then return c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 100, 13, "muted", "CENTER") end
+        if not of.usual then
+            c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 107, 14, "text", "CENTER")
+            return c:text(L("It takes a farm of 5 minutes or more, with a price addon."), LEFT + SIZE.width / 2, TOP + 129, 13, "muted", "CENTER")
+        end
         local count, byFarm = math.min(#of.counted, LINES), MurgoldDB.byFarm
         local function pick(way) return function()
             MurgoldDB.byFarm = way
-            State.changed()
+            State.set("at", State.at)
         end end
-        Blocks.choices(c, LEFT, TOP + 18, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
-        Blocks.key((byFarm and bars or lines)(c, LEFT, TOP + 30, of))(c, LEFT + SIZE.width, TOP + 18)
+        local room = SIZE.width - (button.width or 0) - 16 - Blocks.choices(c, LEFT, TOP + MIDDLE, { { ns.P(count, "Latest farm", "Last %1 farms"), not byFarm, pick(nil) }, { L("Farm by farm"), byFarm, pick(true) } })
+        c:rect(LEFT, TOP + 28, SIZE.width, 1, "columnLine", 0)
+        local parts = (byFarm and bars or lines)(c, LEFT, TOP + 48, of)
+        for _, part in ipairs(parts) do room = room - math.ceil(Plot.width(part[2], 12)) - 29 end
+        local below = room < 0 -- long words, in French and German
+        Blocks.key(parts)(c, LEFT + SIZE.width - (below and 0 or (button.width or 0) + 16), TOP + (below and 38 or MIDDLE))
     end)
 end

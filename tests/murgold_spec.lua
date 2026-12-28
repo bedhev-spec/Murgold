@@ -6,7 +6,7 @@ local world, slots, hidden, gold, grouped, fishing, loaded = {}, {}, {}, 500000,
 function issecretvalue(v) return hidden[v] == true end
 -- A frame, texture or text: keeps what the tests look at. The other methods Murgold uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetHitRectInsets SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine Show SetAlpha"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
@@ -21,8 +21,6 @@ local function widget(name)
     function w:CreateFontString() local text = widget(); frames[#frames + 1] = text; return text end
     function w:RegisterForDrag(button) self.drag = button end
     function w:GetStringWidth() return 200 end
-    function w:SetChecked(on) self.checked = on end
-    function w:GetChecked() return self.checked end
     function w:SetVertexColor(tint) self.tint = tint end
     return setmetatable(w, { __index = quiet })
 end
@@ -385,7 +383,23 @@ do
     farm = ended(8, roll(200, 8)); local after = ended(9, roll(100, 9)); got(200); same(goldOf_(farm, 80), 5 + 9800, "after a farm with leftovers"); same(#after.ev, 4)
     farm = ended(10, roll(200, 10)); after = ended(11, roll(200, 11)); got(200); same(#farm.ev, 4); same(goldOf_(after, 80), 5 + 9800); got(200); same(goldOf_(farm, 80), 5 + 9800)
     farm = ended(12, roll(200, 12)); now = now + 301; got(200); same(#farm.ev, 4, "five minutes later")
-    for _ = 1, 12 do table.remove(MurgoldDB.runs) end
+    -- A corpse that a groupmate opened: a roll without a window here. Once, in the farm that saw the roll start, and not when this player has the window too
+    local rolled = {}; function GetLootRollItemLink(n) return rolled[n] and link(rolled[n]) end; function GetLootRollItemInfo() return 1, "x", 1 end
+    local function start(n, id) rolled[n] = id; fire("START_LOOT_ROLL", n, 60000) end
+    rec(); coin("Vous ramassez 5 Cuivre"); start(1, 200); start(2, 300); got(300); rec(); farm = last(); same(#farm.ev, 8); got(300); same(#farm.ev, 8, "received before the end"); got(200); same(#farm.ev, 12); same(goldOf_(farm, "other"), 5 + 14200 + 9800); got(200); same(#farm.ev, 12, "once")
+    rec(); coin("Vous ramassez 5 Cuivre"); start(3, 200); start(4, nil); rec(); farm = last(); now = now + 301; got(200); same(#farm.ev, 4, "too late"); start(5, 200); got(200); same(#farm.ev, 4, "no farm")
+    rec(); open({ roll(200, 13) }); start(6, 200); coin("Vous ramassez 5 Cuivre"); close(); rec(); farm = last(); got(200); same(goldOf_(farm, 80), 5 + 9800, "its corpse"); same(#farm.ev, 8); got(200); same(#farm.ev, 8, "one item")
+    -- The farm in progress saw a roll for the item: it is its own, though an older one never got the same item
+    local function goes(n, ...) rec(); coin("Vous ramassez 5 Cuivre"); for i, id in ipairs({ ... }) do start(n * 10 + i, id) end end
+    goes(1, 200); rec(); local older = last(); goes(2, 200); got(200); same(#older.ev, 4, "the older farm"); same(goldOf("other"), 5 + 9800, "the one in progress"); got(200); same(#older.ev, 8, "the next one is for the older farm"); rec()
+    -- Two rolls for one item, both won after the end; one of them on a corpse that this player opened; and beside an old corpse where it was left
+    goes(3, 200, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "two rolls"); got(200); same(#farm.ev, 12)
+    rec(); open({ roll(200, 14) }); start(41, 200); close(); coin("Vous ramassez 5 Cuivre"); start(42, 200); rec(); farm = last(); got(200); got(200); same(#farm.ev, 12, "a window and a roll"); same(goldOf_(farm, 80) + goldOf_(farm, "other"), 5 + 2 * 9800); got(200); same(#farm.ev, 12)
+    rec(); open({ roll(200, 15) }); close(); coin("Vous ramassez 5 Cuivre"); now = now + 301; start(51, 200); rec(); farm = last(); got(200); same(#farm.ev, 8, "beside an old corpse")
+    -- A roll that was lost long ago is not the new one; an item left in a container is not the one a groupmate's corpse rolls for
+    rec(); coin("Vous ramassez 5 Cuivre"); start(61, 200); now = now + 301; open({ roll(200, 16) }); start(62, 200); close(); rec(); farm = last(); got(200); got(200); same(#farm.ev, 8, "one item, the old roll was lost")
+    rec(); coin("Vous ramassez 5 Cuivre"); open({ { id = 200, count = 1, from = { "Item-0-1", 1 } } }); close(); start(71, 200); rec(); farm = last(); now = now + 10; got(200); same(#farm.ev, 8, "beside a container")
+    for _ = 1, 22 do table.remove(MurgoldDB.runs) end
 end
 
 -- An item nobody has listed is told; a gray or bound one is not. Gold per hour waits for five minutes

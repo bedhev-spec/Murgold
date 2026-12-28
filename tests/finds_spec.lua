@@ -15,7 +15,7 @@ local function run(boss, looted, ev)
 end
 local function gold(...)
     local out = {}
-    for index, boss in ipairs(ns.Finds.bosses(run(...))) do out[index] = boss.from and tostring(boss.vendor) or "-" end
+    for index, boss in ipairs(ns.Finds.bosses(run(...))) do out[index] = boss.from and tostring(boss.ah) or "-" end
     return table.concat(out, " ")
 end
 local function herod(t, name) return { t = t, id = 448, name = name } end
@@ -40,7 +40,7 @@ same(gold({ { t = 495, id = 1 }, { t = 500, id = 2 } }, { 0, 1, 0 }, { 503, HERO
 
 -- Its items: the best first, coin too, without what only came out of a container
 local list = ns.Finds.bosses(run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 400, 510, HEROD, 2, 1, 511, HEROD, 1, 1, 512, HEROD, 2, 1, 513, HEROD, 3, 1, 514, HEROD, 3, -1 }))[1]
-same(#list.items, 3); same(list.items[1].index, 1); same(list.items[1].ah, 95000); same(list.items[2].index .. "x" .. list.items[2].count, "2x2"); same(list.items[3].index, 0); same(list.ah, 95000 + 1400 + 400); same(list.vendor, 1000 + 1400 + 400)
+same(#list.items, 3); same(list.items[1].index, 1); same(list.items[1].ah, 95000); same(list.items[2].index .. "x" .. list.items[2].count, "2x2"); same(list.items[3].index, 0); same(list.ah, 95000 + 1400 + 400)
 
 -- Who gave the gold, the best first: a boss killed twice is one line with all he left, enemies after their gold, what was gathered is not there
 MurgoldDB.npc[4543] = nil

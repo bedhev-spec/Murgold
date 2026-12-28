@@ -27,6 +27,13 @@ function Text.day(at)
 end
 function Text.date(at) return Text.day(at) .. date(" %Y", at) end -- where another year may be shown
 function Text.month(at) return MONTHS[tonumber(date("%m", at))] .. date(" %Y", at) end
+local FULL = { L("January"), L("February"), L("March"), L("April"), L("May"), L("June"), L("July"), L("August"), L("September"), L("October"), L("November"), L("December") }
+function Text.title(at) -- "December 2026"; "mai" is also a short name, so small in French
+    local name = FULL[tonumber(date("%m", at))]
+    return name:sub(1, 1):upper() .. name:sub(2) .. date(" %Y", at)
+end
+-- All the ways to type a date in a search: 28 Dec 2026, December, 28/12, 28.12.
+function Text.dates(at) return Text.date(at) .. " " .. FULL[tonumber(date("%m", at))] .. date(" %d/%m/%Y %d.%m.%Y", at) end
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 

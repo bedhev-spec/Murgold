@@ -89,11 +89,11 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
-        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "State",
+        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
-        "Plot", "Graph", "Blocks",
+        "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
         "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
-        "MapArt", "PlaceArt", "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
+        "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "SettingsPage", "Question", "Window",
         "Commands", "Launcher",
     }) do
@@ -106,5 +106,41 @@ end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
 
-return { C = C, same = same, has = has, at = at, card = card, checked = checked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+-- Whether this one of a few choices is the chosen one: its colour goes from line to line, and from edge to edge of the frame.
+local function picked(label)
+    local colors, text, fills, lines = ns.Skin.color, C.box(label), {}, {}
+    local function is(w, name) for i = 1, 3 do if math.abs(w.color[i] - colors[name][i]) > .001 then return false end end return true end
+    C.each(function(w)
+        if w.kind ~= "Texture" or not w.color or not w:IsVisible() then return end
+        local b = C.box(w)
+        if is(w, "rich") and b[4] > 15 and b[1] <= text[1] and b[1] + b[3] >= text[1] + text[3] and b[2] <= text[2] and b[2] + b[4] >= text[2] + text[4] then fills[#fills + 1] = b end
+        if is(w, "frame") and b[3] == 1 then lines[#lines + 1] = b end
+    end, label.parent)
+    same(#fills == 1, label.tint[1] == colors.picked[1] and label.tint[3] == colors.picked[3], "its colour and the one of its text"); local thick = label.shade == 1 and label.dark and label.dark[1] == colors.picked[1] and label.shadow[1] > 0 and label.shadow[1] < 1 and label.shadow[2] == 0
+    same(label.shade == 0 or thick or false, #fills == 1, "no black shadow on it"); if fills[1] then same(thick or false, ns.Skin.theme == "forever", "bold with the font of the game") elseif ns.Skin.theme then local dark, at = label.dark or { 0, 0, 0 }, label.shadow or { 1, -1 }; same(dark[1] + dark[2] + dark[3], 0, "a black shadow again"); same(ns.Skin.theme ~= "forever" or at[1] == 1 and at[2] == -1, true, "and where it was") end
+    if not fills[1] then return false end
+    local at, left, right = fills[1], false, false
+    for _, b in ipairs(lines) do
+        if b[2] <= at[2] and b[2] + b[4] >= at[2] + at[4] then left, right = left or math.abs(b[1] + 1 - at[1]) < .01, right or math.abs(b[1] - at[1] - at[3]) < .01 end
+    end
+    assert(left and right, "a gap beside the chosen one")
+    return true
+end
+
+-- Chooses a period on "My gold": opens the list by its button, which has the name of the open one, then presses the name in it.
+local function period(name)
+    local frame = select(3, C.find(ns.L("Best farms"))).parent
+    for _, one in ipairs(ns.History.PERIODS) do
+        local x, y = C.find(one[2], 1, frame)
+        if x then C.click(x, y) break end
+    end
+    assert(ns.State.menu, "open")
+    C.click(C.find(name, 1, frame)) -- the list comes before the button
+    assert(not ns.State.menu, "closed")
+end
+
+-- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
+local function another() ns.State.own = function() return false end; ns.Window.draw() end
+
+return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

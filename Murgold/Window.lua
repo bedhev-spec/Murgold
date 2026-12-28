@@ -19,7 +19,7 @@ local function footText()
     if State.page == "ses" then return L("The character's real gold, from login to logout.") end
     if State.page == "opts" then return L("The same settings for all your characters.") end
     if State.page == "mobs" then return L("Each farm keeps the AH prices of its day. 5% cut deducted.") end
-    if State.page == "places" then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
+    if State.dungeons() then return L("From your last %1 farms in each dungeon. 5% AH cut deducted.", ns.Run.RECENT) end
     if not State.run then return "" end
     if not Farms.priced(State.run) then return L("The price addon was not loaded: gold at vendor only.") end
     local other = State.run.source and ns.Sources.of(State.run) -- not Auctionator
@@ -127,11 +127,11 @@ local function build()
     between:SetFrameLevel(win:GetFrameLevel() + 20)
     for _, x in ipairs({ LEFT, LEFT + MIDDLE }) do
         local divider = between:CreateTexture(nil, "BACKGROUND")
-        Skin.art.divider(divider)
+        Skin.try(Skin.art.divider, divider)
         divider:SetPoint("TOP", win, "TOPLEFT", 6 + x, -Skin.art.top)
         divider:SetPoint("BOTTOM", win, "BOTTOMLEFT", 6 + x, 6 + FOOT)
     end
-    Skin.art.window(win, front, top)
+    Skin.try(Skin.art.window, win, front, top)
     local badge = top:CreateTexture(nil, "ARTWORK")
     badge:SetTexture("Interface\\AddOns\\Murgold\\Media\\Icon")
     local size, x, y = unpack(Skin.art.badge)
@@ -142,17 +142,19 @@ local function build()
     title:SetPoint(point, win, to, right, up)
     title:SetText("Murgold")
     local close = CreateFrame("Button", nil, top)
-    Skin.art.close(close)
+    close:SetSize(30, 30) -- the theme gives it its place and its look; this one is for when it cannot
+    close:SetPoint("TOPRIGHT", win, -6, -6)
+    Skin.try(Skin.art.close, close)
     close:SetScript("OnClick", function()
-        State.ask, State.big = false, false
+        State.ask, State.big, State.menu = false, false, false
         win:Hide()
     end)
     Skin.try(Question.build, win)
 
-    -- Escape hides the window: first it closes the question or the large graph. Alt-Z hides it too, but then it is still "shown".
+    -- Escape hides the window: first it closes the question, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
     win:SetScript("OnHide", function()
-        if win:IsShown() or not (State.ask or State.big) then return end
-        State.ask, State.big = false, false
+        if win:IsShown() or not (State.ask or State.big or State.menu) then return end
+        State.ask, State.big, State.menu = false, false, false
         win:Show()
         Window.draw()
     end)

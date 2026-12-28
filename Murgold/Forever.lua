@@ -9,11 +9,10 @@ Forever.colors = {
     page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
     section = "ffd100", option = "ffffff",
-    onMain = "ffd100", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
-    rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "00000000",
+    onMain = "ffd100", picked = "1a0f07", frame = "7a6148", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
+    rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "5e4d37",
     line = "5e4d37", rule = "33281d", track = "33281d", thumb = "8a6a44", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
 }
-Forever.head = 1 -- where the first line of the result stands: in the middle of its ribbon
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
@@ -77,8 +76,7 @@ function Forever.second(b)
     local plate = b:CreateTexture(nil, "BACKGROUND")
     plate:SetAllPoints(b)
     return function(state)
-        slice(plate, "common-button-tertiary-" .. state, math.min(14, b:GetWidth() / 2), 11) -- the page buttons are smaller than two edges
-        b.text:SetAlpha(state == "disabled" and .45 or 1)
+        slice(plate, "common-button-tertiary-" .. state, 14, 11)
     end
 end
 
@@ -169,11 +167,16 @@ function Forever.tab(b)
     right:SetPoint("BOTTOMRIGHT")
     middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
     middle:SetPoint("TOPRIGHT", right, "TOPLEFT")
+    local ground = b:CreateTexture(nil, "BACKGROUND", nil, -1) -- the art is half clear: a tab is over the picture of a place
+    ground:SetPoint("TOPLEFT", left, 4, -4)
+    ground:SetPoint("BOTTOMRIGHT", right, -4, 0)
     return function(on, over)
+        ns.Skin.fill(ground, "well", on and .92 or .8)
         local kind = on and "Options_Tab_Active_" or "Options_Tab_"
         left:SetAtlas(kind .. "Left", true)
         middle:SetAtlas(kind .. "Middle", true)
         right:SetAtlas(kind .. "Right", true)
+        b.text:SetPoint("BOTTOM", 0, on and 7 or 4) -- the art of a closed one is lower
         ns.Skin.dress(b.text, 14, on and "tabOn" or over and "tabOver" or "tab")
     end
 end
@@ -190,7 +193,7 @@ function Forever.panel(frame, kind)
 end
 
 -- The blue band behind a name. The art fades out on its right: its left half, and the same half mirrored.
-function Forever.ribbon(frame, bottom)
+local function ribbon(frame, bottom)
     local atlas = "Legacy-Challenge-Cards-Ribbon-Blue"
     local size = C_Texture.GetAtlasInfo(atlas)
     local u, v = 2 / size.width, 2 / size.height -- its empty edge
@@ -226,7 +229,7 @@ function Forever.card(pane)
     brownStone(cover)
     cover:SetPoint("TOPLEFT", 5, -5)
     cover:SetPoint("BOTTOMRIGHT", -5, 5)
-    Forever.ribbon(pane, 50)
+    ribbon(pane, 50)
 end
 
 -- The window's ground, frame and title strip. front, top: frames over its content.
@@ -269,24 +272,6 @@ function Forever.check(box)
     end
 end
 
--- Two choices side by side in one frame. Returns what dresses one of them, and that returns what paints it: chosen or not.
-function Forever.switch(both)
-    local track = both:CreateTexture(nil, "BACKGROUND")
-    track:SetPoint("TOPLEFT", -7, 4) -- the art has an empty edge
-    track:SetPoint("BOTTOMRIGHT", 7, -7)
-    slice(track, "common-dropdown-bg", 12, 12)
-    return function(b)
-        local lit = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-        lit:SetPoint("TOPLEFT", -3, 3) -- so has this one
-        lit:SetPoint("BOTTOMRIGHT", 3, -3)
-        slice(lit, "Legacy-Challenge-Left-Sub-Tab-selected", 14, 10)
-        return function(on)
-            lit:SetShown(on)
-            ns.Skin.dress(b.text, 14, on and "tabOn" or "tab")
-        end
-    end
-end
-
 -- A card on a wide page, drawn by a canvas.
 local function newStone(frame)
     local ground = frame:CreateTexture(nil, "ARTWORK", nil, -7)
@@ -302,24 +287,6 @@ end
 function Forever.divider(texture)
     texture:SetAtlas("Legacy-Tree-Frame-divider-Vertical")
     texture:SetWidth(12)
-end
-
--- The red light of the farm bar, that breathes.
-function Forever.light(bar)
-    local dot = bar:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(20, 20)
-    dot:SetAtlas("common-radiobutton-dot")
-    dot:SetDesaturated(true)
-    dot:SetVertexColor(unpack(ns.Skin.color.record))
-    local blink = dot:CreateAnimationGroup()
-    local fade = blink:CreateAnimation("Alpha")
-    fade:SetFromAlpha(1)
-    fade:SetToAlpha(.35)
-    fade:SetDuration(.8)
-    blink:SetLooping("BOUNCE")
-    bar:SetScript("OnShow", function() blink:Play() end)
-    blink:Play()
-    return dot
 end
 
 function Forever.close(b)

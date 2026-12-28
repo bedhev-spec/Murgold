@@ -9,19 +9,18 @@ Modern.colors = {
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
     section = "b0bcbc", option = "f2eee5",
-    onMain = "281b14", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
+    onMain = "281b14", picked = "281b14", frame = "68777c", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
     rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
     line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
-Modern.head = 9
 Modern.badge = { 58, 53, -36 }
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
 Modern.page = { side = { 11, -8, 6 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
-local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, onDanger = BOLD }
+local FONTS = { page = BRAND, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
 Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
@@ -45,22 +44,20 @@ end
 -- Rounded, with a line around.
 local function slab(frame) return shape(frame, "LedgerFlatFill", 5, 0), shape(frame, "LedgerFlatEdge", 5, 1) end
 
--- looks: per state { ground or nil for none, line, colour of the text when it is not its own }.
+-- looks: per state { ground, line }.
 local function flat(looks)
     return function(b)
         local ground, line = slab(b)
         return function(state)
             local look = looks[state] or looks.normal
-            ground:SetShown(look[1] ~= nil)
-            if look[1] then tint(ground, look[1]) end
+            tint(ground, look[1])
             tint(line, look[2])
-            b.text:SetTextColor(unpack(look[3] and ns.Skin.rgb(look[3]) or ns.Skin.color[b.tint]))
         end
     end
 end
 Modern.main = flat({ normal = { "b08a68", "8e6c50" }, hover = { "c29a78", "8e6c50" }, pressed = { "a28062", "8e6c50" } })
 Modern.danger = flat({ normal = { "8c3d36", "6e2f2a" }, hover = { "a84c43", "6e2f2a" }, pressed = { "6f302b", "6e2f2a" } })
-Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" }, disabled = { nil, "465055", "889396" } })
+Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" } })
 
 function Modern.field(box)
     local ground, line = slab(box)
@@ -150,7 +147,6 @@ function Modern.panel(frame, kind)
 end
 
 function Modern.card() end -- the side is its ground
-function Modern.ribbon() end
 
 function Modern.window(win, front, top)
     local case = win:CreateTexture(nil, "BACKGROUND")
@@ -202,20 +198,6 @@ function Modern.check(box)
     end
 end
 
-function Modern.switch(both)
-    local ground, line = slab(both)
-    tint(ground, "1c2428")
-    tint(line, "68777c")
-    return function(b)
-        local lit = shape(b, "LedgerFlatFill", 5, 0)
-        tint(lit, "b08a68")
-        return function(on)
-            lit:SetShown(on)
-            ns.Skin.dress(b.text, 14, on and "onMain" or "nav")
-        end
-    end
-end
-
 function Modern.box(c, x, y, width, height)
     c:rect(x, y, width, height, "side", -6)
     c:outline(x, y, width, height, "line", -4)
@@ -224,13 +206,6 @@ end
 function Modern.divider(texture)
     fill(texture, "465055")
     texture:SetWidth(1)
-end
-
-function Modern.light(bar)
-    local dot = bar:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(9, 9)
-    ns.Skin.glyph(dot, "dot", "record")
-    return dot
 end
 
 function Modern.close(b)

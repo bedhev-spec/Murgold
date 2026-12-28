@@ -50,7 +50,7 @@ local function tour(theme)
             end
         end)
     end
-    T.change(5000); SlashCmdList.MURGOLD(""); look("ses")
+    T.change(5000); SlashCmdList.MURGOLD(""); look("ses"); T.another(); look("tabs")
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
     local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
@@ -67,7 +67,7 @@ local function tour(theme)
     end
     next_(at(".* à maintenant · .*"), "text"); next_(C.box(select(3, C.find("Cette session")).parent), "tabs"); next_(lines[#lines], "line below the tabs"); next_(at("Résultat", 2), "page")
     C.press("Toutes ses sessions"); look("days"); C.press("Cette session")
-    C.press("Tous les farms"); look("all"); C.press("Butin"); look("loot"); C.press("Résumé")
+    C.press("Tous les farms"); look("all"); C.press("Par lieu"); look("by place"); ns.State.fold(ns.Run.spot(MurgoldDB.runs[2])); look("folded"); C.press("Par date"); C.press("Butin"); look("loot"); C.press("Résumé")
     ns.State.grow(); look("big"); C.wait(1); ns.State.grow(); C.wait(1)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss")
@@ -121,7 +121,7 @@ local function ground(b) for _, kid in ipairs(b.kids) do if kid.kind == "Texture
 SlashCmdList.MURGOLD(""); C.press("Tous les farms")
 local start, label = button("Start farm"); same(hex(label.tint), "281b14"); assert(label.file:find("SemiBold")); same(label.shadow[1], 0, "no shadow")
 same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
-local back, text = button("‹"); same(back.enabled, false); same(ground(back).shown, false, "nothing before the first page"); same(hex(text.tint), "889396")
+local back, text = button("‹"); same(back.enabled, false); same(text.alpha, .3, "nothing before the first page"); same(hex(text.tint), "f2eee5")
 ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")
 local box = CreateFrame("Frame", nil, MurgoldWindow); box:SetSize(18, 18); local check = ns.Modern.check(box)
 for _, one in ipairs({ { true, true, "b08a68" }, { true, false, "465055" }, { false, true, "1c2428" }, { false, false, "1c2428" } }) do check(one[1], one[2]); same(hex(ground(box).tint), one[3], "the box of a setting") end; box:Hide()
@@ -151,22 +151,20 @@ local function shown(b, tint) for _, kid in ipairs(b.kids) do if kid.kind == "Te
 local chosen, other = button("Résumé"), button("Butin"); assert(shown(chosen, "b08a68") and shown(chosen, "1d3a40"), "the open tab is underlined"); assert(not shown(other, "b08a68") and shown(other, "14191b") and shown(other, "465055"), "a plate behind a closed one")
 assert(shown(row("Zul'Farrak"), "131719") and not shown(row("Tanaris"), "131719"), "light under the mouse, not on the chosen row")
 local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, "readable on a map"); flag:Hide()
-local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); ns.Modern.ribbon(panel, 46); same(#panel.kids, 0); panel:Hide()
--- Forever: stone over the flat ground, and a ribbon where there is one
-panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); ns.Forever.ribbon(panel, 46); same(#panel.kids, 3); panel:Hide()
+local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
+-- Forever: stone over the flat ground
+panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); panel:Hide()
 
--- The result of a farm in both themes: where its first line stands; in Forever on brown stone and a ribbon that ends above the amounts
-for theme, look in pairs({ forever = { 1, 2 }, modern = { 9, 0 } }) do
+-- The result of a farm in both themes: its first line in the picture of the place, over the amounts; in Forever on brown stone
+for _, theme in ipairs({ "forever", "modern" }) do
     MurgoldDB.theme = theme; T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1)
-    local box, ribbons, stone = C.box(MurgoldResult), 0, nil
+    local box, stone = C.box(MurgoldResult), nil
     local line, amount = C.box(select(3, C.find(run.place, 1, MurgoldResult))), C.box(select(3, C.find("Or .*", 1, MurgoldResult)))
-    same(line[2] + line[4] / 2 - box[2], 24 + look[1], theme)
+    assert(line[2] > box[2] + 20 and line[2] + line[4] < box[2] + 64 and amount[2] > box[2] + 64, theme)
     for _, kid in ipairs(MurgoldResult.kids) do
-        if kid.kind == "Texture" and kid.atlas and kid.atlas:find("Ribbon") then
-            ribbons = ribbons + 1; local band = C.box(kid); assert(band[2] < line[2] and band[2] + band[4] > line[2] + line[4] and band[2] + band[4] < amount[2], "behind the first line only")
-        elseif kid.kind == "Texture" and tostring(kid.file):find("Rock") then stone = kid end
+        if kid.kind == "Texture" and tostring(kid.file):find("Rock") then stone = kid end
     end
-    same(ribbons, look[2], theme); same(stone ~= nil, theme == "forever")
+    same(stone ~= nil, theme == "forever")
     if stone then local ground = C.box(stone); same(ground[3], box[3] - 4); same(ground[4], box[4] - 4); assert(stone.tint[1] > stone.tint[2] and stone.tint[2] > stone.tint[3], "brown") end
 end
 
@@ -209,8 +207,21 @@ for _, theme in ipairs({ "forever", "modern" }) do
     squares[1].scripts.OnMouseDown(squares[1]); same(squares[1].kids[2].atlas, theme == "forever" and "common-button-square-gray-down" or nil, "pressed"); squares[1].scripts.OnMouseUp(squares[1])
     squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
 end
+-- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
+-- A closed tab is lower than the open one, and so is its text
+do
+    local function high(name) local text = select(3, C.find(name)); return C.box(text)[2] - C.box(text.parent)[2] end
+    local open, closed = high("Résumé"), high("Butin"); same(closed - open, 3); C.press("Butin"); same(high("Butin"), open); same(high("Résumé"), closed); C.press("Résumé"); same(high("Résumé"), open)
+end
+-- The bold of the chosen name goes with the choice, and the other one gets its shadow back
+C.wait(1); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu")))); C.press("Par lieu"); assert(T.picked(select(3, C.find("Par lieu"))) and not T.picked(select(3, C.find("Par date")))); C.wait(1); C.press("Par date"); assert(T.picked(select(3, C.find("Par date"))) and not T.picked(select(3, C.find("Par lieu"))))
+for _, name in ipairs({ "Résumé", "Butin" }) do
+    local b = select(3, C.find(name)).parent; local ground, art; for _, w in ipairs(b.kids) do if w.color and w.sub == -1 then ground = w elseif tostring(w.atlas):find("Options_Tab") then art = art or w end end
+    assert(ground.color[4] >= .8 and ground.layer == art.layer, name); local g, t = C.box(ground), C.box(b); assert(g[1] > t[1] and g[1] + g[3] < t[1] + t[3] and g[4] > 15, name)
+end
 -- The edges of a button in Forever are never wider than the button
-MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms"); local cut = 0
+MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Réglages"); MurgoldDB.theme = nil; T.ns().State.set("ask", true); local cut = 0
 C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
 -- One that cannot be drawn: its name is there and opens its page
 do

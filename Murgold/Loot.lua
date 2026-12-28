@@ -14,6 +14,7 @@ local run, clock -- the run in progress, and the function that tells its seconds
 local window -- last loot window: { open, closed, key, guid, coin, part }
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
+local rolls = {} -- the rolls that the farm in progress saw, as in pending: nobody sees the window of a corpse that a groupmate opened. A lost one stays: the game does not tell
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
@@ -46,9 +47,18 @@ end
 
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
+    local seen, twins = #pending, {}
+    for _, roll in ipairs(not to and rolls or {}) do
+        local over, twin = GetTime() - roll.t > ROLL_WAIT, nil -- what a window showed is one of the rolls, not one more
+        for i = 1, over and 0 or seen do
+            local wait = pending[i]
+            if not twin and wait.id == roll.id and wait.key ~= "bag" and not twins[wait] and GetTime() - wait.t <= ROLL_WAIT then twin = wait end
+        end
+        if twin then twins[twin] = true elseif not over then pending[#pending + 1] = roll end
+    end
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
+    window, pending, early, rolls, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, nil, nil
     gold = plain(GetMoney())
 end
 
@@ -202,10 +212,14 @@ local function onLoot(text)
             return add(key, guid, item, n, old)
         end
     end
+    local rolled = count - claim(rolls, id, count, function() end)
     local rest = run and claim(pending, id, count, received()) or count
     -- Only what is rolled for, uncommon or better: cloth left on a corpse of that farm is not the cloth of the next one.
     while late[1] and GetTime() - late[1].t > ROLL_WAIT do table.remove(late, 1) end
+    local own = math.min(rest, rolled) -- this farm saw a roll for it: not for an older one that waits for the same item
+    rest = rest - own
     for i = Read.common(link) and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
+    rest = rest + own
     if run and rest > 0 then early[#early + 1] = { at = received()("other", nil, rest), id = id, count = rest, t = GetTime() } end
 end
 
@@ -255,6 +269,10 @@ function on.LOOT_OPENED(_, fromItem)
     for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
 end
 function on.LOOT_CLOSED() if window then window.open, window.closed = false, GetTime() end end
+function on.START_LOOT_ROLL(roll)
+    local link, _, _, count = plain(GetLootRollItemLink(roll)), GetLootRollItemInfo(roll)
+    if run and link then rolls[#rolls + 1] = { id = Read.itemID(link), key = "other", t = GetTime(), window = {}, left = plain(count) or 1 } end
+end
 on.CHAT_MSG_LOOT = onLoot
 on.CHAT_MSG_MONEY = onMoneyLine
 on.PLAYER_MONEY = onGold
