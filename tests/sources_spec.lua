@@ -16,6 +16,12 @@ C_Item.GetItemInfo = function(item) local g = goods[idof(item)]; if g and not g.
 
 -- Each addon with its prices by id. asked: how many questions it had
 local asked, prices = {}, {}
+-- Auctioneer knows its prices from the first loading screen on, not at PLAYER_LOGIN
+local ready, fire = false, C.fire
+C.fire = function(name, ...)
+    if name == "ADDON_LOADED" then ready = false elseif name == "PLAYER_ENTERING_WORLD" then ready = true end
+    return fire(name, ...)
+end
 local function answer(name, item)
     asked[name] = (asked[name] or 0) + 1
     return prices[name][idof(item)]
@@ -23,7 +29,7 @@ end
 local MAKE = {
     Auctionator = function() Auctionator = { API = { v1 = { GetAuctionPriceByItemLink = function(_, item) return answer("Auctionator", item) end, GetAuctionPriceByItemID = function(_, id) return answer("Auctionator", id) end, GetAuctionAgeByItemLink = function() return 2 end } } } end,
     TradeSkillMaster = function() TSM_API = { ToItemString = function(item) assert(type(item) == "string"); return idof(item) ~= 30 and "i:" .. idof(item) or nil end, GetCustomPriceValue = function(source, text) assert(source == "DBMinBuyout"); return answer("TradeSkillMaster", tostring(text):gsub("^i:", "")) end } end,
-    ["Auc-Advanced"] = function() AucAdvanced = { API = { GetMarketValue = function() error("not this one") end }, GetModule = function(name) return name == "Simple" and { GetPrice = function(item) assert(type(item) == "string"); return 1e6, 2e6, 3e6, 4e6, answer("Auc-Advanced", item) or 0 end } or nil end } end,
+    ["Auc-Advanced"] = function() AucAdvanced = { API = { GetMarketValue = function() error("not this one") end }, GetModule = function(name) return name == "Simple" and { GetPrice = function(item) assert(type(item) == "string"); if not ready then return end; return 1e6, 2e6, 3e6, 4e6, answer("Auc-Advanced", item) or 0 end } or nil end } end,
     ForeverProfiteer = function() ForeverProfiteer = { Market = { Current = function(id) assert(type(id) == "number"); return answer("ForeverProfiteer", id), 7, 3 * 86400 + 5 end } } end,
 }
 local GLOBAL = { Auctionator = "Auctionator", TradeSkillMaster = "TSM_API", ["Auc-Advanced"] = "AucAdvanced", ForeverProfiteer = "ForeverProfiteer" }
@@ -61,6 +67,9 @@ addons({ TradeSkillMaster = { [1] = 5 }, ForeverProfiteer = { [2] = 9 } }); logi
 -- TSM has its prices a moment after the login: what it told before stays. When it had told nothing yet, all is asked again with the next loot
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1); local ready = prices.TradeSkillMaster; prices.TradeSkillMaster = {}; reload(); same(told(run()), "tsm 5"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
 addons({ Auctionator = {}, TradeSkillMaster = {} }); login(); start(1); same(told(run()), "first -"); prices.TradeSkillMaster = ready; got(2); same(told(run()), "tsm 5 6"); stop()
+-- Auctioneer before Profiteer after a /reload too, and also when it has to take the farm of an addon that is gone
+addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(1, 2); prices["Auc-Advanced"], prices.ForeverProfiteer = { 5, 6 }, { 7, 8 }; reload(); same(told(run()), "auctioneer 5 6"); same(told(stop()), "auctioneer 5 6")
+addons({ Auctionator = { 3, 4 }, ["Auc-Advanced"] = { 5, 6 } }); login(); start(1, 2); same(told(run()), "first 3 4"); C.addons.Auctionator = nil; reload(); same(told(run()), "auctioneer 5 6"); stop()
 -- What it says at Stop is what counts, not what it said before
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2], prices.TradeSkillMaster[1] = 80, 9; same(told(stop()), "tsm 9 6"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "tsm 9 6", "a finished farm keeps its own")
 -- Nobody had a price until Stop: asked again there, about what can be sold

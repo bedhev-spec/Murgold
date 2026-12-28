@@ -200,7 +200,7 @@ end
 
 local events = CreateFrame("Frame")
 local on = {}
-function on.PLAYER_LOGIN() resume() end
+-- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
     appear(reload and MurgoldDB.last or nil)
