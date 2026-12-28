@@ -154,6 +154,7 @@ function State.delete()
     else
         Farms.delete(State.run)
         State.run, State.zone = Farms.newest(State.page), nil
+        turn(State.farms(State.page), function(one) return one == State.run end)
     end
     State.set("ask", false)
 end
