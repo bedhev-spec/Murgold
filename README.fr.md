@@ -52,7 +52,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
-- **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens.
+- **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens. Si l'addon que tu as choisi n'est pas chargé, Murgold n'en prend pas un autre : il utilise les prix du vendeur, et cette page te le dit.
 - **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm qui a des prix de l'hôtel des ventes. C'est allumé par défaut.
 - **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. C'est allumé par défaut.
 - **Montrer une image sur les plantes et les minerais** affiche une image au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut ; la FAQ explique l'effet sur la touche d'interaction du jeu.
