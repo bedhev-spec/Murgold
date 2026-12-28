@@ -72,7 +72,8 @@ local function arrive()
 end
 
 local function onWear()
-    if run then run.repair = run.repair + Wear.read() end
+    local cost = Wear.read() -- without a farm too: a repair is compared with it
+    if run then run.repair = run.repair + cost end
 end
 
 -- One kill can send both boss events. The same boss may die again in a new copy of the dungeon.
@@ -109,7 +110,7 @@ local function resume(last)
     Loot.follow(run, elapsed)
     look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
-    Wear.reset()
+    Wear.reset(player)
     onPlace() -- the check of the loading screen had no farm yet
 end
 
@@ -158,7 +159,7 @@ function Recorder.start()
     since = GetTime()
     Loot.follow(run, elapsed)
     look()
-    Wear.reset()
+    Wear.reset(player)
     walk()
     say(L("farm started, %1.", named(place)))
 end
