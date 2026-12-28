@@ -112,6 +112,15 @@ local secret = "Vous ramassez 1 Or"; hidden[secret] = true; fire("CHAT_MSG_MONEY
 fire("CHAT_MSG_MONEY", secret); money(-40); same(news(), "other-40", "a hidden line explains no loss")
 fire("CHAT_MSG_MONEY", "Jaina ramasse 5 Or"); money(5); same(news(), "other+5", "another player's line")
 
+-- Coin of a corpse with no line, or a line with another amount: the loot window explains it, after every other reason
+for _, name in ipairs({ "LOOT_READY", "LOOT_OPENED", "LOOT_SLOT_CLEARED", "LOOT_CLOSED" }) do fire(name); wait(1); money(41); same(news(), "loot+41", name); wait(5) end
+fire("LOOT_READY"); fire("CHAT_MSG_MONEY", "Vous ramassez 30 Cuivre"); money(41); same(news(), "loot+41", "the line gives another amount"); wait(5)
+fire("LOOT_READY"); wait(3); money(41); same(news(), "other+41", "a window that never closed explains nothing later")
+money(41); wait(1); fire("LOOT_READY"); same(news(), "other+41", "the corpse came after the gold"); wait(5)
+fire("LOOT_READY"); money(-41); same(news(), "other-41", "no loss"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(700); same(news(), "quest+700", "a quest keeps its gold"); wait(5)
+fire("LOOT_READY"); show(MERCHANT); money(80); same(news(), "merchant+80", "a vendor keeps its gold"); hide(MERCHANT); wait(5)
+
 -- A flight explains nothing from before it
 money(-90); wait(1); TakeTaxiNode(1); money(-110); same(news(), "flight-110 other-90"); wait(12)
 

@@ -10,7 +10,7 @@ local SLOW = 10 -- mail and flights are asked for first, then the server answers
 
 local changes, hints = {}, {} -- gold changes with no reason yet; amounts that were announced and not seen yet
 local place, left -- last window that moves gold, and when it closed
-local turnedIn, looted, flew = -100, -100, -100 -- a quest, a loot line with no readable amount, a flight
+local turnedIn, looted, flew, corpse = -100, -100, -100, -100 -- a quest, a loot line with no readable amount, a flight, a loot window
 local mine, theirs = 0, 0 -- gold offered in the trade window
 
 -- sale: what the auction house sold. all: every item was repaired at once.
@@ -54,7 +54,8 @@ local function infer(change)
     local reason = change.repairing and "repair"
         or amount > 0 and near(change, looted) and "loot"
         or change.t >= flew and near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
-        or change.place or amount < 0 and near(change, turnedIn) and "quest" or "other"
+        or change.place or amount < 0 and near(change, turnedIn) and "quest"
+        or change.corpse and "loot" or "other"
     if amount > 0 and (reason == "trainer" or reason == "flight") then reason = "other" end
     Reasons.book(reason, amount, change.at)
 end
@@ -77,7 +78,7 @@ end
 function Reasons.add(amount)
     local now = GetTime()
     local here = (not left or now - left <= WAIT) and place or nil
-    changes[#changes + 1] = { amount = amount, t = now, at = time(), place = here, repairing = amount < 0 and plain(InRepairMode()) }
+    changes[#changes + 1] = { amount = amount, t = now, at = time(), place = here, corpse = amount > 0 and now - corpse <= WAIT, repairing = amount < 0 and plain(InRepairMode()) }
     C_Timer.After(WAIT + 0.1, function() settle() end)
 end
 -- At logout nothing can wait.
@@ -137,6 +138,9 @@ function on.CHAT_MSG_MONEY(text)
     if hidden then looted = GetTime() end
     hint("loot", copper)
 end
+-- The coin line may be missing or give another amount. The last event counts: a loot window may never say that it closed.
+local function onCorpse() corpse = GetTime() end
+on.LOOT_READY, on.LOOT_OPENED, on.LOOT_SLOT_CLEARED, on.LOOT_CLOSED = onCorpse, onCorpse, onCorpse, onCorpse
 local function onOffer() mine, theirs = plain(GetPlayerTradeMoney()) or 0, plain(GetTargetTradeMoney()) or 0 end
 function on.TRADE_SHOW() mine, theirs = 0, 0 end
 on.PLAYER_TRADE_MONEY, on.TRADE_MONEY_CHANGED = onOffer, onOffer
