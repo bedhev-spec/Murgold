@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Murgold
 ## Version: 0.2.0
 ## Notes: Records your farms: estimated gold at AH prices, and gold at vendor.
