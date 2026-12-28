@@ -81,6 +81,18 @@ end
 -- A farm that starts or stops outside the window, then a click before the next drawing: the click counts
 for _, page in ipairs({ { "Sessions", "ses" }, { "Mon or", "gold" }, { "Ennemis", "mobs" }, { "Donjons", "places" } }) do open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press(page[1]); C.wait(3); same(State.page, page[2]); SlashCmdList.MURGOLD("rec") end
 open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press("Gamma"); C.wait(3); same(State.run.place, "Gamma"); same(on(), 1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); State.farm(ns.Recorder.current()); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Butin"); C.wait(3); same(State.tab, "loot")
+-- The same for a section, a session, a column of the enemies, all characters and the result panel; a graph of the farm before does not become one of the new farm
+do
+    local function begin(page) open(runs()); C.press(page); C.wait(2); SlashCmdList.MURGOLD("rec") end
+    begin("Tous les farms"); fold("Dernière heure"); C.wait(3); assert(State.closed("hour"), "folded"); SlashCmdList.MURGOLD("rec")
+    begin("Sessions"); State.set("ses", ns.Purse.current()); C.wait(3); same(State.page, "ses"); SlashCmdList.MURGOLD("rec")
+    begin("Ennemis"); State.order("mobSort", "name", false); C.wait(3); same(State.page, "mobs"); same(State.mobSort, "name"); SlashCmdList.MURGOLD("rec"); State.order("mobSort", "gold", false)
+    begin("Sessions"); MurgoldDB.sessions[1] = { rules = 1, guid = "Player-2", who = "Thrall", start = T.start - 100, stop = T.start, from = 0, to = 0, gold = {}, days = {} }; State.everyone(true); C.wait(3); same(State.page, "ses"); same(State.all, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.everyone(false)
+    begin("Tous les farms"); State.farm(MurgoldDB.runs[1]); C.wait(3); same(State.run, MurgoldDB.runs[1]); same(on(), 1); SlashCmdList.MURGOLD("rec")
+    begin("Tous les farms"); State.grow("gold"); same(State.big, false); same(State.run, ns.Recorder.current()); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3)
+end
+-- The second click of a double click on "Annuler" chooses no line under it
+open(runs()); C.press("Tous les farms"); State.farm(MurgoldDB.runs[1]); C.wait(1); State.set("ask", true); do local x, y = C.find("Annuler"); C.click(x, y); same(State.ask, false); C.click(x, y); same(State.run, MurgoldDB.runs[1]) end C.wait(1)
 -- A farm dropped without loot: the section of the one that is shown then opens
 open(runs()); C.press("Tous les farms"); fold("Récent"); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(State.closed("recent")); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.run.place, "Delta"); same(on(), 1)
 -- Closed and opened again after a search: on the page of the chosen one, for farms, sessions and dungeons

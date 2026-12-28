@@ -99,7 +99,16 @@ local function bring(one)
 end
 local hid = -1
 local function moved() hid = GetTime() end
+-- Before a choice: a farm that started or stopped just now must not undo it at the next drawing. A page without farms stays.
+-- Returns true when the page shows another farm than the one the player clicked on.
+local function follow()
+    local page, at, run = State.page, State.at, State.run
+    State.follow()
+    if State.farming(page) then return State.run ~= run end
+    State.page, State.at = page, at
+end
 function State.fold(key)
+    follow()
     closed()[key] = not closed()[key] or nil
     local pages = State.sections()
     State.at = Sections.find(pages, key) or 1 -- it may have been open over several pages
@@ -125,7 +134,7 @@ local function toFarm()
 end
 -- Shows a farm, whatever was open.
 function State.farm(run)
-    State.follow()
+    follow()
     State.run, State.big, State.ask = run, false, false
     toFarm()
     State.changed()
@@ -133,7 +142,9 @@ end
 
 -- Everything the player chooses goes through here.
 function State.set(field, value)
-    if field ~= "ask" then State.follow() end -- a farm that started or stopped just now must not undo this choice at the next drawing
+    if field == "ask" then
+        if not value then moved() end -- a row is under the buttons of the question
+    elseif follow() and field == "big" then value = false end
     State[field] = value
     if field == "page" then
         State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
@@ -221,7 +232,6 @@ function State.delete()
         State.run, State.zone = Finder.farms(Farms.list(kind, "date"), State.find[State.page])[1] or Farms.newest(kind), nil
         reveal(State.run)
     end
-    moved() -- a row is under the button of the question
     State.set("ask", false)
 end
 

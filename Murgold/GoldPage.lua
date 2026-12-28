@@ -23,7 +23,7 @@ local PICTURES = {
 local page, canvas
 local bars = false -- the graph: earned and spent, in place of the gold
 
--- The period the player chose; an unknown one, from another version, is the first choice.
+-- The period the player chose; an unknown one, from another version, is the month.
 local function period()
     for _, one in ipairs(History.PERIODS) do if one[1] == MurgoldDB.period then return one[1] end end
     return "month"
@@ -140,7 +140,8 @@ local function paint(c)
     local step = math.min(ROW, math.floor(ROWS / math.max(#came, #went, 1)))
     reasons(c, LEFT, L("Where it comes from"), came, Purse.sum(of.earned), "gain", top, step)
     reasons(c, LEFT + CARD + GAP, L("Where it goes"), went, Purse.sum(of.spent), "loss", top, step)
-    ns.Skin.try(farms, c, ses.guid, History.since(span) - 43200) -- also farms older than the first session. A damaged one must not keep the graph away
+    local day = date("*t", History.since(span))
+    ns.Skin.try(farms, c, ses.guid, time({ year = day.year, month = day.month, day = day.day, hour = 0 })) -- also farms older than the first session. A damaged one must not keep the graph away
     graph(c, of, known, not ses.guid, span)
 end
 

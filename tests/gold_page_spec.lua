@@ -53,6 +53,10 @@ do
     local x, week = C.find("Aujourd'hui"), C.find("7 j"); assert(x < week, "before the other ones"); C.press("Aujourd'hui"); same(MurgoldDB.period, "today"); assert(T.picked(select(3, C.find("Aujourd'hui"))))
     assert(has("Or au départ · " .. C.plain(ns.Text.day(now)):gsub("%p", "%%%0")) and has("50g 00s") and has("%+60g 00s") and has("%-10g 00s") and has("%+50g 00s") and has("100g 00s"), table.concat(C.texts(), "|")); assert(has("Durotar") and not has("Uldaman"), "the farms of today"); assert(not has("Du .* à aujourd'hui") and not has("Enregistré depuis .*") and has(C.plain(ns.Text.date(now)):gsub("%p", "%%%0")))
     C.press("7 j"); assert(has("30g 00s") and has("%+80g 00s") and has("Uldaman")); C.press("Aujourd'hui"); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
+    -- The best farms begin at midnight, also on the days when the clock changes
+    local best, asked, from = ns.Best.of, nil, ns.History.since; ns.Best.of = function(guid, since) asked = since; return best(guid, since) end
+    for _, day in ipairs({ { 2026, 3, 29 }, { 2026, 10, 25 }, { 2026, 11, 1 }, { 2026, 7, 14 } }) do ns.History.since = function() return time({ year = day[1], month = day[2], day = day[3], hour = 12 }) end; asked = nil; ns.Window.draw(); same(date("%Y-%m-%d %H:%M", asked), ("%d-%02d-%02d 00:00"):format(day[1], day[2], day[3])) end
+    ns.Best.of, ns.History.since = best, from
     start({ session(ME, noon - 2 * HOUR, 700000, { quest = 300000 }, {}) }); C.press("Aujourd'hui"); assert(has("70g 00s") and has("%+30g 00s"), "the first gold that is known"); C.press("30 j"); assert(has("70g 00s")); same(errors, 0)
     C.clock = clock; now = time(); start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
 end
