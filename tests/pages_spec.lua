@@ -190,4 +190,13 @@ end
 MurgoldDB.runs = {}; for i = 1, 10 do MurgoldDB.runs[i] = farm(i, "G" .. i, "world", 100 - i * 5, 3600, coin) end
 ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("page", "all"); ns.State.order("sort", "date", false); press("›"); same(listed(), "G2 G1"); press("G1"); C.wait(1); bin(); press("Supprimer"); same(ns.State.run.place, "G10"); same(listed(), "G10 G9 G8 G7 G6 G5 G4 G3")
 
+-- A click area that is not drawn any more holds nothing: a deleted farm leaves the memory
+do
+    local state, areas, held = T.ns().State, 0, 0
+    MurgoldDB.runs = {}; for i = 1, 12 do MurgoldDB.runs[i] = T.farm(i, "Zul'Farrak", "party", i, 1800, { map = 209 }) end; T.ns().Run.changed(MurgoldDB.runs[1])
+    for _, page in ipairs({ "gold", "places", "mobs", "ses", "world", "party", "gold", "opts" }) do state.set("page", page) end
+    for _, w in ipairs(C.frames) do if w.show and w.scripts.OnClick and not w.shown then areas = areas + 1; if w.click or w.pressed then held = held + 1 end end end
+    assert(areas > 0, "no area found"); same(held, 0)
+end
+
 print("ok")
