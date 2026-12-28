@@ -71,7 +71,7 @@ local function close(done)
     local earned, spent = Purse.totals(done)
     earned, spent = sum(earned), sum(spent)
     MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
-    Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(done.stop - done.start), money(earned), money(spent)))
+    Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(Purse.length(done)), money(earned), money(spent)))
 end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: the session waits for it in memory, and in MurgoldDB.unknown during a /reload.
