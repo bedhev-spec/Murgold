@@ -40,7 +40,7 @@ function Compare.guess(item, enchanter)
     g.mean, g.all, g.less, g.more, g.sure = math.floor(sum / chances + .5), all, less, more, count == 1
     g.odds = wins == 0 and 0 or wins == chances and 100 or math.max(5, math.min(95, math.floor(wins / chances * 20 + .5) * 5))
     if g.mean >= sale * WORTH then
-        if unsure then g.note = "unsure" elseif enchanter or not item.unsellable then g.best = "de" else g.note = "bound" end
+        if not enchanter and item.unsellable then g.note = "bound" elseif unsure then g.note = "unsure" else g.best = "de" end
     elseif g.mean > sale then
         g.note = "close"
     end

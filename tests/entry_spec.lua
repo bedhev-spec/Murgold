@@ -92,6 +92,9 @@ end
 -- An error with the picture is told, and the question is there all the same
 fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; C.press("Start farm"); assert(ns.Recorder.current())
 
+-- An error in its first drawing: nothing is left half drawn
+fresh(); ns.Text.place = function() error("x") end; into(); pcall(C.wait, 2); assert(not has("Start farm") and not has("Non merci"))
+
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()
 C.press("Non merci"); same(MurgoldDB.bar[3], 100); outside(); into(); C.wait(2); same(box()[1], 40); same(box()[2], 30)

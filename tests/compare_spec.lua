@@ -107,6 +107,7 @@ same(guess({ de = MANY }).sure, false); local two = guess({ de = { 50, 1, DUST, 
 for note, de in pairs({ price = { 80, 1, DUST, 1000, 20, 1, ESSENCE, 0 }, unknown = {} }) do local g = guess({ vendor = 5, ah = 100, de = de }); same(g.note, note); same(g.best, "ah"); same(g.mean, nil) end
 -- A crystal that is not proven: its value is told, but never as the best; a crystal once in 200 times does not count
 for sale, want in pairs({ [100] = "vendor unsure", [900] = "vendor close", [950] = "vendor" }) do local g = guess({ vendor = sale, de = { 100, 1, ns.Chances.NEXUS, 1000 } }); same(g.best .. (g.note and " " .. g.note or ""), want, sale); same(g.mean, 950) end
+same(guess({ de = { 99.5, 1, SHARD, 1000, .5, 1, ns.Chances.NEXUS, 1000 } }).best, "de", "a blue with a rare crystal"); same(guess({ vendor = 100, unsellable = true, de = { 100, 1, ns.Chances.NEXUS, 1000 } }, false).note, "bound", "the first reason")
 -- Without Enchanting a bound item cannot be sent to who has it: said only when it would have been better
 for sale, want in pairs({ [100] = "vendor bound", [900] = "vendor close", [950] = "vendor" }) do local g = guess({ vendor = sale, unsellable = true, de = ONE }, false); same(g.best .. (g.note and " " .. g.note or ""), want, sale); same(g.mean, 950, "its value all the same") end
 same(guess({ vendor = 100, de = ONE }, false).best, "de", "one that can be sent"); same(guess({ vendor = 100, unsellable = true, de = ONE }).best, "de", "bound, with Enchanting")
