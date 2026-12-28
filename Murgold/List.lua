@@ -115,7 +115,7 @@ local DUNGEONS = { lost = L("No dungeon found."), none = L("No dungeons. Finish 
 DUNGEONS.all = State.places
 function DUNGEONS.row(one)
     local usual, tint = one.usual, one.few and "muted" or "body"
-    return one.key == State.place, false, one.place, (one.grouped and L("In a group") or L("Solo")) .. (usual and " · " .. L("%1 usually", Text.duration(usual.seconds)) or "") .. (one.few and " · " .. L("too few farms") or ""),
+    return one.key == State.place, false, one.place, (one.grouped and L("In a group") or L("Solo")) .. (usual and " · " .. L("%1 usually", Text.duration(usual.seconds)) or "") .. (one.few and (usual or #one.farms < Dungeons.ENOUGH) and " · " .. L("too few farms") or ""),
         { { #one.farms, tint }, { usual and money(usual.gold) or "—", tint }, { usual and money(usual.rate) or "—", tint } }, function() State.set("place", one.key) end
 end
 

@@ -4,7 +4,7 @@ local Run, Farms, Finds, Sources, L = ns.Run, ns.Farms, ns.Finds, ns.Sources, ns
 local Dungeons = {}
 ns.Dungeons = Dungeons
 
-local ENOUGH = 3 -- farms, before one place can be compared with another
+Dungeons.ENOUGH = 3 -- farms, before one place can be compared with another
 
 -- By key (Run.spot): { key, place, grouped, farms = all of them, counted = those that count, both the newest first, usual = Run.typical or nil,
 -- few, since = the start of the first one, people = how many characters made the usual }. The farm in progress is not there: its prices are fixed at its end.
@@ -23,7 +23,7 @@ local all = Farms.kept(function()
         end
     end
     for _, one in pairs(by) do
-        one.usual, one.few, one.people = Run.typical(one.counted, kind), #one.counted < ENOUGH, 0
+        one.usual, one.few, one.people = Run.typical(one.counted, kind), #one.counted < Dungeons.ENOUGH, 0
         local seen = {}
         for i = 1, one.usual and one.usual.count or 0 do
             local guid = one.counted[i].guid
