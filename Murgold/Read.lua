@@ -88,6 +88,15 @@ function Read.icon(link)
     return ok and plain(file) or 134400
 end
 
+-- Name and picture of a spell. The name is never empty, and the picture is the game's question mark when it has none.
+function Read.spell(id)
+    local ok, name, icon = pcall(function()
+        local info = C_Spell.GetSpellInfo(id)
+        return plain(info.name), plain(info.iconID)
+    end)
+    return ok and type(name) == "string" and name ~= "" and name or ns.L("Spell #%1", id), ok and icon or 134400
+end
+
 -- The colour of its quality, "1eff00". A link names the quality, "|cnIQ2:", or holds the colour itself, "|cff1eff00".
 function Read.tint(link)
     local quality = ITEM_QUALITY_COLORS[tonumber(link:match("^|cnIQ(%d+):"))]

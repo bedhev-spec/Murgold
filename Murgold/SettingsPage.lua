@@ -27,14 +27,16 @@ local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entr
     { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local SECTIONS = {
     { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
-    { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") } },
+    { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
+        { name = L("Note my buffs during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
     GAME,
 }
 local SHORTCUTS = {
     { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
     { L("Minimap button"), { L("Click"), L("Opens the window") }, { L("Shift+click"), L("Starts or stops a farm") }, { L("Drag"), L("Moves it") } },
 }
-local page, version, side, reload, refused
+local page, view, version, side, reload, refused
+local HIGH = 504 -- of the cards that show; the rest scrolls
 
 local function choose(one, value)
     MurgoldDB[one.field], refused = value, false
@@ -100,13 +102,15 @@ function SettingsPage.build(frame)
     title:SetText(L("Settings"))
     version = Skin.label(frame, 14, "caption")
     version:SetPoint("LEFT", title, "RIGHT", 14, -2)
+    view = Controls.scroll(frame, WIDTH, HIGH)
+    view:SetPoint("TOPLEFT", 20, -72)
     local last
     for _, section in ipairs(SECTIONS) do
-        section.frame = CreateFrame("Frame", nil, frame)
-        section.frame:SetAllPoints(frame)
+        section.frame = CreateFrame("Frame", nil, view.child)
+        section.frame:SetAllPoints(view.child)
         local band = CreateFrame("Frame", nil, section.frame)
         band:SetSize(WIDTH, 22)
-        if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -12) else band:SetPoint("TOPLEFT", 20, -76) end
+        if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -12) else band:SetPoint("TOPLEFT", 0, -4) end
         Skin.art.section(band)
         label(band, 13, "section", 9, 11):SetText(section[1])
         last = band
@@ -150,6 +154,18 @@ local function drawCard(one, usable, about, strong, tint)
     Skin.dress(card.title, 14, usable and "option" or "muted")
 end
 
+-- The height of the sections that show, with the room below the last card.
+local function height()
+    local tall = 4
+    for index, section in ipairs(SECTIONS) do
+        if section.frame:IsShown() then
+            tall = tall + 22 + (index > 1 and 12 or 0)
+            for i = 2, #section do tall = tall + 8 + section[i].card:GetHeight() end
+        end
+    end
+    return tall + 12
+end
+
 local function shortcuts(c)
     local at = Skin.art.page
     c:text(L("Shortcuts"), 0, at.name, 20, "page")
@@ -169,11 +185,13 @@ end
 
 function SettingsPage.draw()
     local on = State.page == "opts"
+    if on and not page:IsShown() then view:Top() end -- opened: from its top. A click on a card does not move it
     page:SetShown(on)
     if not on then return end
     if MurgoldDB.nodes then Nodes.sync() end -- what Blackthornes_Farmer does may have changed: the page says what is true now
     version:SetText("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"))
     GAME.frame:SetShown(not Read.gamepad()) -- with a gamepad the question is never asked and the picture never shown
+    view:Fit(height())
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]

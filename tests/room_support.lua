@@ -5,6 +5,7 @@ local C, world, farm, HOUR = T.C, T.world, T.farm, T.HOUR
 C.letters = dofile("tests/letters.lua")
 local ns, L
 local ME = "Jaina Elm" -- names are short here: a long one is cut, on purpose
+C_Spell = { GetSpellInfo = function(id) return { name = "Élixir de la mangouste", iconID = 135000 + id } end }
 function GetUnitName() return ME end
 
 -- French as it was before the other languages: a little cut in Forever with some amounts, and it does not change.
@@ -149,11 +150,32 @@ local function tour(language, theme)
         press("Dungeons"); see("vendor, dungeons"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("vendor, dungeon " .. one.key) end; press("Farm by farm"); see("vendor, farm by farm"); press("Enemies"); see("vendor, enemies"); ns.State.set("mob", 5677); see("vendor, enemy, few"); ns.State.set("mob", 8127); see("vendor, enemy"); press("My gold"); see("vendor, gold"); press("Sessions"); see("vendor, sessions")
         C.addons.Auctionator = true; C.wait(1)
     end
+    do -- the buffs: 12 on a farm, and a dungeon with each answer, hours and 20 farms
+        local runs, list, twelve = MurgoldDB.runs, {}, {}
+        for i = 1, 12 do twelve[i] = { id = i, t = 7000 } end
+        for i = 1, 20 do
+            local slow, buffs = i > 10, {}
+            buffs[1] = { id = slow and 2 or 1, t = 7500 }
+            if i % 10 < 5 then buffs[2] = { id = 3, t = 7500 } end
+            if i < 3 then buffs[#buffs + 1] = { id = 3 + i, t = 7500 } end
+            list[i] = keep(80 + i, 60 - i, { buffs = buffs, boss = {} })
+            list[i].seconds = slow and 7800 or 7200
+        end
+        MurgoldDB.runs = list; ns.Run.changed({}); press("Dungeons"); ns.State.set("place", ns.Run.spot(list[1]))
+        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); see("dungeon, buffs")
+        list[1].buffs = twelve; ns.Run.changed({}); ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, 12 buffs")
+        local pictures, words = {}, select(3, C.find(L("Buffs")))
+        C.each(function(w) if w.show and tostring(w.link):find("^spell:") then pictures[#pictures + 1] = C.box(w) end end, MurgoldWindow)
+        local frame = C.box(words.parent)
+        assert(#pictures == 12, tag .. "12 pictures"); for _, b in ipairs(pictures) do assert(b[1] + b[3] <= frame[1] + frame[3], tag .. "the pictures of the buffs are wider than the card") end
+        MurgoldDB.runs = runs; ns.Run.changed({}); ns.State.farm(runs[1])
+    end
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
     for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end
     local last = select(3, C.find("Profiteer", 1, MurgoldWindow)).parent; local card, button = C.box(last.parent), C.box(last); assert(button[1] + button[3] + 14 <= card[1] + card[3], tag .. "the choices of the prices are wider than their card")
     do local low = select(3, C.find(L("Show a picture over herbs and ore"))).parent; local body; low, body = C.box(low), C.box(low.parent); assert(low[2] + low[4] + 12 <= body[2] + body[4], tag .. "the settings go under the bottom line") end
+    do local view = C.box(select(3, C.find(L("Show a picture over herbs and ore"))).parent.parent.parent.parent); local whole = C.box(MurgoldWindow); assert(view[2] + view[4] <= whole[2] + whole[4] - 36, tag .. "the cards that scroll go under the bottom line") end
     AucAdvanced, C.addons["Auc-Advanced"] = { GetModule = function() return { GetPrice = function() return nil, nil, nil, nil, 5000 end } end }, true; C.press("Auctioneer"); see("settings, Auctioneer"); MurgoldDB.runs[8].source = "auctioneer"; ns.State.farm(MurgoldDB.runs[8]); see("farm, Auctioneer")
     C.wait(5); SlashCmdList.MURGOLD("rec"); local own = ns.Recorder.current(); own.source = "auctioneer"; ns.State.farm(own); see("farm in progress, Auctioneer"); C.wait(5); SlashCmdList.MURGOLD("rec"); AucAdvanced, C.addons["Auc-Advanced"], MurgoldDB.prices, MurgoldDB.runs[8].source = nil, nil, nil, nil
 

@@ -36,7 +36,7 @@ local low = T.at(MINI)[2]; assert(not has("Recharger")); pick("Forever"); assert
 pick("Forever"); assert(has(HINT) and not has(REFUSED), "chosen again"); C.press("Recharger"); assert(has(REFUSED)); combat = false; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "the fight is over"); combat = true; ns.Window.draw(); assert(has(HINT) and not has(REFUSED), "another fight, no other click"); C.press("Recharger"); assert(has(REFUSED)); combat = false; C.press("Recharger"); same(reloads, 1)
 local hint, button = T.at(REFUSED), T.at("Recharger"); assert(button[1] > hint[1] + hint[3])
 local plate = C.box(select(3, C.find("Recharger")).parent); assert(plate[2] + plate[4] <= C.box(card(MINI))[2], "clear of the next card")
-local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "forever", "only its two names take a click"); same(reloads, 1); same(C.move(wide[1] + 20, wide[2] + 20), card("Thème").parent.parent, "and it stays dark under the mouse")
+local wide = C.box(card("Thème")); C.click(wide[1] + wide[3] - 20, wide[2] + 20); C.click(wide[1] + 20, wide[2] + 20); same(MurgoldDB.theme, "forever", "only its two names take a click"); same(reloads, 1); same(C.move(wide[1] + 20, wide[2] + 20), card("Thème").parent.parent.parent.parent, "and it stays dark under the mouse") -- the page, above the scroll view of the cards
 pick("Murgold"); assert(not has("Recharger") and not has(HINT) and not has(REFUSED))
 for _, old in ipairs({ "modern", "ancien" }) do MurgoldDB.theme = old; open(); assert(chosen("Murgold") and not has(HINT), "its name in older saves, or one that no longer exists"); same(MurgoldDB.theme, nil); same(ns.Skin.art, ns.Modern) end
 
@@ -57,17 +57,30 @@ assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/m
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))
 MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
 -- The last card of the page stays above the bottom line of the window
-local low, whole = C.box(card(PICTURE)), C.box(MurgoldWindow); assert(low[2] + low[4] <= whole[2] + whole[4] - 36)
+local function bottom() local view = card(PICTURE).parent.parent.parent; for _ = 1, 20 do view.scripts.OnMouseWheel(view, -1) end return view end
+local seen, low, whole = C.box(bottom()), C.box(card(PICTURE)), C.box(MurgoldWindow); assert(low[2] + low[4] <= seen[2] + seen[4] and seen[2] + seen[4] <= whole[2] + whole[4] - 36)
 
 -- The question at a dungeon: asked unless told not to
 assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not checked(QUIET)); open(); assert(not checked(QUIET))
 C.press(QUIET); same(MurgoldDB.quiet, nil); assert(checked(QUIET))
 -- The whole card takes the click, from its edge to its box
-local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
+bottom(); local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
 C.press(QUIET); same(MurgoldDB.quiet, nil); MurgoldDB.quiet = false; ns.Window.draw(); assert(checked(QUIET), "as the question reads it"); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Forever") and has(MINI) and not has("En jeu") and not has(QUIET) and not has(PICTURE), "gamepad: never asked")
 C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIET) and has(PICTURE))
+
+-- The buffs of a farm: noted unless told not to. The cards scroll, without a bar when they all fit
+local BUFFS = "Noter mes buffs pendant un farm"
+local function scrolling() local view = card(BUFFS).parent.parent.parent; for _, kid in ipairs(view.parent.kids) do if kid.kind == "Slider" then return view, kid end end end
+open(); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
+local view, bar = scrolling(); same(view.child.h, 598); same(bar.high, 94); assert(bar:IsShown()); same(view.offset or 0, 0)
+bottom(); same(view.offset, 94); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 94, "a click does not move it"); ns.Window.draw(); same(view.offset, 94)
+C.press("Tous les farms"); C.press("Réglages"); same(view.offset, 0, "opened from its top"); assert(not checked(BUFFS))
+open(); assert(not checked(BUFFS)); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
+view, bar = scrolling(); bottom()
+C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 436); same(view.offset, 0); assert(not bar:IsShown(), "it all fits: no bar")
+C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 598); assert(bar:IsShown())
 
 -- Nothing below it answers: a click on what the list has there changes nothing
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 0, 600), farm(2, "Zul'Farrak", "dungeon", 90, 600) }; C.press("Tous les farms"); local run, rx, ry = ns.State.run, C.find(ns.State.run == MurgoldDB.runs[1] and "Zul'Farrak" or "Tanaris")
