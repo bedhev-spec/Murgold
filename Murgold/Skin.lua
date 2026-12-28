@@ -129,6 +129,36 @@ function Skin.arrive(frame)
     frame.arrival:Play()
 end
 
+-- A frame comes up from below, or goes down and hides, as it fades. Without the animation it is only there, or gone, at once.
+local WAY, SECONDS = 28, .25
+function Skin.slide(frame, away)
+    local name = away and "leaving" or "coming"
+    if not frame[name] then
+        local group = frame:CreateAnimationGroup()
+        local function step(kind, order, seconds)
+            local one = group:CreateAnimation(kind)
+            one:SetOrder(order)
+            one:SetDuration(seconds)
+            return one
+        end
+        if not away then -- first, in no time: down and out of sight
+            step("Translation", 1, 0):SetOffset(0, -WAY)
+            local out = step("Alpha", 1, 0)
+            out:SetFromAlpha(0)
+            out:SetToAlpha(0)
+        end
+        local move, fade = step("Translation", 2, SECONDS), step("Alpha", 2, SECONDS)
+        move:SetOffset(0, away and -WAY or WAY)
+        move:SetSmoothing(away and "IN" or "OUT")
+        fade:SetFromAlpha(away and 1 or 0)
+        fade:SetToAlpha(away and 0 or 1)
+        if away then group:SetScript("OnFinished", function() frame:Hide() end) end
+        frame[name] = group
+    end
+    frame:Show()
+    frame[name]:Play()
+end
+
 -- A flat ground and a thin line, for a frame with BackdropTemplate.
 function Skin.backdrop(frame, ground, alpha, line)
     local g, l = Skin.rgb(ground), Skin.rgb(line)

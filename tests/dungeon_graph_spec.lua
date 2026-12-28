@@ -24,7 +24,7 @@ local ah, gain, white, thin = ns.Skin.color.ah, ns.Skin.color.gain, ns.Skin.colo
 local function is(w, color) return w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[3] == color[3] end
 local root, wide = MurgoldWindow, ns.Plot.WIDE.width
 local function edge() return C.box(select(3, C.find(".*erniers? farms?", 1, root)).parent)[1] + 14 end
-local function each(fn) C.each(function(w) local b = w.kind == "Texture" and w.color and w:IsVisible() and C.box(w); if b and b[1] >= edge() - 1 and b[1] < edge() + wide and b[2] > at("Farm par farm")[2] + 14 then fn(w, b) end end, root) end
+local function each(fn) C.each(function(w) local b = w.kind == "Texture" and w.color and w:IsVisible() and C.box(w); if b and b[1] >= edge() - 1 and b[1] < edge() + wide and b[2] > at("Farm par farm")[2] + 41 then fn(w, b) end end, root) end -- in the graph, not in the key over it
 local function read()
     local bars, lines = {}, {}
     each(function(w, b)
@@ -118,7 +118,7 @@ assert(has("Dernier") and has("Meilleur") and has("Les autres") and has("4 derni
 C.move(x(1000), plot[2] + 60); same(tooltip(), "Temps = 17 min | Dernier, " .. ns.Text.day(MurgoldDB.runs[4].start) .. " = " .. money(10000) .. " | Meilleur, " .. ns.Text.day(MurgoldDB.runs[2].start) .. " = " .. money(40000)); C.move(x(1510), plot[2] + 60); assert(tooltip():find("^Ukorz | ") and tooltip():find("= " .. money(20000), 1, true), tooltip()); C.move(x(3999), plot[2] + 60); assert(tooltip():find("^Boss | "), "a boss of a later moment stays inside")
 local badges = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.atlas):find("elite") and w:IsVisible() and C.box(w)[2] > at("Farm par farm")[2] and C.box(w)[1] < edge() + wide then badges = badges + 1; assert(C.box(w)[1] + C.box(w)[3] / 2 <= plot[1] + plot[3] + 1) end end, root); same(badges, 2)
 -- After the end of a farm its line has no dot
-local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 14 then n = n + 1 end end, root); return n end
+local function dots() local n = 0; C.each(function(w) if w.kind == "Texture" and w.w == 9 and w.h == 9 and w:IsVisible() and C.box(w)[1] >= edge() and C.box(w)[2] > at("Farm par farm")[2] + 41 then n = n + 1 end end, root); return n end
 for t, count in pairs({ [1000] = 2, [2500] = 1, [3500] = 0 }) do C.move(x(t), plot[2] + 60); same(dots(), count, t) end
 -- The legend names only what is drawn
 during({ { 1000, { 100, 1, 0, 10000 } } }); assert(has("Dernier farm") and has("Dernier") and not has("Meilleur") and not has("Les autres") and not has("L'autre")); C.move(plot[1] + 200, plot[2] + 60); assert(not tooltip():find("Meilleur"), tooltip())

@@ -154,15 +154,25 @@ function T:SetVertTile() end
 function T:SetDesaturated() end
 function T:SetSnapToPixelGrid(on) self.snap = on end
 function T:SetTexelSnappingBias(n) self.bias = n end
-local function group(w) w.anim = setmetatable({ plays = 0 }, metas.Anim); return w.anim end
+local function group(w) w.anim = setmetatable({ plays = 0, owner = w }, metas.Anim); return w.anim end
 T.CreateAnimationGroup = group
 local A = kinds.Anim
-function A:CreateAnimation(kind) self.fade = setmetatable({ kind = kind }, metas.Anim); return self.fade end
+function A:CreateAnimation(kind) assert(kind == "Alpha" or kind == "Translation"); local one = setmetatable({ kind = kind }, metas.Anim); if kind == "Alpha" then self.fade = one end; return one end
+function A:SetOrder(n) self.order = n end
+function A:SetOffset(x, y) self.offset = { x, y } end
+function A:SetSmoothing(way) assert(way == "IN" or way == "OUT") end
+function A:SetScript(name, fn) assert(name == "OnFinished"); self.finished = fn end
 function A:SetFromAlpha(a) self.from = a end
 function A:SetToAlpha(a) self.to = a end
 function A:SetDuration(seconds) self.seconds = seconds end
 function A:SetLooping(way) self.looping = way end
-function A:Play() self.playing, self.plays = true, self.plays + 1 end
+function A:Play()
+    self.playing, self.plays = true, self.plays + 1
+    local run = self.plays
+    if self.finished then C_Timer.After(self.fade.seconds, function() -- a frame that is hidden meanwhile stops it, and it never finishes
+        if self.playing and self.plays == run and self.owner:IsVisible() then self.playing = false; self.finished() end
+    end) end
+end
 function A:Stop() self.playing = false end
 function A:IsPlaying() return self.playing or false end
 
