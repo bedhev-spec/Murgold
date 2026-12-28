@@ -107,6 +107,9 @@ do
     MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 
+-- An error on the page before its list was ever drawn: the list opens and its choice counts
+start({}); ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0
+
 -- Nothing yet: a character of this minute
 start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Aucun farm de donjon sur cette période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Enregistré depuis le .*")); local hour = ns.Text.hour(MurgoldDB.open["Player-1"].start); assert(has(hour) and not C.find(hour, 2, select(3, C.find("Meilleurs farms")).parent), "the hour once"); C.press("Gagné et dépensé"); assert(has("Pas d'or gagné ni dépensé%.")); C.press("Or au fil du temps"); same(errors, 0)
 -- Its gold is not known, then it is 0

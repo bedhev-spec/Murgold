@@ -157,7 +157,7 @@ function List.draw()
         list = kind.all()
         count, pages = #list, math.max(1, math.ceil(#list / State.per()))
     end
-    State.at = math.min(State.at, pages)
+    State.at = math.max(1, math.min(State.at, pages))
     local order, switch = kind.order and State[kind.order], nil
     if side then
         switch = { { L("This character"), side == "mine", function() State.turn("mine") end }, { L("Other characters"), side == "others", function() State.turn("others") end } }

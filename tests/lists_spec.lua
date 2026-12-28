@@ -135,4 +135,10 @@ end
 -- Drawn again and again, folded, by place: nothing new is made
 do local function round() for _, page in ipairs({ "Tous les farms", "Monde ouvert", "Donjons", "Sessions" }) do C.press(page); if page ~= "Sessions" then C.wait(1); C.press("Par lieu"); C.wait(1); C.press("Par date") end end; State.fold("hour"); State.fold("hour"); C.wait(2) end; open(runs()); round(); round(); local made = C.made; for _ = 1, 4 do round() end; same(C.made, made) end
 same(#C.reported, 0)
+-- A line that cannot be drawn leaves both arrows as they were: the pages still end at the first one
+do
+    local runs = {}; for i = 1, 30 do runs[i] = farm(i, "Uldaman", "dungeon", 12 * (31 - i), 3600) end
+    open(runs); C.press("Tous les farms"); C.wait(1); C.press("›"); same(State.at, 2); runs[30].seconds = nil; ns.Run.changed(runs[30])
+    for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); C.reported = {}
+end
 print("ok")

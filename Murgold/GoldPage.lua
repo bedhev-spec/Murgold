@@ -193,6 +193,6 @@ function GoldPage.draw()
     page:SetShown(on)
     State.menu = on and State.menu or false -- a farm that starts leaves this page
     drop:SetShown(State.menu)
-    if on then canvas:draw(paint) end
+    if on then ns.Skin.try(canvas.draw, canvas, paint) end -- an error there must not keep the list away: its button already covers the page
     if State.menu then drop.canvas:draw(periodList) end
 end
