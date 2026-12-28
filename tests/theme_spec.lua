@@ -154,7 +154,7 @@ end
 do
     local quest, sales = "Quêtes", "Ventes marchand"; local of, page = ns.Purse.current(), ns.State.page; of.days[date("%Y%m%d", of.start)] = { earned = { quest = 500, merchant = 400 }, spent = {} }; C.press("Sessions"); C.wait(12); ns.Window.draw()
     local function left(name) return C.box(select(3, C.find(name)))[1] end
-    same(left(sales) - left(quest), 1); same(ns.Forever.lead(sales), 0); ns.State.set("page", page); C.wait(1); ns.Window.draw()
+    same(left(sales) - left(quest), 1); ns.Skin.use("forever"); ns.Window.draw(); same(left(sales) - left(quest), 0, "the font of the game"); ns.Skin.use(MurgoldDB.theme); ns.State.set("page", page); C.wait(1); ns.Window.draw()
 end
 -- Lines and grounds of the approved pictures
 local function painted(tint, w, h) local n = 0; C.each(function(t) if t.kind == "Texture" and t.color and hex(t.color) == tint then local b = C.box(t); if (not w or b[3] == w) and (not h or b[4] == h) then n = n + 1 end end end, MurgoldWindow); return n end

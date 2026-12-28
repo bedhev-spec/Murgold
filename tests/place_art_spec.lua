@@ -40,7 +40,7 @@ local function ruled(above, below, count)
     C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top then lines[#lines + 1] = b end end end, MurgoldWindow)
     same(#lines, count or 1, below); if lines[1] then local _, _, m = seen(); assert(lines[1][2] - low >= 2 and top - lines[1][2] >= 5, below); assert(math.abs(C.box(m)[2] + C.box(m)[4] - lines[1][2]) <= 1, "the picture ends there") end
 end
-ruled("par heure", "Or au cours du farm"); State.set("place", ns.Run.spot(monastery)); ruled("d'habitude", "%d farms? : trop peu.*"); open(unknown); ruled("par heure", "Or au cours du farm", 0); open(monastery)
+ruled("par heure", "Or au cours du farm"); State.set("place", ns.Run.spot(monastery)); ruled("via vendeur", "%d farms? : trop peu.*"); open(unknown); ruled("par heure", "Or au cours du farm", 0); open(monastery)
 -- The other tab: the same picture in the same place, only shorter
 C.press("Butin"); art, ground, mask = seen(); same(#art, 1); same(ground, nil); for i = 1, 4 do same(C.box(art[1])[i], box[i]) end; assert(C.box(mask)[4] < fade[4] and C.box(mask)[2] + C.box(mask)[4] <= at("Qui a rapporté")[2])
 

@@ -103,7 +103,7 @@ same(view.child.h, 14 * 50 + 1); local x, y = at("Objet 14", 2)[1], at("Objet 14
 ns.Window.draw(); same(at("Objet 1", 2)[2], last[2], "a new drawing keeps the place"); C.press(BACK); C.wait(1); MurgoldDB.runs[1].enchanter, MurgoldDB.runs[1].noAH = true, nil; MurgoldDB.runs[1].items = list; MurgoldDB.runs[1].ev = events(14); ns.Run.changed(MurgoldDB.runs[1]); ns.State.set("run", MurgoldDB.runs[1]); C.press(SEE); same(at("Objet 14", 2)[2], y, "another farm")
 
 -- Without Enchanting everything is shown: what can be sent keeps its advice, what is bound is sold, and the page says why
-load_({ enchanter = false }); C.press("Désenchantement"); same(lit("guess"), "~19s à 2g 85s"); same(beside("50s"), "50s | ~95s"); C.press(SEE); same(row("Heaume"), "Heaume | — | 50s | ~95s | Lié, et ce personnage n'a pas Enchantement"); C.press(BACK)
+load_({ enchanter = false }); C.press("Désenchantement"); same(lit("guess"), "~19s à 2g 85s"); same(beside("50s"), "50s | ~95s"); C.press(SEE); same(row("Heaume"), "Heaume | — | 50s | ~95s | Lié, et ce personnage n'est pas enchanteur"); C.press(BACK)
 -- Found twice: said beside the name, the amounts are those of one
 run = load_({ ev = { 60, 1, 1, 1, 90, 1, 1, 1 } }); C.press("Désenchantement"); assert(C.line("Robe × 2")); same(beside("10s"), "10s | ~19s à 2g 85s")
 
