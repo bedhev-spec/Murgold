@@ -59,6 +59,8 @@ local canvas = ns.Canvas.new(frame); local mark, icon
 canvas:draw(function(c) mark = c:record(5, 7) end); local b = C.box(mark); same(b[1], 15); same(b[2], 17)
 canvas:draw(function(c) icon = c:glyph("dot", 5, 7, 9, "record") end); assert(icon ~= mark and not icon.anim and not mark:IsShown() and not mark.anim:IsPlaying())
 canvas:draw(function(c) same(c:record(20, 7), mark); c:glyph("dot", 5, 7, 9, "record") end); same(mark.anim:IsPlaying(), true); same(mark.anim.plays, 2); same(C.box(mark)[1], 30)
+-- Drawn while nobody sees it: it starts when it is seen
+frame:Hide(); canvas:draw(function(c) c:record(20, 7) end); same(mark.anim.plays, 2); frame:Show(); same(mark.anim.plays, 3); same(mark.anim:IsPlaying(), true)
 -- A client that lets it go on while it is hidden: it is not started again
 mark:Hide(); mark.anim:Play(); local plays = mark.anim.plays; mark:Show(); same(mark.anim.plays, plays)
 

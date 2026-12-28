@@ -90,7 +90,6 @@ end
 -- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out.
 function Skin.mark(parent)
     local mark = CreateFrame("Frame", nil, parent)
-    mark:Hide()
     mark:SetSize(16, 16)
     for name, size in pairs({ ring = 16, dot = 9 }) do
         local part = mark:CreateTexture(nil, "OVERLAY")
@@ -105,7 +104,7 @@ function Skin.mark(parent)
     fade:SetDuration(1.2)
     breath:SetLooping("BOUNCE")
     -- At each drawing too: the window that shows itself again in its OnHide may leave the animation stopped.
-    function mark.play() if not breath:IsPlaying() then breath:Play() end end
+    function mark.play() if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end end
     mark:SetScript("OnShow", mark.play)
     return mark
 end
