@@ -70,6 +70,10 @@ addons({ Auctionator = {}, TradeSkillMaster = {} }); login(); start(1); same(tol
 -- Auctioneer before Profiteer after a /reload too, and also when it has to take the farm of an addon that is gone
 addons({ ["Auc-Advanced"] = {}, ForeverProfiteer = {} }); login(); start(1, 2); prices["Auc-Advanced"], prices.ForeverProfiteer = { 5, 6 }, { 7, 8 }; reload(); same(told(run()), "auctioneer 5 6"); same(told(stop()), "auctioneer 5 6")
 addons({ Auctionator = { 3, 4 }, ["Auc-Advanced"] = { 5, 6 } }); login(); start(1, 2); same(told(run()), "first 3 4"); C.addons.Auctionator = nil; reload(); same(told(run()), "auctioneer 5 6"); stop()
+-- An item that the client had not loaded before a /reload gets its vendor price after it: bound, or without any price addon
+for _, list in ipairs({ { Auctionator = {} }, {} }) do for _, late in ipairs({ true, false }) do
+    addons(list); login(); goods[20].away = true; start(20); same(run().items[1].vendor, nil); if not late then goods[20].away = nil end; reload(); goods[20].away = nil; C.wait(6); same(run().items[1].vendor, 500, tostring(late)); stop()
+end end
 -- What it says at Stop is what counts, not what it said before
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5, [2] = 6 } }); login(); start(1, 2); prices.Auctionator[2], prices.TradeSkillMaster[1] = 80, 9; same(told(stop()), "tsm 9 6"); prices.TradeSkillMaster[1] = nil; same(told(MurgoldDB.runs[1]), "tsm 9 6", "a finished farm keeps its own")
 -- Nobody had a price until Stop: asked again there, about what can be sold
