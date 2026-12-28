@@ -267,6 +267,9 @@ do
     one.line, one.gold = nil, { 5, {}, 6 }; load_(false); same(#ns.Purse.line(one), 0);
 end
 
+-- The clock of the computer is set back during a session: no negative time in the chat
+fire("PLAYER_LOGOUT"); load_(true); money(9); clock = clock - 3000; chat = {}; SlashCmdList.MURGOLD("gold"); wait(3); assert(said(" en 0 min"), table.concat(chat, "\n")); fire("PLAYER_LOGOUT"); chat = {}; load_(true); assert(said("Dernière session : +9c en 0 min"), table.concat(chat, "\n")); clock = clock + 3000
+
 -- A session across midnight is split by day
 now = (math.floor(now / 86400) + 1) * 86400 - 60; money(100); wait(70); money(200); wait(3)
 local days, count = {}, 0; for key, day in pairs(open().days) do count = count + 1; days[#days + 1] = key .. "=" .. sum(day.earned) end
