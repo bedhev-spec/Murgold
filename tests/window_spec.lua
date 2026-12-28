@@ -145,6 +145,9 @@ C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm", 2)
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
 SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
 C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
+-- Started here or while the window was closed, then stopped from the bar before the next look: the button is right within 2 s
+C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started here")
+C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started while closed")
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window
