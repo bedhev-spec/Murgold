@@ -125,6 +125,7 @@ local function toFarm()
 end
 -- Shows a farm, whatever was open.
 function State.farm(run)
+    State.follow()
     State.run, State.big, State.ask = run, false, false
     toFarm()
     State.changed()
@@ -132,6 +133,7 @@ end
 
 -- Everything the player chooses goes through here.
 function State.set(field, value)
+    if field ~= "ask" then State.follow() end -- a farm that started or stopped just now must not undo this choice at the next drawing
     State[field] = value
     if field == "page" then
         State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
@@ -225,9 +227,12 @@ end
 
 -- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown. The searches are over.
 function State.resume()
+    local searched = State.find[State.page]
     State.find = {}
     State.live = Recorder.current()
     if not State.run or State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.farming() or "all") end
+    if not searched then return end
+    if State.dungeons() then toPlace() else reveal(State.page == "ses" and State.ses or State.run) end -- the page was the one of the search
 end
 
 -- A farm that started, went into a dungeon or stopped since the last drawing, from here, the bar or the macro.
@@ -252,7 +257,10 @@ function State.follow()
         State.tab = "sum"
         if not State.live.id then -- no loot: it is gone
             State.run = Farms.newest(State.farming() or "all")
-            if State.farming() then State.big = false end
+            if State.farming() then
+                State.big = false
+                reveal(State.run)
+            end
         end
     end
     State.live = run

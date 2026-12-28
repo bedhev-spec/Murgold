@@ -78,6 +78,19 @@ for _, hide in ipairs({ function() State.search("all", "gamma") end, function() 
     T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "all"); same(State.run, live); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 end
 
+-- A farm that starts or stops outside the window, then a click before the next drawing: the click counts
+for _, page in ipairs({ { "Sessions", "ses" }, { "Mon or", "gold" }, { "Ennemis", "mobs" }, { "Donjons", "places" } }) do open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press(page[1]); C.wait(3); same(State.page, page[2]); SlashCmdList.MURGOLD("rec") end
+open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press("Gamma"); C.wait(3); same(State.run.place, "Gamma"); same(on(), 1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); State.farm(ns.Recorder.current()); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Butin"); C.wait(3); same(State.tab, "loot")
+-- A farm dropped without loot: the section of the one that is shown then opens
+open(runs()); C.press("Tous les farms"); fold("Récent"); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(State.closed("recent")); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.run.place, "Delta"); same(on(), 1)
+-- Closed and opened again after a search: on the page of the chosen one, for farms, sessions and dungeons
+do
+    local many = {}; for i = 1, 25 do many[i] = farm(i, "F" .. i, "dungeon", 300 + i, 3600) end; open(many); for _, one in ipairs({ { "Tous les farms", "all", "f20" }, { "Donjons", "places", "f20" }, { "Sessions", "ses", "28/08" } }) do
+        if one[2] == "ses" then for i = 1, 25 do local from = T.start - (300 + 24 * i) * HOUR; MurgoldDB.sessions[i] = { rules = 1, guid = "Player-1", who = "Rexxar", start = from, stop = from + 1800, from = 0, to = 5, gold = {}, days = { [tonumber(date("%Y%m%d", from))] = { earned = { loot = 5 }, spent = {} } } } end end
+        C.press(one[1]); State.search(one[2], one[3]); C.wait(1); C.each(function(w) if w.cells and not one.row then one.row = w end end, MurgoldWindow); assert(names() ~= "", one[1]); C.click(C.box(one.row)[1] + 5, C.box(one.row)[2] + 5); same(on(), 1); same(State.at, 1); C.escape(); ns.open(); same(State.find[one[2]], nil); same(on(), 1, one[1]); assert(State.at > 1)
+    end
+end
+
 -- Dungeons: by place the lines and their graph, by date each farm with its own page
 open({ farm(1, "Uldaman", "dungeon", 200, 3600), farm(2, "Uldaman", "dungeon", 30, 3600), farm(3, "Tanaris", "world", 20, 3600), farm(4, "Scholomance", "dungeon", 10, 3600) }); C.press("Donjons"); assert(T.picked(select(3, C.find("Par lieu"))) and State.dungeons()); same(#names(), #"Uldaman Scholomance")
 C.press("Par date"); same(names(), "Scholomance Uldaman Uldaman"); assert(has("3 farms") and has("Récent") and has("Cette semaine") and has("Or estimé avec HV") and has("Or au cours du farm")); same(State.run, MurgoldDB.runs[4]); C.press(names():match("%S+$"), 2) ; assert(State.page == "places")
