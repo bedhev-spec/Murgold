@@ -82,7 +82,7 @@ C.press("Tous les farms"); State.set("run", list[28]); same(#small(), 2); local 
 local box = C.box(gate); C.move(box[1] + 9, box[2] + 9); same(tooltip(), "Tous tes farms ici"); C.click(box[1] + 9, box[2] + 9); same(State.page, "places"); assert(has("En groupe · 3 farms"))
 C.press("Tous les farms"); State.set("run", list[29]); same(#small(), 1, "not for the open world")
 -- Few farms, none that counts, two characters
-C.press("Donjons"); C.press("Peu"); assert(has("1 farm : trop peu pour comparer.") and not has("En moyenne.*") and has("Seul · 1 farm")); C.press("Vide"); assert(has("Il faut un farm de 5 minutes ou plus, avec un addon de prix.") and has("1 farm non compté.") and not has("trop peu pour comparer"))
+C.press("Donjons"); C.press("Peu"); assert(has("1 farm : trop peu pour comparer.") and not has("En moyenne.*") and has("Seul · 1 farm")); C.press("Vide"); assert(has("Il faut un farm de 5 min ou plus, avec un addon de prix.") and has("1 farm non compté.") and not has("trop peu pour comparer"))
 list[28].guid = "Player-2"; Run.changed(list[28]); State.set("place", "dungeon|group|Mara"); assert(has("Farms de 2 personnages, mélangés."), table.concat(C.texts(), "\n"))
 -- The chosen dungeon loses its last farm: the first line takes its place
 C.press("Peu"); ns.Farms.delete(list[#list - 1]); C.press("HV par heure"); assert(has("En groupe · 3 farms")); same(listed(), "Mara Mara Vide")

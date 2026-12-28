@@ -52,4 +52,9 @@ for _, hidden in ipairs({ false, true }) do
     MurgoldDB.noGraph = hidden or nil; State.search("places", "xyz"); assert(has("Aucun donjon trouvé%.") and not graph() and not has(SHOW) and not has(HIDE)); State.search("places", ""); same(has(SHOW), hidden); same(graph(), not hidden)
     local runs = MurgoldDB.runs; MurgoldDB.runs = {}; ns.Run.changed({}); ns.Window.draw(); assert(has("Aucun donjon%. Termine.*") and not graph() and not has(SHOW) and not has(HIDE)); MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
 end
+-- An error in the bar: the graph of the dungeon chosen next is drawn all the same
+MurgoldDB = { v = 1 }; C.now = 5000; open(); local outline, drawn = ns.Canvas.outline, 0
+ns.Canvas.outline = function(_, _, _, _, high) if high == 28 then error("bar") end end; C.reported = {}
+local key = ns.Blocks.key; ns.Blocks.key = function(...) drawn = drawn + 1; return key(...) end
+State.set("place", ns.Run.spot(MurgoldDB.runs[4])); assert(#C.reported > 0 and drawn > 0, "the graph"); ns.Canvas.outline, ns.Blocks.key, C.reported = outline, key, {}
 print("ok")

@@ -202,7 +202,7 @@ function DungeonGraph.show(of)
     local open = of ~= nil and not MurgoldDB.noGraph
     canvas.frame:SetShown(open)
     bar.frame:SetShown(of ~= nil)
-    if of then drawBar(of) end
+    if of then Skin.try(drawBar, of) end -- an error in it must not keep the graph of another dungeon on the screen
     if not open or not changed(of) then return end
     canvas:draw(function(c)
         if not of.usual then

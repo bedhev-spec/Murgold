@@ -125,7 +125,7 @@ function List.draw()
     if grown == false and State.page == "places" and MurgoldDB.noGraph then
         for i = 5, #rows do if rows[i]:IsShown() then Skin.arrive(rows[i]) end end
     end
-    grown = MurgoldDB.noGraph == true
+    grown = MurgoldDB.noGraph and true or false
     everyone:SetShown(side ~= nil and not State.all)
     everyone.back:SetShown(side ~= nil and State.all)
     Search.place(side and 186 or 0)

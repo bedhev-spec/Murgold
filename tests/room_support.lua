@@ -124,6 +124,7 @@ local function tour(language, theme)
     for _, one in ipairs(gear) do one.de = {} end; MurgoldDB.runs[#MurgoldDB.runs].source = "auctioneer"; C.addons.Auctionator = nil; ns.Window.draw(); see("compare, no chances"); press("See the chances"); see("chances, none"); C.addons.Auctionator = true; press("Back"); C.wait(1)
     for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
+    MurgoldDB.noGraph = true; for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("no graph " .. one.key) end; MurgoldDB.noGraph = nil; ns.State.changed()
     local x, y = C.find(L("Search dungeons")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
