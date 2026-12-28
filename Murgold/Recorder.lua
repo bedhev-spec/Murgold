@@ -92,7 +92,7 @@ end
 -- The farm in progress: who tells its prices now, and those that miss. After a login, and when the player chooses another addon.
 local function refresh()
     local all = Loot.settle(run, 1)
-    Loot.price(run, function(item) return not run.noAH and (all or not item.ah and not item.unsellable) end)
+    Loot.price(run, function(item) return not item.vendor or not run.noAH and (all or not item.ah and not item.unsellable) end)
 end
 function Recorder.reprice() if run then xpcall(refresh, CallErrorHandler) end end
 
@@ -200,7 +200,7 @@ end
 
 local events = CreateFrame("Frame")
 local on = {}
-function on.PLAYER_LOGIN() resume() end
+-- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
     appear(reload and MurgoldDB.last or nil)
