@@ -133,7 +133,7 @@ local function tour(language, theme)
     open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
     -- The gear: each best one, each reason, and amounts as wide as they get
     local de, gear, taken = { 40, 1, 901, 12345, 35, 2, 901, 12345, 20, 1, 902, 234567, 5, 1, 903, 987654 }, {}, {}
-    for i, one in ipairs({ { ah = 2345678, vendor = 123456, de = de }, { vendor = 222222, de = de }, { vendor = 88888, unsellable = true, de = de }, { vendor = 100000, de = de }, { vendor = 12345, ah = 54321, de = {} }, { vendor = 12345, ah = 54321, de = { 100, 1, 901, 0 } }, { vendor = 11111, ah = 9999, de = de },
+    for i, one in ipairs({ { ah = 2345678, vendor = 123456, de = de }, { vendor = 222222, de = de }, { vendor = 88888, unsellable = true, de = de }, { vendor = 100000, de = de }, { vendor = 12345, ah = 54321, de = { 100, 1, 20725, 987654 } }, { vendor = 12345, ah = 54321, de = {} }, { vendor = 12345, ah = 54321, de = { 100, 1, 901, 0 } }, { vendor = 11111, ah = 9999, de = de },
         { vendor = 23456, ah = 34567, de = de }, { vendor = 1234, ah = 54321, de = { 100, 1, 903, 987654 } }, { vendor = 12, ah = 99, de = { 50, 1, 901, 9, 50, 1, 902, 8888 } } }) do
         one.link = T.link(30 + i, "Heaume", "0070dd"); gear[i] = one; for _, v in ipairs({ 60 * i, 1, i, i }) do taken[#taken + 1] = v end
     end

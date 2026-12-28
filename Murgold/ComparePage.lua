@@ -95,7 +95,7 @@ local function chances(c, y, g)
     c:text(Skin.paint(L("%1%", g.odds), "up") .. "  " .. range(g.more), x + width, y + 6, 12, "body", "RIGHT")
 end
 
-local NOTES = { unknown = L("Its chances are not known"), price = L("A material has no AH price"), close = L("Too close to risk it"), bound = L("Bound, and this character has no Enchanting") }
+local NOTES = { unknown = L("Its chances are not known"), price = L("A material has no AH price"), close = L("Too close to risk it"), bound = L("Bound, and this character has no Enchanting"), unsure = L("An epic may not give its crystal") }
 -- The lines, in a part that scrolls. Returns how high they are.
 function ComparePage.rows(c, list)
     local y = 0

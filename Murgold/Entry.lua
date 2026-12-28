@@ -4,6 +4,9 @@ local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Promp
 local plain = Read.plain
 
 local WAIT = 2 -- after a loading screen, until the game knows the group and if the player is a ghost
+local WIDTH, EDGE = 340, 18
+local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
+local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel
 local inside -- the dungeon the player is in, or ran out of as a ghost: asked once for each visit
 local screens = 0
@@ -21,9 +24,11 @@ local function answer(start)
     end
 end
 
-local function ask(place)
+local function ask(place, instance)
     if not panel then
-        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { L("No thanks"), answer(false) }, true)
+        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { L("No thanks"), answer(false) }, EDGE)
+        for _, b in ipairs({ panel.yes, panel.no }) do b:SetWidth((WIDE - 8) / 2) end
+        panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
         Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings."), unpack(Skin.color.tip)) end)
@@ -33,7 +38,12 @@ local function ask(place)
         panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
     ns.Result.hide() -- the same place, and this question is about now
-    Prompt.say(panel, L("Start a solo farm?"), ns.Text.place(place))
+    panel.canvas:draw(function(c)
+        local y = Prompt.head(c, HEAD, strip, { instance = instance })
+        c:text(ns.Text.place(place), 0, HEAD.y + HEAD.height / 2, 20, "page", "LEFT", WIDE)
+        c:text(L("Start a solo farm?"), 0, y + 22, 14, "ask", "LEFT", WIDE)
+        panel:SetSize(WIDTH, EDGE + y + 89)
+    end)
     panel:Show()
 end
 
@@ -47,7 +57,7 @@ local function look(silent)
     local here = instance or place
     if here == inside then return end
     inside = here
-    if not silent and wanted() then ask(place) end
+    if not silent and wanted() then ask(place, instance) end
 end
 
 local events = CreateFrame("Frame")

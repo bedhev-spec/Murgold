@@ -43,13 +43,13 @@ local function record(list, during)
 end
 local function text(list) return list and table.concat(list, " ") end
 
--- Kept at Stop: each result with the price of its material. The levels where the known lists agree, and no others
+-- Kept at Stop: each result with the price of its material. The levels that somebody has numbers for, and no others
 shop(); chances = nil
-local levels = { { GREEN, 4 }, { GREEN, 5, 4 }, { GREEN, 20, 5 }, { GREEN, 21, 6 }, { GREEN, 65, 7 }, { GREEN, 66 }, { BLUE, 20 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66 }, { PURPLE, 60 }, { PURPLE, 61 }, { 5, 60 } }
+local levels = { { GREEN, 1, 4 }, { GREEN, 5, 4 }, { GREEN, 20, 5 }, { GREEN, 21, 6 }, { GREEN, 65, 7 }, { GREEN, 66, 7 }, { GREEN, 100 }, { BLUE, 15, 4 }, { BLUE, 16, 5 }, { BLUE, 20, 5 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66, 2 }, { PURPLE, 39 }, { PURPLE, 40, 3 }, { PURPLE, 60, 1 }, { PURPLE, 61, 2 }, { 5, 60 } }
 for _, class in ipairs({ WEAPON, ARMOR }) do
     local list = {}; for i, one in ipairs(levels) do list[i] = { class, one[1], one[2], WORN, 100, 200 } end
     local run = record(list)
-    for i, one in ipairs(levels) do same(#run.items[i].de, 4 * (not (class == WEAPON and one[2] == 21 and one[1] == GREEN) and one[3] or 0), class .. ", quality " .. one[1] .. ", level " .. one[2]) end
+    for i, one in ipairs(levels) do same(#run.items[i].de, 4 * (one[3] or 0), class .. ", quality " .. one[1] .. ", level " .. one[2]) end
 end
 shop()
 for _, class in ipairs({ WEAPON, ARMOR }) do
@@ -105,6 +105,9 @@ for _, crystal in ipairs({ 90000000, 0 }) do local g = guess({ vendor = 500, de 
 same(guess({ de = MANY }).sure, false); local two = guess({ de = { 50, 1, DUST, 1000, 50, 1, SHARD, 1002 } }); same(two.sure, false); same(two.mean, 951, "no part of a copper")
 -- No value without all its prices, or without chances: selling
 for note, de in pairs({ price = { 80, 1, DUST, 1000, 20, 1, ESSENCE, 0 }, unknown = {} }) do local g = guess({ vendor = 5, ah = 100, de = de }); same(g.note, note); same(g.best, "ah"); same(g.mean, nil) end
+-- A crystal that is not proven: its value is told, but never as the best; a crystal once in 200 times does not count
+for sale, want in pairs({ [100] = "vendor unsure", [900] = "vendor close", [950] = "vendor" }) do local g = guess({ vendor = sale, de = { 100, 1, ns.Chances.NEXUS, 1000 } }); same(g.best .. (g.note and " " .. g.note or ""), want, sale); same(g.mean, 950) end
+same(guess({ de = { 99.5, 1, SHARD, 1000, .5, 1, ns.Chances.NEXUS, 1000 } }).best, "de", "a blue with a rare crystal"); same(guess({ vendor = 100, unsellable = true, de = { 100, 1, ns.Chances.NEXUS, 1000 } }, false).note, "bound", "the first reason")
 -- Without Enchanting a bound item cannot be sent to who has it: said only when it would have been better
 for sale, want in pairs({ [100] = "vendor bound", [900] = "vendor close", [950] = "vendor" }) do local g = guess({ vendor = sale, unsellable = true, de = ONE }, false); same(g.best .. (g.note and " " .. g.note or ""), want, sale); same(g.mean, 950, "its value all the same") end
 same(guess({ vendor = 100, de = ONE }, false).best, "de", "one that can be sent"); same(guess({ vendor = 100, unsellable = true, de = ONE }).best, "de", "bound, with Enchanting")
