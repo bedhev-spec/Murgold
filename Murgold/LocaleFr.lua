@@ -265,6 +265,7 @@ ns.LocaleFr = {
     ["Should give one shard, about %1"] = "Devrait donner un éclat, environ %1",
     ["Too close to risk it"] = "Trop juste pour tenter",
     ["Bound, and this character has no Enchanting"] = "Lié, et ce personnage n'est pas enchanteur",
+    ["An epic may not give its crystal"] = "Un épique peut ne pas donner de cristal",
     ["Its chances are not known"] = "Ses chances ne sont pas connues",
     ["A material has no AH price"] = "Un matériau n'a pas de prix HV",
     ["Farm in progress: compare after Stop farm."] = "Farm en cours : compare après Stop farm.",
