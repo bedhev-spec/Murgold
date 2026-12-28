@@ -89,7 +89,11 @@ local function cell(c, y, title, one, none)
     local x = RIGHT - CARD + 12
     c:rect(x, y, INSIDE, CELL, "well", -2)
     c:text(title, x + 12, y + 17, 13, "caption")
-    if not one then return c:text(none, x + 12, y + 50, 13, "muted", "LEFT", INSIDE - 24) end
+    if not one then
+        c:text(none, x + 12, y + 45, 13, "muted", "LEFT", INSIDE - 24)
+        if none ~= "—" and ns.Sources.kind() == "ah" then c:text(L("Only farms with AH prices count."), x + 12, y + 66, 13, "muted", "LEFT", INSIDE - 24) end
+        return
+    end
     c:outline(x, y, INSIDE, CELL, "rich", 3, .6)
     local gold = c:number(money(one.rate), x + INSIDE - 12, y + 42, 18, "text", "RIGHT")
     c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
@@ -101,16 +105,15 @@ end
 local function farms(c, guid, from)
     local x, y, found = RIGHT - CARD, REASONS, Best.of(guid, from)
     Skin.art.box(c, x, y, CARD, 236)
-    local atAH = ns.Sources.kind() == "ah"
-    heading(c, x, y, L("Best farms"), atAH and L("estimated at AH prices") or L("at vendor prices"))
+    heading(c, x, y, L("Best farms"), ns.Sources.kind() == "ah" and L("estimated at AH prices") or L("at vendor prices"))
     local one, run = found.dungeon, found.world and found.world.run
     dungeon(c, x + 12, y + 41, one and one.run)
     world(c, x + 12, y + 138, run)
     cell(c, y + 41, L("Best dungeon"), one and { rate = one.rate, name = one.place, click = function() State.set("place", one.key) end,
         about = (one.grouped and L("In a group") or L("Solo")) .. " · " .. (one.few and L("too few farms") or Text.farms(one.count)),
-        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and (atAH and L("No dungeon farm with AH prices.") or L("No dungeon farm in this period.")) or "—")
+        tip = L("This character, over this period. The page of the dungeon counts all your characters, and its latest farms.") }, guid and L("No dungeon farm in this period.") or "—")
     cell(c, y + 138, L("Best single farm in the open world"), run and { rate = found.world.rate, name = Text.place(run.place), about = Text.day(run.start) .. " · " .. Text.duration(run.seconds),
-        click = function() State.farm(run) end }, guid and (atAH and L("No farm of 15 min or more with AH prices.") or L("No farm of 15 minutes or more in this period.")) or "—")
+        click = function() State.farm(run) end }, guid and L("No farm of 15 minutes or more in this period.") or "—")
 end
 
 local function graph(c, of, known, hidden, span)
