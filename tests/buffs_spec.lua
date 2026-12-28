@@ -167,6 +167,8 @@ local half = { id = 90, start = 1, stop = 2, seconds = 1, buffs = { { id = 1, t 
 local whole = { id = 91, start = 3, stop = 4, seconds = 1, buffs = { { id = 1, t = 1 } } }
 MurgoldDB.runs = { half, whole }; T.load(true); ns = T.ns()
 same(text(half), "none"); same(half.looked, nil); same(text(whole), "1:1")
+-- Also after a single look
+run = start(aura(1)); same(run.looked, 0); MurgoldDB.runs = { run }; MurgoldDB.active = {}; run.stop = run.start; T.load(true); ns = T.ns(); same(text(run), "none", "one look only"); same(run.looked, nil)
 -- A farm in progress keeps both
 start(aura(1)); after(100, aura(1)); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); run = ns.Recorder.current(); is(run, "1:100"); same(run.looked, 100)
 print("ok")

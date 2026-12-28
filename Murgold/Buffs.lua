@@ -84,6 +84,7 @@ local function look(run)
         end
         run.looked = (run.looked or 0) + now - at
     end
+    run.looked = run.looked or 0 -- also after one look: 1.0 keeps it, and the next login sees that the farm was not watched to its end
     run.buffs, of, at, seen = list, run, now, found
 end
 
