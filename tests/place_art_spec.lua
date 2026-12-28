@@ -37,7 +37,10 @@ assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au 
 -- A line across where the picture ends, with room at both sides: the notes below it are no part of the amounts. None over the loot, nor in a frame
 local function ruled(above, below, count)
     local low, top, lines = under(above), at(below)[2], {}
-    C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top then lines[#lines + 1] = b end end end, MurgoldWindow)
+    local bands = {} -- the lines of the band of a title are no part of the amounts
+    C.each(function(w) if w.kind == "Texture" and w.h == 24 and w.w == ns.Blocks.WIDTH and w:IsVisible() then bands[#bands + 1] = C.box(w) end end, MurgoldWindow)
+    local function edge(b) for _, band in ipairs(bands) do if b[2] >= band[2] - .5 and b[2] <= band[2] + 23.5 then return true end end end
+    C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top and not edge(b) then lines[#lines + 1] = b end end end, MurgoldWindow)
     same(#lines, count or 1, below); if lines[1] then local _, _, m = seen(); assert(lines[1][2] - low >= 2 and top - lines[1][2] >= 5, below); assert(math.abs(C.box(m)[2] + C.box(m)[4] - lines[1][2]) <= 1, "the picture ends there") end
 end
 ruled("par heure", "Or au cours du farm"); State.set("place", ns.Run.spot(monastery)); ruled("via vendeur", "%d farms? : trop peu.*"); open(unknown); ruled("par heure", "Or au cours du farm", 0); open(monastery)

@@ -54,8 +54,9 @@ press("Tous les farms", "Uldaman", "Butin"); assert(not has("Sac.*")); assert(ha
 press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the other tab")
 
 -- The graph of a farm: values before and after a find, at both ends
-local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2
+local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2 - 7 -- the title is 7 inside its band
 local graph = "Or au cours du farm"
+do local glyph = left + 7 + math.ceil(select(3, C.find(graph)):GetStringWidth()) + 14; C.click(glyph, gy); assert(ns.State.big, "the glyph in the band enlarges"); C.wait(1); ns.State.grow(); C.wait(1) end
 local function over(t) local p = T.plot(graph); C.move(p[1] + t * p[3], gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)
 -- It starts under its title and ends where the page ends: the amounts of the axis take only the room they need

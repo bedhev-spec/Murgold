@@ -31,23 +31,9 @@ function SessionPage.graph()
         draw = function(c, x, y, big) return Graph.session(c, x, y, of, farms, big) end }
 end
 
-local TITLE = 40 -- what a title takes: the air above its band, and down to what is under it
-
--- The title of a part, in a band that sets it apart from the one above. What is at its right is a unit, or an amount. Returns the y below.
-local function part(c, y, text, unit, amount)
-    local width = Blocks.WIDTH
-    y = y + 10
-    c:rect(0, y, width, 24, "well", -1, .75)
-    c:rect(0, y, width, 1, "line", 0)
-    c:rect(0, y + 23, width, 1, "line", 0)
-    c:text(text, 7, y + 12, 14, "heading")
-    if amount then c:number(amount, width - 5, y + 12, 14, "part", "RIGHT") elseif unit then c:text(unit, width - 5, y + 12, 12, "muted", "RIGHT") end
-    return y + TITLE - 10
-end
-
 -- Earned and spent by reason, side by side.
 local function reasons(c, y, earned, spent)
-    y = part(c, y, L("Where the gold comes from"))
+    y = Blocks.title(c, y, L("Where the gold comes from"))
     local low, wide = y, (Blocks.WIDTH - 25) / 2
     for index, side in ipairs({ { L("Earned"), earned }, { L("Spent"), spent } }) do
         local x, at = (index - 1) * (wide + 25), y + 22
@@ -71,7 +57,7 @@ local QUESTION = 134400 -- the game's question mark, for an item that neither a 
 local function sold(c, y, total, most, list)
     if #list == 0 then return y end
     local width, rest, top = Blocks.WIDTH, total, math.max(1, list[1].gold)
-    y = part(c, y, L("Sold at the auction house"), nil, money(total))
+    y = Blocks.title(c, y, L("Sold at the auction house"), nil, money(total))
     for i = 1, math.min(#list, most) do
         local one = list[i]
         c:rect(0, y + 1, math.max(1, width * (one.gold / top)), 33, "gain", 0, .2)
@@ -104,7 +90,7 @@ end
 local function farms(c, y, title, list)
     local top = 1
     for _, run in ipairs(list) do top = math.max(top, select(3, Farms.numbers(run)) or 0) end
-    y = part(c, y, title, Farms.unit())
+    y = Blocks.title(c, y, title, Farms.unit())
     for _, run in ipairs(list) do
         local _, seconds, gold = Farms.numbers(run)
         y = Blocks.line(c, y, Text.place(run.place), Text.duration(seconds), gold and money(gold) or "—", (gold or 0) / top, function() State.farm(run) end)
@@ -114,7 +100,7 @@ end
 
 -- The sessions of this character before this one where gold moved, as many as there is room for.
 local function before(c, y, low)
-    local list, top, room = {}, 1, math.floor((low - y - TITLE) / 20)
+    local list, top, room = {}, 1, math.floor((low - y - Blocks.TITLE) / 20)
     for _, other in ipairs(Sessions.list()) do
         if #list < room and other.guid == State.ses.guid and other.start < State.ses.start then
             local earned, spent = Purse.totals(other)
@@ -123,7 +109,7 @@ local function before(c, y, low)
         end
     end
     if #list == 0 then return y end
-    y = part(c, y, L("Previous sessions"), L("Result"))
+    y = Blocks.title(c, y, L("Previous sessions"), L("Result"))
     for _, one in ipairs(list) do
         local other, net = unpack(one)
         y = Blocks.line(c, y, Text.when(other.start), Text.duration(Purse.length(other)), signed(net), math.abs(net) / top, function() State.set("ses", other) end, net < 0 and "loss" or "gain")
@@ -162,7 +148,7 @@ function SessionPage.one(c, low)
     if not quiet or #mine > 0 then return y end
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
-        if run.guid == of.guid and #last < math.floor((low - y - TITLE) / 20) then last[#last + 1] = run end
+        if run.guid == of.guid and #last < math.floor((low - y - Blocks.TITLE) / 20) then last[#last + 1] = run end
     end
     return #last > 0 and farms(c, y, L("Your latest farms"), last) or y
 end
@@ -173,7 +159,7 @@ function SessionPage.days(c)
     c:text(ns.P(of.count, "%1 session · %2 played", "%1 sessions · %2 played", Text.duration(of.seconds)), 0, 9, 13, "muted")
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
     if State.all and #of.owners > 0 then
-        y = part(c, y, L("Per character"))
+        y = Blocks.title(c, y, L("Per character"))
         for _, one in ipairs(of.owners) do
             Blocks.row(c, y + 9, one.name, money(one.copper))
             y = y + 20

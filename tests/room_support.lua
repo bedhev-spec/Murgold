@@ -57,13 +57,15 @@ local function hover(where, frame)
     end, frame)
     C.mouse = nil
 end
--- On the page of a session each part has its title in a band: the title 7 from its left, what is at the right 5 from its right.
+-- On the right panel each title is in a band: the title 7 from its left, what is at the right, if anything, 5 from its right.
 local banded = {} -- the titles that were seen
-local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms of this session", "Your latest farms", "Previous sessions", "Per character" }
+local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms of this session", "Your latest farms", "Previous sessions", "Per character",
+    "Since login", "Gold of your characters", "Character's gold", "Per day", "Per week", "Gold during the farm", "Your farm, in order", "Best finds", "Your farms here", "Where the gold came from", "Gathering and chests", "Enemies and others",
+    "Best finds here", "Best gold sources here", "Latest farms", "Did a buff make you faster?", "Where", "What it dropped" }
 local function bands(where)
-    if ns.State.page ~= "ses" or ns.State.big or not MurgoldWindow then return end
+    if ns.State.big or not MurgoldWindow then return end
     for _, english in ipairs(PARTS) do
-        local _, _, title = C.find(L(english), 1, MurgoldWindow)
+        local _, _, title = C.find(L(english):gsub("%p", "%%%0") .. (english == "Your farms here" and ".*" or ""), 1, MurgoldWindow)
         if title then
             local text, band = C.box(title), nil
             for _, w in ipairs(title.parent.kids) do
@@ -72,10 +74,12 @@ local function bands(where)
             end
             assert(band, where .. ": no band behind " .. english)
             assert(math.abs(text[1] - band[1] - 7) < .01 and band[3] == ns.Blocks.WIDTH, where .. ": " .. english .. " out of its band")
+            local last
             for _, w in ipairs(title.parent.kids) do
                 local b = w ~= title and w.kind == "FontString" and w.shown and w.text ~= "" and C.box(w)
-                if b and math.abs(b[2] + b[4] / 2 - band[2] - 12) < .01 then assert(math.abs(b[1] + b[3] - band[1] - band[3] + 5) < .01, where .. ": " .. english .. ": the right of its band") end
+                if b and math.abs(b[2] + b[4] / 2 - band[2] - 12) < .01 then last = math.max(last or 0, b[1] + b[3]) end
             end
+            assert(not last or math.abs(last - band[1] - band[3] + 5) < .01, where .. ": " .. english .. ": the right of its band")
             banded[english] = true
         end
     end
