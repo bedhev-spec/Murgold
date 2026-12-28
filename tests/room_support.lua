@@ -1,4 +1,4 @@
--- Every text has room, in the three languages and the two looks: none cut, none over another, none out of its button. Run from the repository root: python tests/run_tests.py
+-- Every text has room, in a language and the two looks: none cut, none over another, none out of its button. Run by the specs room_*.
 -- The letters are as wide as in the fonts. A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, world, farm, HOUR = T.C, T.world, T.farm, T.HOUR
@@ -146,6 +146,8 @@ local function tour(language, theme)
     for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
     assert(not C.reported[1], C.reported[1])
 end
-for _, language in ipairs({ "frFR", "enUS", "deDE" }) do tour(language); tour(language, "forever") end
-table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
-print("ok")
+-- One spec for each language: together they take half a minute.
+return function(language)
+    tour(language); tour(language, "forever")
+    table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
+end
