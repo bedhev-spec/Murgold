@@ -23,13 +23,18 @@ local function shop()
     local green = { { 1, 20, 80, 1, DUST, 20, 1, ESSENCE }, { 21, 65, 40, 1, DUST, 40, 2, DUST, 15, 1, ESSENCE, 5, 1, SHARD }, { 66, 99, 100, 1, DUST } }
     local blue = { { 11, 55, 100, 1, SHARD }, { 56, 99, 99.5, 1, SHARD, .5, 1, CRYSTAL } }
     chances = { [ARMOR] = { [GREEN] = green, [BLUE] = blue, [PURPLE] = { { 1, 99, 100, 1, CRYSTAL } } }, [WEAPON] = { [GREEN] = green, [BLUE] = blue } }
-    Auctionator = { API = { v1 = api }, Constants = { DisenchantingProbability = chances } }
+    Auctionator = { API = { v1 = api } }
 end
 
 -- Records a farm with these items, one of each. during: just before Stop.
 local function record(list, during)
     goods = list
     world.kind, MurgoldDB = "none", nil; T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("rec")
+    if chances then ns.Chances.of = function(class, quality, level) -- the rows made up here
+        local list = {}
+        for _, row in ipairs(chances[class][quality]) do if level >= row[1] and level <= row[2] then for i = 3, #row do list[#list + 1] = row[i] end end end
+        return list
+    end end
     local run = ns.Recorder.current()
     for id = 1, #list do ns.Run.add(run, id, ns.Run.source(run, 8127), ns.Run.item(run, T.link(id, "Objet " .. id)), 1) end
     if during then during(run) end
@@ -38,14 +43,18 @@ local function record(list, during)
 end
 local function text(list) return list and table.concat(list, " ") end
 
--- Kept at Stop: each result with the price of its material. The levels where the lists agree, and no others
-shop()
-local levels = { { GREEN, 4 }, { GREEN, 5, 2 }, { GREEN, 20, 2 }, { GREEN, 21, 4 }, { GREEN, 65, 4 }, { GREEN, 66 }, { BLUE, 20 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66 }, { PURPLE, 60 }, { PURPLE, 61 }, { 5, 60 } }
+-- Kept at Stop: each result with the price of its material. The levels where the known lists agree, and no others
+shop(); chances = nil
+local levels = { { GREEN, 4 }, { GREEN, 5, 4 }, { GREEN, 20, 5 }, { GREEN, 21, 6 }, { GREEN, 65, 7 }, { GREEN, 66 }, { BLUE, 20 }, { BLUE, 21, 1 }, { BLUE, 65, 2 }, { BLUE, 66 }, { PURPLE, 60 }, { PURPLE, 61 }, { 5, 60 } }
 for _, class in ipairs({ WEAPON, ARMOR }) do
     local list = {}; for i, one in ipairs(levels) do list[i] = { class, one[1], one[2], WORN, 100, 200 } end
     local run = record(list)
     for i, one in ipairs(levels) do same(#run.items[i].de, 4 * (one[3] or 0), class .. ", quality " .. one[1] .. ", level " .. one[2]) end
-    same(text(run.items[4].de), "40 1 901 1000 40 2 901 1000 15 1 902 10000 5 1 903 4000"); same(text(run.items[9].de), "99.5 1 903 4000 0.5 1 904 900000")
+end
+shop()
+for _, class in ipairs({ WEAPON, ARMOR }) do
+    local run = record({ { class, GREEN, 21, WORN, 100, 200 }, { class, BLUE, 65, WORN, 100, 200 } })
+    same(text(run.items[1].de), "40 1 901 1000 40 2 901 1000 15 1 902 10000 5 1 903 4000"); same(text(run.items[2].de), "99.5 1 903 4000 0.5 1 904 900000")
 end
 -- Not gear, or gray and white gear: nothing. A bound one has its values too
 local run = record({ { CLOTH, GREEN, 40, FREE, 100, 200 }, { ARMOR, 1, 40, WORN, 100, 200 }, { ARMOR, 0, 40, FREE, 100 }, { ARMOR, BLUE, 40, BOUND, 100 } })
@@ -56,20 +65,16 @@ same(text(run.items[1].de), "100 1 903 5000"); same(text(run.items[2].de), "40 1
 -- An item that the client loads after Stop
 goods = {}; local late = { ARMOR, BLUE, 40, WORN, 100, 200, away = true }; run = record({ late }); same(run.items[1].de, nil); late.away = nil; C.wait(6); same(text(run.items[1].de), "100 1 903 4000"); same(run.items[1].ah, 200)
 
--- The table is not a promise of Auctionator: gone, of another shape, or an error. No values, and the farm keeps its prices
+-- An error in the question for a material: no values, and the farm keeps its prices
 for why, change in pairs({
-    ["no constants"] = function() Auctionator.Constants = nil end, ["no table"] = function() Auctionator.Constants.DisenchantingProbability = nil end,
-    ["no armor"] = function() chances[ARMOR] = nil end, ["no quality"] = function() chances[ARMOR][BLUE] = nil end, ["no row"] = function() chances[ARMOR][BLUE] = {} end,
-    ["other order"] = function() chances[ARMOR][BLUE] = { { 11, 65, SHARD, 100, 1 } } end, ["parts of one"] = function() chances[ARMOR][BLUE] = { { 11, 65, 1, 1, SHARD } } end,
-    ["pairs"] = function() chances[ARMOR][BLUE] = { { 11, 65, 100, { 1, 2 }, SHARD } } end, ["text"] = function() chances[ARMOR][BLUE] = { { 11, 65, "100", 1, SHARD } } end, ["names"] = function() chances[ARMOR][BLUE] = { { low = 11, high = 65 } } end, ["row twice"] = function() chances[ARMOR][BLUE][3] = { 11, 65, 100, 1, SHARD } end,
     ["no price by number"] = function() api.GetAuctionPriceByItemID = nil end, ["price fails"] = function() api.GetAuctionPriceByItemID = function() error("broken") end end,
 }) do
     shop(); change(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }); same(#run.items[1].de, 0, why); same(run.items[1].ah, 200, why); same(run.items[1].vendor, 100, why); same(ns.Compare.items(run)[1].guess.note, "unknown", why); same(#C.reported, 0, why)
 end
--- Chances a little over 100 together, as in the rows of Auctionator for some weapons, are used in proportion
+-- Chances a little over 100 together, as in farms saved before, are used in proportion
 shop(); chances[ARMOR][BLUE] = { { 11, 65, 51, 1, SHARD, 51, 1, DUST } }; run = record({ { ARMOR, BLUE, 40, WORN, 1, 2 } }); same(#run.items[1].de, 8); same(ns.Compare.items(run)[1].guess.mean, 2375); same(ns.Compare.items(run)[1].guess.odds, 100)
 -- An error at Stop keeps what was known; without Auctionator nothing of before stays
-shop(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }, function(run) assert(ns.Prices.read(run.items[1])); Auctionator.Constants = nil end); same(text(run.items[1].de), "100 1 903 4000")
+shop(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }, function(run) assert(ns.Prices.read(run.items[1])); api.GetAuctionPriceByItemID = nil end); same(text(run.items[1].de), "100 1 903 4000")
 shop(); run = record({ { ARMOR, BLUE, 40, WORN, 100, 200 } }, function(run) assert(ns.Prices.read(run.items[1])); Auctionator = nil end); same(#run.items[1].de, 0); same(run.noAH, true); same(select(2, ns.Compare.items(run)), "noAH"); shop()
 
 -- Who can disenchant, of the moment of Stop

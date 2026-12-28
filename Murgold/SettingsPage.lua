@@ -16,7 +16,7 @@ end
 local function aboutPrices()
     local run, chosen = ns.Recorder.current(), Sources.chosen()
     local now = run and run.items[1] and Sources.of(run) or Sources.now()
-    if now then return L(now.estimate and "Now: %1. Its prices are estimates." or "Now: %1.", now.name) end
+    if now then return L("Now: %1.", now.name) end
     return chosen and L("%1 is not loaded: no AH prices.", chosen.name) or L("No price addon is loaded.")
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.

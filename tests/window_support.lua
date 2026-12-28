@@ -86,7 +86,7 @@ local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
     for _, name in ipairs({ -- by area, as in the TOC
-        "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Prices",
+        "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder",
         "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "State",
