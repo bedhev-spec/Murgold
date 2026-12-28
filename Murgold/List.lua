@@ -199,7 +199,7 @@ function List.draw()
         end
     else
         local per = State.per()
-        for i = (State.at - 1) * per + 1, math.min(count, State.at * per) do line(list[i], 100 + used * Sections.ROW) end -- 2 below the line under the names
+        for i = (State.at - 1) * per + 1, math.min(count, State.at * per) do line(list[i], 101 + used * Sections.ROW) end -- 3 below the line under the names
     end
     for i = used + 1, #rows do rows[i]:Hide() end
     for i = titles + 1, #bands do bands[i]:Hide() end

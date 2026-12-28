@@ -139,7 +139,7 @@ same(#C.reported, 0)
 for _, name in ipairs({ "Ennemis", "Donjons" }) do
     open({ farm(1, "Uldaman", "dungeon", 20, 3600), farm(2, "Tanaris", "world", 10, 3600) }); C.press(name); if name == "Donjons" then C.wait(1); C.press("Par lieu") end
     local under, first; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w.w == 658 then under = math.min(under or 1e9, C.box(w)[2]) elseif w.cells then first = math.min(first or 1e9, C.box(w)[2]) end end, MurgoldWindow)
-    same(first - under - 1, 2, name)
+    same(first - under - 1, 3, name)
 end
 -- A line that cannot be drawn leaves both arrows as they were: the pages still end at the first one
 do
