@@ -158,6 +158,7 @@ ns.LocaleDe = {
     ["From your last %1 farms in each dungeon. 5% AH cut deducted."] = "Aus deinen letzten %1 Farms in jedem Dungeon. 5 % AH-Gebühr abgezogen.",
     ["The price addon is not loaded: farms are compared at vendor prices."] = "Preis-Addon nicht geladen: Farms werden zu Händlerpreisen verglichen.",
     ["From your last %1 farms in each dungeon, at vendor prices."] = "Aus deinen letzten %1 Farms in jedem Dungeon, zu Händlerpreisen.",
+    ["The price addon is not loaded: gold at vendor prices."] = "Preis-Addon nicht geladen: Gold zu Händlerpreisen.",
     ["The price addon was not loaded: gold at vendor only."] = "Das Preis-Addon war nicht geladen: nur Gold beim Händler.",
     ["Current AH prices, fixed at Stop farm. 5% cut deducted."] = "Aktuelle AH-Preise; bei Stop farm werden sie festgelegt. 5 % Gebühr abgezogen.",
     ["Current AH prices (%1), fixed at Stop farm. 5% cut deducted."] = "Aktuelle AH-Preise (%1); bei Stop farm werden sie festgelegt. 5 % Gebühr abgezogen.",

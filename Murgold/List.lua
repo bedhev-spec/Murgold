@@ -99,7 +99,8 @@ function SESSIONS.row(ses, side)
 end
 
 local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",
-    columns = { { nil, L("Enemy") }, { "gold", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
+    columns = { { nil, L("Enemy") }, { "gold", L("Gold (AH)"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } },
+    vendor = { { nil, L("Enemy") }, { "gold", L("Vendor gold"), 444 }, { "looted", L("Looted"), 534 }, { "each", L("Per corpse"), 646 } } }
 ENEMIES.all = State.mobs
 function ENEMIES.row(enemy)
     local places = {}

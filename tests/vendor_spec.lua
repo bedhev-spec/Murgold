@@ -84,4 +84,11 @@ local function best() local of = ns.Best.of(ns.Purse.current().guid, 0); return 
 addon(true); ns.open("gold"); MurgoldDB.period = "year"; ns.Window.draw(); same(best(), "Rich 97000, Loin 760500"); assert(has("estimé aux prix HV") and has("HV par heure.*") and has("Or réel du personnage.*prix HV.*"))
 addon(false); same(best(), "Coins 9000, Près 9500"); assert(has("aux prix vendeur") and has("Vendeur par heure.*") and has(money(9500)) and not has(".*HV.*", MurgoldWindow)); addon(true); same(best(), "Rich 97000, Loin 760500"); same(C.reported[1], nil)
 
+-- Enemies: "A" gave staffs, "B" coins. Without the addon "B" is first, a farm without auction prices counts, and the finds are at vendor prices
+local function by(npc, run) run.from[1] = { npc = npc, looted = 20 }; return run end
+begin(); MurgoldDB.npc = { [1] = "A", [2] = "B" }; set({ by(1, gave(1, "Ici", "world", 9, 0, 3)), by(2, gave(2, "Ici", "world", 8, 8000, 0)), by(2, gave(3, "Là", "world", 7, 20000, 1, true)) })
+addon(true); ns.open("mobs"); same(rows(), "A " .. money(285000) .. " 20 " .. money(14250) .. ", B " .. money(29000) .. " 40 " .. money(725)); State.set("mob", 1); same(ns.Enemies.items(1)[1].ah, 285000)
+addon(false); same(rows(), "B " .. money(29000) .. " 40 " .. money(725) .. ", A " .. money(3000) .. " 20 " .. money(150)); same(ns.Enemies.items(1)[1].ah, 3000); assert(C.line(money(150) .. " par cadavre") and has("Or via vendeur") and has("L'addon de prix n'est pas chargé : or aux prix vendeur%.") and not has(".*HV.*", MurgoldWindow), table.concat(C.texts(), " / "))
+addon(true); assert(has("Or estimé avec HV") and has(money(285000))); same(C.reported[1], nil)
+
 print("ok")
