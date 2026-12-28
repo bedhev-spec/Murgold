@@ -17,7 +17,7 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 ## Record a farm
 
 1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro.
-2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place and your deaths.
+2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
 A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
@@ -40,10 +40,11 @@ Both pages list what you **sold at the auction house**, by item, with the gold y
 
 - **All farms** and **Open world** list your farms by date, gold or gold per hour. The list is in sections: the last hour, the last day, this week, then each month. Click a section to fold it; its totals stay in view. **By place** makes a section for each place instead.
 - The search field over the lists of farms, dungeons and sessions finds a place, a date or a character. You can type several words, such as `tanaris dec`. In the sessions, it also finds the places you farmed.
-- **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
+- **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much. Under the amounts of a finished farm, small pictures show your buffs of a minute or more that you had for at least 5% of it, at most 12, the longest first. Hover one to see for how much of the farm you had it.
 - **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The tab is there only for farms recorded with a price addon. It works with every price addon: the materials have the prices of the addon that this farm uses. For an epic it starts at item level 40. An epic of item level 56 or more may not give its crystal on Forever, so Murgold shows the value but never recommends it. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each of the last 40, split in the same two parts. **Hide** puts the graph away, and twice as many dungeons fit on the page. **By date** lists each farm in a dungeon instead.
+- On the page of a dungeon, **Did a buff make you faster?** compares the usual time of your latest farms there with and without a buff, once there are 3 with it and 3 without. It is only a hint: your level and gear change too. Buffs are noted from Murgold 1.1 on, so older farms are left out.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
 Click a graph in the panel on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
@@ -56,6 +57,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
 - **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
+- **Note my buffs during a farm** notes your buffs for the page of the farm and the page of the dungeon. Off, Murgold notes none and shows neither. It is on by default.
 - **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
