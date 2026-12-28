@@ -85,7 +85,7 @@ function Detail.draw()
     local loot = compare or page == FarmPage.loot -- without the amounts, and with a line at the bottom
     local figures = onEnemies and EnemyPage.figures or onPlaces and DungeonPage.figures or onSessions and SessionPage.figures or FarmPage.figures
     local live = of == Recorder.current() or of == Purse.current()
-    gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or Dungeons.has(of))) -- a finished farm has a line
+    gate:SetShown(not alone and not onSessions and of.kind == "dungeon" and (not live or #Farms.others(of) > 0)) -- a finished farm has a line
     local ok, art = Skin.try(PlaceArt.show, onEnemies and of.places[1][3] or onPlaces and of.farms[1] or not onSessions and of or nil)
     local framed = not loot and not (ok and art)
     local inset = framed and INSET or 0

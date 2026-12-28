@@ -113,10 +113,11 @@ do
     runs(list); local by = {}; for _, one in ipairs(Dungeons.list("rate")) do by[one.place] = #one.farms end
     same(by[NAME .. ", Hérode"], 3); same(by[NAME .. ", Doan"], 1); same(by[NAME .. ", autres farms"], 3); same(by[NAME .. ", boss inconnu"], 1); same(by[NAME], 1, "the game hid the dungeon"); same(by.ZF, 1); same(#Dungeons.list("rate"), 6)
     -- "Habituel ici" of a farm there now is the amount of its line; the way from the farm leads to it
-    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not Dungeons.has(now), "never in a group"); now.party = { 3600 }; assert(Dungeons.has(now) and not Dungeons.has(farm(99, "Ailleurs", "dungeon", 0, 3600)))
+    local function others(run) return #ns.Farms.others(run) > 0 end -- the way to its line
+    local now = wing(1, 448); now.start = C.clock + C.now; same(Run.usual(MurgoldDB.runs, now), 200); same(Dungeons.get(Run.spot(now)).usual.rate, 200); now.party = GROUP.party; assert(not others(now), "never in a group"); now.party = { 3600 }; assert(others(now) and not others(farm(99, "Ailleurs", "dungeon", 0, 3600)))
     -- Before its last boss, a farm in progress is of no wing yet
-    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now), nil); assert(not Dungeons.has(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now), 200); assert(Dungeons.has(now))
-    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now) and Dungeons.has(now), "a finished one is one of the others")
+    now.boss, now.stop = {}, nil; same(Run.usual(MurgoldDB.runs, now), nil); assert(not others(now)); now.boss = { { t = 1, id = 448 } }; same(Run.usual(MurgoldDB.runs, now), 200); assert(others(now))
+    now.boss, now.stop = {}, now.start + 3600; assert(Run.usual(MurgoldDB.runs, now) and others(now), "a finished one is one of the others")
     -- The game hid the name of the boss in the newest farm only
     list[3].boss[1].name, list[3].boss[2].name = nil, nil; Run.changed(list[3]); same(Dungeons.get(Run.spot(list[3])).place, NAME .. ", Hérode")
     ns.Window.draw(); State.set("run", list[2]); State.set("place", Run.spot(list[2])); assert(has(NAME .. ", Hérode") and has("Seul · 3 farms"))
