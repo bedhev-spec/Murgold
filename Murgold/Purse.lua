@@ -104,6 +104,7 @@ end
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_ENTERING_WORLD(login, reload)
+    local left
     if not session then
         player = plain(UnitGUID("player")) or reload and MurgoldDB.last or nil -- a /reload does not change the character
         session = not login and (MurgoldDB.unknown or player and MurgoldDB.open[player]) or nil
@@ -114,11 +115,10 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
             new = true
         end
-        local left = MurgoldDB.unknown
-        if left and left ~= session then pcall(close, left) end -- nobody knows whose it was, but its gold is not lost
-        MurgoldDB.unknown = nil
+        left, MurgoldDB.unknown = MurgoldDB.unknown ~= session and MurgoldDB.unknown, nil
     end
     keep()
+    if left then pcall(close, left) end -- after the older one. Nobody knows whose it was, but its gold is not lost
     local now = plain(GetMoney())
     if now and now ~= 0 then return onGold(now) end
     -- 0 may only mean that the game is not ready. After a while it is true.
