@@ -27,8 +27,8 @@ local function history(item)
 end
 
 local function number(item) return type(item) == "number" and item or Read.itemID(item) end
--- For an addon with one price for all versions of an item: the seventh number of the link is the one of "of the Bear".
-local function plain(item) item.base = (item.link:match("item:" .. ("[^:]*:"):rep(6) .. "(%-?%d+)") or "0") ~= "0" or nil end
+-- For an addon with one price for all versions of an item: the link of one "of the Bear" has a count of bonuses, the thirteenth number.
+local function plain(item) item.base = item.link:find("item:" .. ("[^:]*:"):rep(12) .. "%d") and true or nil end
 
 -- The addons, in the order they are taken. key: its name in the save. call: finds the function that must be there. price: by the link of an item or its number, for one piece and before the cut; then, when it knows, how many are listed and the age in days.
 -- more: what else it knows, written in the item.
