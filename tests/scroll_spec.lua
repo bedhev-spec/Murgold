@@ -109,6 +109,17 @@ C.move(x + 100, y); tinted(knob, "muted", "left")
 local held = down(x, y); tinted(knob, "text", "taken"); C.move(x + 100, y + 50); tinted(knob, "text", "dragged, the mouse elsewhere"); same(art(bar), 0)
 up(held); tinted(knob, "muted", "released outside")
 C.move(5, 5); held = down(x, C.box(thumb)[2] + 4); up(held); tinted(knob, "text", "released on it")
+-- Released on the 4 px around it, which also take the mouse, it stays bright; further off it does not
+for _, one in ipairs({ { 2, true }, { 6, false } }) do
+    local off, on = one[1], one[2]
+    for _, at in ipairs({ { -off, 4 }, { C.box(thumb)[3] + off, 4 }, { 4, -off }, { 4, C.box(thumb)[4] + off } }) do
+        C.move(5, 5); held = down(x, C.box(thumb)[2] + 4); local b = C.box(thumb); C.move(b[1] + at[1], b[2] + at[2]); up(held); tinted(knob, on and "text" or "muted", off .. " px off: " .. at[1] .. " " .. at[2])
+    end
+end
+-- Another button let go during a drag does not end it
+C.move(5, 5); held = down(x, C.box(thumb)[2] + 4); C.move(x + 100, y); held.scripts.OnMouseUp(held, "RightButton"); tinted(knob, "text", "still taken"); up(held); tinted(knob, "muted")
+-- The game may hide where the mouse is: at rest, without an error
+local secret = {}; C.hidden[secret] = true; held = down(x, C.box(thumb)[2] + 4); rawset(thumb, "IsMouseOver", function() return secret end); up(held); tinted(knob, "muted", "hidden"); rawset(thumb, "IsMouseOver", nil); C.hidden[secret] = nil
 C.move(x + 100, y); held = down(middle(thumb)); view:Fit(150); assert(not bar:IsShown()); view:Fit(1000); C.layout(); tinted(knob, "muted", "hidden during a drag")
 same(C.reported[1], nil)
 -- An error in the painting keeps the bar, with the game's look

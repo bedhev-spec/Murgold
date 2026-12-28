@@ -108,7 +108,8 @@ function R:GetLeft() return C.box(self)[1] end
 function R:GetTop() return 1080 - C.box(self)[2] end
 function R:GetBottom() local b = C.box(self); return 1080 - b[2] - b[4] end
 function R:GetEffectiveScale() return 1 end
-function R:IsMouseOver() local b, m = C.box(self), C.mouse; return m ~= nil and m[1] >= b[1] and m[1] <= b[1] + b[3] and m[2] >= b[2] and m[2] <= b[2] + b[4] end
+-- As the game: offsets of the top, bottom, left and right edges, up and right are positive.
+function R:IsMouseOver(top, bottom, left, right) local b, m = C.box(self), C.mouse; return m ~= nil and m[1] >= b[1] + (left or 0) and m[1] <= b[1] + b[3] + (right or 0) and m[2] >= b[2] - (top or 0) and m[2] <= b[2] + b[4] - (bottom or 0) end
 function R:SetAlpha(a) self.alpha = a end
 function R:IsShown() return self.shown end
 function R:IsVisible() local w = self; while w do if not w.shown then return false end w = w.parent end return true end
