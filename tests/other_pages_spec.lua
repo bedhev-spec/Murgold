@@ -31,12 +31,13 @@ ns.State.set("page", "places"); State.set("place", ns.Run.spot(first))
 assert(has("Meilleures trouvailles ici") and has("Qui rapporte ici") and has("Derniers farms") and has("Farm par farm") and not has("Pièces"))
 assert(C.line("Objet 1 × 3") and C.line("Objet 3 × 6") and C.line("Troll × 10") and C.line("Chef × 2") and C.line("Ogre × 2")); assert(at("Objet 1")[2] < at("Objet 2")[2] and at("Objet 3")[2] < at("Qui rapporte ici")[2] and at("Troll")[2] < at("Chef")[2] and at("Ogre")[2] < at("Derniers farms")[2]); assert(has("HV") and has(money(167)) and has(money(160)))
 C.move(C.find("Objet 1")); same(tooltip(), "[Objet 1]")
--- A name that the game tells later: soon after, also in what is kept of finished farms
-do
-    MurgoldDB.npc[1] = nil; changed(); assert(C.line("Créature #1 × 10") and not has("Troll"))
+-- A name that the game tells later: soon after, also on this page, which is kept until a farm changes; an enemy, then a rare
+for _, rare in ipairs({ false, true }) do
+    MurgoldDB.npc[1], MurgoldDB.rare[1] = nil, rare or nil; changed(); assert(right("Créature #1") and not right("Troll"))
     local ask = C_TooltipInfo.GetHyperlink; C_TooltipInfo.GetHyperlink = function(text) return text:find("-0-1-0000000000", 1, true) and { lines = { { leftText = "Troll" } } } or nil end
-    C.wait(6); ns.Read.npcName(1); ns.Window.draw(); assert(C.line("Troll × 10") and not has("Créature #1")); C_TooltipInfo.GetHyperlink = ask
+    C.wait(21); assert(right("Troll") and not right("Créature #1"), tostring(rare)); C_TooltipInfo.GetHyperlink = ask
 end
+MurgoldDB.rare[1] = nil; changed()
 -- A click on one who gives gold opens it, a click on a farm too
 local place = ns.Run.spot(first); C.press("Chef"); same(State.page, "mobs"); same(State.mob, 2); State.set("place", place); C.press((C.plain(ns.Text.when(first.start)):gsub("%p", "%%%0")) .. " · 1 h 00"); same(State.run, first); State.set("place", place)
 -- Six of each at most, and the 20 latest farms

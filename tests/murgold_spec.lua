@@ -310,8 +310,9 @@ ForeverDungeonJournalDB = { runLogNames = { [8127] = "Antu'sul" } }; same(ns.Rea
 creatures[555] = "Bandit"; same(ns.Read.npcName(555, corpse(555, 1)), "Bandit"); same(MurgoldDB.npc[555], "Bandit", "learned")
 -- In a dungeon too, and long after the farm. The first answer may be empty or hidden: asked again after 5 seconds, not at each drawing
 names = 0; for _ = 1, 9 do same(ns.Read.npcName(556), "Créature #556") end; same(names, 1); creatures[556] = "secret"; hidden["secret"] = true; now = now + 5; same(ns.Read.npcName(556), "Créature #556")
-creatures[556] = "Trogg"; now = now + 4; same(ns.Read.npcName(556), "Créature #556"); now = now + 1; local past = ns.Read.learned; same(ns.Read.npcName(556), "Trogg"); same(names, 3); same(ns.Read.learned, past + 1, "what is kept of finished farms is worked out again")
-same(ns.Read.npcName(556), "Trogg"); same(names, 3); same(ns.Read.learned, past + 1)
+RETRIEVING_DATA = "Récupération des données"; for _, empty in ipairs({ RETRIEVING_DATA, UNKNOWNOBJECT, "" }) do creatures[556] = empty; now = now + 5; same(ns.Read.npcName(556), "Créature #556", empty) end
+creatures[556] = "Trogg"; now = now + 4; same(ns.Read.npcName(556), "Créature #556"); now = now + 1; local learned = ns.Read.learned; same(ns.Read.npcName(556), "Trogg"); same(names, 6); same(ns.Read.learned, learned + 1, "what is kept of finished farms is worked out again")
+same(ns.Read.npcName(556), "Trogg"); same(names, 6); same(ns.Read.learned, learned + 1)
 
 -- Prices: gray and bound items never use the auction house; the tooltip wins; no Auctionator price
 local run = active()
@@ -450,8 +451,8 @@ end
 
 -- A name learned from a corpse shows also in the finished farms; one that is known changes nothing there
 do
-    rec(); local past = ns.Read.learned; MurgoldDB.npc[7011] = nil; creatures[7011] = "Ogre"; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Read.learned, past + 1)
-    now = now + 5; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, past + 1); now = now + 5; local class = world.class; world.class = "rare"; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, past + 2, "a rare"); world.class, MurgoldDB.rare[7011] = class, nil; world.target = nil; now = now + 5; rec(); table.remove(MurgoldDB.runs)
+    rec(); local learned = ns.Read.learned; MurgoldDB.npc[7011] = nil; creatures[7011] = "Ogre"; world.target = corpse(7011, 1); open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); assert(MurgoldDB.npc[7011]); same(ns.Read.learned, learned + 1)
+    now = now + 5; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, learned + 1); now = now + 5; local class = world.class; world.class = "rare"; open({ { id = 4306, count = 1, from = { world.target, 1 } } }); got(4306); close(); same(ns.Read.learned, learned + 2, "a rare"); world.class, MurgoldDB.rare[7011] = class, nil; world.target = nil; now = now + 5; rec(); table.remove(MurgoldDB.runs)
 end
 -- Auctionator fails at Stop: the prices known so far stay
 local shop = Auctionator.API.v1; local ask_ = shop.GetAuctionPriceByItemLink
