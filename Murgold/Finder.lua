@@ -72,7 +72,7 @@ function Finder.sessions(list, typed)
     local run = Recorder.current()
     return pick(list, typed, function(words, one)
         local more = visited()[one]
-        if run and one == now then more = (more or "") .. " " .. Text.plain(Text.place(run.place)) end
+        if run and (one == now or one.guid == run.guid and one.start + Purse.length(one) > run.start) then more = (more or "") .. " " .. Text.plain(Text.place(run.place)) end
         return has(words, wordsOf(one, ""), more)
     end)
 end

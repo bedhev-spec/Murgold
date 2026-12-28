@@ -44,5 +44,7 @@ MurgoldDB.runs[2].start, MurgoldDB.runs[2].stop = a.stop - 100, b.start; ns.Run.
 table.remove(MurgoldDB.runs, 2); ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "")
 ns.Sessions.delete(a); same(found("tanaris"), ""); same(found("rexxar"), "b now")
 T.world.zone = "Feralas"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); same(found("feralas"), "now"); same(found("feralas tanaris"), "")
+-- It may have begun in the session before this one
+local live = ns.Recorder.current(); live.start = b.stop - 100; same(found("feralas"), "b now"); live.start = b.stop; same(found("feralas"), "now")
 same(#C.reported, 0)
 print("ok")
