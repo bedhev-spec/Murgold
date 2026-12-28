@@ -78,17 +78,21 @@ for _, theme in ipairs({ "modern", "forever" }) do
     State.set("place", ns.Run.spot(runs[AT.Rich])); local gave_ = Dungeons.gave(State.place); same(gave_.items[1].ah, 6000, "the coins first"); same(gave_.items[2].ah, 3000); same(gave_.sources[1].ah, 9000); same(C.plain(ns.Text.item(gave_.items[2].item)), "Bâton")
     local function hover() local x, y = C.find("Farm par farm", 1, MurgoldWindow); C.move(x + 300, y + 100); return T.tooltip() end
     assert(hover():find("Dernier[^|]* = " .. money(4000) .. " | ") and hover():find("Pire[^|]* = " .. money(2000) .. "$"), hover()); C.press("Farm par farm"); assert(hover():find("Vendeur par heure = ", 1, true) and hover():find("Or vendeur = ", 1, true) and not hover():find("HV", 1, true), hover())
+    local function latest() return (table.concat(C.texts(), " / "):match("Derniers farms / (.*) / D'après"):gsub("%d+ sept%., [%d:]+ · 1 h 00 / ", "")) end
+    same(latest(), table.concat({ "Vendeur par heure", money(4000), money(3000), money(2000) }, " / "))
+    do local x, y = C.find("Farm par farm", 1, MurgoldWindow); C.move(x - 50, y + 100); local tip = T.tooltip(); for _, line in ipairs({ "Vendeur par heure = " .. money(3000), "Pièces, gris et blancs = " .. money(2000) .. " / h", "Verts et mieux = " .. money(1000) .. " / h", "Or vendeur = " .. money(3000), "Bâton " .. money(1000) }) do assert(tip:find(line, 1, true), line .. " in " .. tip) end end
+    State.set("place", ns.Run.spot(runs[AT.Bare])); same(latest(), table.concat({ "Vendeur par heure", money(5000), money(5000), money(5000) }, " / "), "without auction prices they count too"); State.set("place", ns.Run.spot(runs[AT.Rich]))
     addon(true); assert(hover():find("HV par heure = ", 1, true) and hover():find("Or (HV) = ", 1, true), hover()); same(Dungeons.gave(State.place).items[1].ah, 285000); same(Dungeons.get(State.place).usual.rate, 97000); same(ns.Run.totals(runs[AT.Rich]).ah, 96000, "the farm itself is as before"); same(C.reported[1], nil)
 end
--- Too short: the reason does not speak of an addon
-set({ gave(1, "Court", "dungeon", 5, 100, 0, true, { seconds = 200 }) }); addon(false); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); assert(has("Il faut un farm de 5 min ou plus%.") and has("1 farm non compté%."))
-
--- My gold: the best dungeon and the best farm of the open world, at the prices of now
 -- Just after an addon comes: all the farms are without auction prices, and no page says that they are too few or not there
 begin(); do local list = {}; for i = 1, 4 do list[i] = gave(i, "Avant", "dungeon", 9 - i, 4000, 0, true, { guid = ns.Purse.current().guid }) end; set(list) end
 addon(true); ns.open("places"); same(rows(), "Avant 4 — —"); assert(has("Seul") and not has(".*trop peu de farms.*")); ns.open("gold"); assert(has("Aucun farm de donjon avec prix HV%.") and has("Aucun farm d'au moins 15 min avec prix HV%.")); addon(false); assert(has("Avant") and has("Aucun farm d'au moins 15 min sur la période%."))
 -- An addon that is ready late, without a click: the window follows at its next look, not after ten seconds
 ns.open("all"); assert(has("Or vendeur")); C.wait(10 - GetTime() % 10 + .5); assert(has("Or vendeur")); Auctionator = shop; C.wait(3); assert(has("Or %(HV%)"))
+-- Too short: the reason does not speak of an addon
+set({ gave(1, "Court", "dungeon", 5, 100, 0, true, { seconds = 200 }) }); addon(false); State.set("place", ns.Run.spot(MurgoldDB.runs[1])); assert(has("Il faut un farm de 5 min ou plus%.") and has("1 farm non compté%."))
+
+-- My gold: the best dungeon and the best farm of the open world, at the prices of now
 begin(); runs = dungeons(); for _, run in ipairs({ gave(40, "Loin", "world", 9, 500, 8), gave(41, "Près", "world", 8, 9500, 0, true) }) do runs[#runs + 1] = run end; for _, run in ipairs(runs) do run.guid = ns.Purse.current().guid end; set(runs)
 local function best() local of = ns.Best.of(ns.Purse.current().guid, 0); return ("%s %d, %s %d"):format(of.dungeon.place, of.dungeon.rate, of.world.run.place, of.world.rate) end
 addon(true); ns.open("gold"); MurgoldDB.period = "year"; ns.Window.draw(); same(best(), "Rich 97000, Loin 760500"); assert(has("estimé aux prix HV") and has("HV par heure.*") and has("Or réel du personnage.*prix HV.*"))
@@ -100,5 +104,9 @@ begin(); MurgoldDB.npc = { [1] = "A", [2] = "B" }; set({ by(1, gave(1, "Ici", "w
 addon(true); ns.open("mobs"); same(rows(), "A " .. money(285000) .. " 20 " .. money(14250) .. ", B " .. money(29000) .. " 40 " .. money(725)); State.set("mob", 1); same(ns.Enemies.items(1)[1].ah, 285000)
 addon(false); same(rows(), "B " .. money(29000) .. " 40 " .. money(725) .. ", A " .. money(3000) .. " 20 " .. money(150)); same(ns.Enemies.items(1)[1].ah, 3000); assert(C.line(money(150) .. " par cadavre") and has("Or via vendeur") and has("L'addon de prix n'est pas chargé : or aux prix vendeur%.") and not has(".*HV.*", MurgoldWindow), table.concat(C.texts(), " / "))
 addon(true); assert(has("Or estimé avec HV") and has(money(285000))); same(C.reported[1], nil)
+-- An enemy of two places, and one only in farms without auction prices
+MurgoldDB.npc[3] = "C"; set({ by(1, gave(1, "Ici", "world", 9, 0, 3)), by(1, gave(2, "Là", "world", 8, 1000, 1)), by(3, gave(3, "Là", "world", 7, 7000, 0, true)) }); State.set("mob", 1)
+same(rows(), "A " .. money(381000) .. " 40 " .. money(9525) .. ", C — 20 —"); assert(has(money(96000)))
+addon(false); same(rows(), "C " .. money(7000) .. " 20 " .. money(350) .. ", A " .. money(5000) .. " 40 " .. money(125)); assert(has("Où") and has(money(3000)) and has(money(2000)) and not has(money(96000)), "each place too")
 
 print("ok")
