@@ -119,7 +119,12 @@ fire("LOOT_READY"); wait(3); money(41); same(news(), "other+41", "a window that 
 money(41); wait(1); fire("LOOT_READY"); same(news(), "other+41", "the corpse came after the gold"); wait(5)
 fire("LOOT_READY"); money(-41); same(news(), "other-41", "no loss"); wait(5)
 fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(700); same(news(), "quest+700", "a quest keeps its gold"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(800); same(news(), "other+800", "a quest that gives another amount is no coin of a corpse"); wait(5)
 fire("LOOT_READY"); show(MERCHANT); money(80); same(news(), "merchant+80", "a vendor keeps its gold"); hide(MERCHANT); wait(5)
+
+fire("LOOT_READY"); wait(5); money(41); fire("LOOT_SLOT_CLEARED"); same(news(), "loot+41", "taken by hand after a while"); wait(5)
+fire("LOOT_READY"); fire("QUEST_TURNED_IN", 9, 0, 700); money(700); money(41); same(news(), "loot+41 quest+700", "a quest and a coin, in two changes"); wait(5)
+show(TRAINER); hide(TRAINER); wait(1); fire("LOOT_READY"); money(41); same(news(), "loot+41", "a trainer gives nothing"); wait(5)
 
 -- A flight explains nothing from before it
 money(-90); wait(1); TakeTaxiNode(1); money(-110); same(news(), "flight-110 other-90"); wait(12)
