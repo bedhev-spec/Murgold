@@ -146,15 +146,15 @@ local function build()
     close:SetPoint("TOPRIGHT", win, -6, -6)
     Skin.try(Skin.art.close, close)
     close:SetScript("OnClick", function()
-        State.ask, State.big = false, false
+        State.ask, State.big, State.menu = false, false, false
         win:Hide()
     end)
     Skin.try(Question.build, win)
 
-    -- Escape hides the window: first it closes the question or the large graph. Alt-Z hides it too, but then it is still "shown".
+    -- Escape hides the window: first it closes the question, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
     win:SetScript("OnHide", function()
-        if win:IsShown() or not (State.ask or State.big) then return end
-        State.ask, State.big = false, false
+        if win:IsShown() or not (State.ask or State.big or State.menu) then return end
+        State.ask, State.big, State.menu = false, false, false
         win:Show()
         Window.draw()
     end)

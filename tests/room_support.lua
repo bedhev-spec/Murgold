@@ -24,7 +24,7 @@ end
 local function dots(where, text) if text:find("..", 1, true) then error(where .. ": two dots: " .. text, 0) end end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
-    local groups, order = {}, {}
+    local groups, order, areas = {}, {}, {}
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -32,6 +32,8 @@ local function look(where, frame)
     end
     C.each(function(w)
         if w.kind == "Texture" and w.layer == "ARTWORK" and w.sub == 6 then return add(w, C.box(w), "an icon") end -- of an item, by its edge
+        if w.kind == "Frame" and w.w == 18 and w.h == 18 and w.parent.kind == "Button" then return add(w, C.box(w), "a checkbox") end
+        if w.kind == "Button" and w.show then areas[#areas + 1] = w end -- of a canvas
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
         local text, b, up = C.plain(w.text), C.box(w), w.parent
         dots(where, text)
@@ -53,10 +55,19 @@ local function look(where, frame)
                 local two = list[j]; local a, b = one.b, two.b
                 local gap = b[1] - a[1] - a[3]
                 local icons = (one.text == "an icon" and 1 or 0) + (two.text == "an icon" and 1 or 0)
-                local least = (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
+                local least = two.text == "a checkbox" and 8 or (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
                 local down = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2])
                 if icons < 2 and gap < least - .01 and down > math.min(a[4], b[4]) * .4 then told(where, "over", gap, one.text .. " | " .. two.text) end
             end
+        end
+    end
+    -- What lights under the mouse holds a text whole or not at all
+    for _, area in ipairs(areas) do
+        local a = C.box(area)
+        for _, one in ipairs(groups[area.parent] or {}) do
+            local b = one.b
+            local down, cut = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2]), math.min(math.min(a[1] + a[3], b[1] + b[3]) - math.max(a[1], b[1]), math.max(a[1] - b[1], b[1] + b[3] - a[1] - a[3]))
+            if down > b[4] * .4 and cut > .5 then told(where, "lit in part", cut, one.text) end
         end
     end
 end
@@ -99,7 +110,7 @@ local function tour(language, theme)
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
-    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do C.press(span[2]); see("gold " .. span[1]) end
+    press("My gold"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("gold " .. span[1]) end; ns.State.drop(true); see("gold, periods"); ns.State.drop(false); C.wait(1)
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
     do -- a best dungeon with too few farms, alone and in a group
         local runs = MurgoldDB.runs

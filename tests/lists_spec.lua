@@ -89,7 +89,8 @@ do
     begin("Tous les farms"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3); State.folded.all = { hour = true }; State.changed(); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Dernière heure"); assert(ns.Recorder.current() and not State.closed("hour"), "opened"); C.wait(3); assert(not State.closed("hour")); SlashCmdList.MURGOLD("rec")
     begin("Tous les farms"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); State.order("sort", "ah", false); C.wait(3); SlashCmdList.MURGOLD("rec"); State.order("sort", "ah", true); C.wait(3); same(State.back.sort, true); SlashCmdList.MURGOLD("rec"); State.order("sort", "date", false); C.wait(3)
     -- the period of "Mon or", the graph of the dungeons, the search
-    begin("Mon or"); C.press("7 j"); same(MurgoldDB.period, "week"); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
+    begin("Mon or"); C.press("30 jours"); C.press("7 jours"); same(MurgoldDB.period, "week"); same(State.menu, false); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
+    open(runs()); C.press("Mon or"); C.press("30 jours"); same(State.menu, true); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all", "a farm starts"); same(State.menu, false); C.press("Mon or"); same(State.menu, false); SlashCmdList.MURGOLD("rec")
     begin("Donjons"); State.showGraph(false); C.wait(3); same(State.page, "places"); same(MurgoldDB.noGraph, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.showGraph(true)
     begin("Donjons"); C.press("Farm par farm"); C.wait(3); same(State.page, "places"); same(MurgoldDB.byFarm, true); SlashCmdList.MURGOLD("rec"); MurgoldDB.byFarm = nil
     begin("Réglages"); C.press("Forever"); C.wait(3); same(State.page, "opts"); same(MurgoldDB.theme, "forever"); SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil

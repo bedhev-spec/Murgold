@@ -152,7 +152,7 @@ function State.set(field, value)
     elseif follow() and field == "big" then value = false end
     State[field] = value
     if field == "page" then
-        State.at, State.big, State.ask = 1, false, false -- an open question would move to what the new page shows
+        State.at, State.big, State.ask, State.menu = 1, false, false, false -- an open question would move to what the new page shows
         local kind = State.farming()
         if kind and not (State.run and (kind == "all" or State.run.kind == kind)) then State.run = Farms.newest(kind) end
         if State.dungeons() then toPlace() end -- back on the page of the chosen one
@@ -207,7 +207,14 @@ function State.showGraph(on)
     if not toPlace() then State.at = 1 end
     State.changed()
 end
--- Lines come where the graph was, or a section: the second click of a double click chooses none.
+-- The list of periods on "My gold", open or not.
+function State.drop(on)
+    follow()
+    State.menu = on
+    moved()
+    State.changed()
+end
+-- Lines come where the graph was, or a section, or what a list of periods covered: the second click of a double click chooses none.
 function State.calm() return GetTime() - hid >= .5 end
 
 local shrunk = -1

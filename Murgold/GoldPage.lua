@@ -1,6 +1,6 @@
 -- The page of the character that is played: what it owns, where its gold comes from and goes, its best farms, and its gold over time.
 local _, ns = ...
-local Skin, Canvas, Graph, Blocks, State, Purse, History, Best, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.State, ns.Purse, ns.History, ns.Best, ns.PlaceArt, ns.Text
+local Skin, Canvas, Graph, Blocks, Plot, State, Purse, History, Best, PlaceArt, Text = ns.Skin, ns.Canvas, ns.Graph, ns.Blocks, ns.Plot, ns.State, ns.Purse, ns.History, ns.Best, ns.PlaceArt, ns.Text
 local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
 local GoldPage = {}
 ns.GoldPage = GoldPage
@@ -20,7 +20,7 @@ local PICTURES = {
     repair = "INV_Misc_Gear_01", flight = "Ability_Mount_Wyvern_01", other = "INV_Misc_Coin_17", gap = "INV_Misc_QuestionMark",
 }
 
-local page, canvas
+local page, canvas, drop -- drop: over the page while the list of periods is open
 local bars = false -- the graph: earned and spent, in place of the gold
 
 -- The period the player chose; an unknown one, from another version, is the month.
@@ -95,7 +95,7 @@ local function cell(c, y, title, one, none)
     c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
     local unit = c:text(L("AH per hour") .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
     c:text(one.about, x + 12, y + 68, 13, "body", "LEFT", INSIDE - 36 - math.ceil(unit:GetStringWidth()))
-    c:area(x, y, INSIDE, CELL, one.click, one.tip)
+    c:area(x, y, INSIDE, CELL, function() if State.calm() then one.click() end end, one.tip)
 end
 
 local function farms(c, guid, from)
@@ -124,13 +124,47 @@ local function graph(c, of, known, hidden, span)
     c:text(L("The game has not shown your gold yet."), LEFT + WIDTH / 2, y + 100, 13, "muted", "CENTER")
 end
 
+local TOP, HIGH = 17, 28 -- of the button of the period, and of a line of its list
+-- Its width: the longest name, so that it stays the same.
+local function wide()
+    local most = 0
+    for _, one in ipairs(History.PERIODS) do most = math.max(most, Plot.width(one[2], 14, "picked")) end
+    return math.ceil(most) + 52
+end
+
+local function periodButton(c, span)
+    local width = wide()
+    local x = RIGHT - width
+    c:rect(x, TOP, width, HIGH, "well", -1)
+    c:outline(x, TOP, width, HIGH, State.menu and "rich" or "frame", 1)
+    for _, one in ipairs(History.PERIODS) do if one[1] == span then c:text(one[2], x + 14, TOP + HIGH / 2, 14, "text") end end
+    c:glyph("down", RIGHT - 23, TOP + 10, 9, "title", State.menu)
+    c:area(x, TOP, width, HIGH, function() State.drop(true) end)
+end
+
+local function periodList(c)
+    local span, width, y = period(), wide(), TOP + HIGH + 4
+    local x, high = RIGHT - width, #History.PERIODS * HIGH + 8
+    c:rect(x, y, width, high, "wide", -3, 1)
+    c:rect(x, y, width, high, "well", -2)
+    c:outline(x, y, width, high, "frame", 1)
+    for i, one in ipairs(History.PERIODS) do
+        local top, on = y + 4 + (i - 1) * HIGH, one[1] == span
+        if on then c:rect(x + 4, top, width - 8, HIGH, "rich", 0) end
+        c:text(one[2], x + 14, top + HIGH / 2, 14, on and "picked" or "body")
+        c:area(x + 4, top, width - 8, HIGH, function()
+            MurgoldDB.period = one[1]
+            State.drop(false)
+        end)
+    end
+end
+
 local function paint(c)
     local ses = Purse.current()
     if not ses then return c:text(L("The game has not shown your gold yet."), LEFT + 6, 31, 13, "muted") end
-    local span, list = period(), {}
+    local span = period()
     local of, known = History.of(ses, span), ses.to ~= nil
-    for i, one in ipairs(History.PERIODS) do list[i] = { one[2], one[1] == span, choose(function() MurgoldDB.period = one[1] end) } end
-    Blocks.choices(c, RIGHT, 31, list, true)
+    periodButton(c, span)
     local x = LEFT + 6 + math.ceil(c:text(Text.who(ses), LEFT + 6, 31, 25, "page"):GetStringWidth()) + 16
     c:record(x, 23)
     c:text(L("Session in progress · %1", Text.duration(Purse.length(ses))), x + 24, 32, 13, "caption")
@@ -145,9 +179,20 @@ local function paint(c)
     graph(c, of, known, not ses.guid, span)
 end
 
-function GoldPage.build(frame) page, canvas = frame, Canvas.new(frame) end
+function GoldPage.build(frame)
+    page, canvas = frame, Canvas.new(frame)
+    drop = CreateFrame("Button", nil, frame) -- a click beside the list closes it
+    drop:Hide()
+    drop:SetAllPoints(frame)
+    drop:SetFrameLevel(frame:GetFrameLevel() + 10)
+    drop:SetScript("OnClick", function() State.drop(false) end)
+    drop.canvas = Canvas.new(drop)
+end
 function GoldPage.draw()
     local on = State.page == "gold"
     page:SetShown(on)
+    State.menu = on and State.menu or false -- a farm that starts leaves this page
+    drop:SetShown(State.menu)
     if on then canvas:draw(paint) end
+    if State.menu then drop.canvas:draw(periodList) end
 end
