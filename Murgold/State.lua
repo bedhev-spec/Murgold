@@ -3,7 +3,7 @@ local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, History, Recorder, Text = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Text
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field.
-local State = { page = "ses", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
+local State = { page = "gold", sort = "date", mobSort = "ah", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {} }
 ns.State = State
 function State.per() return State.page == "places" and 4 or 8 end -- rows of a page: under the dungeons there is a graph
 

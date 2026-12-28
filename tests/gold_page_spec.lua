@@ -28,6 +28,8 @@ local function run(id, place, kind, days, seconds, gold, more)
     more = more or {}; more.ev, more.start, more.stop = { 60, 1, 0, gold }, now - days * DAY, now - days * DAY + seconds; return farm(id, place, kind, 0, seconds, more)
 end
 
+-- It opens first, and the window comes back on the page it had
+start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same(page(), "gold"); assert(has("Meilleurs farms")); C.press("Donjons"); C.escape(); SlashCmdList.MURGOLD(""); same(page(), "places"); C.escape()
 -- The statement adds up, and every reason is there with its share, on one scale for both sides
 start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
 assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min"))

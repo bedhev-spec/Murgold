@@ -101,6 +101,7 @@ local function load_(login)
     end
     C.fire("ADDON_LOADED", "Murgold"); C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
+    load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page
 end
 local function seconds(n) for _ = 1, n do C.wait(1) end end
 local function change(copper) gold = gold + copper; C.fire("PLAYER_MONEY"); seconds(3) end
