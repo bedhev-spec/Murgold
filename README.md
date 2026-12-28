@@ -32,12 +32,14 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 
 **All sessions** shows one character over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
 
+Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave has a question mark for a picture. Murgold does not say which farm a sold item came from, because the game does not tell.
+
 ## Find what pays
 
-- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. **Loot** shows where the gold came from, then each item and where it sells best.
-- **Compare**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and, when its chances are known, what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The chances come from Auctionator, so it must be loaded when the farm stops. The materials have the prices of the addon that this farm uses. Farms recorded with an older version have no values there.
+- **All farms** and **Open world** list your farms by date, gold or gold per hour. **Summary** tells a farm in order, with what each boss or rare left. A bar splits its gold in two: coins, gray and white items on one side, items that are green or better on the other. **Loot** shows where the gold came from, then each item and where it sells best. If you sold that item in the last 30 days, its AH line also tells for how much.
+- **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and, when its chances are known, what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The chances come from Auctionator, so it must be loaded when the farm stops. The materials have the prices of the addon that this farm uses. Farms recorded with an older version have no values there.
 - In the open world, a map shows your route, where the gold fell and your best finds.
-- **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each.
+- **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each, split in the same two parts.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
 Click a graph in the panel on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
@@ -49,7 +51,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. The prices of Auctioneer are estimates. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own.
-- **Compare selling and disenchanting** adds the Compare tab to each farm. It is on by default.
+- **Compare selling and disenchanting** adds the Disenchanting tab to each farm. It is on by default.
 - **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 

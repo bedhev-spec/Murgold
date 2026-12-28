@@ -83,8 +83,8 @@ for id = 6, 14 do MurgoldDB.runs[id] = nil end; ns.Run.changed(first)
 -- Before the last boss of the Monastery, in progress: its wing is not known, so nothing to compare
 do local kept, wing = MurgoldDB.runs, farm(1, "Monastère écarlate", "dungeon", 1, 600, { instance = 189, boss = {} }); wing.stop = nil; open(wing); assert(has("Aile encore inconnue") and has("Son dernier boss dira laquelle%.") and not has("Premier farm ici")); MurgoldDB.runs = kept; ns.Run.changed(wing) end
 local fourth = place(6, 5, 100); MurgoldDB.runs[6] = fourth; ns.State.farm(fourth); assert(C.line(money(2000) .. " habituel ici") and not has(".*la dernière fois"))
--- Another character is named
-first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(C.find(when(first) .. " · Jaina"), table.concat(C.texts(MurgoldWindow), "\n"))
+-- Another character is named. Three farms here: a page without scrolling has no room for the fourth
+MurgoldDB.runs[6] = nil; first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(C.find(when(first) .. " · Jaina"), table.concat(C.texts(MurgoldWindow), "\n"))
 
 -- The repairs are taken off, below nothing too; the coin is said only when there is some
 open(made({ 60, TROLL, 1, 1 }, {}, { repair = 40 })); assert(C.line(", il reste " .. money(60)) and not has("en pièces")); open(made({ 60, TROLL, 0, 100 }, {}, { repair = 140 })); assert(C.line(", il reste " .. C.plain(ns.Prices.signed(-40))) and has("en pièces"))

@@ -55,7 +55,7 @@ show(flat(40, 50000)); local days = {}; C.each(function(w) if w.kind == "FontStr
 
 -- The mouse: the newest at the right, day and hour, amounts; who, only when there are two; the item when it is over a quarter of the farm
 show({ 10000, 20000, 30000 }); local bars = read(); assert(bars[3][4] > bars[2][4] and bars[2][4] > bars[1][4]); assert(math.abs(bars[2][4] / bars[1][4] - 2) < .05, "from zero")
-same(over(bars[3]), ns.Text.when(MurgoldDB.runs[3].start) .. " | HV par heure = " .. money(30000) .. " | Or (HV) = " .. money(30000) .. " | Durée = 1 h 00")
+same(over(bars[3]), ns.Text.when(MurgoldDB.runs[3].start) .. " | HV par heure = " .. money(30000) .. " | Pièces, gris et blancs = " .. money(30000) .. " / h | Verts et mieux = 0c / h | Or (HV) = " .. money(30000) .. " | Durée = 1 h 00")
 assert(over(bars[1]):find("HV par heure = " .. money(10000), 1, true)); C.click(bars[1][1] + 2, bars[1][2] + 5); same(State.big, false, "it is large already")
 show({ 10000, 20000, 30000 }, function(i) return { who = i == 1 and "Jaina" or "Rexxar", guid = "Player-" .. (i == 1 and 2 or 1), ev = i == 2 and { 60, 1, 1, 1, 70, 1, 0, 1 } or { 60, 1, 0, 20000, 70, 1, 2, 1 } } end); bars = read()
 assert(over(bars[1]):find("Personnage = Jaina", 1, true) and not tooltip():find("Meilleur"), tooltip()); assert(over(bars[2]):find("Personnage = Rexxar", 1, true)); assert(tooltip():find("Meilleur objet = %[?Bâton%]? " .. money(95000) .. "$"), tooltip())
@@ -65,6 +65,37 @@ show(flat(25, 50000), function(i) return i < 4 and { who = "Jaina", guid = "Play
 show({ 10000, 11000, 900000, 12000, 10500 }); bars = read(); assert(bars[3][4] < bars[1][4] * 3.6 and bars[3][4] > bars[1][4] * 3); assert(over(bars[3]):find("HV par heure = " .. money(900000), 1, true)); local marks = {}; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w:IsVisible() and C.box(w)[1] > edge() and C.box(w)[2] > at("Farm par farm")[2] then marks[#marks + 1] = C.box(w) end end); same(#marks, 1); local told = at("90g 00s"); assert(marks[1][2] + 8 <= told[2] + 2 and told[2] + told[4] <= bars[3][2] + 3, "the mark, the amount, the bar")
 -- The line of the usual amount does not run through an amount
 MurgoldDB.byFarm = true; show({ 99000, 93000, 107000, 102000 }); bars, lines = read(); same(#lines, 1); for _, rate in ipairs({ 99000, 93000, 107000, 102000 }) do local b = at(money(rate)); assert(b[2] + b[4] <= lines[1][2] + 3 or b[2] >= lines[1][2] - 1, money(rate) .. " is struck through") end
+-- Two parts in each bar: coins, gray and white below, green or better on it; as wide, as pale, and together as high as the gold of the farm
+local function tops() local list = {}; each(function(w, b) if is(w, gain) then list[#list + 1] = { b[1], b[2], b[3], b[4], w.color[4] or 1 } end end); table.sort(list, function(a, b) return a[1] < b[1] end); return list end
+local function mixed(count, base) show(flat(count, 1), function(i) return { ev = { 60, 1, 0, base * i, 70, 1, 1, 1 } } end); return read(), tops() end
+local low, green = mixed(5, 20000); same(#low, 5); same(#green, 5); assert(has("Pièces, gris et blancs") and has("Verts et mieux") and has("Habituel"))
+for i = 1, 5 do
+    local a, b = low[i], green[i]; same(b[1], a[1]); same(b[3], a[3]); same(b[5], a[5]); assert(math.abs(b[2] + b[4] + 1 - a[2]) < .01, "one on the other")
+    assert(math.abs((a[4] + 1 + b[4]) / a[4] - (20000 * i + 95000) / (20000 * i)) < .01, "true heights"); assert(over(a):find("Pièces, gris et blancs = " .. money(20000 * i) .. " / h | Verts et mieux = " .. money(95000) .. " / h", 1, true), tooltip())
+end
+-- The amount of the first part beside its bar while there is room: free of the bars, inside the graph, never under the usual line
+local function asides()
+    local list = {}; C.each(function(w) if w.kind == "FontString" and w.number and w:IsVisible() and w.tint[1] == ah[1] and w.tint[2] == ah[2] then list[#list + 1] = w end end, root)
+    table.sort(list, function(one, two) return C.box(one)[1] < C.box(two)[1] end); return list
+end
+local function beside(count, base)
+    local a, b = mixed(count, base); local _, line = read(); line = line[1]; local list = asides()
+    for found, w in ipairs(list) do
+        local box = C.box(w); assert(box[1] >= a[found][1] + a[found][3] and box[1] + box[3] <= (a[found + 1] and a[found + 1][1] or edge() + wide), "free"); same(C.plain(w.text), money(base * found))
+        assert(box[2] + box[4] <= a[found][2] + a[found][4], "over the days"); if line then local middle = box[2] + box[4] / 2; assert(math.abs(middle - line[2] - 1) >= 8, "struck through") end
+    end
+    return #list
+end
+for count, shown in pairs({ [1] = 1, [2] = 2, [3] = 3, [5] = 5, [6] = 0, [12] = 0, [13] = 0, [40] = 0 }) do same(beside(count, 20000), shown, count) end
+same(beside(4, 100), 4, "at the bottom"); same(beside(3, 95000), 3, "on the usual line"); same(beside(4, 12340000), 0, "too long")
+-- One part only: one colour, and no amount beside it that says the same
+show(flat(4, 1), function() return { ev = { 60, 1, 1, 1 } } end); same(#read(), 0); same(#tops(), 4); same(#asides(), 0); show(flat(4, 50000)); same(#tops(), 0); same(#asides(), 0)
+-- Older farms are pale in both colours. A cut bar shows its first part in full, or nothing else when that is over the top
+low, green = mixed(25, 100); same(#green, 25); for i = 1, 25 do same(green[i][5], i == 25 and 1 or i <= 5 and .35 or .6) end
+for _, big in ipairs({ 10000, 900000 }) do
+    show(flat(5, 10000), function(i) return i == 3 and { ev = { 60, 1, 0, big, 70, 1, 1, 9 } } or {} end); low, green = read(), tops()
+    if big == 10000 then same(#green, 1); assert(math.abs(low[3][4] - low[1][4]) < .01); assert(low[3][4] + 1 + green[1][4] < low[1][4] * 3.6) else same(#green, 0); assert(low[3][4] > low[1][4] * 2.9 and low[3][4] < low[1][4] * 3.6) end
+end
 -- Farms that gave nothing
 show({ 0, 0, 0 }); bars = read(); same(#bars, 0); assert(has("Farm par farm"))
 -- Several farms of one day: its name once

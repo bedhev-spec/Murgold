@@ -1,6 +1,6 @@
 -- The farms as the window asks for them: their numbers, a page of them in order, the newest one.
 local _, ns = ...
-local Run, Recorder, Sources = ns.Run, ns.Recorder, ns.Sources
+local Run, Recorder, Sources, Read = ns.Run, ns.Recorder, ns.Sources, ns.Read
 local Farms = {}
 ns.Farms = Farms
 
@@ -27,6 +27,15 @@ function Farms.numbers(run)
     seconds = run == active and seconds or run.seconds
     local ah = Farms.priced(run) and sum.ah or nil
     return sum, seconds, ah, ah and Run.rate(ah, seconds)
+end
+
+-- The auction gold in two parts: coins with the gray and white items, then what is green or better, and how many pieces that is.
+function Farms.parts(run)
+    local base, good, count = 0, 0, 0
+    for index, one in pairs(Run.totals(run).items) do
+        if index == 0 or Read.common(run.items[index].link) then base = base + one.ah else good, count = good + one.ah, count + one.count end
+    end
+    return base, good, count
 end
 
 -- The farms of a page ("all", "world") in the order of a column, back to front or not, the farm in progress included.

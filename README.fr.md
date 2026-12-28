@@ -32,12 +32,14 @@ Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, u
 
 **Toutes ses sessions** montre un personnage sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
 
+Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné a un point d'interrogation comme image. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
+
 ## Trouver ce qui rapporte
 
-- **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux.
-- **Comparer**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et, si ses chances sont connues, ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Les chances viennent d'Auctionator : il doit être chargé quand le farm s'arrête. Les matériaux ont les prix de l'addon que ce farm utilise. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs.
+- **Tous les farms** et **Monde ouvert** listent tes farms par date, par or ou par or par heure. **Résumé** raconte un farm dans l'ordre, avec ce que chaque boss ou rare a laissé. Une barre partage son or en deux : les pièces, les objets gris et blancs d'un côté, les objets verts et mieux de l'autre. **Butin** montre qui a rapporté l'or, puis chaque objet et où il se vend le mieux. Si tu as vendu cet objet dans les 30 derniers jours, sa ligne HV dit aussi à quel prix.
+- **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et, si ses chances sont connues, ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. Les chances viennent d'Auctionator : il doit être chargé quand le farm s'arrête. Les matériaux ont les prix de l'addon que ce farm utilise. Les farms enregistrés avec une version plus ancienne n'y ont pas de valeurs.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
-- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun.
+- **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun, partagé de la même façon.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
 
 Clique un graphique du panneau de droite pour l'agrandir. Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur, et clique encore pour annuler. La corbeille supprime un farm terminé ou une session terminée, après confirmation.
@@ -49,7 +51,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
 - **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Les prix d'Auctioneer sont des estimations. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens.
-- **Comparer la vente et le désenchantement** ajoute l'onglet Comparer à chaque farm. C'est allumé par défaut.
+- **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm. C'est allumé par défaut.
 - **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. C'est allumé par défaut.
 - **Montrer une image sur les plantes et les minerais** affiche une image au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut ; la FAQ explique l'effet sur la touche d'interaction du jeu.
 

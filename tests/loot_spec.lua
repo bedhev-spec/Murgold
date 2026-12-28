@@ -22,6 +22,24 @@ price("HV 9g 50s, prix de 8 j · vendeur 10s", { vendor = 1000, ah = 100000, age
 local function usual(ah, middle, days, more) local item = { vendor = 100, ah = ah, usual = middle, days = days }; for key, value in pairs(more or {}) do item[key] = value end; return item end
 price("HV 1g 90s, d'habitude 95s", usual(20000, 10000, 3)); price("HV 1g 42s · vendeur 1s", usual(15000, 10000, 3)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000, 2)); price("HV 1g 90s · vendeur 1s", usual(20000, 10000)); price("HV 9s 50c · vendeur 1s", usual(1000, 200, 9))
 price("HV 1g 90s, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 })); price("HV 1g 90s l'unité, prix de 20 j · vendeur 1s", usual(20000, 10000, 9, { age = 20 }), 5); price("HV 1g 90s l'unité, d'habitude 95s", usual(20000, 10000, 3), 5)
+-- What the player sold it at lately, after the cut, in place of the vendor price and of the warnings: green from the estimate on, a warning under nine tenths of it
+local function sales(...) for _, one in ipairs(MurgoldDB.sales) do one.time = 0 end; for _, one in ipairs({ ... }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = one[4] or "Objet", count = one[1], price = one[2], cut = 0, time = time() - (one[3] or 0) * 86400 } end; T.ns().Run.changed(MurgoldDB.runs[1]) end
+local function tone(text) local at, hex; C.each(function(w) if w.kind == "FontString" and w:IsVisible() and C.plain(w.text):find(text) then at = w.text end end, MurgoldWindow); hex = at:match("· |cff(%x%x%x%x%x%x)"); for _, name in ipairs({ "up", "old", "muted" }) do if T.ns().Skin.paint("", name):find(hex, 1, true) then return name end end end
+local function mine(copper, words, name) sales({ 10, copper }); price("HV 95s · 10 vendus à " .. words, { vendor = 1000, ah = 10000 }); same(tone("10 vendus"), name) end
+mine(95000, "95s", "up"); mine(94990, "94s 99c", "muted"); mine(85500, "85s 50c", "muted"); mine(85490, "85s 49c", "old"); mine(200000, "2g 00s", "up")
+sales({ 1, 9000 }, { 20, 180000, 3 }, { 5, 5, 0, "Autre" }); price("HV 95s l'unité · 21 vendus à 90s", { vendor = 1000, ah = 10000 }, 3)
+sales({ 1, 9000 }); price("HV 1g 90s · 1 vendu à 90s", usual(20000, 10000, 9, { age = 20 })); price("HV 1g 90s · 1 vendu à 90s", usual(20000, 10000, 9))
+-- No word about it where the vendor pays more or no price is known; nor of a sale of 31 days ago, or of another item
+price("vendeur 95c, mieux qu'à l'HV %(95c%)", { vendor = 95, ah = 100 }); price("vendeur 7s, pas de prix HV", { vendor = 700 }); price("vendeur 10s, HV ignoré", { vendor = 1000, ah = 100000, atVendor = true })
+sales({ 1, 9000, 31 }); price("HV 95s · vendeur 10s", { vendor = 1000, ah = 10000 }); sales({ 1, 9000, 0, "Autre" }); price("HV 95s · vendeur 10s", { vendor = 1000, ah = 10000 })
+-- The amounts of the farm stay on the estimate
+sales({ 1, 1 }); price("HV 95s · 1 vendu à 1c", { vendor = 1000, ah = 10000 }); same(select(3, T.ns().Farms.numbers(MurgoldDB.runs[1])), 9500)
+-- 300 items and thousands of sales: read once, not at each draw
+local many, ev = {}, {}
+for i = 1, 300 do many[i] = { link = link(1000 + i, "Objet " .. i), vendor = 5, ah = 1000 }; for _, value in ipairs({ 60, 1, i, 1 }) do ev[#ev + 1] = value end end
+saved(nil or { vendor = 1 }, 1, { items = many, ev = ev }); local list, read = {}, 0; for i = 1, 3000 do list[i] = { item = "Objet " .. i % 300 + 1, count = 1, price = 950, cut = 0, time = time() } end
+MurgoldDB.sales = setmetatable({}, { __index = function(_, i) read = read + 1; return list[i] end, __len = function() return #list end })
+T.ns().Window.draw(); assert(has("HV 9s 50c · 10 vendus à 9s 50c")); assert(read >= 3000 and read < 3010, read); for _ = 1, 5 do T.ns().Run.changed(MurgoldDB.runs[1]); T.ns().Window.draw() end; assert(read < 3010, read); MurgoldDB.sales = {}; same(#C.reported, 0)
 
 -- The picture of the item in a line of the colour of its quality: the link names the quality, older ones have the colour. Its blue is lighter than the one of the game
 local function drawn()

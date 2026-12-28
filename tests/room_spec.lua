@@ -90,15 +90,19 @@ local function tour(language, theme)
     for _, run in ipairs(MurgoldDB.runs) do run.who = ME end
     MurgoldDB.sessions = {}
     for i = 1, 12 do MurgoldDB.sessions[i] = session(i, i % 3 == 0 and "Player-2" or "Player-1", i % 3 == 0 and "Thrall" or ME, 1300 - i * 100, 2345678, 2123344) end
+    -- What was sold: more items than a page shows, each many times or once; two that no farm gave
+    MurgoldDB.sales = {}
+    for _, of in ipairs(MurgoldDB.sessions) do for i, name in ipairs({ "Bâton", "Robe", "Sceau", "Dent", "Heaume", "Anneau", "Orbe", "Runes", "Perle" }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = name, count = i == 2 and 1 or 123, price = 28888 - i, cut = 1444, deposit = 100, got = 27544 - i, time = of.start + 60 } end end
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
     SlashCmdList.MURGOLD(""); see("session")
-    ns.State.set("ses", MurgoldDB.sessions[11]); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
+    ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
     ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
     C.press("Sessions");
     press("All farms"); see("all farms")
     for i = 1, 12 do ns.State.farm(MurgoldDB.runs[i]); see("farm " .. i); ns.State.set("tab", "loot"); see("loot " .. i) end
+    assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
     open(keep(13, 5, { items = {}, ev = { 1, 1, 0, 500 }, party = { [5] = 3600 } })); see("first in a group"); open(farm(14, "Uldaman", "dungeon", 4, 3600)); see("first here"); open(farm(15, "Uldaman", "dungeon", 3, 100, { ev = {} })); see("short")
     open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
@@ -122,7 +126,7 @@ local function tour(language, theme)
     C.wait(5); SlashCmdList.MURGOLD("rec"); local own = ns.Recorder.current(); own.source = "auctioneer"; ns.State.farm(own); see("farm in progress, estimates"); C.wait(5); SlashCmdList.MURGOLD("rec"); AucAdvanced, C.addons["Auc-Advanced"], MurgoldDB.prices, MurgoldDB.runs[8].source = nil, nil, nil, nil
 
     -- In progress: the bar, each offer, the graph
-    press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Compare"); see("compare, in progress"); press("Summary"); C.escape()
+    press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Disenchanting"); see("compare, in progress"); press("Summary"); C.escape()
     for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
         run.offer = offer; C.wait(1); see("offer " .. i)
     end

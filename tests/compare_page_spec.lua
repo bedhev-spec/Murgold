@@ -45,28 +45,28 @@ local function lit(name)
 end
 
 -- The tab: after the loot, only the gear, what sells first. No copper in an amount, "~" before a guess
-load_(); assert(at("Résumé")[1] < at("Butin")[1] and at("Butin")[1] < at("Comparer")[1]); assert(not has(BET)); C.press("Comparer")
+load_(); assert(at("Résumé")[1] < at("Butin")[1] and at("Butin")[1] < at("Désenchantement")[1]); assert(not has(BET)); C.press("Désenchantement")
 assert(has(BET) and has(WARN) and has(NEVER) and has("Désenchanter %?") and has("HV") and not has("Total, taxe.*") and not has("Or estimé avec HV"), table.concat(C.texts(), "\n"))
 assert(not has("Tissu")); local before = 0; for _, name in ipairs({ "Lame", "Gants", "Anneau", "Bottes", "Cape", "Heaume", "Robe" }) do local y = at(name)[2]; assert(y > before, name); before = y end
 same(beside("9g 50s", 1), "9g 50s | 10s | ~19s à 2g 85s"); same(beside("1g 90s", 1), "1g 90s | 10s | —", "a material without a price"); same(beside("2g 00s"), "2g 00s | ~95s")
 same(lit("gain"), "9g 50s, 1g 90s, 2g 00s, 85s, 10s"); same(lit("guess"), "~95s, ~19s à 2g 85s", "dashes and all")
 C.move(at("Lame")[1] + 5, at("Lame")[2] + 5); same(tooltip(), "[Lame]", "the one of the game")
 -- The copper of a sale counts under 10 silver only; a guess is to the nearest silver
-load_({ items = { item(1, "Robe", { vendor = 150, de = { 100, 1, 903, 201 } }), item(2, "Lame", { vendor = 999, de = {} }), item(3, "Bottes", { vendor = 1099, ah = 5250, de = {} }), item(4, "Cape", { vendor = 10, de = { 100, 1, 903, 40 } }) }, ev = events(4) }); C.press("Comparer")
+load_({ items = { item(1, "Robe", { vendor = 150, de = { 100, 1, 903, 201 } }), item(2, "Lame", { vendor = 999, de = {} }), item(3, "Bottes", { vendor = 1099, ah = 5250, de = {} }), item(4, "Cape", { vendor = 10, de = { 100, 1, 903, 40 } }) }, ev = events(4) }); C.press("Désenchantement")
 same(beside("1s 50c"), "1s 50c | ~2s"); same(lit("guess"), "~2s, ~38c"); assert(has("9s 99c")); same(beside("49s"), "49s | 10s | —")
 -- Each amount ends under its own heading. The bet has its dashes: around the box and around the lit amount
-load_(); C.press("Comparer"); local function right(b) return b[1] + b[3] end
+load_(); C.press("Désenchantement"); local function right(b) return b[1] + b[3] end
 for heading, amount in pairs({ HV = "9g 50s", ["Vendeur"] = "2g 00s", ["Désenchanter %?"] = "~19s à 2g 85s" }) do same(right(C.box(select(3, C.find(heading, 1, select(3, C.find(SEE)).parent)))), right(at(amount)), heading) end
 local function dashed(x, y, w, h) local n = 0; for _, b in ipairs(painted("guess", MurgoldWindow)) do if math.min(b[3], b[4]) <= 1.5 and b[1] >= x - 1 and right(b) <= x + w + 1 and b[2] >= y - 1 and b[2] + b[4] <= y + h + 1 then n = n + 1 end end return n end
 do local boxes = 0; for _, b in ipairs(painted("guess", MurgoldWindow)) do if b[4] == 22 or b[4] == 52 then boxes = boxes + 1; assert(dashed(unpack(b)) >= 12, "dashes") end end same(boxes, 3) end
 -- Another farm keeps the tab, and says why it has nothing
 C.press("Uldaman"); assert(has("Enregistré avant l'arrivée de cette page%.") and not has(BET) and not has(SEE) and has(NEVER)); C.press("Zul'Farrak"); assert(has(BET)); C.press("Résumé"); assert(has("Or estimé avec HV") and not has(NEVER))
-for more, why in pairs({ [{ noAH = true }] = "L'addon de prix n'était pas chargé : pas de prix HV%.", [{ items = { item(1, "Tissu", {}) }, ev = events(1) }] = "Aucune arme ni armure à comparer dans ce farm%.", [{ items = {}, ev = { 60, 1, 0, 500 } }] = "Aucune arme ni armure à comparer dans ce farm%." }) do load_(more); C.press("Comparer"); assert(has(why), why); assert(not has(BET)) end
-load_({ items = { item(1, "Relique", { vendor = 0, unsellable = true, de = {} }) }, ev = events(1) }); C.press("Comparer"); same(beside("—", 1, select(3, C.find("Relique")).parent), "— | — | —"); same(lit("gain") .. lit("guess"), "", "nobody wants it"); same(#painted("gain", MurgoldWindow), 0)
-load_(); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Comparer"); assert(has("Farm en cours : compare après Stop farm%.") and not has(BET)); C.press("Stop farm"); C.press("Comparer"); assert(has(BET) and not has("Farm en cours : .*"), "the farm before it: an empty one is not kept")
+for more, why in pairs({ [{ noAH = true }] = "L'addon de prix n'était pas chargé : pas de prix HV%.", [{ items = { item(1, "Tissu", {}) }, ev = events(1) }] = "Aucune arme ni armure à comparer dans ce farm%.", [{ items = {}, ev = { 60, 1, 0, 500 } }] = "Aucune arme ni armure à comparer dans ce farm%." }) do load_(more); C.press("Désenchantement"); assert(has(why), why); assert(not has(BET)) end
+load_({ items = { item(1, "Relique", { vendor = 0, unsellable = true, de = {} }) }, ev = events(1) }); C.press("Désenchantement"); same(beside("—", 1, select(3, C.find("Relique")).parent), "— | — | —"); same(lit("gain") .. lit("guess"), "", "nobody wants it"); same(#painted("gain", MurgoldWindow), 0)
+load_(); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Désenchantement"); assert(has("Farm en cours : compare après Stop farm%.") and not has(BET)); C.press("Stop farm"); C.press("Désenchantement"); assert(has(BET) and not has("Farm en cours : .*"), "the farm before it: an empty one is not kept")
 
 -- The page: over the list, with the chances of what may be worth a try, and the reason of the others
-load_(); C.press("Comparer"); C.press(SEE); same(ns.State.big, "compare"); assert(has(BACK) and not has("Réduire") and has("Vendre ou désenchanter %? · .*") and has("Le résultat n'est jamais garanti : .*") and has("Hôtel des ventes") and has("moins qu'à la vente"))
+load_(); C.press("Désenchantement"); C.press(SEE); same(ns.State.big, "compare"); assert(has(BACK) and not has("Réduire") and has("Vendre ou désenchanter %? · .*") and has("Le résultat n'est jamais garanti : .*") and has("Hôtel des ventes") and has("moins qu'à la vente"))
 local function page() return select(3, C.find(BACK)).parent.parent end -- the tab is still behind it
 local function row(name) return beside(name, 1, page()) end
 same(row("Lame"), "Lame | 9g 50s | 10s | ~51s"); same(row("Gants"), "Gants | 1g 90s | 10s | — | Un matériau n'a pas de prix HV"); same(row("Bottes"), "Bottes | — | 85s | ~95s | Trop juste pour tenter"); same(row("Cape"), "Cape | — | 10s | — | Ses chances ne sont pas connues"); same(row("Anneau"), "Anneau | — | 2g 00s | ~95s")
@@ -76,47 +76,47 @@ assert(has("Vendre ou désenchanter %? · " .. ns.Text.when(MurgoldDB.runs[2].st
 -- Red for how often it brings less, green for more, over the whole width
 local function bars() local list = {}; for _, name in ipairs({ "loss", "gain" }) do for _, b in ipairs(painted(name, MurgoldWindow)) do if b[4] == 8 then list[#list + 1] = name .. " " .. math.floor(b[3] + .5) end end end return table.concat(list, ", ") end
 local whole = ns.Plot.BIG.width - 710; same(bars(), "gain " .. whole .. ", gain " .. whole)
-local run = load_(); run.items[1].vendor = 3800; ns.Run.changed(run); C.press("Comparer"); C.press(SEE); assert(has("80 %%  19s à 38s") and has("20 %%  95s à 2g 85s")); same(bars(), ("loss %.0f, gain %d, gain %.0f"):format(whole * .8 - 1, whole, whole * .2))
+local run = load_(); run.items[1].vendor = 3800; ns.Run.changed(run); C.press("Désenchantement"); C.press(SEE); assert(has("80 %%  19s à 38s") and has("20 %%  95s à 2g 85s")); same(bars(), ("loss %.0f, gain %d, gain %.0f"):format(whole * .8 - 1, whole, whole * .2))
 for name, start in pairs({ down = "80 %%  19s", up = "20 %%  95s" }) do same(select(3, C.find(start .. ".*")).text:find(ns.Skin.paint("", name):sub(1, 10), 1, true), 1, name) end
 -- Back, Escape and the menu close it; the large graph is still the graph
 C.press(BACK); same(ns.State.big, false); assert(has(BET) and not has(BACK)); C.wait(1); C.press(SEE); C.escape(); assert(MurgoldWindow:IsShown() and not has(BACK) and has(SEE)); C.wait(1); C.press(SEE); C.press("Donjons"); assert(not has(BACK)); C.press("Tous les farms")
-C.press("Zul'Farrak"); C.press("Résumé"); ns.State.grow(); assert(has("Réduire") and not has(BACK) and not has(BET) and has("Or au cours du farm") and not has("Devrait donner un éclat.*")); C.press("Réduire"); C.wait(1); C.press("Comparer"); C.press(SEE); assert(has(BACK) and not has("Réduire")); C.press(BACK)
+C.press("Zul'Farrak"); C.press("Résumé"); ns.State.grow(); assert(has("Réduire") and not has(BACK) and not has(BET) and has("Or au cours du farm") and not has("Devrait donner un éclat.*")); C.press("Réduire"); C.wait(1); C.press("Désenchantement"); C.press(SEE); assert(has(BACK) and not has("Réduire")); C.press(BACK)
 -- The second click of a double click on "Retour" presses none of the buttons under it; a click later does
 C.wait(1); C.press(SEE); local bx, by = C.find(BACK); for _, dx in ipairs({ -16, 24 }) do C.click(bx + dx, by); C.click(bx + dx, by); assert(ns.State.page == "all" and not has(BACK) and not has("Supprimer le farm.*"), "double click " .. dx); C.wait(1); C.press(SEE) end
 C.click(bx - 16, by); C.wait(1); C.click(bx - 16, by); same(ns.State.page, "places")
 -- A farm that starts closes the page
-load_(); C.wait(5); C.press("Comparer"); C.press(SEE); assert(has(BACK)); SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.State.big, false); assert(not has(BACK)); C.press("Stop farm")
+load_(); C.wait(5); C.press("Désenchantement"); C.press(SEE); assert(has(BACK)); SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.State.big, false); assert(not has(BACK)); C.press("Stop farm")
 -- Many items: the lines scroll, and another farm starts at its top
 local list = {}; for i = 1, 14 do list[i] = item(i, "Objet " .. i, { vendor = 1000 * i, de = SHARD }) end
-run = load_({ items = list, ev = events(14) }); run.enchanter = false; for _, one in ipairs(list) do one.unsellable = true end; ns.Run.changed(run); C.press("Comparer")
+run = load_({ items = list, ev = events(14) }); run.enchanter = false; for _, one in ipairs(list) do one.unsellable = true end; ns.Run.changed(run); C.press("Désenchantement")
 do -- the tab too: from its top again after the loot
     local top, tab = at("Objet 14")[2]; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Blocks.WIDTH then tab = w end end, MurgoldWindow)
-    for _ = 1, 3 do tab.scripts.OnMouseWheel(tab, -1) end; assert(at("Objet 14")[2] < top - 100); C.press("Butin"); C.press("Comparer"); same(at("Objet 14")[2], top)
+    for _ = 1, 3 do tab.scripts.OnMouseWheel(tab, -1) end; assert(at("Objet 14")[2] < top - 100); C.press("Butin"); C.press("Désenchantement"); same(at("Objet 14")[2], top)
 end
 C.press(SEE); local view; C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Plot.BIG.width then view = w end end, MurgoldWindow)
 same(view.child.h, 14 * 50 + 1); local x, y = at("Objet 14", 2)[1], at("Objet 14", 2)[2]; view.scripts.OnMouseWheel(view, -1); assert(at("Objet 14", 2)[2] < y, "down"); for _ = 1, 20 do view.scripts.OnMouseWheel(view, -1) end; local last = at("Objet 1", 2); local win = C.box(MurgoldWindow); assert(last[2] + 30 < win[2] + win[4] - 36, "the last one can be read")
 ns.Window.draw(); same(at("Objet 1", 2)[2], last[2], "a new drawing keeps the place"); C.press(BACK); C.wait(1); ns.State.set("run", MurgoldDB.runs[1]); MurgoldDB.runs[1].enchanter, MurgoldDB.runs[1].noAH = true, nil; MurgoldDB.runs[1].items = list; MurgoldDB.runs[1].ev = events(14); ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); C.press(SEE); same(at("Objet 14", 2)[2], y, "another farm")
 
 -- Without Enchanting everything is shown: what can be sent keeps its advice, what is bound is sold, and the page says why
-load_({ enchanter = false }); C.press("Comparer"); same(lit("guess"), "~19s à 2g 85s"); same(beside("50s"), "50s | ~95s"); C.press(SEE); same(row("Heaume"), "Heaume | — | 50s | ~95s | Lié, et ce personnage n'a pas Enchantement"); C.press(BACK)
+load_({ enchanter = false }); C.press("Désenchantement"); same(lit("guess"), "~19s à 2g 85s"); same(beside("50s"), "50s | ~95s"); C.press(SEE); same(row("Heaume"), "Heaume | — | 50s | ~95s | Lié, et ce personnage n'a pas Enchantement"); C.press(BACK)
 -- Found twice: said beside the name, the amounts are those of one
-run = load_({ ev = { 60, 1, 1, 1, 90, 1, 1, 1 } }); C.press("Comparer"); assert(C.line("Robe × 2")); same(beside("10s"), "10s | ~19s à 2g 85s")
+run = load_({ ev = { 60, 1, 1, 1, 90, 1, 1, 1 } }); C.press("Désenchantement"); assert(C.line("Robe × 2")); same(beside("10s"), "10s | ~19s à 2g 85s")
 
 -- Prices of another addon and no Auctionator: without any chance the box says who knows them, on the tab and on the page; with some, and with Auctionator, it says the usual
 C.addons.Auctionator = nil
 local FROM, blank = "Chances inconnues : elles viennent d'Auctionator%.", { item(1, "Robe", { ah = 2000, de = {} }), item(2, "Lame", { de = {} }) }
-load_({ source = "tsm", items = blank, ev = events(2) }); C.press("Comparer"); assert(has(FROM) and has(BET) and not has(WARN)); C.addons.Auctionator = true; ns.Window.draw(); assert(has(WARN) and not has(FROM), "it is there now"); C.addons.Auctionator = nil; ns.Window.draw(); C.press(SEE); assert(has(FROM, page()) and not has("Le résultat n'est jamais garanti : .*")); same(row("Lame"), "Lame | — | 10s | — | Ses chances ne sont pas connues"); C.press(BACK)
-load_({ source = "tsm" }); C.press("Comparer"); assert(has(WARN) and not has(FROM)); C.press(SEE); assert(not has(FROM) and has("Prix HV du .* %(TSM%), fixés à la fin de ce farm%. .*")); C.press(BACK)
-load_({ source = "tsm", items = { item(1, "Robe", { de = { 100, 1, 903, 0 } }) }, ev = events(1) }); C.press("Comparer"); assert(not has(FROM), "known, without a price"); load_({ items = blank, ev = events(2) }); C.press("Comparer"); assert(has(WARN) and not has(FROM), "a farm of Auctionator"); C.addons.Auctionator = true
+load_({ source = "tsm", items = blank, ev = events(2) }); C.press("Désenchantement"); assert(has(FROM) and has(BET) and not has(WARN)); C.addons.Auctionator = true; ns.Window.draw(); assert(has(WARN) and not has(FROM), "it is there now"); C.addons.Auctionator = nil; ns.Window.draw(); C.press(SEE); assert(has(FROM, page()) and not has("Le résultat n'est jamais garanti : .*")); same(row("Lame"), "Lame | — | 10s | — | Ses chances ne sont pas connues"); C.press(BACK)
+load_({ source = "tsm" }); C.press("Désenchantement"); assert(has(WARN) and not has(FROM)); C.press(SEE); assert(not has(FROM) and has("Prix HV du .* %(TSM%), fixés à la fin de ce farm%. .*")); C.press(BACK)
+load_({ source = "tsm", items = { item(1, "Robe", { de = { 100, 1, 903, 0 } }) }, ev = events(1) }); C.press("Désenchantement"); assert(not has(FROM), "known, without a price"); load_({ items = blank, ev = events(2) }); C.press("Désenchantement"); assert(has(WARN) and not has(FROM), "a farm of Auctionator"); C.addons.Auctionator = true
 -- The items are compared once for a drawing of the page
-load_(); C.press("Comparer"); C.press(SEE); do local items, count = ns.Compare.items, 0; ns.Compare.items = function(run) count = count + 1; return items(run) end; ns.Large.draw(); same(count, 1); ns.Compare.items = items end; C.press(BACK)
+load_(); C.press("Désenchantement"); C.press(SEE); do local items, count = ns.Compare.items, 0; ns.Compare.items = function(run) count = count + 1; return items(run) end; ns.Large.draw(); same(count, 1); ns.Compare.items = items end; C.press(BACK)
 
 -- The setting: on for a new player. Off, the tab is gone for all, an open one or its page closes, and nothing else changes; the values stay for later
 local SET = "Comparer la vente et le désenchantement"
-load_(); same(MurgoldDB.noCompare, nil); C.press("Comparer"); C.press("Réglages"); assert(has("Farms") and T.checked(SET)); assert(at("Afficher le bouton de la minicarte")[2] < at(SET)[2] and at(SET)[2] < at("En jeu")[2])
-C.press(SET); same(MurgoldDB.noCompare, true); assert(not T.checked(SET)); C.press("Tous les farms"); assert(not has("Comparer") and has("Butin") and has("Or estimé avec HV") and not has(BET)); assert(MurgoldDB.runs[2].items[1].de == MANY)
-C.press("Réglages"); C.press(SET); same(MurgoldDB.noCompare, nil); C.press("Tous les farms"); assert(has("Comparer") and has("Or estimé avec HV")); C.press("Comparer"); assert(has(BET)); C.press(SEE); MurgoldDB.noCompare = true; ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has(BET) and has("Or estimé avec HV"))
-C.press("Sessions"); assert(has("Cette session") and not has("Comparer"))
+load_(); same(MurgoldDB.noCompare, nil); C.press("Désenchantement"); C.press("Réglages"); assert(has("Farms") and T.checked(SET)); assert(at("Afficher le bouton de la minicarte")[2] < at(SET)[2] and at(SET)[2] < at("En jeu")[2])
+C.press(SET); same(MurgoldDB.noCompare, true); assert(not T.checked(SET)); C.press("Tous les farms"); assert(not has("Désenchantement") and has("Butin") and has("Or estimé avec HV") and not has(BET)); assert(MurgoldDB.runs[2].items[1].de == MANY)
+C.press("Réglages"); C.press(SET); same(MurgoldDB.noCompare, nil); C.press("Tous les farms"); assert(has("Désenchantement") and has("Or estimé avec HV")); C.press("Désenchantement"); assert(has(BET)); C.press(SEE); MurgoldDB.noCompare = true; ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has(BET) and has("Or estimé avec HV"))
+C.press("Sessions"); assert(has("Cette session") and not has("Désenchantement"))
 -- Nothing of it is in the other pages: the same words with and without the values
 local function words(with)
     local run = load_(); if not with then for _, one in ipairs(run.items) do one.de = nil end; run.enchanter = nil; ns.Run.changed(run) end

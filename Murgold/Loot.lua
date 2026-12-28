@@ -9,7 +9,6 @@ local ROLL_WAIT = 300 -- an item under a roll may arrive this long after its win
 local LINE_WAIT = 3 -- between a loot line and its window
 local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since 1.60.1 a respawn can take the old one
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
-local COMMON = { ffffff = true, ["9d9d9d"] = true } -- white and gray
 
 local run, clock -- the run in progress, and the function that tells its seconds
 local window -- last loot window: { open, closed, key, guid, coin, part }
@@ -225,7 +224,7 @@ local function onLoot(text)
     local rest = run and claim(pending, id, count, received()) or count
     -- Only what is rolled for, uncommon or better: cloth left on a corpse of that farm is not the cloth of the next one.
     while late[1] and GetTime() - late[1].t > ROLL_WAIT do table.remove(late, 1) end
-    for i = COMMON[Read.tint(link)] and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
+    for i = Read.common(link) and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
     if run and rest > 0 then early[#early + 1] = { at = received()("other", nil, rest), id = id, count = rest, t = GetTime() } end
 end
 

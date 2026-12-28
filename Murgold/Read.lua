@@ -95,6 +95,15 @@ function Read.tint(link)
     return hex == "0070dd" and "4aa0ff" or hex -- the game's blue is hard to read on the grounds of the window
 end
 
+-- Gray or white. By the quality that a link names, as the player can change the colours of the game; else by the colour it holds.
+function Read.common(link)
+    if type(link) ~= "string" then return false end -- a damaged save
+    local quality = tonumber(link:match("^|cnIQ(%d+):"))
+    if quality then return quality < 2 end
+    local hex = Read.tint(link)
+    return hex == "ffffff" or hex == "9d9d9d"
+end
+
 -- Leather and hides: the trade goods (7) of that kind (6).
 function Read.isHide(link)
     local ok, _, _, _, _, _, class, sub = pcall(C_Item.GetItemInfoInstant, link)
