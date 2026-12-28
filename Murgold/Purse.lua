@@ -16,6 +16,8 @@ local session, player -- the session in progress, and the character's GUID once 
 local gold -- last known gold, nil until the game has it
 local new = false -- the session is not in MurgoldDB yet
 
+Purse.booked = 0 -- how many changes have their reason: what was read before is old
+
 local function add(list, reason, copper) list[reason] = (list[reason] or 0) + copper end
 
 function Reasons.book(reason, amount, at, sale)
@@ -24,6 +26,7 @@ function Reasons.book(reason, amount, at, sale)
     local key = tonumber(date("%Y%m%d", at))
     session.days[key] = session.days[key] or { earned = {}, spent = {} }
     add(session.days[key][side], reason, copper)
+    Purse.booked = Purse.booked + 1
     if sale then
         sale.time, sale.got = at, copper
         MurgoldDB.sales[#MurgoldDB.sales + 1] = sale

@@ -10,7 +10,7 @@ local SLOW = 10 -- mail and flights are asked for first, then the server answers
 
 local changes, hints = {}, {} -- gold changes with no reason yet; amounts that were announced and not seen yet
 local place, left -- last window that moves gold, and when it closed
-local turnedIn, looted, flew, corpse = -100, -100, -100, -100 -- a quest, a loot line with no readable amount, a flight, a loot window
+local turnedIn, paid, looted, flew, corpse, opened = -100, -100, -100, -100, -100, -100 -- a quest, one that gives gold, a loot line with no readable amount, a flight, a loot window, and when it opened
 local mine, theirs = 0, 0 -- gold offered in the trade window
 
 -- sale: what the auction house sold. all: every item was repaired at once.
@@ -34,7 +34,7 @@ local function exact(change)
     end
     for _ = 1, count or 0 do
         local found = table.remove(hints, first)
-        if found.reason == "quest" then turnedIn = -100 end -- it has its gold: another change is not from it
+        if found.reason == "quest" and found.t == paid then paid = -100 end -- it has its gold: another change is not from it
         Reasons.book(found.reason, found.amount, change.at, found.sale)
     end
     return count ~= nil
@@ -56,7 +56,7 @@ local function infer(change)
         or amount > 0 and near(change, looted) and "loot"
         or change.t >= flew and near(change, flew, SLOW) and (change.place or "flight") == "flight" and "flight"
         or change.place or amount < 0 and near(change, turnedIn) and "quest"
-        or change.corpse and not near(change, turnedIn) and "loot" or "other" -- a quest may give another amount than it said
+        or change.corpse and not near(change, paid) and "loot" or "other" -- a quest may give another amount than it said
     if amount > 0 and (reason == "trainer" or reason == "flight") then reason = change.corpse and "loot" or "other" end
     Reasons.book(reason, amount, change.at)
 end
@@ -136,8 +136,9 @@ end
 function on.PLAYER_ENTERING_WORLD() place = nil end
 on.UPDATE_INVENTORY_DURABILITY = onDurability
 function on.QUEST_TURNED_IN(_, _, copper)
-    turnedIn = GetTime()
-    hint("quest", plain(copper))
+    copper, turnedIn = plain(copper), GetTime()
+    if copper ~= 0 then paid = turnedIn end
+    hint("quest", copper)
 end
 function on.CHAT_MSG_MONEY(text)
     local copper, hidden = Read.moneyLine(text)
@@ -145,12 +146,15 @@ function on.CHAT_MSG_MONEY(text)
     hint("loot", copper)
 end
 -- The coin line may be missing or give another amount. The last event counts: a loot window may never say that it closed.
-local function onCorpse() corpse = GetTime() end
+local function onCorpse()
+    corpse = GetTime()
+    opened = corpse
+end
 on.LOOT_READY, on.LOOT_OPENED = onCorpse, onCorpse
--- The window was open before: gold that waits came from it, also when it was read for longer than WAIT.
+-- The window was open before: gold since then came from it, also when it was read for longer than WAIT.
 function on.LOOT_SLOT_CLEARED()
-    onCorpse()
-    for _, change in ipairs(changes) do change.corpse = change.amount > 0 end
+    corpse = GetTime()
+    for _, change in ipairs(changes) do change.corpse = change.corpse or change.amount > 0 and change.t >= opened end
 end
 on.LOOT_CLOSED = on.LOOT_SLOT_CLEARED
 local function onOffer() mine, theirs = plain(GetPlayerTradeMoney()) or 0, plain(GetTargetTradeMoney()) or 0 end

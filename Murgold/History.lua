@@ -96,11 +96,11 @@ function History.read(ses, span)
     for _, of in ipairs(order) do
         local who, seconds = known(of), Purse.length(of)
         local stop, net = of.start + seconds, 0
-        local counts = stop >= out.from
+        local counts = stop >= out.from and (ses or of.guid) -- as in known
         if counts then
             out.count, out.seconds = out.count + 1, out.seconds + math.min(seconds, stop - out.from)
             for key, day in pairs(of.days) do
-                local bar = barOf(key)
+                local bar = barOf(key) or of.start >= out.from and out.bars[1] -- the clock went back during it
                 if bar then
                     for reason, copper in pairs(day.earned) do net = net + copper book(bar, true, reason, copper) end
                     for reason, copper in pairs(day.spent) do net = net - copper book(bar, false, reason, copper) end
@@ -144,7 +144,7 @@ local kept, asked
 function History.of(ses, span)
     local now = Purse.current()
     local key = table.concat({ span, ses and tostring(ses.guid or ses) or "", tostring(MurgoldDB.sessions), #MurgoldDB.sessions, Sessions.deleted,
-        tostring(now), tostring(now and now.guid), tostring(now and now.to), Reasons.pending(), math.floor(time() / 60) }, " ")
+        tostring(now), tostring(now and now.guid), tostring(now and now.to ~= nil), Purse.booked, math.floor(time() / 60) }, " ")
     if key ~= asked then kept, asked = History.read(ses, span), key end
     return kept
 end
