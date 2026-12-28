@@ -23,6 +23,8 @@ events:SetScript("OnEvent", function(_, _, name)
             else
                 one.start = number(one.start) or number(one.stop) or 0
                 one.stop = number(one.stop) or one.start
+                -- Stopped by 1.0 after a start by a later version: its buffs were not looked at to the end.
+                if part == "runs" and one.looked ~= nil then one.buffs, one.looked = nil, nil end
                 if part ~= "runs" and type(one.gold) ~= "table" then one.gold = {} end
             end
         end

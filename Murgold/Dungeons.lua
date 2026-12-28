@@ -1,6 +1,6 @@
 -- The dungeons farmed: one line for each, alone and in a group apart, with what a farm there gives. Nothing is saved: it all comes from the farms.
 local _, ns = ...
-local Run, Farms, Finds, Sources, L = ns.Run, ns.Farms, ns.Finds, ns.Sources, ns.L
+local Run, Farms, Finds, Sources, Buffs, L = ns.Run, ns.Farms, ns.Finds, ns.Sources, ns.Buffs, ns.L
 local Dungeons = {}
 ns.Dungeons = Dungeons
 
@@ -56,6 +56,50 @@ Dungeons.gave = Farms.kept(function(key)
     gave.items, gave.sources = Finds.together(runs)
     return gave
 end, true)
+
+local function minutes(seconds) return math.floor(seconds / 60 + .5) end -- as Text.duration shows them
+
+local compared = Farms.kept(function(key)
+    local dungeon, looked, ids = all()[key], {}, {}
+    for i = 1, dungeon and math.min(#dungeon.counted, Run.RECENT) or 0 do
+        local run = dungeon.counted[i]
+        local list = Buffs.read(run)
+        if list then
+            local time, shortest = {}, math.huge
+            for _, one in ipairs(list) do time[one.id], ids[one.id], shortest = one.t, true, math.min(shortest, one.t) end
+            -- A full list was cut: when its shortest buff was there half of the farm, one that is missing may have been too.
+            looked[#looked + 1] = { run = run, time = time, cut = #list >= Buffs.MOST and shortest >= run.seconds / 2 }
+        end
+    end
+    local out, more = {}, 0
+    for id in pairs(ids) do
+        local with, without = {}, {}
+        for _, one in ipairs(looked) do
+            local t = one.time[id]
+            if t and t >= one.run.seconds / 2 then with[#with + 1] = one.run
+            elseif not one.cut then without[#without + 1] = one.run end
+        end
+        if #with >= Dungeons.ENOUGH and #without >= Dungeons.ENOUGH then
+            local a, b = Run.typical(with, Sources.kind()), Run.typical(without, Sources.kind())
+            local saved = minutes(b.seconds) - minutes(a.seconds)
+            if math.abs(b.seconds - a.seconds) * 20 < b.seconds then saved = 0 end -- under 5 %: no difference
+            out[#out + 1] = { id = id, saved = saved, with = a, without = b }
+        elseif #with > 0 and #without > 0 then
+            more = more + 1
+        end
+    end
+    if #out == 0 then return end
+    table.sort(out, function(a, b)
+        if a.saved ~= b.saved then return a.saved > b.saved end
+        return a.id < b.id
+    end)
+    out.more = more
+    return out
+end, true)
+
+-- Did a buff make the farms here faster? nil with nothing to compare, else a list, most time saved first:
+-- { id, saved = minutes (0: no difference, under 0: slower), with, without = Run.typical of each side }; .more: buffs with too few farms yet.
+function Dungeons.buffs(key) if key and not MurgoldDB.noBuffs then return compared(key) end end
 
 -- In the order of a column: "count", or by gold "gold" or "rate": then those with too few farms come after the others, and those without any amount last, also back to front.
 Dungeons.list = Farms.kept(function(sort, back)

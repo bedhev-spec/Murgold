@@ -1,5 +1,6 @@
 -- The detail of one farm: summary with its graph, loot.
 local _, ns = ...
+local Buffs, Skin = ns.Buffs, ns.Skin
 local Blocks, WayPage, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.WayPage, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, Sources, WIDTH, L, P = ns.Skin.paint, ns.Sources, ns.Blocks.WIDTH, ns.L, ns.P
 local FarmPage = {}
@@ -27,6 +28,21 @@ local function notes(run)
     if missing > 0 and Farms.priced(run) then list[1] = P(missing, "%1 item without AH price, at vendor price", "%1 items without AH price, at vendor price") end
     if chosen > 0 then list[#list + 1] = P(chosen, "%1 item at vendor price, your choice", "%1 items at vendor price, your choice") end
     return list
+end
+
+-- The buffs of a finished farm, a picture for each: the tooltip of the game, and below it the part of the farm.
+local function buffs(c, y, run)
+    local list = run.stop and not MurgoldDB.noBuffs and Buffs.read(run)
+    if not list or #list == 0 then return y end
+    local x = math.ceil(c:text(L("Buffs"), 0, y + 13, 13, "muted"):GetStringWidth()) + 8
+    for i = 1, math.min(#list, Buffs.MOST) do
+        local one = list[i]
+        local _, icon = Read.spell(one.id)
+        c:icon(icon, x, y + 2, 22, Skin.color.line)
+        c:area(x, y + 2, 22, 22, nil, L("%1 % of the farm", math.floor(math.min(1, one.t / run.seconds) * 100 + .5)), "spell:" .. one.id)
+        x = x + 26
+    end
+    return y + 28
 end
 
 -- Its amounts, first the one that farms are compared at, and under them what they do not say by themselves.
@@ -63,7 +79,7 @@ function FarmPage.figures(c, y)
         c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
         y = y + 18
     end
-    return y
+    return buffs(c, y, run)
 end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }

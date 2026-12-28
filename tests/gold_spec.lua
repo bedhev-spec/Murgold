@@ -70,7 +70,7 @@ function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers = {}, {}, {}
     for name, fn in pairs(original) do _G[name] = fn end
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices", "Offers", "Run", "Path", "Wear", "Loot", "Reasons", "Purse", "Report", "Recorder", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Reasons", "Purse", "Report", "Recorder", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function open() return MurgoldDB.open["Player-1"] end

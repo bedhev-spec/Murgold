@@ -1,6 +1,7 @@
 -- The detail of one dungeon: what a farm there usually gives, and the latest ones.
 local _, ns = ...
 local Blocks, State, Dungeons, Farms, Run, Sources, Text, money = ns.Blocks, ns.State, ns.Dungeons, ns.Farms, ns.Run, ns.Sources, ns.Text, ns.Prices.money
+local Read, Skin = ns.Read, ns.Skin
 local WIDTH, L, P = ns.Blocks.WIDTH, ns.L, ns.P
 local DungeonPage = {}
 ns.DungeonPage = DungeonPage
@@ -33,6 +34,30 @@ function DungeonPage.figures(c, y)
     })
 end
 
+-- A line for each buff that can be compared, with the tooltip of the spell. Returns the y below.
+local function buffs(c, y)
+    local found = Dungeons.buffs(State.place)
+    if not found then return y end
+    y = Blocks.title(c, y, L("Did a buff make you faster?"), L("Usual time"))
+    for _, one in ipairs(found) do
+        local name, icon = Read.spell(one.id)
+        local saved, with, without = one.saved, one.with, one.without
+        c:icon(icon, 0, y + 2, 30, Skin.color.line)
+        local label = c:text(saved > 0 and L("%1 min faster", saved) or saved < 0 and L("%1 min slower", -saved) or L("no difference"),
+            WIDTH, y + 9, 14, saved > 0 and "up" or saved < 0 and "down" or "muted", "RIGHT")
+        c:text(name, 39, y + 9, 13, "body", "LEFT", WIDTH - 47 - math.ceil(label:GetStringWidth()))
+        c:text(L("%1 with it (%2) · %3 without (%4)", Text.duration(with.seconds), with.count, Text.duration(without.seconds), without.count), 39, y + 25, 12, "muted", "LEFT", WIDTH - 39)
+        c:area(0, y, WIDTH, 37, nil, L("Gold per hour with it: %1\nWithout it: %2\nOnly a hint: your level and gear\nalso change with time.", money(with.rate), money(without.rate)), "spell:" .. one.id)
+        y = y + 38
+        c:rect(0, y - 1, WIDTH, 1, "rule")
+    end
+    if found.more > 0 then
+        c:text(P(found.more, "%1 more buff: it takes 3 farms with it and 3 without.", "%1 more buffs: it takes 3 farms with it and 3 without."), 0, y + 11, 12, "muted")
+        y = y + 20
+    end
+    return y
+end
+
 local MOST = 6 -- finds, and who gave them
 function DungeonPage.draw(c)
     local of, y = Dungeons.get(State.place), 0
@@ -41,6 +66,7 @@ function DungeonPage.draw(c)
         if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end
         y = y + 18
     end
+    y = buffs(c, y)
     local gave, last, rate, top, kind = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1, Sources.kind()
     local unit = gave.priced and Farms.unit() or L("Vendor")
     y = Blocks.finds(c, y, L("Best finds here"), unit, gave.items, MOST, L("Nothing found"))

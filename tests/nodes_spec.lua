@@ -70,7 +70,8 @@ local lockdown = InCombatLockdown; InCombatLockdown = function() error("for noth
 
 -- Chosen on the page, that says what it changes
 local CARD = "Montrer une image sur les plantes et les minerais"
-local function choose(on) C.press(CARD); same(MurgoldDB.nodes, on or nil) end
+-- The last card of the page: the cards are scrolled to their end first.
+local function choose(on) local view = select(3, C.find(CARD)).parent.parent.parent.parent; view.scripts.OnMouseWheel(view, -10); C.press(CARD); same(MurgoldDB.nodes, on or nil) end
 ns.open("opts"); local OURS = "À quelques mètres%. Active la touche d'interaction du jeu tant que c'est coché%."; assert(has(OURS))
 choose(true); same(values(), SET); same(temporary(), 4, "the one that was already high enough is left alone")
 for _, name in ipairs(NAMES) do assert(own[name] == ({ SoftTargetInteract = "1", SoftTargetInteractRange = "10", SoftTargetInteractArc = "0", SoftTargetIconGameObject = "0", SoftTargetIconInteract = "1" })[name], name) end
