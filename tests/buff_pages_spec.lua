@@ -114,7 +114,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
     local link = GameTooltip.SetHyperlink; GameTooltip.SetHyperlink = function() error("no spell") end
     assert(hover(areas()[1]):find("^Or par heure avec : ")); GameTooltip.SetHyperlink = link
     -- The setting, from its card: the section goes, and comes back
-    ns.State.set("page", "opts"); C.press("Noter mes buffs et consommables pendant un farm"); dungeon(); assert(not has(TITLE) and ids() == "" and has(ns.L("Best finds here")))
+    ns.State.set("page", "opts"); T.pressCard("Noter mes buffs et consommables pendant un farm"); dungeon(); assert(not has(TITLE) and ids() == "" and has(ns.L("Best finds here")))
     MurgoldDB.noBuffs = nil; dungeon(); assert(has(TITLE))
     -- Nothing to compare: no section
     runs({ farms[1], farms[2], farms[4] }); ns.State.set("place", ns.Run.spot(farms[1])); ns.Window.draw(); assert(not has(TITLE) and ids() == "" and not has("Durée habituelle"))

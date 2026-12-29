@@ -45,6 +45,16 @@ local function has(text, w) return (C.find(text, 1, w)) ~= nil end
 local function at(text, index) return C.box(select(3, C.find(text, index))) end
 -- The settings: the card with a name, or the button.
 local function card(name) return select(3, C.find(name)).parent end
+-- Presses a card of the settings, scrolled to first, as the player does.
+local function pressCard(name)
+    local view = card(name).parent.parent.parent
+    for _ = 1, 40 do
+        local b, seen = C.box(card(name)), C.box(view)
+        if b[2] >= seen[2] and b[2] + b[4] <= seen[2] + seen[4] then return C.press(name) end
+        C.wheel(view, -1)
+    end
+    error("cannot scroll to " .. name, 2)
+end
 -- Whether the box of a card is checked, in both themes.
 local function checked(name)
     local boxes, marks = 0, 0
@@ -145,5 +155,5 @@ end
 -- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
 local function another() ns.State.own = function() return false end; ns.Window.draw() end
 
-return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }
