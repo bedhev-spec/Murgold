@@ -73,4 +73,5 @@ function Prices.money(copper)
     if gold == 0 and (copper % 100 > 0 or silver == 0) then text[#text + 1] = copper % 100 .. COPPER end
     return table.concat(text, " ")
 end
+function Prices.gold(copper) return math.floor(copper / 10000) .. GOLD end -- where there is no room for the silver
 function Prices.signed(copper) return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper)) end

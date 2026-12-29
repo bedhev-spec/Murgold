@@ -95,7 +95,7 @@ assert(math.abs(cx - 24.8) < .5 and math.abs(cy - 20.8) < .5 and radius > 24.4 a
 -- Same words at the same heights: only the look changes
 same(#forever, #modern); for i, place in ipairs(forever) do same(modern[i], place) end
 -- Nothing of one theme in the other
-assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); assert(new.atlas["nameplates-icon-elite-gold"]); new.atlas["nameplates-icon-elite-gold"] = nil; same(next(new.atlas), nil, "no other client art in Modern")
+assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); assert(new.atlas["nameplates-icon-elite-gold"]); new.atlas["nameplates-icon-elite-gold"] = nil; assert(new.atlas["gamepad-radialgamemenu-icon-main-bags"], "the backpack of the small bar: the choice of the user"); new.atlas["gamepad-radialgamemenu-icon-main-bags"] = nil; same(next(new.atlas), nil, "no other client art in Modern")
 for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
 for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
 local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)

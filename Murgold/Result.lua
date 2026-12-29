@@ -15,6 +15,9 @@ function Result.hide()
     if panel then panel:Hide() end
 end
 
+-- On the screen, or about to be there.
+function Result.due() return panel and panel:IsShown() or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
+
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
     local unknown = 0

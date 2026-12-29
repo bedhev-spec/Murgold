@@ -99,18 +99,26 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
--- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out. tint: another colour, for something else.
-function Skin.mark(parent, tint)
-    local mark = CreateFrame("Frame", nil, parent)
-    mark:SetSize(16, 16)
+-- A ring, 16 px, with a dot in the middle of the frame. Returns the ring.
+function Skin.target(frame, tint)
+    local parts = {}
     for name, size in pairs({ ring = 16, dot = 8 }) do -- both even, and not moved to whole pixels: else the dot is not in the middle
-        local part = mark:CreateTexture(nil, "OVERLAY")
+        local part = frame:CreateTexture(nil, "OVERLAY")
         part:SetSnapToPixelGrid(false)
         part:SetTexelSnappingBias(0)
         part:SetSize(size, size)
         part:SetPoint("CENTER")
-        Skin.glyph(part, name, tint or "record")
+        Skin.glyph(part, name, tint)
+        parts[name] = part
     end
+    return parts.ring
+end
+
+-- What is in progress: that in red, fading slowly in and out. tint: another colour, for something else.
+function Skin.mark(parent, tint)
+    local mark = CreateFrame("Frame", nil, parent)
+    mark:SetSize(16, 16)
+    Skin.target(mark, tint or "record")
     local breath = mark:CreateAnimationGroup()
     local fade = breath:CreateAnimation("Alpha")
     fade:SetFromAlpha(1)

@@ -192,7 +192,7 @@ same(words(true), words(false)); same(#C.reported, 0, C.reported[1])
 -- A golden mark on the tab when something is better disenchanted. It breathes until the tab was open, then it is still
 local function dot() local found; C.each(function(w) if w.anim and w:IsVisible() then assert(not found, "one mark"); found = w end end, MurgoldWindow); return found end
 for _, theme in ipairs({ "forever", "modern" }) do
-    load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); ns.open("all"); C.press("Zul'Farrak")
+    load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); C.wait(1); ns.open("all"); C.press("Zul'Farrak") -- the small bar is made first
     local mark = dot(); local tab, b, gold = C.box(select(3, C.find("Désenchantement")).parent), C.box(mark), ns.Skin.color.worth
     assert(mark.anim:IsPlaying() and not mark.mouse); assert(b[1] < tab[1] + tab[3] and b[1] + b[3] > tab[1] + tab[3] and b[2] < tab[2] and b[1] > C.box(select(3, C.find("Désenchantement")))[1] + C.box(select(3, C.find("Désenchantement")))[3], "on the corner, clear of the word")
     for _, part in ipairs(mark.kids) do for i = 1, 3 do same(part.tint[i], gold[i]) end end

@@ -35,6 +35,7 @@ C_MapExplorationInfo = { GetExploredMapTextures = function(map) return world.exp
 C_Item = { GetItemInfo = function() end, GetItemInfoInstant = function() end, RequestLoadItemDataByID = function() end, GetItemIconByID = function(id) return 100000 + id end }
 C_SpellBook = { IsSpellKnown = function(spell) assert(spell == 13262); return world.enchanter or false end }
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
+C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return world.free or 31 end }
 C_TooltipInfo = { GetHyperlink = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
@@ -92,7 +93,7 @@ local function load_(login)
         "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
-        "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
+        "Prompt", "Armor", "BarGraph", "Bar", "Result", "Entry", "MiniBar", "Nodes",
         "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "Changelog", "SettingsPage", "Question", "Welcome", "Window",
         "Commands", "Launcher",

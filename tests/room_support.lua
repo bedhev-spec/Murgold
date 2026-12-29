@@ -145,6 +145,18 @@ local function look(where, frame)
     end
 end
 
+-- The small bar with the most it can show beside this gold: never wider than the bar of a farm.
+local function small(where, copper)
+    local mine = ns.Purse.current()
+    mine.days, mine.start = { [20260101] = { earned = { loot = copper }, spent = {} } }, mine.start - HOUR
+    ns.Purse.booked, world.free, world.gear = ns.Purse.booked + 1, 112, { [5] = { "|cffffffff|Hitem:21::::::::::::|h[Plate]|h|r", 100, 100 } }
+    C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(10)
+    local bar; for _, w in ipairs(UIParent.kids) do if w.free and w.bag and w:IsShown() then bar = w end end
+    assert(bar and bar.rate:IsShown() and bar.armor:IsShown(), where)
+    if bar.w > ns.Prompt.WIDTH then told(where, "a wide bar", bar.w - ns.Prompt.WIDTH, bar.gold.text) end
+    look(where); hover(where); world.gear, world.free = nil, nil
+end
+
 local function boss(t, id, name) return { t = t, id = id, name = name } end
 local function session(id, guid, who, ago, up, down)
     local at = time() - ago * HOUR
@@ -287,7 +299,7 @@ local function tour(language, theme)
     for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
         run.offer = offer; C.wait(1); see("offer " .. i)
     end
-    run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide()
+    run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", 9999999)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop farm"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop farm"); C.wait(1); see("short result"); MurgoldResult:Hide()
@@ -390,7 +402,7 @@ local function rich(language, theme)
     MurgoldDB.runs[7] = nil; ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar")
-    run.repair = MOST; C.press("Stop farm"); C.wait(1); see("result"); assert(not C.reported[1], C.reported[1])
+    run.repair = MOST; C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", MOST); assert(not C.reported[1], C.reported[1])
     for used in pairs(C.fonts) do -- a size that was not drawn at login may stay blank in the client
         local file, size = used:match("^(.*) (%d+)$"); local known = not ns.Skin.art.fonts[file]
         for _, one in ipairs(ns.Skin.art.fonts[file] or {}) do known = known or one == tonumber(size) end

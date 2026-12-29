@@ -26,7 +26,8 @@ local PRICES = { name = L("Auction prices"), field = "prices", about = aboutPric
 local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
     { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local SECTIONS = {
-    { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
+    { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end },
+        { name = L("Show the small bar when no farm is recorded"), field = "noMini", about = L("Your session's gold, armor and free bag slots. The bar of a farm always shows."), done = function() ns.MiniBar.refresh() end } },
     { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
         { name = L("Note my buffs and consumables during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
     GAME,

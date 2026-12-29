@@ -212,6 +212,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     appear(reload and MurgoldDB.last or nil)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))
+    if not run then Wear.read() end -- for the small bar: an event may only come with the next damage
 end
 -- It may come again for the same death. A farm older than this count has none: half a count would mislead.
 function on.PLAYER_DEAD()

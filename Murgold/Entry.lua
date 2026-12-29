@@ -2,6 +2,8 @@
 local _, ns = ...
 local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
 local plain = Read.plain
+local Entry = {}
+ns.Entry = Entry
 
 local WAIT = 2 -- after a loading screen, until the game knows the group and if the player is a ghost
 local WIDTH, EDGE = 340, 18
@@ -16,6 +18,8 @@ local pending -- where the last loading screen led, until its look
 local function wanted()
     return not MurgoldDB.quiet and not Read.gamepad() and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
 end
+
+function Entry.asking() return panel and panel:IsShown() end
 
 local function answer(start)
     return function()
