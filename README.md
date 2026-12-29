@@ -57,7 +57,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
-- **Show the small bar when no farm is recorded** shows or hides the small bar of your session. The bar of a farm always shows. It is on by default.
+- **Show the small bar when no farm is recorded** shows or hides the small bar of your session. The bar of a farm always shows. **Show the armor on it** and **Show the free bag slots on it** remove one part of it. All three are on by default.
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
 - **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
 - **Note my buffs and consumables during a farm** notes your buffs for the page of the farm and the page of the dungeon, and the consumables you use for the page of the farm. Off, Murgold notes none and shows none. It is on by default.

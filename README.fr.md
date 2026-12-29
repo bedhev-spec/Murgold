@@ -57,7 +57,7 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
-- **Afficher la petite barre quand aucun farm n'est en cours** montre ou cache la petite barre de ta session. La barre d'un farm s'affiche toujours. C'est allumé par défaut.
+- **Afficher la petite barre quand aucun farm n'est en cours** montre ou cache la petite barre de ta session. La barre d'un farm s'affiche toujours. **Y afficher l'armure** et **Y afficher la place dans les sacs** en retirent une partie. Les trois sont allumés par défaut.
 - **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens. Si l'addon que tu as choisi n'est pas chargé, Murgold n'en prend pas un autre : il utilise les prix du vendeur. Cette page te dit quand cet addon manque.
 - **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm qui a des prix de l'hôtel des ventes. C'est allumé par défaut.
 - **Noter mes buffs et consommables pendant un farm** note tes buffs pour la page du farm et celle du donjon, et les consommables que tu utilises pour la page du farm. Éteint, Murgold ne note et n'affiche rien de tout cela. C'est allumé par défaut.
