@@ -55,6 +55,19 @@ for _, theme in ipairs({ "modern", "forever" }) do
     -- As many as fit: no number behind them
     local fit = #seen; while #uses > 2 * fit do uses[#uses] = nil end; show({ used = uses }); same(#areas("item"), fit); assert(not has("%+%d+"))
 
+    -- Behind a picture of the place the amount ends where the page ends; in a frame, without one, as far from its edge as the names
+    for _, instance in ipairs({ 209, 2994 }) do
+        show({ items = items, used = { 5, 2 }, instance = instance }); local x, y = C.find("valeur", 1, MurgoldWindow); local rims, edge = {}, 0
+        C.each(function(w) if w.kind == "Texture" and w.layer == "BACKGROUND" and w.sub == 5 and w.color and w:IsVisible() then rims[#rims + 1] = C.box(w) end end, MurgoldWindow)
+        C.each(function(w) if w.kind == "FontString" and w.text ~= "" and math.abs(C.box(w)[2] + C.box(w)[4] / 2 - y) < 3 then edge = math.max(edge, C.box(w)[1] + C.box(w)[3]) end end, select(3, C.find("Conso%.", 1, MurgoldWindow)).parent)
+        local name = C.box(select(3, C.find("Conso%.", 1, MurgoldWindow)))
+        if instance == 209 then same(#rims, 0); same(edge - name[1], ns.Blocks.WIDTH) else same(#rims, 4); same(name[1] - rims[1][1], 10); same(rims[1][1] + rims[1][3] - edge, 10) end
+    end
+    run.instance = nil
+    -- During the farm too, when the buffs do not show yet
+    C.wait(5); SlashCmdList.MURGOLD("rec"); local live = ns.Recorder.current(); live.items, live.used, live.buffs = { item(2, 500) }, { 1, 1 }, { { id = 1, t = 1 } }; ns.Run.changed(live); ns.State.farm(live); ns.State.set("tab", "sum")
+    same(ids(), "2", "in progress"); assert(not has("Buffs")); C.wait(5); SlashCmdList.MURGOLD("rec")
+
     -- No row: nobody looked, nothing used, a damaged list, the setting off. Without buffs it stays, in the same column
     show({ items = items }); for why, used in pairs({ ["nobody looked"] = false, ["nothing used"] = {}, ["damaged"] = "x", ["no such item"] = { 1, 99 } }) do show({ used = used or "none" }); if not used then run.used = nil; ns.Window.draw() end; assert(not has("Conso%.") and not has("valeur") and has("Buffs"), why) end
     show({ used = { 5, 2 } }); MurgoldDB.noBuffs = true; ns.Window.draw(); assert(not has("Conso%.") and not has("Buffs"), "the setting off"); MurgoldDB.noBuffs = nil

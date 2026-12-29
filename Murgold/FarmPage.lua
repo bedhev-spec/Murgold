@@ -54,7 +54,7 @@ local function buffs(c, y, run)
 end
 
 -- What was used up, a picture with its number for each, the most valuable first, as many as there is room for. At the right what it is worth at the auction house: only told, never taken off the gold.
-local function used(c, y, run)
+local function used(c, y, run, width)
     local list = not MurgoldDB.noBuffs and Used.list(run)
     if not list or #list == 0 then return y end
     local sum, count, missing = nil, 0, 0
@@ -64,13 +64,13 @@ local function used(c, y, run)
     end
     local x = row(c, y, L("Consu."))
     c:area(0, y + 2, x - 8, SMALL, nil, L("Consumables"))
-    local right = WIDTH - math.ceil(c:number(sum and money(sum) or "—", WIDTH, y + 13, 14, "text", "RIGHT"):GetStringWidth()) - 4
+    local right = width - math.ceil(c:number(sum and money(sum) or "—", width, y + 13, 14, "text", "RIGHT"):GetStringWidth()) - 4
     right = right - math.ceil(c:text(L("worth"), right, y + 13, 13, "muted", "RIGHT"):GetStringWidth())
     local tip = { P(count, "%1 consumable used", "%1 consumables used") }
     if missing > 0 then tip[2] = P(missing, "%1 item without AH price", "%1 items without AH price") end
     tip[#tip + 1] = L("Based on the last AH scan.")
     tip[#tip + 1] = L("Never counted in the gold of this farm.")
-    c:area(right, y + 2, WIDTH - right, SMALL, nil, table.concat(tip, "\n"))
+    c:area(right, y + 2, width - right, SMALL, nil, table.concat(tip, "\n"))
     local room, most = right - 12 - x, #list
     if most * STEP - STEP + SMALL > room then most = math.max(0, math.floor((room - math.ceil(Plot.width("+" .. #list, 13, "muted"))) / STEP)) end
     for i = 1, most do
@@ -89,8 +89,8 @@ local function used(c, y, run)
     return y + 28
 end
 
--- Its amounts, first the one that farms are compared at, and under them what they do not say by themselves.
-function FarmPage.figures(c, y)
+-- Its amounts, first the one that farms are compared at, and under them what they do not say by themselves. width: the room for them, less in a frame.
+function FarmPage.figures(c, y, width)
     local run, kind = State.run, Sources.kind()
     local sum, _, gold, rate = Farms.numbers(run)
     local usual, count = Run.usual(MurgoldDB.runs, run, kind)
@@ -123,7 +123,7 @@ function FarmPage.figures(c, y)
         c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
         y = y + 18
     end
-    return used(c, buffs(c, y, run), run)
+    return used(c, buffs(c, y, run), run, width)
 end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
