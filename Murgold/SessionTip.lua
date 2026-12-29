@@ -11,7 +11,7 @@ function SessionTip.new(bar)
     local tip = CreateFrame("Frame", nil, bar, "BackdropTemplate")
     tip:SetFrameStrata("TOOLTIP")
     tip:SetClampedToScreen(true)
-    Skin.panel(tip, "bar")
+    Skin.panel(tip, "tip")
     tip:Hide()
     local title, foot, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}
     title:SetPoint("TOPLEFT", EDGE, -EDGE)

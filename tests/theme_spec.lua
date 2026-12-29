@@ -167,12 +167,12 @@ local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, 
 local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
 -- Forever: stone over the flat ground
 panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); panel:Hide()
--- The small bar lets a little of the game through, 15 %, in both; the farm bar does not change, and no line does
+-- The small bar lets a little of the game through, 15 %, and what it tells 10 %, in both; the farm bar does not change, and no line does
 do
     local function made(look, kind) local one = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); look.panel(one, kind); one:Hide(); return one end
     local function solid(w) return (w.alpha or 1) * (w.tint and w.tint[4] or 1) end
-    local small, large = made(ns.Modern, "mini"), made(ns.Modern, "bar"); same(solid(small.kids[1]), .85); same(solid(small.kids[2]), 1); same(solid(large.kids[1]), 1); same(solid(large.kids[2]), 1)
-    small, large = made(ns.Forever, "mini"), made(ns.Forever, "bar"); assert(math.abs(1 - (1 - small.ground[4]) * (1 - solid(small.kids[1])) - .85) < 1e-9); same(small.edge[4] or 1, 1); same(solid(large.kids[1]), 1); same(large.ground[4], .93)
+    local small, large = made(ns.Modern, "mini"), made(ns.Modern, "bar"); same(solid(small.kids[1]), .85); same(solid(made(ns.Modern, "tip").kids[1]), .9); same(solid(small.kids[2]), 1); same(solid(large.kids[1]), 1); same(solid(large.kids[2]), 1)
+    small, large = made(ns.Forever, "mini"), made(ns.Forever, "bar"); assert(math.abs(1 - (1 - small.ground[4]) * (1 - solid(small.kids[1])) - .85) < 1e-9); local tip = made(ns.Forever, "tip"); assert(math.abs(1 - (1 - tip.ground[4]) * (1 - solid(tip.kids[1])) - .9) < 1e-9); same(small.edge[4] or 1, 1); same(solid(large.kids[1]), 1); same(large.ground[4], .93)
 end
 
 -- The result of a farm in both themes: its first line in the picture of the place, over the amounts; in Forever on brown stone

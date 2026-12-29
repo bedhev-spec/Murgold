@@ -36,6 +36,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local b = C.box(mini()); same(b[4], 39); same(b[2], 15.5); same(b[1] + 205, C.box(UIParent)[1] + C.box(UIParent)[3] / 2, "where the farm bar begins")
 
     same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .85 or .5, "a little of the game shows through")
+    if theme == "modern" then same(mini().tip.kids[1].tint[4], .9) else local rock; for _, kid in ipairs(mini().tip.kids) do if tostring(kid.file):find("Rock") then rock = kid end end; same(rock.alpha, .8) end
 
     local color = ns.Skin.color
     local function tint(w, name) for i = 1, 3 do same(w.tint[i], color[name][i], name) end end

@@ -160,11 +160,12 @@ function Modern.tab(b)
 end
 
 -- The offer is a plain rectangle, asked by the user; the dialog has the cut corners of the window.
+local SOLID = { bar = 1, mini = .85, tip = .9 } -- their grounds: the farm bar, the small bar, what that one tells
 function Modern.panel(frame, kind)
     if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
-    if kind == "bar" or kind == "mini" then
+    if SOLID[kind] then
         local ground, line = slab(frame)
-        tint(ground, "1c2225", kind == "mini" and .85 or 1)
+        tint(ground, "1c2225", SOLID[kind])
         return tint(line, "68777c")
     end
     tint(shape(frame, "LedgerDialogFill", 20, 0), "242c30")

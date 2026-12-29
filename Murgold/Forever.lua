@@ -183,9 +183,9 @@ function Forever.tab(b)
     end
 end
 
--- A small panel: "bar" (the farm bar and its graph), "mini" (the small bar), "offer" or "dialog". Brown stone in a thin line, with a dark one inside it.
--- How solid the dark ground is, the line, and how solid the stone over it is: of "mini", both together make 85 %.
-local PANELS = { bar = { .93, "7a6148" }, mini = { .5, "7a6148", .7 }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
+-- A small panel: "bar" (the farm bar and its graph), "mini" (the small bar), "tip" (what that one tells), "offer" or "dialog". Brown stone in a thin line, with a dark one inside it.
+-- How solid the dark ground is, the line, and how solid the stone over it is: both together make 85 % for "mini" and 90 % for "tip".
+local PANELS = { bar = { .93, "7a6148" }, mini = { .5, "7a6148", .7 }, tip = { .5, "7a6148", .8 }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
 function Forever.panel(frame, kind)
     local alpha, line, solid = unpack(PANELS[kind])
     ns.Skin.backdrop(frame, "0e0a08", alpha, line)
