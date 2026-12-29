@@ -1,4 +1,4 @@
--- The page of the player's choices, over the list and the detail: a card for each one, in sections, and the version. At the right, what opens Murgold and starts a farm.
+-- The page of the player's choices, over the list and the detail: a card for each one, in sections, the version, and a tab with the change log. At the right, what opens Murgold and starts a farm.
 local _, ns = ...
 local Read, Sources, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, ns.Sources, ns.Skin, ns.Controls, ns.Canvas, ns.Blocks, ns.State, ns.Nodes, ns.L
 local SettingsPage = {}
@@ -35,7 +35,8 @@ local SHORTCUTS = {
     { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
     { L("Minimap button"), { L("Click"), L("Opens the window") }, { L("Shift+click"), L("Starts or stops a farm") }, { L("Drag"), L("Moves it") } },
 }
-local page, view, version, side, reload, refused
+local page, view, version, side, reload, refused, log
+local tabs, texts = {}, {} -- texts: of the change log, each one below the one before
 local HIGH = 504 -- of the cards that show; the rest scrolls
 
 local function choose(one, value)
@@ -96,6 +97,47 @@ local function newCard(parent, one)
     return card
 end
 
+-- A band with a name, below last or at the top.
+local function newBand(parent, name, last)
+    local band = CreateFrame("Frame", nil, parent)
+    band:SetSize(WIDTH, 22)
+    if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -12) else band:SetPoint("TOPLEFT", 0, -4) end
+    Skin.art.section(band)
+    label(band, 13, "section", 9, 11):SetText(name)
+    return band
+end
+
+-- The change log: a band for each version, a title for each part, a dash before each line. The texts hang on each other, so a line that wraps moves what follows.
+local function buildLog(parent)
+    log = CreateFrame("Frame", nil, parent)
+    log:SetAllPoints(parent)
+    local last, at -- at: how far the last one is from the left
+    local function add(text, size, tint, x, gap)
+        local one = Skin.label(log, size, tint)
+        one:SetPoint("TOPLEFT", last, "BOTTOMLEFT", x - at, -gap)
+        one:SetWidth(WIDTH - x - 9)
+        one:SetJustifyH("LEFT")
+        one:SetWordWrap(true)
+        one:SetText(text)
+        one.gap, last, at = gap, one, x
+        texts[#texts + 1] = one
+    end
+    for _, entry in ipairs(ns.Changelog) do
+        local band = newBand(log, "Version " .. entry.version)
+        if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", -at, -16) end
+        last, at = band, 0
+        for index, part in ipairs(entry) do
+            add(part[1], 14, "heading", 9, index > 1 and 14 or 8)
+            for i = 2, #part do
+                add(part[i], 13, "body", 23, 6)
+                local dash = Skin.label(log, 13, "body")
+                dash:SetPoint("TOPRIGHT", last, "TOPLEFT", -6, 0)
+                dash:SetText("-")
+            end
+        end
+    end
+end
+
 -- frame: as large as the list and the detail.
 function SettingsPage.build(frame)
     page = frame
@@ -109,17 +151,20 @@ function SettingsPage.build(frame)
     for _, section in ipairs(SECTIONS) do
         section.frame = CreateFrame("Frame", nil, view.child)
         section.frame:SetAllPoints(view.child)
-        local band = CreateFrame("Frame", nil, section.frame)
-        band:SetSize(WIDTH, 22)
-        if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -12) else band:SetPoint("TOPLEFT", 0, -4) end
-        Skin.art.section(band)
-        label(band, 13, "section", 9, 11):SetText(section[1])
-        last = band
+        last = newBand(section.frame, section[1], last)
         for index = 2, #section do
             local card = newCard(section.frame, section[index])
             card:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -8)
             section[index].card, last = card, card
         end
+    end
+    buildLog(view.child)
+    local x = 20 + WIDTH -- the tabs end where the cards do, over them
+    for _, one in ipairs({ { "log", L("Change log") }, { "cards", L("General") } }) do
+        local tab = Controls.tab(frame, one[2], function() State.set("optTab", one[1]) end)
+        x = x - tab:GetWidth()
+        tab:SetPoint("TOPLEFT", x, -32) -- on the line below the title
+        x, tabs[one[1]] = x - 4, tab
     end
 
     local right = CreateFrame("Frame", nil, frame)
@@ -155,9 +200,13 @@ local function drawCard(one, usable, about, strong, tint)
     Skin.dress(card.title, 14, usable and "option" or "muted")
 end
 
--- The height of the sections that show, with the room below the last card.
+-- The height of the change log, or of the sections that show, with the room below the last card.
 local function height()
     local tall = 4
+    if log:IsShown() then
+        for _, one in ipairs(texts) do tall = tall + one.gap + one:GetStringHeight() end
+        return math.ceil(tall) + #ns.Changelog * (22 + 16)
+    end
     for index, section in ipairs(SECTIONS) do
         if section.frame:IsShown() then
             tall = tall + 22 + (index > 1 and 12 or 0)
@@ -185,13 +234,15 @@ local function shortcuts(c)
 end
 
 function SettingsPage.draw()
-    local on = State.page == "opts"
-    if on and not page:IsShown() then view:Top() end -- opened: from its top. A click on a card does not move it
+    local on, cards = State.page == "opts", State.optTab ~= "log"
+    if on and (not page:IsShown() or log:IsShown() == cards) then view:Top() end -- opened, or the other tab: from its top. A click on a card does not move it
     page:SetShown(on)
     if not on then return end
     if MurgoldDB.nodes then Nodes.sync() end -- what Blackthornes_Farmer does may have changed: the page says what is true now
     version:SetText("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"))
-    GAME.frame:SetShown(not Read.gamepad()) -- with a gamepad the question is never asked and the picture never shown
+    for key, tab in pairs(tabs) do tab:Select(key == (cards and "cards" or "log")) end
+    log:SetShown(not cards)
+    for _, section in ipairs(SECTIONS) do section.frame:SetShown(cards and (section ~= GAME or not Read.gamepad())) end -- with a gamepad the question is never asked and the picture never shown
     view:Fit(height())
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do

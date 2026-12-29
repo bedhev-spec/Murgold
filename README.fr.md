@@ -51,7 +51,7 @@ Clique un graphique du panneau de droite pour l'agrandir. Dans le butin d'un far
 
 ## À ton goût
 
-Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les réglages sont les mêmes pour tous tes personnages.
+Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les réglages sont les mêmes pour tous tes personnages. L'onglet **Nouveautés** liste ce que chaque version a apporté.
 
 - Choisis un thème : **Murgold**, plat et sombre, ou **Forever**, comme les fenêtres du jeu. Clique ensuite **Recharger**, hors combat.
 - **Afficher le bouton de la minicarte** montre ou cache ce bouton. `/murgold` marche sans lui.
