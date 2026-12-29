@@ -24,6 +24,8 @@ Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses (ohne Pr
 
 Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
 
+Die übrige Zeit begleitet eine kleinere Leiste deine Session: Einnahmen minus Ausgaben seit dem Login, das Gold pro Stunde, der Zustand deines am stärksten abgenutzten Ausrüstungsteils und deine freien Taschenplätze. Das Gold pro Stunde erscheint nach 5 Minuten. Es zählt Quests, Münzen und Verkäufe an Händler und im Auktionshaus, Zeit in der Stadt eingeschlossen, aber weder Post noch Handel. Klicke auf den roten Knopf, um eine Farm zu starten: Die Leiste der Farm nimmt bis zum Ende ihren Platz ein. Fahre mit der Maus über die Leiste, um die Einzelheiten zu sehen, mit dem geschätzten Gold der Farms dieser Session, und verschiebe sie, indem du sie an einer beliebigen Stelle ziehst.
+
 In einem Dungeon schlägt die Leiste vor, die Farm zu beenden, wenn der Endboss tot ist oder wenn du den Dungeon lebend verlässt. Kennt Murgold den Endboss eines Dungeons nicht, fragt es nach jedem Boss. Mit **Weiter** läuft die Farm weiter.
 
 ## Dein Gold verfolgen
@@ -55,6 +57,7 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 - Wähle ein Design: **Murgold**, flach und dunkel, oder **Forever**, wie die Fenster des Spiels. Klicke danach außerhalb des Kampfes auf **Neu laden**.
 - **Minimap-Button anzeigen** zeigt oder versteckt diesen Button. `/murgold` funktioniert auch ohne ihn.
+- **Kleine Leiste anzeigen, wenn keine Farm läuft** zeigt oder versteckt die kleine Leiste deiner Session. Die Leiste einer Farm erscheint immer. Das ist standardmäßig eingeschaltet.
 - **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen. Wenn das gewählte Addon nicht geladen ist, nimmt Murgold kein anderes: Es nutzt die Händlerpreise. Diese Seite sagt dir, wenn dieses Addon fehlt.
 - **Verkaufen und Entzaubern vergleichen** fügt jeder Farm mit Preisen des Auktionshauses den Reiter Entzaubern hinzu. Das ist standardmäßig eingeschaltet.
 - **Meine Buffs und Verbrauchsgüter während einer Farm notieren** notiert deine Buffs für die Seite der Farm und die des Dungeons, und die Verbrauchsgüter, die du benutzt, für die Seite der Farm. Ausgeschaltet notiert und zeigt Murgold nichts davon. Das ist standardmäßig eingeschaltet.
