@@ -73,6 +73,10 @@ The pictures show the addon in English, drawn outside the game. The characters, 
 
 ![The farm bar with its gold graph, and the result panel of a finished farm](.github/readme/bar.png)
 
+### Sell or disenchant
+
+![The Disenchanting tab of a farm: a card for each item with its auction price, its vendor price and what disenchanting could give](.github/readme/disenchanting.png)
+
 ### Open world
 
 ![A Durotar farm with its route on the map, the best finds, and the enemies that gave the gold](.github/readme/open-world.png)

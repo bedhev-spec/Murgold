@@ -73,6 +73,10 @@ Die Bilder zeigen das Addon auf Englisch, außerhalb des Spiels gezeichnet. Die 
 
 ![Die Farmleiste mit ihrem Golddiagramm und das Ergebnisfenster einer beendeten Farm](.github/readme/bar.png)
 
+### Verkaufen oder entzaubern
+
+![Der Reiter Entzaubern einer Farm: eine Karte für jeden Gegenstand mit seinem Auktionspreis, seinem Händlerpreis und dem, was das Entzaubern bringen könnte](.github/readme/disenchanting.png)
+
 ### Offene Welt
 
 ![Eine Farm in Durotar mit ihrem Weg auf der Karte, den besten Funden und den Gegnern, von denen das Gold stammt](.github/readme/open-world.png)
