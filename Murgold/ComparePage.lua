@@ -56,7 +56,7 @@ end
 
 local CARD, BETWEEN = 72, 7 -- an item of the tab, and the room under it
 local IN, GAP, APART = 7, 4, 5 -- in a card: from its edges, between two cells, between a word and its amount
-local SPARE = 2 -- what APART can give up
+local SPARE, EDGES = 2, 6 -- what a cell can give up: of APART, then of its two edges
 local ROOM = WIDTH - 2 * IN - 2 * GAP -- of the three cells together
 local function place(label, side, x, y, frame) label:ClearAllPoints(); label:SetPoint(side, frame, "TOPLEFT", x, -y) end
 
@@ -87,7 +87,7 @@ local function cards(c, y, list)
         return (need[1] + need[2] + need[3] - ROOM) / 3
     end
     local over = measure()
-    if over > SPARE then
+    if over > SPARE + EDGES then
         for _, row in ipairs(rows) do
             row.texts = sides(row.g, row.g.mean and range(row.g.all, true), true)
             for i, text in ipairs(row.texts) do row[i][2]:SetText(text) end
@@ -99,7 +99,7 @@ local function cards(c, y, list)
     -- Still alike unless one of them lacks room that the other can spare: "Händler" is longer than "AH".
     left = math.min(math.max(left, need[1]), math.max(ROOM - wide - need[2], math.min(need[1], left)))
     local widths = { left, ROOM - wide - left, wide }
-    local edge = IN - math.max(0, over - SPARE) / 2 -- all three too long: each gives up as much of its APART, then of its edges
+    local edge = IN - math.max(0, over - SPARE) / 2 -- all three too long: each gives up as much
     if over > 0 then widths = { need[1] - over, need[2] - over, need[3] - over } end
     for _, row in ipairs(rows) do
         local x, top = IN, row.top + 40
