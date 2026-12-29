@@ -301,6 +301,13 @@ local function tour(language, theme)
     assert(not C.reported[1], C.reported[1])
 end
 -- The most gold that a character can own, in all that shows an amount: the own gold, each reason, farms, sales and items.
+-- The game counts in doubles. Here a whole number wraps at 2^31 copper, 214748g: the large ones stay fractions.
+local function doubles()
+    for _, name in ipairs({ "floor", "ceil" }) do
+        local whole = math[name]
+        math[name] = function(n) n = whole(n); return math.abs(n) > 2 ^ 24 and n + 0.0 or n end
+    end
+end
 local function rich(language, theme)
     local MOST = 9999999999 -- 999999g 99s 99c
     local tag = language .. " " .. (theme or "modern") .. " "
@@ -310,6 +317,12 @@ local function rich(language, theme)
     end
     begin(language, theme)
     local function press(text) C.press(L(text)) end
+    local steps = ns.Plot.steps
+    function ns.Plot.steps(p, points, ...) -- no line leaves its graph, and the amounts of the axis leave it most of the room
+        assert(p.right - p.left > p.size.width * .75, tag .. "a graph without room")
+        for i = 2, #points, 2 do local y = p.y(points[i]); assert(y > p.top - 1 and y < p.bottom + 1, tag .. "a line out of its graph") end
+        return steps(p, points, ...)
+    end
     local function all(...) local list = {}; for _, reason in ipairs({ ... }) do list[reason] = MOST end return list end
     local came, went = all("quest", "loot", "merchant", "auction", "mail", "trade", "other"), all("merchant", "auction", "repair", "mail", "trainer", "flight", "trade", "other")
     MurgoldDB.npc = { [8127] = "Antu'sul", [7272] = "Zombie" }
@@ -343,6 +356,18 @@ local function rich(language, theme)
     press("All farms"); see("farms"); press("By place"); see("farms, by place"); press("By date")
     for i, run in ipairs(MurgoldDB.runs) do ns.State.farm(run); for _, tab in ipairs({ "sum", "loot" }) do ns.State.set("tab", tab); see(tab .. " " .. i) end end
     ns.State.grow(); see("large farm"); ns.State.grow(); C.wait(1)
+    for _, copper in ipairs({ 1234567, 9999999, 99999999, 999999999, 8888888888, MOST }) do -- the gear: each kind the best one, and ranges on both sides
+        copper = copper + 0.0
+        local function part(n) return math.floor(copper * n / 10) end
+        local de, gear, taken = { 30, 1, 901, copper, 30, 1, 902, part(9), 20, 1, 903, part(5), 20, 1, 904, part(3) }, {}, {}
+        for i, one in ipairs({ { vendor = copper, ah = copper }, { vendor = copper }, { vendor = 12345, ah = part(5) }, { vendor = part(4), ah = part(5) }, { vendor = 12, ah = 99 } }) do
+            one.link, one.de, gear[i] = T.link(30 + i, "Schulterstücke des Abtrünnigen", "0070dd"), de, one
+            for _, v in ipairs({ 60 * i, 1, i, 1 }) do taken[#taken + 1] = v end
+        end
+        MurgoldDB.runs[7] = farm(7, "Uldaman", "dungeon", 1, 3600, { who = ME, items = gear, ev = taken, enchanter = true }); ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.set("tab", "compare")
+        assert(C.find(L("Disenchanting is a bet"))); look(tag .. "compare " .. copper); press("See the chances"); assert(C.find(L("Disenchant?"):gsub("%p", "%%%0"), 1)); look(tag .. "chances " .. copper); press("Back"); C.wait(1); ns.State.set("tab", "sum")
+    end
+    MurgoldDB.runs[7] = nil; ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar")
     run.repair = MOST; C.press("Stop farm"); C.wait(1); see("result"); assert(not C.reported[1], C.reported[1])
@@ -355,7 +380,7 @@ end
 -- One spec for each language and look: they are the slowest, so they run side by side.
 -- most: only the largest amounts.
 return function(language, theme, most)
-    if most then rich(language, theme)
+    if most then doubles(); rich(language, theme)
     else
         tour(language, theme)
         for _, english in ipairs(PARTS) do assert(banded[english], "never seen: " .. english) end
