@@ -27,6 +27,7 @@ Path.lua
 Wear.lua
 Buffs.lua
 Loot.lua
+Used.lua
 Reasons.lua
 Purse.lua
 Report.lua

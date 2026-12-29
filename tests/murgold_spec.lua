@@ -10,6 +10,7 @@ for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetT
 local function widget(name)
     local w = { events = {}, scripts = {}, name = name, shown = true }
     function w:RegisterEvent(event) self.events[event] = true end
+    function w:RegisterUnitEvent(event, unit) assert(unit == "player"); self.events[event] = true end
     function w:SetScript(kind, fn) self.scripts[kind] = fn end
     w.HookScript = w.SetScript
     function w:SetText(text) self.text = text end
@@ -137,7 +138,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
