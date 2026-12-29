@@ -5,7 +5,7 @@ local SessionTip = {}
 ns.SessionTip = SessionTip
 
 local EDGE, LINE, GAP = 12, 18, 4 -- around the texts, height of a row, between the bar and the panel
-local LEAST = 220 -- wider than a bar without armor and bags: its rows need it
+SessionTip.LEAST = 220 -- its rows need this: the bar is never narrower
 
 function SessionTip.new(bar)
     local tip = CreateFrame("Frame", nil, bar, "BackdropTemplate")
@@ -57,7 +57,7 @@ function SessionTip.new(bar)
             rows[index][1]:Hide()
             rows[index][2]:Hide()
         end
-        local wide = math.max(LEAST, bar:GetWidth())
+        local wide = bar:GetWidth()
         foot:SetPoint("TOPLEFT", EDGE, -y - 6)
         foot:SetWidth(wide - 2 * EDGE)
         local high = math.ceil(y + 6 + foot:GetStringHeight() + EDGE)

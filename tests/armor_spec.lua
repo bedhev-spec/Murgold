@@ -71,6 +71,6 @@ for _, theme in ipairs({ "forever", "modern" }) do
     assert(short > 0 and short < 4, theme .. ": only when it is too long, " .. short); ns.Run.rate = rate; rec()
 end
 -- It cannot be made: the farm bar goes on without it
-world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); assert(has(".*/ h") and not has("— / h") and has("Stop farm")); ns.Armor.new = make; C.press("Stop farm"); same(ns.Recorder.current(), nil)
+world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop farm")); ns.Armor.new = make; C.press("Stop farm"); same(ns.Recorder.current(), nil)
 
 print("ok")

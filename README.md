@@ -24,7 +24,7 @@ A panel then shows the gold with auction prices (at vendor prices without a pric
 
 While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
-The rest of the time, a smaller bar follows your session: the gold earned minus the gold spent since login, the gold per hour, the condition of your most worn item and your free bag slots. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the bar for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
+The rest of the time, a smaller bar follows your session: the gold earned minus the gold spent since login, and the gold per hour. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the bar for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
 
 In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
 
@@ -57,7 +57,7 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.
-- **Show the small bar when no farm is recorded** shows or hides the small bar of your session. The bar of a farm always shows. **Show the armor on it** and **Show the free bag slots on it** remove one part of it. All three are on by default.
+- **Show the small bar when no farm is recorded** shows or hides the small bar of your session. The bar of a farm always shows. It is on by default. **Show the armor on it** adds the condition of your most worn item, and **Show the free bag slots on it** adds the room left in your bags. These two are off by default.
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
 - **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
 - **Note my buffs and consumables during a farm** notes your buffs for the page of the farm and the page of the dungeon, and the consumables you use for the page of the farm. Off, Murgold notes none and shows none. It is on by default.

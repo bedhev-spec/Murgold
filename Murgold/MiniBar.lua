@@ -1,5 +1,5 @@
--- The small bar of the session, while no farm is recorded: a record button, the gold since the login, its gold per hour, the armor and the free bag slots.
--- The farm bar takes its place during a farm. On the page of the settings: MurgoldDB.noMini hides it, noMiniArmor and noMiniBags a part of it.
+-- The small bar of the session, while no farm is recorded: a record button, the gold since the login and its gold per hour; the armor and the free bag slots when the player wants them.
+-- The farm bar takes its place during a farm. On the page of the settings: MurgoldDB.noMini hides it, miniArmor and miniBags add a part to it.
 local _, ns = ...
 local plain, Skin, Controls, Slot, Armor, SessionTip, Recorder, Purse, Run, Prices, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.SessionTip, ns.Recorder, ns.Purse, ns.Run, ns.Prices, ns.L
 local MiniBar = {}
@@ -75,8 +75,8 @@ local function build()
     bar:HookScript("OnHide", function() bar.tip:Hide() end)
 end
 
--- One part after the other, and the bar as wide as they are.
-local function fit()
+-- One part after the other, and the bar as wide as they are, but never less than what it tells under the mouse needs. spare: the room left then.
+local function fit(spare)
     local x = EDGE + 16
     local function put(part, wide, gap)
         part:SetPoint("LEFT", bar, "LEFT", x + gap, 0)
@@ -84,7 +84,7 @@ local function fit()
     end
     put(bar.first, 1, GAP)
     put(bar.gold, bar.gold:GetStringWidth(), GAP)
-    if bar.rate:IsShown() then put(bar.rate, bar.rate:GetStringWidth(), GAP) end
+    put(bar.rate, bar.rate:GetStringWidth(), GAP + (spare or 0))
     local armor, bags = bar.armor:IsShown(), bar.free:IsShown()
     bar.second:SetShown(armor or bags)
     if armor or bags then put(bar.second, 1, GAP) end
@@ -93,8 +93,10 @@ local function fit()
         put(bar.bag, 20, GAP)
         put(bar.free, bar.free:GetStringWidth(), 5)
     end
-    bar:SetWidth(x + GAP)
-    Slot.room(x + GAP)
+    x = x + GAP
+    if not spare and x < SessionTip.LEAST then return fit(SessionTip.LEAST - x) end
+    bar:SetWidth(x)
+    Slot.room(x)
 end
 
 -- What changed since the last look; true when a width did.
@@ -112,8 +114,7 @@ local function rateChanged(session)
     local step = math.floor(seconds / CALM)
     if bar.step == step then return false end
     local hourly = Run.rate(Purse.income(session), seconds) -- nil under 5 minutes
-    bar.rate:SetShown(hourly ~= nil)
-    if hourly then bar.rate:SetText(L("%1 / h", short(hourly))) end
+    bar.rate:SetText(hourly and L("%1 / h", short(hourly)) or L("— / h"))
     bar.hourly, bar.step = hourly, step
     return true
 end
@@ -128,7 +129,7 @@ local function slots()
 end
 local function bagsChanged()
     local ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end)
-    if not ok or MurgoldDB.noMiniBags then free = nil end -- without this number the rest of the bar is still there
+    if not ok or not MurgoldDB.miniBags then free = nil end -- without this number the rest of the bar is still there
     if bar.slots == free then return false end
     bar.bag:SetShown(free ~= nil)
     bar.free:SetShown(free ~= nil)
@@ -163,7 +164,7 @@ function MiniBar.refresh()
     end
     if not bar then return end
     local gold, hourly = goldChanged(session), rateChanged(session)
-    local armor, bags = bar.armor.look(MurgoldDB.noMiniArmor), bagsChanged()
+    local armor, bags = bar.armor.look(not MurgoldDB.miniArmor), bagsChanged()
     if gold or hourly or armor or bags then fit() end
     if bar.tip:IsShown() and (gold or hourly or armor or bags) then bar.tip.tell(session, bar.hourly) end
     if bar.here then return end

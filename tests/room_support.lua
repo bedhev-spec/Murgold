@@ -149,6 +149,7 @@ end
 local function small(where, copper)
     local mine = ns.Purse.current()
     mine.days, mine.start = { [20260101] = { earned = { loot = copper }, spent = {} } }, mine.start - HOUR
+    MurgoldDB.miniArmor, MurgoldDB.miniBags = true, true
     ns.Purse.booked, world.free, world.gear = ns.Purse.booked + 1, 112, { [5] = { "|cffffffff|Hitem:21::::::::::::|h[Plate]|h|r", 100, 100 } }
     C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(10)
     local bar; for _, w in ipairs(UIParent.kids) do if w.free and w.bag and w:IsShown() then bar = w end end
@@ -157,10 +158,10 @@ local function small(where, copper)
     look(where); hover(where)
     -- What it tells under the mouse, also below the narrowest bar
     for _, off in ipairs({ false, true }) do
-        MurgoldDB.noMiniArmor, MurgoldDB.noMiniBags = off or nil, off or nil; ns.MiniBar.refresh()
+        MurgoldDB.miniArmor, MurgoldDB.miniBags = not off or nil, not off or nil; ns.MiniBar.refresh()
         assert(bar.armor:IsShown() ~= off); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown()); look(where .. " told" .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
     end
-    MurgoldDB.noMiniArmor, MurgoldDB.noMiniBags, world.gear, world.free = nil, nil, nil, nil
+    world.gear, world.free = nil, nil
 end
 
 local function boss(t, id, name) return { t = t, id = id, name = name } end

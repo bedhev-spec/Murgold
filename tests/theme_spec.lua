@@ -33,7 +33,7 @@ local function boss(t, id, name) return { t = t, id = id, name = name } end
 local function tour(theme)
     C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide()
-    MurgoldDB = { v = 1, theme = theme }
+    MurgoldDB = { v = 1, theme = theme, miniArmor = true, miniBags = true }
     T.load(true); ns = T.ns(); C.fonts = {}
     same(ns.Skin.theme, theme)
     MurgoldDB.npc = { [8127] = "Antu'sul" }
