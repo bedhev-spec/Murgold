@@ -112,10 +112,10 @@ end
 local function rateChanged(session)
     local seconds = Purse.length(session)
     local step = math.floor(seconds / CALM)
-    if bar.step == step then return false end
+    if bar.step == step and bar.rated == Purse.booked then return false end
     local hourly = Run.rate(Purse.income(session), seconds) -- nil under 5 minutes
     bar.rate:SetText(hourly and L("%1 / h", short(hourly)) or L("— / h"))
-    bar.hourly, bar.step = hourly, step
+    bar.hourly, bar.step, bar.rated = hourly, step, Purse.booked
     return true
 end
 -- All the slots of the bags that take anything: a quiver or a bag for herbs does not count. 0 when the game hides one of them.
