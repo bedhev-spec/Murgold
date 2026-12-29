@@ -39,6 +39,7 @@ local page, view, version, side, reload, refused
 local HIGH = 504 -- of the cards that show; the rest scrolls
 
 local function choose(one, value)
+    if not State.calm() then return end -- the second click of a double click on the welcome, that was over the cards
     MurgoldDB[one.field], refused = value, false
     if one.done then one.done() end
     State.set("page", "opts")

@@ -38,6 +38,11 @@ login(); ns.open(); assert(shown()); C.fire("PLAYER_LOGOUT"); T.load(false); ns 
 login(); ns.open(); press("Réglages"); assert(not shown()); same(ns.State.page, "opts")
 -- From the options of the game it opens on the settings: there too
 login(); ns.open("opts"); assert(shown()); press("Réglages"); assert(not shown()); same(ns.State.page, "opts")
+-- The second click of a double click there chooses nothing in the settings below, by a name or by a box
+for _, button in ipairs({ "OK", "Réglages" }) do
+    login(); ns.open("opts"); press(button); C.press("Auctioneer"); C.press("Afficher le bouton de la minicarte"); same(MurgoldDB.prices, nil, button); same(MurgoldDB.noMinimap, nil, button)
+    C.wait(1); C.press("Auctioneer"); C.press("Afficher le bouton de la minicarte"); same(MurgoldDB.prices, "auctioneer", button); same(MurgoldDB.noMinimap, true, button)
+end
 -- Escape closes it first, then the window. The cross closes both, for good
 login(); ns.open(); C.escape(); assert(not shown() and MurgoldWindow:IsShown()); C.escape(); same(MurgoldWindow:IsShown(), false)
 login(); ns.open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); same(MurgoldWindow:IsShown(), false); ns.open(); assert(not shown())
