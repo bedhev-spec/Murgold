@@ -258,7 +258,7 @@ local function tour(language, theme)
         end
         for _, case in ipairs({ { 14, 123, 234567 }, { 9, 12, 1234 }, { 1, 1, 5 }, { 14, 2 }, { 3, 2 } }) do
             uses(unpack(case)); see("farm, " .. case[1] .. " consumables")
-            local label, amount, edge = select(3, C.find((L("Consu."):gsub("%.", "%%.")))), select(3, C.find(L("AH worth"))), 0
+            local label, amount, edge = select(3, C.find((L("Consu."):gsub("%.", "%%.")))), select(3, C.find(L("worth"))), 0
             C.each(function(w) if w.show and w.link and tostring(w.link):find("|h%[Potion") and C.box(w)[2] < C.box(label)[2] + 20 then local b = C.box(w); edge = math.max(edge, b[1] + b[3]); assert(b[1] >= C.box(label)[1] + C.box(label)[3] + 3, tag .. "a picture over its name") end end, MurgoldWindow)
             assert(edge > 0 and edge + 8 <= C.box(amount)[1], tag .. "the consumables reach their amount")
         end

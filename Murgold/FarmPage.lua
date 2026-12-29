@@ -65,16 +65,17 @@ local function used(c, y, run)
     local x = row(c, y, L("Consu."))
     c:area(0, y + 2, x - 8, SMALL, nil, L("Consumables"))
     local right = WIDTH - math.ceil(c:number(sum and money(sum) or "—", WIDTH, y + 13, 14, "text", "RIGHT"):GetStringWidth()) - 4
-    right = right - math.ceil(c:text(L("AH worth"), right, y + 13, 13, "muted", "RIGHT"):GetStringWidth())
+    right = right - math.ceil(c:text(L("worth"), right, y + 13, 13, "muted", "RIGHT"):GetStringWidth())
     local tip = { P(count, "%1 consumable used", "%1 consumables used") }
     if missing > 0 then tip[2] = P(missing, "%1 item without AH price", "%1 items without AH price") end
-    tip[#tip + 1] = L("Not deducted: the ones you craft cost you less.")
+    tip[#tip + 1] = L("Based on the last AH scan.")
+    tip[#tip + 1] = L("Never counted in the gold of this farm.")
     c:area(right, y + 2, WIDTH - right, SMALL, nil, table.concat(tip, "\n"))
     local room, most = right - 12 - x, #list
     if most * STEP - STEP + SMALL > room then most = math.max(0, math.floor((room - math.ceil(Plot.width("+" .. #list, 13, "muted"))) / STEP)) end
     for i = 1, most do
         local one = list[i]
-        local worth = one.worth and L("AH worth") .. " " .. money(one.worth) or nil
+        local worth = one.worth and L("worth") .. " " .. money(one.worth) or nil
         c:icon(Read.icon(one.item.link), x, y + 2, SMALL, Skin.color.line)
         if one.count > 1 then c:count(one.count, x + SMALL - 1, y + 1 + SMALL) end
         c:area(x, y + 2, SMALL, SMALL, nil, L("%1 used", one.count) .. (worth and "\n" .. worth or ""), one.item.link)
