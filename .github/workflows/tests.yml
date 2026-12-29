@@ -9,11 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  # The name is the required check on dev.
-  tests:
-    name: Unit tests
+  specs:
+    name: Specs ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,4 +45,19 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run addon and packaging tests
         if: steps.changes.outputs.skip_tests != 'true'
-        run: python3 tests/run_tests.py
+        run: python3 tests/run_tests.py --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # The name is the required check on dev. It passes only when every part passed.
+  tests:
+    name: Unit tests
+    needs: specs
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every part to pass
+        env:
+          RESULT: ${{ needs.specs.result }}
+        run: |
+          echo "Specs: $RESULT"
+          [[ "$RESULT" == 'success' ]]
