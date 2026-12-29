@@ -1,4 +1,4 @@
--- The place that the small bar, the farm bar and the result share: the same top left corner, so one turns into the other without a jump. It cannot be seen; dragging one of them moves it.
+-- The place that the small bar, the farm bar and the result share, from its left edge, so one turns into the other without a jump. It cannot be seen; dragging one of them moves it.
 local _, ns = ...
 local Controls = ns.Controls
 local Slot = {}
@@ -18,9 +18,10 @@ local function get()
     return slot
 end
 
-function Slot.hold(frame)
+-- point: "TOPLEFT", or "LEFT" for a lower one in the middle of its height.
+function Slot.hold(frame, point)
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", get(), "TOPLEFT", 0, 0)
+    frame:SetPoint(point, get(), point, 0, 0)
 end
 -- A part that is dragged to move it.
 function Slot.handle(part) Controls.movable(get(), "bar", PLACE, part) end

@@ -6,6 +6,7 @@ local MiniBar = {}
 ns.MiniBar = MiniBar
 
 local EDGE, GAP, SIZE = 9, 14, 15 -- before the record button, that is where the light of the farm bar is; between two parts and at the end; of the texts
+local HIGH = 39 -- it has one line, the farm bar has two
 local MUCH = 10000000 -- copper: from 1000g the silver is left out, the tooltip has it
 local CALM = 10 -- seconds between two looks at the gold per hour: it changes with every second
 local bar -- made when it is first wanted; false after an error. bar.here: shown, and not on its way out
@@ -25,10 +26,10 @@ local function line()
 end
 
 local function build()
-    bar:SetHeight(Slot.HEIGHT)
+    bar:SetHeight(HIGH)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "mini")
-    Slot.hold(bar)
+    Slot.hold(bar, "LEFT") -- its button where the light of the farm bar is
     Slot.handle(bar)
 
     local rec = CreateFrame("Button", nil, bar)

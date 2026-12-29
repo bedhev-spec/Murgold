@@ -9,7 +9,7 @@ local function login(real, theme)
 end
 local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w end end end
 local function shown() local w = mini(); return w ~= nil and w:IsShown() and w.here == true end
-local function slot() return mini().points.TOPLEFT.rel end
+local function slot() return mini().points.LEFT.rel end
 -- What it tells under the mouse, or nothing: "name = amount | ..."
 local function told()
     local tip, list = mini().tip, {}
@@ -33,7 +33,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     login(true, theme)
     -- There after the login, without a farm and without a click
     assert(shown()); same(text("gold"), "0c"); same(text("rate"), "— / h", "too early"); same(text("free"), "31"); assert(not mini().armor:IsShown() and mini().second:IsShown())
-    local b = C.box(mini()); same(b[4], 42); same(b[2], 14); same(b[1] + 205, C.box(UIParent)[1] + C.box(UIParent)[3] / 2, "where the farm bar begins")
+    local b = C.box(mini()); same(b[4], 39); same(b[2], 15.5); same(b[1] + 205, C.box(UIParent)[1] + C.box(UIParent)[3] / 2, "where the farm bar begins")
 
     same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .9 or .5, "a little of the game shows through")
 
@@ -75,7 +75,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop farm") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
     -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
     C.press("Stop farm"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
-    local farm = select(3, C.find("Stop farm")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[2], before[2]); same(after[4], before[4]); same(light[1], button[1]); same(light[2], button[2])
+    local farm = select(3, C.find("Stop farm")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
     C.wait(.3); assert(not mini():IsShown(), "gone"); C.wait(60)
     -- Stop: the result first, then the small bar again
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
@@ -115,7 +115,7 @@ ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(A
 -- Dragged from anywhere, the record button too, without a farm. One place for both bars
 local function drag(handle, to) handle.scripts.OnDragStart(handle); slot().moved = to; handle.scripts.OnDragStop(handle) end
 local function farmBar() return select(3, C.find("Stop farm")).parent.parent end
-local function at(w) same(w.points.TOPLEFT.x .. w.points.TOPLEFT.y, "00"); local point, _, screen, x, y = w.points.TOPLEFT.rel:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
+local function at(w) local own = w.points.LEFT or w.points.TOPLEFT; same(own.x .. own.y, "00"); local point, _, screen, x, y = own.rel:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
 drag(mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); record().scripts.OnClick(record()); assert(not ns.Recorder.current(), "let go after a drag")
 click(record()); assert(ns.Recorder.current(), "the next click"); C.wait(1); C.press("Stop farm"); C.wait(1); assert(shown())
 rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop farm"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")

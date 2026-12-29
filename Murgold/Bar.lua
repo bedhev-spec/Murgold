@@ -31,7 +31,7 @@ local function build()
     bar:SetSize(WIDTH, Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
-    Slot.hold(bar)
+    Slot.hold(bar, "TOPLEFT")
     Slot.handle(bar)
     bar:Hide() -- to come in as at every other farm
 
