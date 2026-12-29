@@ -76,8 +76,8 @@ local function build()
     bar:HookScript("OnHide", function() bar.tip:Hide() end)
 end
 
--- One part after the other, and the bar as wide as they are, but never less than what it tells under the mouse needs. spare: the room left then.
-local function fit(spare)
+-- One part after the other, and the bar as wide as they are, but never less than what it tells under the mouse needs. The room left then is at its end.
+local function fit()
     local x = EDGE + 16
     local function put(part, wide, gap)
         part:SetPoint("LEFT", bar, "LEFT", x + gap, 0)
@@ -85,7 +85,7 @@ local function fit(spare)
     end
     put(bar.first, 1, GAP)
     put(bar.gold, bar.gold:GetStringWidth(), GAP)
-    put(bar.rate, bar.rate:GetStringWidth(), GAP + (spare or 0))
+    put(bar.rate, bar.rate:GetStringWidth(), GAP)
     local armor, bags = bar.armor:IsShown(), bar.free:IsShown()
     bar.second:SetShown(armor or bags)
     if armor or bags then put(bar.second, 1, GAP) end
@@ -94,8 +94,7 @@ local function fit(spare)
         put(bar.bag, 20, GAP)
         put(bar.free, bar.free:GetStringWidth(), 5)
     end
-    x = x + GAP
-    if not spare and x < SessionTip.LEAST then return fit(SessionTip.LEAST - x) end
+    x = math.max(x + GAP, SessionTip.LEAST)
     bar:SetWidth(x)
     Slot.room(x)
 end

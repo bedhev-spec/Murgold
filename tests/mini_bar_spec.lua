@@ -108,10 +108,11 @@ C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop farm"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
--- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is before the rate
+-- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
-local whole, end_ = C.box(mini()), C.box(mini().rate); same(whole[3], 220); same(whole[1] + whole[3] - end_[1] - end_[3] < 15, true, "the rate ends where the bar does"); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
-ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); C.escape(); world.gear = nil
+local function between() local a, b = C.box(mini().gold), C.box(mini().rate); return b[1] - a[1] - a[3] end
+local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 220); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
+ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); same(between(), near); C.escape(); world.gear = nil
 
 -- Dragged from anywhere, the record button too, without a farm. One place for both bars
 local function drag(handle, to) handle.scripts.OnDragStart(handle); slot().moved = to; handle.scripts.OnDragStop(handle) end
