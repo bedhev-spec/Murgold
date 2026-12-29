@@ -1,4 +1,4 @@
--- Every text has room, in a language and the two looks: none cut, none over another, none out of its button. Run by the specs room_*.
+-- Every text has room, in a language and a look: none cut, none over another, none out of its button. Run by the specs room_*.
 -- The letters are as wide as in the fonts. A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, world, farm, HOUR = T.C, T.world, T.farm, T.HOUR
@@ -167,6 +167,7 @@ local function tour(language, theme)
     -- What was sold: more items than a page shows, each many times or once; two that no farm gave
     MurgoldDB.sales = {}
     for _, of in ipairs(MurgoldDB.sessions) do for i, name in ipairs({ "Bâton", "Robe", "Sceau", "Dent", "Heaume", "Anneau", "Orbe", "Runes", "Perle" }) do MurgoldDB.sales[#MurgoldDB.sales + 1] = { item = name, count = i == 2 and 1 or 123, price = 28888 - i, cut = 1444, deposit = 100, got = 27544 - i, time = of.start + 60 } end end
+    SlashCmdList.MURGOLD(""); see("session without gold"); assert(C.find(L("Your latest farms"))); SlashCmdList.MURGOLD("")
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
     hover(tag .. "minimap", Minimap)
@@ -264,9 +265,9 @@ local function tour(language, theme)
     for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
     assert(not C.reported[1], C.reported[1])
 end
--- One spec for each language: together they take half a minute.
-return function(language)
-    tour(language); tour(language, "forever")
+-- One spec for each language and look: they are the slowest, so they run side by side.
+return function(language, theme)
+    tour(language, theme)
     for _, english in ipairs(PARTS) do assert(banded[english], "never seen: " .. english) end
     table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
 end
