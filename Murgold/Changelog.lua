@@ -35,7 +35,7 @@ ns.Changelog = {
             L("The Disenchanting tab shows each item in its own card, with the best choice highlighted."),
             L("The pages of farms, dungeons, enemies and sessions are easier to read."),
             L("The scrollbar works like the game's: a click beside the thumb moves one page."),
-            L("An item you sold gets its picture even if no farm gave it, once Murgold has seen one in your bags at the auction house."),
+            L("Sold items: the icon now also shows for items that no farm gave you. You only need to have had the item in your bags when you opened the auction house."),
         },
     },
     { version = "1.0.0",
