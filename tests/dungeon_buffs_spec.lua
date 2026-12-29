@@ -64,7 +64,12 @@ runs(drank(3, 2400, 2459), drank(2, 3000), times(1, 3000, {}, { items = {} })); 
 runs(drank(3, 2400, 2459), drank(3, 3000), drank(1, 3000, 250935)); same(text(), "2379:10 3/4 +1", "another one waits")
 -- Beside a long buff; and one with a list of buffs too: only its use counts, never the time that was seen
 runs(drank(3, 2400, 2459, { buffs = { { id = 1, t = 2400 } } }), drank(3, 3000)); same(text(), "1:10 3/3, 2379:10 3/3 +0")
-runs(drank(3, 2400, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "none", "seen, but not used in the farm")
+-- Used just before the start: the farm had it, whatever its list of uses says
+local BEFORE = { buffs = { { id = 2379, t = 900 } } }
+runs(drank(3, 2400, 2459), drank(3, 3000, BEFORE)); same(text(), "none", "all six had it"); runs(drank(2, 2400, 2459), drank(1, 2400, BEFORE), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "with")
+-- Nobody used it in a farm: compared as any buff, by its time; farms of before too, that have no list of uses
+runs(drank(3, 2400, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "2379:10 3/3 +0"); same(of()[1].item, nil)
+runs(times(3, 2400, { 2379 }), times(3, 3000, {})); same(text(), "2379:10 3/3 +0", "farms of before")
 -- Farms that have no list of buffs all the same
 runs(drank(3, 2400, 2459, { buffs = false }), drank(3, 3000, { buffs = false })); same(text(), "2379:10 3/3 +0")
 MurgoldDB.noBuffs = true; same(of(), nil); MurgoldDB.noBuffs = nil

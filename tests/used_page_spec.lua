@@ -43,7 +43,10 @@ for _, theme in ipairs({ "modern", "forever" }) do
     -- A short buff: for how long, in seconds or minutes. The name of the row above says what it cannot show
     show({ items = { { link = T.link(2459, "Objet 2459"), vendor = 9, ah = 100 }, { link = T.link(13457, "Objet 13457"), vendor = 9 } }, used = { 5, 1, 100, 1, 200, 1, 300, 2, 900, 2 } })
     same(over(areas("item")[1]), "[Objet 2459] | Utilisé 3 fois\nSon buff : 45 s au plus\nvaleur " .. money(300)); same(over(areas("item")[2]), "[Objet 13457] | Utilisé 2 fois\nSon buff : 4 min au plus")
-    same(over(select(3, C.find("Buffs", 1, MurgoldWindow))), "Le jeu cache tes buffs en combat : un buff qui\ncommence et finit dans le même combat n'est pas ici."); show({ items = items })
+    same(over(select(3, C.find("Buffs", 1, MurgoldWindow))), "Le jeu cache tes buffs en combat : un buff qui\ncommence et finit dans le même combat n'apparaît pas.\nUn buff de moins d'une minute non plus.")
+    -- "At most" is never less than it was: 75 s, then 270 s
+    show({ used = { 5, 1, 100, 1, 200, 1, 300, 1, 400, 1 } }); same(over(areas("item")[1]):match("Son buff[^\n]+"), "Son buff : 2 min au plus"); local often = {}; for i = 1, 18 do often[i * 2 - 1], often[i * 2] = i * 60, 1 end
+    show({ used = often }); same(over(areas("item")[1]):match("Son buff[^\n]+"), "Son buff : 5 min au plus"); show({ items = items })
 
     -- No price at all: a dash. One use
     show({ used = { 5, 4 } }); x, y = C.find("valeur", 1, MurgoldWindow); same(hover(x, y), "1 consommable utilisé\n1 objet sans prix HV" .. NOTE); same(counts(), ""); local dash

@@ -82,13 +82,14 @@ for _, theme in ipairs({ "modern", "forever" }) do
     same(hover(areas()[1]), "[spell 1] | Or par heure avec : " .. money(45000) .. "\nSans : " .. money(36000 / 3120 * 3600) .. "\nUn simple indice : ton niveau et ton\néquipement changent aussi avec le temps.")
     farms[2].buffs[2] = { id = 5, t = 2880 }; dungeon(); assert(has("2 autres buffs : il faut 3 farms avec et 3 sans%."))
     farms[1].buffs[3], farms[2].buffs[2] = nil, nil; dungeon(); assert(has(TITLE) and not has(".*autres? buffs? :.*"), "none waits")
+    local tx, ty = C.find(TITLE, 1, MurgoldWindow); C.move(tx, ty); assert(T.tooltip():find("^Le jeu cache tes buffs en combat")); C.move(1, 1)
     -- A consumable with a short buff: its own name, picture and tooltip, and what "with" means
     do
         local kept, list = farms, {}
         for i = 1, 6 do list[i] = ran(i < 4 and 2880 or 3120, {}, { items = { { link = T.link(250941, "Potion de frénésie", "1eff00"), vendor = 1 } }, used = i < 4 and { 60, 1 } or {} }) end
         farms = list; dungeon(); assert(has(TITLE) and has("Potion de frénésie") and has("48 min avec %(3%) · 52 min sans %(3%)")); color("4 min plus rapide", "up"); assert(pictured(350941))
         local line; C.each(function(w) if w.show and w.link and tostring(w.link):find("item:250941") and C.box(w)[4] == 37 then line = w end end, MurgoldWindow)
-        assert(hover(line):find("^%[Potion de frénésie%] | Avec : utilisé au moins une fois pendant le farm%.\nOr par heure avec : "), hover(line)); farms = kept; dungeon()
+        assert(hover(line):find("^%[Potion de frénésie%] | Avec : utilisé au moins une fois, même juste avant le farm%.\nOr par heure avec : "), hover(line)); farms = kept; dungeon()
     end
     -- A spell that the game does not know, a call that fails, a tooltip that fails: the page is whole
     unknown[1] = true; dungeon(); assert(has("Sort #1") and has("Aura 2") and pictured(134400) and has(ns.L("Best finds here"))); unknown[1] = nil

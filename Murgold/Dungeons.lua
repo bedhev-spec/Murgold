@@ -67,16 +67,14 @@ local compared = Farms.kept(function(key)
         local list = Buffs.read(run)
         if list then
             local time, shortest = {}, math.huge
-            for _, one in ipairs(list) do
-                if not Boosts.seconds(one.id) then ids[one.id] = true end
-                time[one.id], shortest = one.t, math.min(shortest, one.t)
-            end
+            for _, one in ipairs(list) do time[one.id], ids[one.id], shortest = one.t, true, math.min(shortest, one.t) end
             -- A full list was cut: when its shortest buff was there half of the farm, one that is missing may have been too.
             looked[#looked + 1] = { run = run, time = time, cut = #list >= Buffs.MOST and shortest >= run.seconds / 2 }
         end
         local used = Used.list(run)
         if used then
             local spells = {}
+            for _, one in ipairs(list or {}) do spells[one.id] = true end -- used just before the start
             for _, one in ipairs(used) do
                 if one.spell then spells[one.spell], items[one.spell] = true, items[one.spell] or one.item end
             end
@@ -96,7 +94,7 @@ local compared = Farms.kept(function(key)
     end
     for id in pairs(ids) do
         local with, without = {}, {}
-        for _, one in ipairs(looked) do
+        for _, one in ipairs(items[id] and {} or looked) do -- each once: by its use when that is known
             local t = one.time[id]
             if t and t >= one.run.seconds / 2 then with[#with + 1] = one.run
             elseif not one.cut then without[#without + 1] = one.run end
