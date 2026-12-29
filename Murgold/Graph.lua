@@ -27,7 +27,7 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     local p = Plot.new(c, x, y, size, height, top, right, 0, (a > 0 and math.max(a, 100) or 10000) * 1.06, length)
     Plot.times(p)
     if big then
-        Plot.drawFlags(p, x, y, names, rows)
+        Plot.drawFlags(p, y, names, rows)
     else
         for _, boss in ipairs(names) do
             c:rect(p.x(boss.t), p.top, 1, p.bottom - p.top, "flag", 2)
@@ -54,7 +54,10 @@ function Graph.run(c, x, y, run, seconds, priced, size)
         end
         local low = p.y(v)
         if priced then
-            local high = math.max(p.top + 17, math.min(p.y(a), low - 34)) -- clear of the names over the graph
+            local high = math.min(p.y(a), low - 34)
+            for _, boss in ipairs(names) do
+                if boss.row == 0 and p.x(boss.t) + boss.width > p.right then high = math.max(high, p.top + 17) end -- its name is over the amounts
+            end
             Plot.tail(p, L("AH"), money(a), high)
             low = math.max(low, high + 34)
         end
@@ -98,7 +101,7 @@ function Graph.session(c, x, y, of, farms, big)
     for _, farm in ipairs(farms) do c:rect(p.x(farm.from), p.top, p.x(farm.to) - p.x(farm.from), p.bottom - p.top, "band", 0) end
     Plot.steps(p, points, 5, function(copper) return copper < 0 and "loss" or "gain" end, .14)
     if big then
-        Plot.drawFlags(p, x, y, names, rows)
+        Plot.drawFlags(p, y, names, rows)
         local last = points[#points] or 0
         Plot.tail(p, L("Result"), signed(last), p.y(last))
     end
