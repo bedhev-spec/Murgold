@@ -83,7 +83,8 @@ function FarmPage.figures(c, y)
 end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
-local LEFT = 80 -- where the words of a moment start
+local ART = 46 -- where the picture of a moment starts: 5 px free after "59 min" in the widest font
+local LEFT = ART + 36 -- and its words
 local RATE = WIDTH - 99 -- where an amount ends that has its gold per hour at its right
 
 -- One moment of the farm, as in Finds.story: when, the picture of the best find, who gave it, what it was, the gold.
@@ -94,9 +95,9 @@ local function moment(c, y, one, share)
     c:rect(LEFT - 5, y, math.max(1, (WIDTH - LEFT + 5) * share), 31, "ah", 0, .28)
     c:text(Text.duration(one.t, true), 0, y + 16, 12, "muted")
     local gold, x = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 9, 14, "text", "RIGHT"), LEFT
-    if best then Blocks.picture(c, best.item, 44, y, 31) else c:badge(45, y + 2, 28, boss.rare) end
+    if best then Blocks.picture(c, best.item, ART, y, 31) else c:badge(ART + 1, y + 2, 28, boss.rare) end
     if boss and best then
-        c:badge(x - 2, y - 1, 18, boss.rare)
+        c:badge(x - 2, y, 18, boss.rare)
         x = x + 18
     end
     Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or L("Other"), boss and boss.rare and L("rare") or nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
@@ -118,7 +119,7 @@ local function story(c, y, low, bosses)
     local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - Blocks.TITLE - 20) / 33) - #run.boss)), bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
-    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor")) - 2
+    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor"))
     for _, one in ipairs(list) do y = moment(c, y, one, one.ah / top) end
     if rest > 0 then
         c:text(L("Coin and small items"), 0, y + 10, 13, "strong")

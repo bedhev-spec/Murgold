@@ -95,4 +95,37 @@ C.move(C.find("par heure")); assert(T.tooltip():find("5 minutes"), T.tooltip())
 -- In Forever it ends with the ribbon, before the edge of the card
 MurgoldDB.theme = "forever"; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse = {}, {}, {}, {}, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot; ns.open("all"); open(MurgoldDB.runs[1]); same(C.box(select(3, seen()))[3], 407)
 
+-- One size and place in each theme: for short and tall amounts, on every tab and page, a dungeon and a map. Only the fade follows the amounts
+local heavy = { level = 40, deaths = 2, repair = 40, buffs = { { id = 1, t = 3600 } }, items = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, ev = { 60, 1, 0, 1000, 70, 1, 1, 1, 80, 1, 2, 1 } }
+local function load_(theme, high)
+    MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, MurgoldWindow = {}, {}, {}, {}, nil, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot
+    if high then ns.Skin.art.page.picture[4] = high end
+    ns.open("all")
+end
+local function placed()
+    local art, _, mask = seen(); local x, y, right, low = math.huge, math.huge, -math.huge, -math.huge
+    for _, one in ipairs(art) do local b = C.box(one); x, y, right, low = math.min(x, b[1]), math.min(y, b[2]), math.max(right, b[1] + b[3]), math.max(low, b[2] + b[4]) end
+    local m = C.box(mask); return ("%.1f %.1f %.1f %.1f"):format(x, y, right - x, low - y), m, low, art[1]
+end
+for theme, high in pairs({ modern = 310, forever = 280 }) do
+    for _, one in ipairs({ { "dungeon", "Monastère", { instance = 189 } }, { "world", "Tanaris", { zones = { [1446] = 300 } } } }) do
+        local kind, name, where = unpack(one)
+        local short, long = made(1, name, kind, where), made(2, name, kind, where); for k, v in pairs(heavy) do long[k] = v end
+        MurgoldDB.runs = { short, long }; load_(theme)
+        local size, fades = nil, {}
+        local function same_(why)
+            local got, fade, low, first = placed(); size = size or got; same(got, size, theme .. " " .. kind .. " " .. why)
+            assert(fade[2] + fade[4] <= low + .01, why .. ": the picture covers the fade"); fades[why] = fade[4]
+            if kind == "dungeon" then local b = C.box(first); same(b[3], 2 * high); same(b[4], high) end
+        end
+        open(short); same_("short"); open(long); assert(has("Niveau 40 · 2 morts") and has("Buffs") and has("Réparations")); same_("tall"); C.press("Butin"); same_("loot"); C.press("Désenchantement"); same_("compare")
+        if kind == "dungeon" then State.set("page", "places"); State.set("place", ns.Run.spot(short)); same_("its page") else State.set("page", "world"); same_("the list of the open world") end; State.set("page", "mobs"); State.set("mob", 1); same_("enemy")
+        assert(fades.tall > fades.short and fades.loot < fades.short, "the fade follows the amounts")
+        -- The tallest amounts are covered to the line under them
+        open(long, "Résumé"); ruled("Buffs", "Or au cours du farm")
+        -- Amounts taller than the picture: it keeps its size, and the fade ends with it
+        load_(theme, 120); open(short); local got, fade, low = placed(); open(long); local after, tall_ = placed(); same(after, got, "no other size"); assert(math.abs(tall_[4] - 120) < .01 and math.abs(fade[4] - 120) < .01, "ends with the picture")
+    end
+end
+
 print("ok")

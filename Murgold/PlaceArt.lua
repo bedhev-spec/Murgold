@@ -11,14 +11,14 @@ local NAMES = {
     [229] = "BlackrockSpire", [230] = "BlackrockDepths", [289] = "Scholomance", [309] = "ZulGurub", [329] = "Stratholme", [349] = "Maraudon",
     [389] = "RagefireChasm", [409] = "MoltenCore", [429] = "DireMaul", [469] = "BlackwingLair", [509] = "AQRuins", [531] = "AQTemple", [533] = "Naxxramas",
 }
-local HIGH = 210 -- of a picture, at least; as many lines under the amounts ask for
 local ABOVE = 60 -- how much of a map is over the top of the card
 local LEVEL = 4 -- over the ground of the card
 
 local pane, box, picture, flat, mask -- box: where the theme has its picture, { x, width, top }
 local rim = {}
 local tiles, shown, found = {}, nil, nil
-local high, name, map = HIGH, nil, nil -- of what is painted
+local high -- of a picture, the same for every farm, tab and page: the theme covers its tallest amounts with it
+local name, map -- of what is painted
 
 local function make()
     local piece = pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL)
@@ -27,13 +27,16 @@ local function make()
 end
 
 function PlaceArt.build(parent)
-    local x, less, top = unpack(Skin.art.page.picture)
+    local x, less, top, tall = unpack(Skin.art.page.picture)
+    high = tall
     pane, box = parent, { x, Skin.SIDE - less, top }
     mask = pane:CreateMaskTexture()
     mask:SetTexture("Interface\\AddOns\\Murgold\\Media\\Fade", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetPoint("TOPLEFT", box[1], -box[3])
     picture = make()
     picture:SetVertexColor(.85, .85, .85)
+    picture:SetPoint("TOPLEFT", box[1] + box[2] / 2 - high, -box[3])
+    picture:SetSize(2 * high, high) -- twice as wide as high, as its file
     for i = 1, 4 do rim[i] = Skin.fill(pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL + 1), "line") end
     flat = Skin.fill(pane:CreateTexture(nil, "BACKGROUND", nil, LEVEL), "plot")
 end
@@ -97,8 +100,6 @@ end
 local function paint()
     picture:SetShown(name ~= nil)
     if name then picture:SetTexture(file(name)) end
-    picture:SetPoint("TOPLEFT", box[1] + box[2] / 2 - high, -box[3])
-    picture:SetSize(2 * high, high)
     local wide = (high + ABOVE) * 1.5 + 85 -- the maps are 3 by 2, and end a little below the fade
     found = MapArt.paint(pane, tiles, map, box[1] + (box[2] - wide) / 2, box[3] - ABOVE, wide, LEVEL, function()
         local tile = make()
@@ -119,16 +120,10 @@ function PlaceArt.show(run)
     return found ~= nil
 end
 
--- low: where the picture has faded out. tall: where it would with the amounts: its size must not change from one tab to the other.
--- frame: { y, height } of the one around the amounts, or nothing.
-function PlaceArt.fit(low, tall, frame)
+-- low: where the picture has faded out, or where it ends under taller amounts. frame: { y, height } of the one around the amounts, or nothing.
+function PlaceArt.fit(low, frame)
     if not flat then return end
-    local need = math.max(HIGH, tall - box[3])
-    if need ~= high then
-        high = need
-        if found then paint() end
-    end
-    mask:SetSize(box[2], low - box[3])
+    mask:SetSize(box[2], math.min(low - box[3], high))
     flat:SetShown(frame ~= nil)
     for i = 1, 4 do rim[i]:SetShown(frame ~= nil) end
     if not frame then return end
