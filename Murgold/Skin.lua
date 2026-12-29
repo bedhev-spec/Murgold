@@ -103,8 +103,10 @@ end
 function Skin.mark(parent, tint)
     local mark = CreateFrame("Frame", nil, parent)
     mark:SetSize(16, 16)
-    for name, size in pairs({ ring = 16, dot = 9 }) do
+    for name, size in pairs({ ring = 16, dot = 8 }) do -- both even, and not moved to whole pixels: else the dot is not in the middle
         local part = mark:CreateTexture(nil, "OVERLAY")
+        part:SetSnapToPixelGrid(false)
+        part:SetTexelSnappingBias(0)
         part:SetSize(size, size)
         part:SetPoint("CENTER")
         Skin.glyph(part, name, tint or "record")

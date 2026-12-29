@@ -26,7 +26,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local list, detail = marks()
     for _, mark in ipairs({ list, detail }) do
         local b, red = C.box(mark), ns.Skin.color.record; same(b[3], 16); same(b[4], 16); same(#mark.kids, 2)
-        for _, part in ipairs(mark.kids) do local p = C.box(part); assert(tostring(part.file):find("Glyphs$")); same(part.tint[1], red[1]); same(part.tint[2], red[2]); same(p[1] + p[3] / 2, b[1] + 8); same(p[2] + p[4] / 2, b[2] + 8) end
+        for _, part in ipairs(mark.kids) do local p = C.box(part); assert(tostring(part.file):find("Glyphs$")); same(part.tint[1], red[1]); same(part.tint[2], red[2]); same(p[1] + p[3] / 2, b[1] + 8); same(p[2] + p[4] / 2, b[2] + 8); same((16 - p[3]) % 2 + (16 - p[4]) % 2, 0, "the same whole room on each side"); same(part.snap, false); same(part.bias, 0) end
         same(mark.anim.looping, "BOUNCE"); local fade = mark.anim.fade; same(fade.kind, "Alpha"); same(fade.from, 1); assert(fade.to >= .2 and fade.to <= .5 and fade.seconds >= .8 and fade.seconds <= 2, "discreet"); assert(not mark.mouse, "the row below takes the click"); same(mark.anim:IsPlaying(), true); same(mark.anim.plays, 1)
     end
     same(left("Maintenant", list.parent) - C.box(list)[1], 23); assert(math.abs(left("En cours", detail.parent) - C.box(detail)[1] - 23) < 1)
