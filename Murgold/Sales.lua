@@ -54,11 +54,17 @@ local links = Farms.kept(function()
     return list
 end, true)
 
+-- One that no farm gave: the link learned from the bags. A damaged one gives none.
+local function learned(name)
+    local link = MurgoldDB.links[name]
+    if type(link) == "string" and link:find("|Hitem:%d+.-|h%[.-%]|h") then return { link = link } end
+end
+
 -- Those of these sessions, the newest first as in Sessions.list, from a time on: { name, item or nil, count, gold }, the most gold first.
 -- The session of its time tells whose a sale is. sale.guid is not read yet: older sales have none.
 function Sales.list(sessions, from)
     local known = links()
-    return once("list", { from, #sessions, sessions[1], #MurgoldDB.sessions, known }, function()
+    return once("list", { from, #sessions, sessions[1], #MurgoldDB.sessions, known, ns.Links.changes }, function()
         local list, current = {}, Purse.current()
         for _, one in pairs(add(function(at)
             local low, high = 1, #sessions + 1 -- by halves, to the latest one that had started
@@ -69,7 +75,7 @@ function Sales.list(sessions, from)
             local of = sessions[low]
             return at >= from and of ~= nil and (of == current or at <= of.stop)
         end)) do
-            one.item = known[one.name]
+            one.item = known[one.name] or learned(one.name)
             list[#list + 1] = one
         end
         table.sort(list, function(a, b) return a.gold > b.gold or a.gold == b.gold and a.name < b.name end)

@@ -83,7 +83,8 @@ function FarmPage.figures(c, y)
 end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
-local LEFT = 80 -- where the words of a moment start
+local ART = 46 -- where the picture of a moment starts: 5 px free after "59 min" in the widest font
+local LEFT = ART + 36 -- and its words
 local RATE = WIDTH - 99 -- where an amount ends that has its gold per hour at its right
 
 -- One moment of the farm, as in Finds.story: when, the picture of the best find, who gave it, what it was, the gold.
@@ -94,9 +95,9 @@ local function moment(c, y, one, share)
     c:rect(LEFT - 5, y, math.max(1, (WIDTH - LEFT + 5) * share), 31, "ah", 0, .28)
     c:text(Text.duration(one.t, true), 0, y + 16, 12, "muted")
     local gold, x = c:number(one.ah ~= 0 and money(one.ah) or "—", WIDTH - 5, y + 9, 14, "text", "RIGHT"), LEFT
-    if best then Blocks.picture(c, best.item, 44, y, 31) else c:badge(45, y + 2, 28, boss.rare) end
+    if best then Blocks.picture(c, best.item, ART, y, 31) else c:badge(ART + 1, y + 2, 28, boss.rare) end
     if boss and best then
-        c:badge(x - 2, y - 1, 18, boss.rare)
+        c:badge(x - 2, y, 18, boss.rare)
         x = x + 18
     end
     Blocks.named(c, boss and boss.name or from.npc and Read.npcName(from.npc) or WHO[from.kind] or L("Other"), boss and boss.rare and L("rare") or nil, x, y + 9, 13, WIDTH - 13 - math.ceil(gold:GetStringWidth()) - x, boss and "title")
@@ -115,10 +116,10 @@ end
 -- A farm with a boss or a rare in order of time, with as many other finds as there is room down to low: at least one, or three without a boss. The gold of the lines adds up to the farm.
 local function story(c, y, low, bosses)
     local run = State.run
-    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - 50) / 33) - #run.boss)), bosses)
+    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - Blocks.TITLE - 20) / 33) - #run.boss)), bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
-    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor")) - 2
+    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor"))
     for _, one in ipairs(list) do y = moment(c, y, one, one.ah / top) end
     if rest > 0 then
         c:text(L("Coin and small items"), 0, y + 10, 13, "strong")
@@ -131,7 +132,7 @@ end
 -- A farm without a boss or a rare: its best finds, three to six, down to low.
 local function best(c, y, low)
     local run = State.run
-    return Blocks.finds(c, y, L("Best finds"), Farms.priced(run) and L("AH") or L("Vendor"), Finds.items(run), math.max(3, math.min(6, math.floor((low - y - 30) / 27))), run.stop and L("Nothing found"))
+    return Blocks.finds(c, y, L("Best finds"), Farms.priced(run) and L("AH") or L("Vendor"), Finds.items(run), math.max(3, math.min(6, math.floor((low - y - Blocks.TITLE) / 27))), run.stop and L("Nothing found"))
 end
 
 -- The end of the page: this farm among the others of its place, down to low. For the first one an empty place that says what comes.
@@ -192,7 +193,7 @@ end
 -- room: how high the page is without scrolling.
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
-    local y, below = Blocks.graph(c, parts(c, 0), FarmPage.graph()), #others > 0 and 34 + 20 * math.min(#others + 1, 3) or 96
+    local y, below = Blocks.graph(c, parts(c, 0), FarmPage.graph()), #others > 0 and Blocks.TITLE + 4 + 20 * math.min(#others + 1, 3) or Blocks.TITLE + 66
     local bosses = Finds.bosses(run)
     return here(c, (#bosses > 0 and story or best)(c, y, room - below, bosses), room, others)
 end
@@ -229,7 +230,7 @@ local function rows(c, y, part)
     for _, one in ipairs(list) do
         local item = one.item
         local click = item and item.ah and function() swap(run, item) end
-        if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and L("Counted at vendor price. Click to go back to the AH price.") or L("Click to count this item at vendor price.")), item.link) end
+        if item then c:area(0, y, WIDTH, 40, click, click and (item.atVendor and L("Counted at vendor price.\nClick to go back to the AH price.") or L("Click to count this item at vendor price.")), item.link) end
         y = Blocks.item(c, y, one, list[1].ah > 0 and one.ah / list[1].ah or 0, item and advice(item, one.count, sold[Text.item(item, true)]))
     end
     return y

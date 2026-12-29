@@ -59,7 +59,7 @@ C_Item.GetItemIconByID = icon
 saved({ vendor = 1 }, 1, { ev = { 60, 1, 0, 500 } }); local file, edge = drawn(); assert(tostring(file):find("Coin")); same(edge, "ffd100"); assert(has("Pièces") and not has("vendeur.*"))
 
 -- A bar behind each item, for its part of the best one
-saved({ vendor = 1000 }, 1, { ev = { 60, 1, 0, 4000, 60, 1, 1, 1 } }); local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .2 and C.box(w)[4] == 37 then bars[#bars + 1] = C.box(w)[3] end end, MurgoldWindow); same(#bars, 2); same(bars[1], 385); same(bars[2], 96.25)
+saved({ vendor = 1000 }, 1, { ev = { 60, 1, 0, 4000, 60, 1, 1, 1 } }); local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .2 and C.box(w)[4] == 37 then bars[#bars + 1] = C.box(w)[3] end end, MurgoldWindow); same(#bars, 2); same(bars[1], 380); same(bars[2], 95)
 -- Two items without a click change places under the mouse: the tooltip is the one of the item that is there now
 local run = saved({ link = link(10, "Premier"), vendor = 1000 }); run.items[2] = { link = link(11, "Second"), vendor = 900 }; T.ns().Run.add(run, 61, 1, 2, 1); T.ns().Window.draw()
 C.move(C.find("Premier")); same(T.tooltip(), "[Premier]"); T.ns().Run.add(run, 62, 1, 2, 1); T.ns().Window.draw(); same(T.tooltip(), "[Second]")

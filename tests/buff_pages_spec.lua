@@ -70,7 +70,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
     -- The dungeon: 3 farms of 48 min with buff 1, 3 of 52 min with buff 2, 2 of 50 min; buff 3 is on one of each
     local farms = { ran(2880, { 1, 3, 4 }), ran(2880, { 1 }), ran(2880, { 1 }), ran(3120, { 2, 3 }), ran(3120, { 2 }), ran(3120, { 2 }), ran(3000, { 3 }), ran(3000, {}) }
     local function dungeon() runs(farms); ns.State.set("page", "places"); ns.State.set("place", ns.Run.spot(farms[1])) end
-    local TITLE = "Un buff t'a%-t%-il fait gagner du temps %?"
+    local TITLE = "Un buff t'a fait gagner du temps %?"
     dungeon()
     assert(has(TITLE) and has("Durée habituelle"), table.concat(C.texts(), "\n"))
     assert(has("48 min avec %(3%) · 52 min sans %(5%)") and has("52 min avec %(3%) · 48 min sans %(5%)") and has("50 min avec %(3%) · 50 min sans %(5%)"), table.concat(C.texts(), "\n"))

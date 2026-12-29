@@ -73,14 +73,24 @@ function Blocks.choices(c, x, middle, list, right, large)
     return all
 end
 
+Blocks.TITLE = 40 -- what a title takes: the air above its band, the band, and down to what is under it
+
+-- A title in a band that sets its part apart from the one above. Returns it and the middle of the band.
+local function band(c, y, text)
+    c:rect(0, y + 10, WIDTH, 24, "well", -1, .75)
+    c:rect(0, y + 10, WIDTH, 1, "line", 0)
+    c:rect(0, y + 33, WIDTH, 1, "line", 0)
+    return c:text(text, 7, y + 22, 14, "heading"), y + 22
+end
+
 -- The title of a graph with its button, the key of its colours at the right, and the graph. Returns the y below it.
 function Blocks.graph(c, y, shown)
-    local title = c:text(shown.title, 0, y + 18, 14, "heading")
-    local x = math.ceil(title:GetStringWidth()) + 7
-    c:glyph("grow", x, y + 11, 14, "caption")
-    c:area(x - 3, y + 8, 20, 20, function() State.grow(shown.id) end, L("Enlarge the graph"))
-    shown.key(c, WIDTH, y + 18)
-    return y + 30 + shown.draw(c, 0, y + 30, false)
+    local title, middle = band(c, y, shown.title)
+    local x = 7 + math.ceil(title:GetStringWidth()) + 7
+    c:glyph("grow", x, middle - 7, 14, "caption")
+    c:area(x - 3, middle - 10, 20, 20, function() State.grow(shown.id) end, L("Enlarge the graph"))
+    shown.key(c, WIDTH - 5, middle)
+    return y + Blocks.TITLE + shown.draw(c, 0, y + Blocks.TITLE, false)
 end
 
 -- Drawn from the right: { colour, text, square }.
@@ -101,11 +111,11 @@ function Blocks.key(parts)
     end
 end
 
--- A title over a part of a page: what is at its right is a unit, or an amount.
+-- A title over a part of a page: what is at its right is a unit, or an amount. Returns the y below.
 function Blocks.title(c, y, text, unit, amount)
-    c:text(text, 0, y + 18, 14, "heading")
-    if amount then c:number(amount, WIDTH, y + 18, 14, "part", "RIGHT") elseif unit then c:text(unit, WIDTH, y + 18, 12, "muted", "RIGHT") end
-    return y + 30
+    local _, middle = band(c, y, text)
+    if amount then c:number(amount, WIDTH - 5, middle, 14, "part", "RIGHT") elseif unit then c:text(unit, WIDTH - 5, middle, 12, "muted", "RIGHT") end
+    return y + Blocks.TITLE
 end
 
 -- One line of a list: its name, what matters less, its amount. share, tint: of its bar, as in Blocks.row. Returns the y below.

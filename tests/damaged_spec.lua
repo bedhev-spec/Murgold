@@ -101,6 +101,6 @@ for _, bad in ipairs({ 7, true, {} }) do
     T.load(true); ns = T.ns(); C.wait(5); same(#MurgoldDB.sessions, 1, "the session after the damaged one"); ns.open("ses"); MurgoldWindow:Hide()
 end
 fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = 7; T.load(false); ns = T.ns(); C.wait(5); T.change(500); assert(type(MurgoldDB.open["Player-1"]) == "table", "a /reload too")
-fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sessions + #MurgoldDB.sales, 0); ns.open("ses"); MurgoldWindow:Hide()
+fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; MurgoldDB.links = "x"; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sessions + #MurgoldDB.sales, 0); same(type(MurgoldDB.links), "table"); ns.open("ses"); MurgoldWindow:Hide()
 
 print("ok")

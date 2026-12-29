@@ -24,11 +24,15 @@ local function warning(c, x, y, width, size, text)
     return y + 52
 end
 
--- The three amounts of one item, each ending at its place in ends. The best one is lit: a full block for a sale, dashes for a bet.
+-- The three amounts of one item: auction house, vendor, and the guess of a disenchant. A dash is never the best one.
 local KINDS = { "ah", "vendor", "de" }
+local function sides(g, bet) return { sale(g.ah), sale(g.vendor), bet and "~" .. bet or "—" } end
+local function isBest(g, i, text) return g.best == KINDS[i] and text ~= "—" end
+
+-- On the page: each ends at its place in ends. The best one is lit: a full block for a sale, dashes for a bet.
 local function amounts(c, y, size, ends, g, bet)
-    for i, text in ipairs({ sale(g.ah), sale(g.vendor), bet and "~" .. bet or "—" }) do
-        local best, guess = g.best == KINDS[i] and text ~= "—", i == 3
+    for i, text in ipairs(sides(g, bet)) do
+        local best, guess = isBest(g, i, text), i == 3
         local label = c:number(text, ends[i], y, size, not best and "muted" or guess and "guess" or "text", "RIGHT")
         if best then
             local width = math.ceil(label:GetStringWidth()) + 12
@@ -39,32 +43,66 @@ local function amounts(c, y, size, ends, g, bet)
     end
 end
 
+local CARD, BETWEEN = 72, 7 -- an item of the tab, and the room under it
+local IN, GAP, APART = 7, 4, 5 -- in a card: from its edges, between two cells, between a word and its amount
+local ROOM = WIDTH - 2 * IN - 2 * GAP -- of the three cells together
+local function place(label, side, x, y, frame) label:ClearAllPoints(); label:SetPoint(side, frame, "TOPLEFT", x, -y) end
+
+-- A card for each item: its name over three cells. The cells are in line over all cards, so their texts are written first and placed last.
+local function cards(c, y, list)
+    local words, rows, need = { L("AH"), L("Vendor"), L("Dez.") }, {}, { 0, 0, 0 } -- need: of each column
+    for n, one in ipairs(list) do
+        local g, top = one.guess, y + (n - 1) * (CARD + BETWEEN)
+        local row = { g = g, top = top, texts = sides(g, g.mean and range(g.all)) }
+        c:rect(0, top, WIDTH, CARD, "well", -2, .6)
+        c:outline(0, top, WIDTH, CARD, "line", -1)
+        Blocks.picture(c, one.item, IN, top + 6, 27)
+        local name, count = Blocks.words(one)
+        Blocks.named(c, name, count, 42, top + 20, 13, WIDTH - 42 - IN)
+        for i, text in ipairs(row.texts) do
+            local best, guess = isBest(g, i, text), i == 3
+            row[i] = { c:text(words[i], 0, top + 52.5, 11, guess and "guess" or best and "text" or "column"),
+                c:number(text, 0, top + 52.5, 13, not best and "body" or guess and "guess" or "text", "RIGHT") }
+        end
+        for i = 1, 3 do need[i] = math.max(need[i], 2 * IN + APART + math.ceil(row[i][1]:GetStringWidth()) + math.ceil(row[i][2]:GetStringWidth())) end
+        c:area(0, top, WIDTH, CARD, nil, nil, one.item.link)
+        rows[n] = row
+    end
+    local wide = math.max(ROOM / 3, need[3]) -- the guess: a range may be long, and then the two others give way
+    local left = (ROOM - wide) / 2
+    -- Still alike unless one of them lacks room that the other can spare: "Händler" is longer than "AH".
+    left = math.min(math.max(left, need[1]), math.max(ROOM - wide - need[2], math.min(need[1], left)))
+    local widths = { left, ROOM - wide - left, wide }
+    local over = (need[1] + need[2] + need[3] - ROOM) / 3 -- all three too long: each gives up as much of its APART
+    if over > 0 then widths = { need[1] - over, need[2] - over, need[3] - over } end
+    for _, row in ipairs(rows) do
+        local x, top = IN, row.top + 40
+        for i, text in ipairs(row.texts) do
+            local width, best, guess = widths[i], isBest(row.g, i, text), i == 3
+            c:rect(x, top, width, 25, "side", -1, .7)
+            if best then c:rect(x, top, width, 25, guess and "guess" or "gain", 0, guess and .14 or .55) end
+            if best and guess then c:dashes(x, top, width, 25, "guess") end
+            place(row[i][1], "LEFT", x + IN, top + 12.5, c.frame)
+            place(row[i][2], "RIGHT", x + width - IN, top + 12.5, c.frame)
+            x = x + width + GAP
+        end
+    end
+    return y + #list * (CARD + BETWEEN) - BETWEEN + 1
+end
+
 local WHY = { open = L("Farm in progress: compare after Stop farm."), old = L("Recorded before this page existed."),
     none = L("No weapon or armor to compare in this farm.") }
-local TAB = { 160, 250, WIDTH - 6 }
 function ComparePage.tab(c)
     local list, why = Compare.items(State.run)
     if not list then
         c:text(WHY[why], 0, 18, 13, "muted")
         return 28
     end
-    local y = warning(c, 0, 4, WIDTH, 12, L("Not guaranteed: you can get the material worth less.")) + 18
-    local more = math.ceil(c:text(L("See the chances"), 0, y, 12, "body"):GetStringWidth())
-    c:glyph("grow", more + 6, y - 7, 13, "caption")
-    c:area(0, y - 12, more + 21, 24, State.compare)
-    for i, text in ipairs({ L("AH"), L("Vendor"), L("Disenchant?") }) do c:text(text, TAB[i], y, 12, i == 3 and "guess" or "column", "RIGHT") end
-    y = y + 12
-    for _, one in ipairs(list) do
-        local g = one.guess
-        c:rect(0, y, WIDTH, 1, "rule")
-        Blocks.picture(c, one.item, 0, y + 9, 31)
-        local name, count = Blocks.words(one)
-        Blocks.named(c, name, count, 41, y + 13, 13, WIDTH - 41)
-        amounts(c, y + 35, 13, TAB, g, g.mean and range(g.all))
-        c:area(0, y, WIDTH, 50, nil, nil, one.item.link)
-        y = y + 50
-    end
-    return y
+    local under = warning(c, 0, 4, WIDTH, 12, L("Not guaranteed: you can get the material worth less."))
+    local more = math.ceil(c:text(L("See the chances"), 0, under + 18, 12, "body"):GetStringWidth())
+    c:glyph("grow", more + 6, under + 11, 13, "caption")
+    c:area(0, under + 6, more + 21, 24, State.compare)
+    return cards(c, under + 34, list)
 end
 
 -- The page: columns from the left of its lines, which start at LEFT and are WIDE.

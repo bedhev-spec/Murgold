@@ -37,7 +37,10 @@ assert(fade[2] + fade[4] > under("par heure") and fade[2] + fade[4] < at("Or au 
 -- A line across where the picture ends, with room at both sides: the notes below it are no part of the amounts. None over the loot, nor in a frame
 local function ruled(above, below, count)
     local low, top, lines = under(above), at(below)[2], {}
-    C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top then lines[#lines + 1] = b end end end, MurgoldWindow)
+    local bands = {} -- the lines of the band of a title are no part of the amounts
+    C.each(function(w) if w.kind == "Texture" and w.h == 24 and w.w == ns.Blocks.WIDTH and w:IsVisible() then bands[#bands + 1] = C.box(w) end end, MurgoldWindow)
+    local function edge(b) for _, band in ipairs(bands) do if b[2] >= band[2] - .5 and b[2] <= band[2] + 23.5 then return true end end end
+    C.each(function(w) if w.kind == "Texture" and w.layer ~= "BACKGROUND" and w.h == 1 and w.w == ns.Blocks.WIDTH and w:IsVisible() then local b = C.box(w); if b[2] >= low and b[2] <= top and not edge(b) then lines[#lines + 1] = b end end end, MurgoldWindow)
     same(#lines, count or 1, below); if lines[1] then local _, _, m = seen(); assert(lines[1][2] - low >= 2 and top - lines[1][2] >= 5, below); assert(math.abs(C.box(m)[2] + C.box(m)[4] - lines[1][2]) <= 1, "the picture ends there") end
 end
 ruled("par heure", "Or au cours du farm"); State.set("place", ns.Run.spot(monastery)); ruled("via vendeur", "%d farms? : trop peu.*"); open(unknown); ruled("par heure", "Or au cours du farm", 0); open(monastery)
@@ -87,9 +90,42 @@ C.press("Sessions"); art, ground = seen(); same(#art, 0); assert(ground); T.anot
 -- The amounts do not scroll with the page, and what explains them still answers
 for index = 1, 8 do monastery.boss[index] = { t = index * 60, id = index, name = "Chef " .. index } end; monastery.seconds = 100; ns.Run.changed(monastery); open(monastery)
 local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 600 then view = w end end, MurgoldWindow)
-local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
+local amounts, title = at("Or estimé avec HV")[2], at("Or au cours du farm")[2]; C.wheel(view, -1); assert(view.offset > 0); same(at("Or estimé avec HV")[2], amounts); assert(at("Or au cours du farm")[2] < title); assert(C.box(view)[2] >= under("par heure"))
 C.move(C.find("par heure")); assert(T.tooltip():find("5 minutes"), T.tooltip())
 -- In Forever it ends with the ribbon, before the edge of the card
 MurgoldDB.theme = "forever"; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse = {}, {}, {}, {}, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot; ns.open("all"); open(MurgoldDB.runs[1]); same(C.box(select(3, seen()))[3], 407)
+
+-- One size and place in each theme: for short and tall amounts, on every tab and page, a dungeon and a map. Only the fade follows the amounts
+local heavy = { level = 40, deaths = 2, repair = 40, buffs = { { id = 1, t = 3600 } }, items = { { link = T.link(1, "Dent"), vendor = 5 }, { link = T.link(2, "Robe"), vendor = 5, ah = 9, atVendor = true } }, ev = { 60, 1, 0, 1000, 70, 1, 1, 1, 80, 1, 2, 1 } }
+local function load_(theme, high)
+    MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, MurgoldWindow = {}, {}, {}, {}, nil, nil, nil; T.load(true); ns = T.ns(); State = ns.State; plot = ns.Skin.color.plot
+    if high then ns.Skin.art.page.picture[4] = high end
+    ns.open("all")
+end
+local function placed()
+    local art, _, mask = seen(); local x, y, right, low = math.huge, math.huge, -math.huge, -math.huge
+    for _, one in ipairs(art) do local b = C.box(one); x, y, right, low = math.min(x, b[1]), math.min(y, b[2]), math.max(right, b[1] + b[3]), math.max(low, b[2] + b[4]) end
+    local m = C.box(mask); return ("%.1f %.1f %.1f %.1f"):format(x, y, right - x, low - y), m, low, art[1]
+end
+for theme, high in pairs({ modern = 310, forever = 280 }) do
+    for _, one in ipairs({ { "dungeon", "Monastère", { instance = 189 } }, { "world", "Tanaris", { zones = { [1446] = 300 } } } }) do
+        local kind, name, where = unpack(one)
+        local short, long = made(1, name, kind, where), made(2, name, kind, where); for k, v in pairs(heavy) do long[k] = v end
+        MurgoldDB.runs = { short, long }; load_(theme)
+        local size, fades = nil, {}
+        local function same_(why)
+            local got, fade, low, first = placed(); size = size or got; same(got, size, theme .. " " .. kind .. " " .. why)
+            assert(fade[2] + fade[4] <= low + .01, why .. ": the picture covers the fade"); fades[why] = fade[4]
+            if kind == "dungeon" then local b = C.box(first); same(b[3], 2 * high); same(b[4], high) end
+        end
+        open(short); same_("short"); open(long); assert(has("Niveau 40 · 2 morts") and has("Buffs") and has("Réparations")); same_("tall"); C.press("Butin"); same_("loot"); C.press("Désenchantement"); same_("compare")
+        if kind == "dungeon" then State.set("page", "places"); State.set("place", ns.Run.spot(short)); same_("its page") else State.set("page", "world"); same_("the list of the open world") end; State.set("page", "mobs"); State.set("mob", 1); same_("enemy")
+        assert(fades.tall > fades.short and fades.loot < fades.short, "the fade follows the amounts")
+        -- The tallest amounts are covered to the line under them
+        open(long, "Résumé"); ruled("Buffs", "Or au cours du farm")
+        -- Amounts taller than the picture: it keeps its size, and the fade ends with it
+        load_(theme, 120); open(short); local got, fade, low = placed(); open(long); local after, tall_ = placed(); same(after, got, "no other size"); assert(math.abs(tall_[4] - 120) < .01 and math.abs(fade[4] - 120) < .01, "ends with the picture")
+    end
+end
 
 print("ok")

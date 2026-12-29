@@ -67,7 +67,7 @@ local function gold()
 end
 unchanged(gold(), { ["+loot"] = 7014, ["+merchant"] = 1234, ["+quest"] = 2500, ["+trade"] = 3000, ["+auction"] = 126730, ["+other"] = 700,
     ["-flight"] = 450, ["-repair"] = 360, ["-trainer"] = 1800, ["-other"] = 50 }, "gold by reason")
-same(#MurgoldDB.sales, 2); same(MurgoldDB.discount["Player-1"], .9); same(MurgoldDB.rare[8201], true)
+same(#MurgoldDB.sales, 2); same(MurgoldDB.discount["Player-1"], .9); same(MurgoldDB.rare[8201], true); same(next(MurgoldDB.links), nil, "new after 1.0")
 
 -- The pages.
 local function shows(what, ...) C.wait(1); for _, text in ipairs({ ... }) do assert(has(text, MurgoldWindow), what .. ": " .. text) end end

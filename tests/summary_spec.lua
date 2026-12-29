@@ -79,7 +79,7 @@ local function height(run) return at(when(run) .. " · " .. (run == second and "
 assert(C.line(money(1000) .. " / h la dernière fois")); first.seconds = 299; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.seconds, first.noAH = 3600, true; ns.Run.changed(first); ns.Window.draw(); assert(not has(".*la dernière fois")); first.noAH = nil; ns.Run.changed(first)
 C.press(when(third) .. " · 1 h 00"); same(ns.State.run, third); assert(C.line(money(2000) .. " / h la dernière fois"))
 -- A farm on another page of the list: the list goes there
-for id = 6, 14 do MurgoldDB.runs[id] = farm(id, "Ailleurs", "world", 35, 60) end; ns.Run.changed(third); ns.State.farm(third); same(ns.State.at, 1); C.press(when(first) .. " · 1 h 00"); same(ns.State.run, first); same(ns.State.at, 3); assert(has("3 sur 3")); do local shown = 0; C.each(function(w) if w.cells and w.on and w:IsVisible() then shown = shown + 1 end end); same(shown, 1, "the page that has it") end
+for id = 6, 14 do MurgoldDB.runs[id] = farm(id, "Ailleurs", "world", 35, 60) end; ns.Run.changed(third); ns.State.farm(third); same(ns.State.at, 1); C.each(function(w) if w.kind == "ScrollFrame" and w.w == ns.Blocks.WIDTH then C.wheel(w, -1); C.wheel(w, -1) end end, MurgoldWindow); C.press(when(first) .. " · 1 h 00"); same(ns.State.run, first); same(ns.State.at, 3); assert(has("3 sur 3")); do local shown = 0; C.each(function(w) if w.cells and w.on and w:IsVisible() then shown = shown + 1 end end); same(shown, 1, "the page that has it") end
 for id = 6, 14 do MurgoldDB.runs[id] = nil end; ns.Run.changed(first)
 -- Before the last boss of the Monastery, in progress: its wing is not known, so nothing to compare
 do local kept, wing = MurgoldDB.runs, farm(1, "Monastère écarlate", "dungeon", 1, 600, { instance = 189, boss = {} }); wing.stop = nil; open(wing); assert(has("Aile encore inconnue") and has("Son dernier boss dira laquelle%.") and not has("Premier farm ici")); MurgoldDB.runs = kept; ns.Run.changed(wing) end
@@ -93,5 +93,20 @@ open(made({ 60, TROLL, 1, 1 }, {}, { repair = 40 })); assert(C.line(", il reste 
 -- A farm in progress in a wing nobody knows yet is not compared
 local wing = farm(1, "Monastère écarlate", "dungeon", 9, 3600, { instance = 189 }); MurgoldDB.runs = { wing }; local now = farm(2, "Monastère écarlate", "dungeon", 1, 600, { instance = 189 }); now.stop = nil
 same(#ns.Farms.others(now), 0); now.stop = 1; same(#ns.Farms.others(now), 1)
+
+-- Under the band of the story the first moment has the room of the other lists, and "59 min" does not reach its picture
+C.letters = dofile("tests/letters.lua")
+for _, theme in ipairs({ "modern", "forever" }) do
+    MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, MurgoldWindow = {}, {}, {}, {}, nil, nil, nil; T.load(true); ns = T.ns(); ns.open("all")
+    MurgoldDB.runs = { made({ 3540, CHIEF, 1, 1 }, { { t = 3540, id = 1, name = "Chef" } }) }; ns.State.farm(MurgoldDB.runs[1]); C.press("Résumé")
+    local title = select(3, C.find("Ton farm, dans l'ordre")); local under, when = C.box(title), C.box(select(3, C.find("59 min"))); local low, picture, top = 0, math.huge, math.huge
+    for _, w in ipairs(title.parent.kids) do local b = w.kind == "Texture" and w.shown and C.box(w); if b and w.h == 24 and b[2] <= under[2] and b[2] + 24 >= under[2] + under[4] then low = b[2] + 24 end end
+    for _, w in ipairs(title.parent.kids) do
+        local b = w.kind == "Texture" and w.shown and C.box(w)
+        if b and b[2] >= low and b[2] < low + 30 then top = math.min(top, b[2]); if b[1] > when[1] then picture = math.min(picture, b[1]) end end
+    end
+    assert(low > 0 and top - low >= 6, theme .. " under the band: " .. top - low); assert(picture - when[1] - when[3] >= 5, theme .. " before the picture: " .. picture - when[1] - when[3])
+end
+C.letters = nil
 
 print("ok")

@@ -4,7 +4,7 @@
 
 Was that last Zul'Farrak run worth it, or did you spend 50 minutes paying for repairs? Murgold records your farms in World of Warcraft: Forever and tells you what they brought in, at auction house prices and at the vendor. It also follows your gold from login to logout, so you can see where it came from and where it went.
 
-This is an early version. Part of it has been tested in the game, the rest only in a simulated client. The addon is in English, French and German: it follows the language of your game, and any other language gets English.
+This is an early version, tested in the game. The addon is in English, French and German: it follows the language of your game, and any other language gets English.
 
 ## Install
 
@@ -34,7 +34,7 @@ Type `/murgold gold` to see the session in progress. At your next login, one lin
 
 **My gold** shows the character you play, today or over a longer time: what it had at the start, what it earned and spent, and what it has now. It also shows where the gold comes from and where it goes, the gold over time, and under **Best farms** the best dungeon and the best single farm of 15 minutes or more in the open world. For another one of your characters, open one of its sessions: **All sessions** shows it over 30 days, 3 months, 1 year or everything. **All characters** shows the same for all of them together, and who has the gold.
 
-Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave has a question mark for a picture. Murgold does not say which farm a sold item came from, because the game does not tell.
+Both pages list what you **sold at the auction house**, by item, with the gold you got after the cut. An item that no farm of yours gave gets its picture once Murgold has seen it in your bags as you open the auction house; until then it has a question mark. Murgold does not say which farm a sold item came from, because the game does not tell.
 
 ## Find what pays
 
@@ -44,7 +44,7 @@ Both pages list what you **sold at the auction house**, by item, with the gold y
 - **Disenchanting**, the third tab of a farm, shows for each weapon and armor that is green or better its auction price, its vendor price and what disenchanting it could bring. **See the chances** opens the details. Disenchanting is a bet, so it never counts in the gold of a farm. The tab is there only for farms recorded with a price addon. It works with every price addon: the materials have the prices of the addon that this farm uses. For an epic it starts at item level 40. An epic of item level 56 or more may not give its crystal on Forever, so Murgold shows the value but never recommends it. A golden dot on the tab says that at least one item could be worth disenchanting; it stops pulsing once you have opened the tab.
 - In the open world, a map shows your route, where the gold fell and your best finds.
 - **Dungeons** puts the dungeon with the best gold per hour first. Farms alone and in a group are kept apart, and each wing of Scarlet Monastery has its own line. Below the list, a graph compares the farms of the chosen dungeon: the gold during the last ten, or the gold per hour of each of the last 40, split in the same two parts. **Hide** puts the graph away, and twice as many dungeons fit on the page. **By date** lists each farm in a dungeon instead.
-- On the page of a dungeon, **Did a buff make you faster?** compares the usual time of your latest farms there with and without a buff, once there are 3 with it and 3 without. It is only a hint: your level and gear change too. Buffs are noted from Murgold 1.1 on, so older farms are left out.
+- On the page of a dungeon, **Did a buff make you faster?** compares the usual time of your latest farms there with and without a buff, once there are 3 with it and 3 without. It is only a hint: your level and gear change too. Farms recorded before Murgold noted buffs are left out.
 - **Enemies** lists every enemy you looted, with its gold and, from 10 corpses on, its gold per corpse.
 
 Click a graph in the panel on the right to enlarge it. In the loot of a farm, click an item with an auction price to count it at the vendor price instead, and click again to undo. The bin deletes a finished farm or session, after asking you to confirm.
@@ -72,6 +72,10 @@ The pictures show the addon in English, drawn outside the game. The characters, 
 ### While you farm, and when you stop
 
 ![The farm bar with its gold graph, and the result panel of a finished farm](.github/readme/bar.png)
+
+### Sell or disenchant
+
+![The Disenchanting tab of a farm: a card for each item with its auction price, its vendor price and what disenchanting could give](.github/readme/disenchanting.png)
 
 ### Open world
 

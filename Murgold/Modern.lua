@@ -11,19 +11,19 @@ Modern.colors = {
     section = "b0bcbc", option = "f2eee5",
     onMain = "281b14", picked = "281b14", frame = "68777c", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
     rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
-    line = "465055", rule = "343f44", track = "465055", thumb = "b0bcbc", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
+    line = "465055", rule = "343f44", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
 Modern.badge = { 58, 53, -36 }
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
-Modern.page = { side = { 11, -8, 6 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0 } }
+Modern.page = { side = { 11, -8, 2 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0, 310 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, strong = BOLD, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
 -- How far a name in a list moves to stand under the others: these capitals have no free pixel at their left in this font.
 function Modern.lead(text) return text:find("^[ATVWY]") and 1 or 0 end
-Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
+Modern.fonts = { [PLAIN] = { 11, 12, 13, 14, 16, 17, 25, 27 }, [BOLD] = { 11, 12, 13, 14, 15, 16, 17, 20 }, [BRAND] = { 18, 20, 25, 27 } } -- theme_spec checks that no size is missing
 function Modern.font(name, size) return FONTS[name] or size == Modern.figure and BOLD or PLAIN end
 
 local function tint(texture, hex, alpha)
@@ -45,6 +45,29 @@ local function shape(frame, name, margin, level)
 end
 -- Rounded, with a line around.
 local function slab(frame) return shape(frame, "LedgerFlatFill", 5, 0), shape(frame, "LedgerFlatEdge", 5, 1) end
+
+-- The game's scrollbar, flat: a rail as high as the view, a thumb, no arrows. Its art is hidden by alpha, as the game sets the thumb's again at each state.
+function Modern.scrollBar(bar)
+    local track, thumb = bar.Track, bar.Track.Thumb
+    ns.Skin.fill(track:CreateTexture(nil, "BACKGROUND"), "line"):SetAllPoints()
+    local knob, held = thumb:CreateTexture(nil, "ARTWORK"), false
+    knob:SetWidth(6)
+    knob:SetPoint("TOP")
+    knob:SetPoint("BOTTOM")
+    local function paint(bright) ns.Skin.fill(knob, bright and "text" or "muted") end
+    thumb:HookScript("OnEnter", function() paint(true) end)
+    thumb:HookScript("OnLeave", function() paint(held) end)
+    thumb:HookScript("OnMouseDown", function(_, button) held = held or button == "LeftButton" end) -- bright already: the mouse is on it
+    -- Released elsewhere, or still on the 4 px around it that also take the mouse.
+    thumb:HookScript("OnMouseUp", function(_, button) if button == "LeftButton" then held = false; paint(ns.Read.plain(thumb:IsMouseOver(4, -4, -4, 4))) end end)
+    thumb:HookScript("OnHide", function() held = false; paint(false) end)
+    paint(false)
+    for _, part in ipairs({ track.Begin, track.Middle, track.End, thumb.Begin, thumb.Middle, thumb.End }) do part:SetAlpha(0) end
+    bar.Back:Hide() -- hidden, not gone: the bar still updates them
+    bar.Forward:Hide()
+    track:ClearAllPoints()
+    track:SetAllPoints(bar)
+end
 
 -- looks: per state { ground, line }.
 local function flat(looks)

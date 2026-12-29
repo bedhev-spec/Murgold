@@ -61,7 +61,7 @@ MurgoldDB.sessions = { session(30, 100, 0), session(20, 0, 300), session(15, 0, 
 assert(has("Pas d'or gagné ni dépensé%.") and not has("Depuis la connexion") and not has("D'où vient l'or") and has("Sessions précédentes") and has("Tes derniers farms") and not has("Farms de cette session"))
 local function when(of) return C.plain(ns.Text.when(of.start)):gsub("%p", "%%%0") .. " · 30 min" end
 assert(right(when(MurgoldDB.sessions[1])) and right(when(MurgoldDB.sessions[2])) and not right(when(MurgoldDB.sessions[3])) and not right(when(MurgoldDB.sessions[4])), "nothing moved, or another character"); assert(right("%+" .. money(100)) and right("%-" .. money(300)))
-local colors = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then for _, name in ipairs({ "gain", "loss", "ah" }) do local c = ns.Skin.color[name]; if c[1] == w.color[1] and c[2] == w.color[2] then colors[#colors + 1] = name .. math.floor(C.box(w)[3]) end end end end, MurgoldWindow); same(table.concat(colors, " "), "loss385 gain128 ah1 ah385")
+local colors = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then for _, name in ipairs({ "gain", "loss", "ah" }) do local c = ns.Skin.color[name]; if c[1] == w.color[1] and c[2] == w.color[2] then colors[#colors + 1] = name .. math.floor(C.box(w)[3]) end end end end, MurgoldWindow); same(table.concat(colors, " "), "loss380 gain126 ah1 ah380")
 assert(right("Tanaris · 10 min") and right("Durotar · 10 min") and not right("Ailleurs · 10 min") and at("Durotar · 10 min")[2] < at("Tanaris · 10 min")[2]); assert(right("—"), "no auction price")
 C.press("Tanaris · 10 min"); same(State.page, "all"); same(State.run, MurgoldDB.runs[1]); State.set("page", "ses"); C.click(C.box(right(when(MurgoldDB.sessions[2])))[1] + 5, C.box(right(when(MurgoldDB.sessions[2])))[2] + 5); same(State.ses, MurgoldDB.sessions[2])
 -- An older one, with gold: its graph and its reasons, and only what came before it
@@ -79,8 +79,14 @@ MurgoldDB.runs = { farm(1, "Durotar", "world", 30, 600) }; ns.Run.changed(Murgol
 C.press("Stop farm"); same(ns.Recorder.current(), nil)
 local function at_page() local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() and C.box(w)[1] > C.box(MurgoldWindow)[1] + 700 then view = w end end, MurgoldWindow); return view end
 local function low(pattern) local count, last = 0, 0; for index = 1, 99 do local _, _, w = C.find(pattern, index); if not w then break end; if C.box(w)[1] > C.box(MurgoldWindow)[1] + 700 then count, last = count + 1, math.max(last, C.box(w)[2] + C.box(w)[4]) end end return count, last end
-local function full(pattern) local count, last = low(pattern); local page = C.box(at_page()); local free = page[2] + page[4] - last; assert(count > 3 and free >= 0 and free < 40, pattern .. " " .. count .. " " .. free) end
+local function full(pattern) local count, last = low(pattern); local page = C.box(at_page()); local free = page[2] + page[4] - last; assert(count > 3 and free >= 0 and free < 40, pattern .. " " .. count .. " " .. free); C.layout(); same(at_page().range or 0, 0, "nothing under the page") end
 MurgoldDB.sessions, MurgoldDB.runs = {}, {}; for index = 1, 40 do MurgoldDB.runs[index] = farm(index, "Tanaris", "world", 90 - index, 600) end; ns.Run.changed(MurgoldDB.runs[1]); State.set("page", "ses"); State.set("ses", ns.Purse.current()); full("Tanaris · 10 min")
 now = ns.Purse.current().start; for index = 1, 40 do MurgoldDB.sessions[index] = session(90 - index, 100, 0) end; ns.Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); full(".* · 30 min"); assert(not has("Tes derniers farms"))
+-- Whatever stands above them, the rows of the previous sessions never go under the page: more reasons, another height each time
+for count = 1, 8 do
+    local of = session(0, 100, 0); for _, day in pairs(of.days) do day.earned = {}; for i, reason in ipairs({ "loot", "quest", "mail", "trade", "merchant", "auction", "other", "gap" }) do if i <= count then day.earned[reason] = 100 end end end
+    MurgoldDB.sessions[41] = of; ns.Run.changed(MurgoldDB.runs[1]); State.set("ses", of); C.layout(); assert(count > 4 or has("Sessions précédentes")); same(at_page().range or 0, 0, count .. " reasons")
+end
+MurgoldDB.sessions[41] = nil
 
 print("ok")

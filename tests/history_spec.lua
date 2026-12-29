@@ -93,7 +93,7 @@ C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or 
 -- The periods: they do not touch the word before them nor each other, the last one ends where the page ends, a click counts on the whole button
 local function box(text) return C.box(select(3, C.find(text))) end
 local before = box("Période"); for _, name in ipairs({ "30 jours", "3 mois", "1 an", "Tout" }) do local b = box(name); assert(before[1] + before[3] + 14 < b[1], name); before = b end
-local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] - before[1] - before[3]; assert(gap >= 11 and gap <= 14, gap)
+local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] + 5 - before[1] - before[3]; assert(gap >= 11 and gap <= 14, gap) -- the key stands 5 inside its band
 for _, one in ipairs({ { "30 jours", "month" }, { "1 an", "year" }, { "Tout", "all" } }) do local b = box(one[1]); C.click(b[1] - 5, b[2] - 2); same(State.span, one[2]); C.click(b[1] + b[3] + 5, b[2] + b[4] + 2); same(State.span, one[2]) end
 -- All characters: a button over the list, that turns into the way back. The list keeps its sessions, none of them is lit.
 local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end
@@ -108,15 +108,15 @@ local bins = 0; C.each(function(w) if w.kind == "Button" and C.box(w)[3] == 27 t
 C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.press("Autres personnages"); same(State.all, false); same(State.sesTab, "one"); same(State.ses.who, "Jaina"); same(lit(), 1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Revenir à la session"); same(State.ses.who, "Jaina"); same(State.sesTab, "one")
 -- It stays on over another page, a closed window and the large graph; the last session of the others is deleted: no button, nobody else
 C.wait(1); C.press("Tous les personnages"); C.press("Tous les farms"); assert(not has("Revenir à la session")); C.press("Sessions"); assert(has("Par personnage")); State.set("big", true); C.escape(); same(State.big, false); same(State.all, true); C.escape(); ns.open(); assert(has("Par personnage"))
-local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Revenir à la session"); same(view.offset, 0, "another page starts at its top"); C.wait(1); C.press("Tous les personnages")
+local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); C.wheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Revenir à la session"); same(view.offset, 0, "another page starts at its top"); C.wait(1); C.press("Tous les personnages")
 local jaina = table.remove(MurgoldDB.sessions, 1); ns.Window.draw(); same(State.all, false); assert(not has("Tous les personnages") and not has("Revenir à la session")); table.insert(MurgoldDB.sessions, 1, jaina); C.wait(1)
 -- Whose name the game hides, and an open session with nothing in it, are no other character
 MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.sessions[1].guid = "Player-2"; ns.State.set("ses", ns.Purse.current()); C.press("Toutes ses sessions")
 MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.open["Player-3"] = nil
 MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()
 -- From one long page to the other: at its top, and the line under the tabs goes with them
-local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 385 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
-same(under(), 1); view.scripts.OnMouseWheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Tous les personnages"); same(view.offset, 0); same(under(), 0); C.wait(1); C.press("Revenir à la session"); same(State.sesTab, "days"); C.wait(1)
+local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 380 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
+same(under(), 1); C.wheel(view, -1); assert(view.offset > 0); C.wait(1); C.press("Tous les personnages"); same(view.offset, 0); same(under(), 0); C.wait(1); C.press("Revenir à la session"); same(State.sesTab, "days"); C.wait(1)
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
@@ -179,7 +179,7 @@ for _, days in ipairs({ 0, 1, 2, 5, 12, 29, 45, 100, 200, 500, 1500 }) do
     for _, graph in ipairs({ "gold", "bars" }) do for _, big in ipairs({ false, true }) do
         State = ns.State; State.graph = graph; State.set("big", big)
         local title = graph == "gold" and "Or du personnage" or C.find("Par jour") and "Par jour" or C.find("Par semaine") and "Par semaine" or "Par mois"
-        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1064 or 385), big and 490 or 160, ty
+        local tx, ty, label; for i = 1, big and 2 or 1 do tx, ty, label = C.find(title, i) end; local left = tx - label:GetStringWidth() / 2; local right, low, high = left + (big and 1064 or 380), big and 490 or 160, ty
         local names = {}
         C.each(function(w)
             local b = (w.kind == "Texture" and w.color or w.kind == "FontString" and w.text ~= "") and C.box(w)
@@ -197,7 +197,7 @@ end
 -- Thousands of gold that hardly move: the amounts of the axis need room, and the mouse still finds its place
 for _, owned in ipairs({ 24999500, 50001000, 123456789 }) do
     at(today, session(ME, today - 9 * DAY, owned, 900, 0)); ns.Purse.current().from, ns.Purse.current().to = owned + 900, owned + 900; ns.open(); C.press("Toutes ses sessions")
-    local tx, ty, label = C.find("Or du personnage"); local left, seen, axis = tx - label:GetStringWidth() / 2, 0, nil
+    local tx, ty, label = C.find("Or du personnage"); local left, seen, axis = tx - label:GetStringWidth() / 2 - 7, 0, nil
     C.each(function(w) if w.kind == "FontString" and w.text:find("^%d[%d,]*g$") and w.font == 11 then local b = C.box(w); if b[2] > ty and b[2] < ty + 160 then seen, axis = seen + 1, b[1] + b[3]; assert(b[1] >= left, w.text .. " is cut") end end end)
     assert(seen >= 3); local line = 1e9; for _, b in ipairs(yellow()) do line = math.min(line, b[1]) end; assert(line >= axis, "the line starts after them")
     C.move(line + 1, ty + 60); assert(tooltip():find("17 déc. 2026", 1, true), tooltip()); C.move(5, 5); C.move(left + 2, ty + 60); assert(tooltip() and tooltip():find("17 déc. 2026", 1, true), "the whole graph answers")

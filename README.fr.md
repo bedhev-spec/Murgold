@@ -4,7 +4,7 @@
 
 Ton dernier Zul'Farrak valait-il le coup, ou as-tu passé 50 minutes à payer des réparations ? Murgold enregistre tes farms dans World of Warcraft: Forever et te dit ce qu'ils rapportent, aux prix de l'hôtel des ventes et chez le vendeur. Il suit aussi ton or de la connexion à la déconnexion, pour voir d'où il vient et où il part.
 
-C'est une première version. Une partie a été testée dans le jeu, le reste seulement dans un client simulé. L'addon est en anglais, en français et en allemand : il suit la langue de ton jeu, et s'affiche en anglais dans toutes les autres.
+C'est une première version, testée dans le jeu. L'addon est en anglais, en français et en allemand : il suit la langue de ton jeu, et s'affiche en anglais dans toutes les autres.
 
 ## Installation
 
@@ -34,7 +34,7 @@ Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, u
 
 **Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. La page montre aussi d'où vient l'or et où il part, l'or au fil du temps, et sous **Meilleurs farms** le meilleur donjon et le meilleur farm de 15 minutes ou plus dans le monde ouvert. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
 
-Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné a un point d'interrogation comme image. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
+Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné reçoit son image dès que Murgold l'a vu dans tes sacs à l'ouverture de l'hôtel des ventes ; en attendant, il a un point d'interrogation. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
 
 ## Trouver ce qui rapporte
 
@@ -44,7 +44,7 @@ Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reç
 - **Désenchantement**, le troisième onglet d'un farm, montre pour chaque arme et armure de qualité verte ou mieux son prix à l'hôtel des ventes, celui du vendeur et ce que la désenchanter pourrait rapporter. **Voir les chances** ouvre le détail. Désenchanter est un pari : cela ne compte jamais dans l'or d'un farm. L'onglet n'existe que pour les farms enregistrés avec un addon de prix. Cela marche avec tous les addons de prix : les matériaux ont les prix de l'addon que ce farm utilise. Pour un objet épique, cela commence au niveau d'objet 40. Un épique de niveau d'objet 56 ou plus peut ne pas donner son cristal sur Forever : Murgold montre la valeur, mais ne conseille jamais de le désenchanter. Un point doré sur l'onglet signale qu'au moins un objet pourrait valoir la peine d'être désenchanté ; il cesse de pulser une fois l'onglet ouvert.
 - Dans le monde ouvert, une carte montre ton trajet, où l'or est tombé et tes meilleures trouvailles.
 - **Donjons** met en premier le donjon qui donne le meilleur or par heure. Les farms seul et en groupe sont comptés à part, et chaque aile du Monastère écarlate a sa ligne. Sous la liste, un graphique compare les farms du donjon choisi : l'or au cours des dix derniers, ou l'or par heure de chacun des 40 derniers, partagé de la même façon. **Masquer** retire le graphique, et la page montre alors deux fois plus de donjons. **Par date** liste plutôt chaque farm fait dans un donjon.
-- Sur la page d'un donjon, **Un buff t'a-t-il fait gagner du temps ?** compare la durée habituelle de tes derniers farms là-bas avec et sans un buff, dès qu'il y en a 3 avec et 3 sans. Ce n'est qu'un indice : ton niveau et ton équipement changent aussi. Les buffs sont notés à partir de Murgold 1.1 : les farms plus anciens sont laissés de côté.
+- Sur la page d'un donjon, **Un buff t'a fait gagner du temps ?** compare la durée habituelle de tes derniers farms là-bas avec et sans un buff, dès qu'il y en a 3 avec et 3 sans. Ce n'est qu'un indice : ton niveau et ton équipement changent aussi. Les farms enregistrés avant que Murgold ne note les buffs sont laissés de côté.
 - **Ennemis** liste tous les ennemis dont tu as ramassé le butin, avec leur or et, à partir de 10 cadavres, l'or par cadavre.
 
 Clique un graphique du panneau de droite pour l'agrandir. Dans le butin d'un farm, clique un objet qui a un prix à l'hôtel des ventes pour le compter au prix du vendeur, et clique encore pour annuler. La corbeille supprime un farm terminé ou une session terminée, après confirmation.
@@ -72,6 +72,10 @@ Les images montrent l'addon en anglais, dessiné hors du jeu. Les personnages, l
 ### Pendant le farm, et à l'arrêt
 
 ![La barre de farm avec son graphique de l'or, et le panneau de résultat d'un farm terminé](.github/readme/bar.png)
+
+### Vendre ou désenchanter
+
+![L'onglet Désenchantement d'un farm : une carte par objet avec son prix à l'hôtel des ventes, celui du vendeur et ce que le désenchanter pourrait rapporter](.github/readme/disenchanting.png)
 
 ### Monde ouvert
 

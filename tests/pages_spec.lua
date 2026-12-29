@@ -54,8 +54,9 @@ press("Tous les farms", "Uldaman", "Butin"); assert(not has("Sac.*")); assert(ha
 press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the other tab")
 
 -- The graph of a farm: values before and after a find, at both ends
-local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2
+local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2 - 7 -- the title is 7 inside its band
 local graph = "Or au cours du farm"
+do local glyph = left + 7 + math.ceil(select(3, C.find(graph)):GetStringWidth()) + 14; C.click(glyph, gy); assert(ns.State.big, "the glyph in the band enlarges"); C.wait(1); ns.State.grow(); C.wait(1) end
 local function over(t) local p = T.plot(graph); C.move(p[1] + t * p[3], gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)
 -- It starts under its title and ends where the page ends: the amounts of the axis take only the room they need
@@ -113,8 +114,8 @@ local long = farm(30, "Butin long", "dungeon", 1, 3600, { ev = {}, items = {} })
 for i = 1, 30 do long.items[i] = { link = T.link(100 + i, "Objet " .. i), vendor = 10 }; for _, v in ipairs({ i, 1, i, 1 }) do long.ev[#long.ev + 1] = v end end
 MurgoldDB.runs = { long, during(2, "Dedans", -36, -35) }; press("Tous les farms", "Butin long", "Butin")
 local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end)
-view.scripts.OnMouseWheel(view, -1); same(view.offset, 44); view.scripts.OnMouseWheel(view, -1); same(view.offset, 88); C.wait(10); C.wait(10); same(view.offset, 88); view.scripts.OnMouseWheel(view, 1); same(view.offset, 44)
-press("Résumé"); same(view.offset, 0); press("Butin"); view.scripts.OnMouseWheel(view, -1); MurgoldDB.runs[3] = farm(31, "Jumeau", "dungeon", 2, 3600, { ev = long.ev, items = long.items })
+C.wheel(view, -1); same(view.offset, 44); C.wheel(view, -1); same(view.offset, 88); C.wait(10); C.wait(10); same(view.offset, 88); C.wheel(view, 1); same(view.offset, 44)
+press("Résumé"); same(view.offset, 0); press("Butin"); C.wheel(view, -1); MurgoldDB.runs[3] = farm(31, "Jumeau", "dungeon", 2, 3600, { ev = long.ev, items = long.items })
 press("Tous les farms", "Jumeau"); same(view.offset, 0); assert(has("Objet 30")); press("Tous les farms", "Dedans"); assert(not has("Objet 30") and has("Bâton"), "nothing is left of a longer page")
 
 -- Three pages of farms, one at a time; another page starts at its first one. The foot tells the day of the prices: the day of Stop farm

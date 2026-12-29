@@ -33,8 +33,7 @@ end
 
 -- Earned and spent by reason, side by side.
 local function reasons(c, y, earned, spent)
-    c:text(L("Where the gold comes from"), 0, y + 18, 14, "heading")
-    y = y + 30
+    y = Blocks.title(c, y, L("Where the gold comes from"))
     local low, wide = y, (Blocks.WIDTH - 25) / 2
     for index, side in ipairs({ { L("Earned"), earned }, { L("Spent"), spent } }) do
         local x, at = (index - 1) * (wide + 25), y + 22
@@ -54,7 +53,7 @@ local function reasons(c, y, earned, spent)
 end
 
 -- What was sold at the auction house, the most gold first, no more than most items. total: the auction gold of the page; what these items do not explain of it is on the last line.
-local QUESTION = 134400 -- the game's question mark, for an item that no farm gave
+local QUESTION = 134400 -- the game's question mark, for an item that neither a farm nor the bags gave
 local function sold(c, y, total, most, list)
     if #list == 0 then return y end
     local width, rest, top = Blocks.WIDTH, total, math.max(1, list[1].gold)
@@ -101,7 +100,7 @@ end
 
 -- The sessions of this character before this one where gold moved, as many as there is room for.
 local function before(c, y, low)
-    local list, top, room = {}, 1, math.floor((low - y - 30) / 20)
+    local list, top, room = {}, 1, math.floor((low - y - Blocks.TITLE) / 20)
     for _, other in ipairs(Sessions.list()) do
         if #list < room and other.guid == State.ses.guid and other.start < State.ses.start then
             local earned, spent = Purse.totals(other)
@@ -149,7 +148,7 @@ function SessionPage.one(c, low)
     if not quiet or #mine > 0 then return y end
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
-        if run.guid == of.guid and #last < math.floor((low - y - 30) / 20) then last[#last + 1] = run end
+        if run.guid == of.guid and #last < math.floor((low - y - Blocks.TITLE) / 20) then last[#last + 1] = run end
     end
     return #last > 0 and farms(c, y, L("Your latest farms"), last) or y
 end
@@ -160,8 +159,7 @@ function SessionPage.days(c)
     c:text(ns.P(of.count, "%1 session · %2 played", "%1 sessions · %2 played", Text.duration(of.seconds)), 0, 9, 13, "muted")
     if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
     if State.all and #of.owners > 0 then
-        c:text(L("Per character"), 0, y + 18, 14, "heading")
-        y = y + 30
+        y = Blocks.title(c, y, L("Per character"))
         for _, one in ipairs(of.owners) do
             Blocks.row(c, y + 9, one.name, money(one.copper))
             y = y + 20
