@@ -114,10 +114,10 @@ local function between() local a, b = C.box(mini().gold), C.box(mini().rate); re
 local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 220); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
 ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); same(between(), near); C.escape(); world.gear = nil
 
--- The rate moves with the gold, not at the next step of 10 seconds
+-- The rate stays calm: new gold is in the balance at once, in the rate at the next step of 10 seconds
 do
     local mine = ns.Purse.current(); mine.start, mine.days = time() - 602, { [20261229] = { earned = {}, spent = {} } }; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1); same(text("rate"), "0c / h")
-    mine.days[20261229].earned.loot = 100000; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1); assert(text("gold"):find("10g") and text("rate") ~= "0c / h", text("rate"))
+    mine.days[20261229].earned.loot = 100000; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1); assert(text("gold"):find("10g")); same(text("rate"), "0c / h"); C.wait(10); assert(text("rate") ~= "0c / h")
 end
 
 -- The bags are not read when they are not on the widget

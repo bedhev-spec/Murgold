@@ -8,7 +8,7 @@ ns.MiniBar = MiniBar
 local EDGE, GAP, SIZE = 9, 14, 15 -- before the record button, that is where the light of the farm bar is; between two parts and at the end; of the texts
 local HIGH = 39 -- it has one line, the farm bar has two
 local MUCH = 10000000 -- copper: from 1000g the silver is left out, the tooltip has it
-local CALM = 10 -- seconds between two looks at the gold per hour: it changes with every second
+local CALM = 10 -- seconds between two looks at the gold per hour, also with new gold: a number that moves all the time looks like a clock
 local bar -- made when it is first wanted; false after an error. bar.here: shown, and not on its way out
 
 local function short(copper) return copper >= MUCH and Prices.gold(copper) or Prices.money(copper) end
@@ -112,10 +112,10 @@ end
 local function rateChanged(session)
     local seconds = Purse.length(session)
     local step = math.floor(seconds / CALM)
-    if bar.step == step and bar.rated == Purse.booked then return false end
+    if bar.step == step then return false end
     local hourly = Run.rate(Purse.income(session), seconds) -- nil under 5 minutes
     bar.rate:SetText(hourly and L("%1 / h", short(hourly)) or L("— / h"))
-    bar.hourly, bar.step, bar.rated = hourly, step, Purse.booked
+    bar.hourly, bar.step = hourly, step
     return true
 end
 -- All the slots of the bags that take anything: a quiver or a bag for herbs does not count. 0 when the game hides one of them.
