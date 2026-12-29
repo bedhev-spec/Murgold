@@ -150,7 +150,8 @@ C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C
 -- A farm that starts while the interface is hidden: the widget is not over its bar when the interface is back
 do
     local parent, seen = mini(), true; local visible = parent.IsVisible; parent.IsVisible = function(self) return seen and visible(self) end
-    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true
+    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true; C.wait(5); C.press("Stop farm"); C.wait(1)
+    C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); ns.MiniBar.refresh(); assert(parent:IsShown() and parent.departure:IsPlaying(), "it fades to the end"); C.wait(1); assert(not parent:IsShown())
     C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown())
 end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
