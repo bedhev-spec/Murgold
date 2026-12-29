@@ -54,7 +54,7 @@ C.wait(10); change(1, -1); C.wait(3); cast(440); is(run, "0:858", "too early"); 
 -- Sold, given away or destroyed: no cast. A cast that takes nothing. The spell of something else
 run = start({ 858, 9 }, { 6948, 1 }, { 2589, 20 }, { 3827, 2 }); change(1, -3); C.wait(5); cast(8690); C.wait(5); cast(999); change(1, -1); C.wait(5); cast(2023); change(1, -1); C.wait(5); change(3, -5); is(run, ""); is(stop(), "", "looked, nothing used")
 -- One cast takes one, also when more go at once or when the game says the cast twice
-run = start({ 858, 9 }); cast(440); change(1, -4); is(run, "0:858"); C.wait(5); cast(440); cast(440); change(1, -1); is(run, "0:858 5:858"); C.wait(5)
+run = start({ 858, 9 }); cast(440); change(1, -4); is(run, "0:858"); C.fire("BAG_UPDATE_DELAYED"); change(1, -1); is(run, "0:858", "the cast is gone"); change(1, 1); C.wait(5); cast(440); cast(440); change(1, -1); is(run, "0:858 5:858"); C.wait(5)
 -- Two quickly one after the other, told by one change of the bags
 cast(440); C.wait(1); cast(440); change(1, -2); is(run, "0:858 5:858 10:858 11:858"); stop()
 -- Two items with one spell: the one that went
@@ -70,11 +70,17 @@ run = start(); bags = { { 858, 1 } }; C.fire("BAG_UPDATE_DELAYED"); C.wait(5); u
 bags = { { 858, 9 } }; C.fire("BAG_UPDATE_DELAYED"); use(1); run = start({ 858, 8 }); cast(440); is(run, ""); C.wait(5); use(1); run = stop(); use(1); is(run, "5:858"); C.wait(5)
 -- The cast before the start, the bags after it
 bags = { { 858, 9 } }; cast(440); run = start({ 858, 9 }); change(1, -1); is(run, ""); stop()
+run = start({ 858, 9 }); cast(440); stop(); C.now = C.now - 5; run = start({ 858, 9 }); change(1, -1); is(run, "", "a cast of the farm before"); stop()
 
 -- A hidden spell counts nothing. A hidden count is asked again: the drop shows at the next look
 run = start({ 858, 9 }); cast(SECRET); change(1, -1); is(run, ""); C.wait(5); hidden[858] = true; cast(440); change(1, -1); is(run, ""); hidden = {}; C.wait(1); C.fire("BAG_UPDATE_DELAYED"); is(run, "5:858"); stop()
--- An item that the client loads later
+-- and it stops no other item from being counted
+run = start({ 858, 9 }, { 3827, 9 }); hidden[858] = true; use(2); hidden = {}; is(run, "0:3827"); same(run.items[1].used, true); stop()
+-- An item that the client loads later, or its link alone
 absent[3827] = true; T.load(false); ns = T.ns(); run = start({ 3827, 9 }); use(1); is(run, "", "not known yet"); C.wait(5); absent = {}; C.fire("BAG_UPDATE_DELAYED"); use(1); is(run, "5:3827"); stop()
+local link = C_Container.GetContainerItemLink; C_Container.GetContainerItemLink = function() end; run = start({ 3827, 9 }); use(1); is(run, "", "no link yet"); C.wait(5); C_Container.GetContainerItemLink = link; C.fire("BAG_UPDATE_DELAYED"); use(1); is(run, "5:3827"); stop()
+-- What an earlier farm could not tell is asked again
+ITEMS[8544][3] = nil; run = start({ 8544, 9 }); stop(); ITEMS[8544][3] = 11; run = start({ 8544, 9 }); use(1); is(run, "0:8544"); stop()
 -- Any call that fails: the farm goes on, nothing is told, and it works again afterwards
 for _, name in ipairs({ "slots", "id", "link", "class", "spell", "count" }) do
     T.load(false); ns = T.ns(); broken = name; run = start({ 858, 9 }); use(1); C.wait(5); is(run, "", name); broken = nil; C.fire("BAG_UPDATE_DELAYED"); C.wait(5); use(1); is(run, "10:858", name); stop()
@@ -86,10 +92,28 @@ run = start({ 858, 9 }); C.wait(10); use(1); C.fire("PLAYER_LOGOUT"); T.load(fal
 run = start({ 858, 9 }); is(run, "", "nothing from the farm before"); stop()
 
 -- The gold is the same with and without. The price is there during the farm and fixed at Stop. What was only used is in no list of loot
-price[858] = 4000; run = start({ 858, 9 }, { 8544, 2 }); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); local before = ns.Run.totals(run); local v, a, coin = before.vendor, before.ah, before.coin
-use(1); C.wait(5); use(1); C.wait(5); use(2); same(run.items[1].ah, 4000); same(run.items[2].ah, nil); same(run.items[2].vendor, 25)
+price[858] = 4000; local version; run = start({ 858, 9 }, { 8544, 2 }); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); local before = ns.Run.totals(run); local v, a, coin = before.vendor, before.ah, before.coin
+use(1); C.wait(5); version = ns.Run.version; use(1); assert(ns.Run.version > version, "the window is drawn again"); C.wait(5); use(2); same(run.items[1].ah, 4000); same(run.items[2].ah, nil); same(run.items[2].vendor, 25)
 local after = ns.Run.totals(run); same(after.vendor, v); same(after.ah, a); same(after.coin, coin); same(#ns.Finds.items(run), 1, "the coin alone")
 price[858] = 5000; run = stop(); same(run.items[1].ah, 5000); same(#ns.Finds.items(run), 1); same(#(ns.Compare.items(run) or {}), 0)
+-- Who tells the prices of the farm is chosen by its loot alone. Auctionator knows the potion, TSM the cloth: with and without the potion the same
+local function sold(first)
+    MurgoldDB.prices = nil; run = start({ 858, 9 }, { 2589, 1 }); if first then use(1) end
+    C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(T.link(2589, "Linen Cloth"))); if not first then C.wait(5) use(1) end
+    local live = run.source; run = stop(); same(live, run.source); same(#run.used, 2); return run.source, ns.Run.totals(run).ah
+end
+LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE = "Vous recevez : %s.", "Vous recevez : %sx%d."
+price = { [858] = 4000 }; TSM_API = { ToItemString = function(l) return "i:" .. id(l) end, GetCustomPriceValue = function(_, item) return item == "i:2589" and 900 or nil end }; C.addons.TradeSkillMaster = true
+for _, first in ipairs({ true, false }) do local source, ah = sold(first); same(source, "tsm", tostring(first)); same(ah, 10000 + 855) end
+-- Used, then looted: from then on it counts as loot does, also for that choice
+price = { [2589] = 5 }; TSM_API.GetCustomPriceValue = function(_, item) return item == "i:858" and 900 or nil end
+run = start({ 858, 9 }); use(1); same(run.items[1].used, true); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(T.link(858, "Lesser Healing Potion"))); same(run.items[1].used, nil); same(run.source, "tsm"); same(run.items[1].ah, 900); same(#run.items, 1); stop()
+-- Looted, then used: it stays loot
+run = start({ 858, 9 }); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(T.link(858, "Lesser Healing Potion"))); C.wait(5); use(1); same(#run.items, 1); same(run.items[1].used, nil); same(run.source, "tsm"); stop()
+-- Nobody has a price for the loot: the first addon, also when another one knows the potion
+price = {}; run = start({ 858, 9 }); C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(T.link(2589, "Linen Cloth"))); C.wait(5); use(1); same(run.source, nil); same(stop().source, nil)
+C.addons.TradeSkillMaster, TSM_API, price = nil, nil, { [858] = 5000 }
+run = start({ 858, 9 }, { 8544, 2 }); use(1); C.wait(5); use(1); C.wait(5); use(2); run = stop()
 -- The list: worth first, at the full price, then what has none
 local list = ns.Used.list(run); same(#list, 2); same(list[1].item, run.items[1]); same(list[1].count, 2); same(list[1].worth, 10000); same(list[2].count, 1); same(list[2].worth, nil)
 
@@ -100,11 +124,15 @@ run = start({ 858, 9 }); use(1); MurgoldDB.noBuffs = true; is(stop(), "none"); M
 -- A farm in progress of 1.0 has no list, and gets none
 run = start({ 858, 9 }); run.used = nil; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); run = ns.Recorder.current(); use(1); is(run, "none"); same(ns.Used.list(stop()), nil)
 
+-- Started by this version, stopped by 1.0, which leaves the list as it is: it goes at the next login
+local half = { id = 90, start = 1, stop = 2, seconds = 1, buffs = {}, looked = 1, used = { 1, 1 } }; local good = { id = 91, start = 3, stop = 4, seconds = 1, used = { 1, 1 } }
+MurgoldDB.runs = { half, good }; T.load(true); ns = T.ns(); same(half.used, nil); same(#good.used, 2); MurgoldDB.runs = {}
+
 -- A damaged save
 local function read(used) local got = ns.Used.list({ used = used, items = { { link = T.link(858, "A"), ah = 7 }, { link = T.link(3827, "B") } } }); if not got then return "none" end; local out = {}; for i, one in ipairs(got) do out[i] = one.count .. "x" .. id(one.item.link) end return table.concat(out, " ") end
 same(read(nil), "none"); same(read("x"), "none"); same(read({}), ""); same(read({ 1, 2, 3, 1, 5, 1 }), "2x858 1x3827"); same(read({ 1, 9, 2, "x", 3, 0 / 0, 4, {}, 5, 0, 6, 2, 7 }), "1x3827")
 local function mended(used, more) local farm = { used = used }; for key, value in pairs(more or {}) do farm[key] = value end; ns.Run.mend(farm, "Player-1", 1); return farm.used end
 same(mended(nil), nil); same(mended("x"), nil); same(mended({ 1, "x" }), nil)
-local whole = { items = { { link = T.link(858, "A") } }, from = {}, ev = {} }; local kept = { 1, 1 }; same(mended(kept, whole), kept)
+local whole = { items = { { link = T.link(858, "A") } }, from = {}, ev = {} }; local kept = { 1, 1 }; same(mended(kept, whole), kept); same(mended({ 1, "x" }, whole), nil)
 same(mended({ 1, 1 }, { items = "x", from = {}, ev = {} }), nil, "its items are gone")
 print("ok")

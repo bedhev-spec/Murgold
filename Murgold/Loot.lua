@@ -210,6 +210,8 @@ local function onLoot(text)
         return function(key, guid, n)
             if key == "bag" then return end
             item = item or Run.item(farm, link)
+            local this = farm.items[item]
+            if this.used then this.used, this.vendor = nil, nil end -- only used until now: it is new as loot
             Loot.learn(farm, item, old)
             return add(key, guid, item, n, old)
         end

@@ -110,7 +110,7 @@ local function has(list, one) for _, other in ipairs(list) do if one == other th
 local function choose(list, items, first)
     for _, one in ipairs(#list > 1 and list or {}) do
         for i = first, #items do
-            local price = not items[i].unsellable and select(2, Sources.price(one, items[i].link))
+            local price = not items[i].unsellable and not items[i].used and select(2, Sources.price(one, items[i].link))
             if price then return one, items[i], price end
         end
     end
@@ -121,7 +121,7 @@ end
 -- Two addons do not mean the same by a price: with another one the farm has no price any more. True when all its items must be read again. first: the first item that was not asked yet.
 function Sources.settle(farm, first)
     local was, known, list = Sources.of(farm), nil, usable()
-    for _, item in ipairs(farm.items) do known = known or item.ah and not item.unsellable and was end
+    for _, item in ipairs(farm.items) do known = known or item.ah and not item.unsellable and not item.used and was end
     local source, item, price = has(list, known), nil, nil
     if not source then source, item, price = choose(list, farm.items, first) end
     farm.source, farm.noAH = source and source ~= AUCTIONATOR and source.key or nil, not source or nil

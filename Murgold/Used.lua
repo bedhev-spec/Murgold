@@ -53,7 +53,8 @@ local function match()
         for _, drop in ipairs(drops) do
             if drop.count > 0 and known[drop.id].spell == cast.spell then
                 drop.count, cast.count = drop.count - 1, 0
-                local item = Run.item(run, known[drop.id].link)
+                local before, item = #run.items, Run.item(run, known[drop.id].link)
+                if item > before then run.items[item].used = true end -- not loot: it does not choose who tells the prices
                 run.used[#run.used + 1], run.used[#run.used + 2] = math.floor(cast.at), item
                 Loot.learn(run, item)
                 Run.changed(run)
@@ -72,7 +73,7 @@ end
 -- What is used from now on goes to this farm, or to none.
 function Used.follow(to, seconds)
     watched(run)
-    run, clock, counts, casts, drops = to, seconds, {}, {}, {}
+    run, clock, known, counts, casts, drops = to, seconds, {}, {}, {}, {}
     if watched(run) then look() end
 end
 
