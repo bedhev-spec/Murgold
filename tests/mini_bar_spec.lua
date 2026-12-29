@@ -40,7 +40,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local color = ns.Skin.color
     local function tint(w, name) for i = 1, 3 do same(w.tint[i], color[name][i], name) end end
     -- The gold as it comes, the rate from 5 minutes on and then every 10 seconds
-    tint(mini().gold, "text"); loot(2); same(text("gold"), "+2g 00s"); tint(mini().gold, "up"); last(299); same(text("rate"), "— / h"); last(300); same(text("rate"), "24g 00s / h")
+    tint(mini().gold, "text"); loot(2); same(text("gold"), "+2g 00s"); tint(mini().gold, "plus"); last(299); same(text("rate"), "— / h"); last(300); same(text("rate"), "24g 00s / h")
     last(309); same(text("rate"), "24g 00s / h", "calm"); last(600); same(text("rate"), "12g 00s / h"); loot(1); same(text("gold"), "+3g 00s", "at once")
     -- What has no known reason is in the gold and not in the rate; what is spent lowers the gold alone
     last(1200); same(text("rate"), "9g 00s / h"); T.change(50000); same(text("gold"), "+8g 00s"); T.change(-100000); same(text("gold"), "-2g 00s"); tint(mini().gold, "down"); last(1800); same(text("rate"), "6g 00s / h")

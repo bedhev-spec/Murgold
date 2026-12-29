@@ -5,7 +5,7 @@ ns.Modern = Modern
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
 
 Modern.colors = {
-    title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
+    title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", plus = "8fd163", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
     section = "b0bcbc", option = "f2eee5",

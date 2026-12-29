@@ -69,5 +69,5 @@ function SessionTip.new(bar)
     return tip
 end
 
--- The colour of a balance.
-function SessionTip.tint(copper) return copper > 0 and "up" or copper < 0 and "down" or "text" end
+-- The colour of a balance. "plus" is fuller than the "up" of the window: the bar stands over the game.
+function SessionTip.tint(copper) return copper > 0 and "plus" or copper < 0 and "down" or "text" end
