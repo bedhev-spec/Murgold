@@ -329,7 +329,7 @@ local function rich(language, theme)
     local items = { { link = T.link(10, "Bâton", "1eff00"), vendor = MOST, ah = MOST, age = 1 }, { link = T.link(11, "Dent"), vendor = 12345, ah = MOST, age = 1 } }
     for i = 1, 6 do
         MurgoldDB.runs[i] = farm(i, i < 4 and "Zul'Farrak" or "Tanaris", i < 4 and "dungeon" or "world", 90 - i * 9, 3600, { who = ME, level = 58, repair = MOST, items = items,
-            boss = i < 4 and { boss(300, 595, "Theka") } or {}, ev = i % 3 == 0 and { 60, 1, 0, MOST } or i % 3 == 1 and { 60, 1, 1, 1 } or { 60, 1, 0, MOST / 2, 90, 1, 2, 1 } })
+            boss = i < 4 and { boss(300, 595, "Theka"), boss(3400, 600, "Chief Ukorz Sandscalp") } or {}, ev = i % 3 == 0 and { 60, 1, 0, MOST } or i % 3 == 1 and { 60, 1, 1, 1 } or { 60, 1, 0, MOST / 2, 90, 1, 2, 1 } })
     end
     local function set(of, one)
         of.from, of.to, of.gold, of.days = one[1], one[2], { 60, one[2] - one[1] }, { [tonumber(date("%Y%m%d", of.start))] = { earned = one[3], spent = one[4] } }
@@ -355,7 +355,7 @@ local function rich(language, theme)
     end
     press("All farms"); see("farms"); press("By place"); see("farms, by place"); press("By date")
     for i, run in ipairs(MurgoldDB.runs) do ns.State.farm(run); for _, tab in ipairs({ "sum", "loot" }) do ns.State.set("tab", tab); see(tab .. " " .. i) end end
-    ns.State.grow(); see("large farm"); ns.State.grow(); C.wait(1)
+    for _, i in ipairs({ 2, 3, 6 }) do ns.State.farm(MurgoldDB.runs[i]); ns.State.grow(); see("large farm " .. i); ns.State.grow(); C.wait(1) end -- 3: coin only, so both lines end together under the name of the last boss
     for _, copper in ipairs({ 1234567, 9999999, 99999999, 999999999, 8888888888, MOST }) do -- the gear: each kind the best one, and ranges on both sides
         copper = copper + 0.0
         local function part(n) return math.floor(copper * n / 10) end

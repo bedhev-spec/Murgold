@@ -53,7 +53,11 @@ function Graph.run(c, x, y, run, seconds, priced, size)
             end
         end
         local low = p.y(v)
-        if priced then Plot.tail(p, L("AH"), money(a), math.min(p.y(a), low - 34)) end
+        if priced then
+            local high = math.max(p.top + 17, math.min(p.y(a), low - 34)) -- clear of the names over the graph
+            Plot.tail(p, L("AH"), money(a), high)
+            low = math.max(low, high + 34)
+        end
         Plot.tail(p, L("Vendor"), money(v), low)
     end
     Plot.hover(p, function(t, add)
