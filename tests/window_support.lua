@@ -35,7 +35,8 @@ C_MapExplorationInfo = { GetExploredMapTextures = function(map) return world.exp
 C_Item = { GetItemInfo = function() end, GetItemInfoInstant = function() end, RequestLoadItemDataByID = function() end, GetItemIconByID = function(id) return 100000 + id end }
 C_SpellBook = { IsSpellKnown = function(spell) assert(spell == 13262); return world.enchanter or false end }
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
-C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return world.free or 31 end }
+C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return world.free or 31 end, GetContainerItemID = function() end, -- five bags of 16 by default
+    GetContainerNumSlots = function(bag) return (world.bags or { [0] = 16, 16, 16, 16, 16 })[bag] or 0 end, GetContainerNumFreeSlots = function(bag) return 0, world.family and world.family[bag] or 0 end }
 C_TooltipInfo = { GetHyperlink = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"

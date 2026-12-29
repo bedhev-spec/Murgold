@@ -8,7 +8,6 @@ ns.MiniBar = MiniBar
 local EDGE, GAP, SIZE = 9, 14, 15 -- before the record button, that is where the light of the farm bar is; between two parts and at the end; of the texts
 local MUCH = 10000000 -- copper: from 1000g the silver is left out, the tooltip has it
 local CALM = 10 -- seconds between two looks at the gold per hour: it changes with every second
-local FULL = 5 -- under this many free slots the number is orange
 local bar -- made when it is first wanted; false after an error. bar.here: shown, and not on its way out
 
 local function short(copper) return copper >= MUCH and Prices.gold(copper) or Prices.money(copper) end
@@ -118,6 +117,15 @@ local function rateChanged(session)
     bar.hourly, bar.step = hourly, step
     return true
 end
+-- All the slots of the bags that take anything: a quiver or a bag for herbs does not count.
+local function slots()
+    local all = 0
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do
+        local _, family = C_Container.GetContainerNumFreeSlots(bag)
+        if plain(family) == 0 then all = all + (plain(C_Container.GetContainerNumSlots(bag)) or 0) end
+    end
+    return all
+end
 local function bagsChanged()
     local ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end)
     if not ok or MurgoldDB.noMiniBags then free = nil end -- without this number the rest of the bar is still there
@@ -126,7 +134,8 @@ local function bagsChanged()
     bar.free:SetShown(free ~= nil)
     if free then
         bar.free:SetText(tostring(free))
-        bar.free:SetTextColor(unpack(Skin.color[free < FULL and "tired" or "muted"]))
+        local known, all = pcall(slots)
+        bar.free:SetTextColor(unpack(Skin.color[known and all > 0 and Armor.tint(free * 100 / all) or "muted"]))
     end
     bar.slots = free
     return true

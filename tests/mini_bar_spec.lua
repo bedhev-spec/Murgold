@@ -48,7 +48,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The armor and the bags, with their colours; what the game does not tell has no place
     world.gear = { [5] = { link(21, "Plastron"), 92, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(mini().armor:IsShown() and has("92 %%")); tint(mini().armor.left, "fit")
     local wide = C.box(mini())[3]; world.gear[5][2] = 34; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); tint(mini().armor.left, "tired"); same(over(mini().armor), "Durabilité de l'équipement |   | La plus basse : Plastron, 34 %")
-    tint(mini().free, "muted"); world.free = 5; C.wait(1); tint(mini().free, "muted"); world.free = 4; C.wait(1); same(text("free"), "4"); tint(mini().free, "tired"); assert(C.box(mini())[3] < wide, "as wide as what it says")
+    for free, name in pairs({ [80] = "fit", [56] = "fit", [55] = "worn", [32] = "worn", [31] = "tired", [16] = "tired", [15] = "broken", [0] = "broken" }) do world.free = free; C.wait(0); same(text("free"), tostring(free)); tint(mini().free, name) end
+    world.family, world.free = { [3] = 1, [4] = 32 }, 34; C.wait(0); tint(mini().free, "fit"); world.family, world.free = nil, 33; C.wait(0); tint(mini().free, "worn"); world.bags, world.free = {}, 32; C.wait(0); same(text("free"), "32"); tint(mini().free, "muted"); world.bags, world.free = nil, 4; C.wait(0); assert(C.box(mini())[3] < wide, "as wide as what it says")
     world.free = 0; C.wait(1); same(text("free"), "0"); world.free = "hidden"; C.hidden.hidden = true; C.wait(1); same(text("free"), nil); assert(not mini().bag:IsShown() and mini().second:IsShown()); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 5, true); C.wait(1)
     assert(not mini().second:IsShown(), "no line before nothing"); world.free, C.hidden.hidden = nil, nil; C.wait(1); same(text("free"), "31")
 

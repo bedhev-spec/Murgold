@@ -4,6 +4,9 @@ local Skin, Controls, Wear, Text, L = ns.Skin, ns.Controls, ns.Wear, ns.Text, ns
 local Armor = {}
 ns.Armor = Armor
 
+-- The colour of what is left, in percent. Also for the bags.
+function Armor.tint(left) return left >= 70 and "fit" or left >= 40 and "worn" or left >= 20 and "tired" or "broken" end
+
 -- size, icon: of the percent and of the breastplate. Hidden while nothing worn can break.
 function Armor.new(parent, size, icon)
     local armor = CreateFrame("Frame", nil, parent)
@@ -28,7 +31,7 @@ function Armor.new(parent, size, icon)
         low, item, off = Wear.low, Wear.item, hidden
         armor:SetShown(low ~= nil and not hidden)
         if low then
-            local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
+            local tint = Armor.tint(low)
             Skin.glyph(armor.icon, "armor", tint)
             armor.left:SetText(L("%1%", low))
             armor.left:SetTextColor(unpack(Skin.color[tint]))
