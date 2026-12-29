@@ -67,6 +67,8 @@ runs(drank(3, 2400, 2459, { buffs = { { id = 1, t = 2400 } } }), drank(3, 3000))
 -- Used just before the start: the farm had it, whatever its list of uses says
 local BEFORE = { buffs = { { id = 2379, t = 900 } } }
 runs(drank(3, 2400, 2459), drank(3, 3000, BEFORE)); same(text(), "none", "all six had it"); runs(drank(2, 2400, 2459), drank(1, 2400, BEFORE), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "with")
+-- Used and seen for the whole farm: one line, not two
+runs(drank(3, 2400, 2459, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "once"); assert(of()[1].item)
 -- Nobody used it in a farm: compared as any buff, by its time; farms of before too, that have no list of uses
 runs(drank(3, 2400, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "2379:10 3/3 +0"); same(of()[1].item, nil)
 runs(times(3, 2400, { 2379 }), times(3, 3000, {})); same(text(), "2379:10 3/3 +0", "farms of before")
