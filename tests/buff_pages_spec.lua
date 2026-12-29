@@ -99,8 +99,9 @@ for _, theme in ipairs({ "modern", "forever" }) do
         C.press("En voir 2 de plus"); same(ids(), "1 2 5 6 7 3 4"); assert(has("En voir moins") and not has("En voir 2 de plus")); same(short - y(ns.L("Best finds here")), -76); C.wait(1)
         ns.State.set("page", "all"); dungeon(); same(ids(), "1 2 5 6 7 3 4", "it stays open"); C.wait(1)
         -- A farm slides under the mouse: the second click of a double click opens nothing
-        local function farmLine() local at; C.each(function(w) if w.show and w.click and C.box(w)[3] == ns.Blocks.WIDTH and C.box(w)[4] == 18 then at = at or w end end, MurgoldWindow); return at end
-        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); farmLine().click(); same(ns.State.page, "places", "a double click"); C.wait(1); farmLine().click(); same(ns.State.page, "all", "a click")
+        local function line(high) local at; C.each(function(w) if w.show and w.click and C.box(w)[3] == ns.Blocks.WIDTH and C.box(w)[4] == high then at = at or w end end, MurgoldWindow); return at end
+        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); line(18).click(); line(22).click(); same(ns.State.page, "places", "a double click"); C.wait(1); line(18).click(); same(ns.State.page, "all", "a click")
+        dungeon(); line(22).click(); same(ns.State.page, "mobs", "a click on who gave the gold")
         ns.State.whole = "elsewhere"; dungeon(); same(ids(), "1 2 5 3 4", "open for one dungeon only"); ns.State.whole = nil
         for i = 4, 6 do list[i].buffs = { list[i].buffs[1] } end; dungeon(); same(ids(), "1 2 5 3 4"); assert(not has("En voir .*"), "5 need no button"); farms = kept; dungeon()
     end
