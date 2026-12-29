@@ -147,6 +147,12 @@ rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert
 rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not farmBar_:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
 -- The interface hidden during the fade: it does not stay
 C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C.wait(.1); assert(not mini():IsShown()); C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown() and mini().tip.clamped)
+-- A farm that starts while the interface is hidden: the widget is not over its bar when the interface is back
+do
+    local parent, seen = mini(), true; local visible = parent.IsVisible; parent.IsVisible = function(self) return seen and visible(self) end
+    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true
+    C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown())
+end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
 mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop farm"); C.wait(1)
 -- A place that is damaged

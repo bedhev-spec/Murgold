@@ -150,7 +150,7 @@ function MiniBar.refresh()
     if not session then
         if not bar then return end
         if not bar.here then
-            if bar:IsShown() and not bar.departure:IsPlaying() then bar:Hide() end -- its fade was cut, as by hiding the interface
+            if bar:IsShown() and not (bar:IsVisible() and bar.departure:IsPlaying()) then bar:Hide() end -- its fade was cut, or began while the interface was hidden
             return
         end
         bar.here = false
