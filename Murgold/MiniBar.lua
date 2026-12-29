@@ -118,27 +118,29 @@ local function rateChanged(session)
     bar.hourly, bar.step = hourly, step
     return true
 end
--- All the slots of the bags that take anything: a quiver or a bag for herbs does not count.
+-- All the slots of the bags that take anything: a quiver or a bag for herbs does not count. 0 when the game hides one of them.
 local function slots()
     local all = 0
     for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do
-        local _, family = C_Container.GetContainerNumFreeSlots(bag)
-        if plain(family) == 0 then all = all + (plain(C_Container.GetContainerNumSlots(bag)) or 0) end
+        local family, count = plain((select(2, C_Container.GetContainerNumFreeSlots(bag)))), plain(C_Container.GetContainerNumSlots(bag))
+        if not count or count > 0 and not family then return 0 end
+        if family == 0 then all = all + count end
     end
     return all
 end
 local function bagsChanged()
     local ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end)
     if not ok or not MurgoldDB.miniBags then free = nil end -- without this number the rest of the bar is still there
-    if bar.slots == free then return false end
+    local known, all = pcall(slots) -- their sizes may come later than the number, after a login
+    if not known then all = 0 end
+    if bar.slots == free and bar.all == all then return false end
     bar.bag:SetShown(free ~= nil)
     bar.free:SetShown(free ~= nil)
     if free then
         bar.free:SetText(tostring(free))
-        local known, all = pcall(slots)
-        bar.free:SetTextColor(unpack(Skin.color[known and all > 0 and Armor.tint(free * 100 / all) or "muted"]))
+        bar.free:SetTextColor(unpack(Skin.color[all > 0 and Armor.tint(free * 100 / all) or "muted"]))
     end
-    bar.slots = free
+    bar.slots, bar.all = free, all
     return true
 end
 
