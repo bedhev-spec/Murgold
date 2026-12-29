@@ -82,13 +82,39 @@ for _, theme in ipairs({ "modern", "forever" }) do
     same(hover(areas()[1]), "[spell 1] | Or par heure avec : " .. money(45000) .. "\nSans : " .. money(36000 / 3120 * 3600) .. "\nUn simple indice : ton niveau et ton\néquipement changent aussi avec le temps.")
     farms[2].buffs[2] = { id = 5, t = 2880 }; dungeon(); assert(has("2 autres buffs : il faut 3 farms avec et 3 sans%."))
     farms[1].buffs[3], farms[2].buffs[2] = nil, nil; dungeon(); assert(has(TITLE) and not has(".*autres? buffs? :.*"), "none waits")
+    local tx, ty = C.find(TITLE, 1, MurgoldWindow); C.move(tx, ty); assert(T.tooltip():find("^Le jeu cache tes buffs en combat")); C.move(1, 1)
+    -- A consumable with a short buff: its own name, picture and tooltip, and what "with" means
+    do
+        local kept, list = farms, {}
+        for i = 1, 6 do list[i] = ran(i < 4 and 2880 or 3120, {}, { items = { { link = T.link(250941, "Potion de frénésie", "1eff00"), vendor = 1 } }, used = i < 4 and { 60, 1 } or {} }) end
+        farms = list; dungeon(); assert(has(TITLE) and has("Potion de frénésie") and has("48 min avec %(3%) · 52 min sans %(3%)")); color("4 min plus rapide", "up"); assert(pictured(350941))
+        local line; C.each(function(w) if w.show and w.link and tostring(w.link):find("item:250941") and C.box(w)[4] == 37 then line = w end end, MurgoldWindow)
+        assert(hover(line):find("^%[Potion de frénésie%] | Avec : utilisé au moins une fois, même juste avant le farm%.\nOr par heure avec : "), hover(line)); farms = kept; dungeon()
+    end
+    -- More than 5: those with the least difference wait behind "Show more", the order stays
+    do
+        local kept, list = farms, {}
+        for i = 1, 9 do list[i] = ran(i < 4 and 2880 or i < 7 and 3000 or 3120, i < 4 and { 1, 2 } or i < 7 and { 5, 6, 7 } or { 3, 4 }) end
+        farms = list; dungeon(); same(ids(), "1 2 5 3 4"); assert(has("En voir 2 de plus") and not has("En voir moins")); local short = y(ns.L("Best finds here"))
+        C.press("En voir 2 de plus"); same(ids(), "1 2 5 6 7 3 4"); assert(has("En voir moins") and not has("En voir 2 de plus")); same(short - y(ns.L("Best finds here")), -76); C.wait(1)
+        ns.State.set("page", "all"); dungeon(); same(ids(), "1 2 5 6 7 3 4", "it stays open"); C.wait(1)
+        -- A farm slides under the mouse: the second click of a double click opens nothing
+        local function line(high) local at; C.each(function(w) if w.show and w.click and C.box(w)[3] == ns.Blocks.WIDTH and C.box(w)[4] == high then at = at or w end end, MurgoldWindow); return at end
+        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); C.press("En voir 2 de plus"); same(ids(), "1 2 5 3 4", "a double click does not open it again"); line(18).click(); line(22).click(); same(ns.State.page, "places", "a double click"); C.wait(1); line(18).click(); same(ns.State.page, "all", "a click")
+        dungeon(); line(22).click(); same(ns.State.page, "mobs", "a click on who gave the gold")
+        ns.State.whole = "elsewhere"; dungeon(); same(ids(), "1 2 5 3 4", "open for one dungeon only"); ns.State.whole = nil
+        for i = 4, 6 do list[i].buffs = { list[i].buffs[1] } end; dungeon(); same(ids(), "1 2 5 3 4"); assert(not has("En voir .*"), "5 need no button")
+        -- 3 min slower waits before 8 min slower and 12 min faster
+        list = {}; for i = 1, 9 do list[i] = ran(i < 4 and 2400 or i < 7 and 3000 or 3200, i < 4 and { 1, 2, 5 } or i < 7 and { 6 } or { 3, 4 }) end
+        farms = list; dungeon(); same(ids(), "1 2 5 3 4"); C.wait(1); C.press("En voir 1 de plus"); same(ids(), "1 2 5 6 3 4"); assert(has("3 min plus lent")); C.wait(1); ns.State.whole = nil; farms = kept; dungeon()
+    end
     -- A spell that the game does not know, a call that fails, a tooltip that fails: the page is whole
     unknown[1] = true; dungeon(); assert(has("Sort #1") and has("Aura 2") and pictured(134400) and has(ns.L("Best finds here"))); unknown[1] = nil
     broken = true; dungeon(); assert(has("Sort #1") and has("Sort #2") and has(ns.L("Best finds here"))); broken = false; dungeon()
     local link = GameTooltip.SetHyperlink; GameTooltip.SetHyperlink = function() error("no spell") end
     assert(hover(areas()[1]):find("^Or par heure avec : ")); GameTooltip.SetHyperlink = link
     -- The setting, from its card: the section goes, and comes back
-    ns.State.set("page", "opts"); C.press("Noter mes buffs pendant un farm"); dungeon(); assert(not has(TITLE) and ids() == "" and has(ns.L("Best finds here")))
+    ns.State.set("page", "opts"); C.press("Noter mes buffs et consommables pendant un farm"); dungeon(); assert(not has(TITLE) and ids() == "" and has(ns.L("Best finds here")))
     MurgoldDB.noBuffs = nil; dungeon(); assert(has(TITLE))
     -- Nothing to compare: no section
     runs({ farms[1], farms[2], farms[4] }); ns.State.set("place", ns.Run.spot(farms[1])); ns.Window.draw(); assert(not has(TITLE) and ids() == "" and not has("Durée habituelle"))

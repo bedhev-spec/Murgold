@@ -137,10 +137,11 @@ function Detail.draw()
     head:draw(words)
     local from, low = top - 1, top + 76 -- of the frame; where the picture ends, here for amounts that raise an error
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
+    sums.frame:SetWidth(WIDTH - 2 * inset)
     sums.frame:SetShown(not loot)
     if not loot then
         Skin.try(sums.draw, sums, function(c)
-            low = figures(c, framed and top + 5 or top) + 6
+            low = figures(c, framed and top + 5 or top, WIDTH - 2 * inset) + 6
             if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end
         end)
         top = low + 6

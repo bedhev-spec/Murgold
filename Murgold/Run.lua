@@ -13,10 +13,10 @@ Run.RECENT = 20 -- the farms that make the usual gold of a place
 function Run.new(who, guid, start, kind, place, instance, level)
     return { rules = 1, who = who, guid = guid, start = start, seconds = 0, kind = kind, place = place, instance = instance,
         clock = { 0, start }, party = {}, repair = 0, level = level, deaths = 0,
-        zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {} }
+        zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {}, used = {} }
 end
 
-local INSIDE = { items = "table", from = "table", boss = "table", path = "table", clock = "number" } -- what each list holds
+local INSIDE = { items = "table", from = "table", boss = "table", path = "table", clock = "number", used = "number" } -- what each list holds
 -- A farm in progress from a damaged save: a part that is gone or of another type is made new, else the farm cannot be stopped.
 function Run.mend(run, guid, now)
     local new = Run.new(nil, guid, now, "world", "")
@@ -25,8 +25,9 @@ function Run.mend(run, guid, now)
         for _, one in ipairs(INSIDE[key] and run[key] or {}) do if type(one) ~= INSIDE[key] then return true end end
     end
     -- They point to each other. The totals read them all, and are kept for the bar.
-    if bad("items") or bad("from") or bad("ev") or not pcall(Run.totals, run) then run.items, run.from, run.ev = nil, nil, nil end
+    if bad("items") or bad("from") or bad("ev") or not pcall(Run.totals, run) then run.items, run.from, run.ev, run.used = nil, nil, nil, nil end
     if bad("deaths") then run.deaths, new.deaths = nil, nil end -- none in an older farm
+    if bad("used") then run.used, new.used = nil, nil end -- the same
     for key, value in pairs(new) do if bad(key) then run[key] = value end end
     if not (run.seconds >= 0 and run.seconds < math.huge) then run.seconds = 0 end
     if type(run.who) ~= "string" then run.who = nil end

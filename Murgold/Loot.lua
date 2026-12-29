@@ -45,6 +45,14 @@ function Loot.settle(farm, first)
     return Sources.settle(farm, first)
 end
 
+-- Settles the prices with this item, and reads its own when it is new. over: the farm has ended, who tells its prices stays.
+function Loot.learn(farm, index, over)
+    local this = farm.items[index]
+    if this.vendor then return end
+    local all = not over and Loot.settle(farm, index)
+    Loot.price(farm, function(one) return all or one == this end)
+end
+
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
     local seen, twins = #pending, {}
@@ -203,10 +211,8 @@ local function onLoot(text)
             if key == "bag" then return end
             item = item or Run.item(farm, link)
             local this = farm.items[item]
-            if not this.vendor then
-                local all = not old and Loot.settle(farm, item)
-                Loot.price(farm, function(one) return all or one == this end)
-            end
+            if this.used then this.used, this.vendor = nil, nil end -- only used until now: it is new as loot
+            Loot.learn(farm, item, old)
             return add(key, guid, item, n, old)
         end
     end

@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Run, Path, Loot, Wear, Offers, Buffs = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Wear, ns.Offers, ns.Buffs
+local Read, Run, Path, Loot, Used, Wear, Offers, Buffs = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Used, ns.Wear, ns.Offers, ns.Buffs
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -108,6 +108,7 @@ local function resume(last)
     Recorder.reprice()
     since = GetTime()
     Loot.follow(run, elapsed)
+    pcall(Used.follow, run, elapsed)
     look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset(player)
@@ -159,6 +160,7 @@ function Recorder.start()
     MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
     since = GetTime()
     Loot.follow(run, elapsed)
+    pcall(Used.follow, run, elapsed)
     look()
     Wear.reset(player)
     walk()
@@ -181,6 +183,7 @@ function Recorder.stop()
         Run.changed(done)
     end
     xpcall(Loot.follow, CallErrorHandler) -- of nothing
+    pcall(Used.follow)
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
     if read then done.repair = done.repair + cost end
     if not done.id then return say(L("farm without loot, not kept.")) end

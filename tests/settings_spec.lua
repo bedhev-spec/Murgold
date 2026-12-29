@@ -71,7 +71,7 @@ Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCur
 C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIET) and has(PICTURE))
 
 -- The buffs of a farm: noted unless told not to. The cards scroll, without a bar when they all fit
-local BUFFS = "Noter mes buffs pendant un farm"
+local BUFFS = "Noter mes buffs et consommables pendant un farm"
 local function scrolling() local view = card(BUFFS).parent.parent.parent; for _, kid in ipairs(view.parent.kids) do if kid.template == "MinimalScrollBar" then return view, kid end end end
 open(); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
 local view, bar = scrolling(); same(view.child.h, 598); C.layout(); same(view.range, 94); assert(bar:IsShown()); same(view.offset or 0, 0)

@@ -8,6 +8,8 @@ local WIDTH = Plot.SMALL.width -- of the text, inside the card
 local COLUMN = 181 -- where the second column starts
 local SPACE = 4 -- between an amount and its words: two texts, as they have two fonts
 Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
+-- What the buffs of a farm cannot show, on both pages that have them.
+Blocks.HIDDEN = L("The game hides your buffs in a fight: one that\nstarts and ends in the same fight does not show.\nNor does a buff of less than a minute.")
 
 -- An amount per hour, or a dash and the reason in a tooltip.
 function Blocks.average(gold, text)
@@ -207,7 +209,7 @@ function Blocks.source(c, y, one, share)
     local count = one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil
     if one.rare then count = L("rare") .. (count and " " .. count or "") end
     Blocks.named(c, (one.rare or not one.boss) and one.npc and Read.npcName(one.npc) or one.name or L("Other"), count, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
-    local click = one.npc and function() State.set("mob", one.npc) end
+    local click = one.npc and function() if State.calm() then State.set("mob", one.npc) end end
     local tip = one.boss and #one.items == 0 and L("No loot recorded for this boss.") or nil
     if click or tip then c:area(0, y, WIDTH, 22, click, tip) end
     return y + 24

@@ -12,11 +12,12 @@ function GetUnitName() return ME end
 local FRENCH = { ["En moyenne %d%d%dg .*"] = true, ["En groupe · %d h %d+ d'habitude · trop peu de farms"] = true, ["vendeur .* l'unité, mieux qu'à l'HV %(.*%)"] = true }
 local function old(language, text) if language == "frFR" then for one in pairs(FRENCH) do if text:find("^" .. one .. "$") then return true end end end end
 local LONG = "Monastère écarlate, Grand Inquisiteur Blanche-Crinière" -- cut on purpose, so that its totals have their room
+local POTION = "Potion d'explosion de sorts supérieure" -- the longest consumable: cut beside the answer on a dungeon, its tooltip has the whole name
 local wrong, known = {}, {}
 local function told(where, why, by, text)
     text = text:gsub("\n", " / ")
     local key = where:match("^%S+ %S+") .. why .. text:gsub("%d+", "0") -- once for each text, whatever its amount
-    if not (why == "cut" and text == LONG) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
+    if not (why == "cut" and (text == LONG or text == POTION and where:find("dungeon, buffs", 1, true))) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
         known[key] = true
         wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
     end
@@ -86,7 +87,7 @@ local function bands(where)
 end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
-    local groups, order, areas = {}, {}, {}
+    local groups, order, areas, counts = {}, {}, {}, {}
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -98,6 +99,7 @@ local function look(where, frame)
         if w.kind == "Button" and w.show then areas[#areas + 1] = w end -- of a canvas
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
         local text, b, up = C.plain(w.text), C.box(w), w.parent
+        if w.outlined then counts[#counts + 1] = { b = b, parent = up, text = text } return end -- on a picture, on purpose
         dots(where, text)
         local wide = C.wide(w)
         if w.w and w.w > 0 and wide > w.w + .5 then told(where, "cut", wide - w.w, text) end
@@ -110,6 +112,14 @@ local function look(where, frame)
         -- A button with one text, as a whole, against the texts and buttons beside it
         if alone then add(up, p, text) end
     end, frame)
+    for _, one in ipairs(counts) do -- whole on its own picture
+        local inside = 0
+        for _, icon in ipairs(groups[one.parent] or {}) do
+            local a, b = icon.b, one.b
+            if icon.text == "an icon" and b[1] >= a[1] and b[1] + b[3] <= a[1] + a[3] + 1 and b[2] >= a[2] - 1 and b[2] + b[4] <= a[2] + a[4] + 1 then inside = inside + 1 end
+        end
+        if inside ~= 1 then told(where, "a count off its picture", inside, one.text) end
+    end
     for _, list in ipairs(order) do
         table.sort(list, function(x, y) return x.b[1] < y.b[1] end)
         for i, one in ipairs(list) do
@@ -119,6 +129,7 @@ local function look(where, frame)
                 local icons = (one.text == "an icon" and 1 or 0) + (two.text == "an icon" and 1 or 0)
                 local least = two.text == "a checkbox" and 8 or (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
                 local down = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2])
+                if icons == 2 and gap < -1.01 and down > 1.01 then told(where, "two pictures over each other", gap, one.text) end -- side by side they may share an edge
                 if icons < 2 and gap < least - .01 and down > math.min(a[4], b[4]) * .4 then told(where, "over", gap, one.text .. " | " .. two.text) end
             end
         end
@@ -228,14 +239,34 @@ local function tour(language, theme)
             if i < 3 then buffs[#buffs + 1] = { id = 3 + i, t = 7500 } end
             list[i] = keep(80 + i, 60 - i, { buffs = buffs, boss = {} })
             list[i].seconds = slow and 7800 or 7200
+            -- and three consumables with a short buff, one with the longest name
+            list[i].items = { unpack(big) }; for n, item in ipairs({ 250935, 2459, 13457 }) do list[i].items[7 + n] = { link = T.link(item, POTION, "1eff00"), vendor = 10, ah = 234567 } end
+            list[i].used = slow and {} or { 60, 8, 120, 8, 500, 9, 600, 10 }
         end
         MurgoldDB.runs = list; ns.Run.changed({}); press("Dungeons"); ns.State.set("place", ns.Run.spot(list[1]))
-        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); see("dungeon, buffs")
+        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and not C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); see("dungeon, buffs, short"); C.press(L("Show %1 more", 1)); assert(C.find(POTION, 3) and C.find(L("no difference")), tag .. "three consumables, and the least"); see("dungeon, buffs"); C.wait(1); press("Show less"); C.wait(1)
+        ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, short buffs")
         list[1].buffs = twelve; ns.Run.changed({}); ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, 12 buffs")
         local pictures, words = {}, select(3, C.find(L("Buffs")))
         C.each(function(w) if w.show and tostring(w.link):find("^spell:") then pictures[#pictures + 1] = C.box(w) end end, MurgoldWindow)
         local frame = C.box(words.parent)
         assert(#pictures == 12, tag .. "12 pictures"); for _, b in ipairs(pictures) do assert(b[1] + b[3] <= frame[1] + frame[3], tag .. "the pictures of the buffs are wider than the card") end
+        -- With consumables under them: more than fit, three digits on each, the widest amounts; one alone; and nothing at the auction house
+        local items = { unpack(big) }; list[1].items = items
+        local function uses(kinds, times, ah)
+            local all = {}
+            for i = 1, kinds do
+                items[7 + i] = { link = T.link(50 + i, "Potion de soins supérieure", "1eff00"), vendor = 10, ah = ah and ah + i }
+                for _ = 1, times do all[#all + 1], all[#all + 2] = 60, 7 + i end
+            end
+            list[1].used = all; ns.Run.changed(list[1]); ns.Window.draw()
+        end
+        for _, case in ipairs({ { 14, 123, 234567 }, { 9, 12, 1234 }, { 1, 1, 5 }, { 14, 2 }, { 3, 2 } }) do
+            uses(unpack(case)); see("farm, " .. case[1] .. " consumables")
+            local label, amount, edge = select(3, C.find((L("Consu."):gsub("%.", "%%.")))), select(3, C.find(L("worth"))), 0
+            C.each(function(w) if w.show and w.link and tostring(w.link):find("|h%[Potion") and C.box(w)[2] < C.box(label)[2] + 20 then local b = C.box(w); edge = math.max(edge, b[1] + b[3]); assert(b[1] >= C.box(label)[1] + C.box(label)[3] + 3, tag .. "a picture over its name") end end, MurgoldWindow)
+            assert(edge > 0 and edge + 8 <= C.box(amount)[1], tag .. "the consumables reach their amount")
+        end
         MurgoldDB.runs = runs; ns.Run.changed({}); ns.State.farm(runs[1])
     end
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")

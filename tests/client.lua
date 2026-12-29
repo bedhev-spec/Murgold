@@ -211,8 +211,9 @@ function W:CreateLine(name, layer) assert(not name); return new("Line", self, la
 function W:CreateFontString(name, layer, font)
     assert(not name)
     local w = new("FontString", self, layer or "OVERLAY")
-    assert(font == "GameFontNormal" or font == "NumberFont_Shadow_Med", font)
+    assert(font == "GameFontNormal" or font == "NumberFont_Shadow_Med" or font == "NumberFontNormalSmall", font)
     w.number, w.font, w.text = font ~= "GameFontNormal", 12, ""
+    w.outlined = font == "NumberFontNormalSmall" -- the counts on the pictures of the bags
     return w
 end
 function W:RegisterEvent(name) self.events[name] = true end
