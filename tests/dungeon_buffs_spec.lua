@@ -69,9 +69,12 @@ local BEFORE = { buffs = { { id = 2379, t = 900 } } }
 runs(drank(3, 2400, 2459), drank(3, 3000, BEFORE)); same(text(), "none", "all six had it"); runs(drank(2, 2400, 2459), drank(1, 2400, BEFORE), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "with")
 -- Used and seen for the whole farm: one line, not two
 runs(drank(3, 2400, 2459, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "once"); assert(of()[1].item)
--- Nobody used it in a farm: compared as any buff, by its time; farms of before too, that have no list of uses
-runs(drank(3, 2400, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "2379:10 3/3 +0"); same(of()[1].item, nil)
-runs(times(3, 2400, { 2379 }), times(3, 3000, {})); same(text(), "2379:10 3/3 +0", "farms of before")
+-- Nobody used it in a farm, only before: the spell has a name too. A farm without a list of uses says nothing about a short buff
+runs(drank(3, 2400, BEFORE), drank(3, 3000)); same(text(), "2379:10 3/3 +0"); same(of()[1].item, nil)
+runs(times(3, 2400, { 2379 }), times(3, 3000, {})); same(text(), "none", "nobody looked at the uses")
+-- A full list of buffs may miss a short one taken before the start: such a farm is not "without", but "with" when it was used
+local FULL = { buffs = {} }; for i = 1, 12 do FULL.buffs[i] = { id = 100 + i, t = 1 } end
+runs(drank(3, 2400, 2459), drank(3, 3000, FULL)); same(of(), nil, "nothing is known of three"); runs(drank(3, 2400, 2459, FULL), drank(3, 3000)); same(of()[1].id, 2379); same(#of(), 1)
 -- Farms that have no list of buffs all the same
 runs(drank(3, 2400, 2459, { buffs = false }), drank(3, 3000, { buffs = false })); same(text(), "2379:10 3/3 +0")
 MurgoldDB.noBuffs = true; same(of(), nil); MurgoldDB.noBuffs = nil

@@ -61,24 +61,29 @@ local function minutes(seconds) return math.floor(seconds / 60 + .5) end -- as T
 
 local compared = Farms.kept(function(key)
     local dungeon, looked, ids = all()[key], {}, {}
-    local watched, items = {}, {} -- the same for consumables with a short buff, by its spell: one use is enough, as nobody has it for half of a farm
+    local watched, shorts, items = {}, {}, {} -- the same for short buffs of consumables: one use is enough, as nobody has it for half of a farm. items: the consumable, when one was used
     for i = 1, dungeon and math.min(#dungeon.counted, Run.RECENT) or 0 do
         local run = dungeon.counted[i]
         local list = Buffs.read(run)
         if list then
             local time, shortest = {}, math.huge
-            for _, one in ipairs(list) do time[one.id], ids[one.id], shortest = one.t, true, math.min(shortest, one.t) end
+            for _, one in ipairs(list) do
+                if not Boosts.seconds(one.id) then ids[one.id] = true end
+                time[one.id], shortest = one.t, math.min(shortest, one.t)
+            end
             -- A full list was cut: when its shortest buff was there half of the farm, one that is missing may have been too.
             looked[#looked + 1] = { run = run, time = time, cut = #list >= Buffs.MOST and shortest >= run.seconds / 2 }
         end
         local used = Used.list(run)
         if used then
             local spells = {}
-            for _, one in ipairs(list or {}) do spells[one.id] = true end -- used just before the start
-            for _, one in ipairs(used) do
-                if one.spell then spells[one.spell], items[one.spell] = true, items[one.spell] or one.item end
+            for _, one in ipairs(list or {}) do -- also one that was used just before the start
+                if Boosts.seconds(one.id) then spells[one.id], shorts[one.id] = true, true end
             end
-            watched[#watched + 1] = { run = run, spells = spells }
+            for _, one in ipairs(used) do
+                if one.spell then spells[one.spell], shorts[one.spell], items[one.spell] = true, true, items[one.spell] or one.item end
+            end
+            watched[#watched + 1] = { run = run, spells = spells, cut = list and #list >= Buffs.MOST } -- a full list may miss one
         end
     end
     local out, more = {}, 0
@@ -94,20 +99,19 @@ local compared = Farms.kept(function(key)
     end
     for id in pairs(ids) do
         local with, without = {}, {}
-        for _, one in ipairs(items[id] and {} or looked) do -- each once: by its use when that is known
+        for _, one in ipairs(looked) do
             local t = one.time[id]
             if t and t >= one.run.seconds / 2 then with[#with + 1] = one.run
             elseif not one.cut then without[#without + 1] = one.run end
         end
         judge(id, with, without)
     end
-    for spell, item in pairs(items) do
+    for spell in pairs(shorts) do
         local with, without = {}, {}
         for _, one in ipairs(watched) do
-            local side = one.spells[spell] and with or without
-            side[#side + 1] = one.run
+            if one.spells[spell] then with[#with + 1] = one.run elseif not one.cut then without[#without + 1] = one.run end
         end
-        judge(spell, with, without, item)
+        judge(spell, with, without, items[spell])
     end
     if #out == 0 then return end
     table.sort(out, function(a, b)
