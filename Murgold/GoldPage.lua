@@ -61,7 +61,7 @@ local function statement(c, of, known)
     local now = c:number(known and money(of.close) or "—", x + 64, y + 42, 28, "text")
     c:text(L("Result"), x + CARD - 14, y + 17, 13, "caption", "RIGHT")
     local result = c:number(known and signed(net) or "—", x + CARD - 14, y + 42, 18, known and (net < 0 and "down" or "up") or "text", "RIGHT")
-    if now:GetStringWidth() + result:GetStringWidth() + 14 > CARD - 78 then Skin.dress(now, 24, "text") end -- two amounts of six digits
+    if now:GetStringWidth() + result:GetStringWidth() + 14 > CARD - 78 then Skin.dress(now, 26, "text") end -- two amounts of six digits; a size of Modern.fonts
 end
 
 -- One side of the reasons. rows: as in Purse.rows. top: the largest amount of both sides, so a longer bar is always more gold. step: of a row.

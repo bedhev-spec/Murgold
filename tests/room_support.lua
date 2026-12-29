@@ -346,6 +346,11 @@ local function rich(language, theme)
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar")
     run.repair = MOST; C.press("Stop farm"); C.wait(1); see("result"); assert(not C.reported[1], C.reported[1])
+    for used in pairs(C.fonts) do -- a size that was not drawn at login may stay blank in the client
+        local file, size = used:match("^(.*) (%d+)$"); local known = not ns.Skin.art.fonts[file]
+        for _, one in ipairs(ns.Skin.art.fonts[file] or {}) do known = known or one == tonumber(size) end
+        assert(known, tag .. used .. " is not drawn at login")
+    end
 end
 -- One spec for each language and look: they are the slowest, so they run side by side.
 -- most: only the largest amounts.
