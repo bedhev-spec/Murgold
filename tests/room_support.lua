@@ -377,6 +377,16 @@ local function rich(language, theme)
             assert(C.find(gold .. "g.*", 1, MurgoldWindow), gold); look(tag .. "compare " .. copper); press("See the chances"); assert(C.find(gold .. "g %d%ds", 1, MurgoldWindow), gold); look(tag .. "chances " .. copper); press("Back"); C.wait(1); ns.State.set("tab", "sum")
         end
     end
+    -- Some hundred gold: the cells give way before the silver goes, or two sales would look the same
+    MurgoldDB.runs[7] = farm(7, "Uldaman", "dungeon", 1, 3600, { who = ME, enchanter = true, ev = { 60, 1, 1, 1 }, items = { { link = T.link(31, "Heaume", "0070dd"), vendor = 3001000, ah = 3167000, de = { 50, 1, 901, 2105300, 50, 1, 902, 4505300 } } } })
+    ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.set("tab", "compare"); assert(C.find("~200g %d%ds .*g %d%ds", 1, MurgoldWindow), tag .. "no silver"); look(tag .. "compare, silver"); ns.State.set("tab", "sum")
+    -- Without the name of a boss over them, the last amounts of the large graph are at the end of their lines
+    MurgoldDB.runs[7] = farm(7, "Tanaris", "world", 1, 3600, { who = ME, ev = { 60, 1, 0, 12000 } }); ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.grow()
+    for i, name in ipairs({ "AH", "Vendor" }) do
+        local there; C.each(function(w) if w.kind == "FontString" and w.text == L(name) then local b, f = C.box(w), C.box(w.parent); there = there or math.abs(b[2] + b[4] / 2 - f[2] - plot.y(12000) + 9 + (2 - i) * 34) < .01 end end)
+        assert(there, tag .. name .. " is not at the end of its line")
+    end
+    ns.State.grow(); C.wait(1)
     MurgoldDB.runs[7] = nil; ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar")
