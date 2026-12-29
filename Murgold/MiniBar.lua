@@ -1,15 +1,15 @@
 -- The small bar of the session, while no farm is recorded: a record button, the gold since the login, its gold per hour, the armor and the free bag slots.
--- The farm bar takes its place during a farm. Off on the page of the settings: MurgoldDB.noMini.
+-- The farm bar takes its place during a farm. On the page of the settings: MurgoldDB.noMini hides it, noMiniArmor and noMiniBags a part of it.
 local _, ns = ...
-local plain, Skin, Controls, Armor, Recorder, Purse, Sessions, Run, Text, Prices, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Armor, ns.Recorder, ns.Purse, ns.Sessions, ns.Run, ns.Text, ns.Prices, ns.L
+local plain, Skin, Controls, Slot, Armor, SessionTip, Recorder, Purse, Run, Prices, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.SessionTip, ns.Recorder, ns.Purse, ns.Run, ns.Prices, ns.L
 local MiniBar = {}
 ns.MiniBar = MiniBar
 
-local EDGE, GAP, SIZE = 12, 14, 15 -- at both ends, between two parts, of the texts
+local EDGE, GAP, SIZE = 9, 14, 15 -- before the record button, that is where the light of the farm bar is; between two parts and at the end; of the texts
 local MUCH = 10000000 -- copper: from 1000g the silver is left out, the tooltip has it
 local CALM = 10 -- seconds between two looks at the gold per hour: it changes with every second
 local FULL = 5 -- under this many free slots the number is orange
-local bar -- made when it is first wanted; false after an error
+local bar -- made when it is first wanted; false after an error. bar.here: shown, and not on its way out
 
 local function short(copper) return copper >= MUCH and Prices.gold(copper) or Prices.money(copper) end
 local function sign(copper) return copper < 0 and "-" or copper > 0 and "+" or "" end
@@ -19,26 +19,6 @@ local function wanted()
     return not MurgoldDB.noMini and not Recorder.current() and not ns.Result.due() and not ns.Entry.asking() and Purse.current() or nil
 end
 
-local function tell(tip)
-    local session = Purse.current()
-    if not session then return false end
-    local earned, spent = Purse.totals(session)
-    local name, amount = Skin.color.muted, Skin.color.text
-    local function row(text, value) tip:AddDoubleLine(text, value, name[1], name[2], name[3], amount[1], amount[2], amount[3]) end
-    tip:SetText(L("Your session"))
-    row(L("Since login"), Text.duration(Purse.length(session)))
-    row(L("Earned"), Prices.money(Purse.sum(earned)))
-    row(L("Spent"), Prices.money(Purse.sum(spent)))
-    row(L("Per hour"), bar.hourly and Prices.money(bar.hourly) or "—") -- the one of the bar, not a newer one
-    tip:AddLine(" ")
-    local farms, worth = Sessions.farming()
-    if farms > 0 then -- an estimate: never added to the gold above
-        row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth))
-        tip:AddLine(" ")
-    end
-    tip:AddLine(L("Per hour: quests, coin, vendor and AH sales.\nTime in town counts. Mail and trades do not."), unpack(Skin.color.tip))
-end
-
 local function line()
     local one = Skin.fill(bar:CreateTexture(nil, "ARTWORK"), "line")
     one:SetSize(1, 16)
@@ -46,15 +26,16 @@ local function line()
 end
 
 local function build()
-    bar:SetHeight(36)
+    bar:SetHeight(Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "mini")
-    bar.again = Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
+    Slot.hold(bar)
+    Slot.handle(bar)
 
     local rec = CreateFrame("Button", nil, bar)
     rec:SetSize(28, 28)
     rec:SetPoint("CENTER", bar, "LEFT", EDGE + 8, 0)
-    Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 }, rec) -- a click starts a farm, a drag moves the bar
+    Slot.handle(rec) -- a click starts a farm, a drag moves the bar
     local glow = rec:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints(rec)
     Skin.fill(glow, "record", .18)
@@ -75,18 +56,24 @@ local function build()
     rec:SetScript("OnClick", function()
         if dragged then return end
         Recorder.start()
-        ns.Bar.refresh()
         MiniBar.refresh()
     end)
 
     bar.first, bar.second = line(), line()
     bar.gold, bar.rate = Skin.number(bar, SIZE, "text"), Skin.number(bar, SIZE, "muted")
     bar.armor = Armor.new(bar, SIZE, 16)
+    Slot.handle(bar.armor)
     bar.bag = bar:CreateTexture(nil, "ARTWORK")
     bar.bag:SetAtlas("gamepad-radialgamemenu-icon-main-bags")
     bar.bag:SetSize(20, 20)
     bar.free = Skin.number(bar, SIZE, "muted")
-    bar.about = Controls.tip(bar, tell)
+    bar.tip = SessionTip.new(bar)
+    bar:HookScript("OnEnter", function()
+        bar.tip.tell(bar.session, bar.hourly)
+        bar.tip:Show()
+    end)
+    bar:HookScript("OnLeave", function() bar.tip:Hide() end)
+    bar:HookScript("OnHide", function() bar.tip:Hide() end)
 end
 
 -- One part after the other, and the bar as wide as they are.
@@ -108,6 +95,7 @@ local function fit()
         put(bar.free, bar.free:GetStringWidth(), 5)
     end
     bar:SetWidth(x + GAP)
+    Slot.room(x + GAP)
 end
 
 -- What changed since the last look; true when a width did.
@@ -116,6 +104,7 @@ local function goldChanged(session)
     local earned, spent = Purse.totals(session)
     local sum = Purse.sum(earned) - Purse.sum(spent)
     bar.gold:SetText(sign(sum) .. short(math.abs(sum)))
+    bar.gold:SetTextColor(unpack(Skin.color[SessionTip.tint(sum)]))
     bar.session, bar.booked = session, Purse.booked
     return true
 end
@@ -131,7 +120,7 @@ local function rateChanged(session)
 end
 local function bagsChanged()
     local ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end)
-    if not ok then free = nil end -- without this number the rest of the bar is still there
+    if not ok or MurgoldDB.noMiniBags then free = nil end -- without this number the rest of the bar is still there
     if bar.slots == free then return false end
     bar.bag:SetShown(free ~= nil)
     bar.free:SetShown(free ~= nil)
@@ -146,8 +135,12 @@ end
 function MiniBar.refresh()
     local session = wanted()
     if not session then
-        if bar then bar:Hide() end
-        return
+        if not bar or not bar.here then return end
+        bar.here = false
+        bar.tip:Hide()
+        if not Recorder.current() then return bar:Hide() end
+        Skin.leave(bar) -- under the farm bar, that comes in at the same time
+        return ns.Bar.refresh()
     end
     if bar == nil then
         bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
@@ -157,12 +150,14 @@ function MiniBar.refresh()
     end
     if not bar then return end
     local gold, hourly = goldChanged(session), rateChanged(session)
-    local armor, bags = bar.armor.look(), bagsChanged()
+    local armor, bags = bar.armor.look(MurgoldDB.noMiniArmor), bagsChanged()
     if gold or hourly or armor or bags then fit() end
-    if gold or hourly then Controls.retell(bar) end
-    if bar:IsShown() then return end
-    bar.again() -- the farm bar may have been moved since
+    if bar.tip:IsShown() and (gold or hourly or armor or bags) then bar.tip.tell(session, bar.hourly) end
+    if bar.here then return end
+    bar.here = true
+    Slot.room(bar:GetWidth())
     bar:Show()
+    Skin.arrive(bar)
 end
 
-C_Timer.NewTicker(.5, MiniBar.refresh)
+C_Timer.NewTicker(.1, MiniBar.refresh) -- often, so that nothing is missing for long when a farm starts or its result is closed

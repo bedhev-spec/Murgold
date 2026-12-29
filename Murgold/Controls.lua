@@ -11,11 +11,8 @@ function Controls.movable(frame, key, first, handle)
         frame:ClearAllPoints() -- the client may have put a frame with a name where another character left it
         frame:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
-    local function again()
-        if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
-        if not MurgoldDB[key] then put(first) end
-    end
-    again()
+    if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
+    if not MurgoldDB[key] then put(first) end
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     handle:EnableMouse(true)
@@ -33,8 +30,7 @@ function Controls.movable(frame, key, first, handle)
         frame:StartMoving()
     end)
     handle:SetScript("OnDragStop", drop)
-    handle:SetScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
-    return again
+    handle:HookScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
 end
 
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.

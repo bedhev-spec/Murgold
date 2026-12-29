@@ -1,7 +1,7 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop, and the gold per hour of the farms since the login. Below it, the graph when the player opened it
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
-local Read, Skin, Controls, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Read, Skin, Controls, Slot, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Sessions, Sources, Blocks, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Offers, ns.L
 local Bar = {}
 ns.Bar = Bar
@@ -28,10 +28,12 @@ end
 
 local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    bar:SetSize(WIDTH, 42)
+    bar:SetSize(WIDTH, Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
-    bar.again = Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
+    Slot.hold(bar)
+    Slot.handle(bar)
+    bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
         bar.mark = Skin.mark(bar)
@@ -87,6 +89,7 @@ local function build()
     -- Last: an error here must not keep the parts above away.
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
+    Slot.handle(bar.armor)
 end
 
 function Bar.refresh()
@@ -96,8 +99,12 @@ function Bar.refresh()
         if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
         return
     end
-    if not bar then build() elseif not bar:IsShown() then bar.again() end -- the small bar may have been moved since
-    bar:Show() -- with its Stop button, before anything that can fail
+    if not bar then build() end
+    if not bar:IsShown() then
+        bar:Show() -- with its Stop button, before anything that can fail
+        Slot.room(WIDTH)
+        Skin.try(Skin.arrive, bar)
+    end
     if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))

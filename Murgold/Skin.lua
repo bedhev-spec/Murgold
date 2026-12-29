@@ -143,8 +143,22 @@ function Skin.arrive(frame)
         fade:SetToAlpha(1)
         fade:SetDuration(.2)
     end
+    if frame.departure then frame.departure:Stop() end
     frame.arrival:Stop()
     frame.arrival:Play()
+end
+-- The other way: it fades out, then hides.
+function Skin.leave(frame)
+    if not frame.departure then
+        frame.departure = frame:CreateAnimationGroup()
+        local fade = frame.departure:CreateAnimation("Alpha")
+        fade:SetFromAlpha(1)
+        fade:SetToAlpha(0)
+        fade:SetDuration(.2)
+        frame.departure:SetScript("OnFinished", function() frame:Hide() end)
+    end
+    if frame.arrival then frame.arrival:Stop() end
+    frame.departure:Play()
 end
 
 -- A frame comes up from below, or goes down and hides, as it fades. The caller draws the state it ends in.

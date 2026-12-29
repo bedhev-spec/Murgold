@@ -10,7 +10,7 @@ function issecretvalue(v) return hidden[v] == true end
 CallErrorHandler = error
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -49,6 +49,7 @@ local function widget(parent)
     function w:CreateAnimationGroup() self.blink = widget(); return self.blink end
     function w:CreateAnimation() return widget() end
     function w:Play() self.playing = true end
+    function w:Stop() self.playing = false end
     function w:IsPlaying() return self.playing or false end
     function w:IsVisible() return self.shown and (not parent or parent:IsVisible()) end
     return setmetatable(w, { __index = quiet })
@@ -95,7 +96,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
@@ -135,7 +136,7 @@ fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
 click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
 
 -- Record at the door, then a dungeon whose last boss is known
-rec(); assert(bar().shown); same(#UIParent.kids, 1, "one bar for all farms"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
+rec(); assert(bar().shown); same(#UIParent.kids, 2, "one bar for all farms, and its place"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.")
@@ -245,9 +246,10 @@ world.kind, world.name, world.id = "party", "Gnomeregan", 90; fire("PLAYER_ENTER
 click("Stop farm"); same(active(), nil)
 
 -- Moved, then a /reload: the bar comes back where it was; also when the farm stops in the middle of a drag
-rec(); same(bar().point[1], "TOP"); bar().scripts.OnDragStart(); bar().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
-fire("PLAYER_LOGOUT"); load_(false); wait(1); same(bar().point[1], "LEFT"); same(bar().point[2], UIParent); same(bar().point[4], 40); same(bar().point[5], 90)
-bar().scripts.OnDragStart(); bar().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
+local function slot() same(bar().point[1], "TOPLEFT"); same(bar().point[3], "TOPLEFT"); return bar().point[2] end
+rec(); same(slot().point[1], "TOP"); bar().scripts.OnDragStart(); slot().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
+fire("PLAYER_LOGOUT"); load_(false); wait(1); same(slot().point[1], "LEFT"); same(slot().point[2], UIParent); same(slot().point[4], 40); same(slot().point[5], 90)
+bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
 world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.kids[2].point[3], -16); same(find(panel, "Stop farm").point[5], 16); mouse = 117; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 118; wait(1); same(panel.point[1], "TOP")

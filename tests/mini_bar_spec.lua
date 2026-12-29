@@ -8,7 +8,17 @@ local function login(real, theme)
     C.reported = {}; T.load(real); ns = T.ns(); C.wait(1)
 end
 local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w end end end
-local function shown() local w = mini(); return w ~= nil and w:IsShown() end
+local function shown() local w = mini(); return w ~= nil and w:IsShown() and w.here == true end
+local function slot() return mini().points.TOPLEFT.rel end
+-- What it tells under the mouse, or nothing: "name = amount | ..."
+local function told()
+    local tip, list = mini().tip, {}
+    if not tip:IsShown() then return end
+    local all = C.texts(tip); same(all[1], "Ta session"); assert(all[2]:find("^Par heure : quêtes"))
+    for i = 3, #all, 2 do list[#list + 1] = all[i] .. " = " .. all[i + 1] end
+    return table.concat(list, " | ")
+end
+local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.move(b[1] + b[3] / 2, b[2] + b[4] / 2), mini()); return told() end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
 local function last(seconds) C.wait(ns.Purse.current().start + seconds - time()) end
@@ -23,19 +33,19 @@ for _, theme in ipairs({ "forever", "modern" }) do
     login(true, theme)
     -- There after the login, without a farm and without a click
     assert(shown()); same(text("gold"), "0c"); same(text("rate"), nil, "too early"); same(text("free"), "31"); assert(not mini().armor:IsShown() and mini().second:IsShown())
-    local b = C.box(mini()); same(b[4], 36); same(b[2], 14); same(b[1] + b[3] / 2, C.box(UIParent)[1] + C.box(UIParent)[3] / 2)
+    local b = C.box(mini()); same(b[4], 42); same(b[2], 14); same(b[1] + 205, C.box(UIParent)[1] + C.box(UIParent)[3] / 2, "where the farm bar begins")
 
     same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .9 or .5, "a little of the game shows through")
 
-    -- The gold as it comes, the rate from 5 minutes on and then every 10 seconds
-    loot(2); same(text("gold"), "+2g 00s"); last(299); same(text("rate"), nil); last(300); same(text("rate"), "24g 00s / h")
-    last(309); same(text("rate"), "24g 00s / h", "calm"); last(600); same(text("rate"), "12g 00s / h"); loot(1); same(text("gold"), "+3g 00s", "at once")
-    -- What has no known reason is in the gold and not in the rate; what is spent lowers the gold alone
-    last(1200); same(text("rate"), "9g 00s / h"); T.change(50000); same(text("gold"), "+8g 00s"); T.change(-100000); same(text("gold"), "-2g 00s"); last(1800); same(text("rate"), "6g 00s / h")
-
-    -- The armor and the bags, with their colours; what the game does not tell has no place
     local color = ns.Skin.color
     local function tint(w, name) for i = 1, 3 do same(w.tint[i], color[name][i], name) end end
+    -- The gold as it comes, the rate from 5 minutes on and then every 10 seconds
+    tint(mini().gold, "text"); loot(2); same(text("gold"), "+2g 00s"); tint(mini().gold, "up"); last(299); same(text("rate"), nil); last(300); same(text("rate"), "24g 00s / h")
+    last(309); same(text("rate"), "24g 00s / h", "calm"); last(600); same(text("rate"), "12g 00s / h"); loot(1); same(text("gold"), "+3g 00s", "at once")
+    -- What has no known reason is in the gold and not in the rate; what is spent lowers the gold alone
+    last(1200); same(text("rate"), "9g 00s / h"); T.change(50000); same(text("gold"), "+8g 00s"); T.change(-100000); same(text("gold"), "-2g 00s"); tint(mini().gold, "down"); last(1800); same(text("rate"), "6g 00s / h")
+
+    -- The armor and the bags, with their colours; what the game does not tell has no place
     world.gear = { [5] = { link(21, "Plastron"), 92, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(mini().armor:IsShown() and has("92 %%")); tint(mini().armor.left, "fit")
     local wide = C.box(mini())[3]; world.gear[5][2] = 34; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); tint(mini().armor.left, "tired"); same(over(mini().armor), "Durabilité de l'équipement |   | La plus basse : Plastron, 34 %")
     tint(mini().free, "muted"); world.free = 5; C.wait(1); tint(mini().free, "muted"); world.free = 4; C.wait(1); same(text("free"), "4"); tint(mini().free, "tired"); assert(C.box(mini())[3] < wide, "as wide as what it says")
@@ -50,19 +60,25 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The tooltip: this session and nothing else
     local OLD = T.farm(1, "Tanaris", "world", 5, 1800); MurgoldDB.runs = { OLD }; ns.Run.changed(OLD)
-    local HEAD, FOOT = "Ta session | Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Par heure = 6g 00s |   | ", "Par heure : quêtes, pièces, ventes au vendeur et à l'HV.\nLe temps en ville compte. Pas le courrier ni les échanges."
-    same(over(mini().gold), HEAD .. FOOT, "a farm of before the login is not in it")
-    local x_, y_ = middle(mini().gold); same(C.move(x_, y_), mini()); loot(1); assert(tooltip():find("Gagné = 9g 00s", 1, true), "with the mouse still there"); C.move(1, 1); loot(1); same(tooltip(), nil, "it does not come back")
+    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil)
+    -- As wide as the bar and just below it; above when there is no room; its last text wraps inside
+    local bar, tip = C.box(mini()), C.box(mini().tip); same(tip[1], bar[1]); same(tip[3], bar[3]); same(tip[2], bar[2] + bar[4] + 4)
+    MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 5 }; local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "BOTTOM", x = 0, y = 5 } }; overGold(); bar, tip = C.box(mini()), C.box(mini().tip); same(tip[2] + tip[4], bar[2] - 4, "above"); slot().points, MurgoldDB.bar = kept, nil
+    overGold(); loot(1); assert(told():find("Gagné = 9g 00s | Dépensé = 10g 00s | Résultat = -1g 00s", 1, true), "with the mouse still there"); world.free = 3; C.wait(1); same(C.box(mini().tip)[3], C.box(mini())[3], "it follows"); world.free = nil; C.move(1, 1); same(told(), nil); loot(1); same(told(), nil, "it does not come back")
 
     -- The record button: gray, red under the mouse; it starts a farm and the farm bar takes the place at once
     local ring; for _, kid in ipairs(record().kids) do if kid.w == 16 then ring = kid end end
     tint(ring, "caption"); same(over(record()), "Start farm | Note ton farm jusqu'à Stop farm."); tint(ring, "record"); C.move(1, 1); tint(ring, "caption")
-    C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop farm") and has("Tanaris")); tint(ring, "caption"); C.wait(60); assert(not shown())
+    C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop farm") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
+    -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
+    C.press("Stop farm"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
+    local farm = select(3, C.find("Stop farm")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[2], before[2]); same(after[4], before[4]); same(light[1], button[1]); same(light[2], button[2])
+    C.wait(.3); assert(not mini():IsShown(), "gone"); C.wait(60)
     -- Stop: the result first, then the small bar again
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
-    C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop farm"))
+    local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop farm") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(over(mini().gold):find("| 1 farm, estimation = ~3g 00s |", 1, true), tooltip()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- A farm without loot has no result
     rec(); assert(not shown()); C.press("Stop farm"); C.wait(1); assert(shown())
     -- The result waits for the window to close, the small bar does not
@@ -80,22 +96,34 @@ login(true); same(MurgoldDB.noMini, nil); ns.open("opts"); assert(T.checked(NAME
 C.wait(60); assert(not shown()); C.escape(); rec(); assert(has("Stop farm") and not shown(), "the farm bar"); C.press("Stop farm"); C.wait(1); assert(not has("Stop farm") and not shown())
 login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never made"); rec(); assert(has("Stop farm")); C.press("Stop farm"); C.wait(1); ns.open("opts"); C.press(NAME); same(MurgoldDB.noMini, nil); assert(shown()); C.escape()
 
+-- Its armor and its bags: each one can go, at once; the farm bar keeps its armor. Without effect, and gray, while the bar is hidden
+world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1)
+local ARMOR, BAGS = "Y afficher l'armure", "Y afficher la place dans les sacs"
+ns.open("opts"); assert(T.checked(ARMOR) and T.checked(BAGS) and mini().armor:IsShown()); C.press(ARMOR); same(MurgoldDB.noMiniArmor, true); assert(not T.checked(ARMOR) and not mini().armor:IsShown() and text("free") == "31")
+C.press(BAGS); same(MurgoldDB.noMiniBags, true); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], math.max(220, C.box(mini())[3]), "its rows need this"); C.move(1, 1)
+world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop farm"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
+ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.noMiniArmor, nil); same(MurgoldDB.noMiniBags, nil); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
+
 -- Dragged from anywhere, the record button too, without a farm. One place for both bars
-local function drag(handle, frame, to) handle.scripts.OnDragStart(handle); frame.moved = to; handle.scripts.OnDragStop(handle) end
+local function drag(handle, to) handle.scripts.OnDragStart(handle); slot().moved = to; handle.scripts.OnDragStop(handle) end
 local function farmBar() return select(3, C.find("Stop farm")).parent.parent end
-local function at(w) local point, _, screen, x, y = w:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
-drag(mini(), mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), mini(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); record().scripts.OnClick(record()); assert(not ns.Recorder.current(), "let go after a drag")
+local function at(w) same(w.points.TOPLEFT.x .. w.points.TOPLEFT.y, "00"); local point, _, screen, x, y = w.points.TOPLEFT.rel:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
+drag(mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); record().scripts.OnClick(record()); assert(not ns.Recorder.current(), "let go after a drag")
 click(record()); assert(ns.Recorder.current(), "the next click"); C.wait(1); C.press("Stop farm"); C.wait(1); assert(shown())
-rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop farm"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")
-drag(mini(), mini(), { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop farm"); C.wait(1)
-login(false); same(at(mini()), "RIGHT RIGHT -3 1"); for _, w in ipairs({ mini().armor }) do assert(w.clicks == false, "no hole in it") end
+rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop farm"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")
+drag(mini().armor, { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop farm"); C.wait(1)
+login(false); same(at(mini()), "RIGHT RIGHT -3 1");
+-- Up to the right edge of the screen: its own width counts there, and that of the farm bar during a farm
+same(slot().clamp[2], mini().w - 410); rec(); same(slot().clamp[2], 0); C.press("Stop farm"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
+-- Back before it has faded out: it stays, with its own room at the edge
+C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], 0); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
-mini().scripts.OnDragStart(mini()); mini().moved = { "TOP", "TOP", 1, -2 }; rec(); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop farm"); C.wait(1)
+mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop farm"); C.wait(1)
 -- A place that is damaged
 MurgoldDB.bar = { "NOWHERE" }; login(false); same(at(mini()), "TOP TOP 0 -14"); same(MurgoldDB.bar, nil)
 
 -- Rich: no silver from 1000g on; the tooltip has it
-login(true); loot(999); same(text("gold"), "+999g 00s"); T.change(9999); same(text("gold"), "+999g 99s"); T.change(1); same(text("gold"), "+1000g"); last(3600); same(text("rate"), "999g 00s / h"); loot(500); last(3610); same(text("rate"), "1494g / h"); assert(over(mini().gold):find("Par heure = 1494g %d%ds"), tooltip()); C.move(1, 1)
+login(true); loot(999); same(text("gold"), "+999g 00s"); T.change(9999); same(text("gold"), "+999g 99s"); T.change(1); same(text("gold"), "+1000g"); last(3600); same(text("rate"), "999g 00s / h"); loot(500); last(3610); same(text("rate"), "1494g / h"); assert(overGold():find("Par heure = 1494g %d%ds"), told()); same(C.box(mini().tip)[3], C.box(mini())[3]); C.move(1, 1)
 T.change(-30000000); same(text("gold"), "-1500g")
 
 -- Mail and trades are no income; quests and sales are

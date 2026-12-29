@@ -62,7 +62,9 @@ MapArt.lua
 PlaceArt.lua
 # On the screen, without the window
 Prompt.lua
+Slot.lua
 Armor.lua
+SessionTip.lua
 BarGraph.lua
 Bar.lua
 Result.lua

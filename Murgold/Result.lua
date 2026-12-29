@@ -92,15 +92,14 @@ end
 local function show()
     run, since, Recorder.done = Recorder.done, GetTime(), nil -- first: an error is not repeated at every look
     if not panel then build() end
-    local at = MurgoldDB.bar or { "TOP", "TOP", 0, -14 }
-    panel:ClearAllPoints()
-    panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
+    ns.Slot.hold(panel)
     panel.canvas:draw(draw)
     panel:Show()
+    ns.Skin.arrive(panel)
 end
 
 -- Its own look, never a call from Stop: an error here cannot keep a farm from being stopped.
-C_Timer.NewTicker(.5, function()
+C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long after Stop
     local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end

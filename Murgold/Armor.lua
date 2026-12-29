@@ -8,14 +8,13 @@ ns.Armor = Armor
 function Armor.new(parent, size, icon)
     local armor = CreateFrame("Frame", nil, parent)
     armor:SetSize(icon + 4, 18)
-    armor:EnableMouse(true)
-    armor:SetMouseClickEnabled(false) -- the bar is dragged from here too
+    armor:EnableMouse(true) -- so the bar is not dragged from here, unless it makes this a handle too
     armor.icon = armor:CreateTexture(nil, "ARTWORK")
     armor.icon:SetSize(icon, icon)
     armor.icon:SetPoint("LEFT")
     armor.left = Skin.number(armor, size, "muted")
     armor.left:SetPoint("LEFT", icon + 4, 0)
-    local low, item
+    local low, item, off
     armor.about = Controls.tip(armor, function(tip)
         tip:SetText(L("Equipment durability"))
         tip:AddLine(" ")
@@ -23,11 +22,11 @@ function Armor.new(parent, size, icon)
     end)
     armor:Hide()
 
-    -- Returns true when it changed.
-    function armor.look()
-        if Wear.low == low and Wear.item == item then return false end
-        low, item = Wear.low, Wear.item
-        armor:SetShown(low ~= nil)
+    -- hidden: the player does not want it here. Returns true when it changed.
+    function armor.look(hidden)
+        if Wear.low == low and Wear.item == item and off == hidden then return false end
+        low, item, off = Wear.low, Wear.item, hidden
+        armor:SetShown(low ~= nil and not hidden)
         if low then
             local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
             Skin.glyph(armor.icon, "armor", tint)

@@ -74,13 +74,13 @@ C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIE
 local BUFFS = "Noter mes buffs et consommables pendant un farm"
 local function scrolling() local view = card(BUFFS).parent.parent.parent; for _, kid in ipairs(view.parent.kids) do if kid.template == "MinimalScrollBar" then return view, kid end end end
 open(); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
-local view, bar = scrolling(); same(view.child.h, 662); C.layout(); same(view.range, 158); assert(bar:IsShown()); same(view.offset or 0, 0)
-bottom(); same(view.offset, 158); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 158, "a click does not move it"); ns.Window.draw(); same(view.offset, 158)
+local view, bar = scrolling(); same(view.child.h, 824); C.layout(); same(view.range, 320); assert(bar:IsShown()); same(view.offset or 0, 0)
+bottom(); same(view.offset, 320); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 320, "a click does not move it"); ns.Window.draw(); same(view.offset, 320)
 C.press("Tous les farms"); C.press("Réglages"); same(view.offset, 0, "opened from its top"); assert(not checked(BUFFS))
-open(); assert(not checked(BUFFS)); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
+open(); assert(not checked(BUFFS)); bottom(); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
 view, bar = scrolling(); bottom()
-C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 500); same(view.offset, 0); assert(not bar:IsShown(), "it all fits: no bar")
-C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 662); assert(bar:IsShown())
+C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 662); same(view.offset, 158, "brought back: there is less below")
+C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 824); assert(bar:IsShown())
 
 -- Nothing below it answers: a click on what the list has there changes nothing
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 0, 600), farm(2, "Zul'Farrak", "dungeon", 90, 600) }; C.press("Tous les farms"); local run, rx, ry = ns.State.run, C.find(ns.State.run == MurgoldDB.runs[1] and "Zul'Farrak" or "Tanaris")

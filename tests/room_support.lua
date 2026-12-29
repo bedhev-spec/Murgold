@@ -154,7 +154,13 @@ local function small(where, copper)
     local bar; for _, w in ipairs(UIParent.kids) do if w.free and w.bag and w:IsShown() then bar = w end end
     assert(bar and bar.rate:IsShown() and bar.armor:IsShown(), where)
     if bar.w > ns.Prompt.WIDTH then told(where, "a wide bar", bar.w - ns.Prompt.WIDTH, bar.gold.text) end
-    look(where); hover(where); world.gear, world.free = nil, nil
+    look(where); hover(where)
+    -- What it tells under the mouse, also below the narrowest bar
+    for _, off in ipairs({ false, true }) do
+        MurgoldDB.noMiniArmor, MurgoldDB.noMiniBags = off or nil, off or nil; ns.MiniBar.refresh()
+        assert(bar.armor:IsShown() ~= off); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown()); look(where .. " told" .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
+    end
+    MurgoldDB.noMiniArmor, MurgoldDB.noMiniBags, world.gear, world.free = nil, nil, nil, nil
 end
 
 local function boss(t, id, name) return { t = t, id = id, name = name } end

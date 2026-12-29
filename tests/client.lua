@@ -233,6 +233,7 @@ end
 function W:GetFrameLevel() return self.level end
 function W:SetScale(scale) assert(scale > 0); self.scale = scale end
 for name in ("SetToplevel Raise SetClampedToScreen SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
+function W:SetClampRectInsets(left, right, top, bottom) assert(left and right and top and bottom); self.clamp = { left, right, top, bottom } end
 function W:EnableMouse(on) self.mouse = on end
 function W:SetMouseClickEnabled(on) self.clicks = on end
 function W:StopMovingOrSizing() if self.moved then self.points = { [self.moved[1]] = { rel = UIParent, to = self.moved[2], x = self.moved[3], y = self.moved[4] } } end end

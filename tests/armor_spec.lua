@@ -4,7 +4,7 @@ local T = dofile("tests/window_support.lua")
 local C, same, has, tooltip, world, link = T.C, T.same, T.has, T.tooltip, T.world, T.link
 local ns
 local function login(theme) MurgoldDB = { v = 1, theme = theme }; T.load(true); ns = T.ns(); C.wait(5) end
-local function rec() SlashCmdList.MURGOLD("rec"); C.wait(1) end
+local function rec() SlashCmdList.MURGOLD("rec"); C.wait(1); C.wait(.3) end -- the small bar has faded out
 local function wear(gear) world.gear = gear; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1) end
 -- The percent on the bar, the name of its colour and the icon, or nothing.
 local function shown()
@@ -36,7 +36,7 @@ same(over(), "Durabilité de l'équipement |   | La plus basse : 30 %", "no name
 wear({}); same(tooltip(), nil, "hidden under the mouse"); wear({ [5] = { link(21, "Plastron"), 24, 100 } }); same(shown(), "24 %")
 over(); wear({ [7] = { link(23, "Jambières"), 24, 100 } }); same(tooltip(), "Durabilité de l'équipement |   | La plus basse : Jambières, 24 %", "another item, as worn")
 C.move(1, 1); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 7, true); assert(over():find("Jambières, 24 %%$"), "taken off, and the bar not drawn again yet"); C.wait(1); same(tooltip(), nil)
-C.move(1, 1); wear({ [5] = { link(21, "Plastron"), 23, 100 } }); same(tooltip(), nil, "it does not come back"); local _, _, _, _, text = shown(); same(text.parent.clicks, false, "the bar is dragged from here too")
+C.move(1, 1); wear({ [5] = { link(21, "Plastron"), 23, 100 } }); same(tooltip(), nil, "it does not come back"); local _, _, _, _, text = shown(); local armor = text.parent; local slot = armor.parent.points.TOPLEFT.rel; assert(armor.mouse); armor.scripts.OnDragStart(armor); slot.moved = { "LEFT", "LEFT", 12, 3 }; armor.scripts.OnDragStop(armor); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 12 3", "the bar is dragged from here too")
 local at = T.at("Session, 1 farm"); C.move(at[1] + 3, at[2] + 3); assert(tooltip():find("^Or par heure")); wear({ [5] = { link(21, "Plastron"), 22, 100 } }); assert(tooltip():find("^Or par heure")); C.move(1, 1)
 
 -- The wear does not hurry the gold per hour: it still changes only every 10 seconds
