@@ -129,9 +129,10 @@ local function slots()
     return all
 end
 local function bagsChanged()
-    local ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end)
-    if not ok or not MurgoldDB.miniBags then free = nil end -- without this number the rest of the bar is still there
-    local known, all = pcall(slots) -- their sizes may come later than the number, after a login
+    local ok, free, known, all
+    if MurgoldDB.miniBags then ok, free = pcall(function() return plain(C_Container.CalculateTotalNumberOfFreeBagSlots()) end) end
+    if not ok then free = nil end -- without this number the rest of the bar is still there
+    if free then known, all = pcall(slots) end -- their sizes may come later than the number, after a login
     if not known then all = 0 end
     if bar.slots == free and bar.all == all then return false end
     bar.bag:SetShown(free ~= nil)

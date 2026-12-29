@@ -120,6 +120,14 @@ do
     mine.days[20261229].earned.loot = 100000; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1); assert(text("gold"):find("10g") and text("rate") ~= "0c / h", text("rate"))
 end
 
+-- The bags are not read when they are not on the widget
+do
+    local on, real, reads = MurgoldDB.miniBags, C_Container, 0
+    C_Container = setmetatable({}, { __index = function(_, name) reads = reads + 1; return real[name] end })
+    MurgoldDB.miniBags = nil; C.wait(1); same(reads, 0); same(text("free"), nil); MurgoldDB.miniBags = true; C.wait(1); assert(reads > 0 and text("free"))
+    C_Container, MurgoldDB.miniBags = real, on; C.wait(.1)
+end
+
 -- Dragged from anywhere, the record button too, without a farm. One place for both bars
 local function drag(handle, to) handle.scripts.OnDragStart(handle); slot().moved = to; handle.scripts.OnDragStop(handle) end
 local function farmBar() return select(3, C.find("Stop farm")).parent.parent end
