@@ -72,9 +72,9 @@ for _, theme in ipairs({ "modern", "forever" }) do
         if instance == 209 then same(#rims, 0); same(edge - name[1], ns.Blocks.WIDTH) else same(#rims, 4); same(name[1] - rims[1][1], 10); same(rims[1][1] + rims[1][3] - edge, 10) end
     end
     run.instance = nil
-    -- During the farm too, when the buffs do not show yet
-    C.wait(5); SlashCmdList.MURGOLD("rec"); local live = ns.Recorder.current(); live.items, live.used, live.buffs = { item(2, 500) }, { 1, 1 }, { { id = 1, t = 1 } }; ns.Run.changed(live); ns.State.farm(live); ns.State.set("tab", "sum")
-    same(ids(), "2", "in progress"); assert(not has("Buffs")); C.wait(5); SlashCmdList.MURGOLD("rec")
+    -- During the farm too, when the buffs do not show yet, nor for how long one was there: its seconds are up to 3 s late
+    C.wait(5); SlashCmdList.MURGOLD("rec"); local live = ns.Recorder.current(); live.items, live.used, live.buffs = { item(2459, 500) }, { 0, 1 }, { { id = 1, t = 1 } }; ns.Run.changed(live); ns.State.farm(live); ns.State.set("tab", "sum")
+    same(ids(), "2459", "in progress"); assert(not has("Buffs")); same(over(areas("item")[1]), "[Objet 2459] | Utilisé 1 fois\nvaleur " .. money(500)); C.wait(5); SlashCmdList.MURGOLD("rec")
 
     -- No row: nobody looked, nothing used, a damaged list, the setting off. Without buffs it stays, in the same column
     show({ items = items }); for why, used in pairs({ ["nobody looked"] = false, ["nothing used"] = {}, ["damaged"] = "x", ["no such item"] = { 1, 99 } }) do show({ used = used or "none" }); if not used then run.used = nil; ns.Window.draw() end; assert(not has("Conso%.") and not has("valeur") and has("Buffs"), why) end

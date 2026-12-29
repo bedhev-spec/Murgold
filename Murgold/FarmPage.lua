@@ -77,7 +77,7 @@ local function used(c, y, run, width)
     for i = 1, most do
         local one = list[i]
         local tip = { L("%1 used", one.count) }
-        if one.boost then tip[2] = L("Its buff: %1 at most", one.boost < 60 and L("%1 s", math.ceil(one.boost)) or Text.duration(math.ceil(one.boost / 60) * 60)) end
+        if one.boost and run.stop then tip[2] = L("Its buff: %1 at most", one.boost < 60 and L("%1 s", math.ceil(one.boost)) or Text.duration(math.ceil(one.boost / 60) * 60)) end
         if one.worth then tip[#tip + 1] = L("worth") .. " " .. money(one.worth) end
         c:icon(Read.icon(one.item.link), x, y + 2, SMALL, Skin.color.line)
         if one.count > 1 then c:count(one.count, x + SMALL - 1, y + 1 + SMALL) end
