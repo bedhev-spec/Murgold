@@ -131,8 +131,9 @@ end
 function Blocks.row(c, y, name, amount, share, alpha, tint)
     local edge = share and 5 or 0
     if share then c:rect(0, y - 9, math.max(1, WIDTH * share), 18, tint or "ah", 0, alpha or .32) end
-    c:text(name, edge, y, 13, "body", "LEFT", WIDTH - 80)
-    c:number(amount, WIDTH - edge, y, 14, "text", "RIGHT")
+    local label = c:text(name, edge, y, 13, "body", "LEFT", WIDTH - 80)
+    local room = WIDTH - 2 * edge - 8 - math.ceil(c:number(amount, WIDTH - edge, y, 14, "text", "RIGHT"):GetStringWidth())
+    if room < WIDTH - 80 then label:SetWidth(room) end -- a long amount
 end
 
 -- A name, cut when it is long, and what stands after it, never cut. after may be nil.

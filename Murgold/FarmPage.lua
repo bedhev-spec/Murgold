@@ -132,7 +132,7 @@ end
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }
 local ART = 46 -- where the picture of a moment starts: 5 px free after "59 min" in the widest font
 local LEFT = ART + 36 -- and its words
-local RATE = WIDTH - 99 -- where an amount ends that has its gold per hour at its right
+local RATE = WIDTH - 99 -- where an amount ends that has its gold per hour at its right, or more to the left when that one is long
 
 -- One moment of the farm, as in Finds.story: when, the picture of the best find, who gave it, what it was, the gold.
 local function moment(c, y, one, share)
@@ -222,15 +222,17 @@ local function parts(c, y)
     c:rect(0, y + 4, cut, 8, "ah", 1)
     c:rect(cut + gap, y + 4, WIDTH - cut - gap, 8, "gain", 1)
     y = y + 16
-    for _, part in ipairs({ { "ah", L("Coins, gray and white"), base }, { "gain", L("Green or better") .. (count > 0 and paint(" × " .. count, "muted") or ""), good } }) do
-        local rate, x = Run.rate(part[3], seconds), WIDTH
+    local x, list = WIDTH, { { "ah", L("Coins, gray and white"), base }, { "gain", L("Green or better") .. (count > 0 and paint(" × " .. count, "muted") or ""), good } }
+    for i, part in ipairs(list) do
+        local rate, middle = Run.rate(part[3], seconds), y + 10 + (i - 1) * 19
+        if rate then
+            local right = WIDTH - math.ceil(c:text(L("/ h"), WIDTH, middle, 13, "muted", "RIGHT"):GetStringWidth()) - 4
+            x = math.min(x, RATE, right - math.ceil(c:number(money(rate), right, middle, 14, "body", "RIGHT"):GetStringWidth()) - 8)
+        end
+    end
+    for _, part in ipairs(list) do -- one column, clear of the longest gold per hour
         c:rect(0, y + 5, 9, 9, part[1], 1)
         c:text(part[2], 14, y + 10, 13, "body")
-        if rate then
-            local unit = c:text(L("/ h"), WIDTH, y + 10, 13, "muted", "RIGHT")
-            c:number(money(rate), WIDTH - math.ceil(unit:GetStringWidth()) - 4, y + 10, 14, "body", "RIGHT")
-            x = RATE
-        end
         c:number(money(part[3]), x, y + 10, 14, "text", "RIGHT")
         y = y + 19
     end

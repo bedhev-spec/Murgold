@@ -58,9 +58,10 @@ local function statement(c, of, known)
     c:outline(x, y, CARD, high, "rich", -3, .75)
     c:icon(ICONS .. "INV_Misc_Coin_17", x + 13, y + 13, 38, Skin.color.line)
     c:text(L("Gold now"), x + 64, y + 17, 13, "caption")
-    c:number(known and money(of.close) or "—", x + 64, y + 42, 28, "text")
+    local now = c:number(known and money(of.close) or "—", x + 64, y + 42, 28, "text")
     c:text(L("Result"), x + CARD - 14, y + 17, 13, "caption", "RIGHT")
-    c:number(known and signed(net) or "—", x + CARD - 14, y + 42, 18, known and (net < 0 and "down" or "up") or "text", "RIGHT")
+    local result = c:number(known and signed(net) or "—", x + CARD - 14, y + 42, 18, known and (net < 0 and "down" or "up") or "text", "RIGHT")
+    if now:GetStringWidth() + result:GetStringWidth() + 14 > CARD - 78 then Skin.dress(now, 26, "text") end -- two amounts of six digits; a size of Modern.fonts
 end
 
 -- One side of the reasons. rows: as in Purse.rows. top: the largest amount of both sides, so a longer bar is always more gold. step: of a row.

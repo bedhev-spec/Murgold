@@ -152,15 +152,19 @@ local function session(id, guid, who, ago, up, down)
         earned = { quest = up / 2, loot = up / 4, merchant = up / 8, auction = up / 8, mail = 990099, trade = 990099, other = 990099 }, spent = { merchant = down / 4, auction = down / 4, repair = down / 4, mail = 990099, trainer = down / 4, flight = 990099, trade = 990099, other = 990099 } } } }
 end
 
+-- The addon after a login, in one language and one look, with an empty save.
+local function begin(language, theme)
+    C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
+    GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
+    MurgoldDB = { v = 1, theme = theme }
+    T.load(true); ns = T.ns(); L = ns.L
+end
 -- Every page and small panel, in one language and one look.
 local function tour(language, theme)
     local tag = language .. " " .. (theme or "modern") .. " "
     local function see(where, frame) look(tag .. where, frame); bands(tag .. where); hover(tag .. where, frame) end
     local said = #T.chat
-    C.locale = language; C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
-    GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
-    MurgoldDB = { v = 1, theme = theme }
-    T.load(true); ns = T.ns(); L = ns.L
+    begin(language, theme)
     local function press(text, index) C.press(L(text), index) end
     local function open(run, page) run.who = ME; MurgoldDB.runs[#MurgoldDB.runs + 1] = run; ns.State.farm(run); ns.State.set("tab", page or "sum") end
     MurgoldDB.npc, MurgoldDB.rare = { [8127] = "Antu'sul", [7272] = "Zombie", [5677] = "Limon" }, { [5677] = true }
@@ -296,9 +300,110 @@ local function tour(language, theme)
     for _, page in ipairs({ "ses", "all", "places", "world", "mobs" }) do ns.State.set("page", page); see("empty " .. page) end
     assert(not C.reported[1], C.reported[1])
 end
+-- The most gold that a character can own, in all that shows an amount: the own gold, each reason, farms, sales and items.
+-- The game counts in doubles. Here a whole number wraps at 2^31 copper, 214748g: the large ones stay fractions.
+local function doubles()
+    for _, name in ipairs({ "floor", "ceil" }) do
+        local whole = math[name]
+        math[name] = function(n) n = whole(n); return math.abs(n) > 2 ^ 24 and n + 0.0 or n end
+    end
+end
+local function rich(language, theme)
+    local MOST = 9999999999 -- 999999g 99s 99c
+    local tag = language .. " " .. (theme or "modern") .. " "
+    local function see(where, frame)
+        assert(C.find(".*999999g 99s.*"), tag .. where .. ": without the amount")
+        look(tag .. where, frame); hover(tag .. where, frame)
+    end
+    begin(language, theme)
+    local function press(text) C.press(L(text)) end
+    local plot, new, steps = nil, ns.Plot.new, ns.Plot.steps -- plot: the last one
+    function ns.Plot.new(...) plot = new(...); return plot end
+    function ns.Plot.steps(p, points, ...) -- no line leaves its graph, and the amounts of the axis leave it most of the room
+        assert(p.right - p.left > p.size.width * .75, tag .. "a graph without room")
+        for i = 2, #points, 2 do local y = p.y(points[i]); assert(y > p.top - 1 and y < p.bottom + 1, tag .. "a line out of its graph") end
+        return steps(p, points, ...)
+    end
+    local function all(...) local list = {}; for _, reason in ipairs({ ... }) do list[reason] = MOST end return list end
+    local came, went = all("quest", "loot", "merchant", "auction", "mail", "trade", "other"), all("merchant", "auction", "repair", "mail", "trainer", "flight", "trade", "other")
+    MurgoldDB.npc = { [8127] = "Antu'sul", [7272] = "Zombie" }
+    local items = { { link = T.link(10, "Bâton", "1eff00"), vendor = MOST, ah = MOST, age = 1 }, { link = T.link(11, "Dent"), vendor = 12345, ah = MOST, age = 1 } }
+    for i = 1, 6 do
+        MurgoldDB.runs[i] = farm(i, i < 4 and "Zul'Farrak" or "Tanaris", i < 4 and "dungeon" or "world", 90 - i * 9, 3600, { who = ME, level = 58, repair = MOST, items = items,
+            boss = i < 4 and { boss(300, 595, "Theka"), boss(3400, 600, "Chief Ukorz Sandscalp") } or {}, ev = i % 3 == 0 and { 60, 1, 0, MOST } or i % 3 == 1 and { 60, 1, 1, 1 } or { 60, 1, 0, MOST / 2, 90, 1, 2, 1 } })
+    end
+    local function set(of, one)
+        of.from, of.to, of.gold, of.days = one[1], one[2], { 60, one[2] - one[1] }, { [tonumber(date("%Y%m%d", of.start))] = { earned = one[3], spent = one[4] } }
+        return of
+    end
+    SlashCmdList.MURGOLD("")
+    -- All of it gained, all of it lost, and each reason at the most
+    for i, one in ipairs({ { 0, MOST, { auction = MOST }, {} }, { MOST, 0, {}, { auction = MOST } }, { MOST, MOST, came, went } }) do
+        local me, old = ns.Purse.current(), {}
+        for n = 1, 4 do old[n] = set(session(n, n == 3 and "Player-2" or "Player-1", n == 3 and "Thrall" or ME, 100 - n * 20, 0, 0), one) end
+        old[4].days, old[4].to = {}, old[4].from -- without gold: its page has the sessions before it
+        MurgoldDB.sessions, MurgoldDB.sales = old, {}
+        for n, name in ipairs({ "Bâton", "Runes" }) do MurgoldDB.sales[n] = { item = name, count = n * n, price = MOST, cut = 0, deposit = 0, got = MOST, time = old[2].start + 60 } end
+        set(me, one); ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
+        press("My gold"); for _, index in ipairs({ 1, 4 }) do local span = ns.History.PERIODS[index]; T.period(span[2]); see("gold " .. i .. " " .. span[1]) end
+        press("Earned and spent"); see("bars " .. i); press("Gold over time")
+        press("Sessions"); see("sessions " .. i); for n, of in ipairs({ me, old[1], old[2], old[4] }) do ns.State.set("ses", of); see("session " .. i .. "." .. n) end
+        -- These pages add the sessions up: one of them has it all
+        set(me, { one[2], one[2], {}, {} }); for _, n in ipairs({ 1, 3, 4 }) do set(old[n], { n == 1 and one[1] or one[2], n == 1 and one[1] or one[2], {}, {} }) end; ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
+        T.another(); ns.State.set("ses", old[2]); ns.State.set("sesTab", "days"); see("days " .. i)
+        for _, graph in ipairs({ "gold", "bars" }) do ns.State.grow(graph); see("large " .. graph .. " " .. i); ns.State.grow(); C.wait(1) end
+        ns.State.set("sesTab", "one"); press("All characters"); see("all characters " .. i); C.wait(1); press("Back to the session"); C.wait(1); assert(not ns.State.all)
+    end
+    press("All farms"); see("farms"); press("By place"); see("farms, by place"); press("By date")
+    for i, run in ipairs(MurgoldDB.runs) do ns.State.farm(run); for _, tab in ipairs({ "sum", "loot" }) do ns.State.set("tab", tab); see(tab .. " " .. i) end end
+    for _, i in ipairs({ 2, 3, 6 }) do ns.State.farm(MurgoldDB.runs[i]); ns.State.grow(); see("large farm " .. i) -- 3: coin only, so both lines end together under the name of the last boss
+        for _, one in ipairs(MurgoldDB.runs[i].boss) do
+            local there; C.each(function(w) if w.kind == "Texture" and w.w == 1 and (w.h or 0) > 300 and math.abs(C.box(w)[1] - C.box(w.parent)[1] - plot.x(one.t)) < .01 then there = true end end)
+            assert(there, tag .. "the mark of a boss is not at its time")
+        end
+        ns.State.grow(); C.wait(1)
+    end
+    for _, copper in ipairs({ 1234567, 9999999, 99999999, 999999999, 8888888888, MOST }) do -- the gear: each kind the best one, and ranges on both sides
+        copper = copper + 0.0
+        local function part(n) return math.floor(copper * n / 10) end
+        for _, de in ipairs({ { 30, 1, 901, copper, 30, 1, 902, part(9), 20, 1, 903, part(5), 20, 1, 904, part(3) }, {} }) do -- {}: nobody knows its chances
+            local gear, taken = {}, {}
+            for i, one in ipairs({ { vendor = copper, ah = copper }, { vendor = copper }, { vendor = 12345, ah = part(5) }, { vendor = part(4), ah = part(5) }, { vendor = 12, ah = 99 } }) do
+                one.link, one.de, gear[i] = T.link(30 + i, i < 3 and LONG or "Schulterstücke des Abtrünnigen", "0070dd"), de, one
+                for _, v in ipairs({ 60 * i, 1, i, 1 }) do taken[#taken + 1] = v end
+            end
+            MurgoldDB.runs[7] = farm(7, "Uldaman", "dungeon", 1, 3600, { who = ME, items = gear, ev = taken, enchanter = true }); ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.set("tab", "compare")
+            local gold = ("%d"):format(math.floor(copper * .95 / 10000))
+            assert(C.find(gold .. "g.*", 1, MurgoldWindow), gold); look(tag .. "compare " .. copper); press("See the chances"); assert(C.find(gold .. "g %d%ds", 1, MurgoldWindow), gold); look(tag .. "chances " .. copper); press("Back"); C.wait(1); ns.State.set("tab", "sum")
+        end
+    end
+    -- Some hundred gold: the cells give way before the silver goes, or two sales would look the same
+    MurgoldDB.runs[7] = farm(7, "Uldaman", "dungeon", 1, 3600, { who = ME, enchanter = true, ev = { 60, 1, 1, 1 }, items = { { link = T.link(31, "Heaume", "0070dd"), vendor = 3001000, ah = 3167000, de = { 50, 1, 901, 2105300, 50, 1, 902, 4505300 } } } })
+    ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.set("tab", "compare"); assert(C.find("~200g %d%ds .*g %d%ds", 1, MurgoldWindow), tag .. "no silver"); look(tag .. "compare, silver"); ns.State.set("tab", "sum")
+    -- Without the name of a boss over them, the last amounts of the large graph are at the end of their lines
+    MurgoldDB.runs[7] = farm(7, "Tanaris", "world", 1, 3600, { who = ME, ev = { 60, 1, 0, 12000 } }); ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[7]); ns.State.grow()
+    for i, name in ipairs({ "AH", "Vendor" }) do
+        local there; C.each(function(w) if w.kind == "FontString" and w.text == L(name) then local b, f = C.box(w), C.box(w.parent); there = there or math.abs(b[2] + b[4] / 2 - f[2] - plot.y(12000) + 9 + (2 - i) * 34) < .01 end end)
+        assert(there, tag .. name .. " is not at the end of its line")
+    end
+    ns.State.grow(); C.wait(1)
+    MurgoldDB.runs[7] = nil; ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[1])
+    press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
+    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar")
+    run.repair = MOST; C.press("Stop farm"); C.wait(1); see("result"); assert(not C.reported[1], C.reported[1])
+    for used in pairs(C.fonts) do -- a size that was not drawn at login may stay blank in the client
+        local file, size = used:match("^(.*) (%d+)$"); local known = not ns.Skin.art.fonts[file]
+        for _, one in ipairs(ns.Skin.art.fonts[file] or {}) do known = known or one == tonumber(size) end
+        assert(known, tag .. used .. " is not drawn at login")
+    end
+end
 -- One spec for each language and look: they are the slowest, so they run side by side.
-return function(language, theme)
-    tour(language, theme)
-    for _, english in ipairs(PARTS) do assert(banded[english], "never seen: " .. english) end
+-- most: only the largest amounts.
+return function(language, theme, most)
+    if most then doubles(); rich(language, theme)
+    else
+        tour(language, theme)
+        for _, english in ipairs(PARTS) do assert(banded[english], "never seen: " .. english) end
+    end
     table.sort(wrong); if wrong[1] then error(#wrong .. " texts without room\n" .. table.concat(wrong, "\n"), 0) end
 end

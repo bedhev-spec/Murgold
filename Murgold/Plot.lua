@@ -209,11 +209,12 @@ function Plot.flags(names, length)
     end
     return rows * 18 + 12, right, rows
 end
-function Plot.drawFlags(p, x, y, names, rows)
+function Plot.drawFlags(p, y, names, rows)
     for _, one in ipairs(names) do
         local top = one.row and y + (rows - one.row) * 18 - 12 or p.top
-        p.c:rect(x + one.x, top, 1, p.bottom - top, "flag", 2)
-        if one.row then p.c:text(one.name, x + one.x + 6, top + 7, BIG.font, "caption") end
+        local at = p.x(one.t) -- not one.x: long amounts on the axis move the plot
+        p.c:rect(at, top, 1, p.bottom - top, "flag", 2)
+        if one.row then p.c:text(one.name, at + 6, top + 7, BIG.font, "caption") end
     end
 end
 
