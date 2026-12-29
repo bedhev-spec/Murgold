@@ -92,6 +92,7 @@ end
 local function show()
     run, since, Recorder.done = Recorder.done, GetTime(), nil -- first: an error is not repeated at every look
     if not panel then build() end
+    ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
     ns.Slot.hold(panel)
     panel.canvas:draw(draw)
     panel:Show()

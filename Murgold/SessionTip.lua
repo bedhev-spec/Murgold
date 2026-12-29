@@ -10,6 +10,7 @@ local LEAST = 220 -- wider than a bar without armor and bags: its rows need it
 function SessionTip.new(bar)
     local tip = CreateFrame("Frame", nil, bar, "BackdropTemplate")
     tip:SetFrameStrata("TOOLTIP")
+    tip:SetClampedToScreen(true)
     Skin.panel(tip, "bar")
     tip:Hide()
     local title, foot, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}

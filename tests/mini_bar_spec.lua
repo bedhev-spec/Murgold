@@ -117,6 +117,12 @@ login(false); same(at(mini()), "RIGHT RIGHT -3 1");
 same(slot().clamp[2], mini().w - 410); rec(); same(slot().clamp[2], 0); C.press("Stop farm"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
 -- Back before it has faded out: it stays, with its own room at the edge
 C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], 0); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
+-- A farm stopped without its bar, before the next look of that bar: never two at the same place
+local function big() for _, w in ipairs(UIParent.kids) do if w.farms and w.place then return w end end end
+rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not big():IsShown())
+rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not farmBar_:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+-- The interface hidden during the fade: it does not stay
+C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C.wait(.1); assert(not mini():IsShown()); C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown() and mini().tip.clamped)
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
 mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop farm"); C.wait(1)
 -- A place that is damaged

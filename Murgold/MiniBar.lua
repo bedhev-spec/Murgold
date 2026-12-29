@@ -135,7 +135,11 @@ end
 function MiniBar.refresh()
     local session = wanted()
     if not session then
-        if not bar or not bar.here then return end
+        if not bar then return end
+        if not bar.here then
+            if bar:IsShown() and not bar.departure:IsPlaying() then bar:Hide() end -- its fade was cut, as by hiding the interface
+            return
+        end
         bar.here = false
         bar.tip:Hide()
         if not Recorder.current() then return bar:Hide() end
@@ -155,6 +159,7 @@ function MiniBar.refresh()
     if bar.tip:IsShown() and (gold or hourly or armor or bags) then bar.tip.tell(session, bar.hourly) end
     if bar.here then return end
     bar.here = true
+    ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
     Slot.room(bar:GetWidth())
     bar:Show()
     Skin.arrive(bar)
