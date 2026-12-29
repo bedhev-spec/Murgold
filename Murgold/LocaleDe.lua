@@ -393,6 +393,11 @@ ns.LocaleDe = {
     ["Open the settings"] = "Optionen öffnen",
     ["Open Murgold with /murgold."] = "Öffne Murgold mit /murgold.",
     ["Open Murgold with its minimap button."] = "Öffne Murgold über den Minimap-Button.",
+    -- The first time the window opens
+    ["Thanks for using Murgold"] = "Danke, dass du Murgold nutzt",
+    ["has been selected for AH prices."] = "wurde für die AH-Preise ausgewählt.",
+    ["You can change it in the settings."] = "Du kannst das in den Optionen ändern.",
+    ["You don't have a supported AH addon. Please install one to get AH prices: we recommend Auctionator."] = "Du hast kein unterstütztes AH-Addon. Installiere bitte eins, um AH-Preise zu bekommen: Wir empfehlen Auctionator.",
     -- The page of the gold
     ["My gold"] = "Mein Gold",
     ["Today"] = "Heute",

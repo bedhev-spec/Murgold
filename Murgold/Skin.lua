@@ -53,7 +53,7 @@ function Skin.dress(text, size, name)
         if not (ok and done) then text:SetFont(file, size, flags) end
         if font then text:SetShadowOffset(name == "onMap" and 1 or 0, name == "onMap" and -1 or 0) end
     end
-    local bare = (name == "picked" or name == "strong") and name or false -- bold without a black shadow: dark on gold it would smear
+    local bare = (name == "picked" or name == "strong" or name == "coin") and name or false -- bold without a black shadow: dark on gold it would smear
     if bare ~= (text.bare or false) then
         text.bare, changed = bare, true
         if font then text:SetShadowColor(0, 0, 0, bare and 0 or 1)

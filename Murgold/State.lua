@@ -3,7 +3,7 @@ local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Finder, Sections = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Purse, ns.Finder, ns.Sections
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field. folded: by page, the keys of the sections that are closed.
-local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, find = {}, folded = {} }
+local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", all = false, span = "all", big = false, graph = "gold", ask = false, hello = false, find = {}, folded = {} }
 ns.State = State
 function State.per() return State.page == "places" and not MurgoldDB.noGraph and 4 or 8 end -- rows of a page without sections: under the dungeons there is a graph
 
@@ -144,7 +144,7 @@ end
 
 -- Everything the player chooses goes through here.
 function State.set(field, value)
-    if field == "ask" then
+    if field == "ask" or field == "hello" then
         if not value then -- a row or a section is under the buttons of the question
             answered = GetTime()
             moved()
@@ -152,7 +152,7 @@ function State.set(field, value)
     elseif follow() and field == "big" then value = false end
     State[field] = value
     if field == "page" then
-        State.at, State.big, State.ask, State.menu = 1, false, false, false -- an open question would move to what the new page shows
+        State.at, State.big, State.ask, State.hello, State.menu = 1, false, false, false, false -- an open question would move to what the new page shows
         local kind = State.farming()
         if kind and not (State.run and (kind == "all" or State.run.kind == kind)) then State.run = Farms.newest(kind) end
         if State.dungeons() then toPlace() end -- back on the page of the chosen one

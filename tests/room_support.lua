@@ -171,6 +171,11 @@ local function tour(language, theme)
     T.gold(123456789 - GetMoney()); C.fire("PLAYER_MONEY"); C.wait(3)
 
     hover(tag .. "minimap", Minimap)
+    ns.open(); for _, one in ipairs({ "none", "Auctionator", "TSM", "Auctioneer", "Profiteer" }) do -- the welcome: nobody, each addon missing, and the longest name
+        local all = C.addons; C.addons = one == "Auctionator" and all or {}; MurgoldDB.prices = nil; for _, of in ipairs(ns.Sources.list) do if of.name == one and one ~= "Auctionator" then MurgoldDB.prices = of.key end end
+        ns.State.set("hello", true); assert(C.find(L("Thanks for using Murgold"))); see("welcome, " .. one); C.addons = all
+    end
+    MurgoldDB.prices = nil; C.press("OK"); C.escape()
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
