@@ -86,7 +86,7 @@ local function bands(where)
 end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
-    local groups, order, areas = {}, {}, {}
+    local groups, order, areas, counts = {}, {}, {}, {}
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -98,6 +98,7 @@ local function look(where, frame)
         if w.kind == "Button" and w.show then areas[#areas + 1] = w end -- of a canvas
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
         local text, b, up = C.plain(w.text), C.box(w), w.parent
+        if w.outlined then counts[#counts + 1] = { b = b, parent = up, text = text } return end -- on a picture, on purpose
         dots(where, text)
         local wide = C.wide(w)
         if w.w and w.w > 0 and wide > w.w + .5 then told(where, "cut", wide - w.w, text) end
@@ -110,6 +111,14 @@ local function look(where, frame)
         -- A button with one text, as a whole, against the texts and buttons beside it
         if alone then add(up, p, text) end
     end, frame)
+    for _, one in ipairs(counts) do -- whole on its own picture
+        local inside = 0
+        for _, icon in ipairs(groups[one.parent] or {}) do
+            local a, b = icon.b, one.b
+            if icon.text == "an icon" and b[1] >= a[1] and b[1] + b[3] <= a[1] + a[3] + 1 and b[2] >= a[2] - 1 and b[2] + b[4] <= a[2] + a[4] + 1 then inside = inside + 1 end
+        end
+        if inside ~= 1 then told(where, "a count off its picture", inside, one.text) end
+    end
     for _, list in ipairs(order) do
         table.sort(list, function(x, y) return x.b[1] < y.b[1] end)
         for i, one in ipairs(list) do
@@ -119,6 +128,7 @@ local function look(where, frame)
                 local icons = (one.text == "an icon" and 1 or 0) + (two.text == "an icon" and 1 or 0)
                 local least = two.text == "a checkbox" and 8 or (one.button or two.button or two.text:find("^,")) and 0 or 3 - icons
                 local down = math.min(a[2] + a[4], b[2] + b[4]) - math.max(a[2], b[2])
+                if icons == 2 and gap < -1.01 and down > 1.01 then told(where, "two pictures over each other", gap, one.text) end -- side by side they may share an edge
                 if icons < 2 and gap < least - .01 and down > math.min(a[4], b[4]) * .4 then told(where, "over", gap, one.text .. " | " .. two.text) end
             end
         end
@@ -236,6 +246,22 @@ local function tour(language, theme)
         C.each(function(w) if w.show and tostring(w.link):find("^spell:") then pictures[#pictures + 1] = C.box(w) end end, MurgoldWindow)
         local frame = C.box(words.parent)
         assert(#pictures == 12, tag .. "12 pictures"); for _, b in ipairs(pictures) do assert(b[1] + b[3] <= frame[1] + frame[3], tag .. "the pictures of the buffs are wider than the card") end
+        -- With consumables under them: more than fit, three digits on each, the widest amounts; one alone; and nothing at the auction house
+        local items = { unpack(big) }; list[1].items = items
+        local function uses(kinds, times, ah)
+            local all = {}
+            for i = 1, kinds do
+                items[7 + i] = { link = T.link(50 + i, "Potion de soins supérieure", "1eff00"), vendor = 10, ah = ah and ah + i }
+                for _ = 1, times do all[#all + 1], all[#all + 2] = 60, 7 + i end
+            end
+            list[1].used = all; ns.Run.changed(list[1]); ns.Window.draw()
+        end
+        for _, case in ipairs({ { 14, 123, 234567 }, { 9, 12, 1234 }, { 1, 1, 5 }, { 14, 2 }, { 3, 2 } }) do
+            uses(unpack(case)); see("farm, " .. case[1] .. " consumables")
+            local label, amount, edge = select(3, C.find((L("Consu."):gsub("%.", "%%.")))), select(3, C.find(L("AH worth"))), 0
+            C.each(function(w) if w.show and w.link and tostring(w.link):find("|h%[Potion") and C.box(w)[2] < C.box(label)[2] + 20 then local b = C.box(w); edge = math.max(edge, b[1] + b[3]); assert(b[1] >= C.box(label)[1] + C.box(label)[3] + 3, tag .. "a picture over its name") end end, MurgoldWindow)
+            assert(edge > 0 and edge + 8 <= C.box(amount)[1], tag .. "the consumables reach their amount")
+        end
         MurgoldDB.runs = runs; ns.Run.changed({}); ns.State.farm(runs[1])
     end
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold")

@@ -1,6 +1,6 @@
 -- The detail of one farm: summary with its graph, loot.
 local _, ns = ...
-local Buffs, Skin = ns.Buffs, ns.Skin
+local Buffs, Used, Skin = ns.Buffs, ns.Used, ns.Skin
 local Blocks, WayPage, State, Plot, Graph, Farms, Finds, Run, Read, Text, money = ns.Blocks, ns.WayPage, ns.State, ns.Plot, ns.Graph, ns.Farms, ns.Finds, ns.Run, ns.Read, ns.Text, ns.Prices.money
 local paint, Sources, WIDTH, L, P = ns.Skin.paint, ns.Sources, ns.Blocks.WIDTH, ns.L, ns.P
 local FarmPage = {}
@@ -30,17 +30,60 @@ local function notes(run)
     return list
 end
 
+local SMALL, STEP = 22, 26 -- a small picture, and from one to the next
+
+-- The name of a row of small pictures. Returns where they start: under each other in both rows, after the longer name.
+local function row(c, y, name)
+    c:text(name, 0, y + 13, 13, "muted")
+    return math.ceil(math.max(Plot.width(L("Buffs"), 13, "muted"), Plot.width(L("Consu."), 13, "muted"))) + 8
+end
+
 -- The buffs of a finished farm, a picture for each: the tooltip of the game, and below it the part of the farm.
 local function buffs(c, y, run)
     local list = run.stop and not MurgoldDB.noBuffs and Buffs.read(run)
     if not list or #list == 0 then return y end
-    local x = math.ceil(c:text(L("Buffs"), 0, y + 13, 13, "muted"):GetStringWidth()) + 8
+    local x = row(c, y, L("Buffs"))
     for i = 1, math.min(#list, Buffs.MOST) do
         local one = list[i]
         local _, icon = Read.spell(one.id)
-        c:icon(icon, x, y + 2, 22, Skin.color.line)
-        c:area(x, y + 2, 22, 22, nil, L("%1 % of the farm", math.floor(math.min(1, one.t / run.seconds) * 100 + .5)), "spell:" .. one.id)
-        x = x + 26
+        c:icon(icon, x, y + 2, SMALL, Skin.color.line)
+        c:area(x, y + 2, SMALL, SMALL, nil, L("%1 % of the farm", math.floor(math.min(1, one.t / run.seconds) * 100 + .5)), "spell:" .. one.id)
+        x = x + STEP
+    end
+    return y + 28
+end
+
+-- What was used up, a picture with its number for each, the most valuable first, as many as there is room for. At the right what it is worth at the auction house: only told, never taken off the gold.
+local function used(c, y, run)
+    local list = not MurgoldDB.noBuffs and Used.list(run)
+    if not list or #list == 0 then return y end
+    local sum, count, missing = nil, 0, 0
+    for _, one in ipairs(list) do
+        count = count + one.count
+        if one.worth then sum = (sum or 0) + one.worth else missing = missing + 1 end
+    end
+    local x = row(c, y, L("Consu."))
+    c:area(0, y + 2, x - 8, SMALL, nil, L("Consumables"))
+    local right = WIDTH - math.ceil(c:number(sum and money(sum) or "—", WIDTH, y + 13, 14, "text", "RIGHT"):GetStringWidth()) - 4
+    right = right - math.ceil(c:text(L("AH worth"), right, y + 13, 13, "muted", "RIGHT"):GetStringWidth())
+    local tip = { P(count, "%1 consumable used", "%1 consumables used") }
+    if missing > 0 then tip[2] = P(missing, "%1 item without AH price", "%1 items without AH price") end
+    tip[#tip + 1] = L("Not deducted: the ones you craft cost you less.")
+    c:area(right, y + 2, WIDTH - right, SMALL, nil, table.concat(tip, "\n"))
+    local room, most = right - 12 - x, #list
+    if most * STEP - STEP + SMALL > room then most = math.max(0, math.floor((room - math.ceil(Plot.width("+" .. #list, 13, "muted"))) / STEP)) end
+    for i = 1, most do
+        local one = list[i]
+        local worth = one.worth and L("AH worth") .. " " .. money(one.worth) or nil
+        c:icon(Read.icon(one.item.link), x, y + 2, SMALL, Skin.color.line)
+        if one.count > 1 then c:count(one.count, x + SMALL - 1, y + 1 + SMALL) end
+        c:area(x, y + 2, SMALL, SMALL, nil, L("%1 used", one.count) .. (worth and "\n" .. worth or ""), one.item.link)
+        x = x + STEP
+    end
+    if most < #list then
+        local names = {}
+        for i = most + 1, #list do names[#names + 1] = Text.item(list[i].item) .. " × " .. list[i].count end
+        c:area(x, y + 2, math.ceil(c:text("+" .. #list - most, x, y + 13, 13, "muted"):GetStringWidth()), SMALL, nil, table.concat(names, "\n"))
     end
     return y + 28
 end
@@ -79,7 +122,7 @@ function FarmPage.figures(c, y)
         c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
         y = y + 18
     end
-    return buffs(c, y, run)
+    return used(c, buffs(c, y, run), run)
 end
 
 local WHO = { gather = L("Gathering or chest"), fish = L("Fishing") }

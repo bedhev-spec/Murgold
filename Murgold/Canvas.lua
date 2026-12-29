@@ -103,6 +103,14 @@ function Canvas:icon(file, x, y, size, tint)
     icon:SetTexture(file)
 end
 
+-- How many, on the corner of a picture: the outlined numbers of the game's bags. right, bottom: that corner.
+local function newCount(frame) return frame:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall") end
+function Canvas:count(number, right, bottom)
+    local label = self:take("count", newCount)
+    label:SetText(number)
+    label:SetPoint("BOTTOMRIGHT", self.frame, "TOPLEFT", right, -bottom) -- its only point: the old one is replaced
+end
+
 -- The dragon of the game's nameplates: gold for a boss, silver for a rare.
 local function newBadge(frame) return frame:CreateTexture(nil, "OVERLAY") end
 function Canvas:badge(x, y, size, rare)
