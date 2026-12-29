@@ -4,9 +4,18 @@ local T = dofile("tests/window_support.lua")
 local C, same, has, world = T.C, T.same, T.has, T.world
 local ns
 world.first = true
-local THANKS, CHOSEN, NONE = "Merci d'utiliser Murgold", "%s a été choisi pour les prix HV. Tu peux en changer dans les réglages%%.", "Tu n'as pas d'addon d'HV pris en charge%. Installes%-en un pour avoir les prix HV : nous recommandons Auctionator%."
+local THANKS, CHOSEN, NONE = "Merci d'utiliser Murgold", "a été choisi pour les prix HV%.", "Tu n'as pas d'addon d'HV pris en charge%. Installes%-en un pour avoir les prix HV : nous recommandons Auctionator%."
 local function login(save) MurgoldDB = save; C.reported = {}; T.load(true); ns = T.ns(); C.wait(5) end
 local function shown() return has(THANKS) end
+-- The name of the addon, bold and gold, and the sentence behind it on the same line.
+local function told(name)
+    local gold = select(3, C.find(name, 1, select(3, C.find(THANKS)).parent.parent))
+    if not gold or not has(CHOSEN) then return false end
+    local a, b, tint = C.box(gold), C.box(select(3, C.find(CHOSEN))), ns.Skin.color.coin
+    for i = 1, 3 do same(gold.tint[i], tint[i], "gold") end
+    if ns.Skin.theme == "forever" then assert(gold.shadow[1] == .8 and gold.dark[1] == tint[1], "bold with the font of the game") else assert(gold.file:find("SemiBold"), "bold") end
+    return math.abs(b[1] - a[1] - a[3] - 4) < .01 and math.abs(b[2] + b[4] / 2 - a[2] - a[4] / 2) < .01 and has("Tu peux en changer dans les réglages%.")
+end
 -- The buttons of the panel: "Réglages" is also in the menu.
 local function press(name)
     local panel = select(3, C.find(THANKS)).parent.parent
@@ -16,7 +25,7 @@ end
 for _, theme in ipairs({ "murgold", "forever" }) do
     -- Not before the window opens. Then once: not at the next opening, nor after a /reload or a login
     login({ v = 1, theme = theme == "forever" and theme or nil }); assert(not shown()); same(MurgoldDB.welcomed, nil, "nothing is saved before")
-    ns.open(); assert(shown() and has(CHOSEN:format("Auctionator")) and not has(NONE), theme); same(MurgoldDB.welcomed, true)
+    ns.open(); assert(shown() and told("Auctionator") and not has(NONE), theme); same(MurgoldDB.welcomed, true)
     press("OK"); assert(not shown() and MurgoldWindow:IsShown(), "the window stays"); same(ns.State.page, "ses", "and its page")
     C.escape(); ns.open(); assert(not shown()); C.escape()
     for _, kind in ipairs({ true, false }) do C.fire("PLAYER_LOGOUT"); T.load(kind); ns = T.ns(); C.wait(5); ns.open(); assert(not shown(), theme) end
@@ -34,6 +43,8 @@ login(); ns.open(); C.escape(); assert(not shown() and MurgoldWindow:IsShown());
 login(); ns.open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); same(MurgoldWindow:IsShown(), false); ns.open(); assert(not shown())
 -- The other pages can be opened behind it, and a farm starts and stops
 login(); ns.open(); C.press("Donjons"); assert(shown()); same(ns.State.page, "places"); C.press("Start farm"); assert(ns.Recorder.current() and shown()); C.wait(5); C.press("Stop farm", 1); assert(not ns.Recorder.current())
+-- The second click of a double click on OK does not fold the section below it
+login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) } }); ns.open("all"); local key = select(4, ns.State.sections())[1].key; press("OK"); ns.State.fold(key); assert(not ns.State.closed(key)); C.wait(1); ns.State.fold(key); assert(ns.State.closed(key))
 -- The delete question goes over it
 login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) } }); ns.open(); ns.State.farm(MurgoldDB.runs[1]); ns.State.set("ask", true)
 local over, under = select(3, C.find("Supprimer")).parent, select(3, C.find("OK")).parent; assert(over:GetFrameLevel() > under:GetFrameLevel()); C.escape(); assert(not shown() and #MurgoldDB.runs == 1)
@@ -41,8 +52,8 @@ local over, under = select(3, C.find("Supprimer")).parent, select(3, C.find("OK"
 -- Who tells the prices: nobody, another addon, the one that was chosen but is not there
 local all = C.addons
 C.addons = {}; login(); ns.open(); assert(shown() and has(NONE)); C.press("OK"); assert(not shown())
-C.addons, TSM_API = { TradeSkillMaster = true }, { GetCustomPriceValue = function() end, ToItemString = function() end }; login(); ns.open(); assert(has(CHOSEN:format("TSM")))
-C.addons = all; login({ v = 1, prices = "tsm" }); ns.open(); assert(shown() and has("TSM introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%.") and not has(NONE) and not has(CHOSEN:format("Auctionator")))
+C.addons, TSM_API = { TradeSkillMaster = true }, { GetCustomPriceValue = function() end, ToItemString = function() end }; login(); ns.open(); assert(told("TSM"))
+C.addons = all; login({ v = 1, prices = "tsm" }); ns.open(); assert(shown() and has("TSM introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%.") and not has(NONE) and not has(CHOSEN))
 TSM_API = nil
 
 -- A save of before, also one with another type there: once, and nothing else changes
@@ -58,8 +69,9 @@ login(); ns.Sources.now = function() error("broken") end; ns.open(); assert(not 
 -- As the question at a dungeon: a band with the picture and the title, the words, two buttons over the whole width; over the middle of the window
 login(); ns.open(); local title = select(3, C.find(THANKS)); local panel = title.parent.parent; local p, w = C.box(panel), C.box(MurgoldWindow)
 same(p[3], 390); assert(math.abs(p[1] + p[3] / 2 - w[1] - w[3] / 2) < 1 and math.abs(p[2] + p[4] / 2 - w[2] - w[4] / 2) < 1, "in the middle")
+local logo; C.each(function(x) if tostring(x.file):find("Murgold\\Media\\Icon", 1, true) then logo = C.box(x) end end, panel); same(logo[3], 44); assert(logo[2] >= p[2] + 2 and logo[2] + logo[4] <= p[2] + 54 and logo[1] + logo[3] < C.box(title)[1], "the logo, in the band and clear of the title")
 local no, yes = C.box(select(3, C.find("Réglages", 1, panel)).parent), C.box(select(3, C.find("OK", 1, panel)).parent)
 same(no[1] - p[1], 18); same(p[1] + p[3] - yes[1] - yes[3], 18); same(yes[3], 173); same(no[3], 173); same(p[2] + p[4] - yes[2] - yes[4], 16)
-local text = C.box(select(3, C.find(CHOSEN:format("Auctionator")))); assert(math.abs(text[2] - p[2] - 70) < .01 and yes[2] - text[2] - text[4] >= 16)
+local text, name = C.box(select(3, C.find("Tu peux en changer.*"))), C.box(select(3, C.find("Auctionator", 1, panel))); assert(math.abs(name[2] - p[2] - 70) < .01 and text[2] >= name[2] + name[4] and yes[2] - text[2] - text[4] >= 16)
 
 print("ok")
