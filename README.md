@@ -24,7 +24,7 @@ A panel then shows the gold with auction prices (at vendor prices without a pric
 
 While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
-The rest of the time, a smaller bar follows your session: the gold earned minus the gold spent since login, the gold per hour, the condition of your most worn item and your free bag slots. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the red button to start a farm: the farm bar takes its place until the end. Hover the bar for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
+The rest of the time, a smaller bar follows your session: the gold earned minus the gold spent since login, the gold per hour, the condition of your most worn item and your free bag slots. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the bar for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
 
 In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
 
