@@ -83,6 +83,7 @@ Large.lua
 GoldPage.lua
 SettingsPage.lua
 Question.lua
+Welcome.lua
 Window.lua
 # Ways in
 Commands.lua

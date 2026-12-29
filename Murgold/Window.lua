@@ -1,7 +1,7 @@
--- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, GoldPage, SettingsPage, Question.
+-- The window itself: frame, parts, opening, Escape. Each part draws itself: Menu, List, Detail, Large, GoldPage, SettingsPage, Question, Welcome.
 local _, ns = ...
 local Read, Reasons, Skin, Controls, State, Farms, Recorder, Text, L = ns.Read, ns.Reasons, ns.Skin, ns.Controls, ns.State, ns.Farms, ns.Recorder, ns.Text, ns.L
-local Menu, Search, List, Detail, Large, GoldPage, SettingsPage, Question = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.GoldPage, ns.SettingsPage, ns.Question
+local Menu, Search, List, Detail, Large, GoldPage, SettingsPage, Question, Welcome = ns.Menu, ns.Search, ns.List, ns.Detail, ns.Large, ns.GoldPage, ns.SettingsPage, ns.Question, ns.Welcome
 local Window = {}
 ns.Window = Window
 
@@ -53,6 +53,7 @@ function Window.draw()
     Skin.try(Large.draw)
     Skin.try(GoldPage.draw)
     Skin.try(SettingsPage.draw)
+    Skin.try(Welcome.draw)
 end
 State.changed = Window.draw
 
@@ -147,15 +148,16 @@ local function build()
     close:SetPoint("TOPRIGHT", win, -6, -6)
     Skin.try(Skin.art.close, close)
     close:SetScript("OnClick", function()
-        State.ask, State.big, State.menu = false, false, false
+        State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Hide()
     end)
     Skin.try(Question.build, win)
+    Skin.try(Welcome.build, win)
 
-    -- Escape hides the window: first it closes the question, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
+    -- Escape hides the window: first it closes the question, the welcome, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
     win:SetScript("OnHide", function()
-        if win:IsShown() or not (State.ask or State.big or State.menu) then return end
-        State.ask, State.big, State.menu = false, false, false
+        if win:IsShown() or not (State.ask or State.hello or State.big or State.menu) then return end
+        State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Show()
         Window.draw()
     end)
@@ -166,6 +168,7 @@ function ns.open(page)
     if not win then build() end
     win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (height() + 30)))
     if not win:IsShown() then State.resume() end
+    if not MurgoldDB.welcomed then State.hello, MurgoldDB.welcomed = true, true end
     win:Show()
     win:Raise()
     if page then State.set("page", page) else Window.draw() end

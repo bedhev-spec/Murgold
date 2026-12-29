@@ -393,6 +393,10 @@ ns.LocaleFr = {
     ["Open the settings"] = "Ouvrir les réglages",
     ["Open Murgold with /murgold."] = "Ouvre Murgold avec /murgold.",
     ["Open Murgold with its minimap button."] = "Ouvre Murgold avec son bouton sur la minicarte.",
+    -- The first time the window opens
+    ["Thanks for using Murgold"] = "Merci d'utiliser Murgold",
+    ["%1 has been selected for AH prices. You can change it in the settings."] = "%1 a été choisi pour les prix HV. Tu peux en changer dans les réglages.",
+    ["You don't have a supported AH addon. Please install one to get AH prices: we recommend Auctionator."] = "Tu n'as pas d'addon d'HV pris en charge. Installes-en un pour avoir les prix HV : nous recommandons Auctionator.",
     -- The page of the gold
     ["My gold"] = "Mon or",
     ["Today"] = "Aujourd'hui",
