@@ -25,6 +25,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     assert(shown()); same(text("gold"), "0c"); same(text("rate"), nil, "too early"); same(text("free"), "31"); assert(not mini().armor:IsShown() and mini().second:IsShown())
     local b = C.box(mini()); same(b[4], 36); same(b[2], 14); same(b[1] + b[3] / 2, C.box(UIParent)[1] + C.box(UIParent)[3] / 2)
 
+    same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .9 or .5, "a little of the game shows through")
+
     -- The gold as it comes, the rate from 5 minutes on and then every 10 seconds
     loot(2); same(text("gold"), "+2g 00s"); last(299); same(text("rate"), nil); last(300); same(text("rate"), "24g 00s / h")
     last(309); same(text("rate"), "24g 00s / h", "calm"); last(600); same(text("rate"), "12g 00s / h"); loot(1); same(text("gold"), "+3g 00s", "at once")
