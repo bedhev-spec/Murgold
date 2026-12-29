@@ -162,9 +162,9 @@ end
 -- The offer is a plain rectangle, asked by the user; the dialog has the cut corners of the window.
 function Modern.panel(frame, kind)
     if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
-    if kind == "bar" then
+    if kind == "bar" or kind == "mini" then
         local ground, line = slab(frame)
-        tint(ground, "1c2225")
+        tint(ground, "1c2225", kind == "mini" and .9 or 1)
         return tint(line, "68777c")
     end
     tint(shape(frame, "LedgerDialogFill", 20, 0), "242c30")

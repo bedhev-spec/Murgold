@@ -48,7 +48,7 @@ end
 local function build()
     bar:SetHeight(36)
     bar:SetFrameStrata("MEDIUM")
-    Skin.panel(bar, "bar")
+    Skin.panel(bar, "mini")
     bar.again = Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
 
     local rec = CreateFrame("Button", nil, bar)
