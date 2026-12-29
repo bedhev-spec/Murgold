@@ -7,7 +7,7 @@ local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 ns.Changelog = {
     { version = "1.2.0",
         { NEW,
-            L("A small bar shows the gold of your session and its gold per hour. The button with the red dot starts a farm. In the settings you can add your armor and your free bag slots, or hide the bar."),
+            L("A widget shows the gold of your session and its gold per hour. The button with the red dot starts a farm. In the settings you can add your armor and your free bag slots, or hide the widget."),
             L("A new tab of the settings lists what each version brought."),
         },
         { FIXED,

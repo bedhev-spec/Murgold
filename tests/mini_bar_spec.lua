@@ -95,7 +95,7 @@ world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERI
 assert(has("Non merci") and not shown()); C.press("Non merci"); C.wait(1); assert(shown()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 
 -- The setting: on for a new player, and only for this bar. A farm has its bar all the same
-local NAME = "Afficher la petite barre quand aucun farm n'est en cours"
+local NAME = "Afficher le widget quand aucun farm n'est en cours"
 login(true); same(MurgoldDB.noMini, nil); ns.open("opts"); assert(T.checked(NAME) and shown()); C.press(NAME); same(MurgoldDB.noMini, true); assert(not T.checked(NAME) and not shown(), "at once")
 C.wait(60); assert(not shown()); C.escape(); rec(); assert(has("Stop farm") and not shown(), "the farm bar"); C.press("Stop farm"); C.wait(1); assert(not has("Stop farm") and not shown())
 login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never made"); rec(); assert(has("Stop farm")); C.press("Stop farm"); C.wait(1); ns.open("opts"); C.press(NAME); same(MurgoldDB.noMini, nil); assert(shown()); C.escape()
