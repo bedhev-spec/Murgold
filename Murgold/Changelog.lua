@@ -2,17 +2,16 @@
 -- A release adds one entry at the top: its final version, then what is new, improved and fixed, in this order and only what it has. LocaleFr and LocaleDe have the same lines.
 local _, ns = ...
 local L = ns.L
-local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixes")
+local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
     { version = "1.1.1",
         { FIXED,
-            L("A German player told me that gold was cut off at five digits. I have 200 gold, so I never saw it. Murgold now has room for up to 999,999 gold, in every language."),
             L("In German, the gold on the Summary of a farm no longer runs into the gold per hour."),
             L("My gold: “Gold now” and “Result” stay apart, even with six digits each."),
-            L("Disenchanting: amounts no longer overlap. If space runs out, amounts from 100 gold are shown without their silver."),
-            L("Large graphs: bosses and farms are marked at the right time again, also with hundreds of thousands of gold."),
-            L("Large graph of a farm: the name of the last boss no longer covers the AH amount."),
+            L("Disenchanting: words and prices no longer overlap when your loot is worth a fortune. If space runs out, amounts from 100 gold are shown without their silver."),
+            L("Large graphs: bosses and farms are marked at the right time again, also when you count in hundreds of thousands."),
+            L("Large graph of a farm: the name of the last boss no longer covers the “AH” amount. This one was for everybody, rich or not."),
         },
     },
     { version = "1.1.0",
