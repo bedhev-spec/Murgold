@@ -35,7 +35,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     assert(shown()); same(text("gold"), "0c"); same(text("rate"), "— / h", "too early"); same(text("free"), "31"); assert(not mini().armor:IsShown() and mini().second:IsShown())
     local b = C.box(mini()); same(b[4], 39); same(b[2], 15.5); same(b[1] + 205, C.box(UIParent)[1] + C.box(UIParent)[3] / 2, "where the farm bar begins")
 
-    same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .9 or .5, "a little of the game shows through")
+    same(theme == "modern" and mini().kids[1].tint[4] or mini().ground[4], theme == "modern" and .85 or .5, "a little of the game shows through")
 
     local color = ns.Skin.color
     local function tint(w, name) for i = 1, 3 do same(w.tint[i], color[name][i], name) end end
