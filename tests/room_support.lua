@@ -244,7 +244,7 @@ local function tour(language, theme)
             list[i].used = slow and {} or { 60, 8, 120, 8, 500, 9, 600, 10 }
         end
         MurgoldDB.runs = list; ns.Run.changed({}); press("Dungeons"); ns.State.set("place", ns.Run.spot(list[1]))
-        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); assert(C.find(POTION, 3), tag .. "three consumables"); see("dungeon, buffs")
+        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and not C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); see("dungeon, buffs, short"); C.press(L("Show %1 more", 1)); assert(C.find(POTION, 3) and C.find(L("no difference")), tag .. "three consumables, and the least"); see("dungeon, buffs"); press("Show less"); C.wait(1)
         ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, short buffs")
         list[1].buffs = twelve; ns.Run.changed({}); ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, 12 buffs")
         local pictures, words = {}, select(3, C.find(L("Buffs")))

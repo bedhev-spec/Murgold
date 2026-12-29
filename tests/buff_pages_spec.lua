@@ -91,6 +91,19 @@ for _, theme in ipairs({ "modern", "forever" }) do
         local line; C.each(function(w) if w.show and w.link and tostring(w.link):find("item:250941") and C.box(w)[4] == 37 then line = w end end, MurgoldWindow)
         assert(hover(line):find("^%[Potion de frénésie%] | Avec : utilisé au moins une fois, même juste avant le farm%.\nOr par heure avec : "), hover(line)); farms = kept; dungeon()
     end
+    -- More than 5: those with the least difference wait behind "Show more", the order stays
+    do
+        local kept, list = farms, {}
+        for i = 1, 9 do list[i] = ran(i < 4 and 2880 or i < 7 and 3000 or 3120, i < 4 and { 1, 2 } or i < 7 and { 5, 6, 7 } or { 3, 4 }) end
+        farms = list; dungeon(); same(ids(), "1 2 5 3 4"); assert(has("En voir 2 de plus") and not has("En voir moins")); local short = y(ns.L("Best finds here"))
+        C.press("En voir 2 de plus"); same(ids(), "1 2 5 6 7 3 4"); assert(has("En voir moins") and not has("En voir 2 de plus")); same(short - y(ns.L("Best finds here")), -76); C.wait(1)
+        ns.State.set("page", "all"); dungeon(); same(ids(), "1 2 5 6 7 3 4", "it stays open"); C.wait(1)
+        -- A farm slides under the mouse: the second click of a double click opens nothing
+        local function farmLine() local at; C.each(function(w) if w.show and w.click and C.box(w)[3] == ns.Blocks.WIDTH and C.box(w)[4] == 18 then at = at or w end end, MurgoldWindow); return at end
+        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); farmLine().click(); same(ns.State.page, "places", "a double click"); C.wait(1); farmLine().click(); same(ns.State.page, "all", "a click")
+        ns.State.whole = "elsewhere"; dungeon(); same(ids(), "1 2 5 3 4", "open for one dungeon only"); ns.State.whole = nil
+        for i = 4, 6 do list[i].buffs = { list[i].buffs[1] } end; dungeon(); same(ids(), "1 2 5 3 4"); assert(not has("En voir .*"), "5 need no button"); farms = kept; dungeon()
+    end
     -- A spell that the game does not know, a call that fails, a tooltip that fails: the page is whole
     unknown[1] = true; dungeon(); assert(has("Sort #1") and has("Aura 2") and pictured(134400) and has(ns.L("Best finds here"))); unknown[1] = nil
     broken = true; dungeon(); assert(has("Sort #1") and has("Sort #2") and has(ns.L("Best finds here"))); broken = false; dungeon()

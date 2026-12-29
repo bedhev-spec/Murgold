@@ -209,7 +209,7 @@ function Blocks.source(c, y, one, share)
     local count = one.boss and times(one.kills) or not one.boss and one.kills > 0 and "× " .. one.kills or nil
     if one.rare then count = L("rare") .. (count and " " .. count or "") end
     Blocks.named(c, (one.rare or not one.boss) and one.npc and Read.npcName(one.npc) or one.name or L("Other"), count, left, y + 11, 13, right - 7 - left, one.boss and "title" or "body")
-    local click = one.npc and function() State.set("mob", one.npc) end
+    local click = one.npc and function() if State.calm() then State.set("mob", one.npc) end end
     local tip = one.boss and #one.items == 0 and L("No loot recorded for this boss.") or nil
     if click or tip then c:area(0, y, WIDTH, 22, click, tip) end
     return y + 24

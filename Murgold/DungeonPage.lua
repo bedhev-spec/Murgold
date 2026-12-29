@@ -34,13 +34,29 @@ function DungeonPage.figures(c, y)
     })
 end
 
+local BUFFS = 5 -- the lines before "Show more"
+-- Which buffs stay out: those with the least difference, faster or slower.
+local function least(found)
+    local out = {}
+    for _ = 1, #found - BUFFS do
+        local last
+        for _, one in ipairs(found) do
+            if not out[one] and (not last or math.abs(one.saved) <= math.abs(last.saved)) then last = one end
+        end
+        out[last] = true
+    end
+    return out
+end
+
 -- A line for each buff that can be compared, with the tooltip of the spell. Returns the y below.
 local function buffs(c, y)
     local found = Dungeons.buffs(State.place)
     if not found then return y end
     c:area(0, y + 10, WIDTH, 24, nil, Blocks.HIDDEN)
     y = Blocks.title(c, y, L("Did a buff make you faster?"), L("Usual time"))
-    for _, one in ipairs(found) do
+    local whole = State.whole == State.place
+    local out = whole and {} or least(found)
+    for _, one in ipairs(found) do if not out[one] then
         local item, name, icon = one.item, Read.spell(one.id)
         if item then name, icon = Text.item(item, true), Read.icon(item.link) end
         local saved, with, without = one.saved, one.with, one.without
@@ -53,6 +69,12 @@ local function buffs(c, y)
             .. L("Gold per hour with it: %1\nWithout it: %2\nOnly a hint: your level and gear\nalso change with time.", money(with.rate), money(without.rate)), item and item.link or "spell:" .. one.id)
         y = y + 38
         c:rect(0, y - 1, WIDTH, 1, "rule")
+    end end
+    if #found > BUFFS then
+        local width = math.ceil(c:text(whole and L("Show less") or L("Show %1 more", #found - BUFFS), 0, y + 11, 12, "body"):GetStringWidth())
+        c:glyph("down", width + 6, y + 7, 8, "caption", whole)
+        c:area(0, y + 1, width + 18, 20, function() State.unfold(not whole) end)
+        y = y + 22
     end
     if found.more > 0 then
         c:text(P(found.more, "%1 more buff: it takes 3 farms with it and 3 without.", "%1 more buffs: it takes 3 farms with it and 3 without."), 0, y + 11, 12, "muted")
@@ -83,7 +105,7 @@ function DungeonPage.draw(c)
     end
     for i = 1, last do
         local run = of.farms[i]
-        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run, kind) and money(rate[i]) or "—", rate[i] / top, function() State.set("run", run) end)
+        y = Blocks.line(c, y, Text.when(run.start), Text.length(run), Run.counts(run, kind) and money(rate[i]) or "—", rate[i] / top, function() if State.calm() then State.set("run", run) end end)
     end
     return y - 2
 end
