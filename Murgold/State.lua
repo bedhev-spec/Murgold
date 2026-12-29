@@ -209,6 +209,7 @@ function State.showGraph(on)
 end
 -- All the buffs of the chosen dungeon, or those that tell the most.
 function State.unfold(on)
+    if not State.calm() then return end -- at the end of the page the two buttons take turns under the mouse
     follow()
     State.whole = on and State.place or nil
     moved()

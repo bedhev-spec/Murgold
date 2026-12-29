@@ -100,10 +100,13 @@ for _, theme in ipairs({ "modern", "forever" }) do
         ns.State.set("page", "all"); dungeon(); same(ids(), "1 2 5 6 7 3 4", "it stays open"); C.wait(1)
         -- A farm slides under the mouse: the second click of a double click opens nothing
         local function line(high) local at; C.each(function(w) if w.show and w.click and C.box(w)[3] == ns.Blocks.WIDTH and C.box(w)[4] == high then at = at or w end end, MurgoldWindow); return at end
-        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); line(18).click(); line(22).click(); same(ns.State.page, "places", "a double click"); C.wait(1); line(18).click(); same(ns.State.page, "all", "a click")
+        C.press("En voir moins"); same(ids(), "1 2 5 3 4"); C.press("En voir 2 de plus"); same(ids(), "1 2 5 3 4", "a double click does not open it again"); line(18).click(); line(22).click(); same(ns.State.page, "places", "a double click"); C.wait(1); line(18).click(); same(ns.State.page, "all", "a click")
         dungeon(); line(22).click(); same(ns.State.page, "mobs", "a click on who gave the gold")
         ns.State.whole = "elsewhere"; dungeon(); same(ids(), "1 2 5 3 4", "open for one dungeon only"); ns.State.whole = nil
-        for i = 4, 6 do list[i].buffs = { list[i].buffs[1] } end; dungeon(); same(ids(), "1 2 5 3 4"); assert(not has("En voir .*"), "5 need no button"); farms = kept; dungeon()
+        for i = 4, 6 do list[i].buffs = { list[i].buffs[1] } end; dungeon(); same(ids(), "1 2 5 3 4"); assert(not has("En voir .*"), "5 need no button")
+        -- 3 min slower waits before 8 min slower and 12 min faster
+        list = {}; for i = 1, 9 do list[i] = ran(i < 4 and 2400 or i < 7 and 3000 or 3200, i < 4 and { 1, 2, 5 } or i < 7 and { 6 } or { 3, 4 }) end
+        farms = list; dungeon(); same(ids(), "1 2 5 3 4"); C.wait(1); C.press("En voir 1 de plus"); same(ids(), "1 2 5 6 3 4"); assert(has("3 min plus lent")); C.wait(1); ns.State.whole = nil; farms = kept; dungeon()
     end
     -- A spell that the game does not know, a call that fails, a tooltip that fails: the page is whole
     unknown[1] = true; dungeon(); assert(has("Sort #1") and has("Aura 2") and pictured(134400) and has(ns.L("Best finds here"))); unknown[1] = nil
