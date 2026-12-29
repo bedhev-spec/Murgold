@@ -40,6 +40,11 @@ for _, theme in ipairs({ "modern", "forever" }) do
     same(ns.Run.totals(run).vendor, 10009); assert(has(money(10009))); same(label.tint[1], ns.Skin.color.muted[1])
     local _, _, name = C.find("Conso%.", 1, MurgoldWindow); same(over(name), "Consommables")
 
+    -- A short buff: for how long, in seconds or minutes. The name of the row above says what it cannot show
+    show({ items = { { link = T.link(2459, "Objet 2459"), vendor = 9, ah = 100 }, { link = T.link(13457, "Objet 13457"), vendor = 9 } }, used = { 5, 1, 100, 1, 200, 1, 300, 2, 900, 2 } })
+    same(over(areas("item")[1]), "[Objet 2459] | Utilisé 3 fois\nSon buff : 45 s au plus\nvaleur " .. money(300)); same(over(areas("item")[2]), "[Objet 13457] | Utilisé 2 fois\nSon buff : 4 min au plus")
+    same(over(select(3, C.find("Buffs", 1, MurgoldWindow))), "Le jeu cache tes buffs en combat : un buff qui\ncommence et finit dans le même combat n'est pas ici."); show({ items = items })
+
     -- No price at all: a dash. One use
     show({ used = { 5, 4 } }); x, y = C.find("valeur", 1, MurgoldWindow); same(hover(x, y), "1 consommable utilisé\n1 objet sans prix HV" .. NOTE); same(counts(), ""); local dash
     C.each(function(w) if w.kind == "FontString" and w.text == "—" and math.abs(C.box(w)[2] + C.box(w)[4] / 2 - y) < 3 then dash = true end end, MurgoldWindow); assert(dash, "a dash")

@@ -1,7 +1,7 @@
 -- The consumables of a farm: a cast by the player, and at the same time one item less in the bags whose own spell it is. The game shows both in a fight.
 -- run.used = { seconds, item, seconds, item, ... }, one pair for each use, item as in run.items. No key: nobody looked, never "nothing used".
 local _, ns = ...
-local Run, Loot, Read, plain = ns.Run, ns.Loot, ns.Read, ns.Read.plain
+local Run, Loot, Boosts, Read, plain = ns.Run, ns.Loot, ns.Boosts, ns.Read, ns.Read.plain
 local Used = {}
 ns.Used = Used
 
@@ -77,19 +77,31 @@ function Used.follow(to, seconds)
     if watched(run) then look() end
 end
 
--- The one reader of run.used: nil when nobody looked, else { { item, count, worth }, ... }, the most valuable first. worth: at auction prices without the cut, or nil.
+-- The seconds that a buff was there, at most: a death may have ended it. times: when it was used, in order; it is renewed, not added.
+local function lasted(times, long, till)
+    local sum = 0
+    for i, t in ipairs(times) do sum = sum + math.max(0, math.min(long, (times[i + 1] or till) - t)) end
+    return sum
+end
+
+-- The one reader of run.used: nil when nobody looked, else { { item, count, worth, spell, boost }, ... }, the most valuable first. worth: at auction prices without the cut, or nil.
+-- spell, boost: of a short buff that it gives, and for how many seconds of the farm, or nil.
 function Used.list(farm)
     if type(farm.used) ~= "table" then return end
     local list, by = {}, {}
     for i = 2, #farm.used, 2 do
-        local item = farm.items[farm.used[i]]
-        if item and not by[item] then
-            by[item] = { item = item, count = 0 }
-            list[#list + 1] = by[item]
+        local item, t = farm.items[farm.used[i]], farm.used[i - 1]
+        if item and type(t) == "number" then
+            by[item] = by[item] or { item = item, count = 0, times = {} }
+            local one = by[item]
+            if one.count == 0 then list[#list + 1] = one end
+            one.count, one.times[#one.times + 1] = one.count + 1, t
         end
-        if item then by[item].count = by[item].count + 1 end
     end
-    for index, one in ipairs(list) do one.index, one.worth = index, one.item.ah and one.item.ah * one.count end
+    for index, one in ipairs(list) do
+        one.index, one.worth, one.spell = index, one.item.ah and one.item.ah * one.count, Boosts.spell(Read.itemID(one.item.link))
+        one.boost, one.times = one.spell and lasted(one.times, Boosts.seconds(one.spell), farm.seconds), nil
+    end
     table.sort(list, function(a, b)
         if (a.worth or 0) ~= (b.worth or 0) then return (a.worth or 0) > (b.worth or 0) end
         return a.index < b.index

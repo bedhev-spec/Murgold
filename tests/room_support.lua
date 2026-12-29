@@ -12,11 +12,12 @@ function GetUnitName() return ME end
 local FRENCH = { ["En moyenne %d%d%dg .*"] = true, ["En groupe · %d h %d+ d'habitude · trop peu de farms"] = true, ["vendeur .* l'unité, mieux qu'à l'HV %(.*%)"] = true }
 local function old(language, text) if language == "frFR" then for one in pairs(FRENCH) do if text:find("^" .. one .. "$") then return true end end end end
 local LONG = "Monastère écarlate, Grand Inquisiteur Blanche-Crinière" -- cut on purpose, so that its totals have their room
+local POTION = "Potion d'explosion de sorts supérieure" -- the longest consumable: cut beside the answer on a dungeon, its tooltip has the whole name
 local wrong, known = {}, {}
 local function told(where, why, by, text)
     text = text:gsub("\n", " / ")
     local key = where:match("^%S+ %S+") .. why .. text:gsub("%d+", "0") -- once for each text, whatever its amount
-    if not (why == "cut" and text == LONG) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
+    if not (why == "cut" and (text == LONG or text == POTION and where:find("dungeon, buffs", 1, true))) and not known[key] and not old(where:match("^%S+"), text) and not text:find(", Tanaris, ") then -- a list of places ends where the room does
         known[key] = true
         wrong[#wrong + 1] = ("%s: %s, %.1f: %s"):format(where, why, by, text)
     end
@@ -238,9 +239,13 @@ local function tour(language, theme)
             if i < 3 then buffs[#buffs + 1] = { id = 3 + i, t = 7500 } end
             list[i] = keep(80 + i, 60 - i, { buffs = buffs, boss = {} })
             list[i].seconds = slow and 7800 or 7200
+            -- and three consumables with a short buff, one with the longest name
+            list[i].items = { unpack(big) }; for n, item in ipairs({ 250935, 2459, 13457 }) do list[i].items[7 + n] = { link = T.link(item, POTION, "1eff00"), vendor = 10, ah = 234567 } end
+            list[i].used = slow and {} or { 60, 8, 120, 8, 500, 9, 600, 10 }
         end
         MurgoldDB.runs = list; ns.Run.changed({}); press("Dungeons"); ns.State.set("place", ns.Run.spot(list[1]))
-        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); see("dungeon, buffs")
+        assert(C.find((L("Did a buff make you faster?"):gsub("%p", "%%%0"))) and C.find(L("no difference")) and C.find((L("%1 min faster", 10):gsub("%.", "%%."))) and C.find((L("%1 min slower", 10):gsub("%.", "%%."))), tag .. "the buffs of the dungeon"); assert(C.find(POTION, 3), tag .. "three consumables"); see("dungeon, buffs")
+        ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, short buffs")
         list[1].buffs = twelve; ns.Run.changed({}); ns.State.farm(list[1]); ns.State.set("tab", "sum"); see("farm, 12 buffs")
         local pictures, words = {}, select(3, C.find(L("Buffs")))
         C.each(function(w) if w.show and tostring(w.link):find("^spell:") then pictures[#pictures + 1] = C.box(w) end end, MurgoldWindow)

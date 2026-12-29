@@ -117,6 +117,16 @@ run = start({ 858, 9 }, { 8544, 2 }); use(1); C.wait(5); use(1); C.wait(5); use(
 -- The list: worth first, at the full price, then what has none
 local list = ns.Used.list(run); same(#list, 2); same(list[1].item, run.items[1]); same(list[1].count, 2); same(list[1].worth, 10000); same(list[2].count, 1); same(list[2].worth, nil)
 
+-- How long a short buff was there: from each use, renewed and not added, until the end of the farm at most. 2459 and 287975 are Swiftness, 15 s; 250935 lasts 30 s; 858 gives none
+local function boosts(seconds, used, ...)
+    local items = {}; for i, item in ipairs({ ... }) do items[i] = { link = T.link(item, "A") } end
+    local out = {}; for i, one in ipairs(ns.Used.list({ used = used, items = items, seconds = seconds })) do out[i] = id(one.item.link) .. ":" .. tostring(one.boost); same(one.times, nil) end
+    return table.concat(out, " ")
+end
+same(boosts(600, { 10, 1 }, 2459), "2459:15"); same(boosts(600, { 10, 1, 100, 1, 200, 1 }, 2459), "2459:45"); same(boosts(600, { 10, 1, 20, 1 }, 2459), "2459:25", "renewed"); same(boosts(600, { 595, 1 }, 2459), "2459:5", "the end of the farm")
+same(boosts(600, { 700, 1 }, 2459), "2459:0", "after its end"); same(boosts(600, { 10, 1, 50, 2, 60, 1 }, 2459, 250935), "2459:30 250935:30"); same(boosts(600, { 10, 1 }, 858), "858:nil")
+same(boosts(600, { "x", 1, 10, 1 }, 2459), "2459:15", "a damaged time"); same(ns.Used.list({ used = { 1, 1 }, items = { { link = T.link(287975, "A") } }, seconds = 9 })[1].spell, 2379)
+
 -- The setting off: no list. Turned off during a farm: it goes, and does not come back with the setting. Also when nothing happened before Stop
 MurgoldDB.noBuffs = true; run = start({ 858, 9 }); is(run, "none"); use(1); is(stop(), "none"); MurgoldDB.noBuffs = nil
 run = start({ 858, 9 }); use(1); is(run, "0:858"); MurgoldDB.noBuffs = true; C.wait(5); use(1); is(run, "none"); MurgoldDB.noBuffs = nil; C.wait(5); use(1); is(run, "none"); is(stop(), "none")

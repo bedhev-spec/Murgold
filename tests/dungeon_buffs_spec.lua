@@ -50,6 +50,25 @@ runs(times(2, 2400, { 1 })); same(text(), "none")
 runs(times(2, 2400, { 1 }), times(3, 3000, {})); same(text(), "none", "2 and 3")
 runs(times(3, 2400, { 1 }), times(2, 3000, {})); same(text(), "none", "3 and 2")
 
+-- Consumables with a short buff, by its spell: used at least once against not used. 2459 and 287975 are Swiftness (2379), 250935 is a Spell Burst (1251924), 858 heals
+local function drank(n, seconds, ...)
+    local items, used, more = {}, {}, nil
+    for i, item in ipairs({ ... }) do if type(item) == "table" then more = item else items[i] = { link = T.link(item, "Potion " .. item), vendor = 1 }; used[#used + 1], used[#used + 2] = 60 * i, i end end
+    local all = { items = items, used = used }; for key, value in pairs(more or {}) do all[key] = value end
+    return times(n, seconds, {}, all)
+end
+runs(drank(3, 2400, 2459), drank(3, 3000)); same(text(), "2379:10 3/3 +0"); same(of()[1].item.link, T.link(2459, "Potion 2459"))
+runs(drank(2, 2400, 2459), drank(1, 2400, 287975), drank(3, 3000)); same(text(), "2379:10 3/3 +0", "two items, one buff"); runs(drank(3, 3000, 2459, 2459, 2459), drank(3, 2400)); same(text(), "2379:-10 3/3 +0", "slower is told too")
+runs(drank(3, 2400, 858), drank(3, 3000)); same(text(), "none", "healing is no buff"); runs(drank(2, 2400, 2459), drank(3, 3000)); same(text(), "none", "2 and 3")
+runs(drank(3, 2400, 2459), drank(2, 3000), times(1, 3000, {}, { items = {} })); same(text(), "none", "nobody looked at one"); runs(drank(3, 2400, 2459), drank(2, 3000), times(1, 3000, {}, { used = "x" })); same(text(), "none", "a damaged one")
+runs(drank(3, 2400, 2459), drank(3, 3000), drank(1, 3000, 250935)); same(text(), "2379:10 3/4 +1", "another one waits")
+-- Beside a long buff; and one with a list of buffs too: only its use counts, never the time that was seen
+runs(drank(3, 2400, 2459, { buffs = { { id = 1, t = 2400 } } }), drank(3, 3000)); same(text(), "1:10 3/3, 2379:10 3/3 +0")
+runs(drank(3, 2400, { buffs = { { id = 2379, t = 2400 } } }), drank(3, 3000)); same(text(), "none", "seen, but not used in the farm")
+-- Farms that have no list of buffs all the same
+runs(drank(3, 2400, 2459, { buffs = false }), drank(3, 3000, { buffs = false })); same(text(), "2379:10 3/3 +0")
+MurgoldDB.noBuffs = true; same(of(), nil); MurgoldDB.noBuffs = nil
+
 -- A farm that nobody looked at is neither with nor without; a damaged one too
 local two = runs(times(3, 2400, { 1 }), times(2, 3000, {}))
 runs(two, ran(3000, nil)); same(text(), "none", "no key")

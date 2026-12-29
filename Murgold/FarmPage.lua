@@ -43,6 +43,7 @@ local function buffs(c, y, run)
     local list = run.stop and not MurgoldDB.noBuffs and Buffs.read(run)
     if not list or #list == 0 then return y end
     local x = row(c, y, L("Buffs"))
+    c:area(0, y + 2, x - 8, SMALL, nil, L("The game hides your buffs in a fight: one that\nstarts and ends in the same fight is not here."))
     for i = 1, math.min(#list, Buffs.MOST) do
         local one = list[i]
         local _, icon = Read.spell(one.id)
@@ -75,10 +76,12 @@ local function used(c, y, run, width)
     if most * STEP - STEP + SMALL > room then most = math.max(0, math.floor((room - math.ceil(Plot.width("+" .. #list, 13, "muted"))) / STEP)) end
     for i = 1, most do
         local one = list[i]
-        local worth = one.worth and L("worth") .. " " .. money(one.worth) or nil
+        local tip = { L("%1 used", one.count) }
+        if one.boost then tip[2] = L("Its buff: %1 at most", one.boost < 60 and L("%1 s", math.floor(one.boost + .5)) or Text.duration(one.boost)) end
+        if one.worth then tip[#tip + 1] = L("worth") .. " " .. money(one.worth) end
         c:icon(Read.icon(one.item.link), x, y + 2, SMALL, Skin.color.line)
         if one.count > 1 then c:count(one.count, x + SMALL - 1, y + 1 + SMALL) end
-        c:area(x, y + 2, SMALL, SMALL, nil, L("%1 used", one.count) .. (worth and "\n" .. worth or ""), one.item.link)
+        c:area(x, y + 2, SMALL, SMALL, nil, table.concat(tip, "\n"), one.item.link)
         x = x + STEP
     end
     if most < #list then

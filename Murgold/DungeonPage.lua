@@ -40,14 +40,16 @@ local function buffs(c, y)
     if not found then return y end
     y = Blocks.title(c, y, L("Did a buff make you faster?"), L("Usual time"))
     for _, one in ipairs(found) do
-        local name, icon = Read.spell(one.id)
+        local item, name, icon = one.item, Read.spell(one.id)
+        if item then name, icon = Text.item(item, true), Read.icon(item.link) end
         local saved, with, without = one.saved, one.with, one.without
         c:icon(icon, 0, y + 2, 30, Skin.color.line)
         local label = c:text(saved > 0 and L("%1 min faster", saved) or saved < 0 and L("%1 min slower", -saved) or L("no difference"),
             WIDTH, y + 9, 14, saved > 0 and "up" or saved < 0 and "down" or "muted", "RIGHT")
         c:text(name, 39, y + 9, 13, "body", "LEFT", WIDTH - 47 - math.ceil(label:GetStringWidth()))
         c:text(L("%1 with it (%2) · %3 without (%4)", Text.duration(with.seconds), with.count, Text.duration(without.seconds), without.count), 39, y + 25, 12, "muted", "LEFT", WIDTH - 39)
-        c:area(0, y, WIDTH, 37, nil, L("Gold per hour with it: %1\nWithout it: %2\nOnly a hint: your level and gear\nalso change with time.", money(with.rate), money(without.rate)), "spell:" .. one.id)
+        c:area(0, y, WIDTH, 37, nil, (item and L("With it: used at least once in the farm.") .. "\n" or "")
+            .. L("Gold per hour with it: %1\nWithout it: %2\nOnly a hint: your level and gear\nalso change with time.", money(with.rate), money(without.rate)), item and item.link or "spell:" .. one.id)
         y = y + 38
         c:rect(0, y - 1, WIDTH, 1, "rule")
     end
