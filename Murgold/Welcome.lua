@@ -1,6 +1,6 @@
--- The first time the window opens: thanks, and who tells the auction prices. Once for each character: MurgoldDB.welcomed.
+-- The first time the window opens: thanks, and who tells the auction prices. Once for each character: MurgoldDB.welcomed. It never stops the player: the window works around it, and it goes with a button, Escape, the cross or another page.
 local _, ns = ...
-local Sources, Skin, Prompt, State, L = ns.Sources, ns.Skin, ns.Prompt, ns.State, ns.L
+local Read, Sources, Skin, Prompt, State, L = ns.Read, ns.Sources, ns.Skin, ns.Prompt, ns.State, ns.L
 local Welcome = {}
 ns.Welcome = Welcome
 
@@ -22,8 +22,13 @@ function Welcome.build(win)
     over:SetFrameLevel(win:GetFrameLevel() + 52)
     over:SetPoint("CENTER")
     over:SetSize(1, 1)
-    local function close() State.set("hello", false) end
-    local made = Prompt.new(over, { "OK", close }, { L("Settings"), function()
+    local made
+    local function close()
+        State.hello = false -- first: whatever fails next, it is gone and stays away
+        made:Hide()
+        State.set("hello", false)
+    end
+    made = Prompt.new(over, { "OK", close }, { L("Settings"), function()
         close()
         State.set("page", "opts")
     end }, EDGE)
@@ -51,17 +56,25 @@ function Welcome.build(win)
     panel = made
 end
 
+local function fill()
+    local text, name = words()
+    local top = TOP + (name and LINE or 0)
+    panel.name:SetText(name or "")
+    panel.told:SetShown(name ~= nil)
+    panel.words:SetPoint("TOPLEFT", EDGE, -top)
+    panel.words:SetText(text)
+    panel:SetSize(WIDTH, top + panel.words:GetStringHeight() + 66)
+end
+
 function Welcome.draw()
-    if State.hello then
-        State.hello = false -- after an error in it, Escape has nothing to close
-        local text, name = words()
-        local top = TOP + (name and LINE or 0)
-        panel.name:SetText(name or "")
-        panel.told:SetShown(name ~= nil)
-        panel.words:SetPoint("TOPLEFT", EDGE, -top)
-        panel.words:SetText(text)
-        panel:SetSize(WIDTH, top + panel.words:GetStringHeight() + 66)
-        State.hello = true
-    end
+    State.hello = State.hello and Skin.try(fill) -- after an error it goes, and Escape has nothing to close
     if panel then panel:SetShown(State.hello) end
+end
+
+-- At each opening of the window.
+function Welcome.open()
+    local me = Read.plain(UnitGUID("player")) -- while the game hides it, another opening will do
+    if not me or MurgoldDB.welcomed[me] then return end
+    MurgoldDB.welcomed[me], State.hello = true, true
+    Welcome.draw()
 end

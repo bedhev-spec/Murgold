@@ -152,7 +152,7 @@ function State.set(field, value)
     elseif follow() and field == "big" then value = false end
     State[field] = value
     if field == "page" then
-        State.at, State.big, State.ask, State.menu = 1, false, false, false -- an open question would move to what the new page shows
+        State.at, State.big, State.ask, State.hello, State.menu = 1, false, false, false, false -- an open question would move to what the new page shows
         local kind = State.farming()
         if kind and not (State.run and (kind == "all" or State.run.kind == kind)) then State.run = Farms.newest(kind) end
         if State.dungeons() then toPlace() end -- back on the page of the chosen one

@@ -168,11 +168,10 @@ function ns.open(page)
     if not win then build() end
     win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (height() + 30)))
     if not win:IsShown() then State.resume() end
-    local me = Read.plain(UnitGUID("player")) -- while the game hides it, the welcome waits for another opening
-    if me and not MurgoldDB.welcomed[me] then State.hello, MurgoldDB.welcomed[me] = true, true end
     win:Show()
     win:Raise()
     if page then State.set("page", page) else Window.draw() end
+    Skin.try(Welcome.open) -- last: nothing in it can keep the window away
 end
 
 C_Timer.NewTicker(LIVE, function()
