@@ -1,4 +1,4 @@
--- The welcome: once, the first time the window opens, with who tells the prices. Run from the repository root: python tests/run_tests.py
+-- The welcome: once for each character, the first time the window opens, with who tells the prices. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
 local C, same, has, world = T.C, T.same, T.has, T.world
@@ -24,8 +24,8 @@ end
 
 for _, theme in ipairs({ "murgold", "forever" }) do
     -- Not before the window opens. Then once: not at the next opening, nor after a /reload or a login
-    login({ v = 1, theme = theme == "forever" and theme or nil }); assert(not shown()); same(MurgoldDB.welcomed, nil, "nothing is saved before")
-    ns.open(); assert(shown() and told("Auctionator") and not has(NONE), theme); same(MurgoldDB.welcomed, true)
+    login({ v = 1, theme = theme == "forever" and theme or nil }); assert(not shown()); same(next(MurgoldDB.welcomed), nil, "nothing is saved before")
+    ns.open(); assert(shown() and told("Auctionator") and not has(NONE), theme); same(MurgoldDB.welcomed["Player-1"], true)
     press("OK"); assert(not shown() and MurgoldWindow:IsShown(), "the window stays"); same(ns.State.page, "ses", "and its page")
     C.escape(); ns.open(); assert(not shown()); C.escape()
     for _, kind in ipairs({ true, false }) do C.fire("PLAYER_LOGOUT"); T.load(kind); ns = T.ns(); C.wait(5); ns.open(); assert(not shown(), theme) end
@@ -61,8 +61,16 @@ C.addons, TSM_API = { TradeSkillMaster = true }, { GetCustomPriceValue = functio
 C.addons = all; login({ v = 1, prices = "tsm" }); ns.open(); assert(shown() and has("TSM introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%.") and not has(NONE) and not has(CHOSEN))
 TSM_API = nil
 
+-- Another character sees it too, once; the first one does not see it again
+login(); ns.open(); assert(shown()); C.press("OK")
+for _, one in ipairs({ { "Player-2", true }, { "Player-1", false }, { "Player-2", false } }) do
+    C.fire("PLAYER_LOGOUT"); world.me = one[1]; T.load(true); ns = T.ns(); C.wait(5); ns.open(); same(shown(), one[2], one[1])
+end
+world.me = "Player-1"
+-- The game hides the character: not now, and not lost
+login(); C.hidden["Player-1"] = true; ns.open(); assert(not shown()); same(next(MurgoldDB.welcomed), nil); C.escape(); C.hidden = {}; ns.open(); assert(shown()); same(#C.reported, 0)
 -- A save of before, also one with another type there: once, and nothing else changes
-login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) }, welcomed = false }); ns.open(); assert(shown()); same(MurgoldDB.welcomed, true); same(#MurgoldDB.runs, 1)
+for _, old in ipairs({ true, "x", 1 }) do login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) }, welcomed = old }); ns.open(); assert(shown()); same(MurgoldDB.welcomed["Player-1"], true); same(#MurgoldDB.runs, 1); C.escape(); C.escape(); ns.open(); assert(not shown()) end
 
 -- An error in it: the window works, and the first Escape closes it
 for _, part in ipairs({ "build", "draw" }) do

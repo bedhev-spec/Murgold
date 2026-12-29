@@ -1,4 +1,4 @@
--- The first time the window opens: thanks, and who tells the auction prices. Once for each save: MurgoldDB.welcomed.
+-- The first time the window opens: thanks, and who tells the auction prices. Once for each character: MurgoldDB.welcomed.
 local _, ns = ...
 local Sources, Skin, Prompt, State, L = ns.Sources, ns.Skin, ns.Prompt, ns.State, ns.L
 local Welcome = {}
