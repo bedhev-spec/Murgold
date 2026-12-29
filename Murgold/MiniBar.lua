@@ -69,7 +69,11 @@ local function build()
         tip:SetText("Start farm")
         tip:AddLine(L("Records your farm until Stop farm."), unpack(Skin.color.tip))
     end)
+    local dragged -- the button follows the mouse: letting go of it may count as a click
+    rec:HookScript("OnMouseDown", function() dragged = false end)
+    rec:HookScript("OnDragStart", function() dragged = true end)
     rec:SetScript("OnClick", function()
+        if dragged then return end
         Recorder.start()
         ns.Bar.refresh()
         MiniBar.refresh()

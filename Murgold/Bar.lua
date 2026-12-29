@@ -22,7 +22,7 @@ end
 local function fit()
     bar.farms:SetText(L("Session, %1", bar.count))
     local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10
-    if bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
+    if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
     if wide > ROOM then bar.farms:SetText(bar.count) end
 end
 
@@ -127,7 +127,7 @@ function Bar.refresh()
             last = panel
         end
     end
-    if bar.armor.look() and bar.count then fit() end
+    if bar.armor and bar.armor.look() and bar.count then fit() end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind = math.floor(seconds / CALM), Sources.kind()
     if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then

@@ -82,7 +82,8 @@ login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never m
 local function drag(handle, frame, to) handle.scripts.OnDragStart(handle); frame.moved = to; handle.scripts.OnDragStop(handle) end
 local function farmBar() return select(3, C.find("Stop farm")).parent.parent end
 local function at(w) local point, _, screen, x, y = w:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
-drag(mini(), mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), mini(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); assert(not ns.Recorder.current())
+drag(mini(), mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), mini(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); record().scripts.OnClick(record()); assert(not ns.Recorder.current(), "let go after a drag")
+click(record()); assert(ns.Recorder.current(), "the next click"); C.wait(1); C.press("Stop farm"); C.wait(1); assert(shown())
 rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop farm"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")
 drag(mini(), mini(), { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop farm"); C.wait(1)
 login(false); same(at(mini()), "RIGHT RIGHT -3 1"); for _, w in ipairs({ mini().armor }) do assert(w.clicks == false, "no hole in it") end
