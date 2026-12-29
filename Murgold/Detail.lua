@@ -137,13 +137,15 @@ function Detail.draw()
     head:draw(words)
     local from, low = top - 1, top + 76 -- of the frame; where the picture ends, here for amounts that raise an error
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
-    sums.frame:SetShown(not loot) -- drawn there too: they give the picture its size
-    Skin.try(sums.draw, sums, function(c)
-        low = figures(c, framed and top + 5 or top) + 6
-        if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end
-    end)
-    if not loot then top = low + 6 end
-    Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, low, framed and { from, low - from } or nil)
+    sums.frame:SetShown(not loot)
+    if not loot then
+        Skin.try(sums.draw, sums, function(c)
+            low = figures(c, framed and top + 5 or top) + 6
+            if not framed then c:rect(0, low - 1, WIDTH, 1, "line") end
+        end)
+        top = low + 6
+    end
+    Skin.try(PlaceArt.fit, loot and at.tabs + 31 or low, framed and { from, low - from } or nil)
     for _, one in ipairs(tabs) do
         local mine = not alone and not own and (one.field == "sesTab") == onSessions and (one.value ~= "compare" or State.compares())
         one.b:SetShown(mine)

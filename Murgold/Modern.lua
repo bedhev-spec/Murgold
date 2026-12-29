@@ -17,7 +17,7 @@ Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the 
 Modern.badge = { 58, 53, -36 }
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
-Modern.page = { side = { 11, -8, 2 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0 } }
+Modern.page = { side = { 11, -8, 2 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0, 310 } }
 
 local PLAIN, BOLD, BRAND = MEDIA .. "NotoSans-Regular.ttf", MEDIA .. "NotoSans-SemiBold.ttf", MEDIA .. "Gelasio-Regular.ttf"
 local FONTS = { page = BRAND, strong = BOLD, heading = BOLD, name = BOLD, nameOn = BOLD, column = BOLD, columnOn = BOLD, total = BOLD, part = BOLD, navOn = BOLD, tabOn = BOLD, onMain = BOLD, picked = BOLD, onDanger = BOLD }
