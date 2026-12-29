@@ -51,7 +51,7 @@ Click a graph in the panel on the right to enlarge it. In the loot of a farm, cl
 
 ## Make it yours
 
-Open **Settings** from the window or from **Options → AddOns**. The settings are the same for all your characters.
+Open **Settings** from the window or from **Options → AddOns**. The settings are the same for all your characters. The **Change log** tab lists what each version brought.
 
 - Choose a theme: **Murgold**, flat and dark, or **Forever**, like the game's own windows. Then click **Reload**, out of combat.
 - **Show the minimap button** shows or hides the minimap button. `/murgold` works without it.

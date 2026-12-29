@@ -51,7 +51,7 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 ## Nach deinem Geschmack
 
-Öffne **Optionen** im Fenster oder über **Optionen → AddOns** im Spiel. Die Optionen gelten für alle deine Charaktere.
+Öffne **Optionen** im Fenster oder über **Optionen → AddOns** im Spiel. Die Optionen gelten für alle deine Charaktere. Der Reiter **Neuerungen** listet auf, was jede Version gebracht hat.
 
 - Wähle ein Design: **Murgold**, flach und dunkel, oder **Forever**, wie die Fenster des Spiels. Klicke danach außerhalb des Kampfes auf **Neu laden**.
 - **Minimap-Button anzeigen** zeigt oder versteckt diesen Button. `/murgold` funktioniert auch ohne ihn.

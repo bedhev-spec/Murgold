@@ -24,6 +24,7 @@ local function height(w, dialog)
     end
     if up ~= MurgoldWindow or not win then return math.floor(y + .5) end
     y = y - win[2] - ns.Skin.art.top
+    if ns.Skin.theme and (w.text == "Général" or w.text == "Nouveautés") and w.parent.on == false then y = y - 3 end -- the art of a closed tab is lower in Forever
     return not dialog and y > 0 and b[1] > win[1] + 190 and b[1] < win[1] + 870 and math.floor(y + .5) or nil
 end
 
@@ -72,7 +73,7 @@ local function tour(theme)
     ns.State.set("run", MurgoldDB.runs[1]); C.press("Butin"); look("way"); C.press("Résumé")
     ns.State.set("run", MurgoldDB.runs[2]); C.press("Butin"); look("boss")
     local gear = MurgoldDB.runs[2]; gear.enchanter, gear.items[1].de, gear.items[3].de = true, {}, { 70, 1, 901, 100, 30, 1, 902, 90000 }; local ev = gear.ev; gear.ev = { 60, 1, 0, 60000, 600, 1, 1, 1, 1500, 3, 3, 1 }; ns.Run.changed(gear); C.press("Désenchantement"); look("compare"); C.press("Voir les chances"); look("chances"); C.press("Retour"); C.wait(1); gear.ev = ev; ns.Run.changed(gear)
-    C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Mon or"); look("gold"); C.press("Gagné et dépensé"); look("gold bars"); C.press("Réglages"); look("opts"); C.press("Tous les farms")
+    C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Mon or"); look("gold"); C.press("Gagné et dépensé"); look("gold bars"); C.press("Réglages"); look("opts"); C.press("Nouveautés"); look("change log"); C.press("Général"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
     C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
