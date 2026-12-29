@@ -13,6 +13,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / 'node_modules/fengari-node-cli/src/lua-cli.js'
+TIMEOUT = 300
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--shard', metavar='K/N', default='1/1',
                     help='run only part K of N; the other checks run in part 1')
@@ -36,14 +37,18 @@ def run(spec):
     """Run one spec; return (passed, output, seconds)."""
     start = time.monotonic()
     # Where the clock changes twice a year: some days have 23 or 25 hours.
-    result = subprocess.run([node, str(RUNNER), str(spec)], cwd=ROOT, capture_output=True,
-                            env={**os.environ, 'TZ': 'Europe/Paris'},
-                            encoding='utf-8', errors='replace', timeout=300)
+    try:
+        result = subprocess.run([node, str(RUNNER), str(spec)], cwd=ROOT, capture_output=True,
+                                env={**os.environ, 'TZ': 'Europe/Paris'},
+                                encoding='utf-8', errors='replace', timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return False, f'no end after {TIMEOUT} s', TIMEOUT
     # A spec prints "ok" as its last line, only when it reached its end.
     passed = not (result.returncode or result.stderr.strip() or result.stdout.splitlines()[-1:] != ['ok'])
     return passed, result.stdout + result.stderr, time.monotonic() - start
 
 
+sys.stdout.reconfigure(errors='backslashreplace')  # a Windows pipe does not take every letter
 failed = []
 with ThreadPoolExecutor(os.cpu_count()) as pool:
     for spec, (passed, output, seconds) in zip(specs, pool.map(run, specs)):

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   specs:
-    name: Specs ${{ matrix.shard }}/4
+    name: Specs ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -45,7 +45,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run addon and packaging tests
         if: steps.changes.outputs.skip_tests != 'true'
-        run: python3 tests/run_tests.py --shard ${{ matrix.shard }}/4
+        run: python3 tests/run_tests.py --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
   # The name is the required check on dev. It passes only when every part passed.
   tests:
