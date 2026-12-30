@@ -8,6 +8,9 @@ ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
 local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
+local EDGE = Prompt.EDGE -- of the question below the bar
+local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
+local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local CALM = 10 -- seconds of farm between two looks at the gold per hour: it changes with every second
 local bar, offer, graph -- made at the first farm; the graph when it is first opened
 
@@ -21,7 +24,8 @@ end
 -- The second line. "Session" gives its room to the armor when the line is too long.
 local function fit()
     bar.farms:SetText(L("Session, %1", bar.count))
-    local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10
+    bar.wide = bar.paused and bar.wide or bar.rate:GetStringWidth() -- a pause moves nothing
+    local wide = bar.farms:GetStringWidth() + bar.wide + 10
     if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
     if wide > ROOM then bar.farms:SetText(bar.count) end
 end
@@ -85,6 +89,9 @@ local function build()
     bar.farms:SetPoint("LEFT", 41, -10)
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    bar.halted = Skin.label(bar, 12, "worth") -- in its place while the farm is paused, in the font of the words beside it
+    bar.halted:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    bar.halted:SetText(L("Paused"))
     bar.about = Controls.tip(bar, function(tip)
         tip:SetText(L("Gold per hour of your session"))
         tip:AddLine(" ")
@@ -94,19 +101,45 @@ local function build()
         tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted))
     end)
 
-    offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { L("Continue"), acts(function()
+    offer = Prompt.new(bar, { "Stop farm", acts(function()
+        local run = Recorder.current()
+        if run and Offers.choice(run.offer) == "record" then Recorder.replace() else Recorder.stop() end
+    end) }, { L("Continue"), acts(function()
         local run = Recorder.current()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
         if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
-    end) })
-    offer.record = Controls.main(offer, 170, 32, L("Record dungeon"), acts(Recorder.replace)) -- in the place of "Stop farm"
-    offer.record:SetPoint("RIGHT", offer.yes)
+    end) }, EDGE, { (WIDE - 8) / 2, (WIDE - 8) / 2, 32 })
+    offer.text = Skin.label(offer, 14, "ask")
+    offer.text:SetPoint("TOPLEFT", EDGE, -(2 + HEAD.height + 14))
+    offer.text:SetWidth(WIDE)
+    offer.text:SetJustifyH("LEFT")
+    offer.text:SetWordWrap(true)
+    offer.text:SetSpacing(3)
     offer:Hide() -- until it has a place
 
     -- Last: an error here must not keep the parts above away.
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
     Slot.handle(bar.armor)
+end
+
+-- The question of a farm, under the name and the picture of its place, or of the dungeon that can be recorded. Returns the height it takes.
+local function ask(run)
+    local choice, place, of = Offers.choice(run.offer), run.place, run
+    if choice == "record" then
+        local _, name, instance = Read.place()
+        place, of = name, { instance = instance }
+    end
+    offer.text:SetText(Offers.text(run.offer, run.place))
+    offer.yes.text:SetText(choice == "record" and L("Record dungeon") or "Stop farm")
+    offer.no.text:SetText(choice == "pause" and L("Pause") or choice and L("Stay paused") or L("Continue"))
+    local high = math.ceil(2 + HEAD.height + 14 + offer.text:GetStringHeight() + 18 + 32 + 16)
+    offer:SetSize(WIDTH, high)
+    Skin.try(offer.canvas.draw, offer.canvas, function(c)
+        Prompt.head(c, HEAD, strip, of)
+        c:text(Text.place(place), 0, HEAD.y + HEAD.height / 2, 20, "page", "LEFT", WIDE)
+    end)
+    return high
 end
 
 function Bar.refresh()
@@ -142,13 +175,7 @@ function Bar.refresh()
     if graph then graph:SetShown(open or false) end
     if run.offer then
         offer.asked = run.offer
-        tall = tall + Prompt.say(offer, Offers.text(run.offer, run.place)) + 4
-        local choice = Offers.choice(run.offer)
-        offer.no.text:SetText(choice == "pause" and L("Pause") or choice and L("Stay paused") or L("Continue"))
-        offer.no:SetWidth((choice == "keep" or choice == "record") and 130 or 92)
-        offer.yes:SetShown(choice ~= "record")
-        offer.record:SetShown(choice == "record")
-        offer.no:SetPoint("RIGHT", choice == "record" and offer.record or offer.yes, "LEFT", -8, 0)
+        tall = tall + ask(run) + 4
     end
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.
@@ -170,8 +197,9 @@ function Bar.refresh()
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Run.rate(gold, spent)
         bar.count = Text.farms(count)
-        bar.rate:SetText(paused and L("Paused") or rate and L("about %1 / h", money(rate)) or L("— / h"))
-        bar.rate:SetTextColor(unpack(Skin.color[paused and "worth" or "muted"]))
+        bar.rate:SetShown(not paused)
+        bar.halted:SetShown(paused)
+        bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
         bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
         if bar.dot then Controls.retell(bar.dot) end
         local known = rate and kind

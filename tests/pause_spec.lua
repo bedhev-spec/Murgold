@@ -32,7 +32,7 @@ local function dot() -- the round button of the farm bar
     return found
 end
 local function click() local b = C.box(dot()); C.click(b[1] + 14, b[2] + 14) end
-local AWAY = "Ce farm est celui de Zul'Farrak%.\nL'arrêter, ou le garder en pause jusqu'à ton retour %?"
+local AWAY = "Ce farm ne reprend qu'ici%.\nL'arrêter, ou le garder en pause jusqu'à ton retour %?"
 local function ENTER(place) return "Ton farm de " .. place .. " est en pause%.\nL'arrêter et enregistrer ce donjon %?" end
 local STAY, RECORD = "Rester en pause", "Enregistrer le donjon"
 local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %?"
@@ -176,6 +176,16 @@ paused(); zul(); quiet = calm(); local made = C.made; C.press(RECORD); same(#Mur
 -- The art of the dot fails: the button still works
 for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end
 
+-- The question has the name of its place over the text: of the farm, or of the dungeon that can be recorded; two buttons of the same size
+local function panel() local found; C.each(function(w) if w.yes and w.canvas and w:IsVisible() then found = w end end); return found end
+local function titled(name, yes, no) local w = panel(); assert(w and has(name, w), name); local a, b = C.box(w.yes), C.box(w.no); same(a[3], b[3]); same(a[2], b[2]); assert(b[1] + b[3] < a[1]); same(w.yes.text.text, yes); same(w.no.text.text, no); assert(select(2, C.find(name, 1, w)) < C.box(w.text)[2], "over the text") end
+local function pictures() local n = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.file):find("UI%-LFG%-BACKGROUND") then n = n + 1 end end, panel()); return n end
+fresh(); zul(); one = start(); coin(); C.wait(5); out(); titled("Zul'Farrak", "Stop farm", "Pause"); same(pictures(), 1); C.press("Pause"); macro(); titled("Zul'Farrak", "Stop farm", STAY)
+go("party", "Uldaman", 70); titled("Uldaman", RECORD, STAY); assert(has(ENTER("Zul'Farrak"))); C.press(STAY); out(); macro(); titled("Zul'Farrak", "Stop farm", STAY)
+fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm", "Continuer"); same(pictures(), 0, "a map, no picture of a dungeon")
+-- Its picture fails: the text and both buttons are there
+for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
+
 -- The dot of the bar, in both looks
 for _, theme in ipairs({ "forever", "modern" }) do
     fresh(); MurgoldDB.theme = theme; reload(); C.wait(3); start(); coin(); C.wait(5); C.wait(1); one = run(); at = seconds()
@@ -185,7 +195,12 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- A drag moves the bar and is not a click
     local handle = dot(); handle.scripts.OnMouseDown(handle); handle.scripts.OnDragStart(handle); handle.scripts.OnDragStop(handle); handle.scripts.OnClick(handle); assert(one.paused, "dragged"); C.wait(1); click(); same(one.paused, nil)
     -- The window says it too
-    C.wait(1); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En cours", MurgoldWindow)); macro(); C.wait(2); assert(has("En pause", MurgoldWindow) and not has("En cours", MurgoldWindow), "window"); MurgoldWindow:Hide()
+    C.wait(1); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En cours", MurgoldWindow)); macro(); C.wait(2); assert(has("En pause", MurgoldWindow) and not has("En cours", MurgoldWindow), "window")
+    local red, still = 0, 0; C.each(function(w) if w.kind == "Frame" and w:IsVisible() and #w.kids == 3 and w.w == 16 then still = still + 1 elseif w.kind == "Frame" and w.anim and w.w == 16 and w:IsVisible() then red = red + 1 end end, MurgoldWindow); same(red, 0, "no red dot"); same(still, 2, "two bars in the list and in the detail")
+    macro(); C.wait(2); assert(has("En cours", MurgoldWindow)); red = 0; C.each(function(w) if w.kind == "Frame" and w.anim and w.w == 16 and w:IsVisible() then red = red + 1 end end, MurgoldWindow); same(red, 2); macro(); MurgoldWindow:Hide()
+    -- A pause moves nothing in the bar
+    macro(); C.wait(2); local function places() local at = {}; for _, w in ipairs({ dot().parent.farms, dot().parent.time, dot().parent.gold }) do at[#at + 1] = C.box(w)[1] end return table.concat(at, " ") .. dot().parent.farms.text end
+    one.seconds = 4000; C.wait(11); local there = places(); macro(); same(places(), there, "moved by the pause"); assert(dot().parent.halted:IsVisible() and not dot().parent.rate:IsVisible())
     -- Not in the first second: it may be the second click on the button of the widget
     C.press("Stop farm"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(.5); if dot() then click() end; same(run().paused, nil, "too early")
 end

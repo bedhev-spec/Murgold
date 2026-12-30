@@ -29,13 +29,18 @@ local function row(index)
     return b
 end
 -- y: its top. cells: up to three of { text, colour }.
-local function fill(index, y, columns, on, live, name, sub, cells, click, still)
+local function fill(index, y, columns, on, live, name, sub, cells, click, paused)
     local b = rows[index] or row(index)
     b:SetPoint("TOPLEFT", 14, -y)
     b:Select(on)
-    b.mark:SetShown(live)
-    b.mark.still = still
-    if live then b.mark.play() end
+    paused = live and paused ~= nil
+    if paused and not b.halt then
+        b.halt = Skin.halt(b)
+        b.halt:SetPoint("LEFT", 12, 9)
+    end
+    if b.halt then b.halt:SetShown(paused) end
+    b.mark:SetShown(live and not paused)
+    b.mark.play()
     b.name:SetPoint("LEFT", live and 35 or 12, 9)
     b.name:SetWidth(live and 287 or 310)
     b.name:SetText(name)

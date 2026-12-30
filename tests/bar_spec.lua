@@ -10,7 +10,7 @@ function issecretvalue(v) return hidden[v] == true end
 CallErrorHandler = error
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetColorTexture SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetColorTexture SetSpacing SetHeight SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -96,7 +96,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Canvas", "MapArt", "PlaceArt", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
@@ -112,7 +112,7 @@ local function find(frame, caption)
         end
     end
 end
-local function offer() for _, kid in ipairs(bar().kids) do if kid.kids[2] and kid.kids[2].text and not kid.scripts.OnClick then return kid.shown and plainText(kid.kids[2].text) or nil, kid end end end
+local function offer() for _, kid in ipairs(bar().kids) do if kid.yes then return kid.shown and plainText(kid.text.text) or nil, kid end end end
 local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
 local function passed() assert(find(bar(), "Pause")); active().offer = nil; tick() end -- out of the dungeon and still recording: an answer given to an older version
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
@@ -253,7 +253,7 @@ fire("PLAYER_LOGOUT"); load_(false); wait(1); same(slot().point[1], "LEFT"); sam
 bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.kids[2].point[3], -16); same(find(panel, "Stop farm").point[5], 16); mouse = 117; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 118; wait(1); same(panel.point[1], "TOP")
+world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.text.point[3], -72, "below the name of the place"); same(find(panel, "Stop farm").point[5], 16); mouse = 179; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 180; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
 local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)

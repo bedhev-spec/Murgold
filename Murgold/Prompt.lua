@@ -1,43 +1,26 @@
--- A small panel that asks something and never blocks the game: two buttons, under a text or under what its owner draws.
+-- A small panel that asks something and never blocks the game: two buttons, under what its owner draws.
 local _, ns = ...
 local Skin, Controls, Canvas = ns.Skin, ns.Controls, ns.Canvas
 local Prompt = {}
 ns.Prompt = Prompt
 Prompt.WIDTH = 410 -- of the farm bar too
 
--- yes, no: { caption, click }. edge: its margin, for one that has a canvas and no text; its owner sets its size. sizes: widths of both buttons and their height.
+-- yes, no: { caption, click }. edge: its margin; its owner sets its size. sizes: widths of both buttons and their height.
 function Prompt.new(parent, yes, no, edge, sizes)
     local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Skin.panel(panel, "offer")
     panel:EnableMouse(true)
-    if edge then
-        local body = CreateFrame("Frame", nil, panel)
-        body:SetPoint("TOPLEFT", edge, -edge)
-        body:SetPoint("TOPRIGHT", -edge, -edge)
-        body:SetHeight(1)
-        panel.canvas = Canvas.new(body)
-    else
-        panel.text = Skin.label(panel, 14, "ask")
-        panel.text:SetWordWrap(true)
-        panel.text:SetPoint("TOPLEFT", 15, -16)
-        panel.text:SetWidth(Prompt.WIDTH - 30)
-        panel.text:SetJustifyH("LEFT")
-    end
-    local wide = edge and 108 or 92
-    local first, second, high = unpack(sizes or { wide, wide, 32 })
+    local body = CreateFrame("Frame", nil, panel)
+    body:SetPoint("TOPLEFT", edge, -edge)
+    body:SetPoint("TOPRIGHT", -edge, -edge)
+    body:SetHeight(1)
+    panel.canvas = Canvas.new(body)
+    local first, second, high = unpack(sizes or { 108, 108, 32 })
     panel.yes = Controls.main(panel, first, high, yes[1], yes[2])
-    panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -(edge or 15), 16)
+    panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -edge, 16)
     panel.no = Controls.second(panel, second, high, no[1], no[2])
     panel.no:SetPoint("RIGHT", panel.yes, "LEFT", -8, 0)
     return panel
-end
-
--- Returns the height it takes.
-function Prompt.say(panel, text)
-    panel.text:SetText(text)
-    local height = panel.text:GetStringHeight() + 76
-    panel:SetSize(Prompt.WIDTH, height)
-    return height
 end
 
 -- The top of one with a canvas, inside its thin line: { x, y, width, height }.

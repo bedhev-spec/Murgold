@@ -43,7 +43,7 @@ local AWAY, ENTER = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le ga
 
 function Offers.text(offer, place)
     local L = ns.L
-    if offer == AWAY then return L("This farm belongs to %1.\nStop it, or keep it paused until you are back there.", ns.Text.place(place)) end
+    if offer == AWAY then return L("This farm only goes on here.\nStop it, or keep it paused until you are back?") end
     if offer == ENTER then return L("Your farm in %1 is paused.\nStop it and record this dungeon?", ns.Text.place(place)) end
     if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
     if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
