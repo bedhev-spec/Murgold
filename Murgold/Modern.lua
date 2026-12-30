@@ -206,14 +206,7 @@ end
 
 function Modern.check(box)
     local ground, line = slab(box)
-    local mark = {}
-    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
-        local stroke = box:CreateLine(nil, "ARTWORK")
-        stroke:SetThickness(2)
-        stroke:SetStartPoint("TOPLEFT", box, way[1], -way[2])
-        stroke:SetEndPoint("TOPLEFT", box, way[3], -way[4])
-        mark[index] = stroke
-    end
+    local mark = ns.Skin.tick(box)
     return function(on, usable)
         tint(ground, on and (usable and "b08a68" or "465055") or "1c2428")
         tint(line, usable and (on and "8e6c50" or "68777c") or "465055")

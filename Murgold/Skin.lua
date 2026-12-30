@@ -114,6 +114,19 @@ function Skin.target(frame, tint)
     return parts.ring
 end
 
+-- A check mark in a frame of 18 px: its two lines, that the caller colours.
+function Skin.tick(frame)
+    local mark = {}
+    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
+        local stroke = frame:CreateLine(nil, "ARTWORK")
+        stroke:SetThickness(2)
+        stroke:SetStartPoint("TOPLEFT", frame, way[1], -way[2])
+        stroke:SetEndPoint("TOPLEFT", frame, way[3], -way[4])
+        mark[index] = stroke
+    end
+    return mark
+end
+
 -- What is in progress: that in red, fading slowly in and out. tint: another colour, for something else.
 function Skin.mark(parent, tint)
     local mark = CreateFrame("Frame", nil, parent)

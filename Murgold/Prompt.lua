@@ -5,8 +5,8 @@ local Prompt = {}
 ns.Prompt = Prompt
 Prompt.WIDTH = 410 -- of the farm bar too
 
--- yes, no: { caption, click }. edge: its margin, for one that has a canvas and no text; its owner sets its size.
-function Prompt.new(parent, yes, no, edge)
+-- yes, no: { caption, click }. edge: its margin, for one that has a canvas and no text; its owner sets its size. sizes: widths of both buttons and their height.
+function Prompt.new(parent, yes, no, edge, sizes)
     local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Skin.panel(panel, "offer")
     panel:EnableMouse(true)
@@ -24,9 +24,10 @@ function Prompt.new(parent, yes, no, edge)
         panel.text:SetJustifyH("LEFT")
     end
     local wide = edge and 108 or 92
-    panel.yes = Controls.main(panel, wide, 32, yes[1], yes[2])
+    local first, second, high = unpack(sizes or { wide, wide, 32 })
+    panel.yes = Controls.main(panel, first, high, yes[1], yes[2])
     panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -(edge or 15), 16)
-    panel.no = Controls.second(panel, wide, 32, no[1], no[2])
+    panel.no = Controls.second(panel, second, high, no[1], no[2])
     panel.no:SetPoint("RIGHT", panel.yes, "LEFT", -8, 0)
     return panel
 end
@@ -47,4 +48,17 @@ function Prompt.head(c, at, strip, run)
     Skin.try(strip, c, at.x, at.y, run) -- an error here must not keep the rest away
     c:rect(at.x, at.y + at.height, at.width, 1, "rich", 3, .75)
     return at.y + at.height
+end
+-- The top of one that is about Murgold itself: the logo and a title.
+function Prompt.brand(panel, width, edge, words)
+    local head = Prompt.top(width, edge, 52)
+    panel.canvas:draw(function(c)
+        c:rect(head.x, head.y, head.width, head.height, "head", -8)
+        c:rect(head.x, head.y + head.height, head.width, 1, "rich", 3, .75)
+        c:text(words, 44, head.y + head.height / 2, 20, "page", "LEFT", width - 2 * edge - 44)
+    end)
+    local logo = panel.canvas.frame:CreateTexture(nil, "OVERLAY")
+    logo:SetTexture("Interface\\AddOns\\Murgold\\Media\\Icon")
+    logo:SetSize(44, 44)
+    logo:SetPoint("CENTER", panel, "TOPLEFT", edge + 16, -(2 + head.height / 2))
 end
