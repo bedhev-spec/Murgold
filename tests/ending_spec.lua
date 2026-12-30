@@ -90,4 +90,24 @@ farm(); kill(); loot(BOSS); world.kind, world.name, world.id = "none", "Kalimdor
 farm(); kill(); loot(BOSS); ends(); C.wait(2); SlashCmdList.MURGOLD("rec"); loot(TRASH); C.wait(30); assert(run()); same(#MurgoldDB.runs, 1)
 C.fire("BOSS_KILL", UKORZ, "Ukorz"); C.wait(30); assert(run(), "the corpse of the last farm"); loot(BOSS); C.wait(30); assert(run(), "the creatures of the last farm"); same(#MurgoldDB.runs, 1)
 
+-- By itself or by hand, the start and the end are the same: the screen, the chat and the saved farm
+local function seen() local list = {}; C.each(function(w) if w.kind == "FontString" and w:IsVisible() and (w.text or "") ~= "" then list[#list + 1] = C.plain(w.text) end end); table.sort(list); return table.concat(list, " | ") end
+local function text(value) if type(value) ~= "table" then return tostring(value) end local list = {}; for key, one in pairs(value) do list[#list + 1] = tostring(key) .. "=" .. text(one) end; table.sort(list); return "{" .. table.concat(list, ",") .. "}" end
+local function frames() for _ = 1, 9 do C.frame() end end
+local function play(auto, theme)
+    for i = #chat, 1, -1 do chat[i] = nil end
+    combat, group, secret, names, slots, world.dead, C.now, C.clock = false, false, nil, {}, {}, nil, 1000, 1790000000
+    MurgoldDB = { v = 1, theme = theme }; world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(5)
+    MurgoldDB.noAutoStart, MurgoldDB.quiet, MurgoldDB.autoStop = not auto or nil, true, auto or nil
+    world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); if not auto then ns.Recorder.toggle() end
+    for _ = 1, 3 do C.wait(1) end; frames(); local started = seen(); C.wait(600); kill(); loot(BOSS)
+    for _ = 1, 5 do C.wait(1) end; if not auto then C.press("Stop farm") end
+    same(run(), nil, auto and "by itself" or "by hand"); C.wait(1); frames(); return { started, seen(), text(MurgoldDB.runs), table.concat(chat, " | ") }
+end
+for _, theme in ipairs({ "murgold", "forever" }) do
+    local auto, hand = play(true, theme), play(false, theme)
+    for i, what in ipairs({ "the bar", "the result", "the saved farm", "the chat" }) do same(auto[i], hand[i], what) end
+    assert(auto[1]:find("Stop farm") and auto[2]:find("Farm terminé") and auto[2]:find("Voir le farm") and auto[4]:find("farm commencé") and auto[4]:find("farm terminé"), "they are there")
+end
+
 print("ok")
