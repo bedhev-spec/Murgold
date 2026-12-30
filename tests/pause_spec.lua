@@ -155,7 +155,7 @@ for _, name in ipairs({ "GetInstanceInfo", "IsInInstance" }) do for _, how in ip
 end end
 -- Outside its dungeon it stays paused when only the name or the type of the place is refused
 for _, name in ipairs({ "GetInstanceInfo", "GetRealZoneText" }) do for _, how in ipairs({ "fails", "hidden" }) do
-    fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); refuse({ _G, name }, how, function() SlashCmdList.MURGOLD("pause") end); assert(one.paused, name .. " " .. how .. ", outside")
+    fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); refuse({ _G, name }, how, function() SlashCmdList.MURGOLD("pause") end); assert(one.paused and has(AWAY), name .. " " .. how .. ", outside")
 end end
 -- The place refused when "Record" is pressed: the old farm is kept, and the next Start works
 for _, how in ipairs({ "fails", "hidden" }) do paused(); zul(); refuse({ _G, "GetInstanceInfo" }, how, function() C.press(RECORD) end); same(#MurgoldDB.runs, 1, how); if not run() then start() end; coin(); same(#run().ev, 4) end
