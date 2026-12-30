@@ -69,6 +69,7 @@ BarGraph.lua
 Bar.lua
 Result.lua
 Entry.lua
+Shine.lua
 Intro.lua
 MiniBar.lua
 Nodes.lua

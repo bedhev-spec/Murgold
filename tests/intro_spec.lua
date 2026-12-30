@@ -73,4 +73,36 @@ same(slot().clamp[2], 390 - 410); panel().scripts.OnDragStart(panel()); slot().m
 login({ v = 1, miniSeen = true }); local tick = ns.Skin.tick; MurgoldDB.miniSeen, ns.Skin.tick = nil, function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); same(slot().clamp[2], mini().w - 410); ns.Skin.tick = tick
 new(); panel().bags.look = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); mini().scripts.OnEnter(mini()); assert(mini().tip:IsShown())
 
+
+-- The light around the widget, while the panel is there
+local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
+local function light() for _, w in ipairs(mini().kids) do for _, kid in ipairs(w.kids) do if kid.file == MEDIA .. "Halo" then return w, kid end end end end
+local function groups() local list = {}; local shine, halo = light(); local function add(w) if w.anim then list[#list + 1] = w.anim end for _, kid in ipairs(w.kids) do add(kid) end end; add(shine); return list, halo end
+local function moves(group) local list = {}; for _, one in ipairs(group.steps) do if one.kind == "Translation" then list[#list + 1] = one end end; return list end
+for _, theme in ipairs({ "forever", "modern" }) do
+    new(theme); local shine, halo = light(); assert(shine:IsVisible() and not shine.mouse and shine.level > mini().level and shine.level < panel().level)
+    local bar, box = C.box(mini()), C.box(halo); same(box[1], bar[1] - 24); same(box[2], bar[2] - 24); same(box[3], bar[3] + 48); same(box[4], bar[4] + 48); assert(2 * halo.slice[1] <= box[4], "its corners have room"); same(halo.blend, nil, "it shows on snow")
+    local all = groups(); same(#all, 7); local sum = {}
+    for _, group in ipairs(all) do
+        assert(group:IsPlaying() and group.looping); local orders, long = {}, 0
+        for _, one in ipairs(group.steps) do orders[one.order] = math.max(orders[one.order] or 0, (one.before or 0) + one.seconds + (one.after or 0)) end
+        for _, seconds in ipairs(orders) do long = long + seconds end
+        if group.looping == "REPEAT" then assert(math.abs(long - 3.6) < 1e-9, long) end -- all at the same pace
+    end
+    -- The two sparks go round the widget, one opposite the other, and end where they began
+    local function round()
+        local ways = {}; for _, group in ipairs(all) do if #moves(group) == 4 then ways[#ways + 1] = moves(group) end end; same(#ways, 2)
+        local w, h = mini().w, mini().h; for side, way in ipairs({ { w, 0 }, { 0, -h }, { -w, 0 }, { 0, h } }) do for axis = 1, 2 do same(ways[1][side].offset[axis], way[axis]); same(ways[2][side].offset[axis], -way[axis]) end end
+        for _, group in ipairs(all) do if #moves(group) == 3 then local x = 0; for _, one in ipairs(moves(group)) do x = x + one.offset[1] end; assert(math.abs(x - (w - 56)) < 1e-9, "the band stays inside") end end
+    end
+    round(); local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look"); local wide = mini().w
+    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide); round(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
+    UIParent:Hide(); for _, group in ipairs(all) do group:Stop() end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
+    rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
+end
+-- Without it, or when it stops, the panel is there all the same, and the game is told once
+for _, broken in ipairs({ function() ns.Shine.new = function() error("gone") end end, function() local make = ns.Shine.new; ns.Shine.new = function(...) local one = make(...); one.look = function() error("gone") end; return one end end }) do
+    login({ v = 1, miniSeen = true }); broken(); MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); local one = light(); assert(not one or not one:IsShown()); C.press(KEEP); assert(shown() and not notice())
+end
+
 print("ok")

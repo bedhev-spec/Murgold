@@ -157,6 +157,8 @@ local function group(w) w.anim = setmetatable({ plays = 0, owner = w }, metas.An
 T.CreateAnimationGroup = group
 local A = kinds.Anim
 function A:CreateAnimation(kind) assert(kind == "Alpha" or kind == "Translation"); local one = setmetatable({ kind = kind }, metas.Anim); if kind == "Alpha" then self.fade = one end; self.steps = self.steps or {}; self.steps[#self.steps + 1] = one; return one end
+function A:SetStartDelay(seconds) assert(seconds >= 0); self.before = seconds end
+function A:SetEndDelay(seconds) assert(seconds >= 0); self.after = seconds end
 function A:SetOrder(n) self.order = n end
 function A:SetOffset(x, y) self.offset = { x, y } end
 function A:SetSmoothing(way) assert(way == "IN" or way == "OUT") end
