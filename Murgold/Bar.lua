@@ -24,8 +24,7 @@ end
 -- The second line. "Session" gives its room to the armor when the line is too long.
 local function fit()
     bar.farms:SetText(L("Session, %1", bar.count))
-    bar.wide = bar.paused and bar.wide or bar.rate:GetStringWidth() -- a pause moves nothing
-    local wide = bar.farms:GetStringWidth() + bar.wide + 10
+    local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10 -- the rate keeps its text during a pause, so nothing moves
     if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
     if wide > ROOM then bar.farms:SetText(bar.count) end
 end
@@ -102,8 +101,7 @@ local function build()
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(function()
-        local run = Recorder.current()
-        if run and Offers.choice(run.offer) == "record" then Recorder.replace() else Recorder.stop() end
+        if Offers.choice(offer.asked) == "record" then Recorder.replace() else Recorder.stop() end -- what its caption says, also when the question just changed
     end) }, { L("Continue"), acts(function()
         local run = Recorder.current()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
@@ -127,8 +125,9 @@ end
 local function ask(run)
     local choice, place, of = Offers.choice(run.offer), run.place, run
     if choice == "record" then
-        local _, name, instance = Read.place()
-        place, of = name, { instance = instance }
+        local ok, kind, name, instance = pcall(Read.place)
+        if ok and kind == "dungeon" then offer.inside = { name, { instance = instance } } end -- a ghost outside still reads about that one
+        if offer.inside then place, of = unpack(offer.inside) end
     end
     offer.text:SetText(Offers.text(run.offer, run.place))
     offer.yes.text:SetText(choice == "record" and L("Record dungeon") or "Stop farm")

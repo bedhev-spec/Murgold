@@ -179,10 +179,18 @@ for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part];
 -- The question has the name of its place over the text: of the farm, or of the dungeon that can be recorded; two buttons of the same size
 local function panel() local found; C.each(function(w) if w.yes and w.canvas and w:IsVisible() then found = w end end); return found end
 local function titled(name, yes, no) local w = panel(); assert(w and has(name, w), name); local a, b = C.box(w.yes), C.box(w.no); same(a[3], b[3]); same(a[2], b[2]); assert(b[1] + b[3] < a[1]); same(w.yes.text.text, yes); same(w.no.text.text, no); assert(select(2, C.find(name, 1, w)) < C.box(w.text)[2], "over the text") end
-local function pictures() local n = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.file):find("UI%-LFG%-BACKGROUND") then n = n + 1 end end, panel()); return n end
+local function pictures(of) local n = 0; C.each(function(w) if w.kind == "Texture" and tostring(w.file):find("UI%-LFG%-BACKGROUND%-" .. (of or "")) then n = n + 1 end end, panel()); return n end
+local function tiles() local n = 0; C.each(function(w) if w.kind == "Texture" and type(w.file) == "number" and math.floor(w.file / 100) == 1446 then n = n + 1 end end, panel()); return n end -- of the map of Tanaris
 fresh(); zul(); one = start(); coin(); C.wait(5); out(); titled("Zul'Farrak", "Stop farm", "Pause"); same(pictures(), 1); C.press("Pause"); macro(); titled("Zul'Farrak", "Stop farm", STAY)
-go("party", "Uldaman", 70); titled("Uldaman", RECORD, STAY); assert(has(ENTER("Zul'Farrak"))); C.press(STAY); out(); macro(); titled("Zul'Farrak", "Stop farm", STAY)
-fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm", "Continuer"); same(pictures(), 0, "a map, no picture of a dungeon")
+go("party", "Uldaman", 70); titled("Uldaman", RECORD, STAY); same(pictures("Uldaman"), 1); same(pictures(), 1); assert(has(ENTER("Zul'Farrak"))); C.press(STAY); out(); macro(); titled("Zul'Farrak", "Stop farm", STAY)
+fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm", "Continuer"); same(pictures(), 0); assert(tiles() > 0, "the map of its zone")
+-- A ghost outside still reads about the dungeon it died in
+paused(); go("party", "Uldaman", 70); world.dead = true; out(); titled("Uldaman", RECORD, STAY); same(pictures("Uldaman"), 1); go("party", "Uldaman", 70); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); titled("Uldaman", RECORD, STAY); C.press(STAY); out(); zul(); titled("Zul'Farrak", RECORD, STAY); same(pictures("ZulFarak"), 1, "the next one")
+-- The main button does what it says, also when the question changed since it was drawn
+paused(); zul(); one.offer = nil; C.press(RECORD); assert(run() ~= one); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 1)
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm", 2); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
+-- The place refused while the question is there: the bar goes on
+paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; pcall(C.wait, 1); GetInstanceInfo = was; titled("Zul'Farrak", RECORD, STAY)
 -- Its picture fails: the text and both buttons are there
 for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
 
