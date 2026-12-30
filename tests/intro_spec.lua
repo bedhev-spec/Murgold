@@ -98,7 +98,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     end
     local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look")
     UIParent:Hide(); for _, group in ipairs(all) do assert(not group:IsPlaying()) end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
-    rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
+    rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); local stops = 0; for _, group in ipairs(all) do local stop = group.Stop; group.Stop = function(self) stops = stops + 1; stop(self) end end; C.press(KEEP); assert(not shine:IsShown() and shown()); same(stops, 3, "told to stop, not only hidden"); login(); same(light(), nil, "never made again")
 end
 -- Both in the middle of the screen, and only then: the widget goes to its place with the answer, where it fades in
 local function middle() local bar, box = C.box(mini()), C.box(panel()); same(box[1] + box[3] / 2, 960); assert(math.abs((bar[2] + box[2] + box[4]) / 2 - 540) <= 1, "as much above as below") end
@@ -108,7 +108,7 @@ new(); middle(); same(MurgoldDB.bar, nil, "not saved"); C.wait(5); C.press(BAGS)
 local HIS = { "LEFT", "LEFT", 40, 7 }; login({ v = 1, bar = HIS }); middle(); C.press(KEEP); same(C.box(mini())[1], 40); same(MurgoldDB.bar, HIS); login(); same(C.box(mini())[1], 40)
 -- Every other way out of it: the farm bar, its result and the question at a dungeon are never in the middle, and the panel is there again after them
 new(); C.wait(5); ns.Recorder.start(); ns.Bar.refresh(); local farm = select(3, C.find("Stop farm")).parent.parent; same(C.box(farm)[2], 14, "before the next look at the widget"); C.wait(1); C.wait(5); same(C.box(farm)[2], 14)
-local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); C.wait(1); same(C.box(MurgoldResult)[2], 14); C.wait(60); C.press("Fermer"); C.wait(1); C.wait(1); middle(); dot(); C.wait(1); same(C.box(select(3, C.find("Stop farm")).parent.parent)[2], 14); C.press("Stop farm"); C.wait(1); C.wait(1); top()
+local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); C.wait(1); same(C.box(MurgoldResult)[2], 14); C.wait(60); C.press("Fermer"); C.wait(1); C.wait(1); middle(); ns.Recorder.start(); ns.Bar.refresh(); same(C.box(farm)[2], 14, "also a farm bar that was there before"); C.wait(1); C.wait(5); C.press("Stop farm"); C.wait(1); C.wait(1); middle(); C.wait(5); dot(); C.wait(1); same(C.box(select(3, C.find("Stop farm")).parent.parent)[2], 14); C.press("Stop farm"); C.wait(1); C.wait(1); top()
 new(); C.press(HIDE); ns.open("opts"); C.press(NAME); C.escape(); top(); new(); ns.open("opts"); C.press(NAME); C.press(NAME); C.escape(); top()
 -- Dragged there: it stays where it was let go, with the panel and after it
 new(); panel().scripts.OnDragStart(panel()); slot().moved = { "LEFT", "LEFT", 60, 9 }; panel().scripts.OnDragStop(panel()); C.wait(1); same(C.box(mini())[1], 60); C.press(KEEP); same(C.box(mini())[1], 60); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 60 9"); login(); same(C.box(mini())[1], 60)
