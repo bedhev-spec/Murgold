@@ -51,7 +51,7 @@ function Offers.text(offer, place)
     if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
-    if rest == FINAL and MurgoldDB.autoStop then return L("%1, the final boss, is dead.\nTake your loot: the farm then stops by itself.", name) end
+    if rest == FINAL and MurgoldDB.autoStop then return L("%1, the final boss, is dead.\nTake your loot: the farm then stops by itself. If not, click Stop farm.", name) end
     if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
     if rest == MAYBE then return L("%1 is dead.\nIf it was the last boss, take your loot, then click Stop farm.", name) end
     return offer -- of an older version

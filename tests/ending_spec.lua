@@ -18,7 +18,7 @@ C_TooltipInfo.GetHyperlink = function(unit) local name = names[tonumber(unit:mat
 
 local ns
 local BOSS, TRASH, UKORZ = "Creature-0-4621-209-76516-7267-00001", "Creature-0-4621-209-76516-8127-00002", 600
-local FINAL, ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin : le farm s'arrêtera tout seul%.", "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique Stop farm%."
+local FINAL, ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin : le farm s'arrêtera tout seul%. Sinon, clique Stop farm%.", "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique Stop farm%."
 local ITEM, OTHER = T.link(20, "Plastron"), "|cff1eff00|Hitem:21::::|h[Bottes]|h|r"
 local function run() return (ns.Recorder.current()) end
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3) end
@@ -50,7 +50,7 @@ farm(); kill(); loot(BOSS); local n = 0; while run() and n < 20 do C.wait(1); n 
 farm(); kill(); loot(TRASH); goes("trash")
 farm(); kill(595, "Theka"); loot(BOSS); goes("not the final one")
 farm(); C.fire("ENCOUNTER_END", UKORZ, "Ukorz", 1, 5, 0, { { creatureID = 7267 } }); loot(BOSS); goes("a wipe")
-farm(); go("party", "Gnomeregan", 90); kill(378, "Grubbis"); loot(BOSS); goes("not known")
+farm(); go("party", "Gnomeregan", 90); names[7267] = "Grubbis"; kill(378, "Grubbis"); loot(BOSS); goes("not known")
 -- A corpse with the same creature, opened before the kill, is not the boss that just died
 farm(); loot(BOSS); kill(); goes("before the kill"); loot(BOSS); ends()
 -- A boss killed after the final one takes nothing away
@@ -71,6 +71,9 @@ farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(r
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()
 farm(); group = true; kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); ends("group"); local got = #MurgoldDB.runs[1].ev; take(OTHER); same(#MurgoldDB.runs[1].ev, got + 4, "the roll won after the end")
 
+-- Left for longer than a roll lasts, with other corpses opened since: still not over
+farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); C.wait(310); loot(TRASH); goes("left for long"); open(BOSS, OTHER); goes("open again"); take(OTHER); close(); ends()
+
 -- The game hides the creatures, or gives none: the name finds the boss, also after a /reload
 for _, units in ipairs({ { { creatureID = "hidden" } }, { "hidden" }, "hidden", {} }) do farm(); secret = "hidden"; names[7267] = "Ukorz"; kill(nil, nil, units); loot(BOSS); ends("by its name") end
 farm(); kill(nil, nil, {}); loot(BOSS); goes("nothing to know it by"); assert(has(FINAL), "the bar still waits")
@@ -84,5 +87,6 @@ farm(); kill(); loot(BOSS); world.kind, world.name, world.id = "none", "Kalimdor
 
 -- The next farm knows nothing of the last one
 farm(); kill(); loot(BOSS); ends(); C.wait(2); SlashCmdList.MURGOLD("rec"); loot(TRASH); C.wait(30); assert(run()); same(#MurgoldDB.runs, 1)
+C.fire("BOSS_KILL", UKORZ, "Ukorz"); C.wait(30); assert(run(), "the corpse of the last farm"); loot(BOSS); C.wait(30); assert(run(), "the creatures of the last farm"); same(#MurgoldDB.runs, 1)
 
 print("ok")

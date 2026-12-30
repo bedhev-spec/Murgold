@@ -183,7 +183,9 @@ local function readWindow()
     -- A corpse opened again shows what is left on it: that replaces what was expected from it.
     for i = #pending, 1, -1 do
         local wait = pending[i]
-        if now - wait.t > ROLL_WAIT or wait.guid and seen[wait.guid] then table.remove(pending, i) end
+        local again = wait.guid and seen[wait.guid]
+        if again or now - wait.t > ROLL_WAIT then table.remove(pending, i) end
+        if wait.guid and not again and now - wait.t > ROLL_WAIT then opened[wait.guid] = nil end -- it still has loot: for Ending it must be opened again
     end
     for _, wait in ipairs(fresh) do pending[#pending + 1] = wait end
     for _, line in ipairs(early) do
