@@ -116,7 +116,7 @@ new(); C.press(HIDE); ns.open("opts"); C.press(NAME); C.escape(); top(); new(); 
 -- Dragged there: it stays where it was let go, with the panel and after it
 new(); panel().scripts.OnDragStart(panel()); slot().moved = { "LEFT", "LEFT", 60, 9 }; panel().scripts.OnDragStop(panel()); C.wait(1); same(C.box(mini())[1], 60); C.press(KEEP); same(C.box(mini())[1], 60); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 60 9"); login(); same(C.box(mini())[1], 60)
 -- When the panel fails, the widget is at its place
-new(); middle(); panel().bags.look = function() error("gone") end; C.wait(1); top(); same(#C.reported, 1)
+new(); middle(); panel().bags.look = function() error("gone") end; C.wait(1); top(); same(#C.reported, 1); combat = true; C.wait(1); assert(shown(), "without the panel a fight changes nothing"); combat = false
 -- One time: after any answer neither the panel nor its light comes back, whatever happens next
 local function reload() C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(1); C.wait(1) end
 local function screen() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(1); C.wait(3) end
