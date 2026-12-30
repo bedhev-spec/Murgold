@@ -3,21 +3,37 @@ local _, ns = ...
 local Offers = {}
 ns.Offers = Offers
 
--- Encounter ids of the last boss, by instance id. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
+-- Encounter ids of the last boss, by instance id, one for each part of a dungeon that has several. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
+-- Ids: the client's own tables Map and DungeonEncounter, build 1.60.1.71619. The same boss can have other ids there, of other versions of the game: a wrong one here gives no offer at all.
 local LAST = {
     [33] = { [2755] = true }, -- Shadowfang Keep, Arugal
+    [34] = { [2760] = true }, -- The Stockade, Bazil Thredd
     [36] = { [2747] = true }, -- The Deadmines, VanCleef
+    [43] = { [592] = true }, -- Wailing Caverns, Mutanus
     [47] = { [2778] = true }, -- Razorfen Kraul, Charlga
     [48] = { [2910] = true }, -- Blackfathom Deeps, Aku'mai
     [70] = { [554] = true }, -- Uldaman, Archaedas
+    [90] = { [2772] = true }, -- Gnomeregan, Thermaplugg
     [109] = { [3584] = true }, -- Sunken Temple, Eranikus
     [129] = { [2785] = true }, -- Razorfen Downs, Amnennar
     [189] = { [2779] = true, [447] = true, [448] = true, [450] = true }, -- Scarlet Monastery, one for each wing
     [209] = { [600] = true }, -- Zul'Farrak, Ukorz
+    [229] = { [275] = true, [3069] = true }, -- Blackrock Spire, Wyrmthalak below and Drakkisath above
+    [230] = { [2790] = true }, -- Blackrock Depths, Emperor Thaurissan
+    [289] = { [2801] = true }, -- Scholomance, Gandling
+    [329] = { [478] = true, [484] = true }, -- Stratholme, Balnazzar on the living side and Baron Rivendare on the undead one
+    [349] = { [429] = true }, -- Maraudon, Princess Theradras
     [389] = { [2735] = true }, -- Ragefire Chasm, Bazzalan
+    [429] = { [346] = true, [361] = true, [368] = true }, -- Dire Maul, Alzzin in the east, Tortheldrin in the west, King Gordok in the north
     [2959] = { [3303] = true }, -- City of Dalaran, Shade of the Archmage
-    [2994] = { [3409] = true, [3415] = true }, -- Alcaz Prison, Zarla Ober and Blazeroar, or The Questioner
+    [2970] = { [3479] = true }, -- The Drowned City, Min'loth
+    [2974] = { [3334] = true }, -- Blackmaw Hold, Varrox Bleakhoof
+    [2994] = { [3409] = true }, -- Alcaz Prison, Zarla Ober and Blazeroar. The Questioner may die before or after
+    [2998] = { [3482] = true }, -- Excavation Site: Wetlands, Relic Guardian
+    [2999] = { [3354] = true }, -- Ruins of Lordaeron, Rath'mael
+    [3001] = { [3502] = true }, -- The Shaper's Terrace, Nanaya
     [3039] = { [3451] = true }, -- Krol'dok Stronghold, Mugg
+    [3065] = { [3496] = true }, -- The Hall of Thanes, Durgen Dirgehammer
 }
 
 -- Dungeons whose wings share one name: the last boss tells the wing.

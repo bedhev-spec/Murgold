@@ -52,7 +52,7 @@ farm(); kill(); loot(BOSS); local n = 0; while run() and n < 20 do C.wait(1); n 
 farm(); kill(); loot(TRASH); goes("trash")
 farm(); kill(595, "Theka"); loot(BOSS); goes("not the final one")
 farm(); C.fire("ENCOUNTER_END", UKORZ, "Ukorz", 1, 5, 0, { { creatureID = 7267 } }); loot(BOSS); goes("a wipe")
-farm(); go("party", "Gnomeregan", 90); names[7267] = "Grubbis"; kill(378, "Grubbis"); loot(BOSS); goes("not known")
+farm(); go("party", "Donjon inconnu", 999); names[7267] = "Grubbis"; kill(378, "Grubbis"); loot(BOSS); goes("not known")
 -- A corpse with the same creature, opened before the kill, is not the boss that just died
 farm(); loot(BOSS); kill(); goes("before the kill"); loot(BOSS); ends()
 -- A boss killed after the final one takes nothing away
@@ -64,7 +64,7 @@ farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(
 for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1) end
 farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
 -- A dungeon whose final boss is not known still asks after each boss
-farm(); go("party", "Gnomeregan", 90); kill(378, "Grubbis"); C.wait(1); assert(has("Grubbis est mort%..*") and has("Continuer"))
+farm(); go("party", "Donjon inconnu", 999); kill(378, "Grubbis"); C.wait(1); assert(has("Grubbis est mort%..*") and has("Continuer"))
 farm(); kill(); MurgoldDB.autoStop = nil; loot(BOSS); goes("turned off"); MurgoldDB.autoStop = true; ends("turned on")
 -- A pause takes the offer: it goes on without an end
 farm(); kill(); loot(BOSS); SlashCmdList.MURGOLD("pause"); goes("paused"); assert(run().paused); SlashCmdList.MURGOLD("pause"); C.wait(1); same(run().paused, nil); goes("after the pause")

@@ -185,7 +185,7 @@ end
 go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not bar().shown); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)
 
 -- A dungeon that is not in the list: after each boss; no name readable
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
+world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
 same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."); click("Continuer")
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
@@ -230,7 +230,13 @@ fire("PLAYER_LOGOUT"); load_(true); wait(3); go("none", "Kalimdor", 1); same(off
 go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Tanaris", 1; load_(true); wait(3); assert((offer() or ""):find("toujours en cours", 1, true), "asked"); click("Continuer")
 -- A second dungeon in the same farm has its own last boss; Alcaz Prison has two
 go("party", "Mortemines", 36); click("Continuer"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "of another dungeon"); fire("BOSS_KILL", 2747, "VanCleef"); wait(1); assert(offer():find("^VanCleef, le boss final")); click("Continuer")
-go("party", "Alcaz", 2994); for id, name in pairs({ [3409] = "Zarla", [3415] = "Le Questionneur" }) do fire("BOSS_KILL", id, name); wait(1); assert(offer():find("^" .. name .. ", le boss final")); click("Continuer") end
+go("party", "Alcaz", 2994); click("Continuer"); fire("BOSS_KILL", 3415, "Le Questionneur"); wait(1); same(offer(), nil, "he may die before the last one"); fire("BOSS_KILL", 3409, "Zarla"); wait(1); assert(offer():find("^Zarla, le boss final")); click("Continuer")
+-- The last boss of each dungeon and of each part of one, and one before it that asks nothing. Two ids of another version of the game are not taken for it
+for _, one in ipairs({ { 33, 2755, 2754 }, { 34, 2760, 2759 }, { 36, 2747, 2746 }, { 43, 592, 591 }, { 47, 2778, 2777 }, { 48, 2910, 2767 }, { 70, 554, 553 }, { 90, 2772, 2940 }, { 109, 3584, 3583 }, { 129, 2785, 2784 }, { 189, 450, 449 }, { 209, 600, 599 },
+    { 229, 275, 273 }, { 229, 3069, 3068 }, { 230, 2790, 2789 }, { 289, 2801, 2806 }, { 329, 478, 477 }, { 329, 484, 483 }, { 349, 429, 428 }, { 389, 2735, 2734 }, { 429, 346, 345 }, { 429, 361, 349 }, { 429, 368, 367 },
+    { 2959, 3303, 3312 }, { 2970, 3479, 3511 }, { 2974, 3334, 3336 }, { 2998, 3482, 3644 }, { 2999, 3354, 3412 }, { 3001, 3502, 3600 }, { 3039, 3451, 3449 }, { 3065, 3496, 3494 } }) do
+    local run = {}; ns.Offers.boss(run, one[1], one[3], "X"); same(run.offer, nil, one[1] .. " asks too early"); ns.Offers.boss(run, one[1], one[2], "X"); assert(ns.Offers.final(run.offer) == "X", one[1] .. " does not know its last boss")
+end
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); go("party", "Ragefeu", 389); fire("BOSS_KILL", 2735, "Bazzalan"); wait(1); assert(offer():find("^Bazzalan, le boss final"), "a dungeon farm in another dungeon")
 -- That offer stays through a loading screen in there, and goes at the way out; a boss of the open world asks nothing
 go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), nil); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "alive outside")
@@ -243,7 +249,7 @@ wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(off
 fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70; load_(true); wait(3); same(bar().place.text, "Uldaman"); assert(offer():find("toujours en cours", 1, true)); click("Continuer"); go("none", "Kalimdor", 1); same(offer(), nil, "a farm in the open world has no dungeon to leave")
 
 -- Before the first loot the place follows the player, so an offer from the other place goes
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")
+world.kind, world.name, world.id = "party", "Donjon inconnu", 999; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")
 click("Stop farm"); same(active(), nil)
 
 -- Moved, then a /reload: the bar comes back where it was; also when the farm stops in the middle of a drag
@@ -253,7 +259,7 @@ fire("PLAYER_LOGOUT"); load_(false); wait(1); same(slot().point[1], "LEFT"); sam
 bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
-world.kind, world.name, world.id = "party", "Gnomeregan", 90; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.text.point[3], -72, "below the name of the place"); same(find(panel, "Stop farm").point[5], 16); mouse = 179; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 180; wait(1); same(panel.point[1], "TOP")
+world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.text.point[3], -72, "below the name of the place"); same(find(panel, "Stop farm").point[5], 16); mouse = 179; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 180; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
 local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
