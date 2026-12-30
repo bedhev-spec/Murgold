@@ -62,3 +62,25 @@ function Prompt.brand(panel, width, edge, words)
     logo:SetSize(44, 44)
     logo:SetPoint("CENTER", panel, "TOPLEFT", edge + 16, -(2 + head.height / 2))
 end
+
+-- What presents something new, under Prompt.brand: rows with a sign at their left, then the buttons. Intro and PauseDemo look the same by these.
+Prompt.EDGE, Prompt.ROWS, Prompt.SIGN, Prompt.GAP = 18, 70, 28, 20 -- its margin, where the first row stands, from a sign to its text, and up to the bar it is about
+-- The text of a row. above: the row before it. The caller puts the sign, 16 px wide, at its left.
+function Prompt.row(panel, width, above)
+    local text = Skin.label(panel, 14, "ask")
+    text:SetWidth(width - 2 * Prompt.EDGE - Prompt.SIGN)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(true)
+    text:SetSpacing(3)
+    if above then text:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -10) else text:SetPoint("TOPLEFT", Prompt.EDGE + Prompt.SIGN, -Prompt.ROWS) end
+    return text
+end
+function Prompt.sign(frame, text) frame:SetPoint("TOPLEFT", text, "TOPLEFT", -Prompt.SIGN, 0) end
+-- A check mark before the caption of a button.
+function Prompt.tick(button)
+    local tick = CreateFrame("Frame", nil, button)
+    tick:SetSize(18, 18)
+    tick:SetPoint("RIGHT", button.text, "LEFT", -5, 0)
+    for _, stroke in ipairs(Skin.tick(tick)) do Skin.fill(stroke, "onMain") end
+    button.text:SetPoint("CENTER", 11, 0)
+end

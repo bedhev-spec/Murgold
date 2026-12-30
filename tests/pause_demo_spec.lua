@@ -7,7 +7,7 @@ local combat, SECRET = false, {}
 C.hidden[SECRET] = true
 function InCombatLockdown() return combat end
 local ns
-local NAME, WORDS = "Farm d'exemple", "Tu peux maintenant mettre un farm en pause avec Murgold%.\n.*monde ouvert%."
+local NAME, WORDS = "Farm d'exemple", "Tu peux maintenant mettre un farm en pause avec Murgold%. .*"
 
 local function login(save)
     combat, world.dead, world.kind, world.name, world.id = false, nil, "none", "Kalimdor", 1
@@ -36,9 +36,14 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local before = text(MurgoldDB)
     for x = box[1] + 3, box[1] + box[3] - 3, 9 do for y = box[2] + 4, box[2] + box[4] - 4, 8 do local ok, why = pcall(C.click, x, y); assert(not ok and why:find("nothing to click"), "something takes the mouse") end end
     same(text(MurgoldDB), before, "a click on the picture"); same(ns.Recorder.current(), nil); assert(shown())
+    -- The text is dragged, and both move; nothing of it is saved, and it still answers
+    local words; for _, kid in ipairs(mock.kids) do if kid.yes then words = kid end end
+    local moving; mock.StartMoving = function() moving = true end; mock.StopMovingOrSizing = function() moving = false end
+    words.scripts.OnDragStart(words); same(moving, true, "the picture moves with its text"); words.scripts.OnDragStop(words); same(moving, false); assert(shown()); same(text(MurgoldDB), before, "its place is not saved")
+    local low, top = C.box(mock), C.box(words); same(top[2] - low[2] - low[4], ns.Prompt.GAP, "the gap of the widget"); words.scripts.OnDragStart(words)
     -- OK closes it for good: in this session, after a /reload and after a login
     local buttons, stars = 0, 0; C.each(function(w) if w.kind == "Button" then buttons = buttons + 1 end; if tostring(w.file):find("Spark$") then stars = stars + 1 end end, mock); same(buttons, 1, "only OK"); assert(stars > 0, "the stars")
-    C.press("OK"); assert(not shown() and not has(WORDS)); seconds(20); assert(not shown())
+    C.press("OK"); assert(not shown() and not has(WORDS)); same(moving, false, "gone in the middle of a drag"); seconds(20); assert(not shown())
     for _, again in ipairs({ false, true }) do T.load(again); ns = T.ns(); seconds(20); assert(not shown(), "again") end
 end
 -- A /reload before the answer: seen

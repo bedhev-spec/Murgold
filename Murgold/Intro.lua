@@ -4,23 +4,13 @@ local plain, Skin, Controls, Prompt, Slot, State, L = ns.Read.plain, ns.Skin, ns
 local Intro = {}
 ns.Intro = Intro
 
-local WIDTH, EDGE, GAP = 390, 18, 20 -- GAP: to the widget
+local WIDTH, EDGE, GAP = 390, Prompt.EDGE, Prompt.GAP
 local WIDE = WIDTH - 2 * EDGE
-local WORDS = 28 -- from the left of what stands before a text to that text
+local WORDS = Prompt.SIGN
 local panel, shine -- made when they are first wanted; false after an error
 local since -- when the panel came
 -- Else the second click of a double click on what was there before, such as the result of a farm, is a choice.
 local function calm() return GetTime() - since >= .5 end
-
-local function words(top)
-    local text = Skin.label(panel, 14, "ask")
-    text:SetWidth(WIDE - WORDS)
-    text:SetJustifyH("LEFT")
-    text:SetWordWrap(true)
-    text:SetSpacing(3)
-    if top then text:SetPoint("TOPLEFT", EDGE + WORDS, -top) end
-    return text
-end
 
 -- A box for one of the options of the widget, as on the page of the settings.
 local function option(name, field, changed)
@@ -59,13 +49,12 @@ local function build(bar, changed)
     Slot.handle(panel) -- dragging it moves the widget
     Prompt.brand(panel, WIDTH, EDGE, L("The Murgold widget"))
 
-    panel.start = words(70)
+    panel.start = Prompt.row(panel, WIDTH)
     local dot = CreateFrame("Frame", nil, panel)
     dot:SetSize(16, 16)
-    dot:SetPoint("TOPLEFT", EDGE, -70)
+    Prompt.sign(dot, panel.start)
     Skin.glyph(Skin.target(dot, "record"), "ring", "caption") -- as on the widget
-    panel.gold = words()
-    panel.gold:SetPoint("TOPLEFT", panel.start, "BOTTOMLEFT", 0, -10)
+    panel.gold = Prompt.row(panel, WIDTH, panel.start)
     panel.gold:SetText(L("Shows your gold since login, and your gold per hour after 5 minutes. Drag it anywhere."))
     local coin = Skin.label(panel, 14, "coin")
     coin:SetPoint("TOP", panel.gold, "TOPLEFT", 8 - WORDS, 0)
@@ -78,11 +67,7 @@ local function build(bar, changed)
     panel.bags = option(L("Show the free bag slots on it"), "miniBags", changed)
     panel.bags:SetPoint("TOPLEFT", panel.armor, "BOTTOMLEFT", 0, -6)
 
-    local tick = CreateFrame("Frame", nil, panel.yes)
-    tick:SetSize(18, 18)
-    tick:SetPoint("RIGHT", panel.yes.text, "LEFT", -5, 0)
-    for _, stroke in ipairs(Skin.tick(tick)) do Skin.fill(stroke, "onMain") end
-    panel.yes.text:SetPoint("CENTER", 11, 0)
+    Prompt.tick(panel.yes)
     Controls.tip(panel.yes, function(tip) tip:SetText(L("You can hide it later in Murgold > Settings."), unpack(Skin.color.tip)) end)
     Controls.tip(panel.no, function(tip) tip:SetText(L("You can show it again in Murgold > Settings."), unpack(Skin.color.tip)) end)
 end
@@ -92,7 +77,7 @@ local function look(bar)
     panel.start:SetText(MurgoldDB.noMinimap and L("Starts a farm.") or L("Starts a farm. Shift+click on the minimap button still works."))
     panel.armor.look()
     panel.bags.look()
-    local high = math.ceil(70 + panel.start:GetStringHeight() + 10 + panel.gold:GetStringHeight() + 14 + 1 + 10 + 22 + 6 + 22 + 14 + 36 + 16)
+    local high = math.ceil(Prompt.ROWS + panel.start:GetStringHeight() + 10 + panel.gold:GetStringHeight() + 14 + 1 + 10 + 22 + 6 + 22 + 14 + 36 + 16)
     panel:SetSize(WIDTH, high)
     if not panel:IsShown() then Slot.center(WIDTH, Slot.HEIGHT + GAP + high) end -- before the look at the room below
     local above = (plain(bar:GetBottom()) or high + GAP) < high + GAP

@@ -5,7 +5,7 @@ local plain, Skin, Prompt, Shine, Recorder, L = ns.Read.plain, ns.Skin, ns.Promp
 local PauseDemo = {}
 ns.PauseDemo = PauseDemo
 
-local WIDTH, HEIGHT, GAP = Prompt.WIDTH, 42, 20 -- the size of the real one
+local WIDTH, HEIGHT, GAP = Prompt.WIDTH, 42, Prompt.GAP -- the size of the real one
 local CALM = 5 -- seconds in a row in which nothing speaks against it
 local GLOW, REST = 2.4, 1 -- seconds: the red light, then the pause
 local demo -- made when it comes; false once it is over
@@ -23,7 +23,9 @@ end
 local function over()
     local was = demo
     demo = false
-    if was then was:Hide() end
+    if not was then return end
+    was:StopMovingOrSizing()
+    was:Hide()
 end
 
 local function paint(paused)
@@ -83,16 +85,43 @@ local function build()
     local count = Skin.label(demo, 12, "muted")
     count:SetPoint("LEFT", 41, -10)
     count:SetText(ns.Text.farms(2))
+    local plate = demo:CreateTexture(nil, "ARTWORK")
+    plate:SetSize(15, 15)
+    plate:SetPoint("LEFT", count, "RIGHT", 12, 0)
+    Skin.glyph(plate, "armor", "fit")
+    local worn = Skin.number(demo, 12, "fit")
+    worn:SetPoint("LEFT", plate, "RIGHT", 3, 0)
+    worn:SetText(L("%1%", 75))
     demo.rate = Skin.number(demo, 12, "muted")
     demo.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
 
     local since = GetTime()
     local function ok() if GetTime() - since >= .5 then over() end end -- not the second click of a double click on what was there before
-    local words = Prompt.new(demo, { MurgoldDB.miniSeen and "OK" or L("Next"), ok }, { "", ok })
+    local known, edge = MurgoldDB.miniSeen, Prompt.EDGE
+    local words = Prompt.new(demo, { known and "OK" or L("Next"), ok }, { "", ok }, edge, { WIDTH - 2 * edge, 1, 36 })
     words.no:Hide()
-    local high = Prompt.say(words, L("You can now pause a farm with Murgold.\nClick the red dot to pause, and again to resume.\nA dungeon farm can't be resumed in the open world."))
+    if known then Prompt.tick(words.yes) end
+    Prompt.brand(words, WIDTH, edge, L("Pause a farm"))
+    local how = Prompt.row(words, WIDTH)
+    how:SetText(L("You can now pause a farm with Murgold. Click the red dot to pause, and again to resume."))
+    local dot = CreateFrame("Frame", nil, words)
+    dot:SetSize(16, 16)
+    Skin.target(dot, "record")
+    Prompt.sign(dot, how)
+    local where = Prompt.row(words, WIDTH, how)
+    where:SetText(L("A dungeon farm can't be resumed in the open world."))
+    Prompt.sign(Skin.halt(words), where)
+    local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + 18 + 36 + 16)
+    words:SetSize(WIDTH, high)
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)
     demo:SetPoint("TOP", UIParent, "CENTER", 0, math.floor((HEIGHT + GAP + high) / 2))
+    -- The text is the handle, and the picture follows it: its place is not saved, it comes only once
+    demo:SetMovable(true)
+    demo:SetClampedToScreen(true)
+    demo:SetClampRectInsets(0, 0, 0, -(GAP + high))
+    words:RegisterForDrag("LeftButton")
+    words:SetScript("OnDragStart", function() demo:StartMoving() end)
+    words:SetScript("OnDragStop", function() demo:StopMovingOrSizing() end)
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 
