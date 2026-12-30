@@ -26,6 +26,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local last = box[2]; for _, text in ipairs({ TITLE, SHIFT, "Montre ton or depuis la connexion.*", ARMOR, BAGS, KEEP }) do local b = C.box(select(3, C.find(text, 1, panel()))); assert(b[2] >= last and b[1] >= box[1] + 18 and b[1] + b[3] <= box[1] + box[3] - 18, text); last = b[2] + b[4] end
     local yes, no = C.box(panel().yes), C.box(panel().no); same(yes[4], 36); same(no[4], 36); assert(yes[3] > 2 * no[3], "the main one is wide"); same(no[1], box[1] + 18); same(yes[1] + yes[3], box[1] + 390 - 18); same(yes[2] + yes[4], box[2] + box[4] - 16)
     same(over(KEEP), "Tu peux le masquer plus tard dans Murgold > Réglages."); same(over(HIDE), "Tu peux le réafficher dans Murgold > Réglages."); C.move(1, 1); same(tooltip(), nil)
+    local ring, red; C.each(function(w) if tostring(w.file):find("Glyphs") then if w.w == 16 then ring = w elseif w.w == 8 then red = w end end end, panel()); for i = 1, 3 do same(ring.tint[i], ns.Skin.color.caption[i]); same(red.tint[i], ns.Skin.color.record[i], "the dot of the widget") end
     -- What the widget tells under the mouse comes to the same place: not yet
     mini().scripts.OnEnter(mini()); assert(not mini().tip:IsShown()); mini().scripts.OnLeave(mini())
 

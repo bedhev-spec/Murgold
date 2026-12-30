@@ -54,7 +54,7 @@ local function measure(w)
         end
     end
     if w.wrap and not C.letters and w.w and w.w > 0 and wide > w.w then lines = math.ceil(wide / w.w) end
-    return wide, lines * w.font * 1.2
+    return wide, lines * w.font * 1.2 + (lines - 1) * (w.spacing or 0)
 end
 function C.wide(w) return w.wrap and 0 or (measure(w)) end -- what its text needs; a text over several lines has room
 function C.box(w)
@@ -194,6 +194,7 @@ function F:SetText(text)
 end
 function F:GetText() return self.text end
 function F:SetTextColor(r, g, b) assert(r and g and b); self.tint = { r, g, b, 1 } end
+function F:SetSpacing(n) self.spacing = n end
 function F:SetWordWrap(on) self.wrap = on end
 function F:SetJustifyH(side) self.justify = side end
 function F:GetStringWidth() local wide = measure(self); return self.w and self.w > 0 and math.min(wide, self.w) or wide end -- never wider than it was made

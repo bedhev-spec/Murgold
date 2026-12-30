@@ -22,7 +22,7 @@ def halo(x, y):
     far = hypot(max(across, 0), max(down, 0)) if max(across, down) > 0 else max(across, down)  # from the edge of the widget, less than 0 inside
     if far <= 0:
         return 1 if far > -1 else .35 * exp(-(far / 5) ** 2)
-    return (.75 * exp(-(far / 4) ** 2) + .5 * exp(-(far / 11) ** 2)) * min(1, (OUT - far) / 6)
+    return (.45 * exp(-(far / 3) ** 2) + .4 * exp(-(far / 11) ** 2)) * min(1, (OUT - far) / 6)
 
 
 def spark(x, y):

@@ -14,6 +14,7 @@ local function words(top)
     text:SetWidth(WIDE - WORDS)
     text:SetJustifyH("LEFT")
     text:SetWordWrap(true)
+    text:SetSpacing(3)
     if top then text:SetPoint("TOPLEFT", EDGE + WORDS, -top) end
     return text
 end
@@ -56,7 +57,7 @@ local function build(bar, changed)
     local dot = CreateFrame("Frame", nil, panel)
     dot:SetSize(16, 16)
     dot:SetPoint("TOPLEFT", EDGE, -70)
-    Skin.target(dot, "caption")
+    Skin.glyph(Skin.target(dot, "record"), "ring", "caption") -- as on the widget
     panel.gold = words()
     panel.gold:SetPoint("TOPLEFT", panel.start, "BOTTOMLEFT", 0, -10)
     panel.gold:SetText(L("Shows your gold since login, and your gold per hour after 5 minutes. Drag it anywhere."))
