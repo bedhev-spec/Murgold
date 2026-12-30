@@ -48,7 +48,7 @@ local function build(bar, changed)
             if not calm() then return end
             MurgoldDB.miniSeen = true
             if hide then MurgoldDB.noMini = true end
-            if Intro.hide() and not hide then Skin.arrive(bar) end -- first: whatever fails next, it is gone and stays away
+            if Intro.hide(not hide) then Skin.arrive(bar) end -- first: whatever fails next, it is gone and stays away
             changed()
             State.changed()
         end
@@ -122,11 +122,11 @@ local function light(bar)
     if shine then shine:Show() end
 end
 
--- Also when the widget goes: at once, as what fades can still be clicked. True when the widget went from the middle of the screen to its place.
-function Intro.hide()
+-- Also when the widget goes: at once, as what fades can still be clicked. stay: see Slot.home. True when the widget moved.
+function Intro.hide(stay)
     if panel then panel:Hide() end
     if shine then shine:Hide() end
-    return Slot.home()
+    return Slot.home(stay)
 end
 
 -- At each look at the widget while it shows. changed: called after a choice.

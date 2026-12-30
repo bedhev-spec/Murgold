@@ -56,6 +56,7 @@ local function build()
     rec:SetScript("OnClick", function()
         if dragged then return end
         MurgoldDB.miniSeen = true -- who uses it keeps it
+        Intro.hide(true)
         Recorder.start()
         MiniBar.refresh()
     end)
