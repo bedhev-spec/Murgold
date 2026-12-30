@@ -113,6 +113,22 @@ for _, theme in ipairs({ "forever", "modern" }) do
     UIParent:Hide(); for _, group in ipairs(all) do group:Stop() end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
     rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
 end
+-- One time: after any answer neither the panel nor its light comes back, whatever happens next
+local function reload() C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(1); C.wait(1) end
+local function screen() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(1); C.wait(3) end
+local function still(why)
+    assert(shown() and not notice(), why); local shine = light(); assert(not shine or not shine:IsShown(), why .. ": its light")
+    if shine then for _, group in ipairs((groups())) do assert(not group:IsPlaying(), why .. ": it moves") end end
+end
+for name, answer in pairs({ keep = function() C.press(KEEP) end, dot = function() C.wait(5); dot(); C.wait(1); C.press("Stop farm"); C.wait(1); C.wait(1) end,
+    hide = function() C.press(HIDE); assert(not shown()); reload(); assert(not shown() and not notice()); ns.open("opts"); C.press(NAME); C.escape() end,
+    settings = function() ns.open("opts"); C.press(NAME); C.press(NAME); C.escape() end }) do
+    new(); assert(light():IsShown()); answer(); still(name); screen(); still(name .. ", loading screen"); rec(); C.press("Stop farm"); C.wait(1); C.wait(1); still(name .. ", farm")
+    UIParent:Hide(); UIParent:Show(); C.wait(1); still(name .. ", Alt-Z"); reload(); still(name .. ", reload"); same(light(), nil, "not made"); screen(); still(name .. ", both"); login(); still(name .. ", login"); world.me = "Player-2"; login(); still(name .. ", other character"); world.me = "Player-1"
+    same(C.reported[1], nil)
+end
+-- Not answered: a loading screen or a /reload shows it again, once, with its light
+new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == MEDIA .. "Halo" then lights = lights + 1 end end); same(lights, 1)
 -- Without it, or when it stops, the panel is there all the same, and the game is told once
 for _, broken in ipairs({ function() ns.Shine.new = function() error("gone") end end, function() local make = ns.Shine.new; ns.Shine.new = function(...) local one = make(...); one.look = function() error("gone") end; return one end end }) do
     login({ v = 1, miniSeen = true }); broken(); MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); local one = light(); assert(not one or not one:IsShown()); C.press(KEEP); assert(shown() and not notice())

@@ -112,6 +112,7 @@ function Shine.new(frame)
         for _, group in ipairs(groups) do if not group:IsPlaying() then group:Play() end end
     end
     shine:SetScript("OnShow", play)
+    shine:SetScript("OnHide", function() for _, group in ipairs(groups) do group:Stop() end end)
     local width
     function shine.look()
         local now = frame:GetWidth()
