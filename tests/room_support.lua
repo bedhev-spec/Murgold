@@ -209,6 +209,7 @@ local function tour(language, theme)
         MurgoldDB.noMinimap = off or nil; C.wait(1); assert(C.find(L("The Murgold widget"))); see("widget, first time" .. (off and ", no minimap" or ""))
     end
     MurgoldDB.miniSeen, MurgoldDB.noMinimap = true, nil; C.wait(1); assert(not C.find(L("The Murgold widget")))
+    MurgoldWindow:Hide(); MurgoldDB.pauseSeen = nil; for _ = 1, 8 do C.wait(1) end; assert(C.find(L("Example farm"))); see("pause, first time"); C.wait(2.4); assert(C.find(L("Paused"))); see("pause, first time, paused"); C.press("OK"); assert(not C.find(L("Example farm"))); MurgoldWindow:Show()
     ns.open(); for _, one in ipairs({ "none", "Auctionator", "TSM", "Auctioneer", "Profiteer" }) do -- the welcome: nobody, each addon missing, and the longest name
         local all = C.addons; C.addons = one == "Auctionator" and all or {}; MurgoldDB.prices = nil; for _, of in ipairs(ns.Sources.list) do if of.name == one and one ~= "Auctionator" then MurgoldDB.prices = of.key end end
         ns.State.set("hello", true); assert(C.find(L("Thanks for using Murgold"))); see("welcome, " .. one); C.addons = all

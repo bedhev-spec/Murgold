@@ -71,6 +71,7 @@ Result.lua
 Entry.lua
 Shine.lua
 Intro.lua
+PauseDemo.lua
 MiniBar.lua
 Nodes.lua
 # The pages of the window
