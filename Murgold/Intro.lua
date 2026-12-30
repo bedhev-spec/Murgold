@@ -94,6 +94,7 @@ local function look(bar)
     panel.bags.look()
     local high = math.ceil(70 + panel.start:GetStringHeight() + 10 + panel.gold:GetStringHeight() + 14 + 1 + 10 + 22 + 6 + 22 + 14 + 36 + 16)
     panel:SetSize(WIDTH, high)
+    if not panel:IsShown() then Slot.center(WIDTH, Slot.HEIGHT + GAP + high) end -- before the look at the room below
     local above = (plain(bar:GetBottom()) or high + GAP) < high + GAP
     if panel.above ~= above then
         panel.above = above
@@ -102,7 +103,6 @@ local function look(bar)
     end
     if panel:IsShown() then return end
     since = GetTime()
-    Slot.center(WIDTH, Slot.HEIGHT + GAP + high)
     panel:Show()
 end
 
@@ -110,7 +110,7 @@ function Intro.open() return panel and panel:IsShown() or false end
 -- How wide the widget is with it.
 function Intro.room() return Intro.open() and WIDTH or 0 end
 
--- Whether the widget can come: the first time not in a fight, as this panel comes with it.
+-- Whether the widget can be there: until an answer not in a fight, as this panel comes with it, over the character.
 function Intro.calm() return MurgoldDB.miniSeen or plain(InCombatLockdown()) == false end
 
 -- The stars on the widget. Without them the panel is still there.

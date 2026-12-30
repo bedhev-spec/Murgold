@@ -16,7 +16,7 @@ local function sign(copper) return copper < 0 and "-" or copper > 0 and "+" or "
 
 -- Not over the result of a farm, nor over the question at a dungeon: they come to the same place.
 local function wanted()
-    return not MurgoldDB.noMini and not Recorder.current() and not ns.Result.due() and not ns.Entry.asking() and (bar and bar.here or Intro.calm()) and Purse.current() or nil
+    return not MurgoldDB.noMini and not Recorder.current() and not ns.Result.due() and not ns.Entry.asking() and Intro.calm() and Purse.current() or nil
 end
 
 local function line()
