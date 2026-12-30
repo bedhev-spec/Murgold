@@ -1,7 +1,7 @@
 -- The small bar of the session, while no farm is recorded: a record button, the gold since the login and its gold per hour; the armor and the free bag slots when the player wants them.
 -- The farm bar takes its place during a farm. On the page of the settings: MurgoldDB.noMini hides it, miniArmor and miniBags add a part to it.
 local _, ns = ...
-local plain, Skin, Controls, Slot, Armor, SessionTip, Recorder, Purse, Run, Prices, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.SessionTip, ns.Recorder, ns.Purse, ns.Run, ns.Prices, ns.L
+local plain, Skin, Controls, Slot, Armor, SessionTip, Intro, Recorder, Purse, Run, Prices, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.SessionTip, ns.Intro, ns.Recorder, ns.Purse, ns.Run, ns.Prices, ns.L
 local MiniBar = {}
 ns.MiniBar = MiniBar
 
@@ -16,7 +16,7 @@ local function sign(copper) return copper < 0 and "-" or copper > 0 and "+" or "
 
 -- Not over the result of a farm, nor over the question at a dungeon: they come to the same place.
 local function wanted()
-    return not MurgoldDB.noMini and not Recorder.current() and not ns.Result.due() and not ns.Entry.asking() and Purse.current() or nil
+    return not MurgoldDB.noMini and not Recorder.current() and not ns.Result.due() and not ns.Entry.asking() and (bar and bar.here or Intro.calm()) and Purse.current() or nil
 end
 
 local function line()
@@ -55,6 +55,7 @@ local function build()
     rec:HookScript("OnDragStart", function() dragged = true end)
     rec:SetScript("OnClick", function()
         if dragged then return end
+        MurgoldDB.miniSeen = true -- who uses it keeps it
         Recorder.start()
         MiniBar.refresh()
     end)
@@ -69,6 +70,7 @@ local function build()
     bar.free = Skin.number(bar, SIZE, "muted")
     bar.tip = SessionTip.new(bar)
     bar:HookScript("OnEnter", function()
+        if Intro.open() then return end -- at the same place
         bar.tip.tell(bar.session, bar.hourly)
         bar.tip:Show()
     end)
@@ -96,7 +98,6 @@ local function fit()
     end
     x = math.max(x + GAP, SessionTip.LEAST)
     bar:SetWidth(x)
-    Slot.room(x)
 end
 
 -- What changed since the last look; true when a width did.
@@ -146,6 +147,7 @@ local function bagsChanged()
 end
 
 function MiniBar.refresh()
+    if MurgoldDB.noMini then MurgoldDB.miniSeen = true end -- hidden in the settings: nothing to explain when it comes back
     local session = wanted()
     if not session then
         if not bar then return end
@@ -170,12 +172,14 @@ function MiniBar.refresh()
     local armor, bags = bar.armor.look(not MurgoldDB.miniArmor), bagsChanged()
     if gold or hourly or armor or bags then fit() end
     if bar.tip:IsShown() and (gold or hourly or armor or bags) then bar.tip.tell(session, bar.hourly) end
-    if bar.here then return end
-    bar.here = true
-    ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
-    Slot.room(bar:GetWidth())
-    bar:Show()
-    Skin.arrive(bar)
+    if not bar.here then
+        bar.here = true
+        ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
+        bar:Show()
+        Skin.arrive(bar)
+    end
+    Intro.refresh(bar, MiniBar.refresh)
+    Slot.room(math.max(bar:GetWidth(), Intro.room()))
 end
 
 C_Timer.NewTicker(.1, MiniBar.refresh) -- often, so that nothing is missing for long when a farm starts or its result is closed

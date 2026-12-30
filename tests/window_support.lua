@@ -104,7 +104,7 @@ local function load_(login)
         "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
-        "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "MiniBar", "Nodes",
+        "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "Intro", "MiniBar", "Nodes",
         "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "Changelog", "SettingsPage", "Question", "Welcome", "Window",
         "Commands", "Launcher",
@@ -113,6 +113,7 @@ local function load_(login)
     end
     C.fire("ADDON_LOADED", "Murgold")
     if not world.first and world.me then MurgoldDB.welcomed[world.me] = true end -- the specs begin after the welcome; welcome_spec looks at it
+    if not world.unseen then MurgoldDB.miniSeen = true end -- nor is the widget new to them; intro_spec looks at that
     C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
     load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page

@@ -51,6 +51,7 @@ local function tour(theme)
             end
         end)
     end
+    C.wait(1); MurgoldDB.miniSeen = nil; C.wait(1); assert(has("Le widget de Murgold")); look("intro", true); MurgoldDB.miniSeen = true; C.wait(1); assert(not has("Le widget de Murgold"))
     T.change(5000); SlashCmdList.MURGOLD(""); look("ses"); T.another(); look("tabs")
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
     local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
