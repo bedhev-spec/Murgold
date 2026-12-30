@@ -88,7 +88,7 @@ open(); same(MurgoldDB.autoStop, nil); assert(not checked(END)); bottom(); C.pre
 
 -- The farm that starts by itself: on unless told not to. While it is on, the question at the entrance has no effect and takes no click
 local START, IDLE = "Démarrer tout seul un farm de donjon en solo", "Inutile : en solo, les farms démarrent tout seuls%."
-MurgoldDB.noAutoStart = nil; ns.Window.draw(); bottom(); assert(checked(START) and has(IDLE)); C.press(QUIET); same(MurgoldDB.quiet, nil, "without effect")
+MurgoldDB.noAutoStart = nil; ns.Window.draw(); bottom(); assert(checked(START) and has(IDLE)); assert(has("Quand tu entres sans groupe%. Si tu ressors sans butin, il n'est pas gardé%."), "told, not a secret"); C.press(QUIET); same(MurgoldDB.quiet, nil, "without effect")
 C.press(START); same(MurgoldDB.noAutoStart, true); assert(not checked(START) and not has(IDLE)); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 -- Nothing below it answers: a click on what the list has there changes nothing

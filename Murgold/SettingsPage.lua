@@ -34,7 +34,7 @@ local SECTIONS = {
         { name = L("Show the armor on it"), field = "miniArmor", on = true, needs = "noMini", about = L("Your most worn item, from green to red."), done = small },
         { name = L("Show the free bag slots on it"), field = "miniBags", on = true, needs = "noMini", about = L("Green when empty, red when nearly full."), done = small } },
     { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
-        { name = L("Start a dungeon farm automatically when solo"), field = "noAutoStart", about = L("When you enter without a group, once per visit.") },
+        { name = L("Start a dungeon farm automatically when solo"), field = "noAutoStart", about = L("When you enter without a group. If you leave without loot, it is not kept.") },
         { name = L("Stop the farm once the final boss is looted"), field = "autoStop", on = true, about = L("If Murgold knows that boss. Continue, on the bar, keeps the farm going.") },
         { name = L("Note my buffs and consumables during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
     GAME,
