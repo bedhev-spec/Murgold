@@ -46,6 +46,7 @@ end
 
 -- Alone, once for each visit, unless the player wants no question at an entrance: as Entry without a farm.
 local asked -- the dungeon the player is in, or ran out of as a ghost
+local screen -- where the last loading screen led, until its look
 local function enter(kind, place, instance)
     if kind ~= "dungeon" then
         if plain(UnitIsDeadOrGhost("player")) == false then asked = nil end
@@ -62,8 +63,10 @@ local places, onPlace = 0, nil
 local function checkPlace()
     local kind, place, instance = Read.place()
     local new = enter(kind, place, instance) -- without a farm too: it counts the visits
+    screen = nil
     if not run then return end
     if run.paused then
+        if kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end -- a ghost comes back to its question
         local fixed = home(kind, instance) and (#run.ev > 0 or kind ~= "dungeon" or kind == run.kind and instance == run.instance)
         if fixed or kind ~= "dungeon" and Offers.choice(run.offer) == "record" then run.offer = nil end -- its question has no sense any more
         if new and not fixed then Offers.elsewhere(run, true) end
@@ -245,25 +248,28 @@ function Recorder.pause()
 end
 
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
+-- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
-    local kind, _, instance = Read.place()
-    if not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
+    local told, kind, _, instance = pcall(Read.place)
+    told = told and plain(IsInInstance()) ~= nil
+    if told and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
     run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
     xpcall(Loot.follow, CallErrorHandler, run, elapsed)
     pcall(Used.follow, run, elapsed)
-    arrive() -- without loot it takes the place where it goes on
-    walk()
+    xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
+    xpcall(walk, CallErrorHandler)
     say(L("farm resumed, %1.", named(run.place)))
 end
 
 -- The paused farm ends, as by Stop farm, and the one of this dungeon starts.
 function Recorder.replace()
     if not run or not run.paused then return end
+    local told, kind = pcall(Read.place)
     run.offer = nil
-    if Read.place() ~= "dungeon" then return end -- just left
-    Recorder.stop()
+    if told and kind ~= "dungeon" and plain(IsInInstance()) == false then return end -- just left
+    xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()
 end
 
@@ -272,7 +278,14 @@ function Recorder.flip()
     local now = GetTime()
     if now - flipped < .5 then return end
     flipped = now
-    if not run then return say(L("no farm in progress.")) end
+    if not run then
+        resume() -- a farm the hidden GUID had kept out of sight
+        if run then
+            fresh = nil
+            return status()
+        end
+        return say(player and L("no farm in progress.") or L("the game still hides your character. Try again in a few seconds."))
+    end
     if run.paused then goOn() else Recorder.pause() end
 end
 
@@ -302,7 +315,10 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))
     if not run then Wear.read() end -- for the small bar: an event may only come with the next damage
-    if login or reload then enter(Read.place()) end -- not an entrance. Last: an error here must not keep the farm away
+    -- Last: an error here must not keep the farm away. A login is not an entrance; out and in again before the look is one.
+    local kind, place, instance = Read.place()
+    if login or reload then enter(kind, place, instance) elseif screen == "world" and kind == "dungeon" then asked = nil end
+    screen = kind
 end
 -- It may come again for the same death. A farm older than this count has none: half a count would mislead.
 function on.PLAYER_DEAD()

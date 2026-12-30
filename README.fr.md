@@ -20,7 +20,7 @@ Un addon de prix peut ne connaître que les prix qu'il a vus : s'il n'en a aucun
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu, tes buffs, les consommables que tu utilises et tes morts.
 3. Clique **Stop farm**, ou refais le même raccourci.
 
-Pour faire une pause, clique le point rouge de la barre ou tape `/murgold pause` ; refais-le pour reprendre. Rien ne compte pendant une pause. Un farm de donjon ne reprend que dans son donjon. Si tu oublies la pause, un combat ou du butin y met fin là où tu l'as faite.
+Pour faire une pause, clique le point rouge de la barre ou tape `/murgold pause` ; refais-le pour reprendre. Rien ne compte pendant une pause. Un farm de donjon ne reprend que dans son donjon. Si tu oublies la pause, un combat ou du butin y met fin là où tu l'as faite. Si tu entres seul dans un autre donjon avec un farm en pause, Murgold propose de l'arrêter et d'enregistrer ce donjon.
 
 Un panneau montre alors l'or aux prix de l'hôtel des ventes (aux prix du vendeur sans addon de prix), l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
 

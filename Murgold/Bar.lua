@@ -41,9 +41,12 @@ local function build()
             -- Not the second click of a double click that started the farm with the widget, in the same place.
             if run and (run.paused or seconds >= 1) then Recorder.flip() end
         end))
-        bar.mark, bar.halt = Skin.mark(dot), Skin.halt(dot)
-        bar.mark:SetPoint("CENTER")
-        bar.halt:SetPoint("CENTER")
+        Skin.try(function() -- without its art the button still pauses and resumes
+            local mark, halt = Skin.mark(dot), Skin.halt(dot)
+            mark:SetPoint("CENTER")
+            halt:SetPoint("CENTER")
+            bar.mark, bar.halt = mark, halt
+        end)
         dot.about = Controls.tip(dot, function(tip)
             local run = Recorder.current()
             tip:SetText(run and run.paused and L("Resume the farm") or L("Pause the farm"))
@@ -52,9 +55,9 @@ local function build()
     end)
 
     local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
-        local _, seconds = Recorder.current()
+        local run, seconds = Recorder.current()
         -- The bar may appear between the two clicks of a double click on a Start button in the same place.
-        if seconds and seconds >= 1 then Recorder.stop() end
+        if run and (run.paused or seconds >= 1) then Recorder.stop() end
     end))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
@@ -121,7 +124,7 @@ function Bar.refresh()
         Skin.try(Skin.arrive, bar)
     end
     local paused = run.paused ~= nil
-    if bar.dot then
+    if bar.mark then
         bar.mark:SetShown(not paused)
         bar.halt:SetShown(paused)
         bar.mark.play()
