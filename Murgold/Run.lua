@@ -33,6 +33,7 @@ function Run.mend(run, guid, now)
     if type(run.who) ~= "string" then run.who = nil end
     if type(run.level) ~= "number" then run.level = nil end
     if type(run.buffs) ~= "table" then run.buffs, run.looked = nil, nil end
+    if type(run.paused) ~= "string" then run.paused = nil end
     if type(run.looked) ~= "number" or not (run.looked >= 0 and run.looked < math.huge) then run.looked = nil end
     for _, times in ipairs({ run.zones, run.party }) do
         for key, value in pairs(times) do if type(key) ~= "number" or type(value) ~= "number" then times[key] = nil end end

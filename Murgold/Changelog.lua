@@ -5,6 +5,11 @@ local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
+    { version = "1.3.0",
+        { NEW,
+            L("Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon."),
+        },
+    },
     { version = "1.2.0",
         { NEW,
             L("A widget shows the gold of your session and its gold per hour. The button with the red dot starts a farm. In the settings you can add your armor and your free bag slots, or hide the widget."),

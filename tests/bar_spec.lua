@@ -10,7 +10,7 @@ function issecretvalue(v) return hidden[v] == true end
 CallErrorHandler = error
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
-for name in ("SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets"):gmatch("%a+") do quiet[name] = function() end end
+for name in ("SetColorTexture SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets"):gmatch("%a+") do quiet[name] = function() end end
 local function widget(parent)
     local w = { events = {}, scripts = {}, shown = true, parent = parent, kids = {} }
     if parent then parent.kids[#parent.kids + 1] = w end
@@ -114,6 +114,7 @@ local function find(frame, caption)
 end
 local function offer() for _, kid in ipairs(bar().kids) do if kid.kids[2] and kid.kids[2].text and not kid.scripts.OnClick then return kid.shown and plainText(kid.kids[2].text) or nil, kid end end end
 local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
+local function passed() assert(find(bar(), "Pause")); active().offer = nil; tick() end -- out of the dungeon and still recording: an answer given to an older version
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
 
@@ -126,7 +127,7 @@ loot(); wait(125); same(bar().time.text, "02:06"); same(plainText(bar().gold.tex
 active().items[1] = { link = "x", vendor = 100, ah = 1000 }; ns.Run.add(active(), 1, 1, 1, 2); tick(); same(plainText(bar().gold.text), "1g 21s", "auction price after the cut"); active().items[1].ah = nil; ns.Run.changed(active()); tick(); same(plainText(bar().gold.text), "1g 04s", "no auction price"); for _ = 1, 4 do table.remove(active().ev) end; active().items = {}; ns.Run.changed(active())
 local totals, asked = ns.Run.totals, 0; local value = ns.Run.value; ns.Run.value = function(...) asked = asked + 1; return value(...) end; wait(1); local first = asked; wait(1); wait(1); same(asked, first, "added up again only after a change"); ns.Run.value = value
 
-local function light() for _, kid in ipairs(bar().kids) do if kid.blink then return kid.blink end end end
+local function light() for _, kid in ipairs(bar().kids) do for _, one in ipairs(kid.kids) do if one.blink then return one.blink end end end end
 assert(light().playing, "the red mark pulses"); light().playing = false
 
 -- Outside a dungeon nothing is offered
@@ -153,9 +154,9 @@ fire("BOSS_KILL", 594, "Gahz'rilla"); wait(1); assert(offer():find("^Ukorz, le b
 -- The game says a little late that the player is a ghost
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); same(offer(), nil); dead = true; wait(2); same(offer(), nil, "known after a second")
 -- The spirit healer: alive outside
-dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?")
+dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?")
 -- Back inside the question goes; outside it comes again, once for each time
-dead = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "back as a ghost"); dead = false; go("none", "Kalimdor", 1); assert(offer()); click("Continuer"); go("none", "Royaumes de l'est", 0); same(offer(), nil, "asked once")
+dead = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "back as a ghost"); dead = false; go("none", "Kalimdor", 1); assert(offer()); passed(); go("none", "Royaumes de l'est", 0); same(offer(), nil, "asked once")
 fire("PLAYER_LOGOUT"); load_(false); wait(3); same(offer(), nil, "also after a /reload"); fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"); click("Continuer"); wait(9); same(offer(), nil); go("party", "Zul'Farrak", 209); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
 -- A ghost asked before its death keeps the question; an unreadable answer asks nothing
 go("party", "Zul'Farrak", 209); hidden[false] = true; go("none", "Kalimdor", 1); same(offer(), nil, "unreadable"); hidden[false] = nil
@@ -167,9 +168,9 @@ hidden[209] = true; active().instance = nil; go("party", "Zul'Farrak", 209); sam
 fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("^Ukorz")); click("Continuer")
 
 -- Back inside, only the question about leaving goes: not the one of a login, nor a boss that died during the 2 seconds
-go("none", "Kalimdor", 1); click("Continuer"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("toujours en cours", 1, true)); go("party", "Zul'Farrak", 209); assert(offer():find("toujours en cours", 1, true), "not answered yet"); click("Continuer")
-go("none", "Kalimdor", 1); click("Continuer"); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
-go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
+go("none", "Kalimdor", 1); passed(); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("toujours en cours", 1, true)); go("party", "Zul'Farrak", 209); assert(offer():find("toujours en cours", 1, true), "not answered yet"); click("Continuer")
+go("none", "Kalimdor", 1); passed(); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
+go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
 -- Continue answers what is on the screen, not what came since
 wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
 -- Two loading screens: the timer of the first says nothing, even when the ghost is not known yet
@@ -215,7 +216,7 @@ again(); GetRealZoneText = function() return "" end; out(); wait(3); wait(9); sa
 -- A farm of the open world takes a name that comes late too, without any event
 GetRealZoneText = function() return "" end; fire("PLAYER_ENTERING_WORLD", false, false); world.zone = "Desolace"; GetRealZoneText = zoneName; wait(3); same(active().place, "Desolace"); world.zone = "Tanaris"
 -- Back inside at a login that hides the character for a while: the question about leaving goes
-again(); loot(); out(); wait(3); assert(offer():find("^Tu es sorti du donjon")); fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; load_(true); wait(4); assert(not bar()); hidden["Player-1"] = nil; walk(); wait(1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?"); wait(3); assert(not (offer() or ""):find("^Tu es sorti"), "inside again")
+again(); loot(); out(); wait(3); assert(offer():find("^Tu es sorti du donjon")); fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; load_(true); wait(4); assert(not bar()); hidden["Player-1"] = nil; walk(); wait(1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?"); wait(3); assert(not (offer() or ""):find("^Tu es sorti"), "inside again")
 -- What the farm before was waiting for is not for the next one
 again(); out(); SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Uldaman", 70; rec(); loot(); out(); wait(3); same(active().place, "Uldaman")
 
@@ -235,7 +236,7 @@ SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party"
 go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), nil); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "alive outside")
 -- Dead and released when the group kills it: the dungeon of the farm. Its id hidden: also
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); dead = true; go("none", "Tanaris", 1); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); dead = false; go("party", "Zul'Farrak", 209)
-go("none", "Tanaris", 1); go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm ?", "not answered: it stays through another loading screen"); go("party", "Zul'Farrak", 209)
+go("none", "Tanaris", 1); go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "not answered: it stays through another loading screen"); go("party", "Zul'Farrak", 209)
 wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "still the list of the farm"); hidden[209] = nil; SlashCmdList.MURGOLD("rec"); wait(2); rec()
 
 -- No loot yet, logged out at the door and back inside: the question comes for the new place

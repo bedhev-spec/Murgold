@@ -29,11 +29,12 @@ local function row(index)
     return b
 end
 -- y: its top. cells: up to three of { text, colour }.
-local function fill(index, y, columns, on, live, name, sub, cells, click)
+local function fill(index, y, columns, on, live, name, sub, cells, click, still)
     local b = rows[index] or row(index)
     b:SetPoint("TOPLEFT", 14, -y)
     b:Select(on)
     b.mark:SetShown(live)
+    b.mark.still = still
     if live then b.mark.play() end
     b.name:SetPoint("LEFT", live and 35 or 12, 9)
     b.name:SetWidth(live and 287 or 310)
@@ -73,8 +74,8 @@ function FARMS.row(run)
     local live, sum, seconds, gold, rate = run == State.live, Farms.numbers(run)
     local cells = { { gold and money(gold) or "—" }, { rate and money(rate) or "—" } }
     if Sources.kind() == "ah" then table.insert(cells, 2, { money(sum.vendor) }) end
-    return run == State.run, live, Text.place(run.place), (live and L("In progress") or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
-        cells, function() State.set("run", run) end
+    return run == State.run, live, Text.place(run.place), (live and (run.paused and L("Paused") or L("In progress")) or Text.when(run.start)) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(run),
+        cells, function() State.set("run", run) end, run.paused
 end
 
 local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No session found."),

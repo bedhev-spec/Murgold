@@ -9,20 +9,22 @@ local PLACE_WAIT = 2 -- after a loading screen, until the game says if the playe
 
 local run, player -- the run in progress of this character, and the character's GUID
 local since, zone, size = 0, nil, 1 -- last time counted in run.seconds, and the map and group size it goes to
-local pressed = -1
+local pressed, flipped = -1, -1
 local left -- the farm had no loot when the character came out of its dungeon, maybe as a ghost
 local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
--- Adds the time since the last call to the run and to its zone.
+-- Adds the time since the last call to the run and to its zone. A pause adds nothing.
+-- run.paused: where the player was at the pause, nil while the farm records. Whatever comes meanwhile is not of the farm.
 local function mark()
     local now = GetTime()
+    if run.paused then since = now return end
     run.seconds = run.seconds + now - since
     if zone then run.zones[zone] = (run.zones[zone] or 0) + now - since end
     run.party[size] = (run.party[size] or 0) + now - since
     since = now
 end
-local function elapsed() return run.seconds + GetTime() - since end
+local function elapsed() return run.paused and run.seconds or run.seconds + GetTime() - since end
 
 -- The farm in progress and its seconds, for the bar.
 function Recorder.current() return run, run and elapsed() end
@@ -36,11 +38,21 @@ local function onGroup()
     look()
 end
 
+-- Can a paused farm go on here? In its own dungeon, or anywhere in the open world. Without loot its place is not fixed yet: anywhere.
+local function home(kind, instance)
+    if #run.ev == 0 then return true end
+    return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
+end
+
 local places, onPlace = 0, nil
 -- A ghost that runs back to its corpse has not left the dungeon.
 local function checkPlace()
     if not run then return end
     local kind, place, instance = Read.place()
+    if run.paused then -- its question has no sense any more
+        if home(kind, instance) then run.offer = nil end
+        return
+    end
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if left and place == "" then return onPlace() end -- until the zone has its name
@@ -62,6 +74,7 @@ local function arrive()
     if not run then return end
     mark()
     look()
+    if run.paused then return end
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
@@ -73,13 +86,13 @@ end
 
 local function onWear()
     local cost = Wear.read() -- without a farm too: a repair is compared with it
-    if run then run.repair = run.repair + cost end
+    if run and not run.paused then run.repair = run.repair + cost end
 end
 
 -- One kill can send both boss events. The same boss may die again in a new copy of the dungeon.
 local function onBoss(id, name)
     id = plain(id)
-    if not run or not id then return end
+    if not run or run.paused or not id then return end
     local t = math.floor(elapsed())
     for _, boss in ipairs(run.boss) do
         if boss.id == id and t - boss.t < 30 then return end
@@ -107,15 +120,20 @@ local function resume(last)
     Run.mend(run, player, time())
     Recorder.reprice()
     since = GetTime()
-    Loot.follow(run, elapsed)
-    pcall(Used.follow, run, elapsed)
+    if not run.paused then
+        Loot.follow(run, elapsed)
+        pcall(Used.follow, run, elapsed)
+    end
     look()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset(player)
     onPlace() -- the check of the loading screen had no farm yet
 end
 
-local function status() say(L("farm in progress: %1, %2. /murgold rec to stop it.", named(run.place), duration(elapsed()))) end
+local function status()
+    local place, long = named(run.place), duration(elapsed())
+    say(run.paused and L("farm paused: %1, %2. /murgold pause to resume it.", place, long) or L("farm in progress: %1, %2. /murgold rec to stop it.", place, long))
+end
 
 -- After a loading screen, or as soon as the game shows the character.
 local function appear(last)
@@ -123,7 +141,7 @@ local function appear(last)
     arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and fresh then
         status()
-        Offers.login(run, Read.place() ~= "dungeon")
+        if not run.paused then Offers.login(run, Read.place() ~= "dungeon") end
     end
     if player then fresh = nil end
 end
@@ -133,6 +151,7 @@ local function walk()
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
+    if run.paused then return end
     Buffs.look(run)
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
@@ -172,10 +191,10 @@ function Recorder.stop()
     pcall(mark) -- a wrong time in a damaged save only loses this part
     -- Ended and kept before anything else is asked from the game or another addon: an error there must not leave a farm that
     -- cannot be stopped, nor lose it.
-    local done = run
+    local done, paused = run, run.paused
     run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop = time()
-    done.offer, done.away = nil, nil
+    done.offer, done.away, done.paused = nil, nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
         done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
@@ -185,7 +204,7 @@ function Recorder.stop()
     xpcall(Loot.follow, CallErrorHandler) -- of nothing
     pcall(Used.follow)
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
-    if read then done.repair = done.repair + cost end
+    if read and not paused then done.repair = done.repair + cost end
     if not done.id then return say(L("farm without loot, not kept.")) end
     Recorder.done = done -- for Result, that looks for it
     Buffs.stop(done)
@@ -194,6 +213,51 @@ function Recorder.stop()
     Loot.settle(done, 1)
     Loot.price(done, function() return true end)
     say(L("farm ended, %1, %2.", named(done.place), duration(done.seconds)))
+end
+
+-- Nothing counts from now on, but a roll that is open may still give its item, as after Stop.
+function Recorder.pause()
+    if not run or run.paused then return end
+    local read, cost = pcall(Wear.read)
+    if read then run.repair = run.repair + cost end
+    mark()
+    Buffs.pause(run)
+    run.paused, run.offer = select(2, Read.place()), nil
+    xpcall(Loot.follow, CallErrorHandler) -- of nothing
+    pcall(Used.follow)
+    say(L("farm paused, %1.", named(run.place)))
+end
+
+-- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
+local function goOn()
+    local kind, _, instance = Read.place()
+    if not home(kind, instance) then return Offers.elsewhere(run) end
+    run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
+    run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
+    pcall(Wear.read) -- damage from the pause does not count
+    xpcall(Loot.follow, CallErrorHandler, run, elapsed)
+    pcall(Used.follow, run, elapsed)
+    arrive() -- without loot it takes the place where it goes on
+    walk()
+    say(L("farm resumed, %1.", named(run.place)))
+end
+
+-- For the dot and the macro. The second click of a double click does nothing.
+function Recorder.flip()
+    local now = GetTime()
+    if now - flipped < .5 then return end
+    flipped = now
+    if not run then return say(L("no farm in progress.")) end
+    if run.paused then goOn() else Recorder.pause() end
+end
+
+-- A forgotten pause loses no loot: a fight or a loot window ends it, in the dungeon of the farm or in the zone of the pause. True when it did.
+local function forgotten()
+    if not run or not run.paused then return end
+    local kind, place, instance = Read.place()
+    if not home(kind, instance) or place ~= run.paused and (kind ~= "dungeon" or #run.ev == 0) then return end
+    goOn()
+    return true
 end
 
 -- For the button and the macro. A second press within a second is a double click.
@@ -216,7 +280,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
 end
 -- It may come again for the same death. A farm older than this count has none: half a count would mislead.
 function on.PLAYER_DEAD()
-    if run and run.deaths and not down then run.deaths = run.deaths + 1 end
+    if run and run.deaths and not run.paused and not down then run.deaths = run.deaths + 1 end
     down = true
 end
 function on.PLAYER_ALIVE() down = down and plain(UnitIsDeadOrGhost("player")) end -- also sent when a corpse becomes a ghost
@@ -233,10 +297,16 @@ function on.PLAYER_EQUIPMENT_CHANGED(slot)
     onWear()
 end
 function on.PLAYER_LOGOUT()
-    if not run then return end
+    if not run or run.paused then return end
     mark()
     Buffs.look(run)
 end
+function on.PLAYER_REGEN_DISABLED() forgotten() end
+function on.LOOT_OPENED(_, fromItem)
+    if not (run and run.paused) or plain(fromItem) or (plain(GetNumLootItems()) or 0) == 0 or Read.source((GetLootSourceInfo(1))) == "bag" then return end
+    if forgotten() then Loot.look() end
+end
+function on.LOOT_READY() on.LOOT_OPENED() end -- the first of the two that shows something
 on.BOSS_KILL = onBoss
 function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
 for name in pairs(on) do events:RegisterEvent(name) end

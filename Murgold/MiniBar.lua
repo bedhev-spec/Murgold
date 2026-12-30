@@ -32,13 +32,12 @@ local function build()
     Slot.hold(bar, "LEFT") -- its button where the light of the farm bar is
     Slot.handle(bar)
 
-    local rec = CreateFrame("Button", nil, bar)
-    rec:SetSize(28, 28)
-    rec:SetPoint("CENTER", bar, "LEFT", EDGE + 8, 0)
-    Slot.handle(rec) -- a click starts a farm, a drag moves the bar
-    local glow = rec:CreateTexture(nil, "HIGHLIGHT")
-    glow:SetAllPoints(rec)
-    Skin.fill(glow, "record", .18)
+    local rec = Slot.button(bar, function()
+        MurgoldDB.miniSeen = true -- who uses it keeps it
+        Intro.hide(true)
+        Recorder.start()
+        MiniBar.refresh()
+    end)
     -- Gray until the mouse is over it: all red would say that a farm is recorded.
     local ring = Skin.target(rec, "record")
     local function tint(name) return function() Skin.glyph(ring, "ring", name) end end
@@ -49,16 +48,6 @@ local function build()
     Controls.tip(rec, function(tip)
         tip:SetText("Start farm")
         tip:AddLine(L("Records your farm until Stop farm."), unpack(Skin.color.tip))
-    end)
-    local dragged -- the button follows the mouse: letting go of it may count as a click
-    rec:HookScript("OnMouseDown", function() dragged = false end)
-    rec:HookScript("OnDragStart", function() dragged = true end)
-    rec:SetScript("OnClick", function()
-        if dragged then return end
-        MurgoldDB.miniSeen = true -- who uses it keeps it
-        Intro.hide(true)
-        Recorder.start()
-        MiniBar.refresh()
     end)
 
     bar.first, bar.second = line(), line()

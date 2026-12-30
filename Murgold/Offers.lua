@@ -39,17 +39,25 @@ end
 -- The offers are saved in French, whatever the language: Offers.text shows them.
 local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
 local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?"
+local AWAY, INSIDE = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Ce farm est en monde ouvert.\nL'arrêter, ou le garder en pause ?" -- of a paused farm
 
-function Offers.text(offer)
+function Offers.text(offer, place)
     local L = ns.L
+    if offer == AWAY then return L("This farm belongs to %1.\nStop it, or keep it paused until you are back there.", ns.Text.place(place)) end
+    if offer == INSIDE then return L("This farm belongs to the open world.\nStop it, or keep it paused until you leave the dungeon.") end
     if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
-    if offer == LEFT then return L("You left the dungeon.\nStop the farm?") end
+    if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
     if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
     if rest == MAYBE then return L("%1 is dead.\nIf it was the last boss, take your loot, then click Stop farm.", name) end
     return offer -- of an older version
 end
+
+-- The player wants a paused farm to go on in another kind of place.
+function Offers.elsewhere(run) run.offer = run.kind == "dungeon" and AWAY or INSIDE end
+-- What the second button does with the offer: "pause" the farm, "keep" its pause, or nil to go on.
+function Offers.choice(offer) return offer == LEFT and "pause" or (offer == AWAY or offer == INSIDE) and "keep" or nil end
 
 -- instance: the dungeon where the boss died, nil when the game hides it.
 function Offers.boss(run, instance, id, name)

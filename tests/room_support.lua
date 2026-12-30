@@ -307,9 +307,10 @@ local function tour(language, theme)
 
     -- In progress: the bar, each offer, the graph
     press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Disenchanting"); see("compare, in progress"); press("Summary"); C.escape()
-    for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
+    for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Ce farm est en monde ouvert.\nL'arrêter, ou le garder en pause ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
         run.offer = offer; C.wait(1); see("offer " .. i)
     end
+    C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(C.find(L("Paused"))); see("bar, paused"); ns.open("all"); ns.State.farm(run); see("farm paused"); C.escape(); C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(not run.paused)
     run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", 9999999)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop farm"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end

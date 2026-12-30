@@ -36,8 +36,19 @@ local function build()
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
-        bar.mark = Skin.mark(bar)
-        bar.mark:SetPoint("CENTER", bar, "LEFT", 17, 0)
+        local dot = Slot.button(bar, acts(function()
+            local run, seconds = Recorder.current()
+            -- Not the second click of a double click that started the farm with the widget, in the same place.
+            if run and (run.paused or seconds >= 1) then Recorder.flip() end
+        end))
+        bar.mark, bar.halt = Skin.mark(dot), Skin.halt(dot)
+        bar.mark:SetPoint("CENTER")
+        bar.halt:SetPoint("CENTER")
+        dot.about = Controls.tip(dot, function(tip)
+            local run = Recorder.current()
+            tip:SetText(run and run.paused and L("Resume the farm") or L("Pause the farm"))
+        end)
+        bar.dot = dot
     end)
 
     local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
@@ -82,7 +93,8 @@ local function build()
 
     offer = Prompt.new(bar, { "Stop farm", acts(Recorder.stop) }, { L("Continue"), acts(function()
         local run = Recorder.current()
-        if run and run.offer == offer.asked then run.offer = nil end -- not one that came since, and that nobody saw
+        if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
+        if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
     end) })
     offer:Hide() -- until it has a place
 
@@ -106,7 +118,12 @@ function Bar.refresh()
         Slot.room(WIDTH)
         Skin.try(Skin.arrive, bar)
     end
-    if bar.mark then bar.mark.play() end
+    local paused = run.paused ~= nil
+    if bar.dot then
+        bar.mark:SetShown(not paused)
+        bar.halt:SetShown(paused)
+        bar.mark.play()
+    end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
@@ -120,7 +137,10 @@ function Bar.refresh()
     if graph then graph:SetShown(open or false) end
     if run.offer then
         offer.asked = run.offer
-        tall = tall + Prompt.say(offer, Offers.text(run.offer)) + 4
+        tall = tall + Prompt.say(offer, Offers.text(run.offer, run.place)) + 4
+        local choice = Offers.choice(run.offer)
+        offer.no.text:SetText(choice == "pause" and L("Pause") or choice == "keep" and L("Keep paused") or L("Continue"))
+        offer.no:SetWidth(choice == "keep" and 130 or 92)
     end
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.
@@ -138,17 +158,20 @@ function Bar.refresh()
     if bar.armor and bar.armor.look() and bar.count then fit() end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind = math.floor(seconds / CALM), Sources.kind()
-    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.paused ~= paused then
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Run.rate(gold, spent)
         bar.count = Text.farms(count)
-        bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
+        bar.rate:SetText(paused and L("Paused") or rate and L("about %1 / h", money(rate)) or L("— / h"))
+        bar.rate:SetTextColor(unpack(Skin.color[paused and "worth" or "muted"]))
+        bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
+        if bar.dot then Controls.retell(bar.dot) end
         local known = rate and kind
         if known ~= bar.known then
             bar.known = known
             Controls.retell(bar) -- it says at which prices, or why there is no amount
         end
-        bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
+        bar.run, bar.step, bar.kind, bar.paused = run, step, kind, paused -- after an error above it is tried again at the next tick
         fit()
     end
 end

@@ -11,6 +11,7 @@ local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
 
 local run, clock -- the run in progress, and the function that tells its seconds
+local last -- the latest run, also while it is paused: its corpses stay counted
 local window -- last loot window: { open, closed, key, guid, coin, part }
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
@@ -66,7 +67,8 @@ function Loot.follow(to, seconds)
     end
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, rolls, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, nil, nil
+    window, pending, early, rolls, gain, hiddenAt = nil, {}, {}, {}, nil, nil
+    if to and to ~= last then last, counted, coinTaken = to, {}, {} end
     gold = plain(GetMoney())
 end
 
@@ -261,6 +263,9 @@ local function onGold()
         gain = { amount = rise, t = GetTime() }
     end
 end
+
+-- For Recorder, when a loot window makes a paused farm go on: this file may have had the event first, without a farm.
+Loot.look = readWindow
 
 local events = CreateFrame("Frame")
 local on = {}

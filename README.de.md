@@ -20,6 +20,8 @@ Ein Preis-Addon kennt unter Umständen nur Preise, die es schon gesehen hat: Hat
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort, deine Buffs, die Verbrauchsgüter, die du benutzt, und deine Tode.
 3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
 
+Für eine Pause klickst du auf den roten Punkt der Leiste oder gibst `/murgold pause` ein; dasselbe noch einmal setzt die Farm fort. Während einer Pause zählt nichts. Eine Dungeon-Farm geht nur in ihrem Dungeon weiter. Vergisst du die Pause, beendet sie ein Kampf oder Beute dort, wo du pausiert hast.
+
 Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses (ohne Preis-Addon zu Händlerpreisen), das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
 Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.

@@ -20,6 +20,8 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs, the consumables you use and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
+To take a break, click the red dot of the bar or type `/murgold pause`; do it again to go on. Nothing counts during a pause. A dungeon farm only goes on in its dungeon. If you forget the pause, a fight or loot ends it where you paused.
+
 A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
 While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
