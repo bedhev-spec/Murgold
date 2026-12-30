@@ -80,7 +80,7 @@ function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTE
 -- Dungeons where the player can go on from one last boss to the next, unlike the wings above, that have a door each.
 local SIDES = { [229] = true, [329] = true, [429] = true }
 
--- Is no last boss left in the dungeon of the farm? False when the game hid which one it is.
+-- Is no last boss left in the dungeon of the farm? False for a farm of the open world, and when the game hid which dungeon it is.
 function Offers.whole(run)
     if not SIDES[run.instance or 0] then return run.instance ~= nil end
     local dead = {}
