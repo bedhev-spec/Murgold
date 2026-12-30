@@ -67,7 +67,7 @@ C.press(HIDE); same(MurgoldDB.noMini, true); assert(not shown())
 new(); C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(mini():IsShown() and mini().departure:IsPlaying() and not panel():IsShown() and not notice()); C.wait(5); ns.Recorder.stop(); C.wait(1); C.wait(1); assert(notice()); same(C.reported[1], nil)
 
 -- Never first in a fight, and the widget waits with it; a fight that begins later changes nothing. A state that the game hides counts as a fight
-combat = true; new(); assert(not shown() and not notice()); C.wait(60); assert(not shown()); combat = "hidden"; C.hidden.hidden = true; C.wait(1); assert(not shown()); C.hidden.hidden = nil; combat = false; C.wait(1); assert(shown() and notice()); combat = true; C.wait(1); assert(shown() and notice())
+combat = true; new(); assert(not shown() and not notice()); C.wait(60); assert(not shown()); combat = false; C.hidden[false] = true; C.wait(1); assert(not shown(), "hidden"); C.hidden[false] = nil; C.wait(1); assert(shown() and notice()); combat = true; C.wait(1); assert(shown() and notice())
 rec(); C.press("Stop farm"); C.wait(1); assert(not shown(), "it would come back in the fight"); combat = false; C.wait(1); assert(notice()); C.wait(1); C.press(KEEP); same(MurgoldDB.miniSeen, true); same(C.reported[1], nil); combat = true; login(); assert(shown(), "known: at once"); combat = false
 
 -- Without the minimap button nothing is said of it
@@ -98,6 +98,10 @@ for _, theme in ipairs({ "forever", "modern" }) do
         for _, seconds in ipairs(orders) do long = long + seconds end
         if group.looping == "REPEAT" then assert(math.abs(long - 3.6) < 1e-9, long) end -- all at the same pace
     end
+    -- At rest the stars and the band are not seen; each one shows by its fade
+    local function stars() local list = {}; for _, w in ipairs(shine.kids) do if w.level and w.w == 18 then list[#list + 1] = w end end; return list end
+    local function third() local b, own = C.box(stars()[3]), C.box(mini()); assert(math.abs(b[1] + 9 - own[1] - own[3] * .62) < 1e-9, "along the edge"); same(b[2] + 9, own[2]) end
+    same(#stars(), 3); for _, w in ipairs(stars()) do same(w.alpha, 0) end; for _, w in ipairs(shine.kids) do if w.file == MEDIA .. "Sheen" then same(w.alpha, 0) end end; third()
     -- The two sparks go round the widget, one opposite the other, and end where they began
     local function round()
         local ways = {}; for _, group in ipairs(all) do if #moves(group) == 4 then ways[#ways + 1] = moves(group) end end; same(#ways, 2)
@@ -105,7 +109,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
         for _, group in ipairs(all) do if #moves(group) == 3 then local x = 0; for _, one in ipairs(moves(group)) do x = x + one.offset[1] end; assert(math.abs(x - (w - 56)) < 1e-9, "the band stays inside") end end
     end
     round(); local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look"); local wide = mini().w
-    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide and all[2].plays > plays, "begun again with the new way"); round(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
+    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide and all[2].plays > plays, "begun again with the new way"); round(); third(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
     UIParent:Hide(); for _, group in ipairs(all) do group:Stop() end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
     rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
 end
