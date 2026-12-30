@@ -250,11 +250,12 @@ end
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
 -- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
-    local told, kind, _, instance = pcall(Read.place)
-    if told then
-        local inside = plain(IsInInstance())
-        told = inside == false or inside and plain((select(2, GetInstanceInfo()))) ~= nil
-    end
+    local ok, kind, _, instance = pcall(Read.place)
+    local known, inside = pcall(IsInInstance)
+    inside = known and plain(inside)
+    if not known then inside = nil end
+    if not ok then kind, instance = "world", nil end -- counts only when the game says that it is outside
+    local told = inside == false or ok and inside and plain((select(2, GetInstanceInfo()))) ~= nil
     if told and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
     run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
