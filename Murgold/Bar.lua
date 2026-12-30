@@ -102,6 +102,7 @@ function Bar.refresh()
     if not bar then build() end
     if not bar:IsShown() then
         bar:Show() -- with its Stop button, before anything that can fail
+        Slot.home() -- it may be in the middle of the screen, see Intro
         Slot.room(WIDTH)
         Skin.try(Skin.arrive, bar)
     end

@@ -113,7 +113,7 @@ C.broken = function() error("no font") end; assert(first("modern").box); C.broke
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
-table.sort(names); same(table.concat(names, " "), "Fade Gelasio-Regular.ttf Glyphs Halo Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf Sheen Spark")
+table.sort(names); same(table.concat(names, " "), "Fade Gelasio-Regular.ttf Glyphs Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf Spark")
 
 -- Modern, in detail. The window is still loaded with it.
 local color = ns.Skin.color

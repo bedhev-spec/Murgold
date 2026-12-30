@@ -83,36 +83,37 @@ login({ v = 1, miniSeen = true }); local tick = ns.Skin.tick; MurgoldDB.miniSeen
 new(); panel().bags.look = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); mini().scripts.OnEnter(mini()); assert(mini().tip:IsShown())
 
 
--- The light around the widget, while the panel is there
-local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
-local function light() for _, w in ipairs(mini().kids) do for _, kid in ipairs(w.kids) do if kid.file == MEDIA .. "Halo" then return w, kid end end end end
-local function groups() local list = {}; local shine, halo = light(); local function add(w) if w.anim then list[#list + 1] = w.anim end for _, kid in ipairs(w.kids) do add(kid) end end; add(shine); return list, halo end
-local function moves(group) local list = {}; for _, one in ipairs(group.steps) do if one.kind == "Translation" then list[#list + 1] = one end end; return list end
+-- The stars on the widget, while the panel is there: nothing else shines
+local SPARK = "Interface\\AddOns\\Murgold\\Media\\Spark"
+local function light() for _, w in ipairs(mini().kids) do for _, kid in ipairs(w.kids) do for _, arm in ipairs(kid.kids) do if arm.file == SPARK then return w end end end end end
+local function groups() local list = {}; for _, star in ipairs(light().kids) do list[#list + 1] = star.anim end; return list end
 for _, theme in ipairs({ "forever", "modern" }) do
-    new(theme); local shine, halo = light(); assert(shine:IsVisible() and not shine.mouse and shine.level > mini().level and shine.level < panel().level)
-    local bar, box = C.box(mini()), C.box(halo); same(box[1], bar[1] - 24); same(box[2], bar[2] - 24); same(box[3], bar[3] + 48); same(box[4], bar[4] + 48); assert(2 * halo.slice[1] <= box[4], "its corners have room"); same(halo.blend, nil, "it shows on snow")
-    local all = groups(); same(#all, 7); local sum = {}
+    new(theme); local shine = light(); assert(shine:IsVisible() and not shine.mouse and shine.level > mini().level and shine.level < panel().level)
+    local all, bar, last = groups(), C.box(mini()), 0; same(#all, 3); same(#shine.kids, 3)
     for _, group in ipairs(all) do
-        assert(group:IsPlaying() and group.looping); local orders, long = {}, 0
-        for _, one in ipairs(group.steps) do orders[one.order] = math.max(orders[one.order] or 0, (one.before or 0) + one.seconds + (one.after or 0)) end
-        for _, seconds in ipairs(orders) do long = long + seconds end
-        if group.looping == "REPEAT" then assert(math.abs(long - 3.6) < 1e-9, long) end -- all at the same pace
+        assert(group:IsPlaying()); same(group.looping, "REPEAT"); same(#group.steps, 2); local up, down = group.steps[1], group.steps[2]; same(up.from .. up.to .. down.from .. down.to, "0110"); same(up.order .. down.order, "12")
+        assert(math.abs(up.before + up.seconds + down.seconds + down.after - 3.6) < 1e-9, "all at the same pace"); assert(up.before >= last, "one after the other"); last = up.before + up.seconds + down.seconds
+        local b = C.box(group.owner); same(group.owner.alpha, 0, "not seen at rest"); local x, y = b[1] + b[3] / 2, b[2] + b[4] / 2; assert(x >= bar[1] and x <= bar[1] + bar[3] and (y == bar[2] or y == bar[2] + bar[4]), "on the edge")
+        for _, arm in ipairs(group.owner.kids) do same(arm.blend, "ADD") end
     end
-    -- At rest the stars and the band are not seen; each one shows by its fade
-    local function stars() local list = {}; for _, w in ipairs(shine.kids) do if w.level and w.w == 18 then list[#list + 1] = w end end; return list end
-    local function third() local b, own = C.box(stars()[3]), C.box(mini()); assert(math.abs(b[1] + 9 - own[1] - own[3] * .62) < 1e-9, "along the edge"); same(b[2] + 9, own[2]) end
-    same(#stars(), 3); for _, w in ipairs(stars()) do same(w.alpha, 0) end; for _, w in ipairs(shine.kids) do if w.file == MEDIA .. "Sheen" then same(w.alpha, 0) end end; third()
-    -- The two sparks go round the widget, one opposite the other, and end where they began
-    local function round()
-        local ways = {}; for _, group in ipairs(all) do if #moves(group) == 4 then ways[#ways + 1] = moves(group) end end; same(#ways, 2)
-        local w, h = mini().w, mini().h; for side, way in ipairs({ { w, 0 }, { 0, -h }, { -w, 0 }, { 0, h } }) do for axis = 1, 2 do same(ways[1][side].offset[axis], way[axis]); same(ways[2][side].offset[axis], -way[axis]) end end
-        for _, group in ipairs(all) do if #moves(group) == 3 then local x = 0; for _, one in ipairs(moves(group)) do x = x + one.offset[1] end; assert(math.abs(x - (w - 56)) < 1e-9, "the band stays inside") end end
-    end
-    round(); local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look"); local wide = mini().w
-    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide and all[2].plays > plays, "begun again with the new way"); round(); third(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
-    UIParent:Hide(); for _, group in ipairs(all) do group:Stop() end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
+    local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look")
+    UIParent:Hide(); for _, group in ipairs(all) do assert(not group:IsPlaying()) end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
     rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
 end
+-- Both in the middle of the screen, and only then: the widget goes to its place with the answer, where it fades in
+local function middle() local bar, box = C.box(mini()), C.box(panel()); same(box[1] + box[3] / 2, 960); assert(math.abs((bar[2] + box[2] + box[4]) / 2 - 540) <= 1, "as much above as below") end
+local function top() local b = C.box(mini()); same(b[1], 960 - 205); same(b[2], 15.5) end
+new(); middle(); same(MurgoldDB.bar, nil, "not saved"); C.wait(5); C.press(BAGS); C.press(BAGS); middle(); local plays = mini().arrival.plays; C.press(KEEP); top(); same(MurgoldDB.bar, nil); same(mini().arrival.plays, plays + 1); C.wait(5); same(mini().arrival.plays, plays + 1); login(); top()
+-- A place of the player is kept too: seen from the middle, then there
+local HIS = { "LEFT", "LEFT", 40, 7 }; login({ v = 1, bar = HIS }); middle(); C.press(KEEP); same(C.box(mini())[1], 40); same(MurgoldDB.bar, HIS); login(); same(C.box(mini())[1], 40)
+-- Every other way out of it: the farm bar, its result and the question at a dungeon are never in the middle, and the panel is there again after them
+new(); C.wait(5); ns.Recorder.start(); ns.Bar.refresh(); local farm = select(3, C.find("Stop farm")).parent.parent; same(C.box(farm)[2], 14, "before the next look at the widget"); C.wait(1); C.wait(5); same(C.box(farm)[2], 14)
+local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); C.wait(1); same(C.box(MurgoldResult)[2], 14); C.wait(60); C.press("Fermer"); C.wait(1); C.wait(1); middle(); dot(); C.wait(1); same(C.box(select(3, C.find("Stop farm")).parent.parent)[2], 14); C.press("Stop farm"); C.wait(1); C.wait(1); top()
+new(); C.press(HIDE); ns.open("opts"); C.press(NAME); C.escape(); top(); new(); ns.open("opts"); C.press(NAME); C.press(NAME); C.escape(); top()
+-- Dragged there: it stays where it was let go, with the panel and after it
+new(); panel().scripts.OnDragStart(panel()); slot().moved = { "LEFT", "LEFT", 60, 9 }; panel().scripts.OnDragStop(panel()); C.wait(1); same(C.box(mini())[1], 60); C.press(KEEP); same(C.box(mini())[1], 60); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 60 9"); login(); same(C.box(mini())[1], 60)
+-- When the panel fails, the widget is at its place
+new(); middle(); panel().bags.look = function() error("gone") end; C.wait(1); top(); same(#C.reported, 1)
 -- One time: after any answer neither the panel nor its light comes back, whatever happens next
 local function reload() C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(1); C.wait(1) end
 local function screen() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(1); C.wait(3) end
@@ -130,10 +131,8 @@ end
 -- Also when a part of the widget fails at that moment
 for _, text in ipairs({ KEEP, HIDE }) do new(); local shine, target = light(), panel()[text == KEEP and "yes" or "no"]; local real = ns.Bar.refresh; mini().armor.look, ns.Bar.refresh = function() error("gone") end, function() error("gone") end; pcall(target.scripts.OnClick, target); same(MurgoldDB.miniSeen, true); assert(not notice() and not shine:IsShown(), text); ns.Bar.refresh = real end
 -- Not answered: a loading screen or a /reload shows it again, once, with its light
-new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == MEDIA .. "Halo" then lights = lights + 1 end end); same(lights, 1)
--- Without it, or when it stops, the panel is there all the same, and the game is told once
-for _, broken in ipairs({ function() ns.Shine.new = function() error("gone") end end, function() local make = ns.Shine.new; ns.Shine.new = function(...) local one = make(...); one.look = function() error("gone") end; return one end end }) do
-    login({ v = 1, miniSeen = true }); broken(); MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); local one = light(); assert(not one or not one:IsShown()); C.press(KEEP); assert(shown() and not notice())
-end
+new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == SPARK then lights = lights + 1 end end); same(lights, 9, "three stars of three arms")
+-- Without them the panel is there all the same, and the game is told once
+login({ v = 1, miniSeen = true }); ns.Shine.new = function() error("gone") end; MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); same(light(), nil); C.press(KEEP); assert(shown() and not notice())
 
 print("ok")

@@ -1,4 +1,4 @@
--- The first time the widget shows: what it is, its two options, keep it or hide it. It stays under the widget until an answer, once for all characters: MurgoldDB.miniSeen.
+-- The first time the widget shows: what it is, its two options, keep it or hide it. Both are in the middle of the screen until an answer, once for all characters: MurgoldDB.miniSeen.
 local _, ns = ...
 local plain, Skin, Controls, Prompt, Slot, State, L = ns.Read.plain, ns.Skin, ns.Controls, ns.Prompt, ns.Slot, ns.State, ns.L
 local Intro = {}
@@ -48,7 +48,7 @@ local function build(bar, changed)
             if not calm() then return end
             MurgoldDB.miniSeen = true
             if hide then MurgoldDB.noMini = true end
-            Intro.hide() -- first: whatever fails next, it is gone and stays away
+            if Intro.hide() and not hide then Skin.arrive(bar) end -- first: whatever fails next, it is gone and stays away
             changed()
             State.changed()
         end
@@ -102,6 +102,7 @@ local function look(bar)
     end
     if panel:IsShown() then return end
     since = GetTime()
+    Slot.center(WIDTH, Slot.HEIGHT + GAP + high)
     panel:Show()
 end
 
@@ -112,22 +113,20 @@ function Intro.room() return Intro.open() and WIDTH or 0 end
 -- Whether the widget can come: the first time not in a fight, as this panel comes with it.
 function Intro.calm() return MurgoldDB.miniSeen or plain(InCombatLockdown()) == false end
 
--- The light around the widget. Without it the panel is still there.
+-- The stars on the widget. Without them the panel is still there.
 local function light(bar)
     if shine == nil then
         local ok, made = Skin.try(ns.Shine.new, bar)
         shine = ok and made or false
     end
-    if not shine then return end
-    if Skin.try(shine.look) then return shine:Show() end
-    shine:Hide()
-    shine = false
+    if shine then shine:Show() end
 end
 
--- Also when the widget goes: at once, as what fades can still be clicked.
+-- Also when the widget goes: at once, as what fades can still be clicked. True when the widget went from the middle of the screen to its place.
 function Intro.hide()
     if panel then panel:Hide() end
     if shine then shine:Hide() end
+    return Slot.home()
 end
 
 -- At each look at the widget while it shows. changed: called after a choice.
