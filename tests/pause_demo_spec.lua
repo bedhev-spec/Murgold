@@ -50,7 +50,7 @@ end
 login(); seconds(8); assert(shown()); T.load(false); ns = T.ns(); seconds(20); assert(not shown())
 
 -- Two settings below a line: they show what is set, a click changes it and closes nothing. The settings show the same
-local START, END = "Lancer automatiquement un farm de donjon en solo", "En solo, arrêter une fois le boss final looté"
+local START, END = "En solo, démarrer automatiquement en donjon", "En solo, arrêter une fois le boss final looté"
 local function option(name) return select(3, C.find(name)).parent end
 local function checked(name) return T.checked(name) end
 login(); MurgoldDB.noAutoStart = nil; seconds(8); assert(shown() and checked(START) and not checked(END), "a new player"); C.press(START); C.press(END); same(MurgoldDB.noAutoStart, true); same(MurgoldDB.autoStop, true); assert(shown() and not checked(START) and checked(END))
