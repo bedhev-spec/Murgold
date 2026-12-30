@@ -73,6 +73,7 @@ farm(); group = true; kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); ends
 
 -- Left for longer than a roll lasts, with other corpses opened since: still not over
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); C.wait(310); loot(TRASH); goes("left for long"); open(BOSS, OTHER); goes("open again"); take(OTHER); close(); ends()
+farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); C.wait(310); open(BOSS, OTHER); take(OTHER); close(); ends("opened again after a long time")
 
 -- The game hides the creatures, or gives none: the name finds the boss, also after a /reload
 for _, units in ipairs({ { { creatureID = "hidden" } }, { "hidden" }, "hidden", {} }) do farm(); secret = "hidden"; names[7267] = "Ukorz"; kill(nil, nil, units); loot(BOSS); ends("by its name") end
