@@ -172,8 +172,8 @@ panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever
 do
     local function made(look, kind) local one = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); look.panel(one, kind); one:Hide(); return one end
     local function solid(w) return (w.alpha or 1) * (w.tint and w.tint[4] or 1) end
-    local small, large = made(ns.Modern, "mini"), made(ns.Modern, "bar"); same(solid(small.kids[1]), .85); same(solid(made(ns.Modern, "tip").kids[1]), .9); same(solid(small.kids[2]), 1); same(solid(large.kids[1]), 1); same(solid(large.kids[2]), 1)
-    small, large = made(ns.Forever, "mini"), made(ns.Forever, "bar"); assert(math.abs(1 - (1 - small.ground[4]) * (1 - solid(small.kids[1])) - .85) < 1e-9); local tip = made(ns.Forever, "tip"); assert(math.abs(1 - (1 - tip.ground[4]) * (1 - solid(tip.kids[1])) - .9) < 1e-9); same(small.edge[4] or 1, 1); same(solid(large.kids[1]), 1); same(large.ground[4], .93)
+    local small, large = made(ns.Modern, "mini"), made(ns.Modern, "bar"); same(solid(small.kids[1]), .9); same(solid(made(ns.Modern, "tip").kids[1]), .9); same(solid(small.kids[2]), 1); same(solid(large.kids[1]), 1); same(solid(large.kids[2]), 1)
+    small, large = made(ns.Forever, "mini"), made(ns.Forever, "bar"); assert(math.abs(1 - (1 - small.ground[4]) * (1 - solid(small.kids[1])) - .9) < 1e-9); local tip = made(ns.Forever, "tip"); assert(math.abs(1 - (1 - tip.ground[4]) * (1 - solid(tip.kids[1])) - .9) < 1e-9); same(small.edge[4] or 1, 1); same(solid(large.kids[1]), 1); same(large.ground[4], .93)
 end
 
 -- The result of a farm in both themes: its first line in the picture of the place, over the amounts; in Forever on brown stone
