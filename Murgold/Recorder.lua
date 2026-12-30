@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Run, Path, Loot, Used, Wear, Offers, Buffs = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Used, ns.Wear, ns.Offers, ns.Buffs
+local Read, Run, Path, Loot, Used, Wear, Offers, Buffs, Ending = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Used, ns.Wear, ns.Offers, ns.Buffs, ns.Ending
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -120,7 +120,9 @@ local function onBoss(id, name)
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
     -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
     local kind, _, instance = Read.place()
-    if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then Offers.boss(run, instance or run.instance, id, plain(name)) end
+    if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then
+        if Offers.boss(run, instance or run.instance, id, plain(name)) then Ending.wait(id) end
+    end
 end
 
 -- The farm in progress: who tells its prices now, and those that miss. After a login, and when the player chooses another addon.
@@ -172,6 +174,11 @@ local function walk()
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
     if run.paused then return end
+    local told, over = pcall(Ending.due, run)
+    if told and over then
+        pressed = GetTime() -- the player may press Stop at the same moment: that must not start a new farm
+        return Recorder.stop()
+    end
     Buffs.look(run)
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
@@ -345,7 +352,11 @@ function on.PLAYER_LOGOUT()
     Buffs.look(run)
 end
 on.BOSS_KILL = onBoss
-function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
+function on.ENCOUNTER_END(id, name, _, _, success, units)
+    if plain(success) ~= 1 then return end
+    onBoss(id, name)
+    pcall(Ending.units, id, units)
+end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 

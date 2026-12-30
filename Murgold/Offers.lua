@@ -51,6 +51,7 @@ function Offers.text(offer, place)
     if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
+    if rest == FINAL and MurgoldDB.autoStop then return L("%1, the final boss, is dead.\nTake your loot: the farm then stops by itself.", name) end
     if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
     if rest == MAYBE then return L("%1 is dead.\nIf it was the last boss, take your loot, then click Stop farm.", name) end
     return offer -- of an older version
@@ -61,11 +62,18 @@ function Offers.elsewhere(run, inside) run.offer = inside and (run.paused and EN
 -- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
 function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
 
--- instance: the dungeon where the boss died, nil when the game hides it.
+-- The name of the final boss in its offer, nil for another offer.
+function Offers.final(offer)
+    local name, rest = (offer or ""):match("^|cffffd100(.-)|r(.*)$")
+    return rest == FINAL and name or nil
+end
+
+-- instance: the dungeon where the boss died, nil when the game hides it. True for a final boss.
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]
     if last and not last[id] then return end
     run.offer = "|cffffd100" .. (name or BOSS) .. "|r" .. (last and FINAL or MAYBE)
+    return last ~= nil
 end
 
 -- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out).

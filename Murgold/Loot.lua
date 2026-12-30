@@ -17,6 +17,7 @@ local pending, early = {}, {} -- items seen in a window and not received yet; li
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
 local rolls = {} -- the rolls that the farm in progress saw, as in pending: nobody sees the window of a corpse that a groupmate opened. A lost one stays: the game does not tell
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
+local opened = {} -- the creatures whose corpse was opened since the last final boss died, by GUID
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
 local function read(item, farm) -- after an error the other items still get theirs
@@ -67,7 +68,7 @@ function Loot.follow(to, seconds)
     end
     if not to and #pending > 0 and (#run.ev > 0 or run.paused) then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, rolls, gain, hiddenAt = nil, {}, {}, {}, nil, nil
+    window, pending, early, rolls, opened, gain, hiddenAt = nil, {}, {}, {}, {}, nil, nil
     if to and to ~= last then last, counted, coinTaken = to, {}, {} end
     gold = plain(GetMoney())
 end
@@ -156,6 +157,7 @@ local function readWindow()
                 seen[guid] = true
                 local _, id = Read.source(guid)
                 if id then -- learned now, while the corpse is there
+                    opened[guid] = id
                     Read.npcName(id, guid)
                     Read.learnRare(id, guid)
                 end
@@ -262,6 +264,16 @@ local function onGold()
     else
         gain = { amount = rise, t = GetTime() }
     end
+end
+
+-- For Ending.
+function Loot.forget() opened = {} end
+function Loot.opened() return opened end
+-- No window for this many seconds and, alone, nothing left on this corpse. In a group what is left may be under a roll: that still comes after Stop.
+function Loot.over(guid, seconds)
+    if not window or window.open or GetTime() - window.closed < seconds then return false end
+    for _, wait in ipairs(IsInGroup() and {} or pending) do if wait.guid == guid then return false end end
+    return true
 end
 
 -- For Recorder: a window still open when a paused farm goes on sends no new event.

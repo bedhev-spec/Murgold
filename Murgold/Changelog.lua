@@ -8,6 +8,7 @@ ns.Changelog = {
     { version = "1.3.0",
         { NEW,
             L("Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon."),
+            L("A new setting stops a dungeon farm by itself once you have looted the final boss. It is off by default."),
         },
     },
     { version = "1.2.0",
