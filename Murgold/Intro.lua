@@ -48,6 +48,7 @@ local function build(bar, changed)
             if not calm() then return end
             MurgoldDB.miniSeen = true
             if hide then MurgoldDB.noMini = true end
+            Intro.hide() -- first: whatever fails next, it is gone and stays away
             changed()
             State.changed()
         end
