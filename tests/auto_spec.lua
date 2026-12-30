@@ -52,6 +52,15 @@ fresh(); into(); C.wait(3); one = run(); world.dead = true; out(); C.wait(5); sa
 fresh(); into(); C.wait(3); one = run(); SlashCmdList.MURGOLD("pause"); C.wait(2); out(); C.wait(5); same(run(), one, "paused"); SlashCmdList.MURGOLD("pause"); C.wait(5); same(run(), one, "and goes on"); same(one.paused, nil)
 fresh(); into(); C.wait(3); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(5); assert(run(), "/reload"); out(); C.wait(5); same(run(), nil)
 
+-- A place that the game hides is not the way out
+fresh(); into(); C.wait(3); one = run(); local real, veil = IsInInstance, {}; C.hidden[veil] = true; IsInInstance = function() return veil end; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), one, "hidden place"); IsInInstance = real
+-- A ghost that takes the spirit healer has left; out and in again at the door has not; straight into another dungeon it takes that place
+fresh(); into(); C.wait(3); world.dead = true; out(); C.wait(5); assert(run()); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), nil, "spirit healer")
+fresh(); into(); C.wait(3); one = run(); out(); C.wait(1); into(); C.wait(5); same(run(), one, "at the door")
+fresh(); into(); C.wait(3); into("Uldaman", 70); C.wait(5); same(run().place, "Uldaman"); same(run().instance, 70)
+-- A farm that only came back, after the game hid the character, is not one that started by itself
+fresh(); macro(); C.wait(2); one = run(); same(one.auto, nil); C.fire("PLAYER_LOGOUT"); world.me = veil; T.load(true); ns = T.ns(); C.wait(1); same(run(), nil); world.me = "Player-1"; ns.Recorder.auto(); assert(run()); same(run().auto, nil, "came back")
+
 -- The macro pressed at the same moment does not stop it; a second later it does
 fresh(); into(); C.wait(2); assert(run()); macro(); assert(run(), "same moment"); C.wait(2); macro(); same(run(), nil)
 

@@ -74,7 +74,7 @@ local function checkPlace()
     end
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
-    if run.auto and #run.ev == 0 and not inside then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
+    if run.auto and #run.ev == 0 and not inside and plain(IsInInstance()) ~= nil then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
     if left and place == "" then return onPlace() end -- until the zone has its name
     if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
         run.kind, run.place, run.instance, left = kind, place, instance, nil
