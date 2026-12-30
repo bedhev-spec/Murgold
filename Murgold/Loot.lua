@@ -65,7 +65,7 @@ function Loot.follow(to, seconds)
         end
         if twin then twins[twin] = true elseif not over then pending[#pending + 1] = roll end
     end
-    if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
+    if not to and #pending > 0 and (#run.ev > 0 or run.paused) then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
     window, pending, early, rolls, gain, hiddenAt = nil, {}, {}, {}, nil, nil
     if to and to ~= last then last, counted, coinTaken = to, {}, {} end

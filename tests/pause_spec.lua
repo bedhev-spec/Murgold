@@ -52,7 +52,7 @@ world.gear[5][2] = 30; macro(); same(one.repair, 150)
 fresh(); buffs = { { spellId = 1459, duration = 0, expirationTime = 0 } }; one = start(); coin(); C.wait(60); macro(); local covered, had = one.looked, one.buffs[1].t; assert(covered >= 60 and covered <= 62); C.wait(600); same(one.looked, covered); macro(); C.wait(60)
 assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was counted: " .. one.looked); buffs = {}
 
--- The sessions show the farm where it was: the two parts, not the pause
+-- The sessions show the farm from its start to its end, the pause in it
 fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.wait(100); local farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); local length = farms[1].to - farms[1].from; assert(length > 1190 and length < 1215, length)
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
@@ -60,7 +60,7 @@ fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not ha
 fight(); loot(); assert(one.paused, "a fight outside"); macro(); assert(one.paused and has(AWAY) and has("Garder en pause")); C.press("Garder en pause"); assert(one.paused and not has(AWAY)); same(one.offer, nil)
 macro(); assert(has(AWAY)); go("party", "Uldaman", 70); assert(has(AWAY), "another dungeon"); fight(); macro(); assert(one.paused); zul(); assert(not has(AWAY), "back: nothing to ask"); assert(one.paused); macro(); same(one.paused, nil)
 -- It goes on by itself there, in a fight or at a loot window, but not for a container
-C.wait(5); macro(); fight(); same(one.paused, nil, "fight"); macro(); loot(); same(one.paused, nil, "loot"); macro(); source = "Item-0-1-1"; loot(); assert(one.paused, "container"); source = "Creature-0-4621-209-76516-8127-00001"; C.fire("LOOT_OPENED", true, true); assert(one.paused, "container, by its event"); slots = 0; loot(); assert(one.paused, "nothing to see yet"); slots = 1; C.fire("LOOT_OPENED", true, false); same(one.paused, nil)
+C.wait(5); macro(); fight(); same(one.paused, nil, "fight"); macro(); loot(); same(one.paused, nil, "loot"); macro(); source = "Item-0-1-1"; loot(); assert(one.paused, "container"); source = "Creature-0-4621-209-76516-8127-00001"; C.fire("LOOT_OPENED", true, true); assert(one.paused, "container, by its event"); local was = source; source = nil; loot(); C.fire("LOOT_OPENED", true, true); assert(one.paused, "container without a source"); source = was; slots = 0; loot(); assert(one.paused, "nothing to see yet"); slots = 1; C.fire("LOOT_OPENED", true, false); same(one.paused, nil)
 -- Left without a pause: the question pauses, and back inside the farm goes on in a fight
 out(); assert(has(LEFT) and not has("Continuer")); C.press("Pause"); assert(one.paused and not has(LEFT)); at = seconds(); C.wait(60); same(seconds(), at); zul(); assert(one.paused and not has(LEFT)); fight(); same(one.paused, nil); same(one.away, nil)
 out(); assert(has(LEFT), "asked again the next time"); same(one.place, "Zul'Farrak")
@@ -79,6 +79,10 @@ assert(table.concat(chat, "|"):find("farm en pause : Tanaris, .- /murgold pause 
 one.paused = 5; reload(); same(run().paused, nil)
 -- Stop while paused keeps the farm, and the next one records
 macro(); at = seconds(); C.wait(100); C.press("Stop farm"); same(#MurgoldDB.runs, 1); same(math.floor(MurgoldDB.runs[1].seconds), at); same(MurgoldDB.runs[1].paused, nil); one = start(); coin(); same(#one.ev, 4); same(one.paused, nil)
+-- Damage from the pause is not added at Stop either
+fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); one = start(); coin(); C.wait(5); macro(); world.gear[5][2] = 20; C.press("Stop farm"); same(MurgoldDB.runs[1].repair, 0); world.gear = nil
+-- A login away from the dungeon of a paused farm asks nothing
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and not has("Continuer") and not has(LEFT)); same(run().offer, nil)
 -- Without a farm the command says so
 C.wait(2); SlashCmdList.MURGOLD("rec"); macro(); assert(chat[#chat]:find("aucun farm en cours")); same(run(), nil)
 
@@ -100,7 +104,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- A drag moves the bar and is not a click
     local handle = dot(); handle.scripts.OnMouseDown(handle); handle.scripts.OnDragStart(handle); handle.scripts.OnDragStop(handle); handle.scripts.OnClick(handle); assert(one.paused, "dragged"); C.wait(1); click(); same(one.paused, nil)
     -- The window says it too
-    C.wait(1); click(); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En pause", MurgoldWindow) and not has("En cours", MurgoldWindow), "window"); MurgoldWindow:Hide()
+    C.wait(1); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En cours", MurgoldWindow)); macro(); C.wait(2); assert(has("En pause", MurgoldWindow) and not has("En cours", MurgoldWindow), "window"); MurgoldWindow:Hide()
     -- Not in the first second: it may be the second click on the button of the widget
     C.press("Stop farm"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(.5); if dot() then click() end; same(run().paused, nil, "too early")
 end

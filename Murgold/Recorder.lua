@@ -306,7 +306,8 @@ function on.LOOT_OPENED(_, fromItem)
     if not (run and run.paused) or plain(fromItem) or (plain(GetNumLootItems()) or 0) == 0 or Read.source((GetLootSourceInfo(1))) == "bag" then return end
     if forgotten() then Loot.look() end
 end
-function on.LOOT_READY() on.LOOT_OPENED() end -- the first of the two that shows something
+-- The first of the two that shows something. Only LOOT_OPENED knows a container whose source is not told.
+function on.LOOT_READY() if run and run.paused and (plain(GetNumLootItems()) or 0) > 0 and plain((GetLootSourceInfo(1))) then on.LOOT_OPENED() end end
 on.BOSS_KILL = onBoss
 function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
 for name in pairs(on) do events:RegisterEvent(name) end

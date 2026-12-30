@@ -519,5 +519,6 @@ local before = #farmed.ev; fire("LOOT_READY", true); same(farmed.paused, "Zul'Fa
 slots = { { coin = "7 Cuivre", from = { f, 7 } }, { id = 4306, count = 1, from = { f, 1 } } }; fire("LOOT_READY", true); same(farmed.paused, nil); fire("LOOT_OPENED", true, false); got(4306); close(); same(goldOf(902), 7 + 150, "the window that ended the pause"); same(#farmed.ev, before + 8)
 open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5 + 14200, "its coin was taken before the pause"); same(select(2, source(farmed, 901)).looted, 1, "one corpse"); rec(); same(last(), farmed)
 rec(); open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5, "the next farm begins at zero"); rec()
+rec(); open({ { id = 300, count = 1, from = { f, 1 } } }); close(); pause(); got(300); same(goldOf(902), 14200, "a roll before any other loot"); rec()
 
 print("ok")
