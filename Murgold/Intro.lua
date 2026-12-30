@@ -12,24 +12,14 @@ local since -- when the panel came
 -- Else the second click of a double click on what was there before, such as the result of a farm, is a choice.
 local function calm() return GetTime() - since >= .5 end
 
--- A box for one of the options of the widget, as on the page of the settings.
-local function option(name, field, changed)
-    local one = CreateFrame("Button", nil, panel)
-    one:SetSize(WIDE, 22)
-    local box = CreateFrame("Frame", nil, one)
-    box:SetSize(18, 18)
-    box:SetPoint("LEFT")
-    local check, text = Skin.art.check(box), Skin.label(one, 14, "ask")
-    text:SetPoint("LEFT", WORDS, 0)
-    text:SetText(name)
-    one:SetScript("OnClick", function()
+-- One of the options of the widget.
+local function option(name, field, above, changed)
+    return Prompt.option(panel, WIDTH, name, above, function() return MurgoldDB[field] ~= nil end, function()
         if not calm() then return end
         MurgoldDB[field] = not MurgoldDB[field] or nil
         changed()
         State.changed()
     end)
-    function one.look() check(MurgoldDB[field] ~= nil, true) end
-    return one
 end
 
 local function build(bar, changed)
@@ -59,13 +49,8 @@ local function build(bar, changed)
     local coin = Skin.label(panel, 14, "coin")
     coin:SetPoint("TOP", panel.gold, "TOPLEFT", 8 - WORDS, 0)
     coin:SetText("g")
-    local line = Skin.fill(panel:CreateTexture(nil, "ARTWORK"), "line")
-    line:SetSize(WIDE, 1)
-    line:SetPoint("TOPLEFT", panel.gold, "BOTTOMLEFT", -WORDS, -14)
-    panel.armor = option(L("Show the armor on it"), "miniArmor", changed)
-    panel.armor:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -10)
-    panel.bags = option(L("Show the free bag slots on it"), "miniBags", changed)
-    panel.bags:SetPoint("TOPLEFT", panel.armor, "BOTTOMLEFT", 0, -6)
+    panel.armor = option(L("Show the armor on it"), "miniArmor", Prompt.rule(panel, WIDTH, panel.gold), changed)
+    panel.bags = option(L("Show the free bag slots on it"), "miniBags", panel.armor, changed)
 
     Prompt.tick(panel.yes)
     Controls.tip(panel.yes, function(tip) tip:SetText(L("You can hide it later in Murgold > Settings."), unpack(Skin.color.tip)) end)
@@ -77,7 +62,7 @@ local function look(bar)
     panel.start:SetText(MurgoldDB.noMinimap and L("Starts a farm.") or L("Starts a farm. Shift+click on the minimap button still works."))
     panel.armor.look()
     panel.bags.look()
-    local high = math.ceil(Prompt.ROWS + panel.start:GetStringHeight() + 10 + panel.gold:GetStringHeight() + 14 + 1 + 10 + 22 + 6 + 22 + 14 + 36 + 16)
+    local high = math.ceil(Prompt.ROWS + panel.start:GetStringHeight() + 10 + panel.gold:GetStringHeight() + Prompt.OPTIONS + 14 + 36 + 16)
     panel:SetSize(WIDTH, high)
     if not panel:IsShown() then Slot.center(WIDTH, Slot.HEIGHT + GAP + high) end -- before the look at the room below
     local above = (plain(bar:GetBottom()) or high + GAP) < high + GAP

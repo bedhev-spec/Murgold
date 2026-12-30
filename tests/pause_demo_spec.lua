@@ -42,12 +42,27 @@ for _, theme in ipairs({ "forever", "modern" }) do
     words.scripts.OnDragStart(words); same(moving, true, "the picture moves with its text"); words.scripts.OnDragStop(words); same(moving, false); assert(shown()); same(text(MurgoldDB), before, "its place is not saved")
     local low, top = C.box(mock), C.box(words); same(top[2] - low[2] - low[4], ns.Prompt.GAP, "the gap of the widget"); words.scripts.OnDragStart(words)
     -- OK closes it for good: in this session, after a /reload and after a login
-    local buttons, stars = 0, 0; C.each(function(w) if w.kind == "Button" then buttons = buttons + 1 end; if tostring(w.file):find("Spark$") then stars = stars + 1 end end, mock); same(buttons, 1, "only OK"); assert(stars > 0, "the stars")
+    local buttons, stars = 0, 0; C.each(function(w) if w.kind == "Button" then buttons = buttons + 1 end; if tostring(w.file):find("Spark$") then stars = stars + 1 end end, mock); same(buttons, 3, "OK and two settings"); assert(stars > 0, "the stars")
     C.press("OK"); assert(not shown() and not has(WORDS)); same(moving, false, "gone in the middle of a drag"); words.scripts.OnDragStop(words); seconds(20); assert(not shown())
     for _, again in ipairs({ false, true }) do T.load(again); ns = T.ns(); seconds(20); assert(not shown(), "again") end
 end
 -- A /reload before the answer: seen
 login(); seconds(8); assert(shown()); T.load(false); ns = T.ns(); seconds(20); assert(not shown())
+
+-- Two settings below a line: they show what is set, a click changes it and closes nothing. The settings show the same
+local START, END = "Démarrer tout seul un farm de donjon en solo", "Arrêter le farm une fois le boss final looté"
+local function option(name) return select(3, C.find(name)).parent end
+local function checked(name) return T.checked(name) end
+login(); MurgoldDB.noAutoStart = nil; seconds(8); assert(shown() and checked(START) and not checked(END), "a new player"); C.press(START); C.press(END); same(MurgoldDB.noAutoStart, true); same(MurgoldDB.autoStop, true); assert(shown() and not checked(START) and checked(END))
+C.press(START); same(MurgoldDB.noAutoStart, nil); C.press(END); same(MurgoldDB.autoStop, nil); C.press(END); C.press("OK"); assert(not shown()); same(MurgoldDB.autoStop, true); ns.open("opts"); assert(checked(START) and checked(END), "the page of the settings"); MurgoldWindow:Hide()
+login({ v = 1, miniSeen = true, noAutoStart = true, autoStop = true }); seconds(8); assert(shown() and not checked(START) and checked(END), "what was chosen before")
+login(); while not shown() do C.wait(1) end; C.press(END); same(MurgoldDB.autoStop, nil, "too early")
+-- They stand between the text and the button, inside the panel
+login(); seconds(8); do
+    local panel, one, two, ok, row = C.box(option(START).parent), C.box(option(START)), C.box(option(END)), C.box(select(3, C.find("OK")).parent), C.box(select(3, C.find("Un farm de donjon.*")))
+    assert(row[2] + row[4] + 14 < one[2] and one[2] + one[4] < two[2] and two[2] + two[4] + 14 <= ok[2] and ok[2] + ok[4] < panel[2] + panel[4], "in order")
+    for _, name in ipairs({ START, END }) do local b = C.box(select(3, C.find(name))); assert(b[1] + b[3] <= panel[1] + panel[3] - ns.Prompt.EDGE, name .. " is too long") end
+end
 
 -- What speaks against it. It does not come while this lasts, and goes at once and for good when it begins
 local reasons = {

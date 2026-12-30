@@ -59,6 +59,29 @@ function Prompt.row(panel, width, above)
     return text
 end
 function Prompt.sign(frame, text) frame:SetPoint("TOPLEFT", text, "TOPLEFT", -Prompt.SIGN, 0) end
+-- A thin line between the rows and the options. above: the last row.
+function Prompt.rule(panel, width, above)
+    local line = Skin.fill(panel:CreateTexture(nil, "ARTWORK"), "line")
+    line:SetSize(width - 2 * Prompt.EDGE, 1)
+    line:SetPoint("TOPLEFT", above, "BOTTOMLEFT", -Prompt.SIGN, -14)
+    return line
+end
+-- A box for a setting, as on the page of the settings. on: tells whether it is checked. above: the line, or the option before it.
+function Prompt.option(panel, width, name, above, on, click)
+    local one = CreateFrame("Button", nil, panel)
+    one:SetSize(width - 2 * Prompt.EDGE, 22)
+    one:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, above.look and -6 or -10)
+    local box = CreateFrame("Frame", nil, one)
+    box:SetSize(18, 18)
+    box:SetPoint("LEFT")
+    local check, text = Skin.art.check(box), Skin.label(one, 14, "ask")
+    text:SetPoint("LEFT", Prompt.SIGN, 0)
+    text:SetText(name)
+    one:SetScript("OnClick", click)
+    function one.look() check(on(), true) end
+    return one
+end
+Prompt.OPTIONS = 14 + 1 + 10 + 22 + 6 + 22 -- how high a line and two options are
 -- A check mark before the caption of a button.
 function Prompt.tick(button)
     local tick = CreateFrame("Frame", nil, button)

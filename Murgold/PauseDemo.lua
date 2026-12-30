@@ -1,4 +1,4 @@
--- Presents the pause of a farm once, for all characters: a picture of the farm bar, and a text with OK below it. To a player who does not know the widget either, OK is "Next": the widget presents itself after it.
+-- Presents the pause of a farm once, for all characters: a picture of the farm bar, and a text, two settings of dungeon farms and OK below it. To a player who does not know the widget either, OK is "Next": the widget presents itself after it.
 -- The picture is not the farm bar and never becomes it: no button, no mouse, fixed amounts. This file only asks whether a farm is recorded; it never starts, stops, pauses or changes one.
 local _, ns = ...
 local plain, Skin, Prompt, Shine, Recorder, L = ns.Read.plain, ns.Skin, ns.Prompt, ns.Shine, ns.Recorder, ns.L
@@ -109,7 +109,20 @@ local function build()
     local where = Prompt.row(words, WIDTH, how)
     where:SetText(L("A dungeon farm can't be resumed in the open world."))
     Prompt.sign(Skin.halt(words), where)
-    local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + 18 + 36 + 16)
+    -- Two settings that are new too, with their names on the page of the settings
+    local function option(name, field, above, off) -- off: the field turns it off
+        local one
+        one = Prompt.option(words, WIDTH, name, above, function() return not MurgoldDB[field] == (off or false) end, function()
+            if GetTime() - since < .5 then return end
+            MurgoldDB[field] = not MurgoldDB[field] or nil
+            one.look()
+        end)
+        one.look()
+        return one
+    end
+    local start = option(L("Start a dungeon farm automatically when solo"), "noAutoStart", Prompt.rule(words, WIDTH, where), true)
+    option(L("Stop the farm once the final boss is looted"), "autoStop", start)
+    local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + Prompt.OPTIONS + 18 + 36 + 16)
     words:SetSize(WIDTH, high)
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)
     demo:SetPoint("TOP", UIParent, "CENTER", 0, math.floor((HEIGHT + GAP + high) / 2))
