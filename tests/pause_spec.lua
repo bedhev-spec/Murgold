@@ -190,7 +190,7 @@ paused(); go("party", "Uldaman", 70); world.dead = true; out(); titled("Uldaman"
 paused(); zul(); one.offer = nil; C.press(RECORD); assert(run() ~= one); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 1)
 fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm", 2); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
 -- The place refused while the question is there: the bar goes on
-paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; pcall(C.wait, 1); GetInstanceInfo = was; titled("Zul'Farrak", RECORD, STAY)
+paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; local fine = pcall(ns.Bar.refresh); GetInstanceInfo = was; assert(fine, "the bar stands still"); titled("Zul'Farrak", RECORD, STAY)
 -- Its picture fails: the text and both buttons are there
 for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
 
