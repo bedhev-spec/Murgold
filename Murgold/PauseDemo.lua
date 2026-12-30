@@ -107,7 +107,7 @@ local function build()
     Skin.target(dot, "record")
     Prompt.sign(dot, how)
     local where = Prompt.row(words, WIDTH, how)
-    where:SetText(L("A dungeon farm can't be resumed in the open world."))
+    where:SetText(L("A dungeon farm can't be resumed in the open world, nor an open-world farm in a dungeon."))
     Prompt.sign(Skin.halt(words), where)
     -- Two settings that are new too, with their names on the page of the settings
     local function option(name, field, above, off) -- off: the field turns it off

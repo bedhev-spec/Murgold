@@ -59,7 +59,7 @@ login({ v = 1, miniSeen = true, noAutoStart = true, autoStop = true }); seconds(
 login(); while not shown() do C.wait(1) end; C.press(END); same(MurgoldDB.autoStop, nil, "too early")
 -- They stand between the text and the button, inside the panel
 login(); seconds(8); do
-    local panel, one, two, ok, row = C.box(option(START).parent), C.box(option(START)), C.box(option(END)), C.box(select(3, C.find("OK")).parent), C.box(select(3, C.find("Un farm de donjon.*")))
+    local panel, one, two, ok, row = C.box(option(START).parent), C.box(option(START)), C.box(option(END)), C.box(select(3, C.find("OK")).parent), C.box(select(3, C.find("Un farm de donjon ne peut pas reprendre en monde ouvert, ni un farm en monde ouvert dans un donjon%.")))
     assert(row[2] + row[4] + 14 < one[2] and one[2] + one[4] < two[2] and two[2] + two[4] + 14 <= ok[2] and ok[2] + ok[4] < panel[2] + panel[4], "in order")
     for _, name in ipairs({ START, END }) do local b = C.box(select(3, C.find(name))); assert(b[1] + b[3] <= panel[1] + panel[3] - ns.Prompt.EDGE, name .. " is too long") end
 end
