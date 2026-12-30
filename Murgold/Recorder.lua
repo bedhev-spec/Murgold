@@ -44,13 +44,29 @@ local function home(kind, instance)
     return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
 end
 
+-- Alone, once for each visit, unless the player wants no question at an entrance: as Entry without a farm.
+local asked -- the dungeon the player is in, or ran out of as a ghost
+local function enter(kind, place, instance)
+    if kind ~= "dungeon" then
+        if plain(UnitIsDeadOrGhost("player")) == false then asked = nil end
+        return
+    end
+    local here = instance or place
+    if here == asked then return end
+    asked = here
+    return not MurgoldDB.quiet and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
+end
+
 local places, onPlace = 0, nil
 -- A ghost that runs back to its corpse has not left the dungeon.
 local function checkPlace()
-    if not run then return end
     local kind, place, instance = Read.place()
-    if run.paused then -- its question has no sense any more
-        if home(kind, instance) then run.offer = nil end
+    local new = enter(kind, place, instance) -- without a farm too: it counts the visits
+    if not run then return end
+    if run.paused then
+        local fixed = home(kind, instance) and (#run.ev > 0 or kind ~= "dungeon" or kind == run.kind and instance == run.instance)
+        if fixed or kind ~= "dungeon" and Offers.choice(run.offer) == "record" then run.offer = nil end -- its question has no sense any more
+        if new and not fixed then Offers.elsewhere(run, true) end
         return
     end
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
@@ -231,7 +247,7 @@ end
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
 local function goOn()
     local kind, _, instance = Read.place()
-    if not home(kind, instance) then return Offers.elsewhere(run) end
+    if not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
     run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
@@ -240,6 +256,15 @@ local function goOn()
     arrive() -- without loot it takes the place where it goes on
     walk()
     say(L("farm resumed, %1.", named(run.place)))
+end
+
+-- The paused farm ends, as by Stop farm, and the one of this dungeon starts.
+function Recorder.replace()
+    if not run or not run.paused then return end
+    run.offer = nil
+    if Read.place() ~= "dungeon" then return end -- just left
+    Recorder.stop()
+    Recorder.start()
 end
 
 -- For the dot and the macro. The second click of a double click does nothing.
@@ -273,6 +298,10 @@ local on = {}
 -- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
+    if login or reload then -- not an entrance
+        local kind, place, instance = Read.place()
+        asked = kind == "dungeon" and (instance or place) or nil
+    end
     appear(reload and MurgoldDB.last or nil)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))

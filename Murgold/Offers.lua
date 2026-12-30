@@ -39,12 +39,12 @@ end
 -- The offers are saved in French, whatever the language: Offers.text shows them.
 local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
 local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?"
-local AWAY, INSIDE = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Ce farm est en monde ouvert.\nL'arrêter, ou le garder en pause ?" -- of a paused farm
+local AWAY, ENTER = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Un farm est en pause.\nL'arrêter et enregistrer ce donjon ?" -- of a paused farm
 
 function Offers.text(offer, place)
     local L = ns.L
     if offer == AWAY then return L("This farm belongs to %1.\nStop it, or keep it paused until you are back there.", ns.Text.place(place)) end
-    if offer == INSIDE then return L("This farm belongs to the open world.\nStop it, or keep it paused until you leave the dungeon.") end
+    if offer == ENTER then return L("Your farm in %1 is paused.\nStop it and record this dungeon?", ns.Text.place(place)) end
     if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
     if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
@@ -54,10 +54,10 @@ function Offers.text(offer, place)
     return offer -- of an older version
 end
 
--- The player wants a paused farm to go on in another kind of place.
-function Offers.elsewhere(run) run.offer = run.kind == "dungeon" and AWAY or INSIDE end
--- What the second button does with the offer: "pause" the farm, "keep" its pause, or nil to go on.
-function Offers.choice(offer) return offer == LEFT and "pause" or (offer == AWAY or offer == INSIDE) and "keep" or nil end
+-- A paused farm in a place where it cannot go on. inside: in another dungeon, that can be recorded in its place.
+function Offers.elsewhere(run, inside) run.offer = inside and ENTER or AWAY end
+-- What the buttons do with the offer: "pause" the farm, "keep" its pause, "record" the dungeon or keep the pause, or nil to go on.
+function Offers.choice(offer) return offer == LEFT and "pause" or offer == AWAY and "keep" or offer == ENTER and "record" or nil end
 
 -- instance: the dungeon where the boss died, nil when the game hides it.
 function Offers.boss(run, instance, id, name)

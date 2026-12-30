@@ -43,7 +43,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local low, top = C.box(mock), C.box(words); same(top[2] - low[2] - low[4], ns.Prompt.GAP, "the gap of the widget"); words.scripts.OnDragStart(words)
     -- OK closes it for good: in this session, after a /reload and after a login
     local buttons, stars = 0, 0; C.each(function(w) if w.kind == "Button" then buttons = buttons + 1 end; if tostring(w.file):find("Spark$") then stars = stars + 1 end end, mock); same(buttons, 1, "only OK"); assert(stars > 0, "the stars")
-    C.press("OK"); assert(not shown() and not has(WORDS)); same(moving, false, "gone in the middle of a drag"); seconds(20); assert(not shown())
+    C.press("OK"); assert(not shown() and not has(WORDS)); same(moving, false, "gone in the middle of a drag"); words.scripts.OnDragStop(words); seconds(20); assert(not shown())
     for _, again in ipairs({ false, true }) do T.load(again); ns = T.ns(); seconds(20); assert(not shown(), "again") end
 end
 -- A /reload before the answer: seen

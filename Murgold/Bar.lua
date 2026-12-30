@@ -96,6 +96,8 @@ local function build()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
         if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
     end) })
+    offer.record = Controls.main(offer, 170, 32, L("Record dungeon"), acts(Recorder.replace)) -- in the place of "Stop farm"
+    offer.record:SetPoint("RIGHT", offer.yes)
     offer:Hide() -- until it has a place
 
     -- Last: an error here must not keep the parts above away.
@@ -139,8 +141,11 @@ function Bar.refresh()
         offer.asked = run.offer
         tall = tall + Prompt.say(offer, Offers.text(run.offer, run.place)) + 4
         local choice = Offers.choice(run.offer)
-        offer.no.text:SetText(choice == "pause" and L("Pause") or choice == "keep" and L("Keep paused") or L("Continue"))
-        offer.no:SetWidth(choice == "keep" and 130 or 92)
+        offer.no.text:SetText(choice == "pause" and L("Pause") or choice and L("Stay paused") or L("Continue"))
+        offer.no:SetWidth((choice == "keep" or choice == "record") and 130 or 92)
+        offer.yes:SetShown(choice ~= "record")
+        offer.record:SetShown(choice == "record")
+        offer.no:SetPoint("RIGHT", choice == "record" and offer.record or offer.yes, "LEFT", -8, 0)
     end
     offer:SetShown(run.offer ~= nil)
     -- Both below the bar, or both above it when there is no room.

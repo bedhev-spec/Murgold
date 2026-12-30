@@ -120,8 +120,9 @@ local function build()
     demo:SetClampedToScreen(true)
     demo:SetClampRectInsets(0, 0, 0, -(GAP + high))
     words:RegisterForDrag("LeftButton")
-    words:SetScript("OnDragStart", function() demo:StartMoving() end)
-    words:SetScript("OnDragStop", function() demo:StopMovingOrSizing() end)
+    local frame = demo -- the mouse may be released after it is over
+    words:SetScript("OnDragStart", function() frame:StartMoving() end)
+    words:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 

@@ -32,7 +32,9 @@ local function dot() -- the round button of the farm bar
     return found
 end
 local function click() local b = C.box(dot()); C.click(b[1] + 14, b[2] + 14) end
-local AWAY, INSIDE = "Ce farm est celui de Zul'Farrak%.\nL'arrêter, ou le garder en pause jusqu'à ton retour %?", "Ce farm est en monde ouvert%.\nL'arrêter, ou le garder en pause jusqu'à ta sortie du donjon %?"
+local AWAY = "Ce farm est celui de Zul'Farrak%.\nL'arrêter, ou le garder en pause jusqu'à ton retour %?"
+local function ENTER(place) return "Ton farm de " .. place .. " est en pause%.\nL'arrêter et enregistrer ce donjon %?" end
+local STAY, RECORD = "Rester en pause", "Enregistrer le donjon"
 local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %?"
 
 -- Nothing counts: time, zones, group, coin, bosses, deaths, wear. The clock knows when it went on
@@ -57,8 +59,8 @@ fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.w
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)
-fight(); loot(); assert(one.paused, "a fight outside"); macro(); assert(one.paused and has(AWAY) and has("Garder en pause")); C.press("Garder en pause"); assert(one.paused and not has(AWAY)); same(one.offer, nil)
-macro(); assert(has(AWAY)); go("party", "Uldaman", 70); assert(has(AWAY), "another dungeon"); fight(); macro(); assert(one.paused); zul(); assert(not has(AWAY), "back: nothing to ask"); assert(one.paused); macro(); same(one.paused, nil)
+fight(); loot(); assert(one.paused, "a fight outside"); macro(); assert(one.paused and has(AWAY) and has(STAY) and not has(RECORD)); C.press(STAY); assert(one.paused and not has(AWAY)); same(one.offer, nil)
+macro(); assert(has(AWAY)); go("party", "Uldaman", 70); assert(has(ENTER("Zul'Farrak")) and not has(AWAY), "another dungeon"); fight(); macro(); assert(one.paused and has(ENTER("Zul'Farrak"))); zul(); assert(not has(AWAY), "back: nothing to ask"); assert(one.paused); macro(); same(one.paused, nil)
 -- It goes on by itself there, in a fight or at a loot window, but not for a container
 C.wait(5); macro(); fight(); same(one.paused, nil, "fight"); macro(); loot(); same(one.paused, nil, "loot"); macro(); source = "Item-0-1-1"; loot(); assert(one.paused, "container"); source = "Creature-0-4621-209-76516-8127-00001"; C.fire("LOOT_OPENED", true, true); assert(one.paused, "container, by its event"); local was = source; source = nil; loot(); C.fire("LOOT_OPENED", true, true); assert(one.paused, "container without a source"); source = was; slots = 0; loot(); assert(one.paused, "nothing to see yet"); slots = 1; C.fire("LOOT_OPENED", true, false); same(one.paused, nil)
 -- Left without a pause: the question pauses, and back inside the farm goes on in a fight
@@ -68,10 +70,32 @@ out(); assert(has(LEFT), "asked again the next time"); same(one.place, "Zul'Farr
 C.press("Pause"); macro(); assert(has(AWAY)); C.press("Stop farm", 2); same(run(), nil); same(#MurgoldDB.runs, 1); for _, key in ipairs({ "paused", "offer", "away" }) do same(MurgoldDB.runs[1][key], nil, key) end
 
 -- The open world: a click anywhere in it, by itself only in the zone of the pause
-fresh(); one = start(); coin(); C.wait(9); macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); fight(); loot(); assert(one.paused, "another zone"); zul(); macro(); assert(one.paused and has(INSIDE)); C.press("Garder en pause"); out("Tanaris"); fight(); same(one.paused, nil)
+fresh(); one = start(); coin(); C.wait(9); macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); fight(); loot(); assert(one.paused, "another zone"); zul(); C.press(STAY); macro(); assert(one.paused and has(ENTER("Tanaris"))); C.press(STAY); out("Tanaris"); fight(); same(one.paused, nil)
 macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); macro(); same(one.paused, nil); same(one.place, "Tanaris")
 -- Without loot its place is not fixed: it takes the one where it goes on
-fresh(); one = start(); C.wait(5); macro(); zul(); same(one.place, "Tanaris"); fight(); assert(one.paused); macro(); same(one.paused, nil); same(one.place, "Zul'Farrak"); same(one.kind, "dungeon")
+fresh(); one = start(); C.wait(5); macro(); zul(); same(one.place, "Tanaris"); assert(has(ENTER("Tanaris")), "it asks too"); fight(); assert(one.paused); macro(); same(one.paused, nil); same(one.place, "Zul'Farrak"); same(one.kind, "dungeon")
+
+-- Into a dungeon with a paused farm: asked once for each visit. "Record" ends that farm, as Stop does, and starts the one of the dungeon
+local function paused() fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds() end
+local function asks(place) return has(ENTER(place or "Tanaris")) and has(RECORD) and has(STAY) and not has("Continuer") end
+paused(); zul(); assert(asks()); local shown = 0; C.each(function(w) if w.kind == "FontString" and w.text == "Stop farm" then shown = shown + 1 end end); same(shown, 1, "only the one of the bar")
+C.press(RECORD); local new = run(); assert(new ~= one and not new.paused); same(new.place, "Zul'Farrak"); same(new.kind, "dungeon"); same(new.instance, 209); same(#new.ev, 0); same(#MurgoldDB.runs, 1); same(MurgoldDB.runs[1], one); same(math.floor(one.seconds), at); same(one.place, "Tanaris"); for _, key in ipairs({ "paused", "offer", "away" }) do same(one[key], nil, key) end
+C.wait(3); assert(not has(ENTER(".*")) and not has("En pause")); coin(); same(#new.ev, 4); same(#one.ev, 4); out(); assert(has(LEFT) and has("Pause") and not has(RECORD), "the other questions keep their buttons")
+paused(); zul(); C.press(STAY); assert(one.paused and run() == one and not has(ENTER(".*"))); go("party", "Zul'Farrak", 209); assert(not has(ENTER(".*")), "another loading screen inside"); reload(); assert(run().paused and not has(ENTER(".*")), "a /reload inside"); reload(true); assert(not has(ENTER(".*")), "a login inside"); out(); zul(); assert(asks(), "the next visit")
+out(); assert(run().paused and not has(ENTER(".*")), "out again without an answer"); zul(); assert(asks()); go("party", "Uldaman", 70); assert(asks()); reload(); assert(asks(), "not answered: it stays through a /reload"); C.press(RECORD); same(run().place, "Uldaman")
+-- A ghost that runs back in is not a new visit
+paused(); zul(); C.press(STAY); world.dead = true; out(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(not has(ENTER(".*")), "ghost")
+-- Its own dungeon asks nothing; nor a farm that records
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); zul(); assert(one.paused and not has(ENTER(".*"))); macro(); same(one.paused, nil); go("party", "Uldaman", 70); assert(not has(ENTER(".*")) and has(LEFT))
+fresh(); one = start(); coin(); C.wait(5); zul(); assert(not one.paused and not has(ENTER(".*")))
+-- Visits without a farm count too
+fresh(); zul(); out(); one = start(); coin(); C.wait(5); macro(); zul(); assert(asks())
+-- In a group, or when the questions at an entrance are off: a click on the dot still offers it
+for _, set in ipairs({ function() world.group = 5 end, function() MurgoldDB.quiet = true end }) do paused(); set(); zul(); assert(not has(ENTER(".*"))); macro(); assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak") end
+-- The button pressed when the player is already out: nothing ends
+paused(); zul(); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.press(RECORD); assert(run() == one and one.paused); same(#MurgoldDB.runs, 0)
+-- A paused farm without loot is not kept, and the new one starts
+fresh(); one = start(); C.wait(5); macro(); zul(); C.press(RECORD); assert(run() ~= one); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 0)
 
 -- It stays through a /reload and a login, that asks nothing. What is damaged goes
 fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds(); for _, login in ipairs({ false, true }) do reload(login); one = run(); assert(one.paused and has("En pause") and not has("Continuer"), "login"); C.wait(60); same(seconds(), at); coin(); same(#one.ev, 4) end
