@@ -497,7 +497,7 @@ ns.LocaleDe = {
     ["%1 more buffs: it takes 3 farms with it and 3 without."] = "%1 weitere Buffs: Dafür braucht es je 3 Farms mit und ohne.",
     ["Note my buffs and consumables during a farm"] = "Meine Buffs und Verbrauchsgüter während einer Farm notieren",
     ["A dungeon then says if a buff made you faster."] = "Ein Dungeon zeigt dann, ob dich ein Buff schneller gemacht hat.",
-    ["Stop the farm once the final boss is looted"] = "Farm beenden, sobald der Endboss geplündert ist",
+    ["Stop the farm once the final boss is looted"] = "Farm beenden, wenn der Endboss geplündert ist",
     ["If Murgold knows that boss. Continue, on the bar, keeps the farm going."] = "Wenn Murgold diesen Boss kennt. Mit Weiter auf der Leiste läuft die Farm weiter.",
     -- Settings: the change log
     ["General"] = "Allgemein",
