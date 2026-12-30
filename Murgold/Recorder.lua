@@ -298,14 +298,11 @@ local on = {}
 -- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
     fresh = fresh or login
-    if login or reload then -- not an entrance
-        local kind, place, instance = Read.place()
-        asked = kind == "dungeon" and (instance or place) or nil
-    end
     appear(reload and MurgoldDB.last or nil)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))
     if not run then Wear.read() end -- for the small bar: an event may only come with the next damage
+    if login or reload then enter(Read.place()) end -- not an entrance. Last: an error here must not keep the farm away
 end
 -- It may come again for the same death. A farm older than this count has none: half a count would mislead.
 function on.PLAYER_DEAD()
