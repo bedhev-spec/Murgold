@@ -11,13 +11,21 @@ local GLOW, REST = 2.4, 1 -- seconds: the red light, then the pause
 local demo -- made when it comes; false once it is over
 local calm -- since when nothing speaks against it
 local first -- whether the widget was still to be presented at the login: then this waits for the next one
+local away = true -- behind a loading screen
 
 -- Everything that speaks against it. What the game hides speaks against it too.
 local function fits()
-    return MurgoldDB.miniSeen and #MurgoldDB.runs > 0 -- a new player reads about the pause on the red dot
+    return not away and not first and MurgoldDB.miniSeen and #MurgoldDB.runs > 0 -- a new player reads about the pause on the red dot
+        and plain(UnitGUID("player")) -- hidden, nobody knows yet whether a farm goes on
         and not Recorder.current() and plain(InCombatLockdown()) == false and plain(UnitIsDeadOrGhost("player")) == false
         and not ns.Result.due() and not ns.Entry.asking() and not ns.Intro.open()
         and not (MurgoldWindow and MurgoldWindow:IsShown()) and UIParent:IsVisible() or false
+end
+
+local function over()
+    local was = demo
+    demo = false
+    if was then was:Hide() end
 end
 
 local function paint(paused)
@@ -31,13 +39,8 @@ end
 
 local function turn(paused)
     if not demo then return end
-    paint(paused)
+    if not Skin.try(paint, paused) then return over() end
     C_Timer.After(paused and REST or GLOW, function() turn(not paused) end)
-end
-
-local function over()
-    if demo then demo:Hide() end
-    demo = false
 end
 
 local function build()
@@ -97,9 +100,8 @@ end
 
 function PauseDemo.look()
     if demo == false or MurgoldDB.pauseSeen and not demo then return end
-    if first == nil then first = not MurgoldDB.miniSeen end
     local ok, fit = pcall(fits)
-    fit = ok and fit and not first
+    fit = ok and fit
     if demo then
         if not fit then over() end
         return
@@ -110,14 +112,16 @@ function PauseDemo.look()
     MurgoldDB.pauseSeen = true -- first: whatever comes next, it never comes back
     if not Skin.try(build) then return over() end
     demo:SetScript("OnUpdate", PauseDemo.look) -- before each picture on the screen: it is never seen beside the bar of a farm
+    demo:SetScript("OnHide", over) -- with the whole interface too: it does not come back with it
     demo:Show()
     turn(false)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_REGEN_DISABLED")
-events:RegisterEvent("PLAYER_LEAVING_WORLD")
-events:SetScript("OnEvent", function()
+for _, name in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(name) end
+events:SetScript("OnEvent", function(_, name)
+    if name == "PLAYER_LOGIN" then first = not (MurgoldDB.miniSeen or MurgoldDB.noMini) end
+    if name == "PLAYER_ENTERING_WORLD" then away = false elseif name == "PLAYER_LEAVING_WORLD" then away = true end
     calm = nil
     if demo then over() end
 end)

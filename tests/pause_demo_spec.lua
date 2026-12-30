@@ -26,7 +26,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     same(#C.reported, 0, tostring(C.reported[1]))
     -- The red light, then the pause for one second, and again
     local states = {}
-    for _ = 1, 70 do C.wait(.1); C.frame(); local now = has("En pause"); if now ~= (states[#states] or {})[1] then states[#states + 1] = { now, 0 } end; states[#states][2] = states[#states][2] + 1 end
+    for _ = 1, 70 do C.wait(.1); C.frame(); local now = has("En pause"); if now ~= (states[#states] or {})[1] then states[#states + 1] = { now, 0 } end; states[#states][2] = states[#states][2] + 1; same(picture().glow:IsShown(), not now, "the red light"); same(picture().halt:IsShown(), now, "the two bars"); if not now then assert(picture().glow.anim:IsPlaying(), "it glows") end end
     assert(#states >= 4, "a loop"); for i = 2, #states - 1 do local long = states[i][1] and 10 or 24; assert(math.abs(states[i][2] - long) <= 1, states[i][2]) end
 
     -- A picture: nothing in it is a button or takes the mouse, and a click anywhere on it changes nothing
@@ -37,6 +37,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     for x = box[1] + 3, box[1] + box[3] - 3, 9 do for y = box[2] + 4, box[2] + box[4] - 4, 8 do local ok, why = pcall(C.click, x, y); assert(not ok and why:find("nothing to click"), "something takes the mouse") end end
     same(text(MurgoldDB), before, "a click on the picture"); same(ns.Recorder.current(), nil); assert(shown())
     -- OK closes it for good: in this session, after a /reload and after a login
+    local buttons, stars = 0, 0; C.each(function(w) if w.kind == "Button" then buttons = buttons + 1 end; if tostring(w.file):find("Spark$") then stars = stars + 1 end end, mock); same(buttons, 1, "only OK"); assert(stars > 0, "the stars")
     C.press("OK"); assert(not shown() and not has(WORDS)); seconds(20); assert(not shown())
     for _, again in ipairs({ false, true }) do T.load(again); ns = T.ns(); seconds(20); assert(not shown(), "again") end
 end
@@ -49,6 +50,9 @@ local reasons = {
     ["a fight that the game hides"] = { function() combat = SECRET end, function() combat = false end },
     ["dead"] = { function() world.dead = true end, function() world.dead = nil end },
     ["dead or not, hidden"] = { function() world.dead = SECRET end, function() world.dead = nil end },
+    ["the interface hidden"] = { function() UIParent:Hide() end, function() UIParent:Show() end },
+    ["a loading screen"] = { function() C.fire("PLAYER_LEAVING_WORLD") end, function() C.fire("PLAYER_ENTERING_WORLD", false, false) end },
+    ["the character hidden"] = { function() world.me = SECRET end, function() world.me = "Player-1" end },
     ["a farm"] = { function() ns.Recorder.start() end, function() ns.Recorder.stop() end },
     ["a paused farm"] = { function() ns.Recorder.start(); ns.Recorder.pause() end, function() ns.Recorder.stop() end },
     ["the window"] = { function() ns.open("all") end, function() MurgoldWindow:Hide() end },
@@ -67,6 +71,13 @@ end
 login(); for _ = 1, 6 do seconds(3); combat = true; C.wait(1); combat = false end; assert(not shown()); same(MurgoldDB.pauseSeen, nil)
 -- The event of a fight and a loading screen end it too
 for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_LEAVING_WORLD" }) do login(); seconds(8); assert(shown()); C.fire(event); assert(not shown(), event) end
+-- An error in the animation ends it as well. So does nothing of the stars: the rest is there without them
+login(); seconds(8); ns.Prices.money = function() error("broken") end; for _ = 1, 4 do pcall(C.wait, 1); C.frame() end; assert(not shown() and not has(WORDS)) -- the widget uses it too, so more than one error is told
+login(); ns.Shine.new = function() error("broken") end; for _ = 1, 8 do pcall(C.wait, 1); C.frame() end; assert(shown() and has("OK"))
+-- The second click of a double click on what was there before does not answer
+login(); while not shown() do C.wait(1) end; C.press("OK"); assert(shown(), "too early"); C.wait(.5); C.press("OK"); assert(not shown())
+-- A farm in progress of a character that the game hides after a login in a dungeon: not over it
+login(); ns.Recorder.start(); C.wait(1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); MurgoldDB.pauseSeen = nil; seconds(20); assert(not shown()); same(MurgoldDB.pauseSeen, nil); world.me = "Player-1"; seconds(20); assert(ns.Recorder.current() and not shown())
 -- The interface hidden, a farm started meanwhile: not there when it comes back
 login(); seconds(8); UIParent:Hide(); ns.Recorder.start(); C.wait(5); UIParent:Show(); C.frame(); assert(not shown())
 world.unseen = true -- the widget is still to be presented
@@ -74,8 +85,11 @@ world.unseen = true -- the widget is still to be presented
 login({ v = 1 }); seconds(30); assert(not shown()); same(MurgoldDB.pauseSeen, nil)
 login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }); seconds(10); MurgoldDB.miniSeen = true; seconds(20); assert(not shown(), "one presentation in a session"); world.unseen = nil; T.load(true); ns = T.ns(); seconds(8); assert(shown())
 
+-- The widget answered in the first second after the login: still one presentation in a session
+world.unseen = true; MurgoldDB = { v = 1, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }; T.load(true); ns = T.ns(); MurgoldDB.miniSeen = true; seconds(20); assert(not shown()); world.unseen = nil
+
 -- An error while it is made: nothing on the screen, and it is not tried again
-login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1)
+C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1)
 -- The real bar works beside all that
 ns.Recorder.start(); C.wait(2); assert(has("Stop farm") and not has(NAME)); C.press("Stop farm"); same(ns.Recorder.current(), nil)
 
