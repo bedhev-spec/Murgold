@@ -60,7 +60,6 @@ local reasons = {
     ["the question at a dungeon"] = { function() ns.Entry.asking = function() return true end end, function() ns.Entry.asking = function() return false end end },
     ["the presentation of the widget"] = { function() ns.Intro.open = function() return true end end, function() ns.Intro.open = function() return false end end },
     ["an answer that fails"] = { function() ns.Result.due = function() error("broken") end end, function() ns.Result.due = function() return false end end },
-    ["no farm yet"] = { function() world.kept, MurgoldDB.runs = MurgoldDB.runs, {} end, function() MurgoldDB.runs = world.kept end },
 }
 for why, one in pairs(reasons) do
     login(); C.wait(1); pcall(one[1]); for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown(), why .. ": it came") end; same(MurgoldDB.pauseSeen, nil, why .. ": not seen yet")
@@ -80,13 +79,24 @@ login(); while not shown() do C.wait(1) end; C.press("OK"); assert(shown(), "too
 login(); ns.Recorder.start(); C.wait(1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); MurgoldDB.pauseSeen = nil; seconds(20); assert(not shown()); same(MurgoldDB.pauseSeen, nil); world.me = "Player-1"; seconds(20); assert(ns.Recorder.current() and not shown())
 -- The interface hidden, a farm started meanwhile: not there when it comes back
 login(); seconds(8); UIParent:Hide(); ns.Recorder.start(); C.wait(5); UIParent:Show(); C.frame(); assert(not shown())
-world.unseen = true -- the widget is still to be presented
--- A new player, and one to whom the widget is presented in this session: not now. The next login brings it to who has farms
-login({ v = 1 }); seconds(30); assert(not shown()); same(MurgoldDB.pauseSeen, nil)
-login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }); seconds(10); MurgoldDB.miniSeen = true; seconds(20); assert(not shown(), "one presentation in a session"); world.unseen = nil; T.load(true); ns = T.ns(); seconds(8); assert(shown())
-
--- The widget answered in the first second after the login: still one presentation in a session
-world.unseen = true; MurgoldDB = { v = 1, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }; T.load(true); ns = T.ns(); MurgoldDB.miniSeen = true; seconds(20); assert(not shown()); world.unseen = nil
+-- A first installation, with or without farms: the pause with "Next", then the widget. Never both, and the widget waits
+local WIDGET = "Le widget de Murgold"
+local function both() assert(not (shown() and has(WIDGET)), "both at once") end
+local function player(save) world.unseen = true; login(save); world.unseen = nil end
+local function passes(n, why) for _ = 1, n do C.wait(1); C.frame(); both(); assert(why or not has(WIDGET), "the widget came first") end end
+for _, runs in ipairs({ {}, { T.farm(1, "Tanaris", "world", 60, 3600) } }) do
+    player({ v = 1, runs = runs }); passes(4); assert(not shown()); passes(4); assert(shown() and has("Suivant") and not has("OK")); same(MurgoldDB.miniSeen, nil)
+    C.press("Suivant"); assert(not shown()); C.wait(.1); C.frame(); assert(has(WIDGET) and not shown()); C.wait(1); C.press("Le garder"); same(MurgoldDB.miniSeen, true); passes(20, true); assert(not shown() and not has(WIDGET))
+    T.load(true); ns = T.ns(); passes(20); assert(not shown())
+end
+-- However the first one ends, the widget comes when nothing speaks against it: a fight, a farm, a loading screen, the interface hidden, a /reload, an error
+for why, ends in pairs({ fight = function() C.fire("PLAYER_REGEN_DISABLED") end, farm = function() ns.Recorder.start(); C.frame(); C.wait(5); ns.Recorder.stop() end, loading = function() C.fire("PLAYER_LEAVING_WORLD"); C.fire("PLAYER_ENTERING_WORLD", false, false) end,
+    hidden = function() UIParent:Hide(); UIParent:Show() end, reload = function() local set = world.unseen; world.unseen = true; T.load(false); world.unseen = set; ns = T.ns() end }) do
+    player({ v = 1 }); passes(8); assert(shown(), why); ends(); C.frame(); assert(not shown(), why); passes(3, true); assert(has(WIDGET), why .. ": the widget is lost")
+end
+player({ v = 1 }); ns.Skin.halt = function() error("broken") end; for _ = 1, 10 do pcall(C.wait, 1); C.frame() end; assert(has(WIDGET) and not shown(), "after an error")
+-- Hidden in the settings, or already known: "OK", and no other presentation
+for _, save in ipairs({ { v = 1, noMini = true }, { v = 1, miniSeen = true } }) do player(save); passes(8); assert(shown() and has("OK") and not has("Suivant")); C.press("OK"); passes(9) end
 
 -- An error while it is made: nothing on the screen, and it is not tried again
 C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1)

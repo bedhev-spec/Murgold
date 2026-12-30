@@ -1,4 +1,4 @@
--- Presents the pause of a farm once, for all characters: a picture of the farm bar, and a text with OK below it.
+-- Presents the pause of a farm once, for all characters: a picture of the farm bar, and a text with OK below it. To a player who does not know the widget either, OK is "Next": the widget presents itself after it.
 -- The picture is not the farm bar and never becomes it: no button, no mouse, fixed amounts. This file only asks whether a farm is recorded; it never starts, stops, pauses or changes one.
 local _, ns = ...
 local plain, Skin, Prompt, Shine, Recorder, L = ns.Read.plain, ns.Skin, ns.Prompt, ns.Shine, ns.Recorder, ns.L
@@ -10,13 +10,11 @@ local CALM = 5 -- seconds in a row in which nothing speaks against it
 local GLOW, REST = 2.4, 1 -- seconds: the red light, then the pause
 local demo -- made when it comes; false once it is over
 local calm -- since when nothing speaks against it
-local first -- whether the widget was still to be presented at the login: then this waits for the next one
 local away = true -- behind a loading screen
 
 -- Everything that speaks against it. What the game hides speaks against it too.
 local function fits()
-    return not away and not first and MurgoldDB.miniSeen and #MurgoldDB.runs > 0 -- a new player reads about the pause on the red dot
-        and plain(UnitGUID("player")) -- hidden, nobody knows yet whether a farm goes on
+    return not away and plain(UnitGUID("player")) -- hidden, nobody knows yet whether a farm goes on
         and not Recorder.current() and plain(InCombatLockdown()) == false and plain(UnitIsDeadOrGhost("player")) == false
         and not ns.Result.due() and not ns.Entry.asking() and not ns.Intro.open()
         and not (MurgoldWindow and MurgoldWindow:IsShown()) and UIParent:IsVisible() or false
@@ -90,13 +88,16 @@ local function build()
 
     local since = GetTime()
     local function ok() if GetTime() - since >= .5 then over() end end -- not the second click of a double click on what was there before
-    local words = Prompt.new(demo, { "OK", ok }, { "", ok })
+    local words = Prompt.new(demo, { MurgoldDB.miniSeen and "OK" or L("Next"), ok }, { "", ok })
     words.no:Hide()
     local high = Prompt.say(words, L("You can now pause a farm with Murgold.\nClick the red dot to pause, and again to resume.\nA dungeon farm can't be resumed in the open world."))
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)
     demo:SetPoint("TOP", UIParent, "CENTER", 0, math.floor((HEIGHT + GAP + high) / 2))
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
+
+-- Until it is over, however it ends, so the widget never waits for nothing.
+function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen end
 
 function PauseDemo.look()
     if demo == false or MurgoldDB.pauseSeen and not demo then return end
@@ -118,9 +119,8 @@ function PauseDemo.look()
 end
 
 local events = CreateFrame("Frame")
-for _, name in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(name) end
+for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name)
-    if name == "PLAYER_LOGIN" then first = not (MurgoldDB.miniSeen or MurgoldDB.noMini) end
     if name == "PLAYER_ENTERING_WORLD" then away = false elseif name == "PLAYER_LEAVING_WORLD" then away = true end
     calm = nil
     if demo then over() end

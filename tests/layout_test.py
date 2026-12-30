@@ -45,7 +45,7 @@ print(f'Order of {len(order)} files: ok')
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
 assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.lua does more than ask whether a farm is recorded'
-assert set(re.findall(r'\bMurgoldDB\.(\w+)', source)) == {'miniSeen', 'noMini', 'runs', 'pauseSeen'}, 'PauseDemo.lua reads or writes other saved data'
+assert set(re.findall(r'\bMurgoldDB\.(\w+)', source)) == {'miniSeen', 'pauseSeen'}, 'PauseDemo.lua reads or writes other saved data'
 assert re.findall(r'\bMurgoldDB\.\w+ = [^\n]*', source) == ['MurgoldDB.pauseSeen = true '], 'PauseDemo.lua saves something else'
 for word in ('ns.Bar', 'ns.MiniBar', 'ns.Slot', 'ns.Controls', '"Button"', 'SlashCmdList'):
     assert word not in source, f'PauseDemo.lua uses {word}'

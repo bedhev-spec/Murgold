@@ -85,6 +85,7 @@ ns.LocaleFr = {
     ["Pause"] = "Pause",
     ["Keep paused"] = "Garder en pause",
     ["Example farm"] = "Farm d'exemple",
+    ["Next"] = "Suivant",
     ["You can now pause a farm with Murgold.\nClick the red dot to pause, and again to resume.\nA dungeon farm can't be resumed in the open world."] = "Tu peux maintenant mettre un farm en pause avec Murgold.\nClique le point rouge pour faire une pause, et encore pour reprendre.\nUn farm de donjon ne peut pas reprendre en monde ouvert.",
     ["Hide the graph"] = "Masquer le graphique",
     ["Show the graph"] = "Afficher le graphique",
