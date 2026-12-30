@@ -55,7 +55,7 @@ local function enter(kind, place, instance)
     local here = instance or place
     if here == asked then return end
     asked = here
-    return not MurgoldDB.quiet and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
+    return not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
 end
 
 local places, onPlace = 0, nil
@@ -74,6 +74,7 @@ local function checkPlace()
     end
     local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    if run.auto and #run.ev == 0 and not inside then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
     if left and place == "" then return onPlace() end -- until the zone has its name
     if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
         run.kind, run.place, run.instance, left = kind, place, instance, nil
@@ -211,6 +212,13 @@ function Recorder.start()
     Wear.reset(player)
     walk()
     say(L("farm started, %1.", named(place)))
+    return true
+end
+
+-- Without a click, at the entrance of a dungeon. The player may press Record at the same moment: that must not stop it.
+function Recorder.auto()
+    pressed = GetTime()
+    if Recorder.start() then run.auto = true end -- not a farm that only came back
 end
 
 function Recorder.stop()
@@ -221,7 +229,7 @@ function Recorder.stop()
     local done, paused = run, run.paused
     run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop = time()
-    done.offer, done.away, done.paused = nil, nil, nil
+    done.offer, done.away, done.paused, done.auto = nil, nil, nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
         done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
@@ -249,7 +257,7 @@ function Recorder.pause()
     if read then run.repair = run.repair + cost end
     mark()
     Buffs.pause(run)
-    run.paused, run.offer = true, nil
+    run.paused, run.offer, run.auto = true, nil, nil
     xpcall(Loot.follow, CallErrorHandler) -- of nothing
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))

@@ -21,10 +21,11 @@ local function aboutPrices()
 end
 -- field: where MurgoldDB keeps the choice, nil for a new player. on: what it is there when the box is checked, true or nil.
 -- about: the line below the name. done: what to do after a choice. choices: names side by side in place of a box, the first one is nil in the save.
--- needs: a field that, when set, leaves this choice without effect.
+-- needs: a field that, when set, leaves this choice without effect. only: one that must be set for this choice to have an effect.
+local function aboutOffer() return MurgoldDB.noAutoStart and L("When solo: a small panel, once per visit.") or L("Not needed: solo farms start by themselves.") end
 local THEME = { name = L("Theme"), field = "theme", about = L("Flat and dark, or like the game's windows."), choices = { { name = "Murgold" }, { name = "Forever", key = "forever" } } }
 local PRICES = { name = L("Auction prices"), field = "prices", about = aboutPrices, done = function() ns.Recorder.reprice() end, choices = { { name = L("Automatic") }, unpack(Sources.list) } }
-local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", about = L("When solo: a small panel, once per visit.") },
+local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", only = "noAutoStart", about = aboutOffer },
     { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local function small() ns.MiniBar.refresh() end
 local SECTIONS = {
@@ -33,6 +34,7 @@ local SECTIONS = {
         { name = L("Show the armor on it"), field = "miniArmor", on = true, needs = "noMini", about = L("Your most worn item, from green to red."), done = small },
         { name = L("Show the free bag slots on it"), field = "miniBags", on = true, needs = "noMini", about = L("Green when empty, red when nearly full."), done = small } },
     { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
+        { name = L("Start a dungeon farm automatically when solo"), field = "noAutoStart", about = L("When you enter without a group, once per visit.") },
         { name = L("Stop the farm once the final boss is looted"), field = "autoStop", on = true, about = L("If Murgold knows that boss. Continue, on the bar, keeps the farm going.") },
         { name = L("Note my buffs and consumables during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
     GAME,
@@ -253,7 +255,7 @@ function SettingsPage.draw()
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]
-            local usable = (one.field ~= "nodes" or not Nodes.rival()) and not (one.needs and MurgoldDB[one.needs])
+            local usable = (one.field ~= "nodes" or not Nodes.rival()) and not (one.needs and MurgoldDB[one.needs]) and not (one.only and not MurgoldDB[one.only])
             if type(one.about) == "function" then drawCard(one, usable, one.about()) else drawCard(one, usable, one.about) end
         end
     end

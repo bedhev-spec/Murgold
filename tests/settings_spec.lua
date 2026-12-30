@@ -74,17 +74,22 @@ C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIE
 local BUFFS = "Noter mes buffs et consommables pendant un farm"
 local function scrolling() local view = card(BUFFS).parent.parent.parent; for _, kid in ipairs(view.parent.kids) do if kid.template == "MinimalScrollBar" then return view, kid end end end
 open(); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
-local view, bar = scrolling(); same(view.child.h, 888); C.layout(); same(view.range, 384); assert(bar:IsShown()); same(view.offset or 0, 0)
-bottom(); same(view.offset, 384); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 384, "a click does not move it"); ns.Window.draw(); same(view.offset, 384)
+local view, bar = scrolling(); same(view.child.h, 952); C.layout(); same(view.range, 448); assert(bar:IsShown()); same(view.offset or 0, 0)
+bottom(); same(view.offset, 448); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 448, "a click does not move it"); ns.Window.draw(); same(view.offset, 448)
 C.press("Tous les farms"); C.press("Réglages"); same(view.offset, 0, "opened from its top"); assert(not checked(BUFFS))
 open(); assert(not checked(BUFFS)); bottom(); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
 view, bar = scrolling(); bottom()
-C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 726); same(view.offset, 222, "brought back: there is less below")
-C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 888); assert(bar:IsShown())
+C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 790); same(view.offset, 286, "brought back: there is less below")
+C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 952); assert(bar:IsShown())
 
 -- The farm that ends by itself: off unless asked for
 local END = "Arrêter le farm une fois le boss final looté"
 open(); same(MurgoldDB.autoStop, nil); assert(not checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, true); assert(checked(END)); open(); assert(checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, nil); assert(not checked(END))
+
+-- The farm that starts by itself: on unless told not to. While it is on, the question at the entrance has no effect and takes no click
+local START, IDLE = "Démarrer tout seul un farm de donjon en solo", "Inutile : en solo, les farms démarrent tout seuls%."
+MurgoldDB.noAutoStart = nil; ns.Window.draw(); bottom(); assert(checked(START) and has(IDLE)); C.press(QUIET); same(MurgoldDB.quiet, nil, "without effect")
+C.press(START); same(MurgoldDB.noAutoStart, true); assert(not checked(START) and not has(IDLE)); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 -- Nothing below it answers: a click on what the list has there changes nothing
 MurgoldDB.runs = { farm(1, "Tanaris", "world", 0, 600), farm(2, "Zul'Farrak", "dungeon", 90, 600) }; C.press("Tous les farms"); local run, rx, ry = ns.State.run, C.find(ns.State.run == MurgoldDB.runs[1] and "Zul'Farrak" or "Tanaris")

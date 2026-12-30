@@ -1,4 +1,5 @@
--- Alone at the entrance of a dungeon with no farm in progress: asks if one should start. Off on the page of the settings: MurgoldDB.quiet.
+-- Alone at the entrance of a dungeon with no farm in progress: starts one, or asks if one should start when the player turned that off (MurgoldDB.noAutoStart).
+-- The question can be turned off too: MurgoldDB.quiet.
 local _, ns = ...
 local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
 local plain = Read.plain
@@ -14,10 +15,9 @@ local inside -- the dungeon the player is in, or ran out of as a ghost: asked on
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
+local function alone() return not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0 end
 -- Not with a gamepad: a click on this panel was never tried with one.
-local function wanted()
-    return not MurgoldDB.quiet and not Read.gamepad() and not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0
-end
+local function wanted() return MurgoldDB.noAutoStart and not MurgoldDB.quiet and not Read.gamepad() and alone() end
 
 function Entry.asking() return panel and panel:IsShown() end
 
@@ -61,7 +61,8 @@ local function look(silent)
     local here = instance or place
     if here == inside then return end
     inside = here
-    if not silent and wanted() then ask(place, instance) end
+    if silent then return end
+    if wanted() then ask(place, instance) elseif not MurgoldDB.noAutoStart and alone() then Recorder.auto() end
 end
 
 local events = CreateFrame("Frame")

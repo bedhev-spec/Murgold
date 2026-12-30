@@ -16,7 +16,7 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 
 ## Record a farm
 
-1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro.
+1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro. Alone in a dungeon, you do not have to: the farm starts by itself when you enter.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs, the consumables you use and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
@@ -63,8 +63,9 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
 - **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
 - **Note my buffs and consumables during a farm** notes your buffs for the page of the farm and the page of the dungeon, and the consumables you use for the page of the farm. Off, Murgold notes none and shows none. It is on by default.
+- **Start a dungeon farm automatically when solo** starts a farm when you enter a dungeon without a group, once per visit. If you leave without any loot, that farm is thrown away. It is on by default.
 - **Stop the farm once the final boss is looted** ends a dungeon farm by itself a few seconds after you close the loot window of the final boss, out of combat. Click **Continue** on the bar to keep the farm going. The bar still waits for your click when Murgold does not know the final boss, when somebody else loots it, or when you are alone and leave loot on it. It is off by default.
-- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
+- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It only has an effect while the automatic start is off. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
 ## Screenshots

@@ -16,7 +16,7 @@ Ein Preis-Addon kennt unter Umständen nur Preise, die es schon gesehen hat: Hat
 
 ## Eine Farm aufzeichnen
 
-1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro.
+1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro. Allein in einem Dungeon musst du nichts tun: Die Farm startet von selbst, wenn du eintrittst.
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort, deine Buffs, die Verbrauchsgüter, die du benutzt, und deine Tode.
 3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
 
@@ -63,8 +63,9 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 - **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen. Wenn das gewählte Addon nicht geladen ist, nimmt Murgold kein anderes: Es nutzt die Händlerpreise. Diese Seite sagt dir, wenn dieses Addon fehlt.
 - **Verkaufen und Entzaubern vergleichen** fügt jeder Farm mit Preisen des Auktionshauses den Reiter Entzaubern hinzu. Das ist standardmäßig eingeschaltet.
 - **Meine Buffs und Verbrauchsgüter während einer Farm notieren** notiert deine Buffs für die Seite der Farm und die des Dungeons, und die Verbrauchsgüter, die du benutzt, für die Seite der Farm. Ausgeschaltet notiert und zeigt Murgold nichts davon. Das ist standardmäßig eingeschaltet.
+- **Solo eine Dungeon-Farm automatisch starten** beginnt eine Farm, wenn du ohne Gruppe einen Dungeon betrittst, einmal pro Besuch. Verlässt du ihn ohne Beute, wird diese Farm verworfen. Das ist standardmäßig eingeschaltet.
 - **Farm beenden, sobald der Endboss geplündert ist** beendet eine Dungeon-Farm von selbst, einige Sekunden nachdem du das Beutefenster des Endbosses geschlossen hast, außerhalb des Kampfes. Klicke auf der Leiste auf **Weiter**, damit die Farm weiterläuft. Die Leiste wartet weiter auf deinen Klick, wenn Murgold den Endboss nicht kennt, wenn jemand anderes ihn plündert oder wenn du allein bist und Beute liegen lässt. Das ist standardmäßig ausgeschaltet.
-- **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das ist standardmäßig eingeschaltet.
+- **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das wirkt nur, wenn der automatische Start ausgeschaltet ist. Das ist standardmäßig eingeschaltet.
 - **Ein Bild über Kräutern und Erzen zeigen** zeigt ein Bild über dem Kraut oder Erz in deiner Nähe. Das ist standardmäßig ausgeschaltet; die FAQ erklären, was dabei mit der Interaktionstaste des Spiels geschieht.
 
 ## Screenshots
