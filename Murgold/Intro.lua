@@ -8,6 +8,9 @@ local WIDTH, EDGE, GAP = 390, 18, 20 -- GAP: to the widget
 local WIDE = WIDTH - 2 * EDGE
 local WORDS = 28 -- from the left of what stands before a text to that text
 local panel, shine -- made when they are first wanted; false after an error
+local since -- when the panel came
+-- Else the second click of a double click on what was there before, such as the result of a farm, is a choice.
+local function calm() return GetTime() - since >= .5 end
 
 local function words(top)
     local text = Skin.label(panel, 14, "ask")
@@ -30,6 +33,7 @@ local function option(name, field, changed)
     text:SetPoint("LEFT", WORDS, 0)
     text:SetText(name)
     one:SetScript("OnClick", function()
+        if not calm() then return end
         MurgoldDB[field] = not MurgoldDB[field] or nil
         changed()
         State.changed()
@@ -41,6 +45,7 @@ end
 local function build(bar, changed)
     local function answer(hide)
         return function()
+            if not calm() then return end
             MurgoldDB.miniSeen = true
             if hide then MurgoldDB.noMini = true end
             changed()
@@ -94,6 +99,8 @@ local function look(bar)
         panel:ClearAllPoints()
         panel:SetPoint(above and "BOTTOMLEFT" or "TOPLEFT", bar, above and "TOPLEFT" or "BOTTOMLEFT", 0, above and GAP or -GAP)
     end
+    if panel:IsShown() then return end
+    since = GetTime()
     panel:Show()
 end
 
@@ -116,11 +123,16 @@ local function light(bar)
     shine = false
 end
 
+-- Also when the widget goes: at once, as what fades can still be clicked.
+function Intro.hide()
+    if panel then panel:Hide() end
+    if shine then shine:Hide() end
+end
+
 -- At each look at the widget while it shows. changed: called after a choice.
 function Intro.refresh(bar, changed)
     if panel == false then return end
     if not MurgoldDB.miniSeen and (panel or Skin.try(build, bar, changed)) and Skin.try(look, bar) then return light(bar) end
-    if panel then panel:Hide() end
-    if shine then shine:Hide() end
+    Intro.hide()
     if not MurgoldDB.miniSeen then panel = false end
 end

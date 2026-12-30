@@ -157,6 +157,7 @@ function MiniBar.refresh()
         end
         bar.here = false
         bar.tip:Hide()
+        Intro.hide()
         if not Recorder.current() then return bar:Hide() end
         Skin.leave(bar) -- under the farm bar, that comes in at the same time
         return ns.Bar.refresh()

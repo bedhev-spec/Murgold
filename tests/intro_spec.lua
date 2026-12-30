@@ -7,7 +7,7 @@ local SHIFT, NAME = "Commence un farm%. Maj%+clic sur le bouton de la minicarte 
 local ns, combat
 function InCombatLockdown() return combat or false end
 world.unseen = true
-local function login(save) if save then MurgoldDB = save end; C.reported = {}; T.load(true); ns = T.ns(); C.wait(1) end
+local function login(save) if save then MurgoldDB = save end; C.reported = {}; T.load(true); ns = T.ns(); C.wait(1); C.wait(1) end -- the second one: a click counts
 local function new(theme) login({ v = 1, theme = theme }) end
 local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w end end end
 local function shown() local w = mini(); return w ~= nil and w:IsShown() and w.here == true end
@@ -56,11 +56,19 @@ new(); C.wait(5); dot(); assert(ns.Recorder.current()); same(MurgoldDB.miniSeen,
 new(); rec(); assert(has("Stop farm") and not notice()); same(MurgoldDB.miniSeen, nil); C.press("Stop farm"); C.wait(1); assert(shown() and notice())
 -- The question at a dungeon and the result of a farm are at that place
 world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.now = C.now + 2; C.wait(0); assert(has("Non merci") and not notice()); C.press("Non merci"); C.wait(1); assert(notice()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
-rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); C.wait(1); assert(MurgoldResult:IsShown() and not notice()); C.wait(60); C.press("Fermer"); C.wait(1); assert(notice())
+rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); C.wait(1); assert(MurgoldResult:IsShown() and not notice()); C.wait(60); C.press("Fermer"); C.wait(1); assert(notice()); C.wait(1)
+
+-- It comes under the mouse: the second click of a double click is no choice. The one after it is, with the mouse
+new(); C.wait(5); for _, name in ipairs({ ARMOR, BAGS, HIDE, KEEP }) do
+    ns.Recorder.start(); C.wait(1); C.wait(5); ns.Recorder.stop(); C.wait(.1); assert(notice(), name); C.now = C.now + .15; C.press(name); same(MurgoldDB.miniArmor, nil); same(MurgoldDB.miniBags, nil); same(MurgoldDB.miniSeen, nil, name); C.wait(5)
+end
+C.press(HIDE); same(MurgoldDB.noMini, true); assert(not shown())
+-- A farm started another way: the panel and its light go at once, only the widget fades
+new(); C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(mini():IsShown() and mini().departure:IsPlaying() and not panel():IsShown() and not notice()); C.wait(5); ns.Recorder.stop(); C.wait(1); C.wait(1); assert(notice()); same(C.reported[1], nil)
 
 -- Never first in a fight, and the widget waits with it; a fight that begins later changes nothing. A state that the game hides counts as a fight
 combat = true; new(); assert(not shown() and not notice()); C.wait(60); assert(not shown()); combat = "hidden"; C.hidden.hidden = true; C.wait(1); assert(not shown()); C.hidden.hidden = nil; combat = false; C.wait(1); assert(shown() and notice()); combat = true; C.wait(1); assert(shown() and notice())
-rec(); C.press("Stop farm"); C.wait(1); assert(not shown(), "it would come back in the fight"); combat = false; C.wait(1); assert(notice()); C.press(KEEP); combat = true; login(); assert(shown(), "known: at once"); combat = false
+rec(); C.press("Stop farm"); C.wait(1); assert(not shown(), "it would come back in the fight"); combat = false; C.wait(1); assert(notice()); C.wait(1); C.press(KEEP); same(MurgoldDB.miniSeen, true); same(C.reported[1], nil); combat = true; login(); assert(shown(), "known: at once"); combat = false
 
 -- Without the minimap button nothing is said of it
 new(); MurgoldDB.noMinimap = true; C.wait(1); assert(has("Commence un farm%.") and not has(SHIFT)); MurgoldDB.noMinimap = nil; C.wait(1); assert(has(SHIFT))
@@ -97,13 +105,13 @@ for _, theme in ipairs({ "forever", "modern" }) do
         for _, group in ipairs(all) do if #moves(group) == 3 then local x = 0; for _, one in ipairs(moves(group)) do x = x + one.offset[1] end; assert(math.abs(x - (w - 56)) < 1e-9, "the band stays inside") end end
     end
     round(); local plays = all[2].plays; C.wait(5); same(all[2].plays, plays, "not begun again at each look"); local wide = mini().w
-    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide); round(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
+    world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.press(BAGS); C.press(ARMOR); world.gear = nil; assert(mini().w > wide and all[2].plays > plays, "begun again with the new way"); round(); for _, group in ipairs(all) do assert(group:IsPlaying()) end; same(C.box(halo)[3], mini().w + 48)
     UIParent:Hide(); for _, group in ipairs(all) do group:Stop() end; UIParent:Show(); for _, group in ipairs(all) do assert(group:IsPlaying(), "again after Alt-Z") end
-    rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
+    rec(); assert(not shine:IsVisible()); C.press("Stop farm"); C.wait(1); assert(shine:IsVisible() and all[2]:IsPlaying()); C.wait(1); C.press(KEEP); assert(not shine:IsShown() and shown()); login(); same(light(), nil, "never made again")
 end
 -- Without it, or when it stops, the panel is there all the same, and the game is told once
 for _, broken in ipairs({ function() ns.Shine.new = function() error("gone") end end, function() local make = ns.Shine.new; ns.Shine.new = function(...) local one = make(...); one.look = function() error("gone") end; return one end end }) do
-    login({ v = 1, miniSeen = true }); broken(); MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); local one = light(); assert(not one or not one:IsShown()); C.press(KEEP); assert(shown() and not notice())
+    login({ v = 1, miniSeen = true }); broken(); MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); local one = light(); assert(not one or not one:IsShown()); C.press(KEEP); assert(shown() and not notice())
 end
 
 print("ok")
