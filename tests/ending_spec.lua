@@ -75,6 +75,22 @@ farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(r
 
 -- An item left on the boss keeps the farm until it is taken
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()
+-- Several sides: asked after each one, and it ends by itself after the last, in any order
+local function side(id, name, npc, guid) kill(id, name, { { creatureID = npc } }); C.wait(1); return function() loot(guid) end end
+local BARON, BALNAZZAR = "Creature-0-4621-329-76516-10440-00001", "Creature-0-4621-329-76516-10813-00002"
+local function living() return side(478, "Balnazzar", 10813, BALNAZZAR) end
+local function undead() return side(484, "Baron", 10440, BARON) end
+local function strat() farm(true); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs, MurgoldDB.autoStop = {}, true; go("party", "Stratholme", 329); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); same(run().instance, 329) end
+for _, order in ipairs({ { living, undead, "Balnazzar" }, { undead, living, "Baron" } }) do
+    for _, click in ipairs({ true, false }) do -- answered, or not
+        strat(); local take_ = order[1](); assert(has(order[3] .. ", le boss final, est mort%..*")); take_(); goes("one side"); assert(has(order[3] .. ".*")); if click then C.press("Continuer") end
+        take_ = order[2](); assert(not asks(), "nothing left to do"); goes("not looted yet"); take_(); ends("both sides")
+    end
+end
+strat(); living()(); living()(); goes("the same side twice"); assert(has("Balnazzar.*")); C.press("Stop farm"); same(#MurgoldDB.runs, 1)
+-- A wing of the monastery is a dungeon of its own: one last boss is enough. Without the number of the dungeon: asked
+farm(true); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs, MurgoldDB.autoStop = {}, true; go("party", "Monastère écarlate", 189); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); kill(448, "Herod"); C.wait(1); assert(not asks()); loot(BOSS); ends("one wing")
+farm(); run().instance = nil; kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a hidden number")
 -- A farm of the open world that enters a dungeon is asked there, as before: nothing would ask it outside
 farm(); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = {}; go("none", "Kalimdor", 1); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); same(run().kind, "world"); go("party", "Zul'Farrak", 209); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a farm of the open world"); assert(has(ASK))
 -- Only alone. In a group, or when the game hides its size, the question of before, and nothing ends by itself

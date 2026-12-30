@@ -77,6 +77,18 @@ function Offers.elsewhere(run, inside) run.offer = inside and (run.paused and EN
 -- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
 function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
 
+-- Dungeons where the player can go on from one last boss to the next, unlike the wings above, that have a door each.
+local SIDES = { [229] = true, [329] = true, [429] = true }
+
+-- Is no last boss left in the dungeon of the farm? False when the game hid which one it is.
+function Offers.whole(run)
+    if not SIDES[run.instance or 0] then return run.instance ~= nil end
+    local dead = {}
+    for _, boss in ipairs(run.boss) do dead[boss.id] = true end
+    for id in pairs(LAST[run.instance]) do if not dead[id] then return false end end
+    return true
+end
+
 -- The name of the final boss in its offer, nil for another offer.
 function Offers.final(offer)
     local name, rest = (offer or ""):match("^|cffffd100(.-)|r(.*)$")
