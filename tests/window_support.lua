@@ -14,6 +14,7 @@ function GetUnitName() return "Rexxar Mok'Nathal" end
 function UnitLevel() return world.level or 42 end
 function UnitIsDeadOrGhost() return world.dead or false end
 function UnitOnTaxi() return not world.at end
+function InCombatLockdown() return false end
 function GetNumGroupMembers() return world.group or 0 end
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
