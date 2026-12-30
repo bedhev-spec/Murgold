@@ -251,7 +251,10 @@ end
 -- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
     local told, kind, _, instance = pcall(Read.place)
-    told = told and plain(IsInInstance()) ~= nil
+    if told then
+        local inside = plain(IsInInstance())
+        told = inside == false or inside and plain((select(2, GetInstanceInfo()))) ~= nil
+    end
     if told and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
     run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()

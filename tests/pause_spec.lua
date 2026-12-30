@@ -97,6 +97,7 @@ fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); zul(); assert(
 fresh(); one = start(); coin(); C.wait(5); zul(); assert(not one.paused and not has(ENTER(".*")))
 -- Visits without a farm count too
 fresh(); zul(); start(); coin(); start(); same(run(), nil); out(); one = start(); coin(); C.wait(5); macro(); zul(); assert(asks())
+fresh(); start(); coin(); zul(); start(); same(run(), nil, "stopped inside"); out(); one = start(); coin(); C.wait(5); macro(); zul(); assert(asks(), "left without a farm")
 -- With a gamepad it does not ask by itself
 paused(); ns.Read.gamepad = function() return true end; zul(); assert(not has(ENTER(".*"))); macro(); assert(asks())
 -- Pressed for a farm that goes on already: nothing ends
@@ -143,10 +144,14 @@ local function refuse(call, how, act)
 end
 for _, call in ipairs(HOMES) do for _, how in ipairs(type(call[1]) == "string" and { "fails" } or { "fails", "hidden" }) do
     local why = call[2] .. " " .. how
-    fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one)
+    fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); if call[1] == C_Map then assert(chat[#chat]:find("farm repris"), why) end; C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one)
     if call[2] ~= "GetInstanceInfo" and call[2] ~= "IsInInstance" then -- the start of any farm needs these two
         paused(); zul(); refuse(call, how, function() C.press(RECORD) end); assert(run() and run() ~= one, why .. ": the new one starts"); same(#MurgoldDB.runs, 1, why .. ": the old one is kept"); C.wait(5); same(run().paused, nil); coin(); same(#run().ev, 4, why .. ": the new one records")
     end
+end end
+-- In its dungeon, whose place the game refuses or hides
+for _, name in ipairs({ "GetInstanceInfo", "IsInInstance" }) do for _, how in ipairs({ "fails", "hidden" }) do
+    fresh(); zul(); one = start(); coin(); C.wait(5); macro(); refuse({ _G, name }, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, name .. " " .. how .. ", in the dungeon"); same(one.place, "Zul'Farrak"); same(one.kind, "dungeon"); coin(); same(#one.ev, 8)
 end end
 -- The place refused when "Record" is pressed: the old farm is kept, and the next Start works
 for _, how in ipairs({ "fails", "hidden" }) do paused(); zul(); refuse({ _G, "GetInstanceInfo" }, how, function() C.press(RECORD) end); same(#MurgoldDB.runs, 1, how); if not run() then start() end; coin(); same(#run().ev, 4) end
