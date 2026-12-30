@@ -75,6 +75,8 @@ farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(r
 
 -- An item left on the boss keeps the farm until it is taken
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()
+-- A farm of the open world that enters a dungeon is asked there, as before: nothing would ask it outside
+farm(); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = {}; go("none", "Kalimdor", 1); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); same(run().kind, "world"); go("party", "Zul'Farrak", 209); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a farm of the open world"); assert(has(ASK))
 -- Only alone. In a group, or when the game hides its size, the question of before, and nothing ends by itself
 local function party(size) world.group, group = size, size ~= nil end
 farm(); party(5); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("in a group"); assert(has(ASK)); C.press("Continuer"); party(); goes("alone later, after Continue")
