@@ -5,6 +5,15 @@ local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
+    { version = "1.2.0",
+        { NEW,
+            L("A widget shows the gold of your session and its gold per hour. The button with the red dot starts a farm. In the settings you can add your armor and your free bag slots, or hide the widget."),
+            L("A new tab of the settings lists what each version brought."),
+        },
+        { FIXED,
+            L("The red dot of a farm in progress is in the middle of its ring."),
+        },
+    },
     { version = "1.1.1",
         { FIXED,
             L("In German, the gold on the Summary of a farm no longer runs into the gold per hour."),
@@ -26,7 +35,7 @@ ns.Changelog = {
             L("The Disenchanting tab shows each item in its own card, with the best choice highlighted."),
             L("The pages of farms, dungeons, enemies and sessions are easier to read."),
             L("The scrollbar works like the game's: a click beside the thumb moves one page."),
-            L("An item you sold gets its picture even if no farm gave it, once Murgold has seen one in your bags at the auction house."),
+            L("Sold items: the icon now also shows for items that no farm gave you. You only need to have had the item in your bags when you opened the auction house."),
         },
     },
     { version = "1.0.0",

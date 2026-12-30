@@ -1,9 +1,10 @@
 -- The bar shown while a farm is recorded: place, time, gold so far and Stop, and the gold per hour of the farms since the login. Below it, the graph when the player opened it
 -- (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
-local Read, Skin, Controls, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
-local Sessions, Sources, Blocks, Wear, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Wear, ns.Offers, ns.L
+local Read, Skin, Controls, Slot, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
+local Sessions, Sources, Blocks, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Offers, ns.L
 local Bar = {}
+ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
 local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
@@ -21,30 +22,18 @@ end
 local function fit()
     bar.farms:SetText(L("Session, %1", bar.count))
     local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10
-    if bar.low then wide = wide + 12 + bar.armor:GetWidth() end
+    if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
     if wide > ROOM then bar.farms:SetText(bar.count) end
-end
-
--- The icon and the percent of the most worn item.
-local function dress(low, item)
-    bar.low, bar.item = low, item
-    bar.armor:SetShown(low ~= nil)
-    if low then
-        local tint = low >= 70 and "fit" or low >= 40 and "worn" or low >= 20 and "tired" or "broken"
-        Skin.glyph(bar.armor.icon, "armor", tint)
-        bar.armor.left:SetText(L("%1%", low))
-        bar.armor.left:SetTextColor(unpack(Skin.color[tint]))
-        bar.armor:SetWidth(19 + math.ceil(bar.armor.left:GetStringWidth()))
-    end
-    if bar.count then fit() end
 end
 
 local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    bar:SetSize(WIDTH, 42)
+    bar:SetSize(WIDTH, Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
-    Controls.movable(bar, "bar", { "TOP", "TOP", 0, -14 })
+    Slot.hold(bar, "TOPLEFT")
+    Slot.handle(bar)
+    bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
         bar.mark = Skin.mark(bar)
@@ -98,28 +87,9 @@ local function build()
     offer:Hide() -- until it has a place
 
     -- Last: an error here must not keep the parts above away.
-    local armor = CreateFrame("Frame", nil, bar)
-    armor:SetSize(19, 18)
-    armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
-    armor:EnableMouse(true)
-    armor:SetMouseClickEnabled(false) -- the bar is dragged from here too
-    armor.icon = armor:CreateTexture(nil, "ARTWORK")
-    armor.icon:SetSize(15, 15)
-    armor.icon:SetPoint("LEFT")
-    armor.left = Skin.number(armor, 12, "muted")
-    armor.left:SetPoint("LEFT", 19, 0)
-    armor.about = Controls.tip(armor, function(tip)
-        tip:SetText(L("Equipment durability"))
-        tip:AddLine(" ")
-        tip:AddLine(bar.item and L("Lowest: %1, %2%", Text.item({ link = bar.item }), bar.low) or L("Lowest: %1%", bar.low), unpack(Skin.color.tip))
-    end)
-    armor:Hide()
-    bar.armor = armor
-end
-
--- An open tooltip that says something else now.
-local function rewrite(frame)
-    if GameTooltip:IsOwned(frame) and GameTooltip:IsShown() then frame.about() end
+    bar.armor = Armor.new(bar, 12, 15)
+    bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
+    Slot.handle(bar.armor)
 end
 
 function Bar.refresh()
@@ -130,7 +100,12 @@ function Bar.refresh()
         return
     end
     if not bar then build() end
-    bar:Show() -- with its Stop button, before anything that can fail
+    if not bar:IsShown() then
+        bar:Show() -- with its Stop button, before anything that can fail
+        Slot.home() -- it may be in the middle of the screen, see Intro
+        Slot.room(WIDTH)
+        Skin.try(Skin.arrive, bar)
+    end
     if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
@@ -160,10 +135,7 @@ function Bar.refresh()
             last = panel
         end
     end
-    if Wear.low ~= bar.low or Wear.item ~= bar.item then
-        dress(Wear.low, Wear.item)
-        rewrite(bar.armor)
-    end
+    if bar.armor and bar.armor.look() and bar.count then fit() end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind = math.floor(seconds / CALM), Sources.kind()
     if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
@@ -174,7 +146,7 @@ function Bar.refresh()
         local known = rate and kind
         if known ~= bar.known then
             bar.known = known
-            rewrite(bar) -- it says at which prices, or why there is no amount
+            Controls.retell(bar) -- it says at which prices, or why there is no amount
         end
         bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
         fit()

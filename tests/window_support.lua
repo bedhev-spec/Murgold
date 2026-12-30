@@ -14,6 +14,7 @@ function GetUnitName() return "Rexxar Mok'Nathal" end
 function UnitLevel() return world.level or 42 end
 function UnitIsDeadOrGhost() return world.dead or false end
 function UnitOnTaxi() return not world.at end
+function InCombatLockdown() return false end
 function GetNumGroupMembers() return world.group or 0 end
 function IsInInstance() return world.kind ~= "none" end
 function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, world.id end
@@ -35,6 +36,8 @@ C_MapExplorationInfo = { GetExploredMapTextures = function(map) return world.exp
 C_Item = { GetItemInfo = function() end, GetItemInfoInstant = function() end, RequestLoadItemDataByID = function() end, GetItemIconByID = function(id) return 100000 + id end }
 C_SpellBook = { IsSpellKnown = function(spell) assert(spell == 13262); return world.enchanter or false end }
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
+C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return world.free or 31 end, GetContainerItemID = function() end, -- five bags of 16 by default
+    GetContainerNumSlots = function(bag) return (world.bags or { [0] = 16, 16, 16, 16, 16 })[bag] or 0 end, GetContainerNumFreeSlots = function(bag) if world.bags and not world.bags[bag] then return 0 end return 0, world.family and world.family[bag] or 0 end } -- no family where there is no bag
 C_TooltipInfo = { GetHyperlink = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
@@ -44,6 +47,16 @@ local function has(text, w) return (C.find(text, 1, w)) ~= nil end
 local function at(text, index) return C.box(select(3, C.find(text, index))) end
 -- The settings: the card with a name, or the button.
 local function card(name) return select(3, C.find(name)).parent end
+-- Presses a card of the settings, scrolled to first, as the player does.
+local function pressCard(name)
+    local view = card(name).parent.parent.parent
+    for _ = 1, 40 do
+        local b, seen = C.box(card(name)), C.box(view)
+        if b[2] >= seen[2] and b[2] + b[4] <= seen[2] + seen[4] then return C.press(name) end
+        C.wheel(view, -1)
+    end
+    error("cannot scroll to " .. name, 2)
+end
 -- Whether the box of a card is checked, in both themes.
 local function checked(name)
     local boxes, marks = 0, 0
@@ -92,7 +105,7 @@ local function load_(login)
         "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
-        "Prompt", "BarGraph", "Bar", "Result", "Entry", "Nodes",
+        "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "Shine", "Intro", "MiniBar", "Nodes",
         "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "Changelog", "SettingsPage", "Question", "Welcome", "Window",
         "Commands", "Launcher",
@@ -101,6 +114,7 @@ local function load_(login)
     end
     C.fire("ADDON_LOADED", "Murgold")
     if not world.first and world.me then MurgoldDB.welcomed[world.me] = true end -- the specs begin after the welcome; welcome_spec looks at it
+    if not world.unseen then MurgoldDB.miniSeen = true end -- nor is the widget new to them; intro_spec looks at that
     C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
     load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page
@@ -144,5 +158,5 @@ end
 -- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
 local function another() ns.State.own = function() return false end; ns.Window.draw() end
 
-return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

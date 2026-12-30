@@ -49,6 +49,12 @@ local function sum(list)
 end
 Purse.sum = sum
 
+-- What playing brought. Mail and trades may be the player's own gold, from another character.
+function Purse.income(of)
+    local earned = Purse.totals(of)
+    return (earned.quest or 0) + (earned.loot or 0) + (earned.merchant or 0) + (earned.auction or 0)
+end
+
 function Purse.current() return session end
 -- The line of the graph { t, copper since the login, ... }; that of a finished session is saved as text, see Save.
 function Purse.line(of)

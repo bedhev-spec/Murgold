@@ -62,10 +62,16 @@ MapArt.lua
 PlaceArt.lua
 # On the screen, without the window
 Prompt.lua
+Slot.lua
+Armor.lua
+SessionTip.lua
 BarGraph.lua
 Bar.lua
 Result.lua
 Entry.lua
+Shine.lua
+Intro.lua
+MiniBar.lua
 Nodes.lua
 # The pages of the window
 RouteMap.lua

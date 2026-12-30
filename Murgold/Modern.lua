@@ -5,7 +5,7 @@ ns.Modern = Modern
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
 
 Modern.colors = {
-    title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", down = "e8968b", old = "f4cb7b",
+    title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", plus = "8fd163", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
     section = "b0bcbc", option = "f2eee5",
@@ -160,11 +160,12 @@ function Modern.tab(b)
 end
 
 -- The offer is a plain rectangle, asked by the user; the dialog has the cut corners of the window.
+local SOLID = { bar = 1, mini = .9, tip = .9 } -- their grounds: the farm bar, the small bar, what that one tells
 function Modern.panel(frame, kind)
     if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
-    if kind == "bar" then
+    if SOLID[kind] then
         local ground, line = slab(frame)
-        tint(ground, "1c2225")
+        tint(ground, "1c2225", SOLID[kind])
         return tint(line, "68777c")
     end
     tint(shape(frame, "LedgerDialogFill", 20, 0), "242c30")
@@ -205,14 +206,7 @@ end
 
 function Modern.check(box)
     local ground, line = slab(box)
-    local mark = {}
-    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
-        local stroke = box:CreateLine(nil, "ARTWORK")
-        stroke:SetThickness(2)
-        stroke:SetStartPoint("TOPLEFT", box, way[1], -way[2])
-        stroke:SetEndPoint("TOPLEFT", box, way[3], -way[4])
-        mark[index] = stroke
-    end
+    local mark = ns.Skin.tick(box)
     return function(on, usable)
         tint(ground, on and (usable and "b08a68" or "465055") or "1c2428")
         tint(line, usable and (on and "8e6c50" or "68777c") or "465055")

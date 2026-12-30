@@ -30,7 +30,7 @@ function Controls.movable(frame, key, first, handle)
         frame:StartMoving()
     end)
     handle:SetScript("OnDragStop", drop)
-    handle:SetScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
+    handle:HookScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
 end
 
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
@@ -89,6 +89,11 @@ local function button(kind, tint)
     end
 end
 Controls.main, Controls.danger, Controls.second = button("main", "onMain"), button("danger", "onDanger"), button("second", "onSecond")
+
+-- A tooltip that is open and says something else now. frame.about: what Controls.tip returned.
+function Controls.retell(frame)
+    if GameTooltip:IsOwned(frame) and GameTooltip:IsShown() then frame.about() end
+end
 
 -- kind: "plate", a menu entry, or "row", of a list. b:Select(true) lights it.
 function Controls.plate(kind, parent, width, height, click)

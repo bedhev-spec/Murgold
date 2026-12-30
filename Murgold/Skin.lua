@@ -6,7 +6,7 @@ ns.Skin = Skin
 
 local color, code = Skin.color, {}
 local SHARED = { -- what stands for something in the graphs and on the map
-    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246",
+    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246", glint = "fff6d0",
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
 }
 local NUMBER = "NumberFont_Shadow_Med"
@@ -99,16 +99,39 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetVertexColor(unpack(color[tint]))
 end
 
--- What is in progress: a red ring with a dot, 16 px, that fades slowly in and out. tint: another colour, for something else.
+-- A ring, 16 px, with a dot in the middle of the frame. Returns the ring.
+function Skin.target(frame, tint)
+    local parts = {}
+    for name, size in pairs({ ring = 16, dot = 8 }) do -- both even, and not moved to whole pixels: else the dot is not in the middle
+        local part = frame:CreateTexture(nil, "OVERLAY")
+        part:SetSnapToPixelGrid(false)
+        part:SetTexelSnappingBias(0)
+        part:SetSize(size, size)
+        part:SetPoint("CENTER")
+        Skin.glyph(part, name, tint)
+        parts[name] = part
+    end
+    return parts.ring
+end
+
+-- A check mark in a frame of 18 px: its two lines, that the caller colours.
+function Skin.tick(frame)
+    local mark = {}
+    for index, way in ipairs({ { 4.5, 9.5, 7.5, 12.5 }, { 7.5, 12.5, 13.5, 5.5 } }) do
+        local stroke = frame:CreateLine(nil, "ARTWORK")
+        stroke:SetThickness(2)
+        stroke:SetStartPoint("TOPLEFT", frame, way[1], -way[2])
+        stroke:SetEndPoint("TOPLEFT", frame, way[3], -way[4])
+        mark[index] = stroke
+    end
+    return mark
+end
+
+-- What is in progress: that in red, fading slowly in and out. tint: another colour, for something else.
 function Skin.mark(parent, tint)
     local mark = CreateFrame("Frame", nil, parent)
     mark:SetSize(16, 16)
-    for name, size in pairs({ ring = 16, dot = 9 }) do
-        local part = mark:CreateTexture(nil, "OVERLAY")
-        part:SetSize(size, size)
-        part:SetPoint("CENTER")
-        Skin.glyph(part, name, tint or "record")
-    end
+    Skin.target(mark, tint or "record")
     local breath = mark:CreateAnimationGroup()
     local fade = breath:CreateAnimation("Alpha")
     fade:SetFromAlpha(1)
@@ -133,8 +156,22 @@ function Skin.arrive(frame)
         fade:SetToAlpha(1)
         fade:SetDuration(.2)
     end
+    if frame.departure then frame.departure:Stop() end
     frame.arrival:Stop()
     frame.arrival:Play()
+end
+-- The other way: it fades out, then hides.
+function Skin.leave(frame)
+    if not frame.departure then
+        frame.departure = frame:CreateAnimationGroup()
+        local fade = frame.departure:CreateAnimation("Alpha")
+        fade:SetFromAlpha(1)
+        fade:SetToAlpha(0)
+        fade:SetDuration(.2)
+        frame.departure:SetScript("OnFinished", function() frame:Hide() end)
+    end
+    if frame.arrival then frame.arrival:Stop() end
+    frame.departure:Play()
 end
 
 -- A frame comes up from below, or goes down and hides, as it fades. The caller draws the state it ends in.

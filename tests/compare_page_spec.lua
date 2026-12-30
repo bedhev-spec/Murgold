@@ -177,8 +177,8 @@ load_(); C.press("Désenchantement"); C.press(SEE); do local items, count = ns.C
 -- The setting: on for a new player. Off, the tab is gone for all, an open one or its page closes, and nothing else changes; the values stay for later
 local SET = "Comparer la vente et le désenchantement"
 load_(); same(MurgoldDB.noCompare, nil); C.press("Désenchantement"); C.press("Réglages"); assert(has("Farms") and T.checked(SET)); assert(at("Afficher le bouton de la minicarte")[2] < at(SET)[2] and at(SET)[2] < at("En jeu")[2])
-C.press(SET); same(MurgoldDB.noCompare, true); assert(not T.checked(SET)); C.press("Tous les farms"); assert(not has("Désenchantement") and has("Butin") and has("Or estimé avec HV") and not has(BET)); assert(MurgoldDB.runs[2].items[1].de == MANY)
-C.press("Réglages"); C.press(SET); same(MurgoldDB.noCompare, nil); C.press("Tous les farms"); assert(has("Désenchantement") and has("Or estimé avec HV")); C.press("Désenchantement"); assert(has(BET)); C.press(SEE); MurgoldDB.noCompare = true; ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has(BET) and has("Or estimé avec HV"))
+T.pressCard(SET); same(MurgoldDB.noCompare, true); assert(not T.checked(SET)); C.press("Tous les farms"); assert(not has("Désenchantement") and has("Butin") and has("Or estimé avec HV") and not has(BET)); assert(MurgoldDB.runs[2].items[1].de == MANY)
+C.press("Réglages"); T.pressCard(SET); same(MurgoldDB.noCompare, nil); C.press("Tous les farms"); assert(has("Désenchantement") and has("Or estimé avec HV")); C.press("Désenchantement"); assert(has(BET)); C.press(SEE); MurgoldDB.noCompare = true; ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has(BET) and has("Or estimé avec HV"))
 C.press("Sessions"); assert(has("Or maintenant") and not has("Désenchantement"))
 -- Nothing of it is in the other pages: the same words with and without the values
 local function words(with)
@@ -192,7 +192,7 @@ same(words(true), words(false)); same(#C.reported, 0, C.reported[1])
 -- A golden mark on the tab when something is better disenchanted. It breathes until the tab was open, then it is still
 local function dot() local found; C.each(function(w) if w.anim and w:IsVisible() then assert(not found, "one mark"); found = w end end, MurgoldWindow); return found end
 for _, theme in ipairs({ "forever", "modern" }) do
-    load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); ns.open("all"); C.press("Zul'Farrak")
+    load_(); MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over = {}, {}, {}, {}, nil; T.load(true); ns = T.ns(); C.wait(1); ns.open("all"); C.press("Zul'Farrak") -- the small bar is made first
     local mark = dot(); local tab, b, gold = C.box(select(3, C.find("Désenchantement")).parent), C.box(mark), ns.Skin.color.worth
     assert(mark.anim:IsPlaying() and not mark.mouse); assert(b[1] < tab[1] + tab[3] and b[1] + b[3] > tab[1] + tab[3] and b[2] < tab[2] and b[1] > C.box(select(3, C.find("Désenchantement")))[1] + C.box(select(3, C.find("Désenchantement")))[3], "on the corner, clear of the word")
     for _, part in ipairs(mark.kids) do for i = 1, 3 do same(part.tint[i], gold[i]) end end
@@ -205,7 +205,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 end
 -- Not where a sale is better, without the tab, on a dungeon, an enemy or a session; nor after an error, that is told once
 local plain = gear(); for _, one in ipairs(plain) do one.vendor = 9000000 end
-load_({ items = plain }); same(dot(), nil); load_(); assert(dot()); C.press("Réglages"); C.press(SET); C.press("Tous les farms"); same(dot(), nil); C.press("Réglages"); C.press(SET); C.press("Tous les farms"); assert(dot())
+load_({ items = plain }); same(dot(), nil); load_(); assert(dot()); C.press("Réglages"); T.pressCard(SET); C.press("Tous les farms"); same(dot(), nil); C.press("Réglages"); T.pressCard(SET); C.press("Tous les farms"); assert(dot())
 for _, page in ipairs({ "places", "mobs" }) do ns.State.set("page", page); same(dot(), nil, page) end
 ns.State.set("page", "all"); local items = ns.Compare.items; ns.Compare.items = function() error("broken") end; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; for _ = 1, 3 do ns.Window.draw() end
 same(#C.reported, 1); same(dot(), nil); assert(has("Or estimé avec HV")); ns.Compare.items, C.reported = items, {}

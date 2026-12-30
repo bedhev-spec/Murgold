@@ -6,7 +6,7 @@ local ComparePage = {}
 ns.ComparePage = ComparePage
 
 -- short: where there is no room, 100g and more are told without their silver.
-local function gold(copper) return ("%d"):format(math.floor(copper / 10000)) .. Skin.paint("g", "coin") end
+local gold = ns.Prices.gold
 -- To the nearest silver: with its copper a guess would look certain.
 local function money(copper, short)
     if short and copper >= 1000000 then return gold(copper) end

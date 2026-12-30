@@ -54,7 +54,7 @@ local function measure(w)
         end
     end
     if w.wrap and not C.letters and w.w and w.w > 0 and wide > w.w then lines = math.ceil(wide / w.w) end
-    return wide, lines * w.font * 1.2
+    return wide, lines * w.font * 1.2 + (lines - 1) * (w.spacing or 0)
 end
 function C.wide(w) return w.wrap and 0 or (measure(w)) end -- what its text needs; a text over several lines has room
 function C.box(w)
@@ -157,6 +157,8 @@ local function group(w) w.anim = setmetatable({ plays = 0, owner = w }, metas.An
 T.CreateAnimationGroup = group
 local A = kinds.Anim
 function A:CreateAnimation(kind) assert(kind == "Alpha" or kind == "Translation"); local one = setmetatable({ kind = kind }, metas.Anim); if kind == "Alpha" then self.fade = one end; self.steps = self.steps or {}; self.steps[#self.steps + 1] = one; return one end
+function A:SetStartDelay(seconds) assert(seconds >= 0); self.before = seconds end
+function A:SetEndDelay(seconds) assert(seconds >= 0); self.after = seconds end
 function A:SetOrder(n) self.order = n end
 function A:SetOffset(x, y) self.offset = { x, y } end
 function A:SetSmoothing(way) assert(way == "IN" or way == "OUT") end
@@ -192,6 +194,7 @@ function F:SetText(text)
 end
 function F:GetText() return self.text end
 function F:SetTextColor(r, g, b) assert(r and g and b); self.tint = { r, g, b, 1 } end
+function F:SetSpacing(n) self.spacing = n end
 function F:SetWordWrap(on) self.wrap = on end
 function F:SetJustifyH(side) self.justify = side end
 function F:GetStringWidth() local wide = measure(self); return self.w and self.w > 0 and math.min(wide, self.w) or wide end -- never wider than it was made
@@ -232,7 +235,9 @@ function W:SetFrameLevel(level)
 end
 function W:GetFrameLevel() return self.level end
 function W:SetScale(scale) assert(scale > 0); self.scale = scale end
-for name in ("SetToplevel Raise SetClampedToScreen SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
+function W:SetClampedToScreen(on) self.clamped = on end
+for name in ("SetToplevel Raise SetMovable RegisterForDrag StartMoving EnableMouseWheel"):gmatch("%a+") do W[name] = function() end end
+function W:SetClampRectInsets(left, right, top, bottom) assert(left and right and top and bottom); self.clamp = { left, right, top, bottom } end
 function W:EnableMouse(on) self.mouse = on end
 function W:SetMouseClickEnabled(on) self.clicks = on end
 function W:StopMovingOrSizing() if self.moved then self.points = { [self.moved[1]] = { rel = UIParent, to = self.moved[2], x = self.moved[3], y = self.moved[4] } } end end

@@ -5,7 +5,7 @@ local Welcome = {}
 ns.Welcome = Welcome
 
 local WIDTH, EDGE = 390, 18 -- wide enough for the German title
-local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 52)
+local WIDE = WIDTH - 2 * EDGE
 local TOP, LINE = 70, 20 -- of the words, under the band; and of the line with the name of the addon
 local panel
 
@@ -44,15 +44,7 @@ function Welcome.build(win)
     made.words:SetWidth(WIDE)
     made.words:SetJustifyH("LEFT")
     made.words:SetWordWrap(true)
-    made.canvas:draw(function(c)
-        c:rect(HEAD.x, HEAD.y, HEAD.width, HEAD.height, "head", -8)
-        c:rect(HEAD.x, HEAD.y + HEAD.height, HEAD.width, 1, "rich", 3, .75)
-        c:text(L("Thanks for using Murgold"), 44, HEAD.y + HEAD.height / 2, 20, "page", "LEFT", WIDE - 44)
-    end)
-    local logo = made.canvas.frame:CreateTexture(nil, "OVERLAY")
-    logo:SetTexture("Interface\\AddOns\\Murgold\\Media\\Icon")
-    logo:SetSize(44, 44)
-    logo:SetPoint("CENTER", made, "TOPLEFT", EDGE + 16, -(2 + HEAD.height / 2))
+    Prompt.brand(made, WIDTH, EDGE, L("Thanks for using Murgold"))
     panel = made
 end
 

@@ -15,6 +15,9 @@ function Result.hide()
     if panel then panel:Hide() end
 end
 
+-- On the screen, or about to be there.
+function Result.due() return panel and panel:IsShown() or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
+
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
     local unknown = 0
@@ -89,15 +92,15 @@ end
 local function show()
     run, since, Recorder.done = Recorder.done, GetTime(), nil -- first: an error is not repeated at every look
     if not panel then build() end
-    local at = MurgoldDB.bar or { "TOP", "TOP", 0, -14 }
-    panel:ClearAllPoints()
-    panel:SetPoint(at[1], UIParent, at[2], at[3], at[4])
+    ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
+    ns.Slot.hold(panel, "TOPLEFT")
     panel.canvas:draw(draw)
     panel:Show()
+    ns.Skin.arrive(panel)
 end
 
 -- Its own look, never a call from Stop: an error here cannot keep a farm from being stopped.
-C_Timer.NewTicker(.5, function()
+C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long after Stop
     local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end

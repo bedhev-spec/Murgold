@@ -5,7 +5,7 @@ ns.Forever = Forever
 
 -- The last two digits of eight are how solid it is.
 Forever.colors = {
-    title = "ffd100", text = "ffffff", strong = "efe6d6", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", down = "ff8b7d", old = "ff8a4c",
+    title = "ffd100", text = "ffffff", strong = "efe6d6", body = "efe6d6", muted = "bcaa90", caption = "e8cfa5", up = "5fe04a", plus = "5fe04a", down = "ff8b7d", old = "ff8a4c",
     page = "ffd100", heading = "ffd100", name = "ffd100", nameOn = "ffffff", column = "e8cfa5", columnOn = "ffd100", total = "ffffff", part = "efe6d6", onMap = "ffffff",
     tip = "f0e6d6", ask = "f0e6d6", nav = "ffd100", navOn = "ffffff", tab = "ffd100", tabOver = "ffffff", tabOn = "ffffff",
     section = "ffd100", option = "ffffff",
@@ -183,13 +183,15 @@ function Forever.tab(b)
     end
 end
 
--- A small panel: "bar" (the farm bar and its graph), "offer" or "dialog". Brown stone in a thin line, with a dark one inside it.
-local PANELS = { bar = { .93, "7a6148" }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
+-- A small panel: "bar" (the farm bar and its graph), "mini" (the small bar), "tip" (what that one tells), "offer" or "dialog". Brown stone in a thin line, with a dark one inside it.
+-- How solid the dark ground is, the line, and how solid the stone over it is: both together make 90 % for "mini" and "tip".
+local PANELS = { bar = { .93, "7a6148" }, mini = { .5, "7a6148", .8 }, tip = { .5, "7a6148", .8 }, offer = { .96, "8a6a44" }, dialog = { 1, "8a6238" } }
 function Forever.panel(frame, kind)
-    local alpha, line = unpack(PANELS[kind])
+    local alpha, line, solid = unpack(PANELS[kind])
     ns.Skin.backdrop(frame, "0e0a08", alpha, line)
     local ground = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
     ns.Skin.try(brownStone, ground)
+    ground:SetAlpha(solid or 1)
     ground:SetPoint("TOPLEFT", 2, -2)
     ground:SetPoint("BOTTOMRIGHT", -2, 2)
 end

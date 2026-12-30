@@ -33,7 +33,7 @@ local function boss(t, id, name) return { t = t, id = id, name = name } end
 local function tour(theme)
     C.now = 1000; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, UISpecialFrames, MurgoldWindow, MurgoldResult = {}, {}, {}, {}, nil, nil, {}, nil, nil
     GameTooltip:Hide()
-    MurgoldDB = { v = 1, theme = theme }
+    MurgoldDB = { v = 1, theme = theme, miniArmor = true, miniBags = true }
     T.load(true); ns = T.ns(); C.fonts = {}
     same(ns.Skin.theme, theme)
     MurgoldDB.npc = { [8127] = "Antu'sul" }
@@ -51,6 +51,7 @@ local function tour(theme)
             end
         end)
     end
+    C.wait(1); MurgoldDB.miniSeen = nil; C.wait(1); assert(has("Le widget de Murgold")); look("intro", true); MurgoldDB.miniSeen = true; C.wait(1); assert(not has("Le widget de Murgold"))
     T.change(5000); SlashCmdList.MURGOLD(""); look("ses"); T.another(); look("tabs")
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
     local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
@@ -95,7 +96,7 @@ assert(math.abs(cx - 24.8) < .5 and math.abs(cy - 20.8) < .5 and radius > 24.4 a
 -- Same words at the same heights: only the look changes
 same(#forever, #modern); for i, place in ipairs(forever) do same(modern[i], place) end
 -- Nothing of one theme in the other
-assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); assert(new.atlas["nameplates-icon-elite-gold"]); new.atlas["nameplates-icon-elite-gold"] = nil; same(next(new.atlas), nil, "no other client art in Modern")
+assert(old.atlas["128-RedButton-Left"] and old.atlas["Legacy-Challenge-Cards-Ribbon-Blue"] and old.atlas["Options_Tab_Left"]); assert(new.atlas["nameplates-icon-elite-gold"]); new.atlas["nameplates-icon-elite-gold"] = nil; assert(new.atlas["gamepad-radialgamemenu-icon-main-bags"], "the backpack of the small bar: the choice of the user"); new.atlas["gamepad-radialgamemenu-icon-main-bags"] = nil; same(next(new.atlas), nil, "no other client art in Modern")
 for file in pairs(old.file) do assert(not tostring(file):find("Ledger"), file) end
 for file in pairs(old.font) do assert(file == "ARIALN" or file == "FRIZQT__", file) end
 local fonts = 0; for file in pairs(new.font) do fonts = fonts + 1; assert(file:find("Media\\.*%.ttf$"), file) end; same(fonts, 3)
@@ -112,7 +113,7 @@ C.broken = function() error("no font") end; assert(first("modern").box); C.broke
 -- Every file it asks for: package_test checks that the addon has them
 local names = {}
 for _, kind in ipairs({ "file", "font" }) do for file in pairs(new[kind]) do names[#names + 1] = tostring(file):match("^Interface\\AddOns\\Murgold\\Media\\(.+)$") end end
-table.sort(names); same(table.concat(names, " "), "Fade Gelasio-Regular.ttf Glyphs Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf")
+table.sort(names); same(table.concat(names, " "), "Fade Gelasio-Regular.ttf Glyphs Icon LedgerCase LedgerDialogFill LedgerFlatEdge LedgerFlatFill LedgerRim LedgerRimThin NotoSans-Regular.ttf NotoSans-SemiBold.ttf Spark")
 
 -- Modern, in detail. The window is still loaded with it.
 local color = ns.Skin.color
@@ -167,6 +168,13 @@ local flag = ns.Skin.label(MurgoldWindow, 12, "onMap"); same(flag.shadow[1], 1, 
 local panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Modern.panel(panel, "offer"); same(#panel.kids, 0, "the offer is a plain rectangle"); same(panel.backdrop.edgeSize, 1); same(hex(panel.edge), "b08a68"); panel:Hide()
 -- Forever: stone over the flat ground
 panel = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); ns.Forever.panel(panel, "bar"); same(#panel.kids, 1); assert(panel.kids[1].file:find("Rock")); same(panel.kids[1].sub, 1); assert(panel.edge, "the thin line stays"); panel:Hide()
+-- The small bar lets a little of the game through, 15 %, and what it tells 10 %, in both; the farm bar does not change, and no line does
+do
+    local function made(look, kind) local one = CreateFrame("Frame", nil, MurgoldWindow, "BackdropTemplate"); look.panel(one, kind); one:Hide(); return one end
+    local function solid(w) return (w.alpha or 1) * (w.tint and w.tint[4] or 1) end
+    local small, large = made(ns.Modern, "mini"), made(ns.Modern, "bar"); same(solid(small.kids[1]), .9); same(solid(made(ns.Modern, "tip").kids[1]), .9); same(solid(small.kids[2]), 1); same(solid(large.kids[1]), 1); same(solid(large.kids[2]), 1)
+    small, large = made(ns.Forever, "mini"), made(ns.Forever, "bar"); assert(math.abs(1 - (1 - small.ground[4]) * (1 - solid(small.kids[1])) - .9) < 1e-9); local tip = made(ns.Forever, "tip"); assert(math.abs(1 - (1 - tip.ground[4]) * (1 - solid(tip.kids[1])) - .9) < 1e-9); same(small.edge[4] or 1, 1); same(solid(large.kids[1]), 1); same(large.ground[4], .93)
+end
 
 -- The result of a farm in both themes: its first line in the picture of the place, over the amounts; in Forever on brown stone
 for _, theme in ipairs({ "forever", "modern" }) do
