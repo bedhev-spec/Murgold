@@ -172,11 +172,12 @@ function Bar.refresh()
         tall = BarGraph.HEIGHT + 4
     end
     if graph then graph:SetShown(open or false) end
-    if run.offer then
+    local asked = ns.Ending.asked(run)
+    if asked then
         offer.asked = run.offer
         tall = tall + ask(run) + 4
     end
-    offer:SetShown(run.offer ~= nil)
+    offer:SetShown(asked ~= nil)
     -- Both below the bar, or both above it when there is no room.
     local above, last = (Read.plain(bar:GetBottom()) or tall) < tall, bar
     local place = (above and "above" or "below") .. (open and " open" or "")

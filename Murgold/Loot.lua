@@ -271,10 +271,10 @@ end
 -- For Ending.
 function Loot.forget() opened = {} end
 function Loot.opened() return opened end
--- No window for this many seconds and, alone, nothing left on this corpse. In a group what is left may be under a roll: that still comes after Stop.
+-- No window for this many seconds, and nothing left on this corpse.
 function Loot.over(guid, seconds)
     if not window or window.open or GetTime() - window.closed < seconds then return false end
-    for _, wait in ipairs(IsInGroup() and {} or pending) do if wait.guid == guid then return false end end
+    for _, wait in ipairs(pending) do if wait.guid == guid then return false end end
     return true
 end
 

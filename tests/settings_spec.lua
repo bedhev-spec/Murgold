@@ -83,7 +83,7 @@ C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window
 C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 952); assert(bar:IsShown())
 
 -- The farm that ends by itself: off unless asked for
-local END = "Arrêter le farm une fois le boss final looté"
+local END = "En solo, arrêter une fois le boss final looté"
 open(); same(MurgoldDB.autoStop, nil); assert(not checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, true); assert(checked(END)); open(); assert(checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, nil); assert(not checked(END))
 
 -- The farm that starts by itself: on unless told not to. While it is on, the question at the entrance has no effect and takes no click

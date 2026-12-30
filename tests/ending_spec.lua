@@ -18,7 +18,9 @@ C_TooltipInfo.GetHyperlink = function(unit) local name = names[tonumber(unit:mat
 
 local ns
 local BOSS, TRASH, UKORZ = "Creature-0-4621-209-76516-7267-00001", "Creature-0-4621-209-76516-8127-00002", 600
-local FINAL, ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin : le farm s'arrêtera tout seul%. Sinon, clique Stop farm%.", "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique Stop farm%."
+local ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique Stop farm%."
+local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %?"
+local function asks() return has(ASK) or has("Continuer") end
 local ITEM, OTHER = T.link(20, "Plastron"), "|cff1eff00|Hitem:21::::|h[Bottes]|h|r"
 local function run() return (ns.Recorder.current()) end
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3) end
@@ -29,7 +31,7 @@ local function loot(guid) open(guid, ITEM); take(ITEM); close() end
 local function kill(id, name, units) C.fire("BOSS_KILL", id or UKORZ, name or "Ukorz"); C.fire("ENCOUNTER_END", id or UKORZ, name or "Ukorz", 1, 5, 1, units or { { creatureID = 7267, creatureName = "Ukorz" } }) end
 -- A farm in Zul'Farrak that has loot already
 local function farm(off)
-    combat, group, secret, names, slots, world.dead = false, false, nil, {}, {}, nil
+    combat, group, secret, names, slots, world.dead, world.group = false, false, nil, {}, {}, nil, nil
     MurgoldDB = { v = 1, autoStop = not off or nil }; world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(5)
     go("party", "Zul'Farrak", 209); C.wait(2); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); return run()
 end
@@ -39,8 +41,8 @@ local function ends(why) C.wait(9); same(run(), nil, why or "still there"); same
 -- Off by default: the question of before, and nothing ends
 farm(true); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes(); assert(has(ASK))
 
--- On: told at the kill, then it ends once, some seconds after the window closed, with the loot in it
-local one = farm(); kill(); C.wait(1); assert(has(FINAL) and not has(ASK)); goes("not looted yet")
+-- On: nothing is asked, then it ends once, some seconds after the window closed, with the loot in it
+local one = farm(); kill(); C.wait(1); assert(not asks()); goes("not looted yet"); assert(not asks())
 open(BOSS, ITEM); take(ITEM); goes("the window is open"); close(); C.wait(3); assert(run(), "too early"); ends()
 same(MurgoldDB.runs[1], one); same(#one.ev, 8); same(one.offer, nil); same(one.boss[1].id, UKORZ); C.wait(60); same(#MurgoldDB.runs, 1, "once"); same(run(), nil)
 -- Stop pressed at the same moment starts no farm
@@ -56,9 +58,13 @@ farm(); loot(BOSS); kill(); goes("before the kill"); loot(BOSS); ends()
 -- A boss killed after the final one takes nothing away
 farm(); kill(); kill(594, "Gahz'rilla", { { creatureID = 7273 } }); loot("Creature-0-4621-209-76516-7273-00003"); goes("the other one"); loot(BOSS); ends()
 
--- "Continue" keeps it going; the setting can come on or go off between the kill and the loot
-farm(); kill(); C.wait(1); C.press("Continuer"); loot(BOSS); goes("Continue")
-farm(); kill(); loot(BOSS); C.wait(1); C.press("Continuer"); goes("Continue, after the loot")
+-- The setting can come on or go off between the kill and the loot: the question comes back, and its "Continue" keeps the farm going
+farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(1); assert(has(ASK)); C.press("Continuer"); MurgoldDB.autoStop = true; loot(BOSS); goes("Continue")
+-- What it cannot see is asked on the way out, and by a login: somebody else loots the boss, or an item stays on it
+for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1) end
+farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
+-- A dungeon whose final boss is not known still asks after each boss
+farm(); go("party", "Gnomeregan", 90); kill(378, "Grubbis"); C.wait(1); assert(has("Grubbis est mort%..*") and has("Continuer"))
 farm(); kill(); MurgoldDB.autoStop = nil; loot(BOSS); goes("turned off"); MurgoldDB.autoStop = true; ends("turned on")
 -- A pause takes the offer: it goes on without an end
 farm(); kill(); loot(BOSS); SlashCmdList.MURGOLD("pause"); goes("paused"); assert(run().paused); SlashCmdList.MURGOLD("pause"); C.wait(1); same(run().paused, nil); goes("after the pause")
@@ -67,9 +73,14 @@ farm(); kill(); loot(BOSS); SlashCmdList.MURGOLD("pause"); goes("paused"); asser
 farm(); kill(); loot(BOSS); combat = true; goes("a fight"); combat = "hidden"; secret = "hidden"; goes("hidden"); combat, secret = false, nil; ends()
 farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(run(), "still looting"); ends()
 
--- Alone, an item left on the boss keeps the farm until it is taken. In a group it may be under a roll
+-- An item left on the boss keeps the farm until it is taken
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()
-farm(); group = true; kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); ends("group"); local got = #MurgoldDB.runs[1].ev; take(OTHER); same(#MurgoldDB.runs[1].ev, got + 4, "the roll won after the end")
+-- Only alone. In a group, or when the game hides its size, the question of before, and nothing ends by itself
+local function party(size) world.group, group = size, size ~= nil end
+farm(); party(5); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("in a group"); assert(has(ASK)); C.press("Continuer"); party(); goes("alone later, after Continue")
+farm(); party(2); kill(); loot(BOSS); goes(); party(); C.wait(1); assert(not asks()); ends("the group is over, the boss looted")
+farm(); kill(); loot(BOSS); C.wait(1); party(3); C.wait(1); assert(has(ASK)); goes("a group before the end")
+farm(); world.group = "size"; secret = "size"; kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("hidden size"); secret, world.group = nil, nil
 
 -- Left for longer than a roll lasts, with other corpses opened since: still not over
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); C.wait(310); loot(TRASH); goes("left for long"); open(BOSS, OTHER); goes("open again"); take(OTHER); close(); ends()
@@ -77,8 +88,8 @@ farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); C.wait(310); open(
 
 -- The game hides the creatures, or gives none: the name finds the boss, also after a /reload
 for _, units in ipairs({ { { creatureID = "hidden" } }, { "hidden" }, "hidden", {} }) do farm(); secret = "hidden"; names[7267] = "Ukorz"; kill(nil, nil, units); loot(BOSS); ends("by its name") end
-farm(); kill(nil, nil, {}); loot(BOSS); goes("nothing to know it by"); assert(has(FINAL), "the bar still waits")
-farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); assert(has(FINAL)); loot(BOSS); ends("after a /reload")
+farm(); kill(nil, nil, {}); loot(BOSS); goes("nothing to know it by"); assert(not asks())
+farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); assert(run() and not asks()); loot(BOSS); ends("after a /reload")
 -- The events in the other order, or one of them alone
 farm(); C.fire("ENCOUNTER_END", UKORZ, "Ukorz", 1, 5, 1, { { creatureID = 7267 } }); C.fire("BOSS_KILL", UKORZ, "Ukorz"); loot(BOSS); ends("the other order")
 farm(); names[7267] = "Ukorz"; C.fire("BOSS_KILL", UKORZ, "Ukorz"); loot(BOSS); ends("BOSS_KILL alone")

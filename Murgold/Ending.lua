@@ -1,5 +1,5 @@
--- Stops a farm by itself once the final boss is looted, when the player chose it in the settings (MurgoldDB.autoStop).
--- It only does what the offer of that boss asks: without that offer, as after "Continue", nothing ends.
+-- Alone, stops a farm by itself once the final boss is looted, when the player chose it in the settings (MurgoldDB.autoStop).
+-- It needs the offer of that boss, that the bar does not show then (Ending.asked): without it, as after a pause or outside, nothing ends.
 local _, ns = ...
 local Read, Offers, Loot = ns.Read, ns.Offers, ns.Loot
 local plain = Read.plain
@@ -27,9 +27,14 @@ function Ending.units(id, list)
     end
 end
 
+-- The offer of the final boss, when the farm waits for its loot and nobody has to be asked.
+local function waits(run) return MurgoldDB.autoStop and Read.alone() and Offers.final(run.offer) end
+-- The question that the player sees, nil without one. What is missed here is asked on the way out of the dungeon.
+function Ending.asked(run) if not waits(run) then return run.offer end end
+
 -- Is the farm over? The name also finds the boss after a /reload, or when the game hides its creatures.
 function Ending.due(run)
-    local name = MurgoldDB.autoStop and Offers.final(run.offer)
+    local name = waits(run)
     if not name or plain(InCombatLockdown()) ~= false then return false end
     for guid, npc in pairs(Loot.opened()) do
         if (units[npc] or Read.npcName(npc) == name) and Loot.over(guid, WAIT) then return true end

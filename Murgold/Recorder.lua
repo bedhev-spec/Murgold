@@ -55,7 +55,7 @@ local function enter(kind, place, instance)
     local here = instance or place
     if here == asked then return end
     asked = here
-    return not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
+    return not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and Read.alone()
 end
 
 local places, onPlace = 0, nil
@@ -167,7 +167,7 @@ local function appear(last)
     arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and fresh then
         status()
-        if not run.paused then Offers.login(run, Read.place() ~= "dungeon") end
+        if not run.paused then Offers.login(run, Read.place() ~= "dungeon" or not Ending.asked(run)) end
     end
     if player then fresh = nil end
 end

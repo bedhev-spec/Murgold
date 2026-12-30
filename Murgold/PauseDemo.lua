@@ -121,7 +121,7 @@ local function build()
         return one
     end
     local start = option(L("Start a dungeon farm automatically when solo"), "noAutoStart", Prompt.rule(words, WIDTH, where), true)
-    option(L("Stop the farm once the final boss is looted"), "autoStop", start)
+    option(L("When solo, stop once the final boss is looted"), "autoStop", start)
     local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + Prompt.OPTIONS + 18 + 36 + 16)
     words:SetSize(WIDTH, high)
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)

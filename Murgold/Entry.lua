@@ -15,7 +15,7 @@ local inside -- the dungeon the player is in, or ran out of as a ghost: asked on
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
-local function alone() return not Recorder.current() and (Read.place()) == "dungeon" and plain(GetNumGroupMembers()) == 0 end
+local function alone() return not Recorder.current() and (Read.place()) == "dungeon" and Read.alone() end
 -- Not with a gamepad: a click on this panel was never tried with one.
 local function wanted() return MurgoldDB.noAutoStart and not MurgoldDB.quiet and not Read.gamepad() and alone() end
 

@@ -9,7 +9,7 @@ ns.Changelog = {
         { NEW,
             L("Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world."),
             L("Alone in a dungeon, a farm now starts by itself when you enter. A new setting turns this off: Murgold then asks, as before."),
-            L("A new setting stops a dungeon farm by itself once you have looted the final boss. It is off by default."),
+            L("A new setting stops a solo dungeon farm by itself once you have looted the final boss. It is off by default."),
         },
     },
     { version = "1.2.0",
