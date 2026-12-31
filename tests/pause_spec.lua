@@ -255,6 +255,14 @@ fresh(); zul(); one = start(); C.fire("PLAYER_ENTERING_WORLD", false, false); C.
 fresh(); zul(); one = start(); coin(); C.wait(5); macro(); C.hidden[70] = true; go("party", "Uldaman", 70); assert(asks("Zul'Farrak"), "id hidden"); macro(); assert(one.paused); C.press(RECORD); C.hidden[70] = nil; same(run().place, "Uldaman"); same(#MurgoldDB.runs, 1)
 -- The game refuses to tell if this is an instance: the farm ends, and the new one starts all the same
 paused(); zul(); do local inst = IsInInstance; IsInInstance = function() error("refused") end; C.press(RECORD); IsInInstance = inst end; assert(run() and run() ~= one); same(#MurgoldDB.runs, 1)
+-- The game does not tell the place at a look, hidden or refused: that is no way out. It looks again
+for _, silent in ipairs({ function() return SECRET_ end, function() error("refused") end }) do for _, looted in ipairs({ true, false }) do
+    local inst = IsInInstance; fresh(); zul(); one = start(); if looted then coin(); C.wait(5) end
+    IsInInstance = silent; pcall(C.fire, "PLAYER_ENTERING_WORLD", false, false); pcall(C.wait, 5); assert(not has(LEFT), "still inside"); same(one.kind, "dungeon"); same(one.place, "Zul'Farrak")
+    world.kind, world.name, world.id = "party", "Uldaman", 70; IsInInstance = inst; if not looted then world.kind, world.name, world.id = "party", "Zul'Farrak", 209; coin(); out(); assert(has(LEFT)) else C.wait(3); assert(going("Zul'Farrak"), "seen at the next look") end
+end end
+-- A farm that began without a name belongs to its dungeon when the name comes
+fresh(); zul(); C.hidden[209], C.hidden["Zul'Farrak"] = true, true; one = start(); coin(); C.wait(5); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; zul(); assert(not has(RECORD) and not has(LEFT), "named later")
 -- Its picture fails: the text and both buttons are there
 for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
 

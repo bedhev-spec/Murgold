@@ -67,12 +67,11 @@ local places, onPlace = 0, nil
 local function checkPlace()
     local kind, place, instance = Read.place()
     screen = nil
-    if not run or kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    if not run then return end
+    if Read.dungeon() == nil then return onPlace() end -- until the game tells the place
+    if kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if not run.paused then
-        if run.auto and #run.ev == 0 and not home(kind, place, instance) then -- nobody asked for it, and it has nothing: it must not go on elsewhere
-            if Read.dungeon() == nil then return onPlace() end -- the game does not tell the place: until it does
-            return Recorder.stop()
-        end
+        if run.auto and #run.ev == 0 and not home(kind, place, instance) then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
         if left and place == "" then return onPlace() end -- until the zone has its name
         if (left or #run.ev == 0) and place ~= "" then
             settle(kind, place, instance)
@@ -98,7 +97,7 @@ local function arrive()
     if not run then return end
     mark()
     look()
-    if run.paused then return end
+    if run.paused or Read.dungeon() == nil then return end
     local kind, place, instance = Read.place()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
