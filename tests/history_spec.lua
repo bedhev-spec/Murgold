@@ -72,6 +72,11 @@ one = read("month"); same(one.open, 240000); same(one.count, 2); same(next(one.e
 -- Without a known amount, or with a character that the game hides
 MurgoldDB.sessions = { session(ME, today - 3 * DAY, 0, 7, 0) }; MurgoldDB.sessions[1].from, MurgoldDB.sessions[1].to = nil, nil; one = read("all"); same(one.open, 1000000); same(one.earned.loot, 7)
 MurgoldDB.sessions = { session(ME, today - 3 * DAY, 500000, 0, 0) }; ns.Purse.current().guid = nil; same(read("all", true).close, 500000, "not counted twice"); same(read("all").close, 1000000, "alone, it is known"); ns.Purse.current().guid = ME
+-- By character: one whose gold is not known has what it earned and no more; one that the game hides is nobody
+MurgoldDB.sessions = { session("Player-2", today - 5 * DAY, 0, 7, 2), session("Player-2", today - 3 * DAY, 0, 1, 0), session(nil, today - 2 * DAY, 0, 9, 0), session("Player-3", today - 4 * DAY, 500, 20, 0) }; for i = 1, 2 do MurgoldDB.sessions[i].from, MurgoldDB.sessions[i].to = nil, nil end
+all = read("all", true); local two, three = all.people["Player-2"], all.people["Player-3"]; same(two.earned.loot, 8); same(two.spent.repair, 2); same(two.open, nil); same(two.close, nil); same(two.first, today - 5 * DAY); same(two.ses, MurgoldDB.sessions[2])
+same(three.open, 500); same(three.close, 520); same(all.earned.loot, 28); same(all.close, 1000520); same(all.movers[1], "Player-3"); local count = 0; for _ in pairs(all.people) do count = count + 1 end; same(count, 3)
+same(all.bars[1].by["Player-2"].earned.loot, 7); same(all.bars[2].by["Player-3"].earned.loot, 20); same(all.bars[2].by["Player-2"], nil); same(all.bars[4].by, nil); same(read("all").people, nil, "one character: nothing to split")
 
 -- A session dated after today, from a clock that was ahead
 MurgoldDB.sessions = { session("Player-2", today + 40 * DAY, 100, 7, 0) }; for _, span in ipairs(ns.History.SPANS) do one = ns.History.read(MurgoldDB.sessions[1], span[1]); same(shape(one), "1 day"); same(one.bars[1].up, 7); same(one.close, 107) end

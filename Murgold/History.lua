@@ -47,6 +47,8 @@ local function add(list, reason, copper) list[reason] = (list[reason] or 0) + co
 -- earned and spent by reason, "gap" is the gold that changed between two sessions, count and seconds: of its sessions,
 -- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: those whose gold is counted, the newest first }.
 -- open + earned - spent = close. Gold that still waits for its reason is not there yet.
+-- With all of them also people: by character { earned, spent: by reason, open, close: nil when its gold is not known, first: when its first session began,
+-- ses: its newest one }; by: the same earned and spent in each bar, by character; movers: who made each point of the line.
 function History.read(ses, span)
     local list, order, counted, current = {}, {}, {}, Purse.current()
     for _, of in ipairs(Sessions.list()) do if not ses or of == ses or ses.guid and of.guid == ses.guid then list[#list + 1] = of end end -- newest first
@@ -71,10 +73,25 @@ function History.read(ses, span)
         end
         return where[key]
     end
-    local function book(bar, up, reason, copper)
-        local side = up and "up" or "down"
+    local people, movers = not ses and {} or nil, {}
+    out.people, out.movers = people, people and movers
+    if people then
+        for _, of in ipairs(order) do
+            if of.guid then
+                local one = people[of.guid] or { earned = {}, spent = {}, first = of.start }
+                people[of.guid], one.ses = one, of
+            end
+        end
+    end
+    local function book(bar, up, reason, copper, who)
+        local side, list = up and "up" or "down", up and "earned" or "spent"
         bar[side] = bar[side] + copper
-        add(up and out.earned or out.spent, reason, copper)
+        add(out[list], reason, copper)
+        if not people then return end
+        bar.by = bar.by or {}
+        bar.by[who] = bar.by[who] or { earned = {}, spent = {} }
+        add(bar.by[who][list], reason, copper)
+        add(people[who][list], reason, copper)
     end
 
     -- A character counts from the start with the first gold that is known of it: its first session is not a gain.
@@ -85,6 +102,7 @@ function History.read(ses, span)
         local who = known(of)
         if who and not owned[who] then
             owned[who] = of.from
+            if people then people[who].open = of.from end
             total = total + of.from
         end
     end
@@ -96,7 +114,9 @@ function History.read(ses, span)
         total, owned[who] = total + change, copper
         if at <= out.from then
             out.open = out.open + change
+            if people then people[who].open = copper end
         else
+            movers[#movers + 1] = who
             points[#points + 1], points[#points + 2] = math.max(math.min(at, now) - out.from, points[#points - 1] or 0), total
         end
     end
@@ -110,8 +130,8 @@ function History.read(ses, span)
             for key, day in pairs(of.days) do
                 local bar = barOf(key) or of.start >= out.from and out.bars[1] -- the clock went back during it
                 if bar then
-                    for reason, copper in pairs(day.earned) do net = net + copper book(bar, true, reason, copper) end
-                    for reason, copper in pairs(day.spent) do net = net - copper book(bar, false, reason, copper) end
+                    for reason, copper in pairs(day.earned) do net = net + copper book(bar, true, reason, copper, of.guid) end
+                    for reason, copper in pairs(day.spent) do net = net - copper book(bar, false, reason, copper, of.guid) end
                 end
             end
         end
@@ -122,7 +142,7 @@ function History.read(ses, span)
             if over then from = last - net end
             if counts and (inside[who] or not over) then
                 local gap, at = from - owned[who], math.max(of.start, out.from + 1)
-                if gap ~= 0 then book(barOf(keyOf(math.min(at, now))) or out.bars[1], gap > 0, "gap", math.abs(gap)) end
+                if gap ~= 0 then book(barOf(keyOf(math.min(at, now))) or out.bars[1], gap > 0, "gap", math.abs(gap), who) end
                 put(who, at, from)
             else
                 put(who, out.from, from)
@@ -141,7 +161,10 @@ function History.read(ses, span)
     out.close = out.open and total
     if not ses then
         local owners = {}
-        for who, copper in pairs(owned) do owners[#owners + 1] = { name = names[who], copper = copper, who = who } end
+        for who, copper in pairs(owned) do
+            owners[#owners + 1] = { name = names[who], copper = copper, who = who }
+            people[who].close = copper
+        end
         table.sort(owners, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.who < b.who end)
         out.owners = owners
     end
