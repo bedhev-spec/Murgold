@@ -8,6 +8,7 @@ ns.Changelog = {
     { version = "1.4.0",
         { NEW,
             L("Click the name on the farm bar to see your whole session: the time, gold and gold per hour of all your farms since login. Click again for the farm in progress, which now has its own gold per hour there."),
+            L("The graph under the farm bar follows: this farm alone, or all the farms of your session in a row."),
         },
         { IMPROVED,
             L("The button of the farm bar says Stop, which leaves more room for the place and the amounts."),

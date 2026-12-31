@@ -510,6 +510,7 @@ ns.LocaleFr = {
     ["Improvements"] = "Améliorations",
     ["Fixed"] = "Corrections",
     ["Click the name on the farm bar to see your whole session: the time, gold and gold per hour of all your farms since login. Click again for the farm in progress, which now has its own gold per hour there."] = "Clique le nom sur la barre du farm pour voir toute ta session : le temps, l'or et l'or par heure de tous tes farms depuis la connexion. Clique encore pour revenir au farm en cours, qui y a maintenant son propre or par heure.",
+    ["The graph under the farm bar follows: this farm alone, or all the farms of your session in a row."] = "Le graphique sous la barre du farm suit : ce farm seul, ou tous les farms de ta session à la suite.",
     ["The button of the farm bar says Stop, which leaves more room for the place and the amounts."] = "Le bouton de la barre du farm dit Stop, ce qui laisse plus de place au lieu et aux montants.",
     ["The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."] = "L'arrêt automatique d'un farm de donjon en solo est plus rapide : 4 à 5 secondes après le butin du boss final, au lieu de 5 à 8.",
     ["The settings have a new tab, Farms: the automatic start and stop, the auction prices, disenchanting and the buffs are there now."] = "Les réglages ont un nouvel onglet, Farms : le démarrage et l'arrêt automatiques, les prix de l'HV, le désenchantement et les buffs s'y trouvent maintenant.",
