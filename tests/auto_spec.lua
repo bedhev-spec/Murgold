@@ -58,8 +58,8 @@ fresh(); into(); C.wait(3); one = run(); SlashCmdList.MURGOLD("pause"); C.wait(2
 fresh(); into(); C.wait(3); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(5); assert(run(), "/reload"); out(); C.wait(5); same(run(), nil)
 
 -- A place that the game hides is not the way out
-fresh(); into(); C.wait(3); one = run(); local real, veil = IsInInstance, {}; C.hidden[veil] = true; IsInInstance = function() return veil end; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), one, "hidden place"); IsInInstance = real
-world.kind = veil; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), one, "hidden kind of place"); world.kind, world.name = "pvp", "Goulet"; screen(); C.wait(5); same(run(), nil, "a battleground is another place")
+fresh(); into(); C.wait(3); one = run(); local real, veil = IsInInstance, {}; C.hidden[veil] = true; IsInInstance = function() return veil end; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), one, "hidden place"); same(one.place, "Zul'Farrak", "still of its dungeon"); IsInInstance = real
+world.kind = veil; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), one, "hidden kind of place"); same(one.kind, "dungeon"); world.kind, world.name = "pvp", "Goulet"; screen(); C.wait(5); same(run(), nil, "a battleground is another place")
 -- A ghost that takes the spirit healer has left; out and in again at the door has not; straight into another dungeon it takes that place
 fresh(); into(); C.wait(3); world.dead = true; out(); C.wait(5); assert(run()); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(5); same(run(), nil, "spirit healer")
 fresh(); into(); C.wait(3); one = run(); out(); C.wait(1); into(); C.wait(5); same(run(), one, "at the door")

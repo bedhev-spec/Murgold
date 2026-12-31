@@ -76,7 +76,8 @@ local function checkPlace()
     if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if run.auto and #run.ev == 0 and not inside then -- nobody asked for it, and it has nothing: it must not go on elsewhere
         local known = plain(IsInInstance())
-        if known == false or known and plain((select(2, GetInstanceInfo()))) ~= nil then return Recorder.stop() end -- else the game does not tell the place
+        if known == false or known and plain((select(2, GetInstanceInfo()))) ~= nil then return Recorder.stop() end
+        return onPlace() -- the game does not tell the place: until it does
     end
     if left and place == "" then return onPlace() end -- until the zone has its name
     if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
