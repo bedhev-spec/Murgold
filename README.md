@@ -18,13 +18,13 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 
 1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro. Alone in a dungeon, you do not have to: the farm starts by itself when you enter.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs, the consumables you use and your deaths.
-3. Click **Stop farm**, or use the same shortcut again.
+3. Click **Stop** on the bar, or use the same shortcut again.
 
 To take a break, click the red dot of the bar or type `/murgold pause`; do it again to go on. Nothing counts during a pause. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world. Only you end a pause. If you enter a dungeon alone with a farm from another place, paused or not, Murgold offers to stop it and record that dungeon.
 
 A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
-While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
+While you farm, a small bar shows the place, the time, the gold so far and, from 5 minutes on, the gold per hour of this farm. Click the name, or the two arrows after it, to see your session instead: the time, the gold and the gold per hour of all your farms since login. Click again to go back; hover the bar to see both amounts per hour. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
 The rest of the time, a widget follows your session: the gold earned minus the gold spent since login, and the gold per hour. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the widget for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
 

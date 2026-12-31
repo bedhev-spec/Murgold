@@ -18,13 +18,13 @@ Ein Preis-Addon kennt unter Umständen nur Preise, die es schon gesehen hat: Hat
 
 1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro. Allein in einem Dungeon musst du nichts tun: Die Farm startet von selbst, wenn du eintrittst.
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort, deine Buffs, die Verbrauchsgüter, die du benutzt, und deine Tode.
-3. Klicke auf **Stop farm** oder wiederhole denselben Klick oder Befehl.
+3. Klicke auf **Stop** in der Leiste oder wiederhole denselben Klick oder Befehl.
 
 Für eine Pause klickst du auf den roten Punkt der Leiste oder gibst `/murgold pause` ein; dasselbe noch einmal setzt die Farm fort. Während einer Pause zählt nichts. Eine Dungeon-Farm geht nur in ihrem Dungeon weiter, eine Farm in der offenen Welt nur in der offenen Welt. Nur du beendest eine Pause. Betrittst du allein einen Dungeon mit einer Farm von einem anderen Ort, pausiert oder nicht, bietet Murgold an, sie zu beenden und diesen Dungeon aufzuzeichnen.
 
 Danach zeigt ein kleines Fenster das Gold zu Preisen des Auktionshauses (ohne Preis-Addon zu Händlerpreisen), das Gold pro Stunde (ab 5 Minuten), was du gesammelt hast und was die Farm an Reparaturen gekostet hat. Die Reparaturen werden nicht abgezogen. Sobald du am selben Ort schon drei Farms von mindestens 5 Minuten hast, sagt es dir auch, ob diese besser oder schlechter als üblich war. **Zur Farm** öffnet ihre Seite.
 
-Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige Gold. Unter dem Gold steht das Gold pro Stunde aller deiner Farms seit dem Login. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
+Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit, das bisherige Gold und ab 5 Minuten das Gold pro Stunde dieser Farm. Klicke auf den Namen oder die zwei Pfeile dahinter, um stattdessen deine Session zu sehen: Zeit, Gold und Gold pro Stunde aller deiner Farms seit dem Login. Noch ein Klick führt zurück; fahre mit der Maus über die Leiste, um beide Beträge pro Stunde zu sehen. Der Brustpanzer zeigt von Grün bis Rot den Zustand deines am stärksten abgenutzten Ausrüstungsteils. Der Pfeil öffnet ein Diagramm des Goldes, und du kannst die Leiste mit der Maus verschieben.
 
 Sonst zeigt ein Widget deine Session: Einnahmen minus Ausgaben seit dem Login und das Gold pro Stunde. Das Gold pro Stunde erscheint nach 5 Minuten. Es zählt Quests, Münzen und Verkäufe an Händler und im Auktionshaus, Zeit in der Stadt eingeschlossen, aber weder Post noch Handel. Klicke auf den Knopf mit dem roten Punkt, um eine Farm zu starten: Die Leiste der Farm nimmt bis zum Ende den Platz des Widgets ein. Fahre mit der Maus über das Widget, um die Einzelheiten zu sehen, mit dem geschätzten Gold der Farms dieser Session, und verschiebe es, indem du es an einer beliebigen Stelle ziehst.
 

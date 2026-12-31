@@ -5,6 +5,14 @@ local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
+    { version = "1.4.0",
+        { NEW,
+            L("Click the name on the farm bar to see your whole session: the time, gold and gold per hour of all your farms since login. Click again for the farm in progress, which now has its own gold per hour there."),
+        },
+        { IMPROVED,
+            L("The button of the farm bar says Stop, which leaves more room for the place and the amounts."),
+        },
+    },
     { version = "1.3.1",
         { IMPROVED,
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),
