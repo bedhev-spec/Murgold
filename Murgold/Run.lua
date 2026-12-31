@@ -16,6 +16,9 @@ function Run.new(who, guid, start, kind, place, instance, level)
         zones = {}, items = {}, from = {}, ev = {}, boss = {}, path = {}, used = {} }
 end
 
+-- Where the player is, for run.at: a dungeon by its id, or by its name when the game hides it, or the open world.
+function Run.here(kind, place, instance) return kind == "dungeon" and (instance or place) or "world" end
+
 local INSIDE = { items = "table", from = "table", boss = "table", path = "table", clock = "number", used = "number" } -- what each list holds
 -- A farm in progress from a damaged save: a part that is gone or of another type is made new, else the farm cannot be stopped.
 function Run.mend(run, guid, now)
@@ -34,6 +37,8 @@ function Run.mend(run, guid, now)
     if type(run.level) ~= "number" then run.level = nil end
     if type(run.buffs) ~= "table" then run.buffs, run.looked = nil, nil end
     run.paused = run.paused and true or nil
+    if type(run.at) ~= "number" and type(run.at) ~= "string" then run.at = run.away and "world" or Run.here(run.kind, run.place, run.instance) end -- before 1.3
+    run.away = nil
     if type(run.looked) ~= "number" or not (run.looked >= 0 and run.looked < math.huge) then run.looked = nil end
     for _, times in ipairs({ run.zones, run.party }) do
         for key, value in pairs(times) do if type(key) ~= "number" or type(value) ~= "number" then times[key] = nil end end

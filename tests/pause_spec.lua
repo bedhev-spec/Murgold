@@ -124,12 +124,20 @@ fresh(); zul(); one = start(); coin(); C.wait(5); out(); go("party", "Uldaman", 
 -- Without loot it only takes the new place; in a group, or with the questions off, nobody asks
 fresh(); one = start(); zul(); assert(not has(RECORD)); same(one.place, "Zul'Farrak")
 for _, set in ipairs({ function() world.group = 5 end, function() MurgoldDB.quiet = true end }) do world_farm(); set(); zul(); assert(run() == one and not has(RECORD)) end; world.group = nil
--- From one dungeon into another: the question of the way out comes back if it had no answer
-fresh(); zul(); one = start(); coin(); C.wait(5); out(); assert(has(LEFT)); go("party", "Uldaman", 70); assert(going("Zul'Farrak")); out(); assert(has(LEFT)); go("party", "Uldaman", 70); C.press("Continuer"); out(); assert(not has(LEFT) and not has(RECORD)); go("party", "Uldaman", 70); zul(); assert(not has(RECORD), "in its own again"); same(one.away, nil); same(one.offer, nil)
+-- From one dungeon into another and out again: each place asks what it asks, once
+fresh(); zul(); one = start(); coin(); C.wait(5); out(); assert(has(LEFT)); go("party", "Uldaman", 70); assert(going("Zul'Farrak")); out(); assert(has(LEFT)); go("party", "Uldaman", 70); C.press("Continuer"); out(); assert(has(LEFT) and not has(RECORD)); out(); go("party", "Uldaman", 70); zul(); assert(not has(RECORD), "in its own again"); same(one.offer, nil)
+-- A boss that dies while its ghost runs back keeps its question inside
+fresh(); zul(); one = start(); coin(); world.dead = true; out(); C.fire("BOSS_KILL", 600, "Ukorz"); C.wait(1); local boss = one.offer; assert(boss); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); same(one.offer, boss)
+-- What it was asked is saved with it: a /reload before the look, or of a ghost, neither loses a question nor asks it again
+local function reach(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.5); reload() end
+world_farm(); reach("party", "Zul'Farrak", 209); one = run(); assert(going(), "reload before the look"); C.press("Continuer"); world.dead = true; out(); reload(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(run() and not has(RECORD), "a ghost that reloads")
+fresh(); zul(); start(); coin(); C.wait(5); reach("none", "Kalimdor", 1); assert(has(LEFT), "left, and a reload before the look"); reload(); assert(has(LEFT))
+-- A save of 1.2: outside, it was asked already
+MurgoldDB.active["Player-1"].at, MurgoldDB.active["Player-1"].away, MurgoldDB.active["Player-1"].offer = nil, true, nil; reload(); assert(not has(LEFT)); same(run().away, nil); run().at = {}; reload(); assert(has(LEFT), "damaged: as at home")
 -- In a group, or when the questions at an entrance are off: a click on the dot still offers it
 for _, set in ipairs({ function() world.group = 5 end, function() MurgoldDB.quiet = true end }) do paused(); set(); zul(); assert(not has(ENTER(".*"))); macro(); assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak") end
 -- The button pressed when the player is already out: nothing ends
-paused(); zul(); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.press(RECORD); assert(run() == one and one.paused and not has(ENTER(".*"))); same(#MurgoldDB.runs, 0)
+paused(); zul(); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.press(RECORD); assert(run() == one and one.paused); C.wait(3); assert(not has(ENTER(".*"))); same(#MurgoldDB.runs, 0)
 -- A paused farm without loot is not kept, and the new one starts
 fresh(); one = start(); C.wait(5); macro(); zul(); C.press(RECORD); assert(run() ~= one); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 0)
 
