@@ -11,11 +11,14 @@ local WAIT = 5 -- seconds without a loot window, and out of a fight: the loot li
 local boss -- the encounter id of the last final boss
 local units = {} -- the ids of its creatures, when the game tells them
 local calm = 0 -- when the last fight ended
+local events = CreateFrame("Frame")
+events:SetScript("OnEvent", function() calm = GetTime() end)
 
 -- A final boss just died.
 function Ending.wait(id)
     boss, units = id, {}
     Loot.forget()
+    events:RegisterEvent("PLAYER_REGEN_ENABLED") -- also sees a fight between two looks
 end
 
 -- From ENCOUNTER_END, that may come before or after BOSS_KILL. Never seen in the client yet, so nothing depends on it.
@@ -37,13 +40,11 @@ function Ending.asked(run) if not waits(run) then return run.offer end end
 -- Is the farm over? The name also finds the boss after a /reload, or when the game hides its creatures.
 function Ending.due(run)
     local name = waits(run)
-    if not name or plain(InCombatLockdown()) ~= false or GetTime() - calm < WAIT then return false end
+    if not name then return false end
+    if plain(InCombatLockdown()) ~= false then calm = GetTime() end -- after a /reload too, without the event
+    if GetTime() - calm < WAIT then return false end
     for guid, npc in pairs(Loot.opened()) do
         if (units[npc] or Read.npcName(npc) == name) and Loot.over(guid, WAIT) then return true end
     end
     return false
 end
-
-local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_REGEN_ENABLED")
-events:SetScript("OnEvent", function() calm = GetTime() end)
