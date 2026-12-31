@@ -53,12 +53,12 @@ local function checkPlace()
     if not run or kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if not run.paused then
         if left and place == "" then return onPlace() end -- until the zone has its name
-        if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
+        if (left or #run.ev == 0) and place ~= "" then
             run.kind, run.place, run.instance, left = kind, place, instance, nil
             Run.changed(run) -- it may have loot already: the lists show where
         end
     end
-    local at = Run.here(kind, place, instance)
+    local at = Run.here(kind, place)
     if at == run.at then return end
     run.at = at
     -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
@@ -104,7 +104,7 @@ local function onBoss(id, name)
     -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
     local kind, place, instance = Read.place()
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then
-        if Offers.boss(run, instance or run.instance, id, plain(name)) and kind == "dungeon" then run.at = Run.here(kind, place, instance) end -- this place has asked
+        if Offers.boss(run, instance or run.instance, id, plain(name)) and kind == "dungeon" then run.at = Run.here(kind, place) end -- this place has asked
     end
 end
 
@@ -126,7 +126,7 @@ local function resume(last)
     Recorder.reprice()
     since = GetTime()
     Loot.follow(run, elapsed)
-    if run.paused then Loot.pause() else
+    if not run.paused then
         pcall(Used.follow, run, elapsed)
         run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     end
@@ -146,8 +146,8 @@ local function appear(last)
     arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
     if run and fresh then
         status()
-        local kind, place, instance = Read.place()
-        if not run.paused and Offers.login(run, kind ~= "dungeon") then run.at = Run.here(kind, place, instance) end -- this place has asked
+        local out = Read.place() ~= "dungeon"
+        if not run.paused and Offers.login(run, out) and out and plain(UnitIsDeadOrGhost("player")) == false then run.at = "world" end -- enough for the way out too
     end
     if player then fresh = nil end
 end
@@ -183,7 +183,7 @@ function Recorder.start()
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
     MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
-    run.at = Run.here(kind, place, instance)
+    run.at = Run.here(kind, place)
     since = GetTime()
     Loot.follow(run, elapsed)
     pcall(Used.follow, run, elapsed)
@@ -244,7 +244,7 @@ local function goOn()
     if not known then inside = nil end
     if not ok then kind, instance = "world", nil end -- counts only when the game says that it is outside
     local told = inside == false or ok and inside and plain((select(2, GetInstanceInfo()))) ~= nil
-    run.at = Run.here(kind, place, instance)
+    run.at = Run.here(kind, place)
     if told and #run.ev > 0 and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end -- without loot its place is not fixed yet
     run.paused, run.offer, since = nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
