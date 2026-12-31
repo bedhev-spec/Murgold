@@ -7,7 +7,7 @@ local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 ns.Changelog = {
     { version = "1.3.1",
         { IMPROVED,
-            L("When a solo dungeon farm stops by itself, it now ends 4 to 5 seconds after you have looted the final boss, sooner than before."),
+            L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),
         },
     },
     { version = "1.3.0",
