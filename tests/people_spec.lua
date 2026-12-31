@@ -28,6 +28,8 @@ same(look({ "A", 9, 95 }, { "B", 5, 90 }, { "C", 7, 50 }, { "D", 1, 0 }), "A=who
 -- The same gold, then the same first session too: always the same order
 for _ = 1, 5 do same(look({ "B", 5, 0 }, { "A", 5, 0 }, { "C", 9, 0 }), "C=who1 A=who2 B=who3 / C=who1 A=who2 B=who3") end
 
+same(look({ "A", 5, 0 }, { "B", 5, 0 }, { "C", 9, 0 }), "C=who1 A=who2 B=who3 / C=who1 A=who2 B=who3")
+
 -- A fifth one keeps its name and its session, without a colour, and is last even when it is the oldest
 local text, of = look({ "A", 9, 50 }, { "B", 8, 40 }, { "C", 7, 30 }, { "D", 6, 20 }, { "E", 99, 10 })
 same(text, "A=who1 B=who2 C=who3 D=who4 E=others / A=who1 B=who2 C=who3 D=who4 E=others"); same(of.shown[5].list, nil); same(of.shown[5].ses.who, "E")
@@ -38,6 +40,8 @@ same(text, "A=who1 B=who2 C=who3 D=who4 3 autres=others / A=who1 B=who2 C=who3 D
 local last = of.shown[5]; same(last, of.rows[5]); same(last.close, 110); same(last.open, 125); same(last.earned.loot, 42); same(last.spent.repair, 52); same(last.net, -10); same(last.ses, nil)
 same(#last.list, 3); same(last.list[1].name, "F"); same(last.list[2].name, "E"); same(last.list[3].name, "G", "gold that is not known is last"); same(last.list[3].close, nil); same(last.list[1].net, -20); same(of.shown[1].net, 9)
 for who, index in pairs({ A = 1, D = 4, E = 5, F = 5, G = 5 }) do same(of.where["Player-" .. who], index) end
+-- No gold is more than gold that is not known, also for a newer one
+same(select(2, look({ "A", 9, 9 }, { "B", 8, 8 }, { "C", 7, 7 }, { "D", 6, 6 }, { "G", 3 }, { "E", 1, 0 })).shown[5].list[1].name, "E")
 -- Nobody of the others has known gold
 same(select(2, look({ "A", 9, 5 }, { "B", 8, 4 }, { "C", 7, 3 }, { "D", 6, 2 }, { "E", 1 }, { "F", 2 })).shown[5].close, nil)
 
