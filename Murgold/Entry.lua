@@ -58,8 +58,8 @@ local function look(silent, had)
         if Read.dungeon() == false and plain(UnitIsDeadOrGhost("player")) == false then inside = nil end
         return
     end
-    local ids = inside and instance and inside.instance -- the game may hide the id for a moment: then the name tells
-    if ids and instance == ids or inside and not ids and place == inside.place then return end
+    local ids = inside and instance and inside.instance -- the game may hide the id for a moment, then the name tells, or both
+    if ids and instance == ids or inside and not ids and (place == inside.place or place == Read.UNNAMED or inside.place == Read.UNNAMED) then return end
     inside = { place = place, instance = instance }
     if silent then return end
     if wanted() then ask(place, instance) elseif not MurgoldDB.noAutoStart and not had and alone() then Recorder.auto() end -- had: the player just stopped it

@@ -18,7 +18,7 @@ events:SetScript("OnEvent", function() calm = GetTime() end)
 function Ending.wait(id)
     boss, units = id, {}
     Loot.forget()
-    events:RegisterEvent("PLAYER_REGEN_ENABLED") -- also sees a fight between two looks
+    if MurgoldDB.autoStop then events:RegisterEvent("PLAYER_REGEN_ENABLED") end -- also sees a fight between two looks
 end
 
 -- From ENCOUNTER_END, that may come before or after BOSS_KILL. Never seen in the client yet, so nothing depends on it.

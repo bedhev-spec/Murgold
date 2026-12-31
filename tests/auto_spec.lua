@@ -28,7 +28,9 @@ do
     local real, veil = IsInInstance, {}; C.hidden[veil] = true
     fresh(); into(); C.wait(3); coin(); C.wait(2); macro(); same(run(), nil); IsInInstance = function() return veil end; screen(); C.wait(5); IsInInstance = real; screen(); C.wait(5); same(run(), nil, "a hidden place")
     for _, what in ipairs({ 209, "Zul'Farrak" }) do C.hidden[what] = true; screen(); C.wait(5); C.hidden[what] = nil; screen(); C.wait(5); same(run(), nil, "hidden: " .. what) end
+    C.hidden[209], C.hidden["Zul'Farrak"] = true, true; screen(); C.wait(5); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; screen(); C.wait(5); same(run(), nil, "both hidden")
     out(); C.wait(3); into(); C.wait(3); assert(run(), "the next visit")
+    fresh(); C.hidden[209], C.hidden["Zul'Farrak"] = true, true; into(); C.wait(3); coin(); C.wait(2); macro(); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; screen(); C.wait(5); same(run(), nil, "both hidden at the entrance")
 end
 
 -- Off: the question of before, or nothing when it is off too

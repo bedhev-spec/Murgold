@@ -135,6 +135,7 @@ farm(); names[7267] = "Ukorz"; C.fire("BOSS_KILL", UKORZ, "Ukorz"); loot(BOSS); 
 
 -- The game hides the name of the dungeon at the kill, or a boss of a damaged save has no id: the same
 farm(); C.hidden["Zul'Farrak"] = true; secret = "Zul'Farrak"; kill(); C.hidden["Zul'Farrak"], secret = nil, nil; loot(BOSS); ends("a hidden name")
+farm(); kill(); C.hidden["Zul'Farrak"] = true; secret = "Zul'Farrak"; go("party", "Zul'Farrak", 209); C.hidden["Zul'Farrak"], secret = nil, nil; loot(BOSS); ends("a hidden name on the next floor")
 strat(); table.insert(run().boss, 1, { t = 1 }); living()(); goes("one side"); undead()(); ends("a boss without an id")
 -- An error in here ends nothing, and the farm goes on
 farm(); kill(); local due, units = ns.Ending.due, ns.Ending.units; ns.Ending.due, ns.Ending.units = function() error("broken") end, function() error("broken") end; local was = run().seconds; kill(594, "Gahz'rilla"); C.wait(9); assert(run() and run().seconds >= was + 9, "the time goes on"); SlashCmdList.MURGOLD("rec"); same(run(), nil); same(#MurgoldDB.runs, 1); same(MurgoldDB.runs[1].at, nil)
