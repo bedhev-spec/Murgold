@@ -112,6 +112,7 @@ end
 -- The farms since the login in a row, without the time between them: it ends at the time and the gold that the bar shows. run: the last one, in progress.
 function Graph.farms(c, x, y, before, run, seconds, priced, size)
     local ah, vendor, farms, length = {}, {}, before.farms, math.max(before.seconds + seconds, 1)
+    farms[#farms].place = run.place -- it may still get its place. Here and not under the mouse: that would keep the farm in memory after its end
     for i = 1, #before.ah do ah[i], vendor[i] = before.ah[i], before.vendor[i] end
     local a, v = gather(run, before.seconds, before.a, before.v, ah, vendor)
     local p = Plot.new(c, x, y, size, size.height, 14, size.right, 0, (a > 0 and math.max(a, 100) or 10000) * 1.06, length)
@@ -131,7 +132,7 @@ function Graph.farms(c, x, y, before, run, seconds, priced, size)
     Plot.hover(p, function(t, add)
         local index = 1
         while farms[index + 1] and farms[index + 1].from <= t do index = index + 1 end
-        add("Farm " .. index, Text.place(index == #farms and run.place or farms[index].place)) -- the last one may still get its place
+        add("Farm " .. index, Text.place(farms[index].place))
         local nowAh, nowVendor = Plot.at(ah, t), Plot.at(vendor, t)
         add(L("Time"), Text.duration(t))
         if priced then add(L("AH"), money(nowAh)) end
