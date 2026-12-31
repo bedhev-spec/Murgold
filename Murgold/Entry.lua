@@ -35,7 +35,7 @@ local function ask(place, instance)
         panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
-        Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings."), unpack(Skin.color.tip)) end)
+        Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings > Farms."), unpack(Skin.color.tip)) end)
     elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
         local at = MurgoldDB.bar
         panel:ClearAllPoints()

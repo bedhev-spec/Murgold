@@ -57,7 +57,7 @@ for language, words in pairs({ enUS = { "General", "Change log", "Theme", "Show 
     local was = view.offset; ns.Window.draw(); same(view.offset, was)
     C.press(FARMS); assert(not has(FIRST)); C.press(SETTINGS); assert(has(FIRST) and not has(THEME)); same(view.offset, 0)
     C.escape(); ns.open("opts"); assert(has(FIRST))
-    -- The section that a gamepad hides stays away too
+    -- The cards that a gamepad hides stay away too
     Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has(FIRST) and not has(THEME)); C_InputInterfaceStyle = nil
     -- Back: the cards answer again
     C.wheel(view, -1); assert(view.offset > 0)

@@ -121,7 +121,7 @@ ns.LocaleFr = {
     ["Per hour"] = "Par heure",
     ["Start a solo farm?"] = "Commencer un farm en solo ?",
     ["No thanks"] = "Non merci",
-    ["To stop seeing this question:\nMurgold > Settings."] = "Pour ne plus voir cette question :\nMurgold > Réglages.",
+    ["To stop seeing this question:\nMurgold > Settings > Farms."] = "Pour ne plus voir cette question :\nMurgold > Réglages > Farms.",
     -- Menu and lists
     ["All farms"] = "Tous les farms",
     ["Dungeons"] = "Donjons",
