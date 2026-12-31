@@ -21,6 +21,12 @@ local function acts(click)
     end
 end
 
+-- The bar may appear between the two clicks of a double click that started the farm, in the same place: the second one does nothing.
+local function ready()
+    local run, seconds = Recorder.current()
+    return run and (run.paused or seconds >= 1)
+end
+
 -- The second line. "Session" gives its room to the armor when the line is too long.
 local function fit()
     bar.farms:SetText(L("Session, %1", bar.count))
@@ -39,11 +45,7 @@ local function build()
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
-        local dot = Slot.button(bar, acts(function()
-            local run, seconds = Recorder.current()
-            -- Not the second click of a double click that started the farm with the widget, in the same place.
-            if run and (run.paused or seconds >= 1) then Recorder.flip() end
-        end))
+        local dot = Slot.button(bar, acts(function() if ready() then Recorder.flip() end end))
         Skin.try(function() -- without its art the button still pauses and resumes
             local mark, halt = Skin.mark(dot), Skin.halt(dot)
             mark:SetPoint("CENTER")
@@ -57,17 +59,14 @@ local function build()
         bar.dot = dot
     end)
 
-    local stop = Controls.main(bar, 60, 32, "Stop", acts(function()
-        local run, seconds = Recorder.current()
-        -- The bar may appear between the two clicks of a double click on a Start button in the same place.
-        if run and (run.paused or seconds >= 1) then Recorder.stop() end
-    end))
+    local stop = Controls.main(bar, 60, 32, "Stop", acts(function() if ready() then Recorder.stop() end end))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
         tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
     end)
     local more = Controls.square(bar, "down", "caption", acts(function()
+        if not ready() then return end
         MurgoldDB.graph = not MurgoldDB.graph or nil
         if bar.more.again then bar.more.again() end
     end))

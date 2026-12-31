@@ -69,7 +69,7 @@ world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("
 for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "list" } }) do
     fresh(); ns.open(one[1]); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.page, ns.State.mob = one[1], nil
     local home, was = ns[one[2]], ns[one[2]][one[3]]; home[one[3]] = function() error("broken") end
-    pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
+    pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
 end
 
 -- The look of the bar fails, or a text of it: Stop farm is there, for this farm and for the next one
@@ -106,7 +106,7 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "pain
     ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
     ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
     ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too")
-    pcall(C.wait, 1); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
+    pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
 end end
 
 -- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten
