@@ -8,7 +8,6 @@ SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 local shop = { API = { v1 = { GetAuctionPriceByItemLink = function() error("no price in the specs") end } } }
 Auctionator = shop
 function GetMoney() return gold end
-function GetNumLootItems() return 0 end -- no window is open
 function IsInGroup() return false end
 function UnitGUID() return world.me end
 function GetUnitName() return "Rexxar Mok'Nathal" end

@@ -522,5 +522,45 @@ open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5 +
 rec(); open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5, "the next farm begins at zero"); rec()
 rec(); open({ { id = 300, count = 1, from = { f, 1 } } }); close(); pause(); got(300); same(goldOf(902), 14200, "a roll before any other loot"); rec()
 rec(); farmed = active(); same(farmed.instance, 209); pause(); world.name, world.id = "Uldaman", 70; open({ { coin = "5 Cuivre", from = { corpse(904, 1), 5 } } }); pause(); same(farmed.paused, nil); same(farmed.place, "Uldaman", "first its place, then the open window"); same(farmed.instance, 70); same(goldOf(904), 5); close(); rec(); world.name, world.id = "Zul'Farrak", 209
+-- Seen before the pause and taken after it: nobody waits for it any more, in the next pause or after Stop
+rec(); farmed = active(); local h = corpse(905, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); close(); pause(); pause(); open({ { id = 300, count = 1, from = { h, 1 } } }); got(300); close(); same(goldOf(905), 14200)
+pause(); got(300); same(goldOf(905), 14200, "another one, in the next pause"); rec(); got(300); same(last(), farmed); same(ns.Run.totals(farmed).vendor, 14200, "another one, after Stop")
+rec(); farmed = active(); h = corpse(906, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); close(); pause(); pause(); got(300); same(goldOf(906), 14200, "a roll won after the pause"); rec()
+-- The same for a window without a source, open all the time
+rec(); farmed = active(); open({ { id = 300, count = 1, from = {} } }); pause(); pause(); got(300); close(); same(goldOf("other"), 14200); pause(); got(300); same(goldOf("other"), 14200, "another one, no source"); rec()
+-- Stop with a corpse open: what the ended farm saw stays its own, not of the next one
+rec(); farmed = active(); h = corpse(908, 1); open({ { coin = "5 Cuivre", from = { h, 5 } }, { id = 300, count = 1, from = { h, 1 } } }); rec(); same(last(), farmed); rec(); got(300); close(); same(#active().ev, 0); same(ns.Run.totals(farmed).vendor, 5 + 14200); rec()
+-- A pause is no Stop: rolls stay rolls, and a window that closes meanwhile is closed
+do
+    local link_, info_ = GetLootRollItemLink, GetLootRollItemInfo
+    GetLootRollItemLink, GetLootRollItemInfo = function() return link(300) end, function() return 1, "", 1, 2 end
+    local function roll() fire("START_LOOT_ROLL", 1, 60000) end
+    local function worth(n, why) same(ns.Run.totals(farmed).vendor, 5 + n * 14200, why) end
+    for _, last_ in ipairs({ pause, rec }) do
+        rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); roll(); pause(); pause(); roll(); last_(); got(300); got(300); worth(2, "two rolls"); got(300); worth(2, "no third"); if active() then rec() end
+        rec(); farmed = active(); open({ { coin = "5 Cuivre", from = { corpse(909, 1), 5 } } }); close(); roll(); pause(); pause(); now = now + 240; roll(); last_(); now = now + 90; got(300); same(ns.Run.totals(farmed).vendor, 5 + 14200, "the first roll was lost"); if active() then rec() end
+    end
+    GetLootRollItemLink, GetLootRollItemInfo = link_, info_
+end
+rec(); farmed = active(); slots = { { id = 4306, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); close(); pause(); now = now + 5; got(4306); same(goldOf("other"), 150, "not of the container, that is closed"); rec()
+-- A window open all the time was read already: what came for it is not awaited again
+grouped = true; rec(); farmed = active(); open({ { id = 300, count = 1, from = { corpse(911, 1), 1 } } }); close(); open({ { id = 300, count = 1, from = { corpse(912, 1), 1 } } }); got(300); pause(); pause(); close(); rec(); now = now + 5; got(300); got(300); same(ns.Run.totals(farmed).vendor, 2 * 14200); grouped = false
+-- A roll that opens in a pause is not of the farm
+do
+    local link_, info_ = GetLootRollItemLink, GetLootRollItemInfo
+    GetLootRollItemLink, GetLootRollItemInfo = function() return link(300) end, function() return 1, "", 1, 1 end
+    rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); fire("START_LOOT_ROLL", 1, 60000); got(300); same(ns.Run.totals(farmed).vendor, 5, "a roll of the pause"); rec()
+    GetLootRollItemLink, GetLootRollItemInfo = link_, info_
+end
+-- Paused in the save is paused for the loot, whatever fails at the login
+rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; pcall(load_, false); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
+-- A line before its window, and a pause between them
+rec(); farmed = active(); got(300); now = now + .5; SlashCmdList.MURGOLD("pause"); open({ { id = 300, count = 1, from = { corpse(913, 1), 1 } } }); now = now + 1; SlashCmdList.MURGOLD("pause"); same(farmed.paused, nil); close(); same(goldOf(913), 14200); rec(); now = now + 5; got(300); same(ns.Run.totals(farmed).vendor, 14200)
+-- Cloth taken in the pause is not awaited after it
+rec(); farmed = active(); h = corpse(910, 1); open({ { id = 4306, count = 1, from = { h, 1 } } }); close(); pause(); got(4306); same(#farmed.ev, 0); pause(); got(4306); same(goldOf(910), 0); same(goldOf("other"), 150); rec()
+-- A container without a source, open when the farm goes on, or opened in the pause: as without a pause it does not count
+rec(); farmed = active(); before = #farmed.ev; slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); pause(); got(300); close(); same(goldOf("other"), 0, "open all the time")
+pause(); slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); got(300); close(); same(goldOf("other"), 0, "opened in the pause")
+pause(); slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_OPENED", true, true); close(); h = corpse(907, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); pause(); got(300); close(); same(goldOf(907), 14200, "a corpse after a container"); rec()
 
 print("ok")

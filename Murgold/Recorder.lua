@@ -38,54 +38,44 @@ local function onGroup()
     look()
 end
 
--- Does the farm belong here? In its own dungeon, or anywhere in the open world. Without loot its place is not fixed yet: anywhere.
+-- Does the farm belong here? In its own dungeon, or anywhere in the open world.
 local function home(kind, instance)
-    if #run.ev == 0 then return true end
     return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
 end
 
--- Alone, once for each visit, unless the player wants no question at an entrance: as Entry without a farm.
-local asked -- the dungeon the player is in, or ran out of as a ghost
-local screen -- where the last loading screen led, until its look
-local function enter(kind, place, instance)
-    if kind ~= "dungeon" then
-        if plain(UnitIsDeadOrGhost("player")) == false then asked = nil end
-        return
-    end
-    local here = instance or place
-    if here == asked then return end
-    asked = here
-    return not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and Read.alone()
+-- The farm belongs here from now on. The game may hide the id of a dungeon for a moment: one that is known stays.
+local function settle(kind, place, instance)
+    if kind == run.kind and place == run.place then instance = instance or run.instance end
+    run.kind, run.place, run.instance = kind, place, instance
+    Run.changed(run) -- it may have loot already: the lists show where
 end
 
+local screen -- where the last loading screen led, until its look
 local places, onPlace = 0, nil
--- A ghost that runs back to its corpse has not left the dungeon.
+-- run.at is where the player is, for the farm. It changes when they arrive somewhere, and only then a question about the place is asked.
+-- A ghost outside has not left the dungeon.
 local function checkPlace()
     local kind, place, instance = Read.place()
-    local new = enter(kind, place, instance) -- without a farm too: it counts the visits
     screen = nil
-    if not run then return end
-    if run.paused then
-        if kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end -- a ghost comes back to its question
-        local fixed = home(kind, instance) and (#run.ev > 0 or kind ~= "dungeon" or kind == run.kind and instance == run.instance)
-        if fixed or kind ~= "dungeon" and Offers.choice(run.offer) == "record" then run.offer = nil end -- its question has no sense any more
-        if new and not fixed then Offers.elsewhere(run, true) end
-        return
+    if not run or kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    if not run.paused then
+        if run.auto and #run.ev == 0 and not home(kind, instance) then -- nobody asked for it, and it has nothing: it must not go on elsewhere
+            local known = plain(IsInInstance())
+            if known == false or known and plain((select(2, GetInstanceInfo()))) ~= nil then return Recorder.stop() end
+            return onPlace() -- the game does not tell the place: until it does
+        end
+        if left and place == "" then return onPlace() end -- until the zone has its name
+        if (left or #run.ev == 0) and place ~= "" then
+            settle(kind, place, instance)
+            left = nil
+        end
     end
-    local inside = kind == "dungeon" and (not instance or not run.instance or instance == run.instance)
-    if not inside and plain(UnitIsDeadOrGhost("player")) ~= false then return end
-    if run.auto and #run.ev == 0 and not inside then -- nobody asked for it, and it has nothing: it must not go on elsewhere
-        local known = plain(IsInInstance())
-        if known == false or known and plain((select(2, GetInstanceInfo()))) ~= nil then return Recorder.stop() end
-        return onPlace() -- the game does not tell the place: until it does
-    end
-    if left and place == "" then return onPlace() end -- until the zone has its name
-    if (left or kind ~= "dungeon" and #run.ev == 0) and place ~= "" then
-        run.kind, run.place, run.instance, left = kind, place, instance, nil
-        Run.changed(run) -- it may have loot already: the lists show where
-    end
-    Offers.place(run, inside, kind ~= "dungeon")
-    if new and not home(kind, instance) then Offers.elsewhere(run, true) end -- its loot would go to a farm of another place
+    local at = Run.here(kind, place)
+    if at == run.at then return end
+    run.at = at
+    -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
+    local ask = kind == "dungeon" and not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and Read.alone()
+    Offers.arrive(run, home(kind, instance), ask)
 end
 function onPlace()
     places = places + 1
@@ -104,9 +94,7 @@ local function arrive()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
     if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
-    if instance ~= run.instance then run.offer = nil end
-    run.kind, run.place, run.instance = kind, place, instance
-    Run.changed(run)
+    settle(kind, place, instance)
 end
 
 local function onWear()
@@ -124,9 +112,11 @@ local function onBoss(id, name)
     end
     run.boss[#run.boss + 1] = { t = t, id = id, name = plain(name) }
     -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
-    local kind, _, instance = Read.place()
+    local kind, place, instance = Read.place()
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then
-        if Offers.boss(run, instance or run.instance, id, plain(name)) then Ending.wait(id) end
+        local asks, final = Offers.boss(run, instance or run.instance, id, plain(name))
+        if asks and kind == "dungeon" then run.at = Run.here(kind, place) end -- this place has asked
+        if final then Ending.wait(id) end
     end
 end
 
@@ -147,12 +137,12 @@ local function resume(last)
     Run.mend(run, player, time())
     Recorder.reprice()
     since = GetTime()
+    Loot.follow(run, elapsed)
     if not run.paused then
-        Loot.follow(run, elapsed)
         pcall(Used.follow, run, elapsed)
+        run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     end
     look()
-    run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset(player)
     onPlace() -- the check of the loading screen had no farm yet
 end
@@ -165,10 +155,12 @@ end
 -- After a loading screen, or as soon as the game shows the character.
 local function appear(last)
     resume(last)
-    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
+    arrive() -- first: a farm without loot takes the new place
     if run and fresh then
         status()
-        if not run.paused then Offers.login(run, Read.place() ~= "dungeon" or not Ending.asked(run)) end
+        local out = Read.place() ~= "dungeon"
+        -- An offer that the bar does not show is no question: the one of the login takes its place, also inside.
+        if not run.paused and Offers.login(run, out or not Ending.asked(run)) and out and plain(UnitIsDeadOrGhost("player")) == false then run.at = "world" end -- enough for the way out too
     end
     if player then fresh = nil end
 end
@@ -209,6 +201,7 @@ function Recorder.start()
     local kind, place, instance = Read.place()
     run = Run.new(plain(GetUnitName("player", true)), player, time(), kind, place, instance, plain(UnitLevel("player")))
     MurgoldDB.active[player], fresh = run, nil -- nothing to look for any more
+    run.at = Run.here(kind, place)
     since = GetTime()
     Loot.follow(run, elapsed)
     pcall(Used.follow, run, elapsed)
@@ -233,7 +226,7 @@ function Recorder.stop()
     local done, paused = run, run.paused
     run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop = time()
-    done.offer, done.away, done.paused, done.auto = nil, nil, nil, nil
+    done.offer, done.at, done.paused, done.auto = nil, nil, nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
         done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
@@ -262,28 +255,34 @@ function Recorder.pause()
     mark()
     Buffs.pause(run)
     run.paused, run.offer, run.auto = true, nil, nil
-    xpcall(Loot.follow, CallErrorHandler) -- of nothing
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
+end
+
+-- Is the player, by a click, in a place that is not of the farm? Read.place takes what the game hides for the open world: nil when it does not tell.
+local function elsewhere()
+    local known, inside = pcall(IsInInstance)
+    inside = known and plain(inside)
+    if not known or inside == nil then return end
+    if inside and run.kind ~= "dungeon" then return true end
+    local ok, kind, _, instance = pcall(Read.place)
+    if not inside then return run.kind == "dungeon" end
+    if ok and plain((select(2, GetInstanceInfo()))) ~= nil then return not home(kind, instance) end
 end
 
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
 -- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
-    local ok, kind, _, instance = pcall(Read.place)
-    local known, inside = pcall(IsInInstance)
-    inside = known and plain(inside)
-    if not known then inside = nil end
-    if not ok then kind, instance = "world", nil end -- counts only when the game says that it is outside
-    local told = inside == false or ok and inside and plain((select(2, GetInstanceInfo()))) ~= nil
-    if told and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
-    run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
+    local ok, kind, place = pcall(Read.place)
+    if not ok then kind = "world" end
+    run.at = Run.here(kind, place)
+    if #run.ev > 0 and elsewhere() then return Offers.elsewhere(run, kind == "dungeon") end -- without loot its place is not fixed yet
+    run.paused, run.offer, since = nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
-    xpcall(Loot.follow, CallErrorHandler, run, elapsed)
-    pcall(Used.follow, run, elapsed)
     xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
-    xpcall(Loot.look, CallErrorHandler) -- after it: this may be the first loot
+    xpcall(Loot.follow, CallErrorHandler, run, elapsed) -- after it: an open window may give the first loot
+    pcall(Used.follow, run, elapsed)
     xpcall(walk, CallErrorHandler)
     say(L("farm resumed, %1.", named(run.place)))
 end
@@ -291,13 +290,10 @@ end
 -- The farm of another place ends, as by Stop farm, and the one of this dungeon starts.
 function Recorder.replace()
     if not run then return end
-    local told, kind, _, instance = pcall(Read.place)
-    if told and kind ~= "dungeon" and plain(IsInInstance()) == false then -- just left, or a ghost, that comes back to its question
-        if plain(UnitIsDeadOrGhost("player")) == false then run.offer = nil end
-        return
-    end
+    local known, inside = pcall(IsInInstance)
+    if known and plain(inside) == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
     run.offer = nil
-    if told and not run.paused and home(kind, instance) then return end -- it went on here meanwhile
+    if not run.paused and elsewhere() == false then return end -- it went on here meanwhile
     xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()
 end
@@ -335,9 +331,8 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))
     if not run then Wear.read() end -- for the small bar: an event may only come with the next damage
-    -- Last: an error here must not keep the farm away. A login is not an entrance; out and in again before the look is one.
-    local kind, place, instance = Read.place()
-    if login or reload then enter(kind, place, instance) elseif screen == "world" and kind == "dungeon" then asked = nil end
+    local kind = Read.place() -- last: an error here must not keep the farm away
+    if run and screen == "world" and kind == "dungeon" then run.at = "world" end -- out and in again before the look: too quick for a ghost
     screen = kind
 end
 -- It may come again for the same death. A farm older than this count has none: half a count would mislead.

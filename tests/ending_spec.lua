@@ -63,6 +63,16 @@ farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(
 -- What it cannot see is asked on the way out, and by a login: somebody else loots the boss, or an item stays on it
 for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1) end
 farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
+-- That login was inside: the way out still asks. A login outside has asked already
+for _, inside in ipairs({ true, false }) do
+    farm(); kill(); C.fire("PLAYER_LOGOUT"); if not inside then world.kind, world.name, world.id = "none", "Kalimdor", 1 end
+    T.load(true); ns = T.ns(); C.wait(5); assert(has("Ton farm est toujours en cours%..*")); C.press("Continuer"); go("none", "Kalimdor", 1); same(has(LEFT) and true or false, inside, "the way out")
+end
+-- A farm in progress of an older version, that was outside its dungeon or not
+for _, away in ipairs({ true, false }) do
+    farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); local old = MurgoldDB.active["Player-1"]; old.at, old.away = nil, away or nil
+    T.load(false); ns = T.ns(); C.wait(1); same(asks() and true or false, away, "older save")
+end
 -- A dungeon whose final boss is not known still asks after each boss
 farm(); go("party", "Donjon inconnu", 999); kill(378, "Grubbis"); C.wait(1); assert(has("Grubbis est mort%..*") and has("Continuer"))
 farm(); kill(); MurgoldDB.autoStop = nil; loot(BOSS); goes("turned off"); MurgoldDB.autoStop = true; ends("turned on")

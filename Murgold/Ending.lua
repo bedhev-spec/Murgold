@@ -1,7 +1,7 @@
 -- Alone, stops a farm by itself once the final boss is looted, when the player chose it in the settings (MurgoldDB.autoStop).
 -- It needs the offer of that boss, that the bar does not show then (Ending.asked): without it, as after a pause or outside, nothing ends.
 local _, ns = ...
-local Read, Offers, Loot = ns.Read, ns.Offers, ns.Loot
+local Read, Run, Offers, Loot = ns.Read, ns.Run, ns.Offers, ns.Loot
 local plain = Read.plain
 local Ending = {}
 ns.Ending = Ending
@@ -32,8 +32,8 @@ function Ending.units(id, list)
 end
 
 -- The offer of the final boss, when the farm waits for its loot and nobody has to be asked. Not a farm of the open world: nothing asks it on the way out.
--- Nor after one side of a dungeon that has several: only the player knows whether he goes on to the next. Nor in the dungeon of another farm (run.away).
-local function waits(run) return MurgoldDB.autoStop and Read.alone() and not run.away and Offers.whole(run) and Offers.final(run.offer) end
+-- Nor after one side of a dungeon that has several: only the player knows whether he goes on to the next. Nor in the dungeon of another farm (run.at).
+local function waits(run) return MurgoldDB.autoStop and Read.alone() and run.at == Run.here(run.kind, run.place) and Offers.whole(run) and Offers.final(run.offer) end
 -- The question that the player sees, nil without one. What is missed here is asked on the way out of the dungeon.
 function Ending.asked(run) if not waits(run) then return run.offer end end
 

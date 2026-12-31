@@ -26,6 +26,7 @@ function GetUnitName() return "Rexxar Mok'Nathal" end
 function UnitLevel() return 42 end
 function UnitIsDeadOrGhost() return false end
 function IsInInstance() return false end
+function GetNumLootItems() return 0 end
 function GetInstanceInfo() return "Kalimdor", "none", 1, "", 5, 0, false, 1 end
 function GetRealZoneText() return "Tanaris" end
 function GetRepairAllCost() return repair, repair > 0 end

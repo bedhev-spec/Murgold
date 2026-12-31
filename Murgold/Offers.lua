@@ -72,8 +72,8 @@ function Offers.text(offer, place)
     return offer -- of an older version
 end
 
--- A farm in a place that is not its own. inside: in another dungeon, that can be recorded in its place. Else it is paused, and cannot go on.
-function Offers.elsewhere(run, inside) run.offer = inside and (run.paused and ENTER or GOING) or AWAY end
+-- The player wants to end a pause where the farm cannot go on.
+function Offers.elsewhere(run, dungeon) run.offer = dungeon and ENTER or AWAY end
 -- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
 function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
 
@@ -95,24 +95,27 @@ function Offers.final(offer)
     return rest == FINAL and name or nil
 end
 
--- instance: the dungeon where the boss died, nil when the game hides it. True for a final boss.
+-- instance: the dungeon where the boss died, nil when the game hides it. Does it ask, and is the boss a final one?
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]
     if last and not last[id] then return end
     run.offer = "|cffffd100" .. (name or BOSS) .. "|r" .. (last and FINAL or MAYBE)
-    return last ~= nil
+    return true, last ~= nil
 end
 
--- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon, or when the bar does not show it (out).
-function Offers.login(run, out) if out or not run.offer then run.offer = STILL end end
+-- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon, or when the bar does not show it (out). True when it asks.
+function Offers.login(run, out)
+    if not out and run.offer then return end
+    run.offer = STILL
+    return true
+end
 
--- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.
--- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
-function Offers.place(run, inside, out)
-    if out and run.offer ~= STILL and run.offer ~= LEFT then run.offer = run.offer == GOING and run.away and LEFT or nil end -- not answered before that dungeon
-    if run.kind ~= "dungeon" then return end
-    if inside and run.offer == GOING then run.offer = nil end
-    if inside ~= (run.away == true) then return end
-    run.away = not inside or nil
-    if run.away then run.offer = LEFT elseif run.offer == LEFT then run.offer = nil end
+-- The player arrives somewhere: what this place asks takes the place of what the last one asked. Only the question of a login is not about a place.
+-- home: the farm belongs here. ask: it can be told to record this dungeon.
+function Offers.arrive(run, home, ask)
+    local offer
+    if not home then
+        if ask then offer = run.paused and ENTER or GOING elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
+    end
+    if offer or run.offer ~= STILL then run.offer = offer end
 end

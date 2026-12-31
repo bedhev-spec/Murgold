@@ -156,11 +156,18 @@ function Bar.refresh()
         Skin.try(Skin.arrive, bar)
     end
     local paused = run.paused ~= nil
-    if bar.mark then
-        bar.mark:SetShown(not paused)
-        bar.halt:SetShown(paused)
-        bar.mark.play()
+    if bar.paused ~= paused then -- all of it at once, before the amounts, that may fail
+        bar.paused = paused
+        if bar.mark then
+            bar.mark:SetShown(not paused)
+            bar.halt:SetShown(paused)
+        end
+        bar.rate:SetShown(not paused)
+        bar.halted:SetShown(paused)
+        bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
+        if bar.dot then Controls.retell(bar.dot) end
     end
+    if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
@@ -193,21 +200,17 @@ function Bar.refresh()
     if bar.armor and bar.armor.look() and bar.count then fit() end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind = math.floor(seconds / CALM), Sources.kind()
-    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.paused ~= paused then
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
         local count, gold, spent = Sessions.farming(run, seconds)
         local rate = Run.rate(gold, spent)
         bar.count = Text.farms(count)
-        bar.rate:SetShown(not paused)
-        bar.halted:SetShown(paused)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
-        if bar.dot then Controls.retell(bar.dot) end
         local known = rate and kind
         if known ~= bar.known then
             bar.known = known
             Controls.retell(bar) -- it says at which prices, or why there is no amount
         end
-        bar.run, bar.step, bar.kind, bar.paused = run, step, kind, paused -- after an error above it is tried again at the next tick
+        bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
         fit()
     end
 end

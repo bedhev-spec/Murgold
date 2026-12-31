@@ -238,8 +238,8 @@ for _, one in ipairs({ { 33, 2755, 2754 }, { 34, 2760, 2759 }, { 36, 2747, 2746 
     local run = {}; ns.Offers.boss(run, one[1], one[3], "X"); same(run.offer, nil, one[1] .. " asks too early"); ns.Offers.boss(run, one[1], one[2], "X"); assert(ns.Offers.final(run.offer) == "X", one[1] .. " does not know its last boss")
 end
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); go("party", "Ragefeu", 389); fire("BOSS_KILL", 2735, "Bazzalan"); wait(1); assert(offer():find("^Bazzalan, le boss final"), "a dungeon farm in another dungeon")
--- That offer stays through a loading screen in there, and goes at the way out; a boss of the open world asks nothing
-go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), nil); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "alive outside")
+-- That offer stays through a loading screen in there, and gives way to the one of leaving at the way out; a boss of the open world asks nothing
+go("party", "Ragefeu", 389); assert(offer():find("^Bazzalan")); go("none", "Tanaris", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "of the farm that left its own dungeon"); fire("BOSS_KILL", 1, "Azuregos"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "alive outside")
 -- Dead and released when the group kills it: the dungeon of the farm. Its id hidden: also
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); loot(); dead = true; go("none", "Tanaris", 1); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); dead = false; go("party", "Zul'Farrak", 209)
 go("none", "Tanaris", 1); go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "not answered: it stays through another loading screen"); go("party", "Zul'Farrak", 209)
