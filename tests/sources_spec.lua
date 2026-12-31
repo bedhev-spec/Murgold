@@ -245,7 +245,7 @@ local function now(name)
 end
 -- Amber is for what is missing only
 local function tinted(text, name) local tint = select(3, C.find(text)).tint; for i = 1, 3 do same(tint[i], ns.Skin.color[name][i], text) end end
-local function settings() ns.open(); C.press("Réglages") end
+local function settings() ns.open(); C.press("Réglages"); ns.State.set("optTab", "farms") end
 local function pick(name) C.press(name); for _, one in ipairs(NAMES) do same(lit(one), one == name, name .. ", " .. one) end end
 addons({ Auctionator = {}, TradeSkillMaster = { [1] = 5 }, ["Auc-Advanced"] = { [1] = 6 } }); login(); settings(); assert(has("Prix de l'HV") and lit("Automatique") and now("Auctionator")); local before = -1; for _, name in ipairs(NAMES) do local x = T.at(name)[1]; assert(x > before, name); before = x end
 for i, key in ipairs({ "auctionator", "tsm", "auctioneer", "profiteer" }) do pick(NAMES[i + 1]); same(MurgoldDB.prices, key); assert(i < 4 and now(NAMES[i + 1]) or i == 4 and not now("Profiteer") and has("Profiteer introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%."), key) end

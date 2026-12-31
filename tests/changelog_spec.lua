@@ -27,7 +27,7 @@ for language, words in pairs({ enUS = { "General", "Change log", "Theme", "Show 
     -- The settings open on the cards
     assert(tab(GENERAL).on and not tab(LOG).on and has(THEME) and not has(FIRST), language)
     local view = card(MINI).parent.parent.parent
-    C.wheel(view, -1); assert(view.offset > 0)
+    C.press(LOG); C.wheel(view, -1); assert(view.offset > 0); ns.State.set("optTab", "farms"); same(view.offset, 0); assert(not has(FIRST) and not tab(LOG).on and not tab(GENERAL).on, language)
     C.press(LOG); assert(tab(LOG).on and not tab(GENERAL).on and not has(THEME) and not has(MINI), language); same(view.offset, 0, "the other tab: from its top")
     assert(has("Version 0.2.0"), "the version in use stays")
 
@@ -61,7 +61,7 @@ for language, words in pairs({ enUS = { "General", "Change log", "Theme", "Show 
     Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has(FIRST) and not has(THEME)); C_InputInterfaceStyle = nil
     -- Back: the cards answer again
     C.wheel(view, -1); assert(view.offset > 0)
-    C.press(GENERAL); assert(tab(GENERAL).on and has(THEME) and not has(FIRST)); same(view.child.h, 952); same(view.offset, 0)
+    C.press(GENERAL); assert(tab(GENERAL).on and has(THEME) and not has(FIRST)); same(view.child.h, 478); same(view.offset, 0)
     assert(checked(MINI)); C.press(MINI); same(MurgoldDB.noMinimap, true); assert(not checked(MINI) and tab(GENERAL).on)
     same(C.reported and C.reported[1], nil)
 end

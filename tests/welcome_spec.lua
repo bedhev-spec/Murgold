@@ -35,13 +35,13 @@ end
 -- Seen counts, not answered: a /reload with the panel open
 login(); ns.open(); assert(shown()); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(5); ns.open(); assert(not shown())
 -- Settings: the page of the settings, without the panel
-login(); ns.open(); press("Réglages"); assert(not shown()); same(ns.State.page, "opts")
+login(); ns.open(); press("Réglages"); assert(not shown()); same(ns.State.page, "opts"); assert(has("Prix de l'HV"), "the tab with the prices")
 -- From the options of the game it opens on the settings: there too
 login(); ns.open("opts"); assert(shown()); press("Réglages"); assert(not shown()); same(ns.State.page, "opts")
 -- The second click of a double click there chooses nothing in the settings below, by a name or by a box
 for _, button in ipairs({ "OK", "Réglages" }) do
-    login(); ns.open("opts"); press(button); C.press("Auctioneer"); C.press("Afficher le bouton de la minicarte"); same(MurgoldDB.prices, nil, button); same(MurgoldDB.noMinimap, nil, button)
-    C.wait(1); C.press("Auctioneer"); C.press("Afficher le bouton de la minicarte"); same(MurgoldDB.prices, "auctioneer", button); same(MurgoldDB.noMinimap, true, button)
+    login(); ns.open("opts"); ns.State.optTab = "farms"; press(button); C.press("Auctioneer"); C.press("Noter mes buffs et consommables pendant un farm"); same(MurgoldDB.prices, nil, button); same(MurgoldDB.noBuffs, nil, button)
+    C.wait(1); C.press("Auctioneer"); C.press("Noter mes buffs et consommables pendant un farm"); same(MurgoldDB.prices, "auctioneer", button); same(MurgoldDB.noBuffs, true, button)
 end
 -- Escape closes it first, then the window. The cross closes both, for good
 login(); ns.open(); C.escape(); assert(not shown() and MurgoldWindow:IsShown()); C.escape(); same(MurgoldWindow:IsShown(), false)

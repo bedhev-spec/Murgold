@@ -304,11 +304,12 @@ local function tour(language, theme)
         MurgoldDB.runs = runs; ns.Run.changed({}); ns.State.farm(runs[1])
     end
     press("Settings"); see("settings"); press("Theme"); C.press(theme and "Murgold" or "Forever"); see("settings, other theme"); C.press(theme and "Forever" or "Murgold"); press("Change log"); see("change log"); press("General")
+    local function last_(name) local low = select(3, C.find(L(name))).parent; local body = C.box(low.parent); low = C.box(low); assert(low[2] + low[4] + 12 <= body[2] + body[4], tag .. "the settings go under the bottom line") end
+    last_("Show the free bag slots on it"); ns.State.set("optTab", "farms"); see("settings, farms"); last_("Note my buffs and consumables during a farm")
     -- The addon of the prices: each one missing, then the longest line, and its name under a farm
     for _, one in ipairs(ns.Sources.list) do MurgoldDB.prices = one.key; local all = C.addons; C.addons = {}; ns.Window.draw(); see("settings, no " .. one.name); C.addons = all end
     local last = select(3, C.find("Profiteer", 1, MurgoldWindow)).parent; local card, button = C.box(last.parent), C.box(last); assert(button[1] + button[3] + 14 <= card[1] + card[3], tag .. "the choices of the prices are wider than their card")
-    do local low = select(3, C.find(L("Show a picture over herbs and ore"))).parent; local body; low, body = C.box(low), C.box(low.parent); assert(low[2] + low[4] + 12 <= body[2] + body[4], tag .. "the settings go under the bottom line") end
-    do local view = C.box(select(3, C.find(L("Show a picture over herbs and ore"))).parent.parent.parent.parent); local whole = C.box(MurgoldWindow); assert(view[2] + view[4] <= whole[2] + whole[4] - 36, tag .. "the cards that scroll go under the bottom line") end
+    do local view = C.box(select(3, C.find(L("Note my buffs and consumables during a farm"))).parent.parent.parent.parent); local whole = C.box(MurgoldWindow); assert(view[2] + view[4] <= whole[2] + whole[4] - 36, tag .. "the cards that scroll go under the bottom line") end
     AucAdvanced, C.addons["Auc-Advanced"] = { GetModule = function() return { GetPrice = function() return nil, nil, nil, nil, 5000 end } end }, true; C.press("Auctioneer"); see("settings, Auctioneer"); MurgoldDB.runs[8].source = "auctioneer"; ns.State.farm(MurgoldDB.runs[8]); see("farm, Auctioneer")
     C.wait(5); SlashCmdList.MURGOLD("rec"); local own = ns.Recorder.current(); own.source = "auctioneer"; ns.State.farm(own); see("farm in progress, Auctioneer"); C.wait(5); SlashCmdList.MURGOLD("rec"); AucAdvanced, C.addons["Auc-Advanced"], MurgoldDB.prices, MurgoldDB.runs[8].source = nil, nil, nil, nil
 

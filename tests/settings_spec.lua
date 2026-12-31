@@ -13,6 +13,8 @@ local function open()
     ns.open(); C.press("Réglages")
 end
 local MINI, QUIET, PICTURE = "Afficher le bouton de la minicarte", "Proposer un farm à l'entrée d'un donjon", "Montrer une image sur les plantes et les minerais"
+local BUFFS, PRICES = "Noter mes buffs et consommables pendant un farm", "Prix de l'HV"
+local function tab(name) ns.State.set("optTab", name) end
 -- One of the two themes. The name of the window is also the one of a theme: the second one is the button.
 local function nth(name) return name == "Murgold" and 2 or 1 end
 local function pick(name) C.press(name, nth(name)) end
@@ -27,7 +29,7 @@ pick("Forever"); same(MurgoldDB.theme, "forever"); assert(chosen("Forever") and 
 pick("Forever"); same(MurgoldDB.theme, "forever", "twice"); pick("Murgold"); same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not has(HINT), "back: nothing to apply")
 for _, name in ipairs({ "Forever", "Murgold" }) do
     pick(name); assert(has(HINT)); open(); same(ns.Skin.art, name == "Forever" and ns.Forever or ns.Modern); assert(chosen(name) and not chosen(name == "Forever" and "Murgold" or "Forever") and not has(HINT), "applied")
-    assert(checked(MINI) and checked(QUIET) and not checked(PICTURE)); C.press(MINI); assert(not checked(MINI)); C.press(MINI)
+    assert(checked(MINI) and not checked(PICTURE)); C.press(MINI); assert(not checked(MINI)); C.press(MINI)
 end
 -- The button beside it reloads the interface, from the click and never in combat
 local reloads, combat = 0, true; function ReloadUI() reloads = reloads + 1 end; function InCombatLockdown() return combat end
@@ -56,39 +58,41 @@ end
 assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))
 MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
--- The last card of the page stays above the bottom line of the window
-local function bottom() local view = card(PICTURE).parent.parent.parent; for _ = 1, 20 do C.wheel(view, -1) end return view end
-local seen, low, whole = C.box(bottom()), C.box(card(PICTURE)), C.box(MurgoldWindow); assert(low[2] + low[4] <= seen[2] + seen[4] and seen[2] + seen[4] <= whole[2] + whole[4] - 36)
+-- Two tabs of cards: what shows on the screen, and the farms. All fit, without a bar and nothing to scroll, above the bottom line of the window
+local BAGS = "Y afficher la place dans les sacs"
+local function fits(last)
+    C.layout(); local view, bar = card(last).parent.parent.parent, nil; for _, kid in ipairs(view.parent.kids) do if kid.template == "MinimalScrollBar" then bar = kid end end
+    same(view.child.h, 478); same(view.range or 0, 0); assert(not bar:IsShown(), "no bar"); C.wheel(view, -1); same(view.offset or 0, 0)
+    local seen, low, whole = C.box(view), C.box(card(last)), C.box(MurgoldWindow); assert(low[2] + low[4] + 12 <= seen[2] + seen[4] and seen[2] + seen[4] <= whole[2] + whole[4] - 36)
+end
+fits(BAGS); assert(has("Apparence") and has("Widget de session") and has(PICTURE) and not has("Démarrage et arrêt") and not has(QUIET) and not has(BUFFS) and not has(PRICES))
+C.press("Farms"); same(ns.State.optTab, "farms"); fits(BUFFS); assert(has("Démarrage et arrêt") and has("Prix et notes") and has(QUIET) and has(PRICES) and not has("Apparence") and not has(MINI) and not has(PICTURE) and not has("Widget de session"))
+C.press("Tous les farms"); C.press("Réglages"); assert(has(BUFFS), "the tab stays while the window lives"); C.press("Général"); fits(BAGS); assert(not has(BUFFS))
 
 -- The question at a dungeon: asked unless told not to
-assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not checked(QUIET)); open(); assert(not checked(QUIET))
-bottom(); C.press(QUIET); same(MurgoldDB.quiet, nil); assert(checked(QUIET))
+tab("farms"); assert(checked(QUIET)); C.press(QUIET); same(MurgoldDB.quiet, true); assert(not checked(QUIET)); open(); tab("farms"); assert(not checked(QUIET))
+C.press(QUIET); same(MurgoldDB.quiet, nil); assert(checked(QUIET))
 -- The whole card takes the click, from its edge to its box
-bottom(); local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
+local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_[3] - 20 }) do local was = checked(QUIET); C.click(whole_[1] + x, whole_[2] + whole_[4] - 5); same(checked(QUIET), not was) end
 C.press(QUIET); same(MurgoldDB.quiet, nil); MurgoldDB.quiet = false; ns.Window.draw(); assert(checked(QUIET), "as the question reads it"); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); assert(has("Forever") and has(MINI) and not has("En jeu") and not has(QUIET) and not has(PICTURE), "gamepad: never asked")
-C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has("En jeu") and has(QUIET) and has(PICTURE))
+-- With a gamepad the question is never asked and the picture never shown: their cards go, and what follows takes their place
+Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }
+local child, END = card(BUFFS).parent.parent, "En solo, arrêter une fois le boss final looté"
+local was = T.at(QUIET)[2]; ns.Window.draw(); assert(not has(QUIET) and has(BUFFS) and has(PRICES)); same(T.at(END)[2], was); same(child.h, 414)
+local band = "Widget de session"; tab("cards"); assert(has("Forever") and has(MINI) and not has(PICTURE)); was = T.at(band)[2]; same(child.h, 414)
+C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has(PICTURE)); same(T.at(band)[2], was + 64); same(child.h, 478); tab("farms"); assert(has(QUIET)); same(T.at(END)[2], T.at(QUIET)[2] + 64)
 
--- The buffs of a farm: noted unless told not to. The cards scroll, without a bar when they all fit
-local BUFFS = "Noter mes buffs et consommables pendant un farm"
-local function scrolling() local view = card(BUFFS).parent.parent.parent; for _, kid in ipairs(view.parent.kids) do if kid.template == "MinimalScrollBar" then return view, kid end end end
-open(); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
-local view, bar = scrolling(); same(view.child.h, 952); C.layout(); same(view.range, 448); assert(bar:IsShown()); same(view.offset or 0, 0)
-bottom(); same(view.offset, 448); C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); same(view.offset, 448, "a click does not move it"); ns.Window.draw(); same(view.offset, 448)
-C.press("Tous les farms"); C.press("Réglages"); same(view.offset, 0, "opened from its top"); assert(not checked(BUFFS))
-open(); assert(not checked(BUFFS)); bottom(); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
-view, bar = scrolling(); bottom()
-C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }; ns.Window.draw(); same(view.child.h, 790); same(view.offset, 286, "brought back: there is less below")
-C_InputInterfaceStyle = nil; ns.Window.draw(); same(view.child.h, 952); assert(bar:IsShown())
+-- The buffs of a farm: noted unless told not to
+open(); tab("farms"); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)
+C.press(BUFFS); same(MurgoldDB.noBuffs, true); assert(not checked(BUFFS)); open(); tab("farms"); assert(not checked(BUFFS)); C.press(BUFFS); same(MurgoldDB.noBuffs, nil); assert(checked(BUFFS))
 
 -- The farm that ends by itself: off unless asked for
-local END = "En solo, arrêter une fois le boss final looté"
-open(); same(MurgoldDB.autoStop, nil); assert(not checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, true); assert(checked(END)); open(); assert(checked(END)); bottom(); C.press(END); same(MurgoldDB.autoStop, nil); assert(not checked(END))
+open(); tab("farms"); same(MurgoldDB.autoStop, nil); assert(not checked(END)); C.press(END); same(MurgoldDB.autoStop, true); assert(checked(END)); open(); tab("farms"); assert(checked(END)); C.press(END); same(MurgoldDB.autoStop, nil); assert(not checked(END))
 
 -- The farm that starts by itself: on unless told not to. While it is on, the question at the entrance has no effect and takes no click
 local START, IDLE = "En solo, démarrer automatiquement en donjon", "Inutile : en solo, les farms démarrent automatiquement%."
-MurgoldDB.noAutoStart = nil; ns.Window.draw(); bottom(); assert(checked(START) and has(IDLE)); assert(has("Quand tu entres sans groupe%. Si tu ressors sans butin, le farm n'est pas gardé%."), "told, not a secret"); C.press(QUIET); same(MurgoldDB.quiet, nil, "without effect")
+MurgoldDB.noAutoStart = nil; ns.Window.draw(); assert(checked(START) and has(IDLE)); assert(has("Quand tu entres sans groupe%. Si tu ressors sans butin, le farm n'est pas gardé%."), "told, not a secret"); C.press(QUIET); same(MurgoldDB.quiet, nil, "without effect")
 C.press(START); same(MurgoldDB.noAutoStart, true); assert(not checked(START) and not has(IDLE)); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 -- Nothing below it answers: a click on what the list has there changes nothing

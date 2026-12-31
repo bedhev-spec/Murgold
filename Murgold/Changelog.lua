@@ -8,6 +8,7 @@ ns.Changelog = {
     { version = "1.3.1",
         { IMPROVED,
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),
+            L("The settings have a new tab, Farms: the automatic start and stop, the auction prices, disenchanting and the buffs are there now."),
         },
     },
     { version = "1.3.0",
