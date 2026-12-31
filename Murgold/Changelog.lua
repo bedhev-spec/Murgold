@@ -7,7 +7,7 @@ local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 ns.Changelog = {
     { version = "1.4.0",
         { FIXED,
-            L("The page of a farm opens again if one of its bosses is damaged in your saved data. You will most likely never have seen this: Murgold does not write such a boss itself, and nobody reported it."),
+            L("The page of a farm could fail to open if your saved data was damaged. This is fixed. It was almost impossible to run into."),
         },
     },
     { version = "1.3.1",
