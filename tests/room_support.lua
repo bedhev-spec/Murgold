@@ -392,7 +392,7 @@ local function rich(language, theme)
         set(me, { one[2], one[2], {}, {} }); for _, n in ipairs({ 1, 3, 4 }) do set(old[n], { n == 1 and one[1] or one[2], n == 1 and one[1] or one[2], {}, {} }) end; ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
         T.another(); ns.State.set("ses", old[2]); ns.State.set("sesTab", "days"); see("days " .. i)
         for _, graph in ipairs({ "gold", "bars" }) do ns.State.grow(graph); see("large " .. graph .. " " .. i); ns.State.grow(); C.wait(1) end
-        ns.State.set("sesTab", "one"); press("All characters"); see("all characters " .. i); C.wait(1)
+        ns.State.set("sesTab", "one"); MurgoldDB.open["Player-8"] = nil; old[5] = set(session(5, "Player-8", "Baine", 90, 0, 0), { 0, 0, {}, {} }); press("All characters"); assert((C.find(L("%1 without gold", "%d+")))); see("all characters " .. i); old[5] = nil; C.wait(1)
         for _, graph in ipairs({ "gold", "bars" }) do ns.State.grow(graph); see("large " .. graph .. ", all characters " .. i); ns.State.grow(); C.wait(1) end
         press("Back to the session"); C.wait(1); assert(not ns.State.all)
     end

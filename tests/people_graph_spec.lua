@@ -110,7 +110,7 @@ for _, days in ipairs({ 1, 3, 12, 30, 170, 400 }) do
         C.move(5, 5)
     end end end
 end
-begin(nil, crowd(3)); local _, _, ground = draw("bars", false); local tip = over(ground, .1); assert(tip:find("7 autres = ", 1, true) and tip:find("|   |     ", 1, true) and tip:find("Résultat = ", 1, true), tip); same(select(2, tip:gsub("Pièces ramassées", "")), 1, "once, for all of them")
+begin(nil, crowd(3)); local _, _, ground = draw("bars", false); local tip = over(ground, .1); assert(tip:find("6 autres = ", 1, true) and tip:find("|   |     ", 1, true) and tip:find("Résultat = ", 1, true), tip); same(select(2, tip:gsub("Pièces ramassées", "")), 1, "once, for all of them")
 C.move(5, 5)
 
 -- More sources than there is room for: the largest three, the rest in one line that adds up

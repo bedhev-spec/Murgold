@@ -22,13 +22,14 @@ end
 
 local kept = setmetatable({}, { __mode = "k" }) -- by history, which is read again when something changed
 
--- of: a history of all characters, see History.read. Returns { shown, rows, where }.
+-- of: a history of all characters, see History.read. Returns { shown, rows, where, idle }.
 -- shown: in the order of the bars, the colours first: { name, tint, earned, spent, open, close (nil when not known), net, ses: its newest session, nil for several,
 -- list: the ones in it when it is several, the most gold first }. rows: the same, the most gold first, those without a colour last. where: the place in shown, by character.
+-- idle: the names of those without gold now that earned and spent nothing in this time. They are in no row, and in shown only to keep the colours of the others (one.idle).
 -- The gold of now chooses the four, so another period changes no colour. Their first sessions give the order: a character that overtakes another keeps its colour.
 function People.of(of)
     if kept[of] then return kept[of] end
-    local all, shown, rows, rest, where = {}, {}, {}, {}, {}
+    local all, shown, rows, rest, where, idle, busy = {}, {}, {}, {}, {}, {}, false
     for who, one in pairs(of.people) do
         all[#all + 1] = { who = who, name = Text.who(one.ses), ses = one.ses, first = one.first, earned = one.earned, spent = one.spent, open = one.open, close = one.close, net = net(one) }
     end
@@ -37,18 +38,32 @@ function People.of(of)
         local x, y = a.close or -1, b.close or -1
         return x > y or x == y and older(a, b)
     end)
+    for _, one in ipairs(all) do
+        one.idle = (one.close or 0) == 0 and Purse.sum(one.earned) + Purse.sum(one.spent) == 0
+        busy = busy or not one.idle
+    end
+    local others = {} -- of the rest, those that are not idle
     for index, one in ipairs(all) do
-        if index <= MOST then shown[index], rows[index] = one, one else rest[#rest + 1] = one end
+        one.idle = one.idle and busy -- when nobody has gold there would be no line at all
+        if one.idle then idle[#idle + 1] = one.name end
+        if index > MOST then
+            rest[#rest + 1] = one
+            if not one.idle then others[#others + 1] = one end
+        else
+            shown[index] = one
+            if not one.idle then rows[#rows + 1] = one end
+        end
     end
     table.sort(shown, older)
     for index, one in ipairs(shown) do one.tint, where[one.who] = "who" .. index, index end
     if #rest > 0 then
-        local last = #rest == 1 and rest[1] or join(rest)
-        last.tint, last.net = "others", net(last)
-        shown[#shown + 1], rows[#rows + 1] = last, last
+        local last = #others == 1 and others[1] or join(others)
+        last.tint, last.net, last.idle = "others", net(last), #others == 0
+        shown[#shown + 1] = last
+        if not last.idle then rows[#rows + 1] = last end
         for _, one in ipairs(rest) do where[one.who] = #shown end
     end
-    kept[of] = { shown = shown, rows = rows, where = where }
+    kept[of] = { shown = shown, rows = rows, where = where, idle = idle }
     return kept[of]
 end
 

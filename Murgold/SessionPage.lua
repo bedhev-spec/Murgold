@@ -18,7 +18,7 @@ end
 function LONG.bars(of, large)
     if State.all then
         local parts = {}
-        if large then for i, one in ipairs(People.of(of).shown) do parts[i] = { one.tint, one.name, true } end end
+        if large then for _, one in ipairs(People.of(of).shown) do if not one.idle then parts[#parts + 1] = { one.tint, one.name, true } end end end
         parts[#parts + 1] = { "text", L("Result") }
         return { id = "bars", title = BARS[of.unit], key = Blocks.key(parts, 130), draw = function(c, x, y, big) return PeopleGraph.bars(c, x, y, of, big) end }
     end
@@ -69,6 +69,14 @@ local function characters(c, y, of)
         if one.list and open then for _, other in ipairs(one.list) do lines[#lines + 1] = { other } end end
     end
     y = Blocks.title(c, y, L("Per character")) + 18
+    local idle = people.idle
+    if #idle > 0 then -- left out; who they are is in the tooltip
+        local tip = { L("No gold, and nothing earned\nor spent in this period:") }
+        for i = 1, math.min(#idle, 12) do tip[#tip + 1] = idle[i] end
+        if #idle > 12 then tip[#tip + 1] = P(#idle - 12, "and %1 other", "and %1 others") end
+        local label = c:text(L("%1 without gold", #idle), 0, y - 10, 12, "muted")
+        c:area(0, y - 19, math.ceil(label:GetStringWidth()) + 6, 18, nil, table.concat(tip, "\n"))
+    end
     -- Each column is as wide as it needs, so a long name has the rest
     local right = Blocks.WIDTH - ARROW
     for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), one.net > 0 and "up" or one.net < 0 and "down" or "text" end } }) do

@@ -22,13 +22,25 @@ local function look(...) local of = People.of(history(...)); return told(of.show
 -- The colours follow the first session, the list follows the gold; up to four have one
 same(look({ "A", 1, 10 }), "A=who1 / A=who1")
 same(look({ "A", 9, 10 }, { "B", 5, 90 }), "A=who1 B=who2 / B=who2 A=who1")
-same(look({ "A", 9, 10 }, { "B", 5, 90 }, { "C", 7, 50 }, { "D", 1, 0 }), "A=who1 C=who2 B=who3 D=who4 / B=who3 C=who2 A=who1 D=who4")
+same(look({ "A", 9, 10 }, { "B", 5, 90 }, { "C", 7, 50 }, { "D", 1, 0 }), "A=who1 C=who2 B=who3 D=who4 / B=who3 C=who2 A=who1")
 -- One overtakes another: only the list changes
-same(look({ "A", 9, 95 }, { "B", 5, 90 }, { "C", 7, 50 }, { "D", 1, 0 }), "A=who1 C=who2 B=who3 D=who4 / A=who1 B=who3 C=who2 D=who4")
+same(look({ "A", 9, 95 }, { "B", 5, 90 }, { "C", 7, 50 }, { "D", 1, 0 }), "A=who1 C=who2 B=who3 D=who4 / A=who1 B=who3 C=who2")
 -- The same gold, then the same first session too: always the same order
 for _ = 1, 5 do same(look({ "B", 5, 0 }, { "A", 5, 0 }, { "C", 9, 0 }), "C=who1 A=who2 B=who3 / C=who1 A=who2 B=who3") end
 
 same(look({ "A", 5, 0 }, { "B", 5, 0 }, { "C", 9, 0 }), "C=who1 A=who2 B=who3 / C=who1 A=who2 B=who3")
+
+-- No gold and nothing earned or spent: in no line, only by name, and it keeps its colour for when it plays again. Gold that is not known counts as none.
+local function idle(...) return table.concat(People.of(history(...)).idle, " ") end
+same(idle({ "A", 9, 10 }, { "B", 5, 0 }, { "C", 7 }), "B C"); same(idle({ "A", 9, 10 }, { "B", 5, 0, 3, 3 }, { "C", 7, nil, 1 }, { "D", 6, 1 }), "", "it earned, or has a copper")
+same(look({ "A", 9, 10 }, { "B", 12, 0 }), "B=who1 A=who2 / A=who2"); same(look({ "A", 9, 10 }, { "B", 12, 0, 3, 3 }), "B=who1 A=who2 / A=who2 B=who1", "the same colours when it plays")
+same(idle({ "A", 9, 0 }, { "B", 5 }), "", "nobody has any: all of them"); same(#People.of(history({ "A", 9, 0 }, { "B", 5 })).rows, 2)
+-- Among the others too: they do not count there. One that is left has its own name, none left is no line.
+do
+    local text, of = look({ "A", 9, 500 }, { "B", 8, 400 }, { "C", 7, 300 }, { "D", 6, 200 }, { "E", 5, 10 }, { "F", 4, 5 }, { "G", 3, 0 }); assert(text:find("D=who4 2 autres=others$"), text); same(#of.shown[5].list, 2); same(of.idle[1], "G"); same(of.where["Player-G"], 5)
+    text, of = look({ "A", 9, 500 }, { "B", 8, 400 }, { "C", 7, 300 }, { "D", 6, 200 }, { "E", 5, 10 }, { "F", 4, 0 }, { "G", 3, 0 }); assert(text:find("D=who4 E=others$"), text); same(of.shown[5].list, nil); same(table.concat(of.idle, " "), "F G")
+    text, of = look({ "A", 9, 500 }, { "B", 8, 400 }, { "C", 7, 300 }, { "D", 6, 200 }, { "F", 4, 0 }, { "G", 3 }); assert(text:find("/ A=who1 B=who2 C=who3 D=who4$"), text); same(of.shown[5].idle, true)
+end
 
 -- A fifth one keeps its name and its session, without a colour, and is last even when it is the oldest
 local text, of = look({ "A", 9, 50 }, { "B", 8, 40 }, { "C", 7, 30 }, { "D", 6, 20 }, { "E", 99, 10 })
@@ -41,7 +53,7 @@ local last = of.shown[5]; same(last, of.rows[5]); same(last.close, 110); same(la
 same(#last.list, 3); same(last.list[1].name, "F"); same(last.list[2].name, "E"); same(last.list[3].name, "G", "gold that is not known is last"); same(last.list[3].close, nil); same(last.list[1].net, -20); same(of.shown[1].net, 9)
 for who, index in pairs({ A = 1, D = 4, E = 5, F = 5, G = 5 }) do same(of.where["Player-" .. who], index) end
 -- No gold is more than gold that is not known, also for a newer one
-same(select(2, look({ "A", 9, 9 }, { "B", 8, 8 }, { "C", 7, 7 }, { "D", 6, 6 }, { "G", 3 }, { "E", 1, 0 })).shown[5].list[1].name, "E")
+same(select(2, look({ "A", 9, 9 }, { "B", 8, 8 }, { "C", 7, 7 }, { "D", 6, 6 }, { "G", 3, nil, 1 }, { "E", 1, 0, 1, 1 })).shown[5].list[1].name, "E")
 -- Nobody of the others has known gold
 same(select(2, look({ "A", 9, 5 }, { "B", 8, 4 }, { "C", 7, 3 }, { "D", 6, 2 }, { "E", 1 }, { "F", 2 })).shown[5].close, nil)
 
