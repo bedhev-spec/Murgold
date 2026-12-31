@@ -34,11 +34,11 @@ local swap = press("Session"); farm2("before the drag"); local bar, sign = swap.
 local function tinted(w, name) return w.tint[1] == ns.Skin.color[name][1] and w.tint[3] == ns.Skin.color[name][3] end
 local function lit(on) assert(tinted(sign, on and "text" or "swap") and tinted(bar.place, on and "text" or "title")) end
 lit(true); C.move(1, 1); lit(false); assert(not tooltip()); same(sign.coord[1], .75); same(sign.coord[3], .75)
-local name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7); C.click(mark[1] + 8, mark[2] + 8); both("on the sign"); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after the other name"); C.click(C.box(sign)[1] + 8, mark[2] + 8); farm2("again")
+local name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7); C.click(mark[1] + 8, mark[2] + 8); both("on the sign"); C.click(C.box(sign)[1] + 8, mark[2] + 8); farm2("again")
 -- A drag moves the bar and changes nothing, nor does the right button
 swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); swap.scripts.OnDragStop(swap); swap.scripts.OnMouseUp(swap, "LeftButton"); C.layout(); farm2("a drag"); swap.scripts.OnMouseDown(swap, "RightButton"); swap.scripts.OnMouseUp(swap, "RightButton"); farm2("the right button")
 -- A long name is cut before the sign, and the sign before the time
-local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60 and C.box(bar.place)[3] == name[3]); run.place = "Tanaris"; ns.Bar.refresh()
+local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60); MurgoldDB.barSession = true; ns.Bar.refresh(); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after Session"); MurgoldDB.barSession, run.place = nil, "Tanaris"; ns.Bar.refresh()
 -- In a pause too: the farm is still paused
 ns.Recorder.flip(); ns.Bar.refresh(); press("Tanaris"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("Session"); assert(has("Tanaris") and has("En pause")); press("Tanaris"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
 -- A price that changes in a finished farm counts at the next look
