@@ -235,7 +235,6 @@ function Recorder.pause()
     mark()
     Buffs.pause(run)
     run.paused, run.offer = true, nil
-    Loot.pause()
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
 end

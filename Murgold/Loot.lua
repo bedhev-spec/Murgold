@@ -77,7 +77,6 @@ function Loot.follow(to, seconds)
 end
 -- During a pause the farm still waits for its items, but nothing else counts.
 local function counts() return run and not run.paused end
-function Loot.pause() early, gain, hiddenAt = {}, nil, nil end
 
 local function first(seen, key)
     local now = GetTime()

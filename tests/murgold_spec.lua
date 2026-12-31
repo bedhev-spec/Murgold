@@ -554,6 +554,8 @@ do
 end
 -- Paused in the save is paused for the loot, whatever fails at the login
 rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; pcall(load_, false); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
+-- A line before its window, and a pause between them
+rec(); farmed = active(); got(300); now = now + .5; SlashCmdList.MURGOLD("pause"); open({ { id = 300, count = 1, from = { corpse(913, 1), 1 } } }); now = now + 1; SlashCmdList.MURGOLD("pause"); same(farmed.paused, nil); close(); same(goldOf(913), 14200); rec(); now = now + 5; got(300); same(ns.Run.totals(farmed).vendor, 14200)
 -- Cloth taken in the pause is not awaited after it
 rec(); farmed = active(); h = corpse(910, 1); open({ { id = 4306, count = 1, from = { h, 1 } } }); close(); pause(); got(4306); same(#farmed.ev, 0); pause(); got(4306); same(goldOf(910), 0); same(goldOf("other"), 150); rec()
 -- A container without a source, open when the farm goes on, or opened in the pause: as without a pause it does not count
