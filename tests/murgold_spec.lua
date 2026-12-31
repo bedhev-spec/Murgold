@@ -521,5 +521,6 @@ pause(); local g = corpse(903, 1); open({ { id = 300, count = 1, from = { g, 1 }
 open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5 + 14200, "its coin was taken before the pause"); same(select(2, source(farmed, 901)).looted, 1, "one corpse"); rec(); same(last(), farmed)
 rec(); open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5, "the next farm begins at zero"); rec()
 rec(); open({ { id = 300, count = 1, from = { f, 1 } } }); close(); pause(); got(300); same(goldOf(902), 14200, "a roll before any other loot"); rec()
+rec(); farmed = active(); same(farmed.instance, 209); pause(); world.name, world.id = "Uldaman", 70; open({ { coin = "5 Cuivre", from = { corpse(904, 1), 5 } } }); pause(); same(farmed.paused, nil); same(farmed.place, "Uldaman", "first its place, then the open window"); same(farmed.instance, 70); same(goldOf(904), 5); close(); rec(); world.name, world.id = "Zul'Farrak", 209
 
 print("ok")

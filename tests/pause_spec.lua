@@ -40,7 +40,7 @@ local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %
 -- Nothing counts: time, zones, group, coin, bosses, deaths, wear. The clock knows when it went on
 fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }
 C_TooltipInfo.GetInventoryItem = function() return { repairCost = (100 - world.gear[5][2]) * 10 } end
-local one = start(); coin(); C.wait(59); local at, events = seconds(), #one.ev; macro(); at = at + 1; same(one.paused, "Tanaris"); same(seconds(), at)
+local one = start(); coin(); C.wait(59); local at, events = seconds(), #one.ev; macro(); at = at + 1; same(one.paused, true); same(seconds(), at)
 world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); coin(); C.fire("BOSS_KILL", 600, "Ukorz"); C.fire("PLAYER_DEAD"); world.gear[5][2] = 50; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(600)
 same(seconds(), at); same(math.floor(one.seconds), at); same(#one.ev, events); same(#one.boss, 0); same(one.deaths, 0); same(one.repair, 0); same(one.party[5], nil)
 local zones = 0; for _, t in pairs(one.zones) do zones = zones + t end; same(math.floor(zones), at)
@@ -112,7 +112,7 @@ fresh(); one = start(); C.wait(5); macro(); zul(); C.press(RECORD); assert(run()
 -- It stays through a /reload and a login, that asks nothing. What is damaged goes
 fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds(); for _, login in ipairs({ false, true }) do reload(login); one = run(); assert(one.paused and has("En pause") and not has("Continuer"), "login"); C.wait(60); same(seconds(), at); coin(); same(#one.ev, 4) end
 assert(table.concat(chat, "|"):find("farm en pause : Tanaris, .- /murgold pause pour le reprendre")); macro(); C.wait(10); same(seconds(), at + 11); coin(); same(#one.ev, 8)
-one.paused = 5; reload(); same(run().paused, nil)
+one.paused = "Tanaris"; reload(); same(run().paused, true, "a test version kept the place"); one = run(); one.paused = false; reload(); same(run().paused, nil)
 -- Stop while paused keeps the farm, and the next one records
 macro(); at = seconds(); C.wait(100); C.press("Stop farm"); same(#MurgoldDB.runs, 1); same(math.floor(MurgoldDB.runs[1].seconds), at); same(MurgoldDB.runs[1].paused, nil); one = start(); coin(); same(#one.ev, 4); same(one.paused, nil)
 -- Damage from the pause is not added at Stop either

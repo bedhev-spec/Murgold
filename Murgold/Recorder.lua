@@ -15,10 +15,10 @@ local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
 -- Adds the time since the last call to the run and to its zone. A pause adds nothing.
--- run.paused: where the player was at the pause, nil while the farm records. Whatever comes meanwhile is not of the farm.
+-- run.paused: true during a pause, else nil. Only the player sets and ends it. Whatever comes meanwhile is not of the farm.
 local function mark()
     local now = GetTime()
-    if run.paused then since = now return end
+    if run.paused then return end -- goOn sets the time again
     run.seconds = run.seconds + now - since
     if zone then run.zones[zone] = (run.zones[zone] or 0) + now - since end
     run.party[size] = (run.party[size] or 0) + now - since
@@ -241,7 +241,7 @@ function Recorder.pause()
     if read then run.repair = run.repair + cost end
     mark()
     Buffs.pause(run)
-    run.paused, run.offer = select(2, Read.place()), nil
+    run.paused, run.offer = true, nil
     xpcall(Loot.follow, CallErrorHandler) -- of nothing
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
@@ -261,9 +261,9 @@ local function goOn()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
     xpcall(Loot.follow, CallErrorHandler, run, elapsed)
-    xpcall(Loot.look, CallErrorHandler)
     pcall(Used.follow, run, elapsed)
     xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
+    xpcall(Loot.look, CallErrorHandler) -- after it: this may be the first loot
     xpcall(walk, CallErrorHandler)
     say(L("farm resumed, %1.", named(run.place)))
 end
