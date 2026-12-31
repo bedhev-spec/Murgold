@@ -109,7 +109,7 @@ local function world_farm() fresh(); one = start(); coin(); C.wait(5) end
 world_farm(); zul(); assert(going()); same(one.paused, nil); at = seconds(); coin(); C.wait(10); same(seconds(), at + 10); same(#one.ev, 8); C.press(RECORD); same(#MurgoldDB.runs, 1); assert(MurgoldDB.runs[1] == one); same(run().place, "Zul'Farrak"); same(run().kind, "dungeon"); coin(); same(#run().ev, 4); assert(not has(RECORD))
 world_farm(); zul(); C.press("Continuer"); assert(run() == one and not has(RECORD)); C.wait(60); reload(); assert(not has(RECORD), "once"); out(); assert(not has(LEFT) and not has(RECORD)); zul(); assert(going(), "the next visit")
 reload(); assert(going(), "it stays through a reload"); out(); same(run().offer, nil, "outside it has no sense any more"); one = run(); zul(); macro(); assert(one.paused and not has(RECORD), "paused instead"); macro(); assert(asks(), "and then it cannot go on here")
-world_farm(); zul(); world.dead = true; out(); assert(going(), "a ghost outside"); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(going())
+world_farm(); zul(); world.dead = true; out(); C.press(RECORD); assert(run() == one and going(), "a ghost outside"); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(going()); C.press(RECORD); assert(MurgoldDB.runs[1] == one and run().place == "Zul'Farrak")
 -- Without loot it only takes the new place; in a group, or with the questions off, nobody asks
 fresh(); one = start(); zul(); assert(not has(RECORD)); same(one.place, "Zul'Farrak")
 for _, set in ipairs({ function() world.group = 5 end, function() MurgoldDB.quiet = true end }) do world_farm(); set(); zul(); assert(run() == one and not has(RECORD)) end; world.group = nil

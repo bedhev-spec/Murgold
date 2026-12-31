@@ -273,9 +273,12 @@ end
 function Recorder.replace()
     if not run then return end
     local told, kind, _, instance = pcall(Read.place)
+    if told and kind ~= "dungeon" and plain(IsInInstance()) == false then -- just left, or a ghost, that comes back to its question
+        if plain(UnitIsDeadOrGhost("player")) == false then run.offer = nil end
+        return
+    end
     run.offer = nil
     if told and not run.paused and home(kind, instance) then return end -- it went on here meanwhile
-    if told and kind ~= "dungeon" and plain(IsInInstance()) == false then return end -- just left
     xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()
 end
