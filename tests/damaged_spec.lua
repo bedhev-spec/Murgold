@@ -63,10 +63,20 @@ for _, bad in ipairs({ { t = 500, name = "Chef" }, { t = 500, id = {}, name = "C
     local function kills() return bad == "list" and 7 or { { t = 400, id = 5, name = "Herod" }, type(bad) == "table" and { t = bad.t, id = bad.id, name = bad.name } or bad } end
     MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = kills() }), T.farm(2, "Monastère", "dungeon", 5, 3600, { boss = kills() }) }; MurgoldDB.active["Player-1"].boss = kills(); C.reported = {}
     T.load(true); ns = T.ns(); C.wait(3); local left = bad == "list" and 0 or bad == 7 and 1 or 2
-    for _, run in ipairs({ MurgoldDB.runs[1], MurgoldDB.runs[2], (ns.Recorder.current()) }) do same(#run.boss, left, "kills"); same(#ns.Finds.bosses(run), left); ns.Finds.story(run, 5) end
+    for _, run in ipairs({ MurgoldDB.runs[1], MurgoldDB.runs[2], (ns.Recorder.current()) }) do same(#run.boss, left, "kills"); same(#ns.Finds.bosses(run), left); ns.Finds.story(run, 5); if left > 0 then same(run.boss[1].id, 5); same(run.boss[1].t, 400) end end
+    ns.Finds.together(MurgoldDB.runs)
     for _, page in ipairs({ "all", "dungeon" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
     ns.State.farm(MurgoldDB.runs[1]); ns.open("all"); C.wait(3); if left == 2 then assert(has("Chef.*", MurgoldWindow), "its page") end; MurgoldWindow:Hide()
     C.press("Stop farm"); same(#MurgoldDB.runs, 3, "kept"); same(#C.reported, 0, "no error")
+end
+-- Two bosses without their id stay two, also after the next login
+do
+    fresh(); MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = { { t = 400, name = "Herod" }, { t = 500, name = "Chef" } } }) }
+    for _ = 1, 2 do
+        T.load(true); ns = T.ns(); C.wait(3); local names = {}
+        for _, one in ipairs(ns.Finds.sources(MurgoldDB.runs[1])) do if one.boss then names[#names + 1] = one.name .. one.kills end end
+        table.sort(names); same(table.concat(names, " "), "Chef1 Herod1")
+    end
 end
 -- What is no farm or session, behind a hole or under a name: it goes, and the others get their times. A session without its line of gold has an empty one
 do
