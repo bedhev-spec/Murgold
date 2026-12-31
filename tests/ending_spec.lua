@@ -91,6 +91,7 @@ for _, order in ipairs({ { living, undead, "Balnazzar" }, { undead, living, "Bar
         take_ = order[2](); assert(not asks(), "nothing left to do"); goes("not looted yet"); take_(); ends("both sides")
     end
 end
+for id, last in pairs({ [229] = { 275, 3069 }, [329] = { 478, 484 }, [429] = { 346, 361, 368 } }) do local one = { instance = id, boss = {} }; for _, boss in ipairs(last) do same(ns.Offers.whole(one), false, id .. " has another side"); one.boss[#one.boss + 1] = { id = boss } end; same(ns.Offers.whole(one), true, id) end
 strat(); living()(); living()(); goes("the same side twice"); assert(has("Balnazzar.*")); C.press("Stop farm"); same(#MurgoldDB.runs, 1)
 -- A wing of the monastery is a dungeon of its own: one last boss is enough. Without the number of the dungeon: asked
 farm(true); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs, MurgoldDB.autoStop = {}, true; go("party", "Monastère écarlate", 189); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); kill(448, "Herod"); C.wait(1); assert(not asks()); loot(BOSS); ends("one wing")
