@@ -20,10 +20,10 @@ end
 -- Called twice a second. Rarely draws: a long farm has thousands of finds, and this runs in combat.
 function BarGraph.draw(panel, run, seconds, whole)
     local sum, priced = Run.totals(run), Farms.priced(run) -- another table after each change
-    local session = whole and Purse.current() or nil
-    local same = run == panel.run and priced == panel.priced and whole == panel.whole and session == panel.session and (not whole or Run.past == panel.past)
+    local session = whole and (Purse.current() or true) -- false: this farm alone; true: the session is not known yet
+    local same = run == panel.run and priced == panel.priced and session == panel.session and (not whole or Run.past == panel.past)
     if not same then
-        panel.whole, panel.session, panel.past, panel.before = whole, session, Run.past, nil
+        panel.session, panel.past, panel.before = session, Run.past, nil
         if whole then Skin.try(function() panel.before = Graph.before(Sessions.farmed(run)) end) end -- a damaged farm: this one alone, as on the bar
     end
     if same and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph

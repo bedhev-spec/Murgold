@@ -41,6 +41,8 @@ swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); sw
 local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60); MurgoldDB.barSession = true; ns.Bar.refresh(); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after Session"); MurgoldDB.barSession, run.place = nil, "Tanaris"; ns.Bar.refresh()
 -- In a pause too: the farm is still paused
 ns.Recorder.flip(); ns.Bar.refresh(); press("Tanaris"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("Session"); assert(has("Tanaris") and has("En pause")); press("Tanaris"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
+-- The seconds of the farm in progress are those that are given: what it holds is a little older
+local now = ns.Recorder.current(); same(select(3, ns.Sessions.farming(now, 1000)), 1600); same(select(3, ns.Sessions.farming()), 600)
 -- A price that changes in a finished farm counts at the next look
 local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.items[1] = { link = T.link(10, "Bâton"), vendor = 100, ah = 63158 }; done.ev[3], done.ev[4] = 1, 1; ns.Run.changed(done); C.wait(0); C.wait(1); last(610); says("2 farms", "env. 35g 70s / h")
 

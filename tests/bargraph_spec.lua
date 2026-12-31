@@ -77,7 +77,7 @@ same(over(.2), "Farm 1 = Tanaris | Temps = 3 min | HV = 0c | Vendeur = 0c"); sam
 local lines = 0; C.each(function(w) if w.kind == "Texture" and w.w == 1 and w.color and w.color[1] == ns.Skin.color.flag[1] and w.color[2] == ns.Skin.color.flag[2] then lines = lines + 1 end end, select(3, C.find(ALL)).parent); same(lines, 1)
 -- A click on the name: this farm alone, at once, and back
 local name = T.at("Session"); C.click(name[1] + 3, name[2] + 3); assert(has(TITLE) and not has(ALL) and not has("Farm 1")); assert(over(1):find("Vendeur = 6g 00s", 1, true), tooltip()); C.move(1, 1)
-name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1")); C.move(1, 1)
+name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1")); assert(over(1):find("HV = 9g 00s", 1, true), tooltip()); C.move(1, 1)
 -- The farms that are over are read once, and it is drawn as rarely as the other one
 local before, reads, farms, paints = ns.Graph.before, 0, ns.Graph.farms, 0; ns.Graph.before = function(...) reads = reads + 1; return before(...) end; ns.Graph.farms = function(...) paints = paints + 1; return farms(...) end
 C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(reads, 0); same(paints, 2)
