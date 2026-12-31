@@ -125,8 +125,8 @@ local function resume(last)
     Run.mend(run, player, time())
     Recorder.reprice()
     since = GetTime()
-    if not run.paused then
-        Loot.follow(run, elapsed)
+    Loot.follow(run, elapsed)
+    if run.paused then Loot.pause() else
         pcall(Used.follow, run, elapsed)
         run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     end
@@ -230,7 +230,7 @@ function Recorder.pause()
     mark()
     Buffs.pause(run)
     run.paused, run.offer = true, nil
-    xpcall(Loot.follow, CallErrorHandler) -- of nothing
+    Loot.pause()
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
 end
@@ -250,9 +250,8 @@ local function goOn()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
     xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
-    xpcall(Loot.follow, CallErrorHandler, run, elapsed)
+    xpcall(Loot.follow, CallErrorHandler, run, elapsed) -- after it: an open window may give the first loot
     pcall(Used.follow, run, elapsed)
-    xpcall(Loot.look, CallErrorHandler)
     xpcall(walk, CallErrorHandler)
     say(L("farm resumed, %1.", named(run.place)))
 end

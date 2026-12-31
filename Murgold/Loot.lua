@@ -11,8 +11,8 @@ local CORPSE_LIFE = 1800 -- after this, the same GUID is another creature: since
 local GOLD_WAIT = 2 -- between a hidden money line and the change of gold
 
 local run, clock -- the run in progress, and the function that tells its seconds
-local last -- the latest run, also while it is paused: its corpses stay counted
-local window -- last loot window: { open, closed, key, guid, coin, part }
+local paused -- the farm waits for its items as before, but nothing else counts
+local window -- last loot window: { open, closed, key, guid, coin, part }, also of one that nobody counts
 local pending, early = {}, {} -- items seen in a window and not received yet; lines received before their window
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
 local rolls = {} -- the rolls that the farm in progress saw, as in pending: nobody sees the window of a corpse that a groupmate opened. A lost one stays: the game does not tell
@@ -54,8 +54,15 @@ function Loot.learn(farm, index, over)
     Loot.price(farm, function(one) return all or one == this end)
 end
 
+local take
 -- What comes from now on goes to this run, or to none.
 function Loot.follow(to, seconds)
+    paused = nil
+    if to and to == run then -- after a pause
+        gold = plain(GetMoney())
+        if window and window.open then take() end -- what is left in it now
+        return
+    end
     local seen, twins = #pending, {}
     for _, roll in ipairs(not to and rolls or {}) do
         local over, twin = GetTime() - roll.t > ROLL_WAIT, nil -- what a window showed is one of the rolls, not one more
@@ -65,17 +72,13 @@ function Loot.follow(to, seconds)
         end
         if twin then twins[twin] = true elseif not over then pending[#pending + 1] = roll end
     end
-    if not to and #pending > 0 and (#run.ev > 0 or run.paused) then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
+    if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, rolls, gain, hiddenAt = nil, {}, {}, {}, nil, nil
-    if to and to ~= last then last, counted, coinTaken = to, {}, {} end
-    for i = to and #late or 0, 1, -1 do -- a farm that goes on waits for its items itself: one that is taken now must not be awaited twice
-        if late[i].run == to then
-            for _, wait in ipairs(table.remove(late, i).pending) do pending[#pending + 1] = wait end
-        end
-    end
+    window, pending, early, rolls, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, nil, nil
     gold = plain(GetMoney())
 end
+-- Until the next Loot.follow of the same farm.
+function Loot.pause() paused, early, gain, hiddenAt = true, {}, nil, nil end
 
 local function first(seen, key)
     local now = GetTime()
@@ -140,21 +143,15 @@ local function claim(list, id, count, each)
     return count
 end
 
-local function readWindow()
-    if not run then return end
-    local slots = plain(GetNumLootItems()) or 0
-    if slots == 0 then return end -- LOOT_OPENED may still find them
-    -- Read once, unless a link was missing. Another corpse is another window, also when the first one never said that it closed.
-    local corpse = plain((GetLootSourceInfo(1)))
-    if window and window.open and not window.part and (not corpse or corpse == window.guid) then return end
+-- The open window, for the run in progress.
+function take()
     local now = GetTime()
-    window = { open = true }
     local seen, fresh = {}, {}
-    for slot = 1, slots do
+    window.part = nil
+    for slot = 1, plain(GetNumLootItems()) or 0 do
         local list, kind = sources(slot), plain(GetLootSlotType(slot))
         local _, name, quantity = GetLootSlotInfo(slot)
         window.guid = window.guid or list[1][1]
-        window.key = window.key or keyOf(list[1][1])
         for _, source in ipairs(list) do
             local guid = source[1]
             if guid and not seen[guid] then
@@ -178,7 +175,7 @@ local function readWindow()
             local id = link and Read.itemID(link)
             window.part = window.part or not link
             for _, source in ipairs(id and list or {}) do
-                fresh[#fresh + 1] = { id = id, guid = source[1], key = keyOf(source[1]), t = now, window = window,
+                fresh[#fresh + 1] = { id = id, guid = source[1], key = window.key == "bag" and "bag" or keyOf(source[1]), t = now, window = window,
                     left = #list == 1 and plain(quantity) or source[2] }
             end
         end
@@ -186,7 +183,7 @@ local function readWindow()
     -- A corpse opened again shows what is left on it: that replaces what was expected from it.
     for i = #pending, 1, -1 do
         local wait = pending[i]
-        if now - wait.t > ROLL_WAIT or wait.guid and seen[wait.guid] then table.remove(pending, i) end
+        if now - wait.t > ROLL_WAIT or wait.window == window or wait.guid and seen[wait.guid] then table.remove(pending, i) end
     end
     for _, wait in ipairs(fresh) do pending[#pending + 1] = wait end
     for _, line in ipairs(early) do
@@ -208,6 +205,15 @@ local function readWindow()
     Run.changed(run)
 end
 
+local function readWindow()
+    if (plain(GetNumLootItems()) or 0) == 0 then return end -- LOOT_OPENED may still find them
+    -- Read once, unless a link was missing. Another corpse is another window, also when the first one never said that it closed.
+    local corpse = plain((GetLootSourceInfo(1)))
+    if window and window.open and not window.part and (not corpse or corpse == window.guid) then return end
+    window = { open = true, guid = corpse, key = keyOf(corpse) }
+    if run and not paused then take() end
+end
+
 local function onLoot(text)
     local link, count = Read.lootLine(text)
     if not link then return end
@@ -223,13 +229,19 @@ local function onLoot(text)
             return add(key, guid, item, n, old)
         end
     end
-    local rolled = count - claim(rolls, id, count, function() end)
-    local rest = run and claim(pending, id, count, received()) or count
+    local common = Read.common(link)
+    local function nothing() end
+    local rolled = count - claim(rolls, id, count, nothing)
+    local rest = run and claim(pending, id, count, paused and common and nothing or received()) or count
     -- Only what is rolled for, uncommon or better: cloth left on a corpse of that farm is not the cloth of the next one.
     while late[1] and GetTime() - late[1].t > ROLL_WAIT do table.remove(late, 1) end
     local own = math.min(rest, rolled) -- this farm saw a roll for it: not for an older one that waits for the same item
     rest = rest - own
-    for i = Read.common(link) and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
+    for i = common and 0 or #late, 1, -1 do rest = claim(late[i].pending, id, rest, received(late[i])) end
+    if paused then -- only a roll that the farm saw still gives it its item
+        if own > 0 and not common then received()("other", nil, own) end
+        return
+    end
     rest = rest + own
     if run and rest > 0 then early[#early + 1] = { at = received()("other", nil, rest), id = id, count = rest, t = GetTime() } end
 end
@@ -241,7 +253,7 @@ local function addCoin(copper, shared)
 end
 
 local function onMoneyLine(text)
-    if not run then return end
+    if not run or paused then return end
     local copper, hidden, shared = Read.moneyLine(text)
     if window and window.coin and not IsInGroup() then return end -- already read in the window
     if copper then return addCoin(copper, shared) end
@@ -260,7 +272,7 @@ local function onGold()
     if not now then return end
     local rise = gold and gold > 0 and now - gold or 0 -- 0 may only mean that the game was not ready
     gold = now
-    if not run or rise <= 0 then return end
+    if not run or paused or rise <= 0 then return end
     if hiddenAt and GetTime() - hiddenAt <= GOLD_WAIT then
         addCoin(rise)
         hiddenAt = nil
@@ -269,27 +281,20 @@ local function onGold()
     end
 end
 
-local boxed -- the last window was of a container, also when no farm follows it
--- For Recorder too: a window still open when a paused farm goes on sends no new event.
-function Loot.look()
-    readWindow()
-    if not (boxed and window and window.open) then return end
-    window.key = "bag"
-    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
-end
-
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_LOGIN() gold = plain(GetMoney()) end
 on.LOOT_READY = readWindow
 function on.LOOT_OPENED(_, fromItem)
-    boxed = plain(fromItem)
-    Loot.look()
+    readWindow()
+    if not (plain(fromItem) and window and window.open) then return end
+    window.key = "bag"
+    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
 end
 function on.LOOT_CLOSED() if window then window.open, window.closed = false, GetTime() end end
 function on.START_LOOT_ROLL(roll)
     local link, _, _, count = plain(GetLootRollItemLink(roll)), GetLootRollItemInfo(roll)
-    if run and link then rolls[#rolls + 1] = { id = Read.itemID(link), key = "other", t = GetTime(), window = {}, left = plain(count) or 1 } end
+    if run and not paused and link then rolls[#rolls + 1] = { id = Read.itemID(link), key = "other", t = GetTime(), window = {}, left = plain(count) or 1 } end
 end
 on.CHAT_MSG_LOOT = onLoot
 on.CHAT_MSG_MONEY = onMoneyLine
