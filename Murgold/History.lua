@@ -48,7 +48,7 @@ local function add(list, reason, copper) list[reason] = (list[reason] or 0) + co
 -- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: those whose gold is counted, the newest first }.
 -- open + earned - spent = close. Gold that still waits for its reason is not there yet.
 -- With all of them also people: by character { earned, spent: by reason, open, close: nil when its gold is not known, first: when its first session began,
--- ses: its newest one }; by: the same earned and spent in each bar, by character; movers: who made each point of the line.
+-- ses: its newest one }; by: the same earned and spent in each bar, by character; movers: who made each point of the line, and what this one had then { who, copper... }.
 function History.read(ses, span)
     local list, order, counted, current = {}, {}, {}, Purse.current()
     for _, of in ipairs(Sessions.list()) do if not ses or of == ses or ses.guid and of.guid == ses.guid then list[#list + 1] = of end end -- newest first
@@ -79,7 +79,7 @@ function History.read(ses, span)
         for _, of in ipairs(order) do
             if of.guid then
                 local one = people[of.guid] or { earned = {}, spent = {}, first = of.start }
-                people[of.guid], one.ses = one, of
+                people[of.guid], one.ses, one.first = one, of, math.min(one.first, of.start) -- the session in progress is last, whatever the clock said before
             end
         end
     end
@@ -116,7 +116,7 @@ function History.read(ses, span)
             out.open = out.open + change
             if people then people[who].open = copper end
         else
-            movers[#movers + 1] = who
+            movers[#movers + 1], movers[#movers + 2] = who, copper
             points[#points + 1], points[#points + 2] = math.max(math.min(at, now) - out.from, points[#points - 1] or 0), total
         end
     end

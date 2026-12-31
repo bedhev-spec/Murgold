@@ -46,9 +46,8 @@ local function split(of, span, text)
         earned, spent, parted = earned + ns.Purse.sum(one.earned), spent + ns.Purse.sum(one.spent), parted + 1
     end
     same(open, of.open or 0, text .. ": all at the start"); same(close, of.close or 0, text .. ": all now"); same(earned, ns.Purse.sum(of.earned)); same(spent, ns.Purse.sum(of.spent))
-    local total = open
-    for i = 1, #of.points / 2 do local who = of.movers[i]; held[who], total = held[who] + of.points[2 * i] - total, of.points[2 * i] end
-    same(#of.movers, #of.points / 2); for who, copper in pairs(held) do same(copper, of.people[who].close, text .. ": the line of " .. who) end
+    for i = 1, #of.points, 2 do held[of.movers[i]] = of.movers[i + 1]; local total = 0; for _, copper in pairs(held) do total = total + copper end; same(total, of.points[i + 1], text .. ": the line, point " .. i) end
+    same(#of.movers, #of.points); for who, copper in pairs(held) do same(copper, of.people[who].close, text .. ": the line of " .. who) end
     for i, bar in ipairs(of.bars) do
         local up, down = 0, 0; for _, by in pairs(bar.by or {}) do up, down = up + ns.Purse.sum(by.earned), down + ns.Purse.sum(by.spent) end
         same(up, bar.up, text .. ": bar " .. i); same(down, bar.down, text .. ": bar " .. i)
