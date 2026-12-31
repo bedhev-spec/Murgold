@@ -1,6 +1,6 @@
 -- The run in progress: start, stop, /reload, place, bosses, route, time per zone and group size. What it receives is in Loot.
 local _, ns = ...
-local Read, Run, Path, Loot, Used, Wear, Offers, Buffs = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Used, ns.Wear, ns.Offers, ns.Buffs
+local Read, Run, Path, Loot, Used, Wear, Offers, Buffs, Ending = ns.Read, ns.Run, ns.Path, ns.Loot, ns.Used, ns.Wear, ns.Offers, ns.Buffs, ns.Ending
 local plain, say, duration, named, L = Read.plain, ns.Text.say, ns.Text.duration, ns.Text.place, ns.L
 local Recorder = {}
 ns.Recorder = Recorder
@@ -54,6 +54,12 @@ local function settle(kind, place, instance)
     Run.changed(run) -- it may have loot already: the lists show where
 end
 
+-- Where the player is, for run.at. In the place of the farm it is the name that the farm has, also when the game hides it now.
+local function here(kind, place, instance)
+    if home(kind, place, instance) then place = run.place end
+    return Run.here(kind, place)
+end
+
 local screen -- where the last loading screen led, until its look
 local places, onPlace = 0, nil
 -- run.at is where the player is, for the farm. It changes when they arrive somewhere, and only then a question about the place is asked.
@@ -65,17 +71,18 @@ local function checkPlace()
     if Read.dungeon() == nil then return onPlace() end -- until the game tells the place
     if kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
     if not run.paused then
+        if run.auto and #run.ev == 0 and not home(kind, place, instance) then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
         if left and place == "" then return onPlace() end -- until the zone has its name
         if (left or #run.ev == 0) and place ~= "" then
             settle(kind, place, instance)
             left = nil
         end
     end
-    local at = Run.here(kind, place)
+    local at = here(kind, place, instance)
     if at == run.at then return end
     run.at = at
     -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
-    local ask = kind == "dungeon" and not MurgoldDB.quiet and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
+    local ask = kind == "dungeon" and not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and Read.alone()
     Offers.arrive(run, home(kind, place, instance), ask)
 end
 function onPlace()
@@ -115,7 +122,9 @@ local function onBoss(id, name)
     -- Where the player is, also in a farm of the open world; the farm's own dungeon for a ghost outside.
     local kind, place, instance = Read.place()
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then
-        if Offers.boss(run, instance or run.instance, id, plain(name)) and kind == "dungeon" then run.at = Run.here(kind, place) end -- this place has asked
+        local asks, final = Offers.boss(run, instance or run.instance, id, plain(name))
+        if asks and kind == "dungeon" then run.at = here(kind, place, instance) end -- this place has asked
+        if final then Ending.wait(id) end
     end
 end
 
@@ -158,7 +167,8 @@ local function appear(last)
     if run and fresh then
         status()
         local out = Read.place() ~= "dungeon"
-        if not run.paused and Offers.login(run, out) and out and plain(UnitIsDeadOrGhost("player")) == false then run.at = "world" end -- enough for the way out too
+        -- An offer that the bar does not show is no question: the one of the login takes its place, also inside.
+        if not run.paused and Offers.login(run, out or not Ending.asked(run)) and out and plain(UnitIsDeadOrGhost("player")) == false then run.at = "world" end -- enough for the way out too
     end
     if player then fresh = nil end
 end
@@ -169,6 +179,11 @@ local function walk()
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
     if run.paused then return end
+    local told, over = pcall(Ending.due, run)
+    if told and over then
+        pressed = GetTime() -- the player may press Stop at the same moment: that must not start a new farm
+        return Recorder.stop()
+    end
     Buffs.look(run)
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
@@ -202,6 +217,13 @@ function Recorder.start()
     Wear.reset(player)
     walk()
     say(L("farm started, %1.", named(place)))
+    return true
+end
+
+-- Without a click, at the entrance of a dungeon. The player may press Record at the same moment: that must not stop it.
+function Recorder.auto()
+    pressed = GetTime()
+    if Recorder.start() then run.auto = true end -- not a farm that only came back
 end
 
 function Recorder.stop()
@@ -212,7 +234,7 @@ function Recorder.stop()
     local done, paused = run, run.paused
     run, left, MurgoldDB.active[player] = nil, nil, nil
     done.stop = time()
-    done.offer, done.at, done.paused = nil, nil, nil
+    done.offer, done.at, done.paused, done.auto = nil, nil, nil, nil
     if #done.ev > 0 then
         local last = MurgoldDB.runs[#MurgoldDB.runs]
         done.id = (last and tonumber(last.id) or #MurgoldDB.runs) + 1
@@ -240,7 +262,7 @@ function Recorder.pause()
     if read then run.repair = run.repair + cost end
     mark()
     Buffs.pause(run)
-    run.paused, run.offer = true, nil
+    run.paused, run.offer, run.auto = true, nil, nil
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
 end
@@ -341,7 +363,11 @@ function on.PLAYER_LOGOUT()
     Buffs.look(run)
 end
 on.BOSS_KILL = onBoss
-function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
+function on.ENCOUNTER_END(id, name, _, _, success, units)
+    if plain(success) ~= 1 then return end
+    onBoss(id, name)
+    pcall(Ending.units, id, units)
+end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 

@@ -186,6 +186,9 @@ function Read.enchanter()
     return ok and known == true
 end
 
+-- In no group. A number that the game hides is not "alone".
+function Read.alone() return plain(GetNumGroupMembers()) == 0 end
+
 function Read.gamepad()
     local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
     return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad

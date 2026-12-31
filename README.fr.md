@@ -16,11 +16,11 @@ Un addon de prix peut ne connaître que les prix qu'il a vus : s'il n'en a aucun
 
 ## Enregistrer un farm
 
-1. Clique **Start farm** dans la fenêtre, fais Maj+clic sur le bouton de la minicarte, ou tape `/murgold rec`. La commande marche aussi dans une macro.
+1. Clique **Start farm** dans la fenêtre, fais Maj+clic sur le bouton de la minicarte, ou tape `/murgold rec`. La commande marche aussi dans une macro. Seul dans un donjon, tu n'as rien à faire : le farm démarre automatiquement quand tu entres.
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu, tes buffs, les consommables que tu utilises et tes morts.
 3. Clique **Stop farm**, ou refais le même raccourci.
 
-Pour faire une pause, clique le point rouge de la barre ou tape `/murgold pause` ; refais-le pour reprendre. Rien ne compte pendant une pause. Un farm de donjon ne reprend que dans son donjon. Toi seul mets fin à la pause. Si tu entres seul dans un donjon avec un farm d'un autre endroit, en pause ou non, Murgold propose de l'arrêter et d'enregistrer ce donjon.
+Pour faire une pause, clique le point rouge de la barre ou tape `/murgold pause` ; refais-le pour reprendre. Rien ne compte pendant une pause. Un farm de donjon ne reprend que dans son donjon, un farm en monde ouvert qu'en monde ouvert. Toi seul mets fin à la pause. Si tu entres seul dans un donjon avec un farm d'un autre endroit, en pause ou non, Murgold propose de l'arrêter et d'enregistrer ce donjon.
 
 Un panneau montre alors l'or aux prix de l'hôtel des ventes (aux prix du vendeur sans addon de prix), l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
 
@@ -63,7 +63,9 @@ Ouvre **Réglages** depuis la fenêtre ou depuis **Options → AddOns**. Les ré
 - **Prix de l'HV** choisit l'addon qui donne les prix. **Automatique** prend le premier qui a un prix pour ton butin, dans cet ordre : Auctionator, TSM, Auctioneer, Profiteer. Un addon qui a déjà donné des prix à un farm reste sa source tant qu'il est chargé, sauf si tu en choisis un autre. Un farm ne mélange jamais les prix de deux addons, et un farm terminé garde les siens. Si l'addon que tu as choisi n'est pas chargé, Murgold n'en prend pas un autre : il utilise les prix du vendeur. Cette page te dit quand cet addon manque.
 - **Comparer la vente et le désenchantement** ajoute l'onglet Désenchantement à chaque farm qui a des prix de l'hôtel des ventes. C'est allumé par défaut.
 - **Noter mes buffs et consommables pendant un farm** note tes buffs pour la page du farm et celle du donjon, et les consommables que tu utilises pour la page du farm. Éteint, Murgold ne note et n'affiche rien de tout cela. C'est allumé par défaut.
-- **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. C'est allumé par défaut.
+- **En solo, démarrer automatiquement en donjon** commence un farm quand tu entres dans un donjon sans groupe, une fois par visite. Si tu ressors sans aucun butin, ce farm est jeté. C'est allumé par défaut.
+- **En solo, arrêter une fois le boss final looté** termine automatiquement un farm de donjon, seulement quand tu es sans groupe, quelques secondes après la fermeture de la fenêtre de butin du boss final, hors combat. La barre ne demande alors plus rien au boss final. Si d'autres boss sont encore en vie, loote le boss final en dernier. Si tu laisses du butin dessus, le farm continue et Murgold demande quand tu sors du donjon. Le pic Rochenoire, Stratholme et Hache-tripes ont plusieurs parties, chacune avec son boss final : Murgold demande après chaque partie, et le farm s'arrête automatiquement une fois toutes les parties finies. En groupe, Murgold demande au boss final comme d'habitude. S'il ne connaît pas le boss final, il demande toujours après chaque boss. C'est éteint par défaut.
+- **Proposer un farm à l'entrée d'un donjon** demande s'il faut commencer un farm quand tu entres seul dans un donjon, une fois par visite. Ce réglage n'a d'effet que si le démarrage automatique est éteint. C'est allumé par défaut.
 - **Montrer une image sur les plantes et les minerais** affiche une image au-dessus de la plante ou du minerai près de toi. C'est éteint par défaut ; la FAQ explique l'effet sur la touche d'interaction du jeu.
 
 ## Captures d'écran

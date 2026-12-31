@@ -16,6 +16,7 @@ local pending, early = {}, {} -- items seen in a window and not received yet; li
 local counted, coinTaken = {}, {} -- when each corpse was counted as looted, and when its coin was taken
 local rolls = {} -- the rolls that the farm in progress saw, as in pending: nobody sees the window of a corpse that a groupmate opened. A lost one stays: the game does not tell
 local late = {} -- the farms that ended with items not received yet, the latest last: { t, run, pending, counted }. A roll that was open then still gives them its item
+local opened = {} -- the creatures whose corpse was opened since the last final boss died, by GUID
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
 local function read(item, farm) -- after an error the other items still get theirs
@@ -72,7 +73,7 @@ function Loot.follow(to, seconds)
     end
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, rolls, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, nil, nil
+    window, pending, early, rolls, opened, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, {}, nil, nil
     gold = plain(GetMoney())
 end
 -- During a pause the farm still waits for its items, but nothing else counts.
@@ -156,6 +157,7 @@ function take()
                 seen[guid] = true
                 local _, id = Read.source(guid)
                 if id then -- learned now, while the corpse is there
+                    opened[guid] = id
                     Read.npcName(id, guid)
                     Read.learnRare(id, guid)
                 end
@@ -181,7 +183,9 @@ function take()
     -- A corpse opened again shows what is left on it: that replaces what was expected from it.
     for i = #pending, 1, -1 do
         local wait = pending[i]
-        if now - wait.t > ROLL_WAIT or wait.guid and seen[wait.guid] then table.remove(pending, i) end
+        local again = wait.guid and seen[wait.guid]
+        if again or now - wait.t > ROLL_WAIT then table.remove(pending, i) end
+        if wait.guid and not again and now - wait.t > ROLL_WAIT then opened[wait.guid] = nil end -- it still has loot: for Ending it must be opened again
     end
     for _, wait in ipairs(fresh) do pending[#pending + 1] = wait end
     for _, line in ipairs(early) do
@@ -277,6 +281,16 @@ local function onGold()
     else
         gain = { amount = rise, t = GetTime() }
     end
+end
+
+-- For Ending.
+function Loot.forget() opened = {} end
+function Loot.opened() return opened end
+-- No window for this many seconds, and nothing left on this corpse.
+function Loot.over(guid, seconds)
+    if not window or window.open or GetTime() - window.closed < seconds then return false end
+    for _, wait in ipairs(pending) do if wait.guid == guid then return false end end
+    return true
 end
 
 local events = CreateFrame("Frame")

@@ -3,21 +3,37 @@ local _, ns = ...
 local Offers = {}
 ns.Offers = Offers
 
--- Encounter ids of the last boss, by instance id. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
+-- Encounter ids of the last boss, by instance id, one for each part of a dungeon that has several. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
+-- Ids: the client's own tables Map and DungeonEncounter, build 1.60.1.71619. The same boss can have other ids there, of other versions of the game: a wrong one here gives no offer at all.
 local LAST = {
     [33] = { [2755] = true }, -- Shadowfang Keep, Arugal
+    [34] = { [2760] = true }, -- The Stockade, Bazil Thredd
     [36] = { [2747] = true }, -- The Deadmines, VanCleef
+    [43] = { [592] = true }, -- Wailing Caverns, Mutanus
     [47] = { [2778] = true }, -- Razorfen Kraul, Charlga
     [48] = { [2910] = true }, -- Blackfathom Deeps, Aku'mai
     [70] = { [554] = true }, -- Uldaman, Archaedas
+    [90] = { [2772] = true }, -- Gnomeregan, Thermaplugg
     [109] = { [3584] = true }, -- Sunken Temple, Eranikus
     [129] = { [2785] = true }, -- Razorfen Downs, Amnennar
     [189] = { [2779] = true, [447] = true, [448] = true, [450] = true }, -- Scarlet Monastery, one for each wing
     [209] = { [600] = true }, -- Zul'Farrak, Ukorz
+    [229] = { [275] = true, [3069] = true }, -- Blackrock Spire, Wyrmthalak below and Drakkisath above
+    [230] = { [2790] = true }, -- Blackrock Depths, Emperor Thaurissan
+    [289] = { [2801] = true }, -- Scholomance, Gandling
+    [329] = { [478] = true, [484] = true }, -- Stratholme, Balnazzar on the living side and Baron Rivendare on the undead one
+    [349] = { [429] = true }, -- Maraudon, Princess Theradras
     [389] = { [2735] = true }, -- Ragefire Chasm, Bazzalan
+    [429] = { [346] = true, [361] = true, [368] = true }, -- Dire Maul, Alzzin in the east, Tortheldrin in the west, King Gordok in the north
     [2959] = { [3303] = true }, -- City of Dalaran, Shade of the Archmage
-    [2994] = { [3409] = true, [3415] = true }, -- Alcaz Prison, Zarla Ober and Blazeroar, or The Questioner
+    [2970] = { [3479] = true }, -- The Drowned City, Min'loth
+    [2974] = { [3334] = true }, -- Blackmaw Hold, Varrox Bleakhoof
+    [2994] = { [3409] = true }, -- Alcaz Prison, Zarla Ober and Blazeroar. The Questioner may die before or after
+    [2998] = { [3482] = true }, -- Excavation Site: Wetlands, Relic Guardian
+    [2999] = { [3354] = true }, -- Ruins of Lordaeron, Rath'mael
+    [3001] = { [3502] = true }, -- The Shaper's Terrace, Nanaya
     [3039] = { [3451] = true }, -- Krol'dok Stronghold, Mugg
+    [3065] = { [3496] = true }, -- The Hall of Thanes, Durgen Dirgehammer
 }
 
 -- Dungeons whose wings share one name: the last boss tells the wing.
@@ -61,15 +77,33 @@ function Offers.elsewhere(run, dungeon) run.offer = dungeon and ENTER or AWAY en
 -- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
 function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
 
--- instance: the dungeon where the boss died, nil when the game hides it. True when it asks.
+-- Dungeons where the player can go on from one last boss to the next, unlike the wings above, that have a door each.
+local SIDES = { [229] = true, [329] = true, [429] = true }
+
+-- Is no last boss left in the dungeon of the farm? False for a farm of the open world, and when the game hid which dungeon it is.
+function Offers.whole(run)
+    if not SIDES[run.instance or 0] then return run.instance ~= nil end
+    local dead = {}
+    for _, boss in ipairs(run.boss) do dead[boss.id or 0] = true end
+    for id in pairs(LAST[run.instance]) do if not dead[id] then return false end end
+    return true
+end
+
+-- The name of the final boss in its offer, nil for another offer.
+function Offers.final(offer)
+    local name, rest = (offer or ""):match("^|cffffd100(.-)|r(.*)$")
+    return rest == FINAL and name or nil
+end
+
+-- instance: the dungeon where the boss died, nil when the game hides it. Does it ask, and is the boss a final one?
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]
     if last and not last[id] then return end
     run.offer = "|cffffd100" .. (name or BOSS) .. "|r" .. (last and FINAL or MAYBE)
-    return true
+    return true, last ~= nil
 end
 
--- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out). True when it asks.
+-- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon, or when the bar does not show it (out). True when it asks.
 function Offers.login(run, out)
     if not out and run.offer then return end
     run.offer = STILL

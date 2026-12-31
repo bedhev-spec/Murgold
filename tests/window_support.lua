@@ -101,7 +101,7 @@ local function load_(login)
     for _, name in ipairs({ -- by area, as in the TOC
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices",
         "Offers", "Run", "Path",
-        "Wear", "Buffs", "Loot", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
+        "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
         "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
@@ -115,6 +115,7 @@ local function load_(login)
     C.fire("ADDON_LOADED", "Murgold")
     if not world.first and world.me then MurgoldDB.welcomed[world.me] = true end -- the specs begin after the welcome; welcome_spec looks at it
     if not world.presents then MurgoldDB.pauseSeen = true end -- nor the pause; pause_demo_spec looks at that
+    if not world.auto then MurgoldDB.noAutoStart = true end -- nor does a farm start by itself; auto_spec looks at that
     if not world.unseen then MurgoldDB.miniSeen = true end -- nor is the widget new to them; intro_spec looks at that
     C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end

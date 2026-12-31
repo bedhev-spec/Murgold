@@ -16,11 +16,11 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 
 ## Record a farm
 
-1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro.
+1. Click **Start farm** in the window, Shift+click the minimap button, or type `/murgold rec`. The command also works in a macro. Alone in a dungeon, you do not have to: the farm starts by itself when you enter.
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs, the consumables you use and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
-To take a break, click the red dot of the bar or type `/murgold pause`; do it again to go on. Nothing counts during a pause. A dungeon farm only goes on in its dungeon. Only you end a pause. If you enter a dungeon alone with a farm from another place, paused or not, Murgold offers to stop it and record that dungeon.
+To take a break, click the red dot of the bar or type `/murgold pause`; do it again to go on. Nothing counts during a pause. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world. Only you end a pause. If you enter a dungeon alone with a farm from another place, paused or not, Murgold offers to stop it and record that dungeon.
 
 A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
@@ -63,7 +63,9 @@ Open **Settings** from the window or from **Options → AddOns**. The settings a
 - **Auction prices** chooses the addon that tells the prices. **Automatic** takes the first one that has a price for your loot, in this order: Auctionator, TSM, Auctioneer, Profiteer. An addon that already gave prices to a farm stays its source while it is loaded, unless you choose another one. A farm never mixes the prices of two addons, and a finished farm keeps its own. If the addon you chose is not loaded, Murgold does not take another one: it uses vendor prices. This page tells you when that addon is missing.
 - **Compare selling and disenchanting** adds the Disenchanting tab to each farm that has auction prices. It is on by default.
 - **Note my buffs and consumables during a farm** notes your buffs for the page of the farm and the page of the dungeon, and the consumables you use for the page of the farm. Off, Murgold notes none and shows none. It is on by default.
-- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It is on by default.
+- **Start a dungeon farm automatically when solo** starts a farm when you enter a dungeon without a group, once per visit. If you leave without any loot, that farm is thrown away. It is on by default.
+- **When solo, stop once the final boss is looted** ends a dungeon farm by itself, only while you are in no group, a few seconds after you close the loot window of the final boss, out of combat. The bar then no longer asks at the final boss. If other bosses are still alive, loot the final one last. If you leave loot on it, the farm goes on and Murgold asks when you leave the dungeon. Blackrock Spire, Stratholme and Dire Maul have several sides, each with its own final boss: Murgold asks after each side, and the farm stops by itself once all of them are done. In a group, Murgold asks at the final boss as usual. If it does not know the final boss, it still asks after each boss. It is off by default.
+- **Offer to start a farm at a dungeon entrance** asks whether to start a farm when you enter a dungeon alone, once per visit. It only has an effect while the automatic start is off. It is on by default.
 - **Show a picture over herbs and ore** shows a picture over the herb or ore near you. It is off by default; the FAQ explains what it does to the game's interact key.
 
 ## Screenshots
