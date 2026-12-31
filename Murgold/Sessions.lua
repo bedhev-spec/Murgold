@@ -49,6 +49,8 @@ function Sessions.farming(active, seconds)
     for _, run in ipairs(farms) do gold, all = gold + Run.totals(run)[kind], all + (run == active and seconds or run.seconds) end
     return #farms, gold, all
 end
+-- One of a damaged save is left out: it must not take the others away.
+local function sound(run) return type(run.seconds) == "number" and pcall(Run.totals, run) end
 -- Those farms, the oldest first and the active one last.
 function Sessions.farmed(active)
     local session, runs, kind = Purse.current(), MurgoldDB.runs, Sources.kind()
@@ -57,7 +59,7 @@ function Sessions.farmed(active)
     for i = #runs, 1, -1 do
         local run = runs[i]
         if run.stop <= since then break end
-        if run.guid == guid and Run.told(run, kind) then table.insert(list, 1, run) end
+        if run.guid == guid and Run.told(run, kind) and sound(run) then table.insert(list, 1, run) end
     end
     return list
 end

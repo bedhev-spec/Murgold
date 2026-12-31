@@ -22,11 +22,12 @@ function BarGraph.draw(panel, run, seconds, whole)
     local sum, priced = Run.totals(run), Farms.priced(run) -- another table after each change
     local session = whole and (Purse.current() or true) -- false: this farm alone; true: the session is not known yet
     local same = run == panel.run and priced == panel.priced and session == panel.session and (not whole or Run.past == panel.past)
-    if not same then
+    -- In a pause the seconds stand still, but an item may still arrive. 350: a pixel of the graph
+    if same and seconds < panel.at + (sum ~= panel.sum and (run.paused and 0 or SOON) or math.max(EVERY, panel.at / 350)) then return end
+    if not same or whole and not panel.before then -- after an error it is tried again; until then this farm alone
         panel.session, panel.past, panel.before = session, Run.past, nil
-        if whole then Skin.try(function() panel.before = Graph.before(Sessions.farmed(run)) end) end -- a damaged farm: this one alone, as on the bar
+        if whole then Skin.try(function() panel.before = Graph.before(Sessions.farmed(run)) end) end
     end
-    if same and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph
     panel.run, panel.sum, panel.priced, panel.at = run, sum, priced, seconds
     panel.canvas:draw(function(c)
         c:text(panel.before and L("Gold of your farms since login") or L("Gold during the farm"), 12, 15, 12, "muted")

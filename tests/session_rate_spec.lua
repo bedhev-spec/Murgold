@@ -37,8 +37,11 @@ lit(true); C.move(1, 1); lit(false); assert(not tooltip()); same(sign.coord[1], 
 local name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7); C.click(mark[1] + 8, mark[2] + 8); both("on the sign"); C.click(C.box(sign)[1] + 8, mark[2] + 8); farm2("again")
 -- A drag moves the bar and changes nothing, nor does the right button
 swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); swap.scripts.OnDragStop(swap); swap.scripts.OnMouseUp(swap, "LeftButton"); C.layout(); farm2("a drag"); swap.scripts.OnMouseDown(swap, "RightButton"); swap.scripts.OnMouseUp(swap, "RightButton"); farm2("the right button")
+-- Nor a right click in the middle of a drag, nor a press that ends beside the name. The next click works
+swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); swap.scripts.OnMouseDown(swap, "RightButton"); swap.scripts.OnMouseUp(swap, "RightButton"); swap.scripts.OnMouseUp(swap, "LeftButton"); swap.scripts.OnDragStop(swap); C.layout(); farm2("a right click in a drag")
+swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnMouseUp(swap, "LeftButton", false); farm2("let go beside it"); press("Tanaris"); both("the next click"); press("Session"); farm2("and back")
 -- A long name is cut before the sign, and the sign before the time
-local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60); MurgoldDB.barSession = true; ns.Bar.refresh(); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after Session"); MurgoldDB.barSession, run.place = nil, "Tanaris"; ns.Bar.refresh()
+local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60); local x, y = mark[1] + 12, mark[2] + 8; C.click(x, y); assert(has("Session")); C.click(x, y); assert(not has("Session"), "a second click in the same place, where Session does not reach"); MurgoldDB.barSession = true; ns.Bar.refresh(); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after Session"); MurgoldDB.barSession, run.place = nil, "Tanaris"; ns.Bar.refresh()
 -- In a pause too: the farm is still paused
 ns.Recorder.flip(); ns.Bar.refresh(); press("Tanaris"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("Session"); assert(has("Tanaris") and has("En pause")); press("Tanaris"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
 -- The seconds of the farm in progress are those that are given: what it holds is a little older
@@ -55,7 +58,7 @@ local shop = Auctionator; Auctionator = nil; C.wait(1); assert(has("2 farms"), "
 Auctionator = shop; C.wait(10); says("2 farms", "env. 34g .*"); assert(tooltip():find("^Or par heure, aux prix HV | "), "with the mouse still there"); C.move(1, 1); C.wait(10); assert(has("2 farms") and not GameTooltip.shown, "no tooltip comes back")
 
 -- It stops at the first farm of before the login
-local asked, totals = 0, ns.Run.totals; ns.Run.totals = function(run) asked = asked + 1; assert(run ~= MurgoldDB.runs[1] and run ~= MurgoldDB.runs[2]); return totals(run) end; C.wait(10); assert(asked > 0); ns.Run.totals = totals
+local asked, totals = 0, ns.Run.totals; local older; ns.Run.totals = function(run) asked, older = asked + 1, older or run == MurgoldDB.runs[1] or run == MurgoldDB.runs[2]; return totals(run) end; C.wait(10); assert(asked > 0 and not older); ns.Run.totals = totals
 local old = MurgoldDB.runs[1]; local ended = old.stop; old.stop = time(); C.wait(10); assert(has("2 farms"), "the ones before it are not looked at"); old.stop = ended
 
 -- A /reload goes on with the session, and with what the player chose to see
@@ -86,5 +89,26 @@ C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Recorder.cur
 MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Tanaris"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); swap = press("Tanaris"); same(MurgoldDB.barSession, true); bar, sign = swap.parent, swap.kids[1]; lit(true); toggle(); lit(false)
 -- A farm deleted while another one is paused leaves the session at once
 MurgoldDB = nil; login(true); MurgoldDB.barSession = true; toggle(); loot(30000); last(600); toggle(); toggle(); loot(10000); ns.Recorder.flip(); C.wait(1); assert(has("2 farms") and has("4g 00s")); ns.Farms.delete(MurgoldDB.runs[1]); C.wait(1); assert(ns.Recorder.current().paused and has("1 farm") and has("1g 00s") and not has("2 farms"))
+
+
+-- An item that arrives in a pause: the tooltip follows
+MurgoldDB = nil; login(true); toggle(); loot(30000); last(600); ns.Recorder.flip(); C.wait(1); press("Tanaris"); press("Session"); assert(tooltip():find("Ce farm = 18g 00s", 1, true), tooltip()); loot(30000); assert(tooltip():find("Ce farm = 36g 00s", 1, true), tooltip()); C.move(1, 1); ns.Recorder.flip()
+-- A damaged farm of this session is left out, and the session can still be shown
+toggle(); toggle(); loot(10000); toggle(); toggle(); loot(20000); C.wait(10); press("Tanaris"); assert(has("Session") and has("3 farms") and has("9g 00s")); C.reported = {}
+MurgoldDB.runs[1].ev = nil; ns.Run.changed(MurgoldDB.runs[1]); C.wait(1); assert(has("2 farms") and has("3g 00s")); MurgoldDB.runs[2].seconds = nil; ns.Run.changed(MurgoldDB.runs[2]); C.wait(1); assert(has("1 farm") and has("2g 00s")); press("Session"); assert(has("Farm 1")); same(#C.reported, 0)
+-- The switch cannot be made: the bar is whole without it and about the farm, also when the session was chosen, and at the next farm. Told once
+for _, one in ipairs({ { ns = "Slot", "click" }, { "CreateFrame" } }) do
+    MurgoldDB = nil; login(true); C.wait(5); MurgoldDB.barSession, MurgoldDB.graph = true, true; local home = one.ns and ns[one.ns] or _G; local was = home[one[1]]; C.reported = {}
+    local failed; home[one[1]] = function(kind, name, parent, template) if one.ns or not failed and parent and parent.about and parent.halted and not template then failed = true; error("broken") end return was(kind, name, parent, template) end
+    for farm = 1, 2 do
+        toggle(); loot(10000); ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1)
+        assert(has("Stop") and has("Tanaris") and has("Farm " .. farm) and has("env%. .* / h") and has("Fini ?") and has("Or au cours du farm") and not has("Session"), one[1]); same(#C.reported, 1, one[1])
+        ns.Recorder.current().place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); C.layout(); local wide = C.box(select(3, C.find("Les Maleterres.*"))); assert(wide[1] + wide[3] + 12 <= C.box(select(3, C.find("Stop")).parent.parent.time)[1] + .01, "cut without the sign")
+        C.press("Stop"); same(ns.Recorder.current(), nil); C.wait(1)
+    end
+    home[one[1]] = was
+end
+-- A width that cannot be read: the numbers and the question are there
+MurgoldDB = nil; login(true); toggle(); loot(10000); bar = select(3, C.find("Stop")).parent.parent; bar.place.GetStringWidth = function() error("hidden") end; ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1); assert(has("Farm 1") and has("env%. .* / h") and has("Fini ?")); press("Tanaris"); assert(has("Session")); bar.place.GetStringWidth = nil
 
 print("ok")

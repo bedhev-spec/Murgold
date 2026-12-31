@@ -85,11 +85,14 @@ C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(reads, 0); same(pai
 ns.Recorder.flip(); C.wait(1); ns.Farms.delete(MurgoldDB.runs[1]); C.wait(1); same(reads, 1); assert(has(ALL) and has("Farm 1") and not has("Farm 2")); same(over(1):match("^[^|]+"), "Farm 1 = Durotar "); C.move(1, 1); ns.Recorder.flip(); C.wait(1)
 -- Many: a number where the word has no room, nothing where neither has
 rec(); for i = 1, 30 do local one = T.farm(i, "Tanaris", "world", 0, i == 30 and 6000 or 300); one.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = one end; ns.Run.changed({}); rec(); C.wait(1); assert(has(ALL) and has("Farm 31") and not has("Farm 5") and not has("5"))
--- A damaged one: this farm alone, told once, and the question below the bar is there
-MurgoldDB.runs[2].ev = nil; ns.Run.changed({}); C.reported = {}; ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has(TITLE) and not has(ALL) and has("Fini ?") and has("Continuer")); same(#C.reported, 1); ns.Graph.before, ns.Graph.farms = before, farms
+-- A damaged one is left out. The rest cannot be read: this farm alone, and the question below the bar is there. It comes back by itself
+MurgoldDB.runs[2].ev = nil; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; C.wait(1); assert(has(ALL)); same(#C.reported, 0)
+ns.Graph.before = function() error("broken") end; ns.Run.changed({}); ns.Recorder.current().offer = "Fini ?"; C.wait(1); assert(has(TITLE) and not has(ALL) and has("Session") and has("Fini ?") and has("Continuer")); same(#C.reported, 1, "not at every look"); ns.Graph.before = before; C.wait(6); assert(has(ALL) and not has(TITLE))
+-- An item that arrives in a pause is drawn at once, and only once
+ns.Recorder.current().offer = nil; coin(10000); C.wait(3); ns.Recorder.flip(); C.wait(1); paints = 0; coin(20000); C.wait(.5); same(paints, 1); local top = select(3, C.find("Session")).parent; assert(over(1):find("HV = " .. C.plain(top.gold.text), 1, true), tooltip()); C.move(1, 1); C.wait(5); same(paints, 1); ns.Recorder.flip(); ns.Graph.farms = farms
 
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
-ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
+ns.BarGraph.draw = function() error("broken") end; C.reported = {}; SlashCmdList.MURGOLD("rec"); ns.Recorder.current().offer = "Fini ?"; C.wait(1); assert(#C.reported > 0, "the game is told"); assert(has("Stop") and has("Farm %d+") and has(".* / h") and has("Fini ?") and has("Continuer")); C.press("Stop"); same(ns.Recorder.current(), nil)
 
 print("ok")
