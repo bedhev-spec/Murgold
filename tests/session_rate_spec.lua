@@ -29,9 +29,9 @@ local function both(why) assert(has("Session") and has("2 farms") and has("20:00
 press("2 farms"); farm2("a click"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s", "la session")); press("Farm 2"); both("a second one"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s")); press("20:00"); farm2("on the time"); press("Tanaris"); both("on the name")
 -- A drag moves the bar and changes nothing, nor does the right button
 local frame = press("2 farms"); farm2("before the drag"); frame.scripts.OnMouseDown(frame, "LeftButton"); frame.scripts.OnDragStart(frame); frame.scripts.OnDragStop(frame); frame.scripts.OnMouseUp(frame, "LeftButton"); C.layout(); farm2("a drag"); frame.scripts.OnMouseDown(frame, "RightButton"); frame.scripts.OnMouseUp(frame, "RightButton"); farm2("the right button")
--- The name lights up under the mouse only, also when the bar leaves with the mouse on it
-local function lit() local tint, on = select(3, C.find("Tanaris")).tint, ns.Skin.color.text; return tint[1] == on[1] and tint[3] == on[3] end
-if ns.Skin.color.text[3] ~= ns.Skin.color.title[3] then C.move(1, 1); assert(not lit()); local b = T.at("Farm 2"); C.move(b[1] + 3, b[2] + 3); assert(lit()); C.move(1, 1); assert(not lit()) end
+-- A soft light under the mouse says that the text can be clicked: not over a button, and not when the bar left with the mouse on it
+local function lit(text) local b = T.at(text); C.move(b[1] + 3, b[2] + 3); return frame.light:IsVisible() end
+C.move(1, 1); assert(not frame.light:IsVisible()); assert(lit("Farm 2") and lit("Tanaris") and lit("10:00") and lit("env%. 36g 00s / h")); assert(not lit("Stop")); assert(lit("Farm 2")); C.move(1, 1); assert(not frame.light:IsVisible())
 -- In a pause too: the farm is still paused
 ns.Recorder.flip(); ns.Bar.refresh(); press("Farm 2"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("2 farms"); assert(has("Tanaris") and has("En pause")); press("Farm 2"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
 -- A price that changes in a finished farm counts at the next look
@@ -71,6 +71,6 @@ toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall
 -- And the line is back as soon as it works again
 C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has("Fini %?") and has("Continuer"), "the offer comes all the same"); ns.Sessions.farming = function() return 7, 0, 0 end; C.wait(1); assert(has("Session") and has("7 farms"))
 -- Never chosen: the farm. The second click of a double click that started it changes nothing
-MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Farm 1"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); press("Farm 1"); same(MurgoldDB.barSession, true)
+MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Farm 1"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); press("Farm 1"); same(MurgoldDB.barSession, true); frame = C.over; assert(frame.light:IsVisible()); toggle(); assert(not frame.light:IsShown(), "gone with the bar")
 
 print("ok")

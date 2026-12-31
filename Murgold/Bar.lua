@@ -32,8 +32,29 @@ local function build()
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
     Slot.hold(bar, "TOPLEFT")
+    -- A click on the text shows the session, or the farm again. A soft light tells it, on while the mouse is there: over the armor too, so not the highlight layer of the bar.
+    local light = CreateFrame("Frame", nil, bar)
+    light:SetPoint("TOPLEFT", 33, -3)
+    light:SetPoint("BOTTOMRIGHT", -104, 3)
+    light:Hide()
+    bar.light = light
+    Skin.try(function()
+        local c = Skin.color.text
+        local dim, lit = CreateColor(c[1], c[2], c[3], 0), CreateColor(c[1], c[2], c[3], .14)
+        for _, half in ipairs({ { "TOPLEFT", "BOTTOMRIGHT", dim, lit }, { "TOPRIGHT", "BOTTOMLEFT", lit, dim } }) do
+            local glow = light:CreateTexture(nil, "ARTWORK")
+            glow:SetColorTexture(1, 1, 1)
+            glow:SetPoint(half[1])
+            glow:SetPoint(half[2], light, "BOTTOM")
+            glow:SetGradient("HORIZONTAL", half[3], half[4])
+        end
+    end)
     local flip = acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end)
-    Slot.click(bar, flip)
+    local function clickable(part)
+        Slot.click(part, flip)
+        for on, shown in pairs({ OnEnter = true, OnLeave = false, OnHide = false }) do part:HookScript(on, function() light:SetShown(shown) end) end
+    end
+    clickable(bar)
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
@@ -75,9 +96,6 @@ local function build()
     bar.place:SetPoint("LEFT", 41, 8)
     bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
-    for on, tint in pairs({ OnEnter = "text", OnLeave = "title", OnHide = "title" }) do
-        bar:HookScript(on, function() bar.place:SetTextColor(unpack(Skin.color[tint])) end)
-    end
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
     bar.rate = Skin.number(bar, 12, "muted")
@@ -116,7 +134,7 @@ local function build()
     -- Last: an error here must not keep the parts above away.
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
-    Slot.click(bar.armor, flip)
+    clickable(bar.armor)
 end
 
 -- The question of a farm, under the name and the picture of its place, or of the dungeon that can be recorded. Returns the height it takes.
