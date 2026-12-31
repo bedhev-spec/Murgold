@@ -22,6 +22,15 @@ coin(); C.wait(60); macro(); same(run(), nil); same(#MurgoldDB.runs, 1); same(Mu
 -- Stopped by hand: not again in this visit, but at the next one
 C.wait(30); screen(); C.wait(5); same(run(), nil, "the next floor"); out(); C.wait(3); into(); C.wait(3); assert(run(), "next visit")
 
+-- Nor when it is stopped just after a loading screen, or when the game hides the place, the number or the name of the dungeon for a moment
+for _, paused in ipairs({ true, false }) do fresh(); macro(); C.wait(2); coin(); if paused then SlashCmdList.MURGOLD("pause"); C.wait(2) end; into(); C.wait(1); macro(); same(run(), nil); C.wait(9); same(run(), nil, "stopped at the door"); same(#MurgoldDB.runs, 1); out(); C.wait(3); into(); C.wait(3); assert(run(), "the next visit") end
+do
+    local real, veil = IsInInstance, {}; C.hidden[veil] = true
+    fresh(); into(); C.wait(3); coin(); C.wait(2); macro(); same(run(), nil); IsInInstance = function() return veil end; screen(); C.wait(5); IsInInstance = real; screen(); C.wait(5); same(run(), nil, "a hidden place")
+    for _, what in ipairs({ 209, "Zul'Farrak" }) do C.hidden[what] = true; screen(); C.wait(5); C.hidden[what] = nil; screen(); C.wait(5); same(run(), nil, "hidden: " .. what) end
+    out(); C.wait(3); into(); C.wait(3); assert(run(), "the next visit")
+end
+
 -- Off: the question of before, or nothing when it is off too
 fresh(); MurgoldDB.noAutoStart = true; into(); C.wait(3); assert(has(QUESTION) and not run())
 fresh(); MurgoldDB.noAutoStart, MurgoldDB.quiet = true, true; into(); C.wait(3); assert(not has(QUESTION) and not run())

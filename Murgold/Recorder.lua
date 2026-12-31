@@ -54,6 +54,12 @@ local function settle(kind, place, instance)
     Run.changed(run) -- it may have loot already: the lists show where
 end
 
+-- Where the player is, for run.at. In the place of the farm it is the name that the farm has, also when the game hides it now.
+local function here(kind, place, instance)
+    if home(kind, place, instance) then place = run.place end
+    return Run.here(kind, place)
+end
+
 local screen -- where the last loading screen led, until its look
 local places, onPlace = 0, nil
 -- run.at is where the player is, for the farm. It changes when they arrive somewhere, and only then a question about the place is asked.
@@ -73,7 +79,7 @@ local function checkPlace()
             left = nil
         end
     end
-    local at = Run.here(kind, place)
+    local at = here(kind, place, instance)
     if at == run.at then return end
     run.at = at
     -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
@@ -118,7 +124,7 @@ local function onBoss(id, name)
     local kind, place, instance = Read.place()
     if kind == "dungeon" or run.kind == "dungeon" and plain(UnitIsDeadOrGhost("player")) then
         local asks, final = Offers.boss(run, instance or run.instance, id, plain(name))
-        if asks and kind == "dungeon" then run.at = Run.here(kind, place) end -- this place has asked
+        if asks and kind == "dungeon" then run.at = here(kind, place, instance) end -- this place has asked
         if final then Ending.wait(id) end
     end
 end

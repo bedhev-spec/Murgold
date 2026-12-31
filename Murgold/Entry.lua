@@ -11,7 +11,7 @@ local WIDTH, EDGE = 340, 18
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel
-local inside -- the dungeon the player is in, or ran out of as a ghost: asked once for each visit
+local inside -- the dungeon the player is in, or ran out of as a ghost: { place, instance }. Asked once for each visit
 local screens = 0
 local pending -- where the last loading screen led, until its look
 
@@ -51,18 +51,18 @@ local function ask(place, instance)
     panel:Show()
 end
 
--- silent: a login or a /reload in the dungeon is not an entrance.
-local function look(silent)
+-- silent: a login or a /reload in the dungeon is not an entrance. had: a farm was in progress at the loading screen.
+local function look(silent, had)
     local kind, place, instance = Read.place()
     if kind ~= "dungeon" then
-        if plain(UnitIsDeadOrGhost("player")) == false then inside = nil end
+        if Read.dungeon() == false and plain(UnitIsDeadOrGhost("player")) == false then inside = nil end
         return
     end
-    local here = instance or place
-    if here == inside then return end
-    inside = here
+    local ids = inside and instance and inside.instance -- the game may hide the id for a moment: then the name tells
+    if ids and instance == ids or inside and not ids and place == inside.place then return end
+    inside = { place = place, instance = instance }
     if silent then return end
-    if wanted() then ask(place, instance) elseif not MurgoldDB.noAutoStart and alone() then Recorder.auto() end
+    if wanted() then ask(place, instance) elseif not MurgoldDB.noAutoStart and not had and alone() then Recorder.auto() end -- had: the player just stopped it
 end
 
 local events = CreateFrame("Frame")
@@ -74,10 +74,10 @@ events:SetScript("OnEvent", function(_, _, login, reload)
     local kind = Read.place()
     if pending == "world" and kind == "dungeon" then inside = nil end -- out and in again before the look: too quick for a ghost
     pending, screens = kind, screens + 1
-    local mine = screens
+    local mine, had = screens, Recorder.current() ~= nil
     C_Timer.After(WAIT, function()
         if mine ~= screens then return end -- another loading screen came: its own look decides
-        look(quiet)
+        look(quiet, had)
         quiet, pending = false, nil
     end)
 end)

@@ -84,7 +84,7 @@ local SIDES = { [229] = true, [329] = true, [429] = true }
 function Offers.whole(run)
     if not SIDES[run.instance or 0] then return run.instance ~= nil end
     local dead = {}
-    for _, boss in ipairs(run.boss) do dead[boss.id] = true end
+    for _, boss in ipairs(run.boss) do dead[boss.id or 0] = true end
     for id in pairs(LAST[run.instance]) do if not dead[id] then return false end end
     return true
 end
