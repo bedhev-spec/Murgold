@@ -509,7 +509,7 @@ end
 same(opened("rare", true), true); same(opened("rareelite", nil, true), true); same(opened("elite", true, true), nil); same(opened("rare"), nil); same(opened("rare", corpse(778, 1)), nil, "the target is another creature"); hidden.rare = true; same(opened("rare", true), nil, "hidden"); hidden.rare = nil
 MurgoldDB.rare[777] = true; load_(false); same(MurgoldDB.rare[777], true, "kept")
 
--- A pause: loot of another corpse does not count, one of the farm that is still rolled for does. A window opened meanwhile counts only when it is opened again after it
+-- A pause: loot of another corpse does not count, one of the farm that is still rolled for does. A window opened meanwhile counts when it is still open after it, or opened again
 if active() then rec() end; world.kind, world.name, world.id, world.zone, world.map = "party", "Zul'Farrak", 209, "Tanaris", 219; rec(); local farmed = active(); now = now + 60
 local function pause() now = now + 5; SlashCmdList.MURGOLD("pause") end
 local e, f = corpse(901, 1), corpse(902, 1)
@@ -517,6 +517,7 @@ open({ { coin = "5 Cuivre", from = { e, 5 } }, { id = 300, count = 1, from = { e
 got(4306, 2); same(goldOf(901), 5, "cloth is not rolled for, as after Stop"); got(300); same(goldOf(901), 5 + 14200, "a roll that was open"); got(100); coin("Vous ramassez 1 Or"); same(goldOf("other"), 0, "another corpse")
 local before = #farmed.ev; assert(before > 0)
 slots = { { coin = "7 Cuivre", from = { f, 7 } }, { id = 4306, count = 1, from = { f, 1 } } }; local shown = slots; open(shown); got(100); close(); assert(farmed.paused, "a loot window"); same(#farmed.ev, before); pause(); same(farmed.paused, nil); open(shown); got(4306); close(); same(goldOf(902), 7 + 150, "opened again after the pause")
+pause(); local g = corpse(903, 1); open({ { id = 300, count = 1, from = { g, 1 } } }); pause(); same(farmed.paused, nil); got(300); close(); same(goldOf(903), 14200, "still open after the pause"); same(select(2, source(farmed, 903)).looted, 1); same(goldOf("other"), 0)
 open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5 + 14200, "its coin was taken before the pause"); same(select(2, source(farmed, 901)).looted, 1, "one corpse"); rec(); same(last(), farmed)
 rec(); open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5, "the next farm begins at zero"); rec()
 rec(); open({ { id = 300, count = 1, from = { f, 1 } } }); close(); pause(); got(300); same(goldOf(902), 14200, "a roll before any other loot"); rec()

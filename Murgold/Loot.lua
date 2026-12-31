@@ -264,6 +264,9 @@ local function onGold()
     end
 end
 
+-- For Recorder: a window still open when a paused farm goes on sends no new event.
+Loot.look = readWindow
+
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_LOGIN() gold = plain(GetMoney()) end

@@ -135,7 +135,7 @@ end
 
 -- Nothing keeps a pause from ending, nor the farm of the dungeon from starting: each answer that the game or an addon refuses or hides
 local SECRET = {}; C.hidden[SECRET] = true
-local HOMES = { { _G, "GetInstanceInfo" }, { _G, "IsInInstance" }, { _G, "GetRealZoneText" }, { _G, "GetMoney" }, { _G, "GetInventoryItemDurability" }, { _G, "GetInventoryItemLink" }, { _G, "GetNumGroupMembers" }, { _G, "UnitIsDeadOrGhost" }, { _G, "UnitOnTaxi" }, { _G, "InCombatLockdown" },
+local HOMES = { { _G, "GetInstanceInfo" }, { _G, "IsInInstance" }, { _G, "GetRealZoneText" }, { _G, "GetMoney" }, { _G, "GetNumLootItems" }, { _G, "GetInventoryItemDurability" }, { _G, "GetInventoryItemLink" }, { _G, "GetNumGroupMembers" }, { _G, "UnitIsDeadOrGhost" }, { _G, "UnitOnTaxi" }, { _G, "InCombatLockdown" },
     { C_Map, "GetBestMapForUnit" }, { C_Map, "GetPlayerMapPosition" }, { C_SpellBook, "IsSpellKnown" }, { C_UnitAuras, "GetBuffDataByIndex" }, { "Wear", "read" }, { "Loot", "settle" }, { "Loot", "price" }, { "Buffs", "stop" }, { "Buffs", "look" }, { "Used", "follow" }, { "Path", "pack" }, { "Read", "enchanter" } }
 local function refuse(call, how, act)
     local where, name = type(call[1]) == "string" and ns[call[1]] or call[1], call[2]

@@ -261,6 +261,7 @@ local function goOn()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
     xpcall(Loot.follow, CallErrorHandler, run, elapsed)
+    xpcall(Loot.look, CallErrorHandler)
     pcall(Used.follow, run, elapsed)
     xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
     xpcall(walk, CallErrorHandler)
