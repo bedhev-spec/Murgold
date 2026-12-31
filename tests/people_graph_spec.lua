@@ -141,6 +141,10 @@ for _, rich in ipairs({ 1, 7 }) do
     same(#at, 6, "four, the others and all"); same(at[6].text, "Total"); for _, one in ipairs(at) do assert(not low or low - one.y >= 39.9, one.text .. ": " .. one.y .. " under " .. tostring(low)); low = one.y; assert(one.y >= 100 and one.y <= 560, one.text .. " " .. one.y) end
 end
 
+-- One that spent all it had still has a part in the graph: it is named, with nothing left
+begin(nil, function() return { session("Ann", 9, 900000, { loot = 100000 }, {}), session("Ben", 5, 700000, {}, { trainer = 700000 }) } end); draw("gold", true)
+assert(texts():find(" Ben ", 1, true) and texts():find(" 0c ", 1, true) and not texts():find(" Me ", 1, true), texts())
+
 -- Amounts of 999999g each: the results over the bars are left out when they do not fit, all of them
 begin(nil, function() local list = {}; for i = 1, 30 do list[i] = session("Ann", i, 0, { loot = 2000000000 }, {}); list[i].to = 0 end; list[31] = session("Ben", 3.2, 0, { loot = 100 }, {}); return list end)
 draw("bars", true); assert(not texts():find("+", 1, true), texts())

@@ -110,11 +110,11 @@ local function walk(of, seen)
     seen(nil, gold)
 end
 
--- The names at the right of the large one, each beside its part, with its gold now.
-local function names(p, shown, tops)
+-- The names at the right of the large one, each beside its part, with its gold now. drawn: the ones that had gold at some time.
+local function names(p, shown, tops, drawn)
     local list, c, floor = {}, p.c, p.bottom + LINES - 18
     for i, one in ipairs(shown) do
-        if one.close and one.close > 0 then list[#list + 1] = { name = one.name, tint = one.tint, copper = one.close, y = (tops[i] + (tops[i - 1] or p.bottom)) / 2 } end
+        if one.close and drawn[i] then list[#list + 1] = { name = one.name, tint = one.tint, copper = one.close, y = (tops[i] + (tops[i - 1] or p.bottom)) / 2 } end
     end
     local all = 0
     for _, one in ipairs(list) do all = all + one.copper end
@@ -148,7 +148,7 @@ function PeopleGraph.gold(c, x, y, of, big)
     local p = Plot.new(c, x, y, size, height, 10, big and NAMED or size.right, 0, math.max(high * 1.06, 100), of.length)
     p.id = "gold"
     Graph.dates(p, of, big)
-    local least, parts, tops = (p.right - p.left) / COLUMNS, { { x = p.left } }, {} -- parts: of the time, where nothing seems to change
+    local least, parts, tops, drawn = (p.right - p.left) / COLUMNS, { { x = p.left } }, {}, {} -- parts: of the time, where nothing seems to change
     local function heights(gold)
         local list, all = {}, 0
         for i, copper in ipairs(gold) do
@@ -169,6 +169,7 @@ function PeopleGraph.gold(c, x, y, of, big)
         for i, one in ipairs(shown) do
             local top = part.tops[i]
             if top < foot then
+                drawn[i] = true
                 c:rect(part.x, top, to - part.x, foot - top, one.tint, 3, .5)
                 c:rect(part.x, top - 1, to - part.x, 2, one.tint, 4)
             end
@@ -178,7 +179,7 @@ function PeopleGraph.gold(c, x, y, of, big)
         end
         tops = part.tops
     end
-    if big then names(p, shown, tops) end
+    if big then names(p, shown, tops, drawn) end
     Plot.hover(p, function(t, add)
         local key, index = tonumber(date("%Y%m%d", of.from + t)), #of.bars
         while index > 1 and key < of.bars[index].key do index = index - 1 end
