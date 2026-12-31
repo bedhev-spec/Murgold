@@ -62,11 +62,11 @@ for _, theme in ipairs({ "forever", "modern" }) do
     open(theme, function() return { session("Player-2", "Jaina", 60, 0, { loot = 50000 }, { repair = 50000 }), session("Player-3", "Thrall", 50, 20000, {}, {}), session("Player-4", "Baine", 40, 0, {}, {}) } end)
     same(line("Jaina"), "Jaina | 0c | 0c | ›", "it played"); same(line("1 sans or"), "1 sans or | Résultat | Or maintenant"); local first = painted("who1", 9)[1]; assert(math.abs(first[2] + 4 - box("Jaina")[2] - box("Jaina")[4] / 2) < 1.1, "the first colour")
     C.press("30 jours"); assert(not C.find("Jaina", 1, body()) and has("Thrall")); same(line("2 sans or"), "2 sans or | Résultat | Or maintenant"); same(#painted("who1", 9), 0); same(#painted("who2", 9), 1, "Thrall keeps the second colour")
-    local b = box("2 sans or"); C.move(b[1] + 3, b[2] + 5); same(T.tooltip(), "Pas d'or, et rien gagné\nni dépensé sur cette période :\nJaina\nBaine"); C.move(5, 5)
+    local b = box("2 sans or"); C.move(b[1] + 3, b[2] + 5); same(T.tooltip(), "Pas d'or, et rien gagné\nni dépensé sur cette période :\nBaine\nJaina"); C.move(5, 5)
     State.grow("bars"); local named = 0; C.each(function(w) if w.kind == "FontString" and w.font == 12 and (w.text == "Jaina" or w.text == "Baine") then named = named + 1 end end); same(named, 0, "in the key"); State.grow(); C.wait(1)
 end
 open(nil, function() local list = {}; for i = 1, 14 do list[i] = session("Player-1" .. i, "Nom" .. i, 20 - i, 0, {}, {}) end; return list end)
-do local b = box("14 sans or"); C.move(b[1] + 3, b[2] + 5); local tip = T.tooltip(); assert(tip:find("Nom12\net 2 autres$"), tip); C.move(5, 5) end
+do local b = box("14 sans or"); C.move(b[1] + 3, b[2] + 5); local tip = T.tooltip(); assert(tip:find("Nom3\net 2 autres$"), tip); C.move(5, 5) end
 -- Nothing earned, nothing spent
 open(nil, function() return { session("Player-2", "Jaina", 3, 10000, {}, {}) } end); same(line("Jaina"), "Jaina | 0c | 1g 00s | ›"); assert(not has("%d+ sans or")); same(select(2, table.concat(C.texts(body()), "|"):gsub("Rien", "")), 2); assert(has("Pas d'or gagné ni dépensé."))
 -- Gold that the game never told: a dash, and it is last

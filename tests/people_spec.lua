@@ -7,12 +7,12 @@ MurgoldDB = { v = 1 }; T.load(true)
 local ns = T.ns()
 local People, sum = ns.People, ns.Purse.sum
 
--- A history of all characters by hand: each { name, days since its first session, gold now, earned, spent }
+-- A history of all characters by hand: each { name, days since its first session, gold now, earned, spent, when it was played last }
 local function history(...)
     local people = {}
     for _, one in ipairs({ ... }) do
-        local name, ago, gold, up, down = unpack(one, 1, 5)
-        people["Player-" .. name] = { ses = { who = name, guid = "Player-" .. name }, first = 1000000 - ago, open = gold and gold - (up or 0) + (down or 0), close = gold, earned = { loot = up }, spent = { repair = down } }
+        local name, ago, gold, up, down, played = unpack(one, 1, 6)
+        people["Player-" .. name] = { ses = { who = name, guid = "Player-" .. name, start = played or 0 }, first = 1000000 - ago, open = gold and gold - (up or 0) + (down or 0), close = gold, earned = { loot = up }, spent = { repair = down } }
     end
     return { people = people }
 end
@@ -32,9 +32,11 @@ same(look({ "A", 5, 0 }, { "B", 5, 0 }, { "C", 9, 0 }), "C=who1 A=who2 B=who3 / 
 
 -- No gold and nothing earned or spent: in no line, only by name, and it keeps its colour for when it plays again. Gold that is not known counts as none.
 local function idle(...) return table.concat(People.of(history(...)).idle, " ") end
-same(idle({ "A", 9, 10 }, { "B", 5, 0 }, { "C", 7 }), "B C"); same(idle({ "A", 9, 10 }, { "B", 5, 0, 3, 3 }, { "C", 7, nil, 1 }, { "D", 6, 1 }), "", "it earned, or has a copper")
+same(idle({ "A", 9, 10 }, { "B", 5, 0 }, { "C", 7 }), "B C"); same(idle({ "A", 9, 10 }, { "B", 5, 0, 3, 3 }, { "C", 7, nil, 1 }, { "D", 6, 1 }, { "E", 4, 0, nil, 3 }), "", "it earned, it spent, or it has a copper")
 same(look({ "A", 9, 10 }, { "B", 12, 0 }), "B=who1 A=who2 / A=who2"); same(look({ "A", 9, 10 }, { "B", 12, 0, 3, 3 }), "B=who1 A=who2 / A=who2 B=who1", "the same colours when it plays")
 same(idle({ "A", 9, 0 }, { "B", 5 }), "", "nobody has any: all of them"); same(#People.of(history({ "A", 9, 0 }, { "B", 5 })).rows, 2)
+-- With a bank the others have no gold: the ones that were played last have the colours, not old ones that nobody plays. The time that is shown does not matter.
+same(look({ "Bank", 20, 900 }, { "A", 19, 0, nil, nil, 1 }, { "B", 18, 0, nil, nil, 2 }, { "C", 17, 0, nil, nil, 3 }, { "D", 3, 0, 8, 8, 7 }, { "E", 2, 0, 8, 8, 8 }, { "F", 1, 0, 8, 8, 9 }), "Bank=who1 D=who2 E=who3 F=who4 0 autres=others / Bank=who1 F=who4 E=who3 D=who2")
 -- Among the others too: they do not count there. One that is left has its own name, none left is no line.
 do
     local text, of = look({ "A", 9, 500 }, { "B", 8, 400 }, { "C", 7, 300 }, { "D", 6, 200 }, { "E", 5, 10 }, { "F", 4, 5 }, { "G", 3, 0 }); assert(text:find("D=who4 2 autres=others$"), text); same(#of.shown[5].list, 2); same(of.idle[1], "G"); same(of.where["Player-G"], 5)

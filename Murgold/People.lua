@@ -35,8 +35,8 @@ function People.of(of)
     end
     local function older(a, b) return a.first < b.first or a.first == b.first and a.who < b.who end
     table.sort(all, function(a, b)
-        local x, y = a.close or -1, b.close or -1
-        return x > y or x == y and older(a, b)
+        local x, y, late, soon = a.close or -1, b.close or -1, a.ses.start, b.ses.start
+        return x > y or x == y and (late > soon or late == soon and older(a, b)) -- many without gold, as with a bank: first the one that was played last
     end)
     for _, one in ipairs(all) do
         one.idle = (one.close or 0) == 0 and Purse.sum(one.earned) + Purse.sum(one.spent) == 0
