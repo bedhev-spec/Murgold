@@ -100,6 +100,7 @@ fresh(); zul(); start(); coin(); start(); same(run(), nil); out(); one = start()
 fresh(); start(); coin(); zul(); start(); same(run(), nil, "stopped inside"); out(); one = start(); coin(); C.wait(5); macro(); zul(); assert(asks(), "left without a farm")
 -- With a gamepad it does not ask by itself
 paused(); ns.Read.gamepad = function() return true end; zul(); assert(not has(ENTER(".*"))); macro(); assert(asks())
+paused(); zul(); world.dead = true; out(); C.press(RECORD); assert(run() == one and asks(), "a ghost outside keeps the question of a paused farm"); world.dead = nil
 -- Pressed for a farm that goes on already in its own dungeon: nothing ends
 fresh(); zul(); one = start(); coin(); ns.Recorder.replace(); assert(run() == one); same(#MurgoldDB.runs, 0)
 
