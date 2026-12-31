@@ -38,14 +38,18 @@ local function onGroup()
     look()
 end
 
--- Does the farm belong here? In its own dungeon, or anywhere in the open world.
-local function home(kind, instance)
-    return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
+-- Does the farm belong here? In its own dungeon, or anywhere in the open world. The game may hide the id of a dungeon, or its name too.
+local function home(kind, place, instance)
+    if kind ~= run.kind or kind ~= "dungeon" then return kind == run.kind end
+    if instance and run.instance then return instance == run.instance end
+    return place == run.place or place == Read.UNNAMED or run.place == Read.UNNAMED
 end
 
--- The farm belongs here from now on. The game may hide the id of a dungeon for a moment: one that is known stays.
+-- The farm belongs here from now on. What is known of its dungeon stays when the game hides it for a moment.
 local function settle(kind, place, instance)
-    if kind == run.kind and place == run.place then instance = instance or run.instance end
+    if kind == "dungeon" and home(kind, place, instance) then
+        place, instance = place == Read.UNNAMED and run.place or place, instance or run.instance
+    end
     run.kind, run.place, run.instance = kind, place, instance
     Run.changed(run) -- it may have loot already: the lists show where
 end
@@ -70,7 +74,7 @@ local function checkPlace()
     run.at = at
     -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
     local ask = kind == "dungeon" and not MurgoldDB.quiet and not Read.gamepad() and plain(GetNumGroupMembers()) == 0
-    Offers.arrive(run, home(kind, instance), ask)
+    Offers.arrive(run, home(kind, place, instance), ask)
 end
 function onPlace()
     places = places + 1
@@ -167,7 +171,7 @@ local function walk()
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
     if map and map ~= zone then look() end -- the map may come later than the event of the zone
-    local inside = plain(IsInInstance())
+    local inside = Read.inside()
     if inside then Path.leave(run, elapsed()) end
     if inside ~= false or plain(UnitOnTaxi("player")) ~= false then return end
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
@@ -239,15 +243,12 @@ function Recorder.pause()
     say(L("farm paused, %1.", named(run.place)))
 end
 
--- Is the player, by a click, in a place that is not of the farm? Read.place takes what the game hides for the open world: nil when it does not tell.
+-- For a click: is the player in a place that is not of the farm? nil when the game does not tell.
 local function elsewhere()
-    local known, inside = pcall(IsInInstance)
-    inside = known and plain(inside)
-    if not known or inside == nil then return end
-    if inside and run.kind ~= "dungeon" then return true end
-    local ok, kind, _, instance = pcall(Read.place)
-    if not inside then return run.kind == "dungeon" end
-    if ok and plain((select(2, GetInstanceInfo()))) ~= nil then return not home(kind, instance) end
+    local dungeon = Read.dungeon()
+    if dungeon == nil then return end
+    if dungeon then return not home(Read.place()) end
+    return run.kind == "dungeon"
 end
 
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
@@ -270,8 +271,7 @@ end
 -- The farm of another place ends, as by Stop farm, and the one of this dungeon starts.
 function Recorder.replace()
     if not run then return end
-    local known, inside = pcall(IsInInstance)
-    if known and plain(inside) == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
+    if Read.dungeon() == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
     run.offer = nil
     if not run.paused and elsewhere() == false then return end -- it went on here meanwhile
     xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same

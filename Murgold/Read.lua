@@ -154,10 +154,29 @@ function Read.learnRare(id, guid)
     end
 end
 
+Read.UNNAMED = "Donjon" -- a dungeon whose name the game hides
+-- In an instance, also a battleground? nil when the game refuses or hides the answer.
+function Read.inside()
+    local told, inside = pcall(IsInInstance)
+    if told then return plain(inside) end
+end
+-- In a dungeon? The same.
+function Read.dungeon()
+    local inside = Read.inside()
+    if inside == false then return false end
+    local told, _, kind = pcall(GetInstanceInfo)
+    kind = told and plain(kind)
+    if not kind then return nil end
+    if kind ~= "party" and kind ~= "raid" then return false end
+    return inside
+end
+
 -- "dungeon" or "world", name, instance id. A place without a name is saved in French, in every language: Text.place shows it.
 function Read.place()
-    local name, kind, _, _, _, _, _, id = GetInstanceInfo()
-    if plain(IsInInstance()) and (plain(kind) == "party" or plain(kind) == "raid") then return "dungeon", plain(name) or "Donjon", plain(id) end
+    if Read.dungeon() then
+        local name, _, _, _, _, _, _, id = GetInstanceInfo()
+        return "dungeon", plain(name) or Read.UNNAMED, plain(id)
+    end
     return "world", plain(GetRealZoneText()) or "Monde ouvert"
 end
 
