@@ -233,12 +233,11 @@ paused(); zul(); one.offer = nil; C.press(RECORD); assert(run() ~= one); same(ru
 fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm", 2); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
 -- The place refused while the question is there: the bar goes on
 paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; local fine = pcall(ns.Bar.refresh); GetInstanceInfo = was; assert(fine, "the bar stands still"); titled("Zul'Farrak", RECORD, STAY)
--- The game hides the place at the click: "Record" still records, and a farm of the open world does not go on in an instance
+-- The game hides the place at the click: "Record" still records
 for _, hide in ipairs({ function() IsInInstance = function() return SECRET_ end end, function() IsInInstance = function() end end, function() GetInstanceInfo = function() return SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_ end end, function() GetInstanceInfo = function() end end }) do
     local inst, info = IsInInstance, GetInstanceInfo
     world_farm(); zul(); assert(going()); hide(); C.press(RECORD); IsInInstance, GetInstanceInfo = inst, info; C.wait(3); assert(run() ~= one, "hidden at Record"); same(#MurgoldDB.runs, 1); C.fire("ZONE_CHANGED_NEW_AREA"); same(run().place, "Zul'Farrak")
 end
-do local info = GetInstanceInfo; paused(); zul(); GetInstanceInfo = function() return SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_ end; SlashCmdList.MURGOLD("pause"); GetInstanceInfo = info; assert(one.paused, "a world farm in an instance"); out(); macro(); same(one.paused, nil) end
 -- A damaged question or clock in the save
 for _, wrong in ipairs({ true, 5, {} }) do fresh(); start(); coin(); C.wait(5); run().offer = wrong; reload(); same(run().offer, nil); macro(); assert(run().paused); macro(); same(run().paused, nil) end
 for _, wrong in ipairs({ { 0 }, { 0, 5, 9 } }) do fresh(); start(); coin(); C.wait(5); run().clock = wrong; reload(); same(#run().clock % 2, 0); assert(#ns.Sessions.farms(ns.Purse.current()) <= 1) end
@@ -247,6 +246,15 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
     fresh(); zul(); one = start(); if event == "PLAYER_ENTERING_WORLD" then C.fire(event, false, false); C.hidden[209] = true; C.wait(3) else C.hidden[209] = true; C.fire(event) end
     C.hidden[209] = nil; same(one.instance, 209, event); coin(); C.wait(5); go("party", "Uldaman", 70); assert(going("Zul'Farrak"), event)
 end
+-- A battleground is no dungeon: a farm of the open world goes on there, as it did before a pause, and "Record" that is late ends nothing
+world_farm(); macro(); go("pvp", "Warsong", 489); macro(); same(one.paused, nil, "battleground"); same(one.offer, nil); out()
+world_farm(); zul(); world.kind, world.name, world.id = "pvp", "Warsong", 489; C.fire("PLAYER_ENTERING_WORLD", false, false); C.press(RECORD); assert(run() == one); out()
+world_farm(); zul(); world.dead = true; out(); do local inst = IsInInstance; IsInInstance = function() return SECRET_ end; C.press(RECORD); IsInInstance = inst end; assert(run() == one and going(), "a ghost, half hidden"); world.dead = nil
+-- Name and id hidden before the first loot: still its dungeon. Only the id hidden: the name tells the dungeons apart
+fresh(); zul(); one = start(); C.fire("PLAYER_ENTERING_WORLD", false, false); C.hidden[209], C.hidden["Zul'Farrak"] = true, true; C.wait(3); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; same(one.place, "Zul'Farrak"); same(one.instance, 209); coin(); C.wait(5); go("party", "Uldaman", 70); assert(going("Zul'Farrak"))
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); C.hidden[70] = true; go("party", "Uldaman", 70); assert(asks("Zul'Farrak"), "id hidden"); macro(); assert(one.paused); C.press(RECORD); C.hidden[70] = nil; same(run().place, "Uldaman"); same(#MurgoldDB.runs, 1)
+-- The game refuses to tell if this is an instance: the farm ends, and the new one starts all the same
+paused(); zul(); do local inst = IsInInstance; IsInInstance = function() error("refused") end; C.press(RECORD); IsInInstance = inst end; assert(run() and run() ~= one); same(#MurgoldDB.runs, 1)
 -- Its picture fails: the text and both buttons are there
 for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
 
