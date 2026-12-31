@@ -30,6 +30,7 @@ function Welcome.build(win)
     end
     made = Prompt.new(over, { "OK", close }, { L("Settings"), function()
         close()
+        State.optTab = "farms" -- the prices are there
         State.set("page", "opts")
     end }, EDGE)
     made:Hide()

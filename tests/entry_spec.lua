@@ -63,7 +63,7 @@ C.wait(1); C.press("Stop farm"); assert(not ns.Recorder.current())
 local function panel() return select(3, C.find("Start farm")).parent.parent end
 local function box() return C.box(panel()) end
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); same(box()[1], 100); same(box()[2], 200)
-local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages.", 1, true))
+local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages > Farms.", 1, true))
 
 -- As in the approved picture: the name over the dungeon, a line, the question, then both buttons over the whole width
 local function picture()

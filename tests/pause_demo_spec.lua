@@ -54,7 +54,7 @@ local START, END = "En solo, démarrer automatiquement en donjon", "En solo, arr
 local function option(name) return select(3, C.find(name)).parent end
 local function checked(name) return T.checked(name) end
 login(); MurgoldDB.noAutoStart = nil; seconds(8); assert(shown() and checked(START) and not checked(END), "a new player"); C.press(START); C.press(END); same(MurgoldDB.noAutoStart, true); same(MurgoldDB.autoStop, true); assert(shown() and not checked(START) and checked(END))
-C.press(START); same(MurgoldDB.noAutoStart, nil); C.press(END); same(MurgoldDB.autoStop, nil); C.press(END); C.press("OK"); assert(not shown()); same(MurgoldDB.autoStop, true); ns.open("opts"); assert(checked(START) and checked(END), "the page of the settings"); MurgoldWindow:Hide()
+C.press(START); same(MurgoldDB.noAutoStart, nil); C.press(END); same(MurgoldDB.autoStop, nil); C.press(END); C.press("OK"); assert(not shown()); same(MurgoldDB.autoStop, true); ns.open("opts"); ns.State.set("optTab", "farms"); assert(checked(START) and checked(END), "the page of the settings"); MurgoldWindow:Hide()
 login({ v = 1, miniSeen = true, noAutoStart = true, autoStop = true }); seconds(8); assert(shown() and not checked(START) and checked(END), "what was chosen before")
 login(); while not shown() do C.wait(1) end; C.press(END); same(MurgoldDB.autoStop, nil, "too early")
 -- They stand between the text and the button, inside the panel

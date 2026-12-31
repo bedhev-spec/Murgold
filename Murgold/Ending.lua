@@ -6,7 +6,7 @@ local plain = Read.plain
 local Ending = {}
 ns.Ending = Ending
 
-local WAIT = 5 -- seconds without a loot window, and out of a fight: the loot lines come after it, and there may be other corpses to open
+local WAIT = 4 -- seconds without a loot window, and out of a fight: the loot lines come after it, and there may be other corpses to open
 
 local boss -- the encounter id of the last final boss
 local units = {} -- the ids of its creatures, when the game tells them

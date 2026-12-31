@@ -55,18 +55,21 @@ Klicke auf ein Diagramm im rechten Bereich, um es zu vergrößern. Klicke in der
 
 ## Nach deinem Geschmack
 
-Öffne **Optionen** im Fenster oder über **Optionen → AddOns** im Spiel. Die Optionen gelten für alle deine Charaktere. Der Reiter **Neuerungen** listet auf, was jede Version gebracht hat.
+Öffne **Optionen** im Fenster oder über **Optionen → AddOns** im Spiel. Die Optionen gelten für alle deine Charaktere. Der erste Reiter, **Allgemein**, enthält, was Murgold anzeigt, der Reiter **Farms**, was es mit einer Farm macht. Der Reiter **Neuerungen** listet auf, was jede Version gebracht hat.
 
 - Wähle ein Design: **Murgold**, flach und dunkel, oder **Forever**, wie die Fenster des Spiels. Klicke danach außerhalb des Kampfes auf **Neu laden**.
 - **Minimap-Button anzeigen** zeigt oder versteckt diesen Button. `/murgold` funktioniert auch ohne ihn.
+- **Ein Bild über Kräutern und Erzen zeigen** zeigt ein Bild über dem Kraut oder Erz in deiner Nähe. Das ist standardmäßig ausgeschaltet; die FAQ erklären, was dabei mit der Interaktionstaste des Spiels geschieht.
 - **Widget anzeigen, wenn keine Farm läuft** zeigt oder versteckt das Widget deiner Session. Die Leiste einer Farm erscheint immer. Das ist standardmäßig eingeschaltet. **Rüstung im Widget anzeigen** fügt den Zustand deines am stärksten abgenutzten Ausrüstungsteils hinzu, **Freie Taschenplätze im Widget anzeigen** den freien Platz in deinen Taschen. Diese beiden sind standardmäßig ausgeschaltet.
+
+Im Reiter **Farms**:
+
+- **Solo eine Dungeon-Farm automatisch starten** beginnt eine Farm, wenn du ohne Gruppe einen Dungeon betrittst, einmal pro Besuch. Verlässt du ihn ohne Beute, wird diese Farm verworfen. Das ist standardmäßig eingeschaltet.
+- **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das wirkt nur, wenn der automatische Start ausgeschaltet ist. Das ist standardmäßig eingeschaltet.
+- **Solo: Farm nach der Endboss-Beute beenden** beendet eine Dungeon-Farm von selbst, nur solange du in keiner Gruppe bist, einige Sekunden nachdem du das Beutefenster des Endbosses geschlossen hast, außerhalb des Kampfes. Die Leiste fragt dann beim Endboss nicht mehr. Leben noch andere Bosse, plündere den Endboss zuletzt. Lässt du Beute liegen, läuft die Farm weiter und Murgold fragt, wenn du den Dungeon verlässt. Die Blackrockspitze, Stratholme und Düsterbruch haben mehrere Teile, jeder mit eigenem Endboss: Murgold fragt nach jedem Teil, und die Farm endet von selbst, sobald alle geschafft sind. In einer Gruppe fragt Murgold beim Endboss wie gewohnt. Kennt es den Endboss nicht, fragt es weiterhin nach jedem Boss. Das ist standardmäßig ausgeschaltet.
 - **Auktionspreise** wählt das Addon, von dem die Preise kommen. **Automatisch** nimmt das erste, das einen Preis für deine Beute hat, in dieser Reihenfolge: Auctionator, TSM, Auctioneer, Profiteer. Ein Addon, das einer Farm schon Preise gegeben hat, bleibt ihre Quelle, solange es geladen ist, außer du wählst ein anderes. Eine Farm mischt nie die Preise von zwei Addons, und eine beendete Farm behält ihre eigenen. Wenn das gewählte Addon nicht geladen ist, nimmt Murgold kein anderes: Es nutzt die Händlerpreise. Diese Seite sagt dir, wenn dieses Addon fehlt.
 - **Verkaufen und Entzaubern vergleichen** fügt jeder Farm mit Preisen des Auktionshauses den Reiter Entzaubern hinzu. Das ist standardmäßig eingeschaltet.
 - **Meine Buffs und Verbrauchsgüter während einer Farm notieren** notiert deine Buffs für die Seite der Farm und die des Dungeons, und die Verbrauchsgüter, die du benutzt, für die Seite der Farm. Ausgeschaltet notiert und zeigt Murgold nichts davon. Das ist standardmäßig eingeschaltet.
-- **Solo eine Dungeon-Farm automatisch starten** beginnt eine Farm, wenn du ohne Gruppe einen Dungeon betrittst, einmal pro Besuch. Verlässt du ihn ohne Beute, wird diese Farm verworfen. Das ist standardmäßig eingeschaltet.
-- **Solo: Farm nach der Endboss-Beute beenden** beendet eine Dungeon-Farm von selbst, nur solange du in keiner Gruppe bist, einige Sekunden nachdem du das Beutefenster des Endbosses geschlossen hast, außerhalb des Kampfes. Die Leiste fragt dann beim Endboss nicht mehr. Leben noch andere Bosse, plündere den Endboss zuletzt. Lässt du Beute liegen, läuft die Farm weiter und Murgold fragt, wenn du den Dungeon verlässt. Die Blackrockspitze, Stratholme und Düsterbruch haben mehrere Teile, jeder mit eigenem Endboss: Murgold fragt nach jedem Teil, und die Farm endet von selbst, sobald alle geschafft sind. In einer Gruppe fragt Murgold beim Endboss wie gewohnt. Kennt es den Endboss nicht, fragt es weiterhin nach jedem Boss. Das ist standardmäßig ausgeschaltet.
-- **Am Eingang eines Dungeons eine Farm vorschlagen** fragt, ob eine Farm beginnen soll, wenn du allein einen Dungeon betrittst, einmal pro Besuch. Das wirkt nur, wenn der automatische Start ausgeschaltet ist. Das ist standardmäßig eingeschaltet.
-- **Ein Bild über Kräutern und Erzen zeigen** zeigt ein Bild über dem Kraut oder Erz in deiner Nähe. Das ist standardmäßig ausgeschaltet; die FAQ erklären, was dabei mit der Interaktionstaste des Spiels geschieht.
 
 ## Screenshots
 

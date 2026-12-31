@@ -166,7 +166,7 @@ for _, theme in ipairs({ false, "forever" }) do
     assert(text[1] - card[1] >= border + 2 or not theme, "the text clear of the border")
     assert(track_[1] + one.Track.insets[1] >= text[1] + text[3], "its zone is not over the text")
     assert(one:GetFrameLevel() > detail:GetFrameLevel() + 2 and one.Forward:GetFrameLevel() < MurgoldWindow:GetFrameLevel() + 20, "over the rows, under the rest")
-    ns.State.set("page", "opts"); C.layout()
+    ns.State.set("page", "opts"); ns.State.set("optTab", "log"); C.layout() -- the cards of the other tabs all fit
     local cards; C.each(function(w) if w.kind == "ScrollFrame" then cards = w end end, MurgoldWindow)
     local settings = barOf(cards.parent); assert(settings:IsShown())
     local view_, forward = C.box(cards), C.box(settings.Forward)

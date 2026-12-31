@@ -173,17 +173,21 @@ local function appear(last)
     if player then fresh = nil end
 end
 
+-- Apart from walk, to end soon after the loot.
+local function finish()
+    if not run or run.paused then return end
+    local told, over = pcall(Ending.due, run)
+    if not told or not over then return end
+    pressed = GetTime() -- the player may press Stop at the same moment: that must not start a new farm
+    Recorder.stop()
+end
+
 local function walk()
     down = down and plain(UnitIsDeadOrGhost("player"))
     if not player then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
     if run.paused then return end
-    local told, over = pcall(Ending.due, run)
-    if told and over then
-        pressed = GetTime() -- the player may press Stop at the same moment: that must not start a new farm
-        return Recorder.stop()
-    end
     Buffs.look(run)
     if run.place == "" and select(2, Read.place()) ~= "" then arrive() end -- the zone may get its name without an event
     local map = plain(C_Map.GetBestMapForUnit("player"))
@@ -371,4 +375,5 @@ end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 
+C_Timer.NewTicker(1, finish)
 C_Timer.NewTicker(3, walk)

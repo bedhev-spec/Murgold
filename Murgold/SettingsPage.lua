@@ -1,4 +1,4 @@
--- The page of the player's choices, over the list and the detail: a card for each one, in sections, the version, and a tab with the change log. At the right, what opens Murgold and starts a farm.
+-- The page of the player's choices, over the list and the detail: a card for each one, in sections on two tabs, the version, and a tab with the change log. At the right, what opens Murgold and starts a farm.
 local _, ns = ...
 local Read, Sources, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, ns.Sources, ns.Skin, ns.Controls, ns.Canvas, ns.Blocks, ns.State, ns.Nodes, ns.L
 local SettingsPage = {}
@@ -25,25 +25,26 @@ end
 local function aboutOffer() return MurgoldDB.noAutoStart and L("When solo: a small panel, once per visit.") or L("Not needed: solo farms start by themselves.") end
 local THEME = { name = L("Theme"), field = "theme", about = L("Flat and dark, or like the game's windows."), choices = { { name = "Murgold" }, { name = "Forever", key = "forever" } } }
 local PRICES = { name = L("Auction prices"), field = "prices", about = aboutPrices, done = function() ns.Recorder.reprice() end, choices = { { name = L("Automatic") }, unpack(Sources.list) } }
-local GAME = { L("In game"), { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", only = "noAutoStart", about = aboutOffer },
-    { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, about = aboutNodes, done = Nodes.sync } }
 local function small() ns.MiniBar.refresh() end
+-- pad: false for what a gamepad never gets: the question is never asked and the picture never shown.
+-- tab: of a section, as State.optTab.
 local SECTIONS = {
-    { L("Appearance"), THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end } },
-    { L("Session widget"), { name = L("Show the widget when no farm is recorded"), field = "noMini", about = L("Your balance and gold per hour. A farm always has its own bar."), done = small },
+    { L("Appearance"), tab = "cards", THEME, { name = L("Show the minimap button"), field = "noMinimap", about = L("Without it, /murgold still opens the window."), done = function() ns.Launcher.show() end },
+        { name = L("Show a picture over herbs and ore"), field = "nodes", on = true, pad = false, about = aboutNodes, done = Nodes.sync } },
+    { L("Session widget"), tab = "cards", { name = L("Show the widget when no farm is recorded"), field = "noMini", about = L("Your balance and gold per hour. A farm always has its own bar."), done = small },
         { name = L("Show the armor on it"), field = "miniArmor", on = true, needs = "noMini", about = L("Your most worn item, from green to red."), done = small },
         { name = L("Show the free bag slots on it"), field = "miniBags", on = true, needs = "noMini", about = L("Green when empty, red when nearly full."), done = small } },
-    { L("Farms"), PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
-        { name = L("Start a dungeon farm automatically when solo"), field = "noAutoStart", about = L("When you enter without a group. If you leave without loot, it is not kept.") },
-        { name = L("When solo, stop once the final boss is looted"), field = "autoStop", on = true, about = L("If Murgold knows that boss. Other bosses still alive? Loot it last.") },
+    { L("Start and stop"), tab = "farms", { name = L("Start a dungeon farm automatically when solo"), field = "noAutoStart", about = L("When you enter without a group. If you leave without loot, it is not kept.") },
+        { name = L("Offer to start a farm at a dungeon entrance"), field = "quiet", only = "noAutoStart", pad = false, about = aboutOffer },
+        { name = L("When solo, stop once the final boss is looted"), field = "autoStop", on = true, about = L("If Murgold knows that boss. Other bosses still alive? Loot it last.") } },
+    { L("Prices and notes"), tab = "farms", PRICES, { name = L("Compare selling and disenchanting"), field = "noCompare", about = L("Adds the tab Disenchanting to farms with AH prices. Its result is never guaranteed.") },
         { name = L("Note my buffs and consumables during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
-    GAME,
 }
 local SHORTCUTS = {
     { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
     { L("Minimap button"), { L("Click"), L("Opens the window") }, { L("Shift+click"), L("Starts or stops a farm") }, { L("Drag"), L("Moves it") } },
 }
-local page, view, version, side, reload, refused, log
+local page, view, version, side, reload, refused, log, open -- open: the tab that was drawn last
 local tabs, texts = {}, {} -- texts: of the change log, each one below the one before
 local HIGH = 504 -- of the cards that show; the rest scrolls
 
@@ -105,11 +106,11 @@ local function newCard(parent, one)
     return card
 end
 
--- A band with a name, below last or at the top.
-local function newBand(parent, name, last)
+-- A band with a name, at the top.
+local function newBand(parent, name)
     local band = CreateFrame("Frame", nil, parent)
     band:SetSize(WIDTH, 22)
-    if last then band:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -12) else band:SetPoint("TOPLEFT", 0, -4) end
+    band:SetPoint("TOPLEFT", 0, -4)
     Skin.art.section(band)
     label(band, 13, "section", 9, 11):SetText(name)
     return band
@@ -155,20 +156,15 @@ function SettingsPage.build(frame)
     version:SetPoint("LEFT", title, "RIGHT", 14, -2)
     view = Controls.scroll(frame, WIDTH, HIGH)
     view:SetPoint("TOPLEFT", 20, -72)
-    local last
     for _, section in ipairs(SECTIONS) do
         section.frame = CreateFrame("Frame", nil, view.child)
         section.frame:SetAllPoints(view.child)
-        last = newBand(section.frame, section[1], last)
-        for index = 2, #section do
-            local card = newCard(section.frame, section[index])
-            card:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -8)
-            section[index].card, last = card, card
-        end
+        section.band = newBand(section.frame, section[1])
+        for index = 2, #section do section[index].card = newCard(section.frame, section[index]) end
     end
     buildLog(view.child)
     local x = 20 + WIDTH -- the tabs end where the cards do, over them
-    for _, one in ipairs({ { "log", L("Change log") }, { "cards", L("General") } }) do
+    for _, one in ipairs({ { "log", L("Change log") }, { "farms", "Farms" }, { "cards", L("General") } }) do
         local tab = Controls.tab(frame, one[2], function() State.set("optTab", one[1]) end)
         x = x - tab:GetWidth()
         tab:SetPoint("TOPLEFT", x, -32) -- on the line below the title
@@ -208,20 +204,29 @@ local function drawCard(one, usable, about, strong, tint)
     Skin.dress(card.title, 14, usable and "option" or "muted")
 end
 
--- The height of the change log, or of the sections that show, with the room below the last card.
-local function height()
+-- Puts what shows of the open tab one below the other. Returns its height, with the room below the last one.
+local function arrange()
     local tall = 4
-    if log:IsShown() then
-        for _, one in ipairs(texts) do tall = tall + one.gap + one:GetStringHeight() end
-        return math.ceil(tall) + #ns.Changelog * (22 + 16)
-    end
-    for index, section in ipairs(SECTIONS) do
-        if section.frame:IsShown() then
-            tall = tall + 22 + (index > 1 and 12 or 0)
-            for i = 2, #section do tall = tall + 8 + section[i].card:GetHeight() end
+    log:SetShown(open == "log")
+    for _, section in ipairs(SECTIONS) do
+        section.frame:SetShown(section.tab == open)
+        if section.tab == open then
+            if tall > 4 then tall = tall + 12 end
+            section.band:SetPoint("TOPLEFT", 0, -tall)
+            tall = tall + 22
+            for index = 2, #section do
+                local one = section[index]
+                one.card:SetShown(one.pad ~= false or not Read.gamepad())
+                if one.card:IsShown() then
+                    one.card:SetPoint("TOPLEFT", 0, -tall - 8)
+                    tall = tall + 8 + one.card:GetHeight()
+                end
+            end
         end
     end
-    return tall + 12
+    if open ~= "log" then return tall + 12 end
+    for _, one in ipairs(texts) do tall = tall + one.gap + one:GetStringHeight() end
+    return math.ceil(tall) + #ns.Changelog * (22 + 16)
 end
 
 local function shortcuts(c)
@@ -242,16 +247,15 @@ local function shortcuts(c)
 end
 
 function SettingsPage.draw()
-    local on, cards = State.page == "opts", State.optTab ~= "log"
-    if on and (not page:IsShown() or log:IsShown() == cards) then view:Top() end -- opened, or the other tab: from its top. A click on a card does not move it
+    local on = State.page == "opts"
+    if on and (not page:IsShown() or open ~= State.optTab) then view:Top() end -- opened, or another tab: from its top. A click on a card does not move it
     page:SetShown(on)
     if not on then return end
     if MurgoldDB.nodes then Nodes.sync() end -- what Blackthornes_Farmer does may have changed: the page says what is true now
     version:SetText("Version " .. (C_AddOns.GetAddOnMetadata("Murgold", "Version") or "?"))
-    for key, tab in pairs(tabs) do tab:Select(key == (cards and "cards" or "log")) end
-    log:SetShown(not cards)
-    for _, section in ipairs(SECTIONS) do section.frame:SetShown(cards and (section ~= GAME or not Read.gamepad())) end -- with a gamepad the question is never asked and the picture never shown
-    view:Fit(height())
+    for key, tab in pairs(tabs) do tab:Select(key == State.optTab) end
+    open = State.optTab
+    view:Fit(arrange())
     for _, section in ipairs(SECTIONS) do
         for index = 2, #section do
             local one = section[index]
