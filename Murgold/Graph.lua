@@ -1,4 +1,4 @@
--- The graphs, small in the detail and large over the window (the one of a farm also under its bar): gold of a farm, gold of a session,
+-- The graphs, small in the detail and large over the window: gold of a farm (also under its bar, there alone or after the other farms since the login), gold of a session,
 -- gold owned over a long time, and earned and spent by day, week or month.
 local _, ns = ...
 local Plot, Run, Purse, Text, money, signed, L = ns.Plot, ns.Run, ns.Purse, ns.Text, ns.Prices.money, ns.Prices.signed, ns.L
@@ -6,20 +6,30 @@ local SMALL, BIG = Plot.SMALL, Plot.BIG
 local Graph = {}
 ns.Graph = Graph
 
+-- Adds a farm to two lines, its gold at auction and at the vendor: from a time on, and from the amounts a and v on. Returns the amounts at its end.
+-- apart: seconds, closer points are one. finds: a list for what is worth more than least.
+local function gather(run, from, a, v, ah, vendor, apart, finds, least)
+    local own, auction = {}, {} -- of one piece of each item: a long farm has thousands of events, drawn again every 2 s
+    for i = 1, #run.ev, 4 do
+        local t, item, count = from + run.ev[i], run.ev[i + 2], run.ev[i + 3]
+        if not own[item] then own[item], auction[item] = Run.value(run, item, 1) end
+        local atAuction, last = auction[item] * count, #ah
+        a, v = a + atAuction, v + own[item] * count
+        if not apart or last == 0 or t - ah[last - 1] >= apart then
+            ah[last + 1], vendor[last + 1] = t, t
+            last = last + 2
+        end
+        ah[last], vendor[last] = a, v
+        if finds and item > 0 and atAuction > least then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
+    end
+    return a, v
+end
+
 -- priced: with auction prices; without them there is only the line of the vendor.
 function Graph.run(c, x, y, run, seconds, priced, size)
     local height, big = size.height or 142, size == BIG
-    local ah, vendor, finds, a, v = {}, {}, {}, 0, 0
-    local least = Run.totals(run).ah * .04 -- smaller finds are never named
-    local own, auction = {}, {} -- of one piece of each item: a long farm has thousands of events, drawn again every 2 s
-    for i = 1, #run.ev, 4 do
-        local t, item, count = run.ev[i], run.ev[i + 2], run.ev[i + 3]
-        if not own[item] then own[item], auction[item] = Run.value(run, item, 1) end
-        local atVendor, atAuction = own[item] * count, auction[item] * count
-        a, v = a + atAuction, v + atVendor
-        ah[#ah + 1], ah[#ah + 2], vendor[#vendor + 1], vendor[#vendor + 2] = t, a, t, v
-        if item > 0 and atAuction > least then finds[#finds + 1] = { t = t, gold = atAuction, total = a, item = run.items[item] } end
-    end
+    local ah, vendor, finds = {}, {}, {}
+    local a, v = gather(run, 0, 0, 0, ah, vendor, nil, finds, Run.totals(run).ah * .04) -- smaller finds are never named
     local length, names = math.max(seconds, 1), {}
     for index, boss in ipairs(run.boss) do names[index] = { t = math.min(boss.t, length), name = boss.name or "Boss" } end
     local top, right, rows = 14, size.right, 0
@@ -84,6 +94,50 @@ function Graph.run(c, x, y, run, seconds, priced, size)
         return t, { { nowVendor, "vendor" }, priced and { nowAh, "ah" } or nil }
     end)
     return height
+end
+
+-- What the farms before the last one of this list bring to the next graph. They are over: to make again only when one changes.
+function Graph.before(farms)
+    local all, before = 0, { ah = {}, vendor = {}, a = 0, v = 0, seconds = 0, farms = {} }
+    for i = 1, #farms - 1 do all = all + farms[i].seconds end
+    for index, run in ipairs(farms) do
+        before.farms[index] = { from = before.seconds, place = run.place }
+        if index < #farms then
+            before.a, before.v = gather(run, before.seconds, before.a, before.v, before.ah, before.vendor, all / 400) -- 400: wider than the graph
+            before.seconds = before.seconds + run.seconds
+        end
+    end
+    return before
+end
+-- The farms since the login in a row, without the time between them: it ends at the time and the gold that the bar shows. run: the last one, in progress.
+function Graph.farms(c, x, y, before, run, seconds, priced, size)
+    local ah, vendor, farms, length = {}, {}, before.farms, math.max(before.seconds + seconds, 1)
+    for i = 1, #before.ah do ah[i], vendor[i] = before.ah[i], before.vendor[i] end
+    local a, v = gather(run, before.seconds, before.a, before.v, ah, vendor)
+    local p = Plot.new(c, x, y, size, size.height, 14, size.right, 0, (a > 0 and math.max(a, 100) or 10000) * 1.06, length)
+    Plot.times(p)
+    for index, farm in ipairs(farms) do
+        local from, to = p.x(farm.from), p.x(farms[index + 1] and farms[index + 1].from or length)
+        if index > 1 then c:rect(from, p.top, 1, p.bottom - p.top, "flag", 2) end
+        for _, name in ipairs({ "Farm " .. index, tostring(index) }) do -- the longest that has room over its part
+            if Plot.width(name, size.font) + 6 <= to - from then
+                c:text(name, from + 3, p.top - 7, size.font, "muted")
+                break
+            end
+        end
+    end
+    Plot.steps(p, vendor, 4, function() return "vendor" end)
+    if priced then Plot.steps(p, ah, 5, function() return "ah" end, .1) end
+    Plot.hover(p, function(t, add)
+        local index = 1
+        while farms[index + 1] and farms[index + 1].from <= t do index = index + 1 end
+        add("Farm " .. index, Text.place(index == #farms and run.place or farms[index].place)) -- the last one may still get its place
+        local nowAh, nowVendor = Plot.at(ah, t), Plot.at(vendor, t)
+        add(L("Time"), Text.duration(t))
+        if priced then add(L("AH"), money(nowAh)) end
+        add(L("Vendor"), money(nowVendor))
+        return t, { { nowVendor, "vendor" }, priced and { nowAh, "ah" } or nil }
+    end)
 end
 
 function Graph.session(c, x, y, of, farms, big)

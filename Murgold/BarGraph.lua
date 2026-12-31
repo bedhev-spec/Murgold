@@ -1,6 +1,6 @@
--- The small graph the farm bar can open: the gold of the farm so far.
+-- The small graph the farm bar can open: the gold of the farm so far, or of all farms since the login when the bar shows the session.
 local _, ns = ...
-local Skin, Canvas, Plot, Graph, Blocks, Farms, Run, Prompt, L = ns.Skin, ns.Canvas, ns.Plot, ns.Graph, ns.Blocks, ns.Farms, ns.Run, ns.Prompt, ns.L
+local Skin, Canvas, Plot, Graph, Blocks, Farms, Sessions, Purse, Run, Prompt, L = ns.Skin, ns.Canvas, ns.Plot, ns.Graph, ns.Blocks, ns.Farms, ns.Sessions, ns.Purse, ns.Run, ns.Prompt, ns.L
 local BarGraph = {}
 ns.BarGraph = BarGraph
 BarGraph.HEIGHT = 136
@@ -18,15 +18,22 @@ function BarGraph.new(bar)
 end
 
 -- Called twice a second. Rarely draws: a long farm has thousands of finds, and this runs in combat.
-function BarGraph.draw(panel, run, seconds)
+function BarGraph.draw(panel, run, seconds, whole)
     local sum, priced = Run.totals(run), Farms.priced(run) -- another table after each change
-    if run == panel.run and priced == panel.priced and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph
+    local session = whole and Purse.current() or nil
+    local same = run == panel.run and priced == panel.priced and whole == panel.whole and session == panel.session and (not whole or Run.past == panel.past)
+    if not same then
+        panel.whole, panel.session, panel.past, panel.before = whole, session, Run.past, nil
+        if whole then Skin.try(function() panel.before = Graph.before(Sessions.farmed(run)) end) end -- a damaged farm: this one alone, as on the bar
+    end
+    if same and seconds < panel.at + (sum ~= panel.sum and SOON or math.max(EVERY, panel.at / 350)) then return end -- 350: a pixel of the graph
     panel.run, panel.sum, panel.priced, panel.at = run, sum, priced, seconds
     panel.canvas:draw(function(c)
-        c:text(L("Gold during the farm"), 12, 15, 12, "muted")
+        c:text(panel.before and L("Gold of your farms since login") or L("Gold during the farm"), 12, 15, 12, "muted")
         local parts = { { "vendor", L("Vendor") } }
         if priced then table.insert(parts, 1, { "ah", L("AH") }) end
         Blocks.key(parts)(c, Prompt.WIDTH - 12, 15)
+        if panel.before then return Graph.farms(c, 6, 24, panel.before, run, seconds, priced, Plot.BAR) end
         Graph.run(c, 6, 24, run, seconds, priced, Plot.BAR)
     end)
 end

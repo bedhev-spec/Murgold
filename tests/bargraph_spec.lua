@@ -61,6 +61,33 @@ ns.open("all"); ns.State.tab = "sum"; ns.Window.draw(); local ground = grounds(M
 local x, y, w, h = unpack(C.box(ground[1])); local mark = C.box(select(3, C.find("0", 1, MurgoldWindow))); assert(w > 200 and w < 380 and h > 90 and h < 142 and mark[1] + mark[3] < x, "the amounts stay outside")
 ns.State.set("big", true); C.each(function(b) if b.kind == "FontString" and b.text == "Réduire" then same(#grounds(b.parent.parent), 0, "the large graph") end end)
 ns.State.set("big", false); C.escape()
+-- It follows the switch of the bar. The session: its farms in a row, without the time between them, up to the time and the gold on top
+local ALL = "Or de tes farms depuis la connexion"
+local function coin(copper) local run, now = ns.Recorder.current(); ns.Run.add(run, now, ns.Run.source(run, 8127), 0, copper) end
+local function last(seconds) local _, now = ns.Recorder.current(); C.wait(seconds - now) end
+local function over(part) -- what is told at a part of the time
+    local box = frameOf(has(ALL) and ALL or TITLE); C.move(1, 1); C.move(box[1] + 200, box[2] + 80); local w = C.over; local p = w.plot
+    C.move(C.box(w)[1] + p.left - w.x + part * (p.right - p.left), box[2] + 80); return tooltip()
+end
+MurgoldDB = nil; T.load(true); ns = T.ns(); C.wait(1); MurgoldDB.graph, MurgoldDB.barSession = true, true
+rec(); last(300); coin(30000); last(595); rec(); C.wait(4000); world.zone = "Durotar"; rec(); last(100); coin(60000); last(300); C.wait(5)
+assert(has(ALL) and not has(TITLE)); assert(has("Farm 1") and has("Farm 2") and has("9g 00s") and has("15 min"))
+same(over(.2), "Farm 1 = Tanaris | Temps = 3 min | HV = 0c | Vendeur = 0c"); same(over(.6), "Farm 1 = Tanaris | Temps = 9 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(.7), "Farm 2 = Durotar | Temps = 11 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(1), "Farm 2 = Durotar | Temps = 15 min | HV = 9g 00s | Vendeur = 9g 00s"); C.move(1, 1)
+-- The line between two farms stands where the second one starts
+local lines = 0; C.each(function(w) if w.kind == "Texture" and w.w == 1 and w.color and w.color[1] == ns.Skin.color.flag[1] and w.color[2] == ns.Skin.color.flag[2] then lines = lines + 1 end end, select(3, C.find(ALL)).parent); same(lines, 1)
+-- A click on the name: this farm alone, at once, and back
+local name = T.at("Session"); C.click(name[1] + 3, name[2] + 3); assert(has(TITLE) and not has(ALL) and not has("Farm 1")); assert(over(1):find("Vendeur = 6g 00s", 1, true), tooltip()); C.move(1, 1)
+name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1")); C.move(1, 1)
+-- The farms that are over are read once, and it is drawn as rarely as the other one
+local before, reads, farms, paints = ns.Graph.before, 0, ns.Graph.farms, 0; ns.Graph.before = function(...) reads = reads + 1; return before(...) end; ns.Graph.farms = function(...) paints = paints + 1; return farms(...) end
+C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(reads, 0); same(paints, 2)
+-- One of them deleted, also in a pause
+ns.Recorder.flip(); C.wait(1); ns.Farms.delete(MurgoldDB.runs[1]); C.wait(1); same(reads, 1); assert(has(ALL) and has("Farm 1") and not has("Farm 2")); same(over(1):match("^[^|]+"), "Farm 1 = Durotar "); C.move(1, 1); ns.Recorder.flip(); C.wait(1)
+-- Many: a number where the word has no room, nothing where neither has
+rec(); for i = 1, 30 do local one = T.farm(i, "Tanaris", "world", 0, i == 30 and 6000 or 300); one.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = one end; ns.Run.changed({}); rec(); C.wait(1); assert(has(ALL) and has("Farm 31") and not has("Farm 5") and not has("5"))
+-- A damaged one: this farm alone, told once, and the question below the bar is there
+MurgoldDB.runs[2].ev = nil; ns.Run.changed({}); C.reported = {}; ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has(TITLE) and not has(ALL) and has("Fini ?") and has("Continuer")); same(#C.reported, 1); ns.Graph.before, ns.Graph.farms = before, farms
+
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
 ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)

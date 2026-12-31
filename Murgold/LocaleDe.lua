@@ -227,6 +227,7 @@ ns.LocaleDe = {
     ["Coins, gray and white"] = "Münzen, Grau, Weiß",
     ["Green or better"] = "Grün oder besser",
     ["/ h"] = "/ Std.",
+    ["Gold of your farms since login"] = "Gold deiner Farms seit dem Login",
     ["Gold during the farm"] = "Gold im Lauf der Farm",
     ["The price addon was not loaded: no AH prices."] = "Das Preis-Addon war nicht geladen: keine AH-Preise.",
     ["%1 item without AH price, at vendor price"] = "%1 Gegenstand ohne AH-Preis, zum Händlerpreis",

@@ -171,7 +171,7 @@ function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
         if bar then bar:Hide() end
-        if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
+        if graph then graph.run, graph.sum, graph.before = nil, nil, nil end -- a farm that is over is not kept in memory
         return
     end
     if not bar then build() end
@@ -198,10 +198,10 @@ function Bar.refresh()
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
     bar.gold:SetText(money(Run.totals(run).ah))
-    local open, tall = MurgoldDB.graph, 0
+    local open, tall, whole = MurgoldDB.graph, 0, MurgoldDB.barSession and true or false
     if open then
         graph = graph or BarGraph.new(bar)
-        BarGraph.draw(graph, run, seconds)
+        BarGraph.draw(graph, run, seconds, whole)
         tall = BarGraph.HEIGHT + 4
     end
     if graph then graph:SetShown(open or false) end
@@ -226,7 +226,7 @@ function Bar.refresh()
     if bar.armor then bar.armor.look() end
     fit()
     -- The offer to stop does not wait for this one: an error here must not keep it away.
-    local step, kind, whole = math.floor(seconds / CALM), Sources.kind(), MurgoldDB.barSession and true or false
+    local step, kind = math.floor(seconds / CALM), Sources.kind()
     if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole or bar.others ~= Run.past then
         if bar.run ~= run then -- an error below must not leave the numbers of the last farm
             bar.count = nil
