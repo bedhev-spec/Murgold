@@ -2,8 +2,6 @@
 -- The picture is not the farm bar and never becomes it: no button, no mouse, fixed amounts. This file only asks whether a farm is recorded; it never starts, stops, pauses or changes one.
 local _, ns = ...
 local plain, Skin, Prompt, Shine, Recorder, L = ns.Read.plain, ns.Skin, ns.Prompt, ns.Shine, ns.Recorder, ns.L
-local PauseDemo = {}
-ns.PauseDemo = PauseDemo
 
 local WIDTH, HEIGHT, GAP = Prompt.WIDTH, 42, Prompt.GAP -- the size of the real one
 local CALM = 5 -- seconds in a row in which nothing speaks against it
@@ -129,7 +127,7 @@ end
 -- Until it is over, however it ends, so the widget never waits for nothing.
 function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen end
 
-function PauseDemo.look()
+local function look()
     if demo == false or MurgoldDB.pauseSeen and not demo then return end
     local ok, fit = pcall(fits)
     fit = ok and fit
@@ -142,7 +140,7 @@ function PauseDemo.look()
     if GetTime() - calm < CALM then return end
     MurgoldDB.pauseSeen = true -- first: whatever comes next, it never comes back
     if not Skin.try(build) then return over() end
-    demo:SetScript("OnUpdate", PauseDemo.look) -- before each picture on the screen: it is never seen beside the bar of a farm
+    demo:SetScript("OnUpdate", look) -- before each picture on the screen: it is never seen beside the bar of a farm
     demo:SetScript("OnHide", over) -- with the whole interface too: it does not come back with it
     demo:Show()
     turn(false)
@@ -155,4 +153,4 @@ events:SetScript("OnEvent", function(_, name)
     calm = nil
     if demo then over() end
 end)
-C_Timer.NewTicker(1, function() if not demo then PauseDemo.look() end end)
+C_Timer.NewTicker(1, function() if not demo then look() end end)

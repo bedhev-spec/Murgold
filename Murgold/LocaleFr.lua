@@ -62,6 +62,7 @@ ns.LocaleFr = {
     ["You left the dungeon.\nStop the farm, or pause it?"] = "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?",
     ["This farm only goes on here.\nStop it, or keep it paused until you are back?"] = "Ce farm ne reprend qu'ici.\nL'arrêter, ou le garder en pause jusqu'à ton retour ?",
     ["Your farm in %1 is paused.\nStop it and record this dungeon?"] = "Ton farm de %1 est en pause.\nL'arrêter et enregistrer ce donjon ?",
+    ["Your farm in %1 is still in progress.\nStop it and record this dungeon?"] = "Ton farm de %1 est toujours en cours.\nL'arrêter et enregistrer ce donjon ?",
     ["Quests"] = "Quêtes",
     ["Coin looted"] = "Pièces ramassées",
     ["Vendor sales"] = "Ventes marchand",

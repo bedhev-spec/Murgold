@@ -38,7 +38,7 @@ local function onGroup()
     look()
 end
 
--- Can a paused farm go on here? In its own dungeon, or anywhere in the open world. Without loot its place is not fixed yet: anywhere.
+-- Does the farm belong here? In its own dungeon, or anywhere in the open world. Without loot its place is not fixed yet: anywhere.
 local function home(kind, instance)
     if #run.ev == 0 then return true end
     return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
@@ -80,6 +80,7 @@ local function checkPlace()
         Run.changed(run) -- it may have loot already: the lists show where
     end
     Offers.place(run, inside, kind ~= "dungeon")
+    if new and not home(kind, instance) then Offers.elsewhere(run, true) end -- its loot would go to a farm of another place
 end
 function onPlace()
     places = places + 1
@@ -268,11 +269,12 @@ local function goOn()
     say(L("farm resumed, %1.", named(run.place)))
 end
 
--- The paused farm ends, as by Stop farm, and the one of this dungeon starts.
+-- The farm of another place ends, as by Stop farm, and the one of this dungeon starts.
 function Recorder.replace()
-    if not run or not run.paused then return end
-    local told, kind = pcall(Read.place)
+    if not run then return end
+    local told, kind, _, instance = pcall(Read.place)
     run.offer = nil
+    if told and not run.paused and home(kind, instance) then return end -- it went on here meanwhile
     if told and kind ~= "dungeon" and plain(IsInInstance()) == false then return end -- just left
     xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()

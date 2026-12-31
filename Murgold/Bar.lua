@@ -131,7 +131,7 @@ local function ask(run)
     end
     offer.text:SetText(Offers.text(run.offer, run.place))
     offer.yes.text:SetText(choice == "record" and L("Record dungeon") or "Stop farm")
-    offer.no.text:SetText(choice == "pause" and L("Pause") or choice and L("Stay paused") or L("Continue"))
+    offer.no.text:SetText(choice == "pause" and L("Pause") or run.paused and L("Stay paused") or L("Continue"))
     local high = math.ceil(2 + HEAD.height + 14 + offer.text:GetStringHeight() + 18 + 32 + 16)
     offer:SetSize(WIDTH, high)
     Skin.try(offer.canvas.draw, offer.canvas, function(c)
