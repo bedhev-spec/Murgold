@@ -29,6 +29,16 @@ events:SetScript("OnEvent", function(_, _, name)
             end
         end
     end
+    -- A kill without its id or its time stops the page of its farm: 0 keeps the kill.
+    for _, part in ipairs({ "runs", "active" }) do
+        for _, run in pairs(MurgoldDB[part]) do
+            if type(run.boss) ~= "table" then run.boss = {} end
+            for i = #run.boss, 1, -1 do
+                local boss = run.boss[i]
+                if type(boss) == "table" then boss.id, boss.t = number(boss.id) or 0, number(boss.t) or 0 else table.remove(run.boss, i) end
+            end
+        end
+    end
     -- The client refuses a save with more than 262143 different values, and starts an empty one. The line of a long session has hundreds,
     -- so that of a finished one becomes a single text: read by Purse.line. An older version finds an empty line and leaves the text alone.
     for _, one in ipairs(MurgoldDB.sessions) do
