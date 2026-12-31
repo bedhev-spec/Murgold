@@ -505,6 +505,7 @@ ns.LocaleFr = {
     ["New features"] = "Ajouts",
     ["Improvements"] = "Améliorations",
     ["Fixed"] = "Corrections",
+    ["When a solo dungeon farm stops by itself, it now ends 4 to 5 seconds after you have looted the final boss, sooner than before."] = "Quand un farm de donjon en solo s'arrête automatiquement, il se termine maintenant 4 à 5 secondes après le butin du boss final, plus tôt qu'avant.",
     ["Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world."] = "Mets un farm en pause d'un clic sur son point rouge, ou avec /murgold pause. Le temps, le butin, les morts et les réparations ne comptent pas avant la reprise. Un farm de donjon ne reprend que dans son donjon, un farm en monde ouvert qu'en monde ouvert.",
     ["If you enter a dungeon alone with a farm from another place, Murgold offers to record that dungeon. When you leave a dungeon, you can pause the farm."] = "Si tu entres seul dans un donjon avec un farm d'un autre endroit, Murgold propose d'enregistrer ce donjon. Quand tu sors d'un donjon, tu peux mettre le farm en pause.",
     ["A new setting stops a solo dungeon farm by itself once you have looted the final boss. It is off by default."] = "Un nouveau réglage arrête automatiquement un farm de donjon en solo une fois le butin du boss final ramassé. Il est éteint par défaut.",

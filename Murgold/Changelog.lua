@@ -5,6 +5,11 @@ local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
+    { version = "1.3.1",
+        { IMPROVED,
+            L("When a solo dungeon farm stops by itself, it now ends 4 to 5 seconds after you have looted the final boss, sooner than before."),
+        },
+    },
     { version = "1.3.0",
         { NEW,
             L("Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world."),
