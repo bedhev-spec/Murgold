@@ -6,10 +6,11 @@ local plain = Read.plain
 local Ending = {}
 ns.Ending = Ending
 
-local WAIT = 5 -- seconds without a loot window: the loot lines come after it, and there may be other corpses to open
+local WAIT = 5 -- seconds without a loot window, and out of a fight: the loot lines come after it, and there may be other corpses to open
 
 local boss -- the encounter id of the last final boss
 local units = {} -- the ids of its creatures, when the game tells them
+local calm = 0 -- when the last fight ended
 
 -- A final boss just died.
 function Ending.wait(id)
@@ -36,9 +37,13 @@ function Ending.asked(run) if not waits(run) then return run.offer end end
 -- Is the farm over? The name also finds the boss after a /reload, or when the game hides its creatures.
 function Ending.due(run)
     local name = waits(run)
-    if not name or plain(InCombatLockdown()) ~= false then return false end
+    if not name or plain(InCombatLockdown()) ~= false or GetTime() - calm < WAIT then return false end
     for guid, npc in pairs(Loot.opened()) do
         if (units[npc] or Read.npcName(npc) == name) and Loot.over(guid, WAIT) then return true end
     end
     return false
 end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:SetScript("OnEvent", function() calm = GetTime() end)
