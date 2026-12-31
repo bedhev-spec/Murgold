@@ -69,6 +69,11 @@ function Loot.follow(to, seconds)
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
     window, pending, early, rolls, gain, hiddenAt = nil, {}, {}, {}, nil, nil
     if to and to ~= last then last, counted, coinTaken = to, {}, {} end
+    for i = to and #late or 0, 1, -1 do -- a farm that goes on waits for its items itself: one that is taken now must not be awaited twice
+        if late[i].run == to then
+            for _, wait in ipairs(table.remove(late, i).pending) do pending[#pending + 1] = wait end
+        end
+    end
     gold = plain(GetMoney())
 end
 
@@ -264,18 +269,22 @@ local function onGold()
     end
 end
 
--- For Recorder: a window still open when a paused farm goes on sends no new event.
-Loot.look = readWindow
+local boxed -- the last window was of a container, also when no farm follows it
+-- For Recorder too: a window still open when a paused farm goes on sends no new event.
+function Loot.look()
+    readWindow()
+    if not (boxed and window and window.open) then return end
+    window.key = "bag"
+    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
+end
 
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_LOGIN() gold = plain(GetMoney()) end
 on.LOOT_READY = readWindow
 function on.LOOT_OPENED(_, fromItem)
-    readWindow()
-    if not (plain(fromItem) and window and window.open) then return end
-    window.key = "bag"
-    for _, wait in ipairs(pending) do if wait.window == window then wait.key = "bag" end end
+    boxed = plain(fromItem)
+    Loot.look()
 end
 function on.LOOT_CLOSED() if window then window.open, window.closed = false, GetTime() end end
 function on.START_LOOT_ROLL(roll)

@@ -143,9 +143,9 @@ local function resume(last)
     if not run.paused then
         Loot.follow(run, elapsed)
         pcall(Used.follow, run, elapsed)
+        run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     end
     look()
-    run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     Wear.reset(player)
     onPlace() -- the check of the loading screen had no farm yet
 end

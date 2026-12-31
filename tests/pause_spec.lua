@@ -56,6 +56,8 @@ assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was
 
 -- The sessions show the farm from its start to its end, the pause in it
 fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.wait(100); local farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); local length = farms[1].to - farms[1].from; assert(length > 1190 and length < 1215, length)
+-- A /reload or a login in a pause does not make it longer
+fresh(); one = start(); coin(); C.wait(100); macro(); for _ = 1, 2 do C.wait(1000); reload() end; farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); length = farms[1].to - farms[1].from; assert(length > 90 and length < 115, length)
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)

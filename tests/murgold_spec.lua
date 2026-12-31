@@ -522,5 +522,13 @@ open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5 +
 rec(); open({ { coin = "5 Cuivre", from = { e, 5 } } }); close(); same(goldOf(901), 5, "the next farm begins at zero"); rec()
 rec(); open({ { id = 300, count = 1, from = { f, 1 } } }); close(); pause(); got(300); same(goldOf(902), 14200, "a roll before any other loot"); rec()
 rec(); farmed = active(); same(farmed.instance, 209); pause(); world.name, world.id = "Uldaman", 70; open({ { coin = "5 Cuivre", from = { corpse(904, 1), 5 } } }); pause(); same(farmed.paused, nil); same(farmed.place, "Uldaman", "first its place, then the open window"); same(farmed.instance, 70); same(goldOf(904), 5); close(); rec(); world.name, world.id = "Zul'Farrak", 209
+-- Seen before the pause and taken after it: nobody waits for it any more, in the next pause or after Stop
+rec(); farmed = active(); local h = corpse(905, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); close(); pause(); pause(); open({ { id = 300, count = 1, from = { h, 1 } } }); got(300); close(); same(goldOf(905), 14200)
+pause(); got(300); same(goldOf(905), 14200, "another one, in the next pause"); rec(); got(300); same(last(), farmed); same(ns.Run.totals(farmed).vendor, 14200, "another one, after Stop")
+rec(); farmed = active(); h = corpse(906, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); close(); pause(); pause(); got(300); same(goldOf(906), 14200, "a roll won after the pause"); rec()
+-- A container without a source, open when the farm goes on, or opened in the pause: as without a pause it does not count
+rec(); farmed = active(); before = #farmed.ev; slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); pause(); got(300); close(); same(goldOf("other"), 0, "open all the time")
+pause(); slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); got(300); close(); same(goldOf("other"), 0, "opened in the pause")
+pause(); slots = { { id = 300, count = 1, from = {} } }; fire("LOOT_OPENED", true, true); close(); h = corpse(907, 1); open({ { id = 300, count = 1, from = { h, 1 } } }); pause(); got(300); close(); same(goldOf(907), 14200, "a corpse after a container"); rec()
 
 print("ok")
