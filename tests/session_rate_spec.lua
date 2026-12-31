@@ -110,5 +110,8 @@ for _, one in ipairs({ { ns = "Slot", "click" }, { "CreateFrame" } }) do
 end
 -- A width that cannot be read: the numbers and the question are there
 MurgoldDB = nil; login(true); toggle(); loot(10000); bar = select(3, C.find("Stop")).parent.parent; bar.place.GetStringWidth = function() error("hidden") end; ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1); assert(has("Farm 1") and has("env%. .* / h") and has("Fini ?")); press("Tanaris"); assert(has("Session")); bar.place.GetStringWidth = nil
+-- No width from the first farm on, with the session chosen before: a click still goes back
+MurgoldDB = nil; login(true); MurgoldDB.barSession = true; local label = ns.Skin.label; ns.Skin.label = function(...) local one = label(...); one.GetStringWidth = function() error("hidden") end; return one end
+toggle(); assert(has("Session")); press("Session"); assert(not has("Session") and has("Tanaris")); press("Tanaris"); assert(has("Session")); ns.Skin.label = label
 
 print("ok")

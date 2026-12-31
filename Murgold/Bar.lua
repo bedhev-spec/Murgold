@@ -125,10 +125,11 @@ local function build()
     Skin.try(function()
         local swap = CreateFrame("Frame", nil, bar) -- over the name and its sign
         swap:SetPoint("LEFT", 41, 8)
-        swap:SetHeight(18)
+        swap:SetSize(60 + SIGN, 18) -- until fit, and if it never can: the way back from the session must be there
         Slot.click(swap, acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end))
         local sign = swap:CreateTexture(nil, "ARTWORK")
         sign:SetSize(16, 16)
+        sign:SetPoint("LEFT", 67, 0)
         local function paint(name, tint)
             return function()
                 bar.place:SetTextColor(unpack(Skin.color[name]))

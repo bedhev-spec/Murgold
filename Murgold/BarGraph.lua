@@ -24,8 +24,8 @@ function BarGraph.draw(panel, run, seconds, whole)
     local same = run == panel.run and priced == panel.priced and session == panel.session and (not whole or Run.past == panel.past)
     -- In a pause the seconds stand still, but an item may still arrive. 350: a pixel of the graph
     if same and seconds < panel.at + (sum ~= panel.sum and (run.paused and 0 or SOON) or math.max(EVERY, panel.at / 350)) then return end
-    if not same or whole and not panel.before then -- after an error it is tried again; until then this farm alone
-        panel.session, panel.past, panel.before = session, Run.past, nil
+    if not same or whole and not panel.before and seconds >= panel.again then -- after an error it is tried again a minute later; until then this farm alone
+        panel.session, panel.past, panel.before, panel.again = session, Run.past, nil, seconds + 60
         if whole then Skin.try(function() panel.before = Graph.before(Sessions.farmed(run)) end) end
     end
     panel.run, panel.sum, panel.priced, panel.at = run, sum, priced, seconds
