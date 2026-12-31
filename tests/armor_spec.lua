@@ -60,7 +60,7 @@ C.wait(1); rec(); world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; C.w
 for _, theme in ipairs({ "forever", "modern" }) do for _, session in ipairs({ false, true }) do
     world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; login(theme); MurgoldDB.barSession = session or nil; rec()
     -- Stop and the button of the graph are in the middle of the height of the bar
-    local stop = select(3, C.find("Stop")).parent; local bar, one, more = C.box(stop.parent), C.box(stop), C.box(stop.parent.more); same(one[4], theme == "forever" and 32 or 30, theme); same(more[4], 22); same(one[1] - more[1] - more[3], 8)
+    local stop = select(3, C.find("Stop")).parent; local bar, one, more = C.box(stop.parent), C.box(stop), C.box(stop.parent.more); same(one[4], theme == "forever" and 32 or 28, theme); same(more[4], 22); same(one[1] - more[1] - more[3], 8)
     for _, b in ipairs({ one, more }) do same(b[2] - bar[2], (bar[4] - b[4]) / 2, theme) end
     local rate = ns.Run.rate
     for _, case in ipairs({ { 1, false }, { 12, 292300 }, { 12, 1292300 }, { 128, 12923000 } }) do

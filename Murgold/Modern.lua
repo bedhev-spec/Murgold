@@ -15,7 +15,7 @@ Modern.colors = {
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
 Modern.badge = { 58, 53, -36 }
-Modern.stop = 30
+Modern.stop = 28
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
 Modern.page = { side = { 11, -8, 2 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0, 338 } }
