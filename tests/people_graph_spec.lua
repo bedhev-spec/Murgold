@@ -62,7 +62,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
         local zero, last = ground[2] + ground[4], #ann; local pixel = ann[last][4] / 1150000
         for i = 1, last do assert(math.abs(ann[i][2] + ann[i][4] - zero) < .01, "it stands on zero"); assert(math.abs(ben[i][2] + ben[i][4] - ann[i][2]) < .01, "one on the other") end
         assert(math.abs(ann[1][4] - 1200000 * pixel) < 200000 * pixel + .01); assert(math.abs(ben[last][4] - 700000 * pixel) < .01, "the end is their gold now")
-        tip = over(ground, .999, big); assert(tip:find("Or = 185g 00s", 1, true), tip); assert(over(ground, .3, big):find("^24 déc") or T.tooltip():find("^25 déc"), T.tooltip())
+        tip = over(ground, .001, big); assert(tip:find("Or = 150g 00s", 1, true), "before the first change: " .. tip); tip = over(ground, .999, big); assert(tip:find("Or = 185g 00s", 1, true), tip); assert(over(ground, .3, big):find("^24 déc") or T.tooltip():find("^25 déc"), T.tooltip())
         same(texts():find("Total", 1, true) ~= nil, big); if big then assert(texts():find(" Ann ", 1, true) and texts():find("115g 00s", 1, true) and texts():find("70g 00s", 1, true) and texts():find("185g 00s", 1, true) and not texts():find(" Me ", 1, true), texts()) end
         C.move(5, 5)
     end
@@ -119,6 +119,13 @@ _, _, ground = draw("bars", false); same(over(ground, .1), "25 déc. 2026 | Ann 
 -- Nobody has gold, or it is not known: an empty graph, no error; the gold of one that is not known is not drawn
 begin(nil, function() return { session("Ann", 1, 0, {}, {}) } end); for _, big in ipairs({ false, true }) do draw("bars", big); assert(texts():find("Pas d'or gagné ni dépensé.", 1, true)); draw("gold", big); same(#painted("who1", 3), 0) end
 begin(nil, function() local one = session("Ann", 1, 0, { loot = 70000 }, {}); one.from, one.to = nil, nil; return { one, session("Ben", 1, 10000, { loot = 10000 }, {}) } end); draw("gold", true); assert(texts():find(" Ben ", 1, true) and not texts():find(" Ann ", 1, true)); draw("bars", true); same(#painted("who1", 3) + #painted("who2", 3) + #painted("who3", 3), 2)
+
+-- Nearly all of it belongs to one, below or over the others: each name has its own two lines, in the order of the parts and inside the graph
+for _, rich in ipairs({ 1, 7 }) do
+    begin(nil, function() local list = {}; for i = 1, 7 do list[i] = session(WHO[i], 9 - i, i == rich and 100000000 or 1000 * i, { loot = 100 * i }, {}) end; return list end); draw("gold", true)
+    local at, low = {}, nil; C.each(function(w) if w.kind == "FontString" and w.text ~= "" and C.box(w)[1] > 1010 and w.font == 13 and not w.number then at[#at + 1] = { y = C.box(w)[2], text = w.text } end end, canvas.frame)
+    same(#at, 6, "four, the others and all"); same(at[6].text, "Total"); for _, one in ipairs(at) do assert(not low or low - one.y >= 39.9, one.text .. ": " .. one.y .. " under " .. tostring(low)); low = one.y; assert(one.y >= 100 and one.y <= 560, one.text .. " " .. one.y) end
+end
 
 -- Amounts of 999999g each: the results over the bars are left out when they do not fit, all of them
 begin(nil, function() local list = {}; for i = 1, 30 do list[i] = session("Ann", i, 0, { loot = 2000000000 }, {}); list[i].to = 0 end; list[31] = session("Ben", 3.2, 0, { loot = 100 }, {}); return list end)
