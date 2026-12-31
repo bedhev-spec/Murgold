@@ -8,7 +8,7 @@ Modern.colors = {
     title = "f2eee5", text = "f2eee5", strong = "d5dbd9", body = "d5dbd9", muted = "b0bcbc", caption = "b0bcbc", up = "b7d58d", plus = "8fd163", down = "e8968b", old = "f4cb7b",
     page = "f2eee5", heading = "f2eee5", name = "f2eee5", nameOn = "f2eee5", column = "b0bcbc", columnOn = "f2eee5", total = "f2eee5", part = "d5dbd9", onMap = "ffffff",
     tip = "ffe6b2", ask = "d5dbd9", nav = "d5dbd9", navOn = "f2eee5", tab = "b0bcbc", tabOver = "f2eee5", tabOn = "f2eee5",
-    section = "b0bcbc", option = "f2eee5",
+    section = "b0bcbc", option = "f2eee5", swap = "ffd100",
     onMain = "281b14", picked = "281b14", frame = "68777c", onDanger = "f2eee5", onSecond = "e4e8e6", mark = "b08a68", delete = "c98279", medal = "b98e6a",
     rail = "111619", mid = "171d20", side = "242c30", wide = "171d20", head = "20282b", headLine = "465055", foot = "242c30", footLine = "b08a68", columnLine = "465055",
     line = "465055", rule = "343f44", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", shade = "000000b3",

@@ -1,4 +1,4 @@
--- The bar shown while a farm is recorded: its place, time, gold so far and gold per hour, and Stop. A click on it shows the session instead, all the farms since the login
+-- The bar shown while a farm is recorded: its place, time, gold so far and gold per hour, and Stop. A click on the name shows the session instead, all the farms since the login
 -- (MurgoldDB.barSession), and back. Below it, the graph when the player opened it (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Slot, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
@@ -7,6 +7,8 @@ local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
+local SIGN = 7 + 16 -- after the name: the gap and the two-way sign
+local ROOM = WIDTH - 41 - SIGN - 2 * 12 - 109 -- for the name with the time and the gold: 109 is what the buttons take
 local EDGE = Prompt.EDGE -- of the question below the bar
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
@@ -26,35 +28,20 @@ local function ready()
     return run and (run.paused or seconds >= 1)
 end
 
+-- The sign stands right after the name, that is cut when there is no room for both.
+local function fit()
+    local room = ROOM - math.ceil(bar.time:GetStringWidth()) - math.ceil(bar.gold:GetStringWidth())
+    bar.place:SetWidth(room)
+    bar.swap:SetWidth(math.min(math.ceil(bar.place:GetStringWidth()), room) + SIGN)
+end
+
 local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     bar:SetSize(WIDTH, Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
     Slot.hold(bar, "TOPLEFT")
-    -- A click on the text shows the session, or the farm again. A soft light tells it, on while the mouse is there: over the armor too, so not the highlight layer of the bar.
-    local light = CreateFrame("Frame", nil, bar)
-    light:SetPoint("TOPLEFT", 33, -3)
-    light:SetPoint("BOTTOMRIGHT", -104, 3)
-    light:Hide()
-    bar.light = light
-    Skin.try(function()
-        local c = Skin.color.text
-        local dim, lit = CreateColor(c[1], c[2], c[3], 0), CreateColor(c[1], c[2], c[3], .14)
-        for _, half in ipairs({ { "TOPLEFT", "BOTTOMRIGHT", dim, lit }, { "TOPRIGHT", "BOTTOMLEFT", lit, dim } }) do
-            local glow = light:CreateTexture(nil, "ARTWORK")
-            glow:SetColorTexture(1, 1, 1)
-            glow:SetPoint(half[1])
-            glow:SetPoint(half[2], light, "BOTTOM")
-            glow:SetGradient("HORIZONTAL", half[3], half[4])
-        end
-    end)
-    local flip = acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end)
-    local function clickable(part)
-        Slot.click(part, flip)
-        for on, shown in pairs({ OnEnter = true, OnLeave = false, OnHide = false }) do part:HookScript(on, function() light:SetShown(shown) end) end
-    end
-    clickable(bar)
+    Slot.handle(bar)
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
@@ -83,8 +70,8 @@ local function build()
         MurgoldDB.graph = not MurgoldDB.graph or nil
         if bar.more.again then bar.more.again() end
     end))
-    more:SetSize(24, 24)
-    more:SetPoint("RIGHT", stop, "LEFT", -6, 0)
+    more:SetSize(22, 22)
+    more:SetPoint("RIGHT", stop, "LEFT", -8, 0)
     more.icon:SetSize(10, 10)
     more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and L("Hide the graph") or L("Show the graph"), unpack(Skin.color.tip)) end)
     bar.more = more
@@ -94,8 +81,28 @@ local function build()
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
     bar.place:SetPoint("LEFT", 41, 8)
-    bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
+    local swap = CreateFrame("Frame", nil, bar) -- over the name and its sign
+    swap:SetPoint("LEFT", 41, 8)
+    swap:SetHeight(18)
+    Slot.click(swap, acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end))
+    bar.swap = swap
+    Skin.try(function()
+        local sign = swap:CreateTexture(nil, "ARTWORK")
+        sign:SetSize(16, 16)
+        sign:SetPoint("RIGHT")
+        local function paint(name, tint)
+            return function()
+                bar.place:SetTextColor(unpack(Skin.color[name]))
+                Skin.glyph(sign, "swap", tint)
+            end
+        end
+        local rest = paint("title", "swap")
+        rest()
+        swap:HookScript("OnEnter", paint("text", "text"))
+        swap:HookScript("OnLeave", rest)
+        swap:HookScript("OnHide", rest)
+    end)
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
     bar.rate = Skin.number(bar, 12, "muted")
@@ -113,8 +120,11 @@ local function build()
         tip:AddLine(" ")
         if not bar.own then tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted)) end
         tip:AddLine(L("The time between two farms does not count."), unpack(Skin.color.muted))
-        tip:AddLine(bar.whole and L("Click to show this farm.") or L("Click to show the session."), unpack(Skin.color.tip))
+        tip:AddLine(bar.whole and L("Click the name to show this farm.") or L("Click the name to show the session."), unpack(Skin.color.tip))
     end)
+
+    swap:HookScript("OnEnter", bar.about) -- the same, at the same place: below the whole bar
+    swap:HookScript("OnLeave", function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(function()
         if Offers.choice(offer.asked) == "record" then Recorder.replace() else Recorder.stop() end -- what its caption says, also when the question just changed
@@ -134,7 +144,7 @@ local function build()
     -- Last: an error here must not keep the parts above away.
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
-    clickable(bar.armor)
+    Slot.handle(bar.armor)
 end
 
 -- The question of a farm, under the name and the picture of its place, or of the dungeon that can be recorded. Returns the height it takes.
@@ -233,6 +243,7 @@ function Bar.refresh()
         bar.time:SetText(Text.clock(bar.past[2] + seconds))
         bar.gold:SetText(money(bar.past[1] + Run.totals(run)[kind]))
     end
+    fit()
 end
 
 C_Timer.NewTicker(.5, Bar.refresh)

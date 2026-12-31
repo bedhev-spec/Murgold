@@ -16,24 +16,31 @@ login(true); MurgoldDB.barSession = true; MurgoldDB.runs = { T.farm(1, "Tanaris"
 -- The first farm: no average before 5 minutes, then the one of this farm
 local function about() C.move(1, 1); local box = T.at("1 farm"); C.move(box[1] + 3, box[2] + 3); return tooltip() end
 local function ABOUT(own, farms, all, view, prices)
-    return ("Or par heure, aux prix %s | Ce farm = %s | Session, %s = %s |   | %sLe temps entre deux farms ne compte pas. | Clique pour voir %s."):format(prices or "HV", own, farms, all, own == "—" and "Moins de 5 minutes : trop peu pour une moyenne. | " or "", view or "ce farm")
+    return ("Or par heure, aux prix %s | Ce farm = %s | Session, %s = %s |   | %sLe temps entre deux farms ne compte pas. | Clique le nom pour voir %s."):format(prices or "HV", own, farms, all, own == "—" and "Moins de 5 minutes : trop peu pour une moyenne. | " or "", view or "ce farm")
 end
 toggle(); says("1 farm", "— / h"); same(about(), ABOUT("—", "1 farm", "—")); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); same(tooltip(), ABOUT("36g 00s", "1 farm", "36g 00s"), "with the mouse still there"); C.move(1, 1); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("1 farms")); last(595) -- 600 once stopped
 
 -- The second one: both together, also on top, without the time between them
 toggle(); C.wait(5000); toggle(); assert(has("2 farms") and has("3g 00s") and has("10:01")); last(10); loot(60000); last(600); says("2 farms", "env. 27g 00s / h"); assert(has("20:00") and has("9g 00s"))
--- A click shows this farm alone, at once: its place, time, gold and gold per hour. Another click, the session again. The mouse still there reads the new text
+-- A click on the name shows this farm alone, at once: its place, time, gold and gold per hour. Another click, the session again. The mouse still there reads the new text
 local function press(text) local b = T.at(text); return C.click(b[1] + 3, b[2] + 3) end
 local function farm2(why) assert(has("Tanaris") and has("Farm 2") and has("10:00") and has("6g 00s") and has("env%. 36g 00s / h"), why); assert(not has("Session") and not has("2 farms"), why); same(MurgoldDB.barSession, nil, why) end
 local function both(why) assert(has("Session") and has("2 farms") and has("20:00") and has("9g 00s") and has("env%. 27g 00s / h"), why); assert(not has("Tanaris") and not has("Farm 2"), why); same(MurgoldDB.barSession, true, why) end
-press("2 farms"); farm2("a click"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s", "la session")); press("Farm 2"); both("a second one"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s")); press("20:00"); farm2("on the time"); press("Tanaris"); both("on the name")
+press("Session"); farm2("a click"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s", "la session")); press("Tanaris"); both("a second one"); same(tooltip(), ABOUT("36g 00s", "2 farms", "27g 00s"))
+-- Not beside the name
+for _, text in ipairs({ "2 farms", "20:00", "9g 00s", "env%. 27g 00s / h" }) do press(text); both(text) end; assert(tooltip():find("^Or par heure"), "the same tooltip on the rest of the bar")
+-- The sign is part of the name: right after it, in its own colour. Under the mouse both light up, and no longer when the bar leaves
+local swap = press("Session"); farm2("before the drag"); local bar, sign = swap.parent, swap.kids[1]
+local function tinted(w, name) return w.tint[1] == ns.Skin.color[name][1] and w.tint[3] == ns.Skin.color[name][3] end
+local function lit(on) assert(tinted(sign, on and "text" or "swap") and tinted(bar.place, on and "text" or "title")) end
+lit(true); C.move(1, 1); lit(false); assert(not tooltip()); same(sign.coord[1], .75); same(sign.coord[3], .75)
+local name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7); C.click(mark[1] + 8, mark[2] + 8); both("on the sign"); C.click(C.box(sign)[1] + 8, mark[2] + 8); farm2("again")
 -- A drag moves the bar and changes nothing, nor does the right button
-local frame = press("2 farms"); farm2("before the drag"); frame.scripts.OnMouseDown(frame, "LeftButton"); frame.scripts.OnDragStart(frame); frame.scripts.OnDragStop(frame); frame.scripts.OnMouseUp(frame, "LeftButton"); C.layout(); farm2("a drag"); frame.scripts.OnMouseDown(frame, "RightButton"); frame.scripts.OnMouseUp(frame, "RightButton"); farm2("the right button")
--- A soft light under the mouse says that the text can be clicked: not over a button, and not when the bar left with the mouse on it
-local function lit(text) local b = T.at(text); C.move(b[1] + 3, b[2] + 3); return frame.light:IsVisible() end
-C.move(1, 1); assert(not frame.light:IsVisible()); assert(lit("Farm 2") and lit("Tanaris") and lit("10:00") and lit("env%. 36g 00s / h")); assert(not lit("Stop")); assert(lit("Farm 2")); C.move(1, 1); assert(not frame.light:IsVisible())
+swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); swap.scripts.OnDragStop(swap); swap.scripts.OnMouseUp(swap, "LeftButton"); C.layout(); farm2("a drag"); swap.scripts.OnMouseDown(swap, "RightButton"); swap.scripts.OnMouseUp(swap, "RightButton"); farm2("the right button")
+-- A long name is cut before the sign, and the sign before the time
+local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60 and C.box(bar.place)[3] == name[3]); run.place = "Tanaris"; ns.Bar.refresh()
 -- In a pause too: the farm is still paused
-ns.Recorder.flip(); ns.Bar.refresh(); press("Farm 2"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("2 farms"); assert(has("Tanaris") and has("En pause")); press("Farm 2"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
+ns.Recorder.flip(); ns.Bar.refresh(); press("Tanaris"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("Session"); assert(has("Tanaris") and has("En pause")); press("Tanaris"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
 -- A price that changes in a finished farm counts at the next look
 local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.seconds, 600); done.items[1] = { link = T.link(10, "Bâton"), vendor = 100, ah = 63158 }; done.ev[3], done.ev[4] = 1, 1; ns.Run.changed(done); C.wait(0); C.wait(1); last(610); says("2 farms", "env. 35g 70s / h")
 
@@ -71,6 +78,6 @@ toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall
 -- And the line is back as soon as it works again
 C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has("Fini %?") and has("Continuer"), "the offer comes all the same"); ns.Sessions.farming = function() return 7, 0, 0 end; C.wait(1); assert(has("Session") and has("7 farms"))
 -- Never chosen: the farm. The second click of a double click that started it changes nothing
-MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Farm 1"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); press("Farm 1"); same(MurgoldDB.barSession, true); frame = C.over; assert(frame.light:IsVisible()); toggle(); assert(not frame.light:IsShown(), "gone with the bar")
+MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Tanaris"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); swap = press("Tanaris"); same(MurgoldDB.barSession, true); bar, sign = swap.parent, swap.kids[1]; lit(true); toggle(); lit(false)
 
 print("ok")

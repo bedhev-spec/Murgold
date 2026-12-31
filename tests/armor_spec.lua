@@ -37,8 +37,6 @@ wear({}); same(tooltip(), nil, "hidden under the mouse"); wear({ [5] = { link(21
 over(); wear({ [7] = { link(23, "Jambières"), 24, 100 } }); same(tooltip(), "Durabilité de l'équipement |   | La plus basse : Jambières, 24 %", "another item, as worn")
 C.move(1, 1); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 7, true); assert(over():find("Jambières, 24 %%$"), "taken off, and the bar not drawn again yet"); C.wait(1); same(tooltip(), nil)
 C.move(1, 1); wear({ [5] = { link(21, "Plastron"), 23, 100 } }); same(tooltip(), nil, "it does not come back"); local _, _, _, _, text = shown(); local armor = text.parent; local slot = armor.parent.points.TOPLEFT.rel; assert(armor.mouse); armor.scripts.OnDragStart(armor); slot.moved = { "LEFT", "LEFT", 12, 3 }; armor.scripts.OnDragStop(armor); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 12 3", "the bar is dragged from here too")
--- A click on it changes the view of the bar, as beside it
-local box = C.box(armor); C.click(box[1] + 3, box[2] + 3); assert(MurgoldDB.barSession and has("Session")); C.click(box[1] + 3, box[2] + 3); assert(not MurgoldDB.barSession and has("Farm 1")); assert(armor.parent.light:IsVisible(), "with the same light"); C.move(1, 1); assert(not armor.parent.light:IsVisible())
 local at = T.at("Farm 1"); C.move(at[1] + 3, at[2] + 3); assert(tooltip():find("^Or par heure")); wear({ [5] = { link(21, "Plastron"), 22, 100 } }); assert(tooltip():find("^Or par heure")); C.move(1, 1)
 
 -- The wear does not hurry the gold per hour: it still changes only every 10 seconds
