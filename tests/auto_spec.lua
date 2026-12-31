@@ -42,6 +42,11 @@ for _, quiet in ipairs({ false, true }) do
     fresh(); MurgoldDB.quiet = quiet or nil; macro(); C.wait(2); coin(); one = run(); SlashCmdList.MURGOLD("pause"); C.wait(2); into(); C.wait(5); same(run(), one); assert(one.paused and has("Enregistrer le donjon"))
 end
 
+-- One that records in the dungeon of another keeps the question too, and starts nothing beside it
+for _, quiet in ipairs({ false, true }) do
+    fresh(); MurgoldDB.quiet = quiet or nil; into(); C.wait(3); coin(); one = run(); into("Uldaman", 70); C.wait(5); same(run(), one); assert(has("Enregistrer le donjon") and has("Continuer")); C.wait(30); same(run(), one, "no answer")
+    C.press("Enregistrer le donjon"); C.wait(3); assert(run() ~= one); same(run().instance, 70); same(run().auto, nil); same(#MurgoldDB.runs, 1)
+end
 -- Left without any loot: thrown away, it does not go on in the open world. A manual one does, as before
 fresh(); into(); C.wait(60); out(); C.wait(5); same(run(), nil); same(#MurgoldDB.runs, 0); assert(not has("Stop farm")); into(); C.wait(3); assert(run(), "the next visit")
 fresh(); into(); C.wait(1); macro(); C.wait(3); one = run(); same(one.auto, nil); out(); C.wait(5); same(run(), one, "manual")

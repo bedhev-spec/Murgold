@@ -93,6 +93,10 @@ farm(true); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs, MurgoldDB.autoStop = {}
 farm(); run().instance = nil; kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a hidden number")
 -- A farm of the open world that enters a dungeon is asked there, as before: nothing would ask it outside
 farm(); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = {}; go("none", "Kalimdor", 1); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); same(run().kind, "world"); go("party", "Zul'Farrak", 209); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a farm of the open world"); assert(has(ASK))
+-- A farm that goes on in the dungeon of another: its last bosses are not the ones of this farm, so they are asked. Back in its own it ends by itself again
+farm(); go("party", "Stratholme", 329); assert(has("Enregistrer le donjon")); C.press("Continuer"); living()(); goes("one side, of another farm"); assert(has("Balnazzar.*")); C.press("Continuer"); go("party", "Zul'Farrak", 209); kill(); C.wait(1); assert(not asks()); loot(BOSS); ends("back in its own")
+-- Recorded in its place instead, the new farm has its own
+farm(); go("party", "Les Mortemines", 36); C.press("Enregistrer le donjon"); C.wait(1); same(run().instance, 36); same(run().auto, nil, "by a click"); same(#MurgoldDB.runs, 1); loot(TRASH); C.wait(10); kill(2747, "VanCleef", { { creatureID = 639 } }); C.wait(1); assert(not asks()); loot("Creature-0-4621-36-76516-639-00001"); C.wait(9); same(run(), nil); same(#MurgoldDB.runs, 2)
 -- Only alone. In a group, or when the game hides its size, the question of before, and nothing ends by itself
 local function party(size) world.group, group = size, size ~= nil end
 farm(); party(5); kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("in a group"); assert(has(ASK)); C.press("Continuer"); party(); goes("alone later, after Continue")

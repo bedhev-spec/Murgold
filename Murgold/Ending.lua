@@ -28,8 +28,8 @@ function Ending.units(id, list)
 end
 
 -- The offer of the final boss, when the farm waits for its loot and nobody has to be asked. Not a farm of the open world: nothing asks it on the way out.
--- Nor after one side of a dungeon that has several: only the player knows whether he goes on to the next.
-local function waits(run) return MurgoldDB.autoStop and Read.alone() and Offers.whole(run) and Offers.final(run.offer) end
+-- Nor after one side of a dungeon that has several: only the player knows whether he goes on to the next. Nor in the dungeon of another farm (run.away).
+local function waits(run) return MurgoldDB.autoStop and Read.alone() and not run.away and Offers.whole(run) and Offers.final(run.offer) end
 -- The question that the player sees, nil without one. What is missed here is asked on the way out of the dungeon.
 function Ending.asked(run) if not waits(run) then return run.offer end end
 
