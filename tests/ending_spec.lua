@@ -77,6 +77,7 @@ farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(r
 farm(); kill(); loot(BOSS); combat = true; C.wait(20); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "just after the fight"); loot(TRASH); C.wait(4); assert(run(), "its corpses"); ends()
 farm(); kill(); loot(BOSS); C.wait(4); C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "a short fight"); ends()
 farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); loot(BOSS); combat = true; C.wait(20); combat = false; C.wait(3); assert(run(), "a fight after a /reload"); ends()
+farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); loot(BOSS); C.wait(4); C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "a short fight after a /reload"); ends()
 
 -- An item left on the boss keeps the farm until it is taken
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()

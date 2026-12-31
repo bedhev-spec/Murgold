@@ -41,7 +41,8 @@ function Ending.asked(run) if not waits(run) then return run.offer end end
 function Ending.due(run)
     local name = waits(run)
     if not name then return false end
-    if plain(InCombatLockdown()) ~= false then calm = GetTime() end -- after a /reload too, without the event
+    events:RegisterEvent("PLAYER_REGEN_ENABLED") -- after a /reload no boss dies again
+    if plain(InCombatLockdown()) ~= false then calm = GetTime() end
     if GetTime() - calm < WAIT then return false end
     for guid, npc in pairs(Loot.opened()) do
         if (units[npc] or Read.npcName(npc) == name) and Loot.over(guid, WAIT) then return true end
