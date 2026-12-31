@@ -264,9 +264,6 @@ local function onGold()
     end
 end
 
--- For Recorder, when a loot window makes a paused farm go on: this file may have had the event first, without a farm.
-Loot.look = readWindow
-
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_LOGIN() gold = plain(GetMoney()) end

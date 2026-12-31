@@ -293,15 +293,6 @@ function Recorder.flip()
     if run.paused then goOn() else Recorder.pause() end
 end
 
--- A forgotten pause loses no loot: a fight or a loot window ends it, in the dungeon of the farm or in the zone of the pause. True when it did.
-local function forgotten()
-    if not run or not run.paused then return end
-    local kind, place, instance = Read.place()
-    if not home(kind, instance) or place ~= run.paused and (kind ~= "dungeon" or #run.ev == 0) then return end
-    goOn()
-    return true
-end
-
 -- For the button and the macro. A second press within a second is a double click.
 function Recorder.toggle()
     local now = GetTime()
@@ -347,13 +338,6 @@ function on.PLAYER_LOGOUT()
     mark()
     Buffs.look(run)
 end
-function on.PLAYER_REGEN_DISABLED() forgotten() end
-function on.LOOT_OPENED(_, fromItem)
-    if not (run and run.paused) or plain(fromItem) or (plain(GetNumLootItems()) or 0) == 0 or Read.source((GetLootSourceInfo(1))) == "bag" then return end
-    if forgotten() then Loot.look() end
-end
--- The first of the two that shows something. Only LOOT_OPENED knows a container whose source is not told.
-function on.LOOT_READY() if run and run.paused and (plain(GetNumLootItems()) or 0) > 0 and plain((GetLootSourceInfo(1))) then on.LOOT_OPENED() end end
 on.BOSS_KILL = onBoss
 function on.ENCOUNTER_END(id, name, _, _, success) if plain(success) == 1 then onBoss(id, name) end end
 for name in pairs(on) do events:RegisterEvent(name) end

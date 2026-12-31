@@ -61,16 +61,16 @@ fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.w
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)
 fight(); loot(); assert(one.paused, "a fight outside"); macro(); assert(one.paused and has(AWAY) and has(STAY) and not has(RECORD)); C.press(STAY); assert(one.paused and not has(AWAY)); same(one.offer, nil)
 macro(); assert(has(AWAY)); go("party", "Uldaman", 70); assert(has(ENTER("Zul'Farrak")) and not has(AWAY), "another dungeon"); fight(); macro(); assert(one.paused and has(ENTER("Zul'Farrak"))); zul(); assert(not has(AWAY), "back: nothing to ask"); assert(one.paused); macro(); same(one.paused, nil)
--- It goes on by itself there, in a fight or at a loot window, but not for a container
-C.wait(5); macro(); fight(); same(one.paused, nil, "fight"); macro(); loot(); same(one.paused, nil, "loot"); macro(); source = "Item-0-1-1"; loot(); assert(one.paused, "container"); source = "Creature-0-4621-209-76516-8127-00001"; C.fire("LOOT_OPENED", true, true); assert(one.paused, "container, by its event"); local was = source; source = nil; loot(); C.fire("LOOT_OPENED", true, true); assert(one.paused, "container without a source"); source = was; slots = 0; loot(); assert(one.paused, "nothing to see yet"); slots = 1; C.fire("LOOT_OPENED", true, false); same(one.paused, nil)
--- Left without a pause: the question pauses, and back inside the farm goes on in a fight
-out(); assert(has(LEFT) and not has("Continuer")); C.press("Pause"); assert(one.paused and not has(LEFT)); at = seconds(); C.wait(60); same(seconds(), at); zul(); assert(one.paused and not has(LEFT)); fight(); same(one.paused, nil); same(one.away, nil)
+-- Only the player ends a pause: no fight and no loot window does, there either
+C.wait(5); macro(); at = seconds(); events = #one.ev; fight(); assert(one.paused, "fight"); loot(); C.fire("LOOT_OPENED", true, false); C.wait(5); assert(one.paused, "loot"); same(seconds(), at); same(#one.ev, events); macro(); same(one.paused, nil)
+-- Left without a pause: the question pauses, and back inside the farm goes on at a click
+out(); assert(has(LEFT) and not has("Continuer")); C.press("Pause"); assert(one.paused and not has(LEFT)); at = seconds(); C.wait(60); same(seconds(), at); zul(); fight(); assert(one.paused and not has(LEFT)); macro(); same(one.paused, nil); same(one.away, nil)
 out(); assert(has(LEFT), "asked again the next time"); same(one.place, "Zul'Farrak")
 -- Stop from the question
 C.press("Pause"); macro(); assert(has(AWAY)); C.press("Stop farm", 2); same(run(), nil); same(#MurgoldDB.runs, 1); for _, key in ipairs({ "paused", "offer", "away" }) do same(MurgoldDB.runs[1][key], nil, key) end
 
--- The open world: a click anywhere in it, by itself only in the zone of the pause
-fresh(); one = start(); coin(); C.wait(9); macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); fight(); loot(); assert(one.paused, "another zone"); zul(); C.press(STAY); macro(); assert(one.paused and has(ENTER("Tanaris"))); C.press(STAY); out("Tanaris"); fight(); same(one.paused, nil)
+-- The open world: a click anywhere in it, and nothing else
+fresh(); one = start(); coin(); C.wait(9); macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); fight(); loot(); assert(one.paused, "another zone"); zul(); C.press(STAY); macro(); assert(one.paused and has(ENTER("Tanaris"))); C.press(STAY); out("Tanaris"); fight(); loot(); assert(one.paused, "the zone of the pause"); macro(); same(one.paused, nil)
 macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); macro(); same(one.paused, nil); same(one.place, "Tanaris")
 -- Without loot its place is not fixed: it takes the one where it goes on
 fresh(); one = start(); C.wait(5); macro(); zul(); same(one.place, "Tanaris"); assert(has(ENTER("Tanaris")), "it asks too"); fight(); assert(one.paused); macro(); same(one.paused, nil); same(one.place, "Zul'Farrak"); same(one.kind, "dungeon")
@@ -166,8 +166,8 @@ for _, login in ipairs({ false, true }) do
 end
 -- The character hidden after a login: the command finds the farm as soon as the game shows it
 fresh(); one = start(); coin(); C.wait(5); macro(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("pause"); assert(chat[#chat]:find("cache encore ton personnage"), chat[#chat]); world.me = "Player-1"; C.now = C.now + 1; SlashCmdList.MURGOLD("pause"); assert(run() and run().paused); C.wait(1); SlashCmdList.MURGOLD("pause"); same(run().paused, nil)
--- The interface hidden: the command and a fight work, and the bar is right when it comes back; the question waits
-fresh(); one = start(); coin(); C.wait(5); macro(); UIParent:Hide(); C.wait(5); macro(); same(one.paused, nil); macro(); fight(); same(one.paused, nil); macro(); UIParent:Show(); C.wait(1); assert(has("En pause") and dot()); click(); same(one.paused, nil)
+-- The interface hidden: the command works, and the bar is right when it comes back; the question waits
+fresh(); one = start(); coin(); C.wait(5); macro(); UIParent:Hide(); C.wait(5); macro(); same(one.paused, nil); macro(); UIParent:Show(); C.wait(1); assert(has("En pause") and dot()); click(); same(one.paused, nil)
 paused(); UIParent:Hide(); zul(); UIParent:Show(); C.wait(1); assert(asks()); UIParent:Hide(); UIParent:Show(); assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak")
 -- No loop: one pause, one resume or one record does its work once, and leaves no timer that goes on for ever
 local function calm() C.wait(5); C.wait(5); return #C.timers end
