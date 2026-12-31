@@ -46,7 +46,7 @@ local one = farm(); kill(); C.wait(1); assert(not asks()); goes("not looted yet"
 open(BOSS, ITEM); take(ITEM); goes("the window is open"); close(); C.wait(3); assert(run(), "too early"); ends()
 same(MurgoldDB.runs[1], one); same(#one.ev, 8); same(one.offer, nil); same(one.boss[1].id, UKORZ); C.wait(60); same(#MurgoldDB.runs, 1, "once"); same(run(), nil)
 -- Stop pressed at the same moment starts no farm
-farm(); kill(); loot(BOSS); local n = 0; while run() and n < 20 do C.wait(1); n = n + 1 end; same(run(), nil); ns.Recorder.toggle(); same(run(), nil); C.wait(2); ns.Recorder.toggle(); assert(run())
+farm(); kill(); loot(BOSS); local n = 0; while run() and n < 20 do C.wait(1); n = n + 1 end; same(run(), nil); same(n, 4, "the wait"); ns.Recorder.toggle(); same(run(), nil); C.wait(2); ns.Recorder.toggle(); assert(run())
 
 -- Not for another corpse, another boss, the boss event of a lost fight, or a dungeon whose final boss is not known
 farm(); kill(); loot(TRASH); goes("trash")
@@ -81,13 +81,13 @@ farm(); kill(); loot(BOSS); SlashCmdList.MURGOLD("pause"); goes("paused"); asser
 
 -- Not in a fight, nor while other corpses are opened; a combat state that is hidden counts as a fight
 farm(); kill(); loot(BOSS); combat = true; goes("a fight"); combat = "hidden"; secret = "hidden"; goes("hidden"); combat, secret = false, nil; ends()
-farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(4); loot(TRASH) end; assert(run(), "still looting"); ends()
+farm(); kill(); loot(BOSS); for _ = 1, 5 do C.wait(3); loot(TRASH) end; assert(run(), "still looting"); ends()
 
 -- A fight that ends long after the loot leaves the time to open its corpses, also a short one between two looks
-farm(); kill(); loot(BOSS); combat = true; C.wait(20); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "just after the fight"); loot(TRASH); C.wait(4); assert(run(), "its corpses"); ends()
-farm(); kill(); loot(BOSS); C.wait(4); C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "a short fight"); ends()
+farm(); kill(); loot(BOSS); combat = true; C.wait(20); combat = false; C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); assert(run(), "just after the fight"); loot(TRASH); C.wait(3); assert(run(), "its corpses"); ends()
+farm(); kill(); loot(BOSS); C.wait(3); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); assert(run(), "a short fight"); ends()
 farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); loot(BOSS); combat = true; C.wait(20); combat = false; C.wait(3); assert(run(), "a fight after a /reload"); ends()
-farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); loot(BOSS); C.wait(4); C.fire("PLAYER_REGEN_ENABLED"); C.wait(4); assert(run(), "a short fight after a /reload"); ends()
+farm(); kill(); names[7267] = "Ukorz"; C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); loot(BOSS); C.wait(3); C.fire("PLAYER_REGEN_ENABLED"); C.wait(3); assert(run(), "a short fight after a /reload"); ends()
 
 -- An item left on the boss keeps the farm until it is taken
 farm(); kill(); open(BOSS, ITEM, OTHER); take(ITEM); close(); goes("full bags"); open(BOSS, OTHER); take(OTHER); close(); ends()
@@ -159,7 +159,7 @@ local function play(auto, theme)
     MurgoldDB.noAutoStart, MurgoldDB.quiet, MurgoldDB.autoStop = not auto or nil, true, auto or nil
     world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); if not auto then ns.Recorder.toggle() end
     for _ = 1, 3 do C.wait(1) end; frames(); local started = seen(); C.wait(600); kill(); loot(BOSS)
-    for _ = 1, 5 do C.wait(1) end; if not auto then C.press("Stop farm") end
+    for _ = 1, 4 do C.wait(1) end; if not auto then C.press("Stop farm") end
     same(run(), nil, auto and "by itself" or "by hand"); C.wait(1); frames(); return { started, seen(), text(MurgoldDB.runs), table.concat(chat, " | ") }
 end
 for _, theme in ipairs({ "murgold", "forever" }) do
