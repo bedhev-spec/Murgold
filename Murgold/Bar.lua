@@ -59,7 +59,7 @@ local function build()
         bar.dot = dot
     end)
 
-    local stop = Controls.main(bar, 60, 32, "Stop", acts(function() if ready() then Recorder.stop() end end))
+    local stop = Controls.main(bar, 60, Skin.art.stop, "Stop", acts(function() if ready() then Recorder.stop() end end))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
