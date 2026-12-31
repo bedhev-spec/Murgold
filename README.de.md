@@ -28,7 +28,7 @@ Während du farmst, zeigt eine kleine Leiste den Ort, die Zeit und das bisherige
 
 Sonst zeigt ein Widget deine Session: Einnahmen minus Ausgaben seit dem Login und das Gold pro Stunde. Das Gold pro Stunde erscheint nach 5 Minuten. Es zählt Quests, Münzen und Verkäufe an Händler und im Auktionshaus, Zeit in der Stadt eingeschlossen, aber weder Post noch Handel. Klicke auf den Knopf mit dem roten Punkt, um eine Farm zu starten: Die Leiste der Farm nimmt bis zum Ende den Platz des Widgets ein. Fahre mit der Maus über das Widget, um die Einzelheiten zu sehen, mit dem geschätzten Gold der Farms dieser Session, und verschiebe es, indem du es an einer beliebigen Stelle ziehst.
 
-In einem Dungeon schlägt die Leiste vor, die Farm zu beenden, wenn der Endboss tot ist oder wenn du den Dungeon lebend verlässt. Kennt Murgold den Endboss eines Dungeons nicht, fragt es nach jedem Boss. Mit **Weiter** läuft die Farm weiter.
+In einem Dungeon schlägt die Leiste vor, die Farm zu beenden, wenn der Endboss tot ist oder wenn du den Dungeon lebend verlässt; beim Verlassen kannst du sie auch pausieren. Kennt Murgold den Endboss eines Dungeons nicht, fragt es nach jedem Boss, und mit **Weiter** läuft die Farm weiter.
 
 ## Dein Gold verfolgen
 
@@ -116,7 +116,7 @@ Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindes
 
 ### Übersteht eine Farm ein `/reload` oder einen Logout?
 
-Ja, und die Zeit offline zählt nicht. Nach einem neuen Login fragt die Leiste, ob eine nicht beendete Farm weiterlaufen soll. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht gespeichert.
+Ja, und die Zeit offline zählt nicht. Nach einem neuen Login fragt die Leiste, ob eine Farm weiterlaufen soll, die noch aufgezeichnet wurde. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht gespeichert.
 
 ### Warum gibt es nur ein Bild über Kräutern und Erzen?
 

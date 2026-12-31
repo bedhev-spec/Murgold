@@ -28,7 +28,7 @@ While you farm, a small bar shows the place, the time and the gold so far. Under
 
 The rest of the time, a widget follows your session: the gold earned minus the gold spent since login, and the gold per hour. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the widget for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
 
-In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
+In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive; on leaving you can also pause it. If Murgold does not know the final boss of a dungeon, it asks after each boss, and **Continue** keeps the farm going.
 
 ## Follow your gold
 
@@ -116,7 +116,7 @@ It is the median gold per hour of your 20 latest farms there that lasted 5 minut
 
 ### Does a farm survive a `/reload` or a logout?
 
-Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm you did not stop. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
+Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm that was still recording. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
 
 ### Why is there only one picture over herbs and ore?
 

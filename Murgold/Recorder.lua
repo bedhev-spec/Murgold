@@ -251,14 +251,18 @@ end
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
 -- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
-    local ok, kind, _, instance = pcall(Read.place)
+    local ok, kind, place, instance = pcall(Read.place)
     local known, inside = pcall(IsInInstance)
     inside = known and plain(inside)
     if not known then inside = nil end
     if not ok then kind, instance = "world", nil end -- counts only when the game says that it is outside
     local told = inside == false or ok and inside and plain((select(2, GetInstanceInfo()))) ~= nil
-    if told and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end
+    if told and not home(kind, instance) then
+        if kind == "dungeon" then asked = instance or place end -- the question of this visit
+        return Offers.elsewhere(run, kind == "dungeon")
+    end
     run.paused, run.offer, run.away, since = nil, nil, nil, GetTime()
+    asked = nil -- a ghost that goes on outside is asked again inside
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
     xpcall(Loot.follow, CallErrorHandler, run, elapsed)
@@ -274,8 +278,8 @@ function Recorder.replace()
     if not run then return end
     local told, kind, _, instance = pcall(Read.place)
     if told and kind ~= "dungeon" and plain(IsInInstance()) == false then -- just left, or a ghost, that comes back to its question
-        if plain(UnitIsDeadOrGhost("player")) == false then run.offer = nil end
-        return
+        if plain(UnitIsDeadOrGhost("player")) == false then run.offer = nil return end
+        return say(L("go back into the dungeon first."))
     end
     run.offer = nil
     if told and not run.paused and home(kind, instance) then return end -- it went on here meanwhile

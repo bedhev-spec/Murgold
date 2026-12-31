@@ -69,12 +69,15 @@ function Offers.boss(run, instance, id, name)
 end
 
 -- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out).
-function Offers.login(run, out) if out or not run.offer then run.offer = STILL end end
+function Offers.login(run, out)
+    if out or not run.offer then run.offer = STILL end
+    if out and run.kind == "dungeon" and #run.ev > 0 then run.away = true end -- this question is enough for that way out
+end
 
 -- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.
 -- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
 function Offers.place(run, inside, out)
-    if out and run.offer ~= STILL and run.offer ~= LEFT then run.offer = run.offer == GOING and run.away and LEFT or nil end -- not answered before that dungeon
+    if out and run.offer and run.offer ~= STILL and run.offer ~= LEFT then run.offer = run.away and LEFT or nil end -- away: from another dungeon than its own
     if run.kind ~= "dungeon" then return end
     if inside and run.offer == GOING then run.offer = nil end
     if inside ~= (run.away == true) then return end

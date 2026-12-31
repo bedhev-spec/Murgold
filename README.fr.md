@@ -28,7 +28,7 @@ Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusqu
 
 Le reste du temps, un widget suit ta session : l'or gagné moins l'or dépensé depuis la connexion, et l'or par heure. L'or par heure apparaît après 5 minutes. Il compte les quêtes, les pièces, les ventes au vendeur et à l'hôtel des ventes, temps en ville compris, mais pas le courrier ni les échanges. Clique le bouton au point rouge pour commencer un farm : la barre du farm prend sa place jusqu'à la fin. Passe la souris sur le widget pour voir le détail, avec l'or estimé des farms de cette session, et glisse-le depuis n'importe quel point pour le déplacer.
 
-Dans un donjon, la barre propose d'arrêter quand le boss final est mort ou quand tu sors vivant. Si Murgold ne connaît pas le boss final d'un donjon, il demande après chaque boss. **Continuer** laisse le farm en cours.
+Dans un donjon, la barre propose d'arrêter quand le boss final est mort ou quand tu sors vivant ; à la sortie, tu peux aussi le mettre en pause. Si Murgold ne connaît pas le boss final d'un donjon, il demande après chaque boss, et **Continuer** laisse le farm en cours.
 
 ## Suivre ton or
 
@@ -116,7 +116,7 @@ C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minute
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 
-Oui, et le temps hors ligne ne compte pas. Après une reconnexion, la barre demande s'il faut continuer un farm que tu n'as pas arrêté. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
+Oui, et le temps hors ligne ne compte pas. Après une reconnexion, la barre demande s'il faut continuer un farm qui enregistrait encore. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
 
 ### Pourquoi une seule image au-dessus des plantes et des minerais ?
 

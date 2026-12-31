@@ -112,7 +112,15 @@ local function world_farm() fresh(); one = start(); coin(); C.wait(5) end
 world_farm(); zul(); assert(going()); same(one.paused, nil); at = seconds(); coin(); C.wait(10); same(seconds(), at + 10); same(#one.ev, 8); C.press(RECORD); same(#MurgoldDB.runs, 1); assert(MurgoldDB.runs[1] == one); same(run().place, "Zul'Farrak"); same(run().kind, "dungeon"); coin(); same(#run().ev, 4); assert(not has(RECORD))
 world_farm(); zul(); C.press("Continuer"); assert(run() == one and not has(RECORD)); C.wait(60); reload(); assert(not has(RECORD), "once"); out(); assert(not has(LEFT) and not has(RECORD)); zul(); assert(going(), "the next visit")
 reload(); assert(going(), "it stays through a reload"); out(); same(run().offer, nil, "outside it has no sense any more"); one = run(); zul(); macro(); assert(one.paused and not has(RECORD), "paused instead"); macro(); assert(asks(), "and then it cannot go on here")
-world_farm(); zul(); world.dead = true; out(); C.press(RECORD); assert(run() == one and going(), "a ghost outside"); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(going()); C.press(RECORD); assert(MurgoldDB.runs[1] == one and run().place == "Zul'Farrak")
+world_farm(); zul(); world.dead = true; out(); C.press(RECORD); assert(run() == one and going(), "a ghost outside"); assert(chat[#chat]:find("retourne d'abord dans le donjon"), chat[#chat]); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(going()); C.press(RECORD); assert(MurgoldDB.runs[1] == one and run().place == "Zul'Farrak")
+-- Paused, and resumed by the ghost outside: inside again it is a new question
+paused(); zul(); C.press(STAY); world.dead = true; out(); macro(); same(one.paused, nil); zul(); assert(going()); world.dead = nil
+-- A click on the dot before the question comes is the question of that visit
+paused(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.6); SlashCmdList.MURGOLD("pause"); C.wait(.6); assert(asks()); C.press(STAY); C.wait(5); assert(one.paused and not has(RECORD), "asked twice")
+-- Out of its dungeon at a login: one question, not two
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(1); C.wait(5); assert(has("Ton farm est toujours en cours%.\nLe continuer ou l'arrêter %?") and not has(LEFT)); C.press("Continuer"); C.wait(5); assert(not has(LEFT)); zul(); out(); assert(has(LEFT), "the next time it leaves")
+-- A boss of the other dungeon does not take the question of the way out away
+fresh(); zul(); one = start(); coin(); C.wait(5); out(); go("party", "Uldaman", 70); C.fire("BOSS_KILL", 554, "Boss"); C.wait(1); out(); assert(has(LEFT), "after a boss")
 -- Without loot it only takes the new place; in a group, or with the questions off, nobody asks
 fresh(); one = start(); zul(); assert(not has(RECORD)); same(one.place, "Zul'Farrak")
 for _, set in ipairs({ function() world.group = 5 end, function() MurgoldDB.quiet = true end }) do world_farm(); set(); zul(); assert(run() == one and not has(RECORD)) end; world.group = nil
@@ -219,9 +227,9 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- A drag moves the bar and is not a click
     local handle = dot(); handle.scripts.OnMouseDown(handle); handle.scripts.OnDragStart(handle); handle.scripts.OnDragStop(handle); handle.scripts.OnClick(handle); assert(one.paused, "dragged"); C.wait(1); click(); same(one.paused, nil)
     -- The window says it too
-    C.wait(1); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En cours", MurgoldWindow)); macro(); C.wait(2); assert(has("En pause", MurgoldWindow) and not has("En cours", MurgoldWindow), "window")
+    C.wait(1); ns.open("all"); ns.State.farm(one); C.wait(2); assert(has("En cours", MurgoldWindow)); macro(); C.wait(2); assert(has("En pause", MurgoldWindow) and has("En pause ·.*", MurgoldWindow) and not has("En cours.*", MurgoldWindow), "window")
     local red, still = 0, 0; C.each(function(w) if w.kind == "Frame" and w:IsVisible() and #w.kids == 3 and w.w == 16 then still = still + 1 elseif w.kind == "Frame" and w.anim and w.w == 16 and w:IsVisible() then red = red + 1 end end, MurgoldWindow); same(red, 0, "no red dot"); same(still, 2, "two bars in the list and in the detail")
-    macro(); C.wait(2); assert(has("En cours", MurgoldWindow)); red = 0; C.each(function(w) if w.kind == "Frame" and w.anim and w.w == 16 and w:IsVisible() then red = red + 1 end end, MurgoldWindow); same(red, 2); macro(); MurgoldWindow:Hide()
+    macro(); C.wait(2); assert(has("En cours", MurgoldWindow)); red = 0; C.each(function(w) if w.kind == "Frame" and w.anim and w.w == 16 and w:IsVisible() then red = red + 1 end end, MurgoldWindow); same(red, 2); still = 0; C.each(function(w) if w.kind == "Frame" and w:IsVisible() and #w.kids == 3 and w.w == 16 then still = still + 1 end end, MurgoldWindow); same(still, 0, "no bars left"); macro(); MurgoldWindow:Hide()
     -- A pause moves nothing in the bar
     macro(); C.wait(2); local function places() local at = {}; for _, w in ipairs({ dot().parent.farms, dot().parent.time, dot().parent.gold }) do at[#at + 1] = C.box(w)[1] end return table.concat(at, " ") .. dot().parent.farms.text end
     one.seconds = 4000; C.wait(11); local there = places(); macro(); same(places(), there, "moved by the pause"); assert(dot().parent.halted:IsVisible() and not dot().parent.rate:IsVisible())
