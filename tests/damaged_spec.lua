@@ -57,6 +57,30 @@ for _, bad in ipairs({ "gone", "x" }) do
     T.load(true); ns = T.ns(); C.wait(3); for _, page in ipairs({ "all", "world", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
     same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(#MurgoldDB.sessions, 1, "kept")
 end
+-- A kill without its id or its time, or no kill at all, in a finished farm and in one in progress: the kills stay, and every page opens
+for _, bad in ipairs({ { t = 500, name = "Chef" }, { t = 500, id = {}, name = "Chef" }, { id = 448, name = "Chef" }, { t = "x", id = 448, name = "Chef" }, 7, "list" }) do
+    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT")
+    local function kills() return bad == "list" and 7 or { { t = 400, id = 5, name = "Herod" }, type(bad) == "table" and { t = bad.t, id = bad.id, name = bad.name } or bad } end
+    MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = kills() }), T.farm(2, "Monastère", "dungeon", 5, 3600, { boss = kills() }) }; MurgoldDB.active["Player-1"].boss = kills(); C.reported = {}
+    T.load(true); ns = T.ns(); C.wait(3); local left = bad == "list" and 0 or bad == 7 and 1 or 2
+    for _, run in ipairs({ MurgoldDB.runs[1], MurgoldDB.runs[2], (ns.Recorder.current()) }) do same(#run.boss, left, "kills"); same(#ns.Finds.bosses(run), left); ns.Finds.story(run, 5); if left > 0 then same(run.boss[1].id, 5); same(run.boss[1].t, 400) end end
+    ns.Finds.together(MurgoldDB.runs)
+    for _, page in ipairs({ "all", "dungeon" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
+    ns.State.farm(MurgoldDB.runs[1]); ns.open("all"); C.wait(3); if left == 2 then assert(has("Chef.*", MurgoldWindow), "its page") end; MurgoldWindow:Hide()
+    C.press("Stop farm"); same(#MurgoldDB.runs, 3, "kept"); same(#C.reported, 0, "no error")
+end
+-- Kills without their id, also after the next login: two bosses stay two, and one killed twice stays one, whose loot counts once
+for _, id in ipairs({ false, 448 }) do for _, place in ipairs({ 1, 2 }) do
+    fresh(); local chef = { { t = 500, name = "Chef" }, { t = 1500, name = "Chef" } }; chef[place].id = id or nil
+    MurgoldDB.npc[3975] = "Chef"
+    MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = { { t = 300 }, { t = 400, name = "Herod" }, chef[1], chef[2] }, from = { { npc = 3975, looted = 2 } }, ev = { 510, 1, 0, 70, 1510, 1, 0, 9 } }) }
+    for _ = 1, 2 do
+        T.load(true); ns = T.ns(); C.wait(3); local lines, run = {}, MurgoldDB.runs[1]
+        for _, one in ipairs(ns.Finds.sources(run)) do lines[#lines + 1] = one.name .. one.kills .. ":" .. one.ah end
+        table.sort(lines); same(table.concat(lines, " "), "Boss1:0 Chef2:79 Herod1:0"); same(select(2, ns.Finds.story(run, 5)), 0, "nothing twice")
+        if id then same(run.boss[3].id, id); same(run.boss[4].id, id) end
+    end
+end end
 -- What is no farm or session, behind a hole or under a name: it goes, and the others get their times. A session without its line of gold has an empty one
 do
     fresh(); local two = T.farm(2, "Tanaris", "world", 5, 3600); two.start = nil; MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600), nil, 7, two, x = 7 }
