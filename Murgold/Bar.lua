@@ -224,9 +224,15 @@ function Bar.refresh()
         end
     end
     if bar.armor then bar.armor.look() end
+    fit()
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind, whole = math.floor(seconds / CALM), Sources.kind(), MurgoldDB.barSession and true or false
-    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole then
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole or bar.others ~= Run.past then
+        if bar.run ~= run then -- an error below must not leave the numbers of the last farm
+            bar.count = nil
+            bar.farms:SetText("")
+            bar.rate:SetText("")
+        end
         local count, gold, spent = Sessions.farming(run, seconds)
         local mine = Run.totals(run)[kind]
         bar.count, bar.own, bar.all = count, Run.rate(mine, seconds), Run.rate(gold, spent)
@@ -235,15 +241,15 @@ function Bar.refresh()
         if whole then rate = bar.all end
         bar.farms:SetText(whole and Text.farms(count) or "Farm " .. count)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        bar.run, bar.step, bar.kind, bar.whole = run, step, kind, whole -- after an error above it is tried again at the next tick
+        bar.run, bar.step, bar.kind, bar.whole, bar.others = run, step, kind, whole, Run.past -- others: one was deleted, also in a pause; after an error above it is tried again at the next tick
         Controls.retell(bar)
     end
     if whole then -- over the farm, that is there first: after an error above it stays
         bar.place:SetText("Session")
         bar.time:SetText(Text.clock(bar.past[2] + seconds))
         bar.gold:SetText(money(bar.past[1] + Run.totals(run)[kind]))
+        fit()
     end
-    fit()
 end
 
 C_Timer.NewTicker(.5, Bar.refresh)

@@ -74,10 +74,15 @@ last(35); toggle(); toggle(); assert(has("3 farms")); loot(100); toggle(); toggl
 -- Before the session is known: the farm in progress alone
 ns.Purse.current = function() end; C.wait(10); assert(has("1 farm"))
 -- It fails: the bar and its Stop are there all the same
-toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top"); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
+toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top")
+-- Without the numbers of the last one, and a long name is still cut before the sign and the time
+run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; pcall(ns.Bar.refresh); C.layout(); bar = select(3, C.find("Stop")).parent.parent; assert(not has("%d+ farms?") and not has("Farm %d+") and not has(".* / h")); name, mark = C.box(bar.place), C.box(bar.swap.kids[1]); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "cut"); C.move(name[1] + 3, name[2] + 3); same(tooltip(), nil); C.move(1, 1)
+pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
 -- And the line is back as soon as it works again
 C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has("Fini %?") and has("Continuer"), "the offer comes all the same"); ns.Sessions.farming = function() return 7, 0, 0 end; C.wait(1); assert(has("Session") and has("7 farms"))
 -- Never chosen: the farm. The second click of a double click that started it changes nothing
 MurgoldDB = nil; login(true); C.wait(5); SlashCmdList.MURGOLD("rec"); ns.Bar.refresh(); press("Tanaris"); same(MurgoldDB.barSession, nil, "too early"); assert(has("Farm 1") and has("Tanaris") and not has("Session")); C.wait(1); swap = press("Tanaris"); same(MurgoldDB.barSession, true); bar, sign = swap.parent, swap.kids[1]; lit(true); toggle(); lit(false)
+-- A farm deleted while another one is paused leaves the session at once
+MurgoldDB = nil; login(true); MurgoldDB.barSession = true; toggle(); loot(30000); last(600); toggle(); toggle(); loot(10000); ns.Recorder.flip(); C.wait(1); assert(has("2 farms") and has("4g 00s")); ns.Farms.delete(MurgoldDB.runs[1]); C.wait(1); assert(ns.Recorder.current().paused and has("1 farm") and has("1g 00s") and not has("2 farms"))
 
 print("ok")
