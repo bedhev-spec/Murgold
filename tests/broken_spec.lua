@@ -26,7 +26,7 @@ fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); local run = ns.Recorder.current
 C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 95000, "with Auctionator it stays")
 C.fire("PLAYER_LOGOUT"); local kept = Auctionator; Auctionator = nil; T.load(false); ns = T.ns(); C.wait(3); assert(not has("9g 50s") and has("10s"), "the bar"); same(ns.Run.totals(ns.Recorder.current()).ah, 1000); Auctionator = kept
 C.fire("PLAYER_LOGOUT"); local api = Auctionator.API; Auctionator.API = { v1 = { GetAuctionPriceByItemLink = function() return 80000 end, GetAuctionAgeByItemLink = function() return 1 end } }; local info, item = C_Item.GetItemInfo, nil; C_Item.GetItemInfo = function() if item then return "Dague", "", 2, 1, 1, "", "", 1, "", 1, 1000, 2, 0, 0 end end
-T.load(false); ns = T.ns(); C.wait(3); assert(ns.Recorder.current()); item = true; C.wait(5); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "with Auctionator again its prices are back"); C.fire("PLAYER_LOGOUT"); Auctionator.API.v1.GetAuctionPriceByItemLink = function() return 10 end; T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "a price it has stays until Stop"); C.fire("PLAYER_LOGOUT"); ns.Recorder.current().items[1].ah = nil; C_Item.GetItemInfo = function() error("client") end; C.reported = {}; T.load(false); ns = T.ns(); C.wait(3); assert(#C.reported > 0 and has("Tanaris"), "an error there: the farm goes on"); C_Item.GetItemInfo, Auctionator.API = info, api; C.press("Stop farm"); same(ns.Recorder.current(), nil); C.reported = {}
+T.load(false); ns = T.ns(); C.wait(3); assert(ns.Recorder.current()); item = true; C.wait(5); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "with Auctionator again its prices are back"); C.fire("PLAYER_LOGOUT"); Auctionator.API.v1.GetAuctionPriceByItemLink = function() return 10 end; T.load(false); ns = T.ns(); C.wait(3); same(ns.Run.totals(ns.Recorder.current()).ah, 76000, "a price it has stays until Stop"); C.fire("PLAYER_LOGOUT"); ns.Recorder.current().items[1].ah = nil; C_Item.GetItemInfo = function() error("client") end; C.reported = {}; T.load(false); ns = T.ns(); C.wait(3); assert(#C.reported > 0 and has("Tanaris"), "an error there: the farm goes on"); C_Item.GetItemInfo, Auctionator.API = info, api; C.press("Stop"); same(ns.Recorder.current(), nil); C.reported = {}
 
 -- Damaged saves in the window. A question that cannot be written is not asked: the words of another farm would stay in it
 fresh(); MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600), T.farm(2, "Tanaris", "world", 5, 3600) }; ns.State.farm(MurgoldDB.runs[2]); ns.open("all")
@@ -47,7 +47,7 @@ for _, part in ipairs({ { "Menu", "draw" }, { "Menu", "build" }, { "Question", "
     if part[1] ~= "Detail" then assert(has("Or au cours du farm", MurgoldWindow), why .. ": the detail") end
     assert(has("D'après.*", MurgoldWindow) or has("Prix HV.*", MurgoldWindow), why .. ": the bottom line")
     if part[1] ~= "SettingsPage" then ns.State.set("page", "opts"); assert(has("Apparence", MurgoldWindow), why .. ": the settings") end
-    if why == "Menu.build" then C.press("Stop farm") else local x, y = C.find("Stop farm", 1, MurgoldWindow); C.click(x, y) end -- the bar has one too
+    if why == "Menu.build" then C.press("Stop") else local x, y = C.find("Stop farm", 1, MurgoldWindow); C.click(x, y) end -- the bar has one too
     same(ns.Recorder.current(), nil, why); same(#MurgoldDB.runs, 2, why); MurgoldWindow:Hide()
 end
 C.reported = {}

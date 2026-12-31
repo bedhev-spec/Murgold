@@ -121,6 +121,6 @@ for _, save in ipairs({ { v = 1, noMini = true }, { v = 1, miniSeen = true } }) 
 -- An error while it is made: nothing on the screen, and it is not tried again
 C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1)
 -- The real bar works beside all that
-ns.Recorder.start(); C.wait(2); assert(has("Stop farm") and not has(NAME)); C.press("Stop farm"); same(ns.Recorder.current(), nil)
+ns.Recorder.start(); C.wait(2); assert(has("Stop") and not has(NAME)); C.press("Stop"); same(ns.Recorder.current(), nil)
 
 print("ok")

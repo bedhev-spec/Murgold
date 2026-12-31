@@ -70,7 +70,7 @@ C.wait(5); macro(); at = seconds(); events = #one.ev; fight(); assert(one.paused
 out(); assert(has(LEFT) and not has("Continuer")); C.press("Pause"); assert(one.paused and not has(LEFT)); at = seconds(); C.wait(60); same(seconds(), at); zul(); fight(); assert(one.paused and not has(LEFT)); macro(); same(one.paused, nil); same(one.away, nil)
 out(); assert(has(LEFT), "asked again the next time"); same(one.place, "Zul'Farrak")
 -- Stop from the question
-C.press("Pause"); macro(); assert(has(AWAY)); C.press("Stop farm", 2); same(run(), nil); same(#MurgoldDB.runs, 1); for _, key in ipairs({ "paused", "offer", "away" }) do same(MurgoldDB.runs[1][key], nil, key) end
+C.press("Pause"); macro(); assert(has(AWAY)); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1); for _, key in ipairs({ "paused", "offer", "away" }) do same(MurgoldDB.runs[1][key], nil, key) end
 
 -- The open world: a click anywhere in it, and nothing else
 fresh(); one = start(); coin(); C.wait(9); macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); fight(); loot(); assert(one.paused, "another zone"); zul(); C.press(STAY); macro(); assert(one.paused and has(ENTER("Tanaris"))); C.press(STAY); out("Tanaris"); fight(); loot(); assert(one.paused, "the zone of the pause"); macro(); same(one.paused, nil)
@@ -81,7 +81,7 @@ fresh(); one = start(); C.wait(5); macro(); zul(); same(one.place, "Tanaris"); a
 -- Into a dungeon with a paused farm: asked once for each visit. "Record" ends that farm, as Stop does, and starts the one of the dungeon
 local function paused() fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds() end
 local function asks(place) return has(ENTER(place or "Tanaris")) and has(RECORD) and has(STAY) and not has("Continuer") end
-paused(); zul(); assert(asks()); local shown = 0; C.each(function(w) if w.kind == "FontString" and w.text == "Stop farm" then shown = shown + 1 end end); same(shown, 1, "only the one of the bar")
+paused(); zul(); assert(asks()); assert(has("Stop") and not has("Stop farm"), "only the one of the bar")
 C.press(RECORD); local new = run(); assert(new ~= one and not new.paused); same(new.place, "Zul'Farrak"); same(new.kind, "dungeon"); same(new.instance, 209); same(#new.ev, 0); same(#MurgoldDB.runs, 1); same(MurgoldDB.runs[1], one); same(math.floor(one.seconds), at); same(one.place, "Tanaris"); for _, key in ipairs({ "paused", "offer", "away" }) do same(one[key], nil, key) end
 C.wait(3); assert(not has(ENTER(".*")) and not has("En pause")); coin(); same(#new.ev, 4); same(#one.ev, 4); out(); assert(has(LEFT) and has("Pause") and not has(RECORD), "the other questions keep their buttons")
 paused(); zul(); C.press(STAY); assert(one.paused and run() == one and not has(ENTER(".*"))); go("party", "Zul'Farrak", 209); assert(not has(ENTER(".*")), "another loading screen inside"); reload(); assert(run().paused and not has(ENTER(".*")), "a /reload inside"); reload(true); assert(not has(ENTER(".*")), "a login inside"); out(); zul(); assert(asks(), "the next visit")
@@ -156,13 +156,13 @@ fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds(); for _, logi
 assert(table.concat(chat, "|"):find("farm en pause : Tanaris, .- /murgold pause pour le reprendre")); macro(); C.wait(10); same(seconds(), at + 11); coin(); same(#one.ev, 8)
 one.paused = "Tanaris"; reload(); same(run().paused, true, "a test version kept the place"); one = run(); one.paused = false; reload(); same(run().paused, nil)
 -- Stop while paused keeps the farm, and the next one records
-macro(); at = seconds(); C.wait(100); C.press("Stop farm"); same(#MurgoldDB.runs, 1); same(math.floor(MurgoldDB.runs[1].seconds), at); same(MurgoldDB.runs[1].paused, nil); one = start(); coin(); same(#one.ev, 4); same(one.paused, nil)
+macro(); at = seconds(); C.wait(100); C.press("Stop"); same(#MurgoldDB.runs, 1); same(math.floor(MurgoldDB.runs[1].seconds), at); same(MurgoldDB.runs[1].paused, nil); one = start(); coin(); same(#one.ev, 4); same(one.paused, nil)
 -- Damage from the pause is not added at Stop either
-fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); one = start(); coin(); C.wait(5); macro(); world.gear[5][2] = 20; C.press("Stop farm"); same(MurgoldDB.runs[1].repair, 0); world.gear = nil
+fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); one = start(); coin(); C.wait(5); macro(); world.gear[5][2] = 20; C.press("Stop"); same(MurgoldDB.runs[1].repair, 0); world.gear = nil
 -- A login away from the dungeon of a paused farm asks nothing
 fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and not has("Continuer") and not has(LEFT)); same(run().offer, nil)
 -- Paused in its first second: the button of the bar stops it
-fresh(); SlashCmdList.MURGOLD("rec"); SlashCmdList.MURGOLD("pause"); C.wait(5); assert(run().paused); C.press("Stop farm"); same(run(), nil); C.wait(2); start()
+fresh(); SlashCmdList.MURGOLD("rec"); SlashCmdList.MURGOLD("pause"); C.wait(5); assert(run().paused); C.press("Stop"); same(run(), nil); C.wait(2); start()
 -- Without a farm the command says so
 C.wait(2); SlashCmdList.MURGOLD("rec"); macro(); assert(chat[#chat]:find("aucun farm en cours")); same(run(), nil)
 
@@ -171,7 +171,7 @@ for _, name in ipairs({ "GetMoney", "GetInstanceInfo", "GetInventoryItemDurabili
     for _, second in ipairs({ false, true }) do
         fresh(); start(); coin(); C.wait(5); if second then macro() end
         local was = _G[name]; _G[name] = function() error("refused by the game") end; pcall(macro); _G[name] = was
-        C.wait(5); C.press("Stop farm"); same(run(), nil, name); same(#MurgoldDB.runs, 1, name)
+        C.wait(5); C.press("Stop"); same(run(), nil, name); same(#MurgoldDB.runs, 1, name)
     end
 end
 
@@ -230,7 +230,7 @@ fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm"
 paused(); go("party", "Uldaman", 70); world.dead = true; out(); titled("Uldaman", RECORD, STAY); same(pictures("Uldaman"), 1); go("party", "Uldaman", 70); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); titled("Uldaman", RECORD, STAY); C.press(STAY); out(); zul(); titled("Zul'Farrak", RECORD, STAY); same(pictures("ZulFarak"), 1, "the next one")
 -- The main button does what it says, also when the question changed since it was drawn
 paused(); zul(); one.offer = nil; C.press(RECORD); assert(run() ~= one); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 1)
-fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm", 2); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm"); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
 -- The place refused while the question is there: the bar goes on
 paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; local fine = pcall(ns.Bar.refresh); GetInstanceInfo = was; assert(fine, "the bar stands still"); titled("Zul'Farrak", RECORD, STAY)
 -- The game hides the place at the click: "Record" still records
@@ -276,7 +276,7 @@ end
 -- The dot of the bar, in both looks
 for _, theme in ipairs({ "forever", "modern" }) do
     fresh(); MurgoldDB.theme = theme; reload(); C.wait(3); start(); coin(); C.wait(5); C.wait(1); one = run(); at = seconds()
-    assert(dot(), theme); assert(not has("En pause")); click(); assert(one.paused, theme); C.wait(1); assert(has("En pause") and has("Stop farm")); at = seconds()
+    assert(dot(), theme); assert(not has("En pause")); click(); assert(one.paused, theme); C.wait(1); assert(has("En pause") and has("Stop")); at = seconds()
     C.move(1, 1); C.move(C.box(dot())[1] + 14, C.box(dot())[2] + 14); same(T.tooltip(), "Reprendre le farm"); C.wait(1); click(); same(one.paused, nil); C.wait(1); same(T.tooltip(), "Mettre le farm en pause", "the tip follows"); assert(not has("En pause"))
     click(); C.wait(.1); click(); assert(one.paused, "the second click of a double click"); C.wait(1)
     -- A drag moves the bar and is not a click
@@ -289,7 +289,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     macro(); C.wait(2); local function places() local at = {}; for _, w in ipairs({ dot().parent.farms, dot().parent.time, dot().parent.gold }) do at[#at + 1] = C.box(w)[1] end return table.concat(at, " ") .. dot().parent.farms.text end
     one.seconds = 4000; C.wait(11); local there = places(); macro(); same(places(), there, "moved by the pause"); assert(dot().parent.halted:IsVisible() and not dot().parent.rate:IsVisible())
     -- Not in the first second: it may be the second click on the button of the widget
-    C.press("Stop farm"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(.5); if dot() then click() end; same(run().paused, nil, "too early")
+    C.press("Stop"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(.5); if dot() then click() end; same(run().paused, nil, "too early")
 end
 
 print("ok")

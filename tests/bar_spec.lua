@@ -134,7 +134,7 @@ assert(light().playing, "the red mark pulses"); light().playing = false
 fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
 
 -- Stop from the bar: the farm is kept and the bar leaves at once
-click("Stop farm"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
+click("Stop"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
 
 -- Record at the door, then a dungeon whose last boss is known
 rec(); assert(bar().shown); same(#UIParent.kids, 2, "one bar for all farms, and its place"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
@@ -250,19 +250,19 @@ fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70
 
 -- Before the first loot the place follows the player, so an offer from the other place goes
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")
-click("Stop farm"); same(active(), nil)
+click("Stop"); same(active(), nil)
 
 -- Moved, then a /reload: the bar comes back where it was; also when the farm stops in the middle of a drag
 local function slot() same(bar().point[1], "TOPLEFT"); same(bar().point[3], "TOPLEFT"); return bar().point[2] end
 rec(); same(slot().point[1], "TOP"); bar().scripts.OnDragStart(); slot().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
 fire("PLAYER_LOGOUT"); load_(false); wait(1); same(slot().point[1], "LEFT"); same(slot().point[2], UIParent); same(slot().point[4], 40); same(slot().point[5], 90)
-bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop farm"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
+bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.text.point[3], -72, "below the name of the place"); same(find(panel, "Stop farm").point[5], 16); mouse = 179; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 180; wait(1); same(panel.point[1], "TOP")
 
 -- A tooltip left open by Stop goes with the bar
-local stop = find(bar(), "Stop farm"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
+local stop = find(bar(), "Stop"); stop.scripts.OnEnter(stop); assert(GameTooltip.shown); stop.scripts.OnHide(stop); assert(not GameTooltip.shown)
 stop.scripts.OnMouseDown(); same(stop.kids[2].atlas, "128-RedButton-Left-Pressed"); stop.scripts.OnMouseUp(); same(stop.kids[2].atlas, "128-RedButton-Left")
 
 print("ok")

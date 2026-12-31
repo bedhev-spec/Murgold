@@ -13,7 +13,7 @@ local function frameOf(text) return C.box(select(3, C.find(text)).parent) end
 local function find(copper, at) local run = ns.Recorder.current(); ns.Run.add(run, at, ns.Run.source(run, 8127), 0, copper) end
 
 -- Closed at first; the button opens it under the bar, and says what it does
-rec(); assert(has("Stop farm") and not has(TITLE)); local b = C.box(button()); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Afficher le graphique")
+rec(); assert(has("Stop") and not has(TITLE)); local b = C.box(button()); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Afficher le graphique")
 toggle(); assert(has(TITLE) and has("HV") and has("Vendeur")); same(MurgoldDB.graph, true); assert(button().icon.coord[3] > button().icon.coord[4], "arrow up")
 local bar, graph = frameOf("Tanaris"), frameOf(TITLE); same(graph[1], bar[1]); same(graph[3], bar[3]); same(graph[2], bar[2] + bar[4] + 4, "just below"); assert(C.find("0") and C.find("1g"))
 same(tooltip(), "Masquer le graphique", "at once")
@@ -63,6 +63,6 @@ ns.State.set("big", true); C.each(function(b) if b.kind == "FontString" and b.te
 ns.State.set("big", false); C.escape()
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
-ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
+ns.BarGraph.draw = function() error("broken") end; SlashCmdList.MURGOLD("rec"); assert(not pcall(C.wait, 1)); assert(has("Stop")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
 
 print("ok")

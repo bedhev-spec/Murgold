@@ -51,7 +51,7 @@ wear({ [5] = { link(21, "Plastron"), 35, 100 } }); is("35 %", "tired"); ns.Sessi
 local art, kinds = ns.Skin.glyph, 0; ns.Skin.glyph = function(texture, name, ...) if name == "armor" then error("gone") end return art(texture, name, ...) end
 wear({ [5] = { link(21, "Plastron"), 30, 100 } }); ns.Recorder.current().offer = "Le dernier boss est mort."; pcall(C.wait, 10); C.wait(1); assert(has(".*/ h") and has("Continuer") and has("Le dernier boss est mort%.")); ns.Skin.glyph = art
 local _, _, farms = C.find("Session, 1 farm"); farms.GetStringWidth = function() error("hidden") end; ns.Sessions.farming = function(...) kinds = kinds + 1; return farming(...) end
-for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); farms.GetStringWidth = nil; ns.Sessions.farming = farming; C.press("Stop farm"); same(ns.Recorder.current(), nil); rec()
+for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); farms.GetStringWidth = nil; ns.Sessions.farming = farming; C.press("Stop"); same(ns.Recorder.current(), nil); rec()
 
 -- After the farm the next one starts with what is worn then
 C.wait(1); rec(); world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; C.wait(5); rec(); is("100 %", "fit"); rec()
@@ -71,6 +71,6 @@ for _, theme in ipairs({ "forever", "modern" }) do
     assert(short > 0 and short < 4, theme .. ": only when it is too long, " .. short); ns.Run.rate = rate; rec()
 end
 -- It cannot be made: the farm bar goes on without it
-world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop farm")); ns.Armor.new = make; C.press("Stop farm"); same(ns.Recorder.current(), nil)
+world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop")); ns.Armor.new = make; C.press("Stop"); same(ns.Recorder.current(), nil)
 
 print("ok")

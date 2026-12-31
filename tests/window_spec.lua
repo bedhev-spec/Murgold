@@ -141,13 +141,13 @@ MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.p
 C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")
 T.ns().State.grow(); local rx, ry = C.find("Réduire"); C.click(rx + 24, ry); C.click(rx + 24, ry); assert(not T.has("Supprimer le farm.*") and not T.has("Réduire")); C.wait(1); C.click(rx + 24, ry); assert(T.has("Supprimer le farm.*"))
 -- A farm starts and stops while the question is open: the menu says what is true
-C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm", 2) and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop farm")); C.press("Annuler")
+C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop.*")); C.press("Annuler")
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
 SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
 C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
 -- Started here or while the window was closed, then stopped from the bar before the next look: the button is right within 2 s
-C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started here")
-C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop farm"), "started while closed")
+C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started here")
+C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started while closed")
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window

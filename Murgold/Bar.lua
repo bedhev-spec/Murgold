@@ -57,7 +57,7 @@ local function build()
         bar.dot = dot
     end)
 
-    local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
+    local stop = Controls.main(bar, 60, 32, "Stop", acts(function()
         local run, seconds = Recorder.current()
         -- The bar may appear between the two clicks of a double click on a Start button in the same place.
         if run and (run.paused or seconds >= 1) then Recorder.stop() end

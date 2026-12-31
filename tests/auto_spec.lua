@@ -14,7 +14,7 @@ local function coin() C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or") end
 local function macro() SlashCmdList.MURGOLD("rec") end
 
 -- On for a new player and in an older save: after the loading screen the farm is there, without a question
-fresh(); same(MurgoldDB.noAutoStart, nil); into(); C.wait(1); same(run(), nil, "still loading"); C.wait(1); same(run().place, "Zul'Farrak"); same(run().kind, "dungeon"); assert(not has(QUESTION)); C.wait(1); assert(has("Stop farm"))
+fresh(); same(MurgoldDB.noAutoStart, nil); into(); C.wait(1); same(run(), nil, "still loading"); C.wait(1); same(run().place, "Zul'Farrak"); same(run().kind, "dungeon"); assert(not has(QUESTION)); C.wait(1); assert(has("Stop"))
 assert(table.concat(chat, "|"):find("farm commencé, Zul'Farrak", 1, true), "the chat tells it")
 fresh({ v = 1, quiet = true }); into(); C.wait(3); assert(run() and not has(QUESTION), "the question was off")
 -- Kept like any other, and nothing of it says how it began
@@ -59,7 +59,7 @@ for _, quiet in ipairs({ false, true }) do
     C.press("Enregistrer le donjon"); C.wait(3); assert(run() ~= one); same(run().instance, 70); same(run().auto, nil); same(#MurgoldDB.runs, 1)
 end
 -- Left without any loot: thrown away, it does not go on in the open world. A manual one does, as before
-fresh(); into(); C.wait(60); out(); C.wait(5); same(run(), nil); same(#MurgoldDB.runs, 0); assert(not has("Stop farm")); into(); C.wait(3); assert(run(), "the next visit")
+fresh(); into(); C.wait(60); out(); C.wait(5); same(run(), nil); same(#MurgoldDB.runs, 0); assert(not has("Stop.*")); into(); C.wait(3); assert(run(), "the next visit")
 fresh(); into(); C.wait(1); macro(); C.wait(3); one = run(); same(one.auto, nil); out(); C.wait(5); same(run(), one, "manual")
 -- With loot it stays, and asks as before
 fresh(); into(); C.wait(3); coin(); one = run(); out(); C.wait(5); same(run(), one); assert(has("Tu es sorti du donjon%..*"))

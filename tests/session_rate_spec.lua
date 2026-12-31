@@ -53,7 +53,7 @@ last(35); toggle(); toggle(); assert(has("Session, 3 farms")); loot(100); toggle
 -- Before the session is known: the farm in progress alone
 ns.Purse.current = function() end; C.wait(10); assert(has("Session, 1 farm"))
 -- It fails: the bar and its Stop are there all the same
-toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop farm")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil)
+toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
 -- And the line is back as soon as it works again
 C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); pcall(C.wait, 1); ns.Recorder.current().offer = "Fini ?"; pcall(C.wait, 1); assert(has("Fini %?") and has("Continuer"), "the offer comes all the same"); ns.Sessions.farming = function() return 7, 0, 0 end; C.wait(1); assert(has("Session, 7 farms"))
 

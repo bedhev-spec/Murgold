@@ -63,7 +63,7 @@ farm(); kill(); kill(594, "Gahz'rilla", { { creatureID = 7273 } }); loot("Creatu
 -- The setting can come on or go off between the kill and the loot: the question comes back, and its "Continue" keeps the farm going
 farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(1); assert(has(ASK)); C.press("Continuer"); MurgoldDB.autoStop = true; loot(BOSS); goes("Continue")
 -- What it cannot see is asked on the way out, and by a login: somebody else loots the boss, or an item stays on it
-for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1) end
+for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop"); same(run(), nil); same(#MurgoldDB.runs, 1) end
 farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
 -- That login was inside: the way out still asks. A login outside has asked already
 for _, inside in ipairs({ true, false }) do
@@ -106,7 +106,7 @@ for _, order in ipairs({ { living, undead, "Balnazzar" }, { undead, living, "Bar
     end
 end
 for id, last in pairs({ [229] = { 275, 3069 }, [329] = { 478, 484 }, [429] = { 346, 361, 368 } }) do local one = { instance = id, boss = {} }; for _, boss in ipairs(last) do same(ns.Offers.whole(one), false, id .. " has another side"); one.boss[#one.boss + 1] = { id = boss } end; same(ns.Offers.whole(one), true, id) end
-strat(); living()(); living()(); goes("the same side twice"); assert(has("Balnazzar.*")); C.press("Stop farm"); same(#MurgoldDB.runs, 1)
+strat(); living()(); living()(); goes("the same side twice"); assert(has("Balnazzar.*")); C.press("Stop"); same(#MurgoldDB.runs, 1)
 -- A wing of the monastery is a dungeon of its own: one last boss is enough. Without the number of the dungeon: asked
 farm(true); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs, MurgoldDB.autoStop = {}, true; go("party", "Monastère écarlate", 189); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(TRASH); C.wait(10); kill(448, "Herod"); C.wait(1); assert(not asks()); loot(BOSS); ends("one wing")
 farm(); run().instance = nil; kill(); C.wait(1); assert(has(ASK)); loot(BOSS); goes("a hidden number")
@@ -161,13 +161,13 @@ local function play(auto, theme)
     MurgoldDB.noAutoStart, MurgoldDB.quiet, MurgoldDB.autoStop = not auto or nil, true, auto or nil
     world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); if not auto then ns.Recorder.toggle() end
     for _ = 1, 3 do C.wait(1) end; frames(); local started = seen(); C.wait(600); kill(); loot(BOSS)
-    for _ = 1, 4 do C.wait(1) end; if not auto then C.press("Stop farm") end
+    for _ = 1, 4 do C.wait(1) end; if not auto then C.press("Stop") end
     same(run(), nil, auto and "by itself" or "by hand"); C.wait(1); frames(); return { started, seen(), text(MurgoldDB.runs), table.concat(chat, " | ") }
 end
 for _, theme in ipairs({ "murgold", "forever" }) do
     local auto, hand = play(true, theme), play(false, theme)
     for i, what in ipairs({ "the bar", "the result", "the saved farm", "the chat" }) do same(auto[i], hand[i], what) end
-    assert(auto[1]:find("Stop farm") and auto[2]:find("Farm terminé") and auto[2]:find("Voir le farm") and auto[4]:find("farm commencé") and auto[4]:find("farm terminé"), "they are there")
+    assert(auto[1]:find("Stop") and auto[2]:find("Farm terminé") and auto[2]:find("Voir le farm") and auto[4]:find("farm commencé") and auto[4]:find("farm terminé"), "they are there")
 end
 
 print("ok")

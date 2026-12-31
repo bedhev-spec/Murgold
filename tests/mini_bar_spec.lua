@@ -73,20 +73,20 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The record button: gray, red under the mouse; it starts a farm and the farm bar takes the place at once
     local ring; for _, kid in ipairs(record().kids) do if kid.w == 16 then ring = kid end end
     tint(ring, "caption"); same(over(record()), "Start farm | Note ton farm jusqu'à Stop farm."); tint(ring, "record"); C.move(1, 1); tint(ring, "caption")
-    C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop farm") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
+    C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
     -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
-    C.press("Stop farm"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
-    local farm = select(3, C.find("Stop farm")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
+    C.press("Stop"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
+    local farm = select(3, C.find("Stop")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
     C.wait(.3); assert(not mini():IsShown(), "gone"); C.wait(60)
     -- Stop: the result first, then the small bar again
-    local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop farm"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
-    local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop farm") and mini().arrival:IsPlaying())
+    local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
+    local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
     local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- A farm without loot has no result
-    rec(); assert(not shown()); C.press("Stop farm"); C.wait(1); assert(shown())
+    rec(); assert(not shown()); C.press("Stop"); C.wait(1); assert(shown())
     -- The result waits for the window to close, the small bar does not
-    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop farm"); C.wait(1); assert(shown()); C.escape(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop"); C.wait(1); assert(shown()); C.escape(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
     same(C.reported[1], nil)
 end
 
@@ -97,15 +97,15 @@ assert(has("Non merci") and not shown()); C.press("Non merci"); C.wait(1); asser
 -- The setting: on for a new player, and only for this bar. A farm has its bar all the same
 local NAME = "Afficher le widget quand aucun farm n'est en cours"
 login(true); same(MurgoldDB.noMini, nil); ns.open("opts"); assert(T.checked(NAME) and shown()); C.press(NAME); same(MurgoldDB.noMini, true); assert(not T.checked(NAME) and not shown(), "at once")
-C.wait(60); assert(not shown()); C.escape(); rec(); assert(has("Stop farm") and not shown(), "the farm bar"); C.press("Stop farm"); C.wait(1); assert(not has("Stop farm") and not shown())
-login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never made"); rec(); assert(has("Stop farm")); C.press("Stop farm"); C.wait(1); ns.open("opts"); C.press(NAME); same(MurgoldDB.noMini, nil); assert(shown()); C.escape()
+C.wait(60); assert(not shown()); C.escape(); rec(); assert(has("Stop") and not shown(), "the farm bar"); C.press("Stop"); C.wait(1); assert(not has("Stop.*") and not shown())
+login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never made"); rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); ns.open("opts"); C.press(NAME); same(MurgoldDB.noMini, nil); assert(shown()); C.escape()
 
 -- Its armor and its bags: each one can go, at once; the farm bar keeps its armor. Without effect, and gray, while the bar is hidden
 world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1)
 local ARMOR, BAGS = "Y afficher l'armure", "Y afficher la place dans les sacs"
 ns.open("opts"); assert(T.checked(ARMOR) and T.checked(BAGS) and mini().armor:IsShown()); C.press(ARMOR); same(MurgoldDB.miniArmor, nil); assert(not T.checked(ARMOR) and not mini().armor:IsShown() and text("free") == "31")
 C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 220, "the rows need this"); C.move(1, 1)
-world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop farm"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
+world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
@@ -130,15 +130,15 @@ end
 
 -- Dragged from anywhere, the record button too, without a farm. One place for both bars
 local function drag(handle, to) handle.scripts.OnDragStart(handle); slot().moved = to; handle.scripts.OnDragStop(handle) end
-local function farmBar() return select(3, C.find("Stop farm")).parent.parent end
+local function farmBar() return select(3, C.find("Stop")).parent.parent end
 local function at(w) local own = w.points.LEFT or w.points.TOPLEFT; same(own.x .. own.y, "00"); local point, _, screen, x, y = own.rel:GetPoint(1); return table.concat({ point, screen, x, y }, " ") end
 drag(mini(), { "LEFT", "LEFT", 40, 7 }); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); drag(record(), { "TOP", "TOP", 90, -60 }); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 90 -60"); record().scripts.OnClick(record()); assert(not ns.Recorder.current(), "let go after a drag")
-click(record()); assert(ns.Recorder.current(), "the next click"); C.wait(1); C.press("Stop farm"); C.wait(1); assert(shown())
-rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop farm"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")
-drag(mini().armor, { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop farm"); C.wait(1)
+click(record()); assert(ns.Recorder.current(), "the next click"); C.wait(1); C.press("Stop"); C.wait(1); assert(shown())
+rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), { "BOTTOM", "BOTTOM", 5, 9 }); C.press("Stop"); C.wait(1); same(at(mini()), "BOTTOM BOTTOM 5 9")
+drag(mini().armor, { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop"); C.wait(1)
 login(false); same(at(mini()), "RIGHT RIGHT -3 1");
 -- Up to the right edge of the screen: its own width counts there, and that of the farm bar during a farm
-same(slot().clamp[2], mini().w - 410); rec(); same(slot().clamp[2], 0); C.press("Stop farm"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
+same(slot().clamp[2], mini().w - 410); rec(); same(slot().clamp[2], 0); C.press("Stop"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
 -- Back before it has faded out: it stays, with its own room at the edge
 C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], 0); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
 -- A farm stopped without its bar, before the next look of that bar: never two at the same place
@@ -146,16 +146,16 @@ local function big() for _, w in ipairs(UIParent.kids) do if w.farms and w.place
 rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not big():IsShown())
 rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not farmBar_:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
 -- The interface hidden during the fade: it does not stay
-C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C.wait(.1); assert(not mini():IsShown()); C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown() and mini().tip.clamped)
+C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C.wait(.1); assert(not mini():IsShown()); C.wait(5); C.press("Stop"); C.wait(1); assert(shown() and mini().tip.clamped)
 -- A farm that starts while the interface is hidden: the widget is not over its bar when the interface is back
 do
     local parent, seen = mini(), true; local visible = parent.IsVisible; parent.IsVisible = function(self) return seen and visible(self) end
-    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true; C.wait(5); C.press("Stop farm"); C.wait(1)
+    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true; C.wait(5); C.press("Stop"); C.wait(1)
     C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); ns.MiniBar.refresh(); assert(parent:IsShown() and parent.departure:IsPlaying(), "it fades to the end"); C.wait(1); assert(not parent:IsShown())
-    C.wait(5); C.press("Stop farm"); C.wait(1); assert(shown())
+    C.wait(5); C.press("Stop"); C.wait(1); assert(shown())
 end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
-mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop farm"); C.wait(1)
+mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop"); C.wait(1)
 -- A place that is damaged
 MurgoldDB.bar = { "NOWHERE" }; login(false); same(at(mini()), "TOP TOP 0 -14"); same(MurgoldDB.bar, nil)
 
@@ -172,6 +172,6 @@ C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; T.load(true); ns = T.ns(); C.wait
 
 -- Without the number of the bags the rest is there. When its look fails it stays away, says it once, and the farm has its bar
 local bags = C_Container; C_Container = nil; login(true); assert(shown() and text("gold") == "0c" and text("free") == nil); same(C.reported[1], nil); C_Container = bags; C.wait(1); same(text("free"), "31")
-login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop farm")); C.press("Stop farm"); C.wait(1); same(#C.reported, 1)
+login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1)
 
 print("ok")
