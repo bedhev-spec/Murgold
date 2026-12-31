@@ -543,6 +543,17 @@ do
     GetLootRollItemLink, GetLootRollItemInfo = link_, info_
 end
 rec(); farmed = active(); slots = { { id = 4306, count = 1, from = {} } }; fire("LOOT_READY"); fire("LOOT_OPENED", true, true); pause(); close(); pause(); now = now + 5; got(4306); same(goldOf("other"), 150, "not of the container, that is closed"); rec()
+-- A window open all the time was read already: what came for it is not awaited again
+grouped = true; rec(); farmed = active(); open({ { id = 300, count = 1, from = { corpse(911, 1), 1 } } }); close(); open({ { id = 300, count = 1, from = { corpse(912, 1), 1 } } }); got(300); pause(); pause(); close(); rec(); now = now + 5; got(300); got(300); same(ns.Run.totals(farmed).vendor, 2 * 14200); grouped = false
+-- A roll that opens in a pause is not of the farm
+do
+    local link_, info_ = GetLootRollItemLink, GetLootRollItemInfo
+    GetLootRollItemLink, GetLootRollItemInfo = function() return link(300) end, function() return 1, "", 1, 1 end
+    rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); fire("START_LOOT_ROLL", 1, 60000); got(300); same(ns.Run.totals(farmed).vendor, 5, "a roll of the pause"); rec()
+    GetLootRollItemLink, GetLootRollItemInfo = link_, info_
+end
+-- Paused in the save is paused for the loot, whatever fails at the login
+rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; pcall(load_, false); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
 -- Cloth taken in the pause is not awaited after it
 rec(); farmed = active(); h = corpse(910, 1); open({ { id = 4306, count = 1, from = { h, 1 } } }); close(); pause(); got(4306); same(#farmed.ev, 0); pause(); got(4306); same(goldOf(910), 0); same(goldOf("other"), 150); rec()
 -- A container without a source, open when the farm goes on, or opened in the pause: as without a pause it does not count
