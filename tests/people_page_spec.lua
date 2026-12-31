@@ -45,6 +45,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local coin = box("Pièces ramassées"); local function at(list) for _, b in ipairs(list) do if math.abs(b[2] + 4.5 - coin[2] - coin[4] / 2) < 2 then return b end end end
     local a, b = at(hers), at(mine); assert(math.abs(a[1] + a[3] + 1 - b[1]) < .01, "one beside the other"); assert(math.abs((b[3] + 1) / (a[3] + 1) - 3) < .01, "30g is three times 10g")
     local quests = box("Quêtes"); coin = quests; local long = at(mine); coin = box("Pièces ramassées"); assert(math.abs((long[3] + 1) / (b[3] + 1) - 2) < .01, "60g is twice 30g, on one scale")
+    coin = box("Réparations"); local fixed = at(painted("who1", 9)); coin = box("Pièces ramassées"); assert(math.abs((fixed[3] + 1) / (a[3] + 1) - 1.5) < .01, "spent on the same scale")
     C.move(coin[1] + 5, coin[2] + 5); same(T.tooltip(), "Pièces ramassées\nJaina  10g 00s\nRexxar Mok'Nathal  30g 00s"); C.move(5, 5)
     -- The one being played has "My gold", another one its own page over the same time; the second click of a double click opens no graph there
     C.press("30 jours"); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); local b_ = box("Jaina"); C.click(b_[1] + 2, b_[2] + 5); same(State.all, false); same(State.sesTab, "days"); same(State.ses.who, "Jaina"); same(State.ses, MurgoldDB.sessions[2], "its newest session"); same(State.span, "month"); assert(has("Or du personnage"))
