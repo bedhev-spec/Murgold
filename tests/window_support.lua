@@ -104,7 +104,7 @@ local function load_(login)
         "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
         "Sessions", "History", "People", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
-        "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
+        "Plot", "Graph", "PeopleGraph", "Blocks", "MapArt", "PlaceArt",
         "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "Shine", "Intro", "PauseDemo", "MiniBar", "Nodes",
         "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "Changelog", "SettingsPage", "Question", "Welcome", "Window",

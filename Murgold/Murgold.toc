@@ -59,6 +59,7 @@ Canvas.lua
 # Shared drawing
 Plot.lua
 Graph.lua
+PeopleGraph.lua
 Blocks.lua
 MapArt.lua
 PlaceArt.lua

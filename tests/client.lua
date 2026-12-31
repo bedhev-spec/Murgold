@@ -30,7 +30,7 @@ end
 
 -- Position: { left, top, width, height }, down from the top left corner of the screen
 local AT = { TOPLEFT = { 0, 0 }, TOP = { .5, 0 }, TOPRIGHT = { 1, 0 }, LEFT = { 0, .5 }, CENTER = { .5, .5 }, RIGHT = { 1, .5 }, BOTTOMLEFT = { 0, 1 }, BOTTOM = { .5, 1 }, BOTTOMRIGHT = { 1, 1 } }
-local function plainText(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+local function plainText(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t ?", "")) end -- a picture inside a text has no letters
 C.plain = plainText
 -- With C.letters (tests/letters.lua) a letter is as wide as in the font, else as wide as most are.
 local function length(w, line)
