@@ -53,7 +53,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
         same(texts():find("%+40g") ~= nil, big, "over the bar, only in the large one"); same(texts():find("%-5g ") ~= nil, big)
         -- Under the mouse: who, and why; the result when there are two
         local tip = over(ground, .1, big); same(tip, "24 déc. 2026 | Ann = +20g 00s |     Pièces ramassées = +20g 00s |     Quêtes = +10g 00s |     Réparations = -10g 00s | Ben = +20g 00s |     Ventes HV = +20g 00s | Résultat = +40g 00s")
-        assert(GameTooltip.lines[2]:find("^|T" .. ns.Skin.white .. ":9:9:0:0:8:8:0:8:0:8:" .. math.floor(color.who1[1] * 255 + .5) .. ":"), GameTooltip.lines[2]); assert(GameTooltip.lines[6]:find("8:" .. math.floor(color.who2[1] * 255 + .5) .. ":", 1, true))
+        assert(GameTooltip.lines[2]:find("^|T" .. ns.Skin.white .. ":9:9:0:0:8:8:0:8:0:8:" .. math.floor(color.who1[1] * 255 + .5) .. ":"), GameTooltip.lines[2]); assert(GameTooltip.lines[6]:find(("8:%d:%d:%d|t "):format(math.floor(color.who2[1] * 255 + .5), math.floor(color.who2[2] * 255 + .5), math.floor(color.who2[3] * 255 + .5)), 1, true))
         same(over(ground, .5, big), "25 déc. 2026 | Ann = -5g 00s |     Vols = -5g 00s"); same(over(ground, .9, big), "26 déc. 2026 | Pas d'or gagné ni dépensé."); C.move(5, 5); same(T.tooltip(), nil)
 
         -- What they own: Ann 100g then 120g then 115g, Ben 50g then 70g over it. From zero up.
@@ -116,9 +116,22 @@ C.move(5, 5)
 begin(nil, function() return { session("Ann", 1, 1000000, { loot = 500, quest = 400, merchant = 300, mail = 200 }, { repair = 100, trade = 50 }) } end)
 _, _, ground = draw("bars", false); same(over(ground, .1), "25 déc. 2026 | Ann = +12s 50c |     Pièces ramassées = +5s |     Quêtes = +4s |     Ventes marchand = +3s |     3 autres sources = +50c"); C.move(5, 5)
 
+begin(nil, function() return { session("Ann", 1, 1000000, { loot = 100, quest = 90, merchant = 80, auction = 70 }, { trainer = 5000, repair = 1 }) } end)
+_, _, ground = draw("bars", false); tip = over(ground, .1); assert(tip:find("Ann = -46s 61c |     Entraîneur = -50s |     Pièces ramassées = +1s |     Quêtes = +90c |     3 autres sources = ", 1, true), "a large cost comes first: " .. tip); C.move(5, 5)
+
 -- Nobody has gold, or it is not known: an empty graph, no error; the gold of one that is not known is not drawn
 begin(nil, function() return { session("Ann", 1, 0, {}, {}) } end); for _, big in ipairs({ false, true }) do draw("bars", big); assert(texts():find("Pas d'or gagné ni dépensé.", 1, true)); draw("gold", big); same(#painted("who1", 3), 0) end
 begin(nil, function() local one = session("Ann", 1, 0, { loot = 70000 }, {}); one.from, one.to = nil, nil; return { one, session("Ben", 1, 10000, { loot = 10000 }, {}) } end); draw("gold", true); assert(texts():find(" Ben ", 1, true) and not texts():find(" Ann ", 1, true)); draw("bars", true); same(#painted("who1", 3) + #painted("who2", 3) + #painted("who3", 3), 2)
+
+-- A gain of today at the end of a month: the days before it stay what they were, small and large
+begin(nil, function() return { session("Ann", 29, 1000000, { loot = 10000 }, {}), session("Ann", .1, 1010000, { loot = 9000000 }, {}), session("Ben", 20, 0, { loot = 500 }, {}) } end)
+for _, big in ipairs({ false, true }) do
+    local _, _, plot_ = draw("gold", big); local ann, last = painted("who1", 3), nil; last = ann[#ann]; assert(#ann > 1 and last[3] < plot_[3] * .021, last[3])
+    for i = 1, #ann - 1 do assert(ann[i][4] < last[4] * .2, "before the gain: " .. ann[i][4]) end; assert(math.abs(last[1] + last[3] - plot_[1] - plot_[3]) < .01, "up to the end")
+end
+-- Days of losses only: the results stay inside the graph
+begin(nil, function() return { session("Ann", 2, 9000000, {}, { trainer = 4000000 }), session("Ben", 1, 9000000, {}, { trainer = 4130000 }) } end)
+draw("bars", true); C.each(function(w) if w.kind == "FontString" and w.text:find("^%-4") and C.box(w)[2] < 300 then assert(C.box(w)[2] >= 100, w.text .. " " .. C.box(w)[2]) end end, canvas.frame); assert(texts():find("%-413g") and texts():find("%-400g"))
 
 -- Nearly all of it belongs to one, below or over the others: each name has its own two lines, in the order of the parts and inside the graph
 for _, rich in ipairs({ 1, 7 }) do

@@ -81,7 +81,7 @@ function PeopleGraph.bars(c, x, y, of, big)
             local at = p.y(up - down)
             c:rect(middle - wide / 2, at - 2, wide, 4, "well", 4)
             c:rect(middle - wide / 2, at - 1, wide, 2, "text", 5)
-            if fits then c:number(short(up - down), middle, p.y(up) - 9, 13, "text", "CENTER") end
+            if fits then c:number(short(up - down), middle, math.max(p.top, p.y(up) - 9), 13, "text", "CENTER") end
         end
     end
     Plot.hover(p, function(t, add)
@@ -92,7 +92,7 @@ function PeopleGraph.bars(c, x, y, of, big)
     return height
 end
 
--- Calls seen(t, gold) before each change and at the end. gold: what each one shown has then, always the same table.
+-- Calls seen(t, gold) before each change, and without a time at the end. gold: what each one shown has then, always the same table.
 local function walk(of, seen)
     local people, held, gold = People.of(of), {}, {}
     for i in ipairs(people.shown) do gold[i] = 0 end
@@ -107,7 +107,7 @@ local function walk(of, seen)
         local who, copper = of.movers[i], of.movers[i + 1]
         gold[people.where[who]], held[who] = gold[people.where[who]] + copper - held[who], copper
     end
-    seen(of.length, gold)
+    seen(nil, gold)
 end
 
 -- The names at the right of the large one, each beside its part, with its gold now.
@@ -158,9 +158,11 @@ function PeopleGraph.gold(c, x, y, of, big)
         return list
     end
     walk(of, function(t, gold)
-        local at, last = math.min(p.x(t), p.right), parts[#parts]
+        local last = parts[#parts]
         last.tops = heights(gold)
-        if at - last.x >= least and p.right - at >= least then parts[#parts + 1] = { x = at } end
+        if not t then return end
+        local at = math.min(p.x(t), p.right - least) -- what changed just now has its own part too: it must not change what was before
+        if at - last.x >= least then parts[#parts + 1] = { x = at } end
     end)
     for n, part in ipairs(parts) do
         local before, to, foot = parts[n - 1], parts[n + 1] and parts[n + 1].x or p.right, p.bottom
