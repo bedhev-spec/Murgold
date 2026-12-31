@@ -37,17 +37,19 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local last = 0; for _, title in ipairs({ "Par personnage", "D'où vient l'or", "Par semaine", "Or de tes personnages" }) do local y = box(title)[2]; assert(y > last, title); last = y end
     -- The most gold first, what each one made in this time, and what it has now
     same(line("Rexxar Mok'Nathal"), "Rexxar Mok'Nathal | +90g 00s | 90g 00s | ›"); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); same(line("Thrall"), "Thrall | -3g 00s | 5g 00s | ›"); assert(box("Rexxar Mok'Nathal")[2] < box("Jaina")[2] and box("Jaina")[2] < box("Thrall")[2])
-    same(select(3, C.find("%-3g 00s", 1, body())).colour or true, true)
+    for text, name in pairs({ ["%+90g 00s"] = "up", ["%-3g 00s"] = "down" }) do local tint = select(3, C.find(text, 1, body())).tint; for i = 1, 3 do same(tint[i], color[name][i], text) end end
     -- Each with its colour, that of its parts below: Jaina has the oldest session
     local squares = { painted("who1", 9)[1], painted("who2", 9)[1], painted("who3", 9)[1] }; assert(squares[2][2] < squares[1][2] and squares[1][2] < squares[3][2], "Jaina is the first colour, Rexxar the second")
     same(line("Pièces ramassées"), "Pièces ramassées | 40g 00s"); same(line("Gagné"), "Gagné | 120g 00s"); same(line("Dépensé"), "Dépensé | 18g 00s"); same(line("Entraîneur"), "Entraîneur | 3g 00s")
     local mine, hers = painted("who2", 9), painted("who1", 9); same(#mine, 3, "the list, quests, coin"); same(#hers, 4, "the list, AH, coin, repairs")
     local coin = box("Pièces ramassées"); local function at(list) for _, b in ipairs(list) do if math.abs(b[2] + 4.5 - coin[2] - coin[4] / 2) < 2 then return b end end end
     local a, b = at(hers), at(mine); assert(math.abs(a[1] + a[3] + 1 - b[1]) < .01, "one beside the other"); assert(math.abs((b[3] + 1) / (a[3] + 1) - 3) < .01, "30g is three times 10g")
+    local quests = box("Quêtes"); coin = quests; local long = at(mine); coin = box("Pièces ramassées"); assert(math.abs((long[3] + 1) / (b[3] + 1) - 2) < .01, "60g is twice 30g, on one scale")
     C.move(coin[1] + 5, coin[2] + 5); same(T.tooltip(), "Pièces ramassées\nJaina  10g 00s\nRexxar Mok'Nathal  30g 00s"); C.move(5, 5)
     -- The one being played has "My gold", another one its own page over the same time; the second click of a double click opens no graph there
     C.press("30 jours"); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); local b_ = box("Jaina"); C.click(b_[1] + 2, b_[2] + 5); same(State.all, false); same(State.sesTab, "days"); same(State.ses.who, "Jaina"); same(State.ses, MurgoldDB.sessions[2], "its newest session"); same(State.span, "month"); assert(has("Or du personnage"))
-    for down = 0, 300, 10 do C.click(b_[1] + 60, b_[2] + down) end; same(State.big, false); same(State.sesTab, "days"); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Tout")
+    for down = 0, 300, 10 do C.click(b_[1] + 60, b_[2] + down); same(State.big, false, "a graph opened " .. down .. " below") end; same(State.sesTab, "days");
+    C.wait(1); local _, low = C.find("Or du personnage"); C.click(b_[1] + 60, low + 70); same(State.big, true, "a new click opens it"); State.grow(); C.wait(1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Tout")
     click("Rexxar Mok'Nathal"); same(State.page, "gold"); assert(has("Où il va")); C.wait(1); C.press("Sessions"); assert(State.all, "the way back"); assert(has("Par personnage"))
     -- Large: who has which colour is told there
     State.grow("bars"); assert(has("Réduire")); local wide = 0; for _, name in ipairs({ "Jaina", "Rexxar Mok'Nathal", "Thrall", "Résultat" }) do local found; C.each(function(w) if w.text == name and w.font == 12 and C.box(w)[1] > wide then found = C.box(w)[1] end end); assert(found, name); wide = found end
@@ -76,5 +78,6 @@ State.unfold(nil); C.wait(1); local b = box("Hal"); local held = C.move(b[1] + 2
 C.move(5, 5); open(nil, function() return { session("Player-2", ("Wilhelmina "):rep(4) .. "Featherstonehaugh", 3, 1000000000, { loot = 999999999 }, {}) } end)
 local name = box("Wilhelmina.*"); local list = {}; C.each(function(w) if w.kind == "FontString" and w.text ~= "" and not w.text:find("Wilh") then local o = C.box(w); if math.abs(o[2] + o[4] / 2 - name[2] - name[4] / 2) < 2 then list[#list + 1] = o end end end, body())
 same(#list, 3); for _, o in ipairs(list) do assert(name[1] + name[3] <= o[1], "over the amount") end
+State.grow("bars"); local key_; C.each(function(w) if w.kind == "FontString" and w.font == 12 and w.text:find("Wilh") and C.box(w)[1] > 300 then key_ = key_ and C.box(key_)[2] < C.box(w)[2] and key_ or w end end, MurgoldWindow); same(key_.w, 130, "cut beside the others")
 
 print("ok")
