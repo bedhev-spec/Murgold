@@ -43,6 +43,13 @@ local function home(kind, instance)
     return kind == run.kind and (kind ~= "dungeon" or not instance or not run.instance or instance == run.instance)
 end
 
+-- The farm belongs here from now on. The game may hide the id of a dungeon for a moment: one that is known stays.
+local function settle(kind, place, instance)
+    if kind == run.kind and place == run.place then instance = instance or run.instance end
+    run.kind, run.place, run.instance = kind, place, instance
+    Run.changed(run) -- it may have loot already: the lists show where
+end
+
 local screen -- where the last loading screen led, until its look
 local places, onPlace = 0, nil
 -- run.at is where the player is, for the farm. It changes when they arrive somewhere, and only then a question about the place is asked.
@@ -54,8 +61,8 @@ local function checkPlace()
     if not run.paused then
         if left and place == "" then return onPlace() end -- until the zone has its name
         if (left or #run.ev == 0) and place ~= "" then
-            run.kind, run.place, run.instance, left = kind, place, instance, nil
-            Run.changed(run) -- it may have loot already: the lists show where
+            settle(kind, place, instance)
+            left = nil
         end
     end
     local at = Run.here(kind, place)
@@ -82,9 +89,7 @@ local function arrive()
     left = kind ~= "dungeon" and (left or #run.ev == 0 and run.kind == "dungeon")
     if left then return onPlace() end
     if place == "" or #run.ev > 0 and (run.place ~= "" or kind ~= run.kind or instance ~= run.instance) then return end
-    if instance ~= run.instance then run.offer = nil end
-    run.kind, run.place, run.instance = kind, place, instance
-    Run.changed(run)
+    settle(kind, place, instance)
 end
 
 local function onWear()
@@ -143,7 +148,7 @@ end
 -- After a loading screen, or as soon as the game shows the character.
 local function appear(last)
     resume(last)
-    arrive() -- first: a farm without loot takes the new place, and drops the offer of the old one
+    arrive() -- first: a farm without loot takes the new place
     if run and fresh then
         status()
         local out = Read.place() ~= "dungeon"
@@ -235,17 +240,24 @@ function Recorder.pause()
     say(L("farm paused, %1.", named(run.place)))
 end
 
+-- Is the player, by a click, in a place that is not of the farm? Read.place takes what the game hides for the open world: nil when it does not tell.
+local function elsewhere()
+    local known, inside = pcall(IsInInstance)
+    inside = known and plain(inside)
+    if not known or inside == nil then return end
+    if inside and run.kind ~= "dungeon" then return true end
+    local ok, kind, _, instance = pcall(Read.place)
+    if not inside then return run.kind == "dungeon" end
+    if ok and plain((select(2, GetInstanceInfo()))) ~= nil then return not home(kind, instance) end
+end
+
 -- Elsewhere it stays paused and asks: loot from another place would spoil the gold per hour of its own.
 -- When the game does not tell the place it goes on: nothing may keep a pause from ending.
 local function goOn()
-    local ok, kind, place, instance = pcall(Read.place)
-    local known, inside = pcall(IsInInstance)
-    inside = known and plain(inside)
-    if not known then inside = nil end
-    if not ok then kind, instance = "world", nil end -- counts only when the game says that it is outside
-    local told = inside == false or ok and inside and plain((select(2, GetInstanceInfo()))) ~= nil
+    local ok, kind, place = pcall(Read.place)
+    if not ok then kind = "world" end
     run.at = Run.here(kind, place)
-    if told and #run.ev > 0 and not home(kind, instance) then return Offers.elsewhere(run, kind == "dungeon") end -- without loot its place is not fixed yet
+    if #run.ev > 0 and elsewhere() then return Offers.elsewhere(run, kind == "dungeon") end -- without loot its place is not fixed yet
     run.paused, run.offer, since = nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
@@ -259,10 +271,10 @@ end
 -- The farm of another place ends, as by Stop farm, and the one of this dungeon starts.
 function Recorder.replace()
     if not run then return end
-    local told, kind, _, instance = pcall(Read.place)
-    if told and kind ~= "dungeon" and plain(IsInInstance()) == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
+    local known, inside = pcall(IsInInstance)
+    if known and plain(inside) == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
     run.offer = nil
-    if told and not run.paused and home(kind, instance) then return end -- it went on here meanwhile
+    if not run.paused and elsewhere() == false then return end -- it went on here meanwhile
     xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()
 end

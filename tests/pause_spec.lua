@@ -34,6 +34,7 @@ end
 local function click() local b = C.box(dot()); C.click(b[1] + 14, b[2] + 14) end
 local AWAY = "Ce farm ne reprend qu'ici%.\nL'arrêter, ou le garder en pause jusqu'à ton retour %?"
 local function ENTER(place) return "Ton farm de " .. place .. " est en pause%.\nL'arrêter et enregistrer ce donjon %?" end
+local SECRET_ = {}; C.hidden[SECRET_] = true
 local STAY, RECORD = "Rester en pause", "Enregistrer le donjon"
 local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %?"
 
@@ -232,6 +233,17 @@ paused(); zul(); one.offer = nil; C.press(RECORD); assert(run() ~= one); same(ru
 fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); ns.Offers.elsewhere(one, true); C.press("Stop farm", 2); same(run(), nil, "it only stops"); same(#MurgoldDB.runs, 1)
 -- The place refused while the question is there: the bar goes on
 paused(); zul(); local was = GetInstanceInfo; GetInstanceInfo = function() error("refused") end; local fine = pcall(ns.Bar.refresh); GetInstanceInfo = was; assert(fine, "the bar stands still"); titled("Zul'Farrak", RECORD, STAY)
+-- The game hides the place at the click: "Record" still records, and a farm of the open world does not go on in an instance
+for _, hide in ipairs({ function() IsInInstance = function() return SECRET_ end end, function() IsInInstance = function() end end, function() GetInstanceInfo = function() return SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_ end end, function() GetInstanceInfo = function() end end }) do
+    local inst, info = IsInInstance, GetInstanceInfo
+    world_farm(); zul(); assert(going()); hide(); C.press(RECORD); IsInInstance, GetInstanceInfo = inst, info; C.wait(3); assert(run() ~= one, "hidden at Record"); same(#MurgoldDB.runs, 1); C.fire("ZONE_CHANGED_NEW_AREA"); same(run().place, "Zul'Farrak")
+end
+do local info = GetInstanceInfo; paused(); zul(); GetInstanceInfo = function() return SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_ end; SlashCmdList.MURGOLD("pause"); GetInstanceInfo = info; assert(one.paused, "a world farm in an instance"); out(); macro(); same(one.paused, nil) end
+-- The id of its dungeon, once known, stays: hidden for a moment before the first loot, by a look or by a zone event
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
+    fresh(); zul(); one = start(); if event == "PLAYER_ENTERING_WORLD" then C.fire(event, false, false); C.hidden[209] = true; C.wait(3) else C.hidden[209] = true; C.fire(event) end
+    C.hidden[209] = nil; same(one.instance, 209, event); coin(); C.wait(5); go("party", "Uldaman", 70); assert(going("Zul'Farrak"), event)
+end
 -- Its picture fails: the text and both buttons are there
 for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
 
