@@ -1,6 +1,6 @@
 -- The gold of one character, or of all, over a longer time: what they owned, what came and went, and why.
 local _, ns = ...
-local Purse, Reasons, Sessions, Text = ns.Purse, ns.Reasons, ns.Sessions, ns.Text
+local Purse, Reasons, Sessions = ns.Purse, ns.Reasons, ns.Sessions
 local History = {}
 ns.History = History
 
@@ -45,7 +45,7 @@ local function add(list, reason, copper) list[reason] = (list[reason] or 0) + co
 -- ses: only the character of this session, or nil for all. Returns { bars, unit, from: its first second, whole: it is the whole history, length,
 -- points: the line of what was owned { time, copper... }, open and close: owned at the start and now, nil when no session knows it,
 -- earned and spent by reason, "gap" is the gold that changed between two sessions, count and seconds: of its sessions,
--- owners: with all of them, who has the gold now { name, copper }, the richest first, sessions: those whose gold is counted, the newest first }.
+-- sessions: those whose gold is counted, the newest first }.
 -- open + earned - spent = close. Gold that still waits for its reason is not there yet.
 -- With all of them also people: by character { earned, spent: by reason, open, close: nil when its gold is not known, first: when its first session began,
 -- ses: its newest one }; by: the same earned and spent in each bar, by character; movers: who made each point of the line, and what this one had then { who, copper... }.
@@ -120,7 +120,7 @@ function History.read(ses, span)
             points[#points + 1], points[#points + 2] = math.max(math.min(at, now) - out.from, points[#points - 1] or 0), total
         end
     end
-    local names, inside = {}, {} -- inside: the characters that already have a session in the period
+    local inside = {} -- inside: the characters that already have a session in the period
     for _, of in ipairs(order) do
         local who, seconds = known(of), Purse.length(of)
         local stop, net = of.start + seconds, 0
@@ -136,7 +136,6 @@ function History.read(ses, span)
             end
         end
         if who then
-            names[who] = Text.who(of)
             local last, from = of == current and of.to - Reasons.pending() or of.to, of.from
             local over = counts and of.start < out.from -- it began before the period: owned at midnight is what its days since then leave
             if over then from = last - net end
@@ -159,15 +158,7 @@ function History.read(ses, span)
         end
     end
     out.close = out.open and total
-    if not ses then
-        local owners = {}
-        for who, copper in pairs(owned) do
-            owners[#owners + 1] = { name = names[who], copper = copper, who = who }
-            people[who].close = copper
-        end
-        table.sort(owners, function(a, b) return a.copper > b.copper or a.copper == b.copper and a.who < b.who end)
-        out.owners = owners
-    end
+    if people then for who, copper in pairs(owned) do people[who].close = copper end end
     return out
 end
 

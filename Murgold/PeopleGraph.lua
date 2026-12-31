@@ -161,7 +161,7 @@ function PeopleGraph.gold(c, x, y, of, big)
         local last = parts[#parts]
         last.tops = heights(gold)
         if not t then return end
-        local at = math.min(p.x(t), p.right - least) -- what changed just now has its own part too: it must not change what was before
+        local at = math.floor(math.min(p.x(t), p.right - least)) -- a whole pixel, or a seam shows between two parts. What changed just now has its own part too: it must not change what was before
         if at - last.x >= least then parts[#parts + 1] = { x = at } end
     end)
     for n, part in ipairs(parts) do

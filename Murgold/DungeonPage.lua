@@ -73,7 +73,7 @@ local function buffs(c, y)
     if #found > BUFFS then
         local width = math.ceil(c:text(whole and L("Show less") or L("Show %1 more", #found - BUFFS), 0, y + 11, 12, "body"):GetStringWidth())
         c:glyph("down", width + 6, y + 7, 8, "caption", whole)
-        c:area(0, y + 1, width + 18, 20, function() State.unfold(not whole) end)
+        c:area(0, y + 1, width + 18, 20, function() State.unfold(not whole and State.place or nil) end)
         y = y + 22
     end
     if found.more > 0 then

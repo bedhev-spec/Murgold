@@ -95,12 +95,13 @@ function Blocks.graph(c, y, shown)
     return y + Blocks.TITLE + shown.draw(c, 0, y + Blocks.TITLE, false)
 end
 
--- Drawn from the right: { colour, text, square }.
-function Blocks.key(parts)
+-- Drawn from the right: { colour, text, square }. most: a longer text is cut there.
+function Blocks.key(parts, most)
     return function(c, right, y)
         for i = #parts, 1, -1 do
-            local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT")
-            local x = right - math.ceil(label:GetStringWidth())
+            local cut = most and Plot.width(parts[i][2], 12, "muted") > most and most
+            local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT", cut or nil)
+            local x = right - (cut or math.ceil(label:GetStringWidth()))
             if parts[i][3] then
                 c:rect(x - 14, y - 4, 9, 9, parts[i][1], 1, parts[i][4])
                 x = x - 14

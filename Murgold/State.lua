@@ -2,7 +2,7 @@
 local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Finder, Sections = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Purse, ns.Finder, ns.Sections
 
--- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; optTab: the tab of the settings, "cards", "farms" or "log". graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field. folded: by page, the keys of the sections that are closed. whole: the dungeon whose list of buffs is open to its end.
+-- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; optTab: the tab of the settings, "cards", "farms" or "log". graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field. folded: by page, the keys of the sections that are closed. whole: the list that is open to its end: the buffs of this dungeon, or "people", the characters without a colour.
 local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", optTab = "cards", all = false, span = "all", big = false, graph = "gold", ask = false, hello = false, find = {}, folded = {} }
 ns.State = State
 function State.per() return State.page == "places" and not MurgoldDB.noGraph and 4 or 8 end -- rows of a page without sections: under the dungeons there is a graph
@@ -207,11 +207,11 @@ function State.showGraph(on)
     if not toPlace() then State.at = 1 end
     State.changed()
 end
--- All the buffs of the chosen dungeon, or those that tell the most.
-function State.unfold(on)
+-- Opens a list to its end, see State.whole; nil closes it.
+function State.unfold(list)
     if not State.calm() then return end -- at the end of the page the two buttons take turns under the mouse
     follow()
-    State.whole = on and State.place or nil
+    State.whole = list
     moved()
     State.changed()
 end
@@ -225,8 +225,23 @@ end
 -- Lines come where the graph was, or a section, or buffs, or what a list of periods covered: the second click of a double click chooses none.
 function State.calm() return GetTime() - hid >= .5 end
 
+-- From the page of all characters to the one of a character, over the same time. The one being played has "My gold". ses: one of its sessions.
+local went = -1
+function State.person(ses)
+    local there = false -- it may be deleted since the button of the mouse went down
+    for _, of in ipairs(Sessions.list()) do there = there or of == ses end
+    if not there or not State.calm() then return end
+    if State.mine(ses) then State.set("page", "gold") else
+        State.set("ses", ses)
+        State.set("sesTab", "days")
+    end
+    went = GetTime()
+    moved()
+end
+
 local shrunk = -1
 function State.grow(graph)
+    if not State.big and GetTime() - went < .5 then return end -- a graph came under the second click on a character
     if State.big then shrunk = GetTime() elseif graph then State.graph = graph end
     State.set("big", not State.big)
 end

@@ -59,6 +59,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
         -- What they own: Ann 100g then 120g then 115g, Ben 50g then 70g over it. From zero up.
         height, width, ground = draw("gold", big); same(height, big and 490 or 140)
         ann, ben = painted("who1", 3), painted("who2", 3); assert(#ann == #ben and #ann >= 3)
+        for i = 2, #ann do same(ann[i][1], math.floor(ann[i][1]), "no seam"); assert(math.abs(ann[i - 1][1] + ann[i - 1][3] - ann[i][1]) < .01, "side by side") end
         local zero, last = ground[2] + ground[4], #ann; local pixel = ann[last][4] / 1150000
         for i = 1, last do assert(math.abs(ann[i][2] + ann[i][4] - zero) < .01, "it stands on zero"); assert(math.abs(ben[i][2] + ben[i][4] - ann[i][2]) < .01, "one on the other") end
         assert(math.abs(ann[1][4] - 1200000 * pixel) < 200000 * pixel + .01); assert(math.abs(ben[last][4] - 700000 * pixel) < .01, "the end is their gold now")
