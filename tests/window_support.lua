@@ -102,7 +102,7 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
-        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
+        "Sessions", "History", "People", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
         "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "Shine", "Intro", "PauseDemo", "MiniBar", "Nodes",

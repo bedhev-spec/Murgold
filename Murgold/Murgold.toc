@@ -38,6 +38,7 @@ Links.lua
 # Lists for the screen, and what is shown
 Sessions.lua
 History.lua
+People.lua
 Farms.lua
 Sales.lua
 Gathered.lua

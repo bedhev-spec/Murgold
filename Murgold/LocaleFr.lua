@@ -364,6 +364,7 @@ ns.LocaleFr = {
     ["Gold of your characters"] = "Or de tes personnages",
     ["Character's gold"] = "Or du personnage",
     ["Per character"] = "Par personnage",
+    ["%1 others"] = "%1 autres",
     ["Recorded farm"] = "Farm enregistré",
     ["Where the gold comes from"] = "D'où vient l'or",
     ["Nothing"] = "Rien",

@@ -363,6 +363,7 @@ ns.LocaleDe = {
     ["Per month"] = "Pro Monat",
     ["Gold of your characters"] = "Gold deiner Charaktere",
     ["Character's gold"] = "Gold des Charakters",
+    ["%1 others"] = "%1 weitere",
     ["Per character"] = "Pro Charakter",
     ["Recorded farm"] = "Aufgezeichnete Farm",
     ["Where the gold comes from"] = "Woher das Gold kommt",
