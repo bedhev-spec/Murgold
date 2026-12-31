@@ -16,7 +16,7 @@ local function shown()
 end
 local function is(percent, tint) local a, b = shown(); same(a, percent); same(b, tint, percent) end
 
-login("forever"); rec(); assert(has("Session, 1 farm")); same(shown(), nil, "nothing worn")
+login("forever"); rec(); assert(has("Farm 1")); same(shown(), nil, "nothing worn")
 
 -- Every limit of the colours; the most worn item counts, not the average
 for left, tint in pairs({ [100] = "fit", [70] = "fit", [69] = "worn", [40] = "worn", [39] = "tired", [20] = "tired", [19] = "broken", [0] = "broken" }) do
@@ -37,7 +37,9 @@ wear({}); same(tooltip(), nil, "hidden under the mouse"); wear({ [5] = { link(21
 over(); wear({ [7] = { link(23, "Jambières"), 24, 100 } }); same(tooltip(), "Durabilité de l'équipement |   | La plus basse : Jambières, 24 %", "another item, as worn")
 C.move(1, 1); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 7, true); assert(over():find("Jambières, 24 %%$"), "taken off, and the bar not drawn again yet"); C.wait(1); same(tooltip(), nil)
 C.move(1, 1); wear({ [5] = { link(21, "Plastron"), 23, 100 } }); same(tooltip(), nil, "it does not come back"); local _, _, _, _, text = shown(); local armor = text.parent; local slot = armor.parent.points.TOPLEFT.rel; assert(armor.mouse); armor.scripts.OnDragStart(armor); slot.moved = { "LEFT", "LEFT", 12, 3 }; armor.scripts.OnDragStop(armor); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 12 3", "the bar is dragged from here too")
-local at = T.at("Session, 1 farm"); C.move(at[1] + 3, at[2] + 3); assert(tooltip():find("^Or par heure")); wear({ [5] = { link(21, "Plastron"), 22, 100 } }); assert(tooltip():find("^Or par heure")); C.move(1, 1)
+-- A click on it changes the view of the bar, as beside it
+local box = C.box(armor); C.click(box[1] + 3, box[2] + 3); assert(MurgoldDB.barSession and has("Session")); C.click(box[1] + 3, box[2] + 3); assert(not MurgoldDB.barSession and has("Farm 1"))
+local at = T.at("Farm 1"); C.move(at[1] + 3, at[2] + 3); assert(tooltip():find("^Or par heure")); wear({ [5] = { link(21, "Plastron"), 22, 100 } }); assert(tooltip():find("^Or par heure")); C.move(1, 1)
 
 -- The wear does not hurry the gold per hour: it still changes only every 10 seconds
 local asked, farming = 0, ns.Sessions.farming; ns.Sessions.farming = function(...) asked = asked + 1; return farming(...) end
@@ -47,29 +49,27 @@ for left = 90, 81, -1 do world.gear = { [5] = { link(21, "Plastron"), left, 100 
 ns.Sessions.farming = function() error("gone") end; pcall(C.wait, 10); wear = function(gear) world.gear = gear; C.fire("UPDATE_INVENTORY_DURABILITY"); pcall(C.wait, 1) end
 wear({ [5] = { link(21, "Plastron"), 35, 100 } }); is("35 %", "tired"); ns.Sessions.farming = farming
 
--- An error in the armor takes nothing else away: the gold per hour, the offer, Stop farm. A width that cannot be read does not hurry the gold per hour.
+-- An error in the armor takes nothing else away: the gold per hour, the offer, Stop farm.
 local art, kinds = ns.Skin.glyph, 0; ns.Skin.glyph = function(texture, name, ...) if name == "armor" then error("gone") end return art(texture, name, ...) end
 wear({ [5] = { link(21, "Plastron"), 30, 100 } }); ns.Recorder.current().offer = "Le dernier boss est mort."; pcall(C.wait, 10); C.wait(1); assert(has(".*/ h") and has("Continuer") and has("Le dernier boss est mort%.")); ns.Skin.glyph = art
-local _, _, farms = C.find("Session, 1 farm"); farms.GetStringWidth = function() error("hidden") end; ns.Sessions.farming = function(...) kinds = kinds + 1; return farming(...) end
-for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); farms.GetStringWidth = nil; ns.Sessions.farming = farming; C.press("Stop"); same(ns.Recorder.current(), nil); rec()
+ns.Sessions.farming = function(...) kinds = kinds + 1; return farming(...) end
+for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); ns.Sessions.farming = farming; C.press("Stop"); same(ns.Recorder.current(), nil); rec()
 
 -- After the farm the next one starts with what is worn then
 C.wait(1); rec(); world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; C.wait(5); rec(); is("100 %", "fit"); rec()
 
 -- The line never runs into the gold per hour, in both themes and with many farms
-for _, theme in ipairs({ "forever", "modern" }) do
-    world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; login(theme); rec()
-    local rate, short = ns.Run.rate, 0
+for _, theme in ipairs({ "forever", "modern" }) do for _, session in ipairs({ false, true }) do
+    world.gear = { [5] = { link(21, "Plastron"), 100, 100 } }; login(theme); MurgoldDB.barSession = session or nil; rec()
+    local rate = ns.Run.rate
     for _, case in ipairs({ { 1, false }, { 12, 292300 }, { 12, 1292300 }, { 128, 12923000 } }) do
         ns.Sessions.farming = function() return case[1], 1, 1 end; ns.Run.rate = function() return case[2] end; C.wait(10)
-        local _, _, _, _, percent = shown(); local farms, gold, armor = select(3, C.find(".*%d+ farms?")), select(3, C.find(".*/ h")), percent.parent
+        local _, _, _, _, percent = shown(); local farms, gold, armor = select(3, C.find(session and "%d+ farms?" or "Farm %d+")), select(3, C.find(".*/ h")), percent.parent
         local a, b, c = C.box(farms), C.box(armor), C.box(gold)
         same(b[1], a[1] + a[3] + 12); assert(b[1] + b[3] + 10 <= c[1] + .01, theme .. " " .. case[1] .. " " .. tostring(case[2])); assert(C.box(percent)[1] + C.box(percent)[3] <= b[1] + b[3] + .01)
-        if not farms.text:find("Session") then short = short + 1 end
     end
-    assert(not has("Session, 128 farms")); wear({}); assert(has("Session, 128 farms") and not shown(), "the word has its room back at once")
-    assert(short > 0 and short < 4, theme .. ": only when it is too long, " .. short); ns.Run.rate = rate; rec()
-end
+    ns.Run.rate = rate; rec()
+end end
 -- It cannot be made: the farm bar goes on without it
 world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop")); ns.Armor.new = make; C.press("Stop"); same(ns.Recorder.current(), nil)
 

@@ -26,7 +26,20 @@ function Slot.hold(frame, point)
 end
 -- A part that is dragged to move it.
 function Slot.handle(part) Controls.movable(get(), "bar", PLACE, part) end
--- The round button at the left: a click acts, a drag moves it. The button follows the mouse, so letting go of it may count as a click.
+-- For a part that is dragged and clicked: it follows the mouse, so letting go of it may count as a click.
+local function still(part, act)
+    local dragged
+    part:HookScript("OnMouseDown", function() dragged = false end)
+    part:HookScript("OnDragStart", function() dragged = true end)
+    return function() if not dragged then act() end end
+end
+-- A part that is no button: a click acts, a drag moves it.
+function Slot.click(part, act)
+    Slot.handle(part)
+    act = still(part, act)
+    part:HookScript("OnMouseUp", function(_, button) if button == "LeftButton" then act() end end)
+end
+-- The round button at the left: a click acts, a drag moves it.
 function Slot.button(parent, act)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(28, 28)
@@ -35,10 +48,7 @@ function Slot.button(parent, act)
     local glow = b:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints(b)
     ns.Skin.fill(glow, "record", .18)
-    local dragged
-    b:HookScript("OnMouseDown", function() dragged = false end)
-    b:HookScript("OnDragStart", function() dragged = true end)
-    b:SetScript("OnClick", function() if not dragged then act() end end)
+    b:SetScript("OnClick", still(b, act))
     return b
 end
 -- In the middle of the screen with what hangs below it, for a while: not saved, unless the player drags it or it stays there.

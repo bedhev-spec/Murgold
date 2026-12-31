@@ -82,7 +82,7 @@ for _, one in ipairs({ { "art", "panel" }, { "art", "mark" }, { "art", "main" },
         SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm
         assert(has("Stop"), why); loot()
         if one[1] == "art" then -- nothing else goes either: the graph, the offer, the gold per hour, and no new frame at each look
-            C.wait(3); assert(has("Or au cours du farm") and has("Session, .*") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
+            C.wait(3); assert(has("Or au cours du farm") and has("Farm %d+") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
             assert(#C.reported > reported, why .. ": the game is told")
             if one[2] == "main" then same(table.concat(text("Stop").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
             local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide()

@@ -1,5 +1,5 @@
--- The bar shown while a farm is recorded: place, time, gold so far and Stop, and the gold per hour of the farms since the login. Below it, the graph when the player opened it
--- (MurgoldDB.graph), then the offer to stop.
+-- The bar shown while a farm is recorded: its place, time, gold so far and gold per hour, and Stop. A click on it shows the session instead, all the farms since the login
+-- (MurgoldDB.barSession), and back. Below it, the graph when the player opened it (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Slot, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Sessions, Sources, Blocks, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Offers, ns.L
@@ -7,7 +7,6 @@ local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
-local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
 local EDGE = Prompt.EDGE -- of the question below the bar
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
@@ -27,21 +26,14 @@ local function ready()
     return run and (run.paused or seconds >= 1)
 end
 
--- The second line. "Session" gives its room to the armor when the line is too long.
-local function fit()
-    bar.farms:SetText(L("Session, %1", bar.count))
-    local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10 -- the rate keeps its text during a pause, so nothing moves
-    if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
-    if wide > ROOM then bar.farms:SetText(bar.count) end
-end
-
 local function build()
     bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     bar:SetSize(WIDTH, Slot.HEIGHT)
     bar:SetFrameStrata("MEDIUM")
     Skin.panel(bar, "bar")
     Slot.hold(bar, "TOPLEFT")
-    Slot.handle(bar)
+    local flip = acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end)
+    Slot.click(bar, flip)
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
@@ -83,6 +75,9 @@ local function build()
     bar.place:SetPoint("LEFT", 41, 8)
     bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
+    for on, tint in pairs({ OnEnter = "text", OnLeave = "title", OnHide = "title" }) do
+        bar:HookScript(on, function() bar.place:SetTextColor(unpack(Skin.color[tint])) end)
+    end
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
     bar.rate = Skin.number(bar, 12, "muted")
@@ -91,12 +86,16 @@ local function build()
     bar.halted:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.halted:SetText(L("Paused"))
     bar.about = Controls.tip(bar, function(tip)
-        tip:SetText(L("Gold per hour of your session"))
+        if not bar.count then return false end -- after an error
+        tip:SetText(bar.kind == "ah" and L("Gold per hour, at AH prices") or L("Gold per hour, at vendor prices"))
+        local r, g, b = unpack(Skin.color.tip)
+        for _, row in ipairs({ { L("This farm"), bar.own }, { L("Session, %1", Text.farms(bar.count)), bar.all } }) do
+            tip:AddDoubleLine(row[1], (Blocks.average(row[2])), r, g, b, 1, 1, 1)
+        end
         tip:AddLine(" ")
-        tip:AddLine(Sources.kind() == "ah" and L("Average of your farms since login, at AH prices.\nThe time between two farms does not count.") or L("Average of your farms since login, at vendor prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
-        if bar.known then return end
-        tip:AddLine(" ")
-        tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted))
+        if not bar.own then tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted)) end
+        tip:AddLine(L("The time between two farms does not count."), unpack(Skin.color.muted))
+        tip:AddLine(bar.whole and L("Click to show this farm.") or L("Click to show the session."), unpack(Skin.color.tip))
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(function()
@@ -117,7 +116,7 @@ local function build()
     -- Last: an error here must not keep the parts above away.
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
-    Slot.handle(bar.armor)
+    Slot.click(bar.armor, flip)
 end
 
 -- The question of a farm, under the name and the picture of its place, or of the dungeon that can be recorded. Returns the height it takes.
@@ -196,21 +195,25 @@ function Bar.refresh()
             last = panel
         end
     end
-    if bar.armor and bar.armor.look() and bar.count then fit() end
+    if bar.armor then bar.armor.look() end
     -- The offer to stop does not wait for this one: an error here must not keep it away.
-    local step, kind = math.floor(seconds / CALM), Sources.kind()
-    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
+    local step, kind, whole = math.floor(seconds / CALM), Sources.kind(), MurgoldDB.barSession and true or false
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole then
         local count, gold, spent = Sessions.farming(run, seconds)
-        local rate = Run.rate(gold, spent)
-        bar.count = Text.farms(count)
+        local mine = Run.totals(run)[kind]
+        bar.count, bar.own, bar.all = count, Run.rate(mine, seconds), Run.rate(gold, spent)
+        bar.past = { gold - mine, spent - seconds } -- of the farms before this one
+        local rate = bar.own
+        if whole then rate = bar.all end
+        bar.farms:SetText(whole and Text.farms(count) or "Farm " .. count)
         bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        local known = rate and kind
-        if known ~= bar.known then
-            bar.known = known
-            Controls.retell(bar) -- it says at which prices, or why there is no amount
-        end
-        bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
-        fit()
+        bar.run, bar.step, bar.kind, bar.whole = run, step, kind, whole -- after an error above it is tried again at the next tick
+        Controls.retell(bar)
+    end
+    if whole then -- over the farm, that is there first: after an error above it stays
+        bar.place:SetText("Session")
+        bar.time:SetText(Text.clock(bar.past[2] + seconds))
+        bar.gold:SetText(money(bar.past[1] + Run.totals(run)[kind]))
     end
 end
 
