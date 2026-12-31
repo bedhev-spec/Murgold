@@ -66,7 +66,7 @@ function GetRealZoneText() return world.zone end
 local members, spot, taxi, tick, gear, names, creatures = 0, nil, false, nil, {}, 0, {}
 C_Map = { GetBestMapForUnit = function() return world.map end,
     GetPlayerMapPosition = function(map) assert(map == world.map); return spot and { GetXY = function() return spot[1], spot[2] end } end }
-C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 3); tick = fn end, After = function(_, fn) later = fn end }
+C_Timer = { NewTicker = function(seconds, fn) assert(seconds == 1 or seconds == 3); if seconds == 3 then tick = fn end end, After = function(_, fn) later = fn end }
 function GetNumGroupMembers() return members end
 function UnitOnTaxi() return taxi end
 function GetInventoryItemLink(_, slot) return gear[slot] and gear[slot].link end

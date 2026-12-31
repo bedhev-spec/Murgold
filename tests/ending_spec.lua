@@ -47,6 +47,8 @@ open(BOSS, ITEM); take(ITEM); goes("the window is open"); close(); C.wait(3); as
 same(MurgoldDB.runs[1], one); same(#one.ev, 8); same(one.offer, nil); same(one.boss[1].id, UKORZ); C.wait(60); same(#MurgoldDB.runs, 1, "once"); same(run(), nil)
 -- Stop pressed at the same moment starts no farm
 farm(); kill(); loot(BOSS); local n = 0; while run() and n < 20 do C.wait(1); n = n + 1 end; same(run(), nil); same(n, 4, "the wait"); ns.Recorder.toggle(); same(run(), nil); C.wait(2); ns.Recorder.toggle(); assert(run())
+-- C.wait runs every ticker each time: the end must not need one that is slower than a second
+farm(); kill(); loot(BOSS); C.now = C.now + 4; for _, ticker in ipairs(C.tickers) do if ticker.every <= 1 then ticker.fn() end end; same(run(), nil, "looked at every second"); same(#MurgoldDB.runs, 1)
 
 -- Not for another corpse, another boss, the boss event of a lost fight, or a dungeon whose final boss is not known
 farm(); kill(); loot(TRASH); goes("trash")
