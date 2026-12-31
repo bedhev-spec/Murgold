@@ -239,6 +239,9 @@ for _, hide in ipairs({ function() IsInInstance = function() return SECRET_ end 
     world_farm(); zul(); assert(going()); hide(); C.press(RECORD); IsInInstance, GetInstanceInfo = inst, info; C.wait(3); assert(run() ~= one, "hidden at Record"); same(#MurgoldDB.runs, 1); C.fire("ZONE_CHANGED_NEW_AREA"); same(run().place, "Zul'Farrak")
 end
 do local info = GetInstanceInfo; paused(); zul(); GetInstanceInfo = function() return SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_, SECRET_ end; SlashCmdList.MURGOLD("pause"); GetInstanceInfo = info; assert(one.paused, "a world farm in an instance"); out(); macro(); same(one.paused, nil) end
+-- A damaged question or clock in the save
+for _, wrong in ipairs({ true, 5, {} }) do fresh(); start(); coin(); C.wait(5); run().offer = wrong; reload(); same(run().offer, nil); macro(); assert(run().paused); macro(); same(run().paused, nil) end
+for _, wrong in ipairs({ { 0 }, { 0, 5, 9 } }) do fresh(); start(); coin(); C.wait(5); run().clock = wrong; reload(); same(#run().clock % 2, 0); assert(#ns.Sessions.farms(ns.Purse.current()) <= 1) end
 -- The id of its dungeon, once known, stays: hidden for a moment before the first loot, by a look or by a zone event
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
     fresh(); zul(); one = start(); if event == "PLAYER_ENTERING_WORLD" then C.fire(event, false, false); C.hidden[209] = true; C.wait(3) else C.hidden[209] = true; C.fire(event) end

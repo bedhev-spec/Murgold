@@ -39,6 +39,10 @@ function Run.mend(run, guid, now)
     run.paused = run.paused and true or nil
     if type(run.at) ~= "string" then run.at = run.away and "world" or Run.here(run.kind, run.place) end -- before 1.3
     run.away = nil
+    if type(run.offer) ~= "string" then run.offer = nil end
+    local count = 0
+    for _ in pairs(run.clock) do count = count + 1 end
+    if count % 2 == 1 or count ~= #run.clock then run.clock = { 0, run.start } end -- it holds pairs
     if type(run.looked) ~= "number" or not (run.looked >= 0 and run.looked < math.huge) then run.looked = nil end
     for _, times in ipairs({ run.zones, run.party }) do
         for key, value in pairs(times) do if type(key) ~= "number" or type(value) ~= "number" then times[key] = nil end end
