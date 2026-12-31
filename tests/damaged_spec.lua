@@ -69,15 +69,18 @@ for _, bad in ipairs({ { t = 500, name = "Chef" }, { t = 500, id = {}, name = "C
     ns.State.farm(MurgoldDB.runs[1]); ns.open("all"); C.wait(3); if left == 2 then assert(has("Chef.*", MurgoldWindow), "its page") end; MurgoldWindow:Hide()
     C.press("Stop farm"); same(#MurgoldDB.runs, 3, "kept"); same(#C.reported, 0, "no error")
 end
--- Two bosses without their id stay two, also after the next login
-do
-    fresh(); MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = { { t = 400, name = "Herod" }, { t = 500, name = "Chef" } } }) }
+-- Kills without their id, also after the next login: two bosses stay two, and one killed twice stays one, whose loot counts once
+for _, id in ipairs({ false, 448 }) do for _, place in ipairs({ 1, 2 }) do
+    fresh(); local chef = { { t = 500, name = "Chef" }, { t = 1500, name = "Chef" } }; chef[place].id = id or nil
+    MurgoldDB.npc[3975] = "Chef"
+    MurgoldDB.runs = { T.farm(1, "Monastère", "dungeon", 9, 3600, { boss = { { t = 300 }, { t = 400, name = "Herod" }, chef[1], chef[2] }, from = { { npc = 3975, looted = 2 } }, ev = { 510, 1, 0, 70, 1510, 1, 0, 9 } }) }
     for _ = 1, 2 do
-        T.load(true); ns = T.ns(); C.wait(3); local names = {}
-        for _, one in ipairs(ns.Finds.sources(MurgoldDB.runs[1])) do if one.boss then names[#names + 1] = one.name .. one.kills end end
-        table.sort(names); same(table.concat(names, " "), "Chef1 Herod1")
+        T.load(true); ns = T.ns(); C.wait(3); local lines, run = {}, MurgoldDB.runs[1]
+        for _, one in ipairs(ns.Finds.sources(run)) do lines[#lines + 1] = one.name .. one.kills .. ":" .. one.ah end
+        table.sort(lines); same(table.concat(lines, " "), "Boss1:0 Chef2:79 Herod1:0"); same(select(2, ns.Finds.story(run, 5)), 0, "nothing twice")
+        if id then same(run.boss[3].id, id); same(run.boss[4].id, id) end
     end
-end
+end end
 -- What is no farm or session, behind a hole or under a name: it goes, and the others get their times. A session without its line of gold has an empty one
 do
     fresh(); local two = T.farm(2, "Tanaris", "world", 5, 3600); two.start = nil; MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600), nil, 7, two, x = 7 }
