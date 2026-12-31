@@ -5,6 +5,11 @@ local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 
 ns.Changelog = {
+    { version = "1.4.0",
+        { FIXED,
+            L("The page of a farm opens again if one of its bosses is damaged in your saved data. You will most likely never have seen this: Murgold does not write such a boss itself, and nobody reported it."),
+        },
+    },
     { version = "1.3.1",
         { IMPROVED,
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),

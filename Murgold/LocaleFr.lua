@@ -505,6 +505,7 @@ ns.LocaleFr = {
     ["New features"] = "Ajouts",
     ["Improvements"] = "Améliorations",
     ["Fixed"] = "Corrections",
+    ["The page of a farm opens again if one of its bosses is damaged in your saved data. You will most likely never have seen this: Murgold does not write such a boss itself, and nobody reported it."] = "La page d'un farm s'ouvre de nouveau si un de ses boss est abîmé dans tes données sauvegardées. Tu ne l'as sans doute jamais vu : Murgold n'écrit pas lui-même un tel boss, et personne ne l'a signalé.",
     ["The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."] = "L'arrêt automatique d'un farm de donjon en solo est plus rapide : 4 à 5 secondes après le butin du boss final, au lieu de 5 à 8.",
     ["The settings have a new tab, Farms: the automatic start and stop, the auction prices, disenchanting and the buffs are there now."] = "Les réglages ont un nouvel onglet, Farms : le démarrage et l'arrêt automatiques, les prix de l'HV, le désenchantement et les buffs s'y trouvent maintenant.",
     ["Pause a farm with a click on its red dot, or with /murgold pause. Time, loot, deaths and repairs do not count until you go on. A dungeon farm only goes on in its dungeon, an open-world farm only in the open world."] = "Mets un farm en pause d'un clic sur son point rouge, ou avec /murgold pause. Le temps, le butin, les morts et les réparations ne comptent pas avant la reprise. Un farm de donjon ne reprend que dans son donjon, un farm en monde ouvert qu'en monde ouvert.",
