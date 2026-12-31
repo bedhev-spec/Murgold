@@ -39,11 +39,16 @@ end
 -- The offers are saved in French, whatever the language: Offers.text shows them.
 local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
 local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?"
+local AWAY, ENTER = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Un farm est en pause.\nL'arrêter et enregistrer ce donjon ?" -- of a paused farm
+local GOING = "Un farm est en cours.\nL'arrêter et enregistrer ce donjon ?"
 
-function Offers.text(offer)
+function Offers.text(offer, place)
     local L = ns.L
+    if offer == AWAY then return L("This farm only goes on here.\nStop it, or keep it paused until you are back?") end
+    if offer == ENTER then return L("Your farm in %1 is paused.\nStop it and record this dungeon?", ns.Text.place(place)) end
+    if offer == GOING then return L("Your farm in %1 is still in progress.\nStop it and record this dungeon?", ns.Text.place(place)) end
     if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
-    if offer == LEFT then return L("You left the dungeon.\nStop the farm?") end
+    if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
     if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
@@ -51,21 +56,32 @@ function Offers.text(offer)
     return offer -- of an older version
 end
 
--- instance: the dungeon where the boss died, nil when the game hides it.
+-- The player wants to end a pause where the farm cannot go on.
+function Offers.elsewhere(run, dungeon) run.offer = dungeon and ENTER or AWAY end
+-- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
+function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
+
+-- instance: the dungeon where the boss died, nil when the game hides it. True when it asks.
 function Offers.boss(run, instance, id, name)
     local last = LAST[instance]
     if last and not last[id] then return end
     run.offer = "|cffffd100" .. (name or BOSS) .. "|r" .. (last and FINAL or MAYBE)
+    return true
 end
 
--- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out).
-function Offers.login(run, out) if out or not run.offer then run.offer = STILL end end
+-- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon (out). True when it asks.
+function Offers.login(run, out)
+    if not out and run.offer then return end
+    run.offer = STILL
+    return true
+end
 
--- inside: in the dungeon of the farm. out: in no dungeon, so a boss offer goes.
--- Asked once for each time the player leaves. Back inside, this question has no sense any more; another one stays.
-function Offers.place(run, inside, out)
-    if out and run.offer ~= STILL and run.offer ~= LEFT then run.offer = nil end
-    if run.kind ~= "dungeon" or inside ~= (run.away == true) then return end
-    run.away = not inside or nil
-    if run.away then run.offer = LEFT elseif run.offer == LEFT then run.offer = nil end
+-- The player arrives somewhere: what this place asks takes the place of what the last one asked. Only the question of a login is not about a place.
+-- home: the farm belongs here. ask: it can be told to record this dungeon.
+function Offers.arrive(run, home, ask)
+    local offer
+    if not home then
+        if ask then offer = run.paused and ENTER or GOING elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
+    end
+    if offer or run.offer ~= STILL then run.offer = offer end
 end

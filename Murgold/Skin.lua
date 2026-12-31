@@ -147,6 +147,21 @@ function Skin.mark(parent, tint)
     return mark
 end
 
+-- In its place while the farm is paused: the ring with two bars, that do not glow.
+function Skin.halt(parent)
+    local halt = CreateFrame("Frame", nil, parent)
+    halt:SetSize(16, 16)
+    local ring = halt:CreateTexture(nil, "OVERLAY")
+    ring:SetAllPoints(halt)
+    Skin.glyph(ring, "ring", "worth")
+    for _, x in ipairs({ -2, 2 }) do
+        local stroke = Skin.fill(halt:CreateTexture(nil, "OVERLAY"), "worth")
+        stroke:SetSize(2, 6)
+        stroke:SetPoint("CENTER", x, 0)
+    end
+    return halt
+end
+
 -- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.
 function Skin.arrive(frame)
     if not frame.arrival then

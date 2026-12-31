@@ -32,7 +32,7 @@ end
 -- What can change without a click: the farm in progress, a name or a price in any farm, the kind of price, the gold and its reason, the time.
 local function pulse()
     local run = Recorder.current()
-    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss or "", ns.Run.version, ns.Sources.kind(), tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
+    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss .. tostring(run.paused) or "", ns.Run.version, ns.Sources.kind(), tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
 end
 local last -- at the last drawing
 

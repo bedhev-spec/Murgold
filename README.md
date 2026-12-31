@@ -20,13 +20,15 @@ A price addon may only know the prices it has seen: if it has none, scan the auc
 2. Loot as usual. Murgold notes the items and coin you receive, the enemies you loot, the bosses, the time, the place, your buffs, the consumables you use and your deaths.
 3. Click **Stop farm**, or use the same shortcut again.
 
+To take a break, click the red dot of the bar or type `/murgold pause`; do it again to go on. Nothing counts during a pause. A dungeon farm only goes on in its dungeon. Only you end a pause. If you enter a dungeon alone with a farm from another place, paused or not, Murgold offers to stop it and record that dungeon.
+
 A panel then shows the gold with auction prices (at vendor prices without a price addon), the gold per hour (from 5 minutes on), what you gathered and what the farm cost in repairs. Repairs are not deducted. Once you have three earlier farms of 5 minutes or more in the same place, it also tells you whether this one was better or worse than usual. **View farm** opens its page.
 
 While you farm, a small bar shows the place, the time and the gold so far. Under the gold is the gold per hour of all your farms since login. The breastplate shows the condition of your most worn item, from green to red. The arrow opens a graph of the gold, and you can drag the bar to move it.
 
 The rest of the time, a widget follows your session: the gold earned minus the gold spent since login, and the gold per hour. The gold per hour starts after 5 minutes. It counts quests, coin, vendor and AH sales, time in town included, but not mail or trades. Click the button with the red dot to start a farm: the farm bar takes its place until the end. Hover the widget for the details, with the estimated gold of the farms of this session, and drag it from any point to move it.
 
-In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive. If Murgold does not know the final boss of a dungeon, it asks after each boss. **Continue** keeps the farm going.
+In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive; on leaving you can also pause it. If Murgold does not know the final boss of a dungeon, it asks after each boss, and **Continue** keeps the farm going.
 
 ## Follow your gold
 
@@ -114,7 +116,7 @@ It is the median gold per hour of your 20 latest farms there that lasted 5 minut
 
 ### Does a farm survive a `/reload` or a logout?
 
-Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm you did not stop. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
+Yes, and the time spent offline does not count. After a new login, the bar asks whether to go on with a farm that was still recording. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
 
 ### Why is there only one picture over herbs and ore?
 

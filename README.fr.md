@@ -20,13 +20,15 @@ Un addon de prix peut ne connaître que les prix qu'il a vus : s'il n'en a aucun
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu, tes buffs, les consommables que tu utilises et tes morts.
 3. Clique **Stop farm**, ou refais le même raccourci.
 
+Pour faire une pause, clique le point rouge de la barre ou tape `/murgold pause` ; refais-le pour reprendre. Rien ne compte pendant une pause. Un farm de donjon ne reprend que dans son donjon. Toi seul mets fin à la pause. Si tu entres seul dans un donjon avec un farm d'un autre endroit, en pause ou non, Murgold propose de l'arrêter et d'enregistrer ce donjon.
+
 Un panneau montre alors l'or aux prix de l'hôtel des ventes (aux prix du vendeur sans addon de prix), l'or par heure (à partir de 5 minutes), ce que tu as récolté et ce que le farm a coûté en réparations. Les réparations ne sont pas déduites. Dès que tu as déjà trois farms de 5 minutes ou plus au même endroit, il dit aussi si celui-ci est meilleur ou moins bon que d'habitude. **Voir le farm** ouvre sa page.
 
 Pendant un farm, une petite barre affiche le lieu, le temps et l'or obtenu jusque-là. Sous l'or se trouve l'or par heure de tous tes farms depuis la connexion. Le plastron montre l'état de ta pièce d'équipement la plus usée, du vert au rouge. La flèche ouvre un graphique de l'or, et tu peux glisser la barre pour la déplacer.
 
 Le reste du temps, un widget suit ta session : l'or gagné moins l'or dépensé depuis la connexion, et l'or par heure. L'or par heure apparaît après 5 minutes. Il compte les quêtes, les pièces, les ventes au vendeur et à l'hôtel des ventes, temps en ville compris, mais pas le courrier ni les échanges. Clique le bouton au point rouge pour commencer un farm : la barre du farm prend sa place jusqu'à la fin. Passe la souris sur le widget pour voir le détail, avec l'or estimé des farms de cette session, et glisse-le depuis n'importe quel point pour le déplacer.
 
-Dans un donjon, la barre propose d'arrêter quand le boss final est mort ou quand tu sors vivant. Si Murgold ne connaît pas le boss final d'un donjon, il demande après chaque boss. **Continuer** laisse le farm en cours.
+Dans un donjon, la barre propose d'arrêter quand le boss final est mort ou quand tu sors vivant ; à la sortie, tu peux aussi le mettre en pause. Si Murgold ne connaît pas le boss final d'un donjon, il demande après chaque boss, et **Continuer** laisse le farm en cours.
 
 ## Suivre ton or
 
@@ -114,7 +116,7 @@ C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minute
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 
-Oui, et le temps hors ligne ne compte pas. Après une reconnexion, la barre demande s'il faut continuer un farm que tu n'as pas arrêté. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
+Oui, et le temps hors ligne ne compte pas. Après une reconnexion, la barre demande s'il faut continuer un farm qui enregistrait encore. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
 
 ### Pourquoi une seule image au-dessus des plantes et des minerais ?
 

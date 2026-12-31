@@ -82,7 +82,8 @@ function Canvas:glyph(name, x, y, size, tint, upsideDown)
 end
 
 -- The mark of what is in progress, 16 px wide and high. Its own pool: the animation stays on it.
-function Canvas:record(x, y)
+function Canvas:record(x, y, paused)
+    if paused then return self:take("halt", Skin.halt, x, y) end
     local mark = self:take("record", Skin.mark, x, y)
     mark.play()
     return mark

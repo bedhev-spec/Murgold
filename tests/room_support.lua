@@ -209,6 +209,13 @@ local function tour(language, theme)
         MurgoldDB.noMinimap = off or nil; C.wait(1); assert(C.find(L("The Murgold widget"))); see("widget, first time" .. (off and ", no minimap" or ""))
     end
     MurgoldDB.miniSeen, MurgoldDB.noMinimap = true, nil; C.wait(1); assert(not C.find(L("The Murgold widget")))
+    MurgoldWindow:Hide()
+    for _, known in ipairs({ true, false }) do -- with "OK", then with "Next"
+        MurgoldDB.pauseSeen, MurgoldDB.miniSeen = nil, known or nil; if not known then assert(loadfile("Murgold/PauseDemo.lua"))("Murgold", ns); C.frames[#C.frames].scripts.OnEvent(nil, "PLAYER_ENTERING_WORLD") end -- the first one is over for good
+        for _ = 1, 8 do C.wait(1) end; assert(C.find(L("Example farm"))); see("pause, first time"); C.wait(2.4); assert(C.find(L("Paused"))); see("pause, first time, paused")
+        C.press(known and "OK" or L("Next")); assert(not C.find(L("Example farm")))
+    end
+    MurgoldDB.miniSeen = true; C.wait(1); MurgoldWindow:Show()
     ns.open(); for _, one in ipairs({ "none", "Auctionator", "TSM", "Auctioneer", "Profiteer" }) do -- the welcome: nobody, each addon missing, and the longest name
         local all = C.addons; C.addons = one == "Auctionator" and all or {}; MurgoldDB.prices = nil; for _, of in ipairs(ns.Sources.list) do if of.name == one and one ~= "Auctionator" then MurgoldDB.prices = of.key end end
         ns.State.set("hello", true); assert(C.find(L("Thanks for using Murgold"))); see("welcome, " .. one); C.addons = all
@@ -307,9 +314,10 @@ local function tour(language, theme)
 
     -- In progress: the bar, each offer, the graph
     press("All farms"); C.wait(5); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 1234567); MurgoldDB.graph = true; C.wait(1); C.wait(1); see("farm in progress"); press("Disenchanting"); see("compare, in progress"); press("Summary"); C.escape()
-    for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
+    for i, offer in ipairs({ "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Un farm est en pause.\nL'arrêter et enregistrer ce donjon ?", "Un farm est en cours.\nL'arrêter et enregistrer ce donjon ?", "|cffffd100Ukorz|r, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm." }) do
         run.offer = offer; C.wait(1); see("offer " .. i)
     end
+    C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(C.find(L("Paused"))); see("bar, paused"); ns.open("all"); ns.State.farm(run); see("farm paused"); C.escape(); C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(not run.paused)
     run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); C.press("Stop farm"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", 9999999)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop farm"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end

@@ -57,6 +57,8 @@ run = start({ 858, 9 }, { 6948, 1 }, { 2589, 20 }, { 3827, 2 }); change(1, -3); 
 run = start({ 858, 9 }); cast(440); change(1, -4); is(run, "0:858"); C.fire("BAG_UPDATE_DELAYED"); change(1, -1); is(run, "0:858", "the cast is gone"); change(1, 1); C.wait(5); cast(440); cast(440); change(1, -1); is(run, "0:858 5:858"); C.wait(5)
 -- Two quickly one after the other, told by one change of the bags
 cast(440); C.wait(1); cast(440); change(1, -2); is(run, "0:858 5:858 10:858 11:858"); stop()
+-- Not during a pause
+run = start({ 858, 9 }); use(1); C.wait(5); ns.Recorder.flip(); use(1); C.wait(5); is(run, "0:858"); C.wait(1); ns.Recorder.flip(); C.wait(5); is(run, "0:858", "what went meanwhile"); use(1); is(run, "0:858 10:858"); stop()
 -- Two items with one spell: the one that went
 run = start({ 858, 5 }, { 2462, 5 }); use(2); is(run, "0:2462"); C.wait(5); cast(440); change(1, -1); is(run, "0:2462 5:858"); stop()
 -- A stack in two slots, put together or split: the count stays

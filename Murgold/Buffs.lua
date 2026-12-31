@@ -88,7 +88,8 @@ local function look(run)
     run.buffs, of, at, seen = list, run, now, found
 end
 
-local function keep(run)
+-- The last look for now. Returns the list, or nil when nobody looked.
+local function finish(run)
     look(run)
     local list, now = Buffs.read(run), GetTime()
     if not list then return end
@@ -97,6 +98,13 @@ local function keep(run)
         for id, one in pairs(seen) do add(list, id, math.min(one.ends, now) - at) end
         run.looked = (run.looked or 0) + now - at
     end
+    run.buffs = list
+    return list
+end
+
+local function keep(run)
+    local list = finish(run)
+    if not list then return end
     if (run.looked or 0) < run.seconds / 2 then
         run.buffs = nil
         return
@@ -116,6 +124,12 @@ end
 
 -- Both keep their errors: recording goes on, and nothing is told every 3 seconds.
 function Buffs.look(run) pcall(look, run) end
+
+-- What comes until the next look does not count: the farm is paused.
+function Buffs.pause(run)
+    pcall(finish, run)
+    of, seen = nil, nil
+end
 
 -- At Stop, of a farm already kept: an error loses only its buffs.
 function Buffs.stop(run)

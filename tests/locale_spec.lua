@@ -31,7 +31,7 @@ use("deDE"); same(ns.Text.plain("Größe Übel"), ns.Text.plain("grosse ubel"))
 
 -- A save is the same whatever the language: places without a name, the boss the game hides, the offers
 local function text(value) if type(value) ~= "table" then return tostring(value) end local keys, list = {}, {}; for key in pairs(value) do keys[#keys + 1] = key end; table.sort(keys, function(a, b) return tostring(a) < tostring(b) end); for i, key in ipairs(keys) do list[i] = tostring(key) .. "=" .. text(value[key]) end return "{" .. table.concat(list, ",") .. "}" end
-local STILL, LEFT, DEAD = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
+local STILL, LEFT, LEFTNOW, DEAD = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?", "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "|cffffd100Le boss|r est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
 local function played(language)
     C.now, world.kind, world.name, world.zone = 1000, "party", nil, nil
     use(language); local list = {}
@@ -44,9 +44,9 @@ local french = played("frFR"); same(played("enUS"), french); same(played("deDE")
 world.kind, world.name, world.zone = "none", "Kalimdor", "Tanaris"
 
 -- And one of a French client opens in the others, with their words
-for language, words in pairs({ enUS = { "Dungeon", "Open world", "Your farm is still in progress.\nContinue it or stop it?", "You left the dungeon.\nStop the farm?", "The boss is dead.\nIf it was the last boss, take your loot, then click Stop farm.", "Ukorz, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm." },
-    deDE = { "Dungeon", "Offene Welt", "Deine Farm läuft noch.\nWeitermachen oder beenden?", "Du hast den Dungeon verlassen.\nFarm beenden?", "Der Boss ist tot.\nWar das der letzte Boss, hol dir deine Beute und klicke dann auf Stop farm.", "Ukorz, der Endboss, ist tot.\nHol dir deine Beute. Nichts mehr zu töten? Klicke auf Stop farm." },
-    frFR = { "Donjon", "Monde ouvert", STILL, LEFT, C.plain(DEAD), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm." } }) do
+for language, words in pairs({ enUS = { "Dungeon", "Open world", "Your farm is still in progress.\nContinue it or stop it?", "You left the dungeon.\nStop the farm, or pause it?", "The boss is dead.\nIf it was the last boss, take your loot, then click Stop farm.", "Ukorz, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm." },
+    deDE = { "Dungeon", "Offene Welt", "Deine Farm läuft noch.\nWeitermachen oder beenden?", "Du hast den Dungeon verlassen.\nFarm beenden oder pausieren?", "Der Boss ist tot.\nWar das der letzte Boss, hol dir deine Beute und klicke dann auf Stop farm.", "Ukorz, der Endboss, ist tot.\nHol dir deine Beute. Nichts mehr zu töten? Klicke auf Stop farm." },
+    frFR = { "Donjon", "Monde ouvert", STILL, LEFTNOW, C.plain(DEAD), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm." } }) do
     use(language); local mine = { farm(1, "Donjon", "dungeon", 9, 3600), farm(2, "Monde ouvert", "world", 5, 3600), farm(3, "Tanaris", "world", 3, 3600) }; MurgoldDB.runs = mine; local before = text(mine)
     ns.open("all"); assert(has(words[1]) and has(words[2]) and has("Tanaris")); for _, page in ipairs({ "all", "places", "world", "mobs", "ses" }) do ns.State.set("page", page); if language ~= "frFR" then assert(not has(".*Donjon.*") and not has(".*Monde ouvert.*"), page) end end
     same(text(mine), before, "drawn, not changed"); MurgoldWindow:Hide()

@@ -119,9 +119,9 @@ function Detail.draw()
                 left = (of.kind == "world" and L("Open world") or L("Dungeon")) .. " · " .. Text.duration(seconds) .. " · " .. Text.who(of)
                 right = Text.when(of.start)
             end
-            local label = (live or right) and c:text(live and L("In progress") or right, WIDTH, at.about, 13, "body", "RIGHT")
+            local label = (live or right) and c:text(live and (of.paused and L("Paused") or L("In progress")) or right, WIDTH, at.about, 13, "body", "RIGHT")
             local width = label and math.ceil(label:GetStringWidth()) or 0
-            if live then c:record(WIDTH - width - 23, at.about - 8) end
+            if live then c:record(WIDTH - width - 23, at.about - 8, of.paused) end
             c:text(left, 0, at.about, 13, "body", "LEFT", WIDTH - width - (live and 27 or 24))
         end
         if not own then c:rect(0, at.tabs + 30, WIDTH, 1, "line") end

@@ -42,6 +42,16 @@ assert found == SPEC_LISTS, f'{found} lists of files in the specs instead of {SP
 
 print(f'Order of {len(order)} files: ok')
 
+# The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
+source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
+assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.lua does more than ask whether a farm is recorded'
+assert set(re.findall(r'\bMurgoldDB\.(\w+)', source)) == {'miniSeen', 'pauseSeen'}, 'PauseDemo.lua reads or writes other saved data'
+assert re.findall(r'\bMurgoldDB\.\w+ = [^\n]*', source) == ['MurgoldDB.pauseSeen = true '], 'PauseDemo.lua saves something else'
+for word in ('ns.Bar', 'ns.MiniBar', 'ns.Slot', 'ns.Controls', '"Button"', 'SlashCmdList'):
+    assert word not in source, f'PauseDemo.lua uses {word}'
+known = [name for name in order if name != 'PauseDemo' and 'PauseDemo' in code[name]]
+assert not known, f'{known} know the picture of PauseDemo.lua'
+
 # The texts: L("English", ...) and P(count, "one", "several", ...).
 TEXT = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 LANGUAGES = ('LocaleFr', 'LocaleDe')

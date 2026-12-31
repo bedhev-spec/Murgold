@@ -26,6 +26,21 @@ function Slot.hold(frame, point)
 end
 -- A part that is dragged to move it.
 function Slot.handle(part) Controls.movable(get(), "bar", PLACE, part) end
+-- The round button at the left: a click acts, a drag moves it. The button follows the mouse, so letting go of it may count as a click.
+function Slot.button(parent, act)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(28, 28)
+    b:SetPoint("CENTER", parent, "LEFT", 17, 0)
+    Slot.handle(b)
+    local glow = b:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints(b)
+    ns.Skin.fill(glow, "record", .18)
+    local dragged
+    b:HookScript("OnMouseDown", function() dragged = false end)
+    b:HookScript("OnDragStart", function() dragged = true end)
+    b:SetScript("OnClick", function() if not dragged then act() end end)
+    return b
+end
 -- In the middle of the screen with what hangs below it, for a while: not saved, unless the player drags it or it stays there.
 function Slot.center(width, high)
     kept = { MurgoldDB.bar, -width / 2, math.floor(high / 2) }
