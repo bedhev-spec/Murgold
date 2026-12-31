@@ -11,6 +11,7 @@ ns.Changelog = {
             L("If you enter a dungeon alone with a farm from another place, Murgold offers to record that dungeon. When you leave a dungeon, you can pause the farm."),
             L("Alone in a dungeon, a farm now starts by itself when you enter. A new setting turns this off: Murgold then asks, as before."),
             L("A new setting stops a solo dungeon farm by itself once you have looted the final boss. It is off by default."),
+            L("The pause and the automatic start and stop may still need some fine-tuning: so far, only I have tested them. If something goes wrong, tell me on CurseForge or GitHub."),
         },
         { IMPROVED,
             L("Murgold now knows the final boss of the dungeons of WoW Forever: it asks there, and no longer after each boss."),
