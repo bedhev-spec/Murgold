@@ -36,7 +36,7 @@ Les sessions n'ont besoin d'aucun bouton. De la connexion à la déconnexion, Mu
 
 Tape `/murgold gold` pour voir la session en cours. À ta prochaine connexion, une ligne dans le chat donne le résultat de la dernière.
 
-**Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. La page montre aussi d'où vient l'or et où il part, l'or au fil du temps, et sous **Meilleurs farms** le meilleur donjon et le meilleur farm de 15 minutes ou plus dans le monde ouvert. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** montre la même chose pour tous réunis, et qui a l'or.
+**Mon or** montre le personnage que tu joues, aujourd'hui ou sur une plus longue période : ce qu'il avait au départ, ce qu'il a gagné et dépensé, et ce qu'il a maintenant. La page montre aussi d'où vient l'or et où il part, l'or au fil du temps, et sous **Meilleurs farms** le meilleur donjon et le meilleur farm de 15 minutes ou plus dans le monde ouvert. Pour un autre de tes personnages, ouvre une de ses sessions : **Toutes ses sessions** le montre sur 30 jours, 3 mois, 1 an ou depuis le début. **Tous les personnages** les additionne et montre à qui est l'or : chaque personnage a sa couleur, dans la liste, les sources et les deux graphiques.
 
 Les deux pages listent ce que tu as **vendu à l'HV**, par objet, avec l'or reçu une fois la taxe déduite. Un objet qu'aucun de tes farms n'a donné reçoit son image dès que Murgold l'a vu dans tes sacs à l'ouverture de l'hôtel des ventes ; en attendant, il a un point d'interrogation. Murgold ne dit pas de quel farm vient un objet vendu, car le jeu ne l'indique pas.
 
@@ -95,7 +95,7 @@ Les images montrent l'addon en anglais, dessiné hors du jeu. Les personnages, l
 
 ![Page des sessions avec l'or de la session en cours au fil du temps, et d'où il vient](.github/readme/sessions.png)
 
-![Tous les personnages réunis : leur or au fil du temps, et ce qu'ils ont gagné et dépensé chaque semaine](.github/readme/all-characters.png)
+![Tous les personnages réunis : ce que chacun a gagné et possède maintenant, et d'où vient l'or, avec une couleur par personnage](.github/readme/all-characters.png)
 
 ### Donjons
 

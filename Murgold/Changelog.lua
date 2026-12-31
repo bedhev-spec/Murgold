@@ -9,6 +9,7 @@ ns.Changelog = {
         { NEW,
             L("Click the name on the farm bar to see your whole session: the time, gold and gold per hour of all your farms since login. Click again for the farm in progress, which now has its own gold per hour there."),
             L("The graph under the farm bar follows: this farm alone, or all the farms of your session in a row."),
+            L("All characters now shows whose gold it is and where it comes from. Each character has a color, the same in the list, the sources and both graphs. Click a character to open its page."),
         },
         { IMPROVED,
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),
