@@ -327,8 +327,11 @@ do
     for _, last in ipairs({ "quiet", "gold" }) do
         MurgoldDB = nil; me, owned[ME], owned[BANK] = ME, 100000, 700; T.load(true); C.wait(6); play(BANK, 600, 100); play(ME, 600, 5); owned[BANK] = 900; play(BANK, 600); play(ME, 600, 5); play(BANK, 600, last == "gold" and 30 or nil); play(ME, 600, 5); local own = 0; for _, of in ipairs(MurgoldDB.sessions) do own = own + (of.guid == ME and 1 or 0) end
         same(quiet(), 1); same(all(), owned[ME] + owned[BANK]); ns.Sessions.delete(MurgoldDB.sessions[2]); if last == "gold" then same(quiet(), 1, "another line is left"); same(all(), owned[ME] + owned[BANK]); ns.Sessions.delete(MurgoldDB.open[BANK]) end
-        same(quiet(), 0); same(MurgoldDB.open[BANK], nil); same(ns.Sessions.several(), false); same(all(), owned[ME], last); same(#MurgoldDB.sessions, own, "his own stay"); local before = #MurgoldDB.sessions; ns.Sessions.delete(MurgoldDB.sessions[#MurgoldDB.sessions]); same(#MurgoldDB.sessions, before - 1)
+        same(quiet(), 0); same(MurgoldDB.open[BANK], nil); same(ns.Sessions.several(), false); same(all(), owned[ME], last); same(#MurgoldDB.sessions, own, "his own stay")
+        for i = #MurgoldDB.sessions, 1, -1 do if not MurgoldDB.sessions[i].quiet then ns.Sessions.delete(MurgoldDB.sessions[i]) end end; same(#MurgoldDB.sessions, 1, "his own quiet one stays, without any line"); same(MurgoldDB.sessions[1].guid, ME)
     end
+    MurgoldDB = nil; me, owned[BANK] = ME, 700; T.load(true); C.wait(6); for _ = 1, 2 do play(BANK, 600, 100); play(ME, 600) end; owned[BANK] = 1500; play(BANK, 600); play(ME, 600); play(BANK, 600); play(ME, 600); same(quiet(), 1); same(lines(), 2)
+    ns.Sessions.delete(MurgoldDB.sessions[#MurgoldDB.sessions - 1]); same(lines(), 1); same(quiet(), 1, "another finished one is left"); same(all(), owned[ME] + 1500)
     -- 1.3.0 takes a quiet one back after a /reload, gives it gold, and does not know the key: it has its line again
     MurgoldDB.sessions = { { rules = 1, guid = BANK, who = BANK, start = time() - 900, stop = time() - 300, from = 1, to = 91, gold = {}, quiet = true, days = { [20261230] = { earned = { loot = 90 }, spent = {} } } }, { rules = 1, guid = BANK, who = BANK, start = time() - 200, stop = time() - 100, from = 91, to = 91, gold = {}, quiet = true, days = {} } }
     play(ME, 10); same(MurgoldDB.sessions[1].quiet, nil); same(MurgoldDB.sessions[2].quiet, true)
