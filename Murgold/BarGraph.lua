@@ -27,12 +27,12 @@ local function hourly(c, x, y, run, seconds, kind, right)
         gold, all, top = gold + sum[kind], all + long, math.max(top, list[i].rate or 0)
     end
     local count, average = #list, Run.rate(gold, all)
-    Blocks.key({ { kind, kind == "ah" and L("AH") or L("Vendor"), true }, average and { "text", "Session" } or nil })(c, right, 15)
+    Blocks.key({ { kind, Farms.unit(), true }, average and { "text", "Session" } or nil })(c, right, 15)
     if average then top = math.max(average, math.min(top, average * CUT)) end
     local p = Plot.new(c, x, y, size, size.height, 4, size.right, 0, (top > 0 and math.max(top, 100) or 10000) * 1.08, count)
     local room = (p.right - p.left) / count
     local bar, word = math.min(26, room * .7), Plot.width("Farm " .. count, size.font) + 6 <= room
-    local step = word and 1 or math.ceil((Plot.width(count, size.font) + 6) / room) -- between two numbers, from the right
+    local step = math.ceil((Plot.width(count, size.font) + 6) / room) -- between two numbers, from the right
     p.thick = bar + 2
     for i, one in ipairs(list) do
         local middle, rate = p.x(i - .5), one.rate or 0
@@ -65,7 +65,8 @@ function BarGraph.draw(panel, run, seconds, whole)
     local session = Purse.current()
     local same = run == panel.run and priced == panel.priced and whole == panel.whole and session == panel.session and Run.past == panel.past and run.paused == panel.paused
     -- In a pause the seconds stand still: drawn when it begins, and when an item still arrives. 350: a pixel of the graph
-    if same and seconds < panel.at + (sum ~= panel.sum and (run.paused and 0 or SOON) or math.max(EVERY, panel.at / 350)) then return end
+    local soon = sum ~= panel.sum and (run.paused and 0 or SOON)
+    if same and seconds < panel.at + (soon or math.max(EVERY, panel.at / 350)) then return end
     panel.run, panel.sum, panel.priced, panel.whole, panel.session, panel.past, panel.paused, panel.at = run, sum, priced, whole, session, Run.past, run.paused, seconds
     panel.canvas:draw(function(c)
         local right = Prompt.WIDTH - 12

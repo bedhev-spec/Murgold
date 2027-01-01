@@ -97,9 +97,8 @@ local function build()
         if not bar.count then return false end -- after an error
         tip:SetText(bar.kind == "ah" and L("Gold per hour, at AH prices") or L("Gold per hour, at vendor prices"))
         local r, g, b = unpack(Skin.color.tip)
-        for _, row in ipairs({ { L("This farm"), bar.own }, { L("Session, %1", Text.farms(bar.count)), bar.all } }) do
-            tip:AddDoubleLine(row[1], (Blocks.average(row[2])), r, g, b, 1, 1, 1)
-        end
+        tip:AddDoubleLine(L("This farm"), (Blocks.average(bar.own)), r, g, b, 1, 1, 1)
+        tip:AddDoubleLine(L("Session, %1", Text.farms(bar.count)), (Blocks.average(bar.all)), r, g, b, 1, 1, 1)
         tip:AddLine(" ")
         if not bar.own then tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted)) end
         tip:AddLine(L("The time between two farms does not count."), unpack(Skin.color.muted))
