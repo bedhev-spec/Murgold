@@ -52,6 +52,10 @@ for name in order:
     found_bare = bare.findall(code[name])
     assert not found_bare, f'{name}.lua reads without Read.plain: {found_bare}'
 
+# A click goes through Controls.click, which refuses the second one of a double click on something else. Only the cross of the search field sets its own: nothing but that field is below.
+clicks = sorted(name for name in order if 'Script("OnClick"' in (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
+assert clicks == ['Controls', 'Search'], f'OnClick without Controls.click: {clicks}'
+
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
 assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.lua does more than ask whether a farm is recorded'
