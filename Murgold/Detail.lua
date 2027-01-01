@@ -41,10 +41,10 @@ function Detail.build(parent)
     sums.frame:SetSize(WIDTH, 240)
     bin = Controls.square(pane, "bin", "delete", State.confirm)
     bin:SetPoint("TOPRIGHT", pane, "TOPLEFT", at.side[3] + WIDTH, -at.bin)
-    Controls.tip(bin, function(tip) tip:SetText(L("Delete"), unpack(Skin.color.tip)) end)
+    Controls.hint(bin, L("Delete"))
     gate = Controls.square(pane, "places", "caption", State.spot)
     gate:SetPoint("RIGHT", bin, "LEFT", -6, 0)
-    Controls.tip(gate, function(tip) tip:SetText(L("All your farms here"), unpack(Skin.color.tip)) end)
+    Controls.hint(gate, L("All your farms here"))
     for _, set in ipairs({ { "tab", RUN_TABS }, { "sesTab", SESSION_TABS } }) do
         local x = 0
         for _, one_ in ipairs(set[2]) do

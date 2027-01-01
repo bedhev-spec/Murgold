@@ -65,6 +65,18 @@ function Controls.tip(frame, fill)
     return show
 end
 
+-- A tooltip that never changes: a title and a text below it, or one sentence, without text.
+function Controls.hint(frame, title, text)
+    Controls.tip(frame, function(tip)
+        if text then
+            tip:SetText(title)
+            tip:AddLine(text, unpack(Skin.color.tip))
+        else
+            tip:SetText(title, unpack(Skin.color.tip))
+        end
+    end)
+end
+
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
 local function states(b, paint)
     paint("normal") -- first: when it fails, nothing below calls it again

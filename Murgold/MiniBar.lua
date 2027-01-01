@@ -43,10 +43,7 @@ local function build()
     local function tint(name) return function() Skin.glyph(ring, "ring", name) end end
     tint("caption")()
     Controls.hover(rec, tint("record"), tint("caption"))
-    Controls.tip(rec, function(tip)
-        tip:SetText("Start farm")
-        tip:AddLine(L("Records your farm until Stop farm."), unpack(Skin.color.tip))
-    end)
+    Controls.hint(rec, "Start farm", L("Records your farm until Stop farm."))
 
     bar.first, bar.second = line(), line()
     bar.gold, bar.rate = Skin.number(bar, SIZE, "text"), Skin.number(bar, SIZE, "muted")

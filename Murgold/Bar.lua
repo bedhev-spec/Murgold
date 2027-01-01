@@ -60,10 +60,7 @@ local function build()
 
     local stop = Controls.main(bar, 60, Skin.art.stop, "Stop", acts(function() if ready() then Recorder.stop() end end))
     stop:SetPoint("RIGHT", -9, 0)
-    Controls.tip(stop, function(tip)
-        tip:SetText("Stop farm")
-        tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
-    end)
+    Controls.hint(stop, "Stop farm", Text.STOP_FARM)
     local more = Controls.square(bar, "down", "caption", acts(function()
         if not ready() then return end
         MurgoldDB.graph = not MurgoldDB.graph or nil

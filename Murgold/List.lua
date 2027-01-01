@@ -228,10 +228,7 @@ end
 local function button(frame, make, caption, on, about)
     local b = make(frame, 176, 30, caption, function() State.everyone(on) end)
     b:SetPoint("TOPRIGHT", -20, -16)
-    Controls.tip(b, function(tip)
-        tip:SetText(caption)
-        tip:AddLine(about, unpack(Skin.color.tip))
-    end)
+    Controls.hint(b, caption, about)
     return b
 end
 
