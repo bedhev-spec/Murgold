@@ -26,7 +26,7 @@ local function live()
             if one.at > now - HOUR then list[#list + 1] = one end
         end
     end
-    table.sort(list, function(a, b) return a.at < b.at end)
+    table.sort(list, function(a, b) return a.at < b.at or a.at == b.at and a.guess and not b.guess end) -- of the same time always in the same order: left reads one of them
     MurgoldDB.entered[player] = list
     return list
 end
@@ -72,6 +72,7 @@ local function look()
     local _, _, instance = Read.place() -- only a dungeon has an id
     if not player then return end
     if here then here.at = time() elseif instance then enter(instance) end
+    live() -- the first hour of a new character begins now, not when somebody asks
     if fresh and (here or Read.dungeon() == false) then -- a logout resets what was left behind
         fresh = nil
         reset()
@@ -91,6 +92,7 @@ end
 
 local NUMBER = L("WoW does not give this number.\nMurgold guesses until it has followed you for an hour.")
 local TIME = L("WoW does not give this time: it is a guess.\nMurgold counts an hour from your way out or the reset.")
+local MISSED = L("WoW does not give this time: it is a guess.\nMurgold missed some dungeons of this hour.")
 -- How many are left, the minutes until the next when there is none, whether the number is a guess (in the first hour of a character there may be more than we saw), and for a guess or a time why it is not sure.
 -- nil: no dungeon in the last hour.
 -- With more than 5 the game let the player in: for it the oldest ones were over.
@@ -99,7 +101,7 @@ function Lockout.left()
     local list, now = live(), time()
     local last, guess = list[#list - MOST + 1], list.since and list.since > now - HOUR
     if last then guess = last.guess elseif not list[1] and not guess then return end
-    return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - now) / 60) or nil, guess or nil, guess and NUMBER or last and TIME or nil
+    return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - now) / 60) or nil, guess or nil, last and (guess and MISSED or TIME) or guess and NUMBER or nil
 end
 
 local events = CreateFrame("Frame")

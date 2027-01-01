@@ -225,7 +225,7 @@ login(true); do
     assert(not overGold():find("onjon")); same(lines(), 1, "the one below the title")
     T.entered(1); C.move(1, 1); assert(overGold():find("| Donjons restants cette heure = 4$"), told()); same(tint("4"), is("text")); same(tint("Donjons restants cette heure"), is("muted"))
     local n, split = lines(); same(n, 2); local _, note = C.find("Par heure : quêtes.*", 1, mini().tip); local _, row = C.find("4", 1, mini().tip); assert(note < split and split < row)
-    T.entered(5); C.move(1, 1); C.move(middle(mini().gold)); same(tint("dans ~12 min"), is("down")); same(tint("Prochain donjon"), is("down")); assert(has("WoW ne donne pas ce temps.*", mini().tip) and not has("WoW ne donne pas ce nombre.*", mini().tip)); T.entered(1); C.move(1, 1); overGold()
+    T.entered(5); C.move(1, 1); C.move(middle(mini().gold)); same(tint("dans ~12 min"), is("down")); same(tint("Prochain donjon"), is("down")); assert(has(".*à partir de ta sortie.*", mini().tip) and not has("WoW ne donne pas ce nombre.*", mini().tip)); T.entered(1); C.move(1, 1); overGold()
     rec(); ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 5000); rec(); ns.Result.hide(); C.wait(5); T.entered(3); assert(overGold():find("| Donjons restants cette heure = 2 | 1 farm.*| Dernier farm = "), told())
     local b = band(); local _, y = C.find("2", 1, mini().tip); assert(b[2] > y + 14, "above the band of the farms"); C.move(1, 1)
 end
@@ -236,7 +236,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
         T.entered(count, nil, true); over(); local _, y, w = C.find(words, 1, tip); same(table.concat(w.tint, " ", 1, 3), doubt)
         local sign, signs = nil, 0; C.each(function(one) if one.kind == "Texture" and one:IsVisible() and one.coord and one.coord[3] == .5 then sign, signs = C.box(one), signs + 1 end end, tip); same(signs, 1); local b, whole = C.box(w), C.box(tip)
         assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
-        local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find("WoW ne donne pas ce nombre.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
+        local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find(count == 1 and "WoW ne donne pas ce nombre.*" or ".*a manqué des donjons.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
     end
     T.entered(1); over(); assert(not has("WoW ne donne pas .*", tip)); C.move(1, 1)
 end

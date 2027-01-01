@@ -10,9 +10,11 @@ function GetNumLootItems() return world.corpse and 1 or 0 end
 function GetLootSourceInfo(slot) assert(slot == 1 and world.corpse, "no such slot"); return world.corpse, 1 end
 function IsFishingLoot() return false end
 local function left(count, minutes, why) local a, b = ns.Lockout.left(); same(a, count, why); same(b, minutes, why) end
-local function guess(is, why) -- with its reason: another one for a time that is sure of its number, none for a number alone
-    local _, minutes, guessed, reason = ns.Lockout.left(); same(guessed, is or nil, why)
-    same(reason and reason:match("^WoW ne donne pas ce (%a+)"), is and "nombre" or minutes and "temps" or nil, why)
+local function guess(is, why) -- with its reason: one for a number, one for a time after a refusal, one for any other time, none for a number that is known. The same at each look
+    for _ = 1, 4 do
+        local _, minutes, guessed, reason = ns.Lockout.left(); same(guessed, is or nil, why)
+        same(reason and (reason:find("Murgold devine") and "number" or reason:find("a manqué") and "missed" or reason:find("à partir de ta sortie") and "time"), is and (minutes and "missed" or "number") or minutes and "time" or nil, why)
+    end
 end
 local function screen(login, reload) C.fire("PLAYER_ENTERING_WORLD", login or false, reload or false) end
 local function into(id) world.kind, world.name, world.id = "party", "Zul'Farrak", id or 209; screen() end
@@ -70,6 +72,9 @@ C.wait(20 * MIN); into(); left(0, 40); guess(true); C.wait(40 * MIN + 3); left(4
 local function new() world.new = true; fresh(); world.new = nil end
 new(); left(5); guess(true); into(); left(4); guess(true); C.wait(30 * MIN); T.load(false); ns = T.ns(); guess(true, "/reload"); T.load(true); ns = T.ns(); guess(true, "login"); C.wait(29 * MIN); guess(true); C.wait(MIN + 3); left(4); guess(false, "an hour later")
 new(); C.wait(60 * MIN); left(nil); new(); T.load(true); ns = T.ns(); C.wait(60 * MIN); left(nil, nil, "the login did not begin it again")
+world.new, world.kind, MurgoldDB = true, "none", nil; T.load(false); ns = T.ns(); world.new = nil; C.wait(40 * MIN); same(time() - MurgoldDB.entered["Player-1"].since >= 40 * MIN, true, "first seen after a /reload: its hour began although nobody asked")
+-- Refused with some known, then let in: of two entries with the same time always the same one counts
+for known = 1, 4 do fresh(); for _ = 1, known do visit(0) end; say(TRANSFER_ABORT_TOO_MANY_INSTANCES); guess(true); C.wait(MIN); into(); left(0, 59); guess(known < 4, "four known and this one are five") end
 -- With five seen it is known at once. A refusal before that: none is left, still a guess
 new(); for _ = 1, 4 do visit(1) end; left(1); guess(true); visit(1); left(0, 56); guess(false)
 new(); visit(1); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 60); guess(true); C.wait(60 * MIN); left(nil); guess(false)
