@@ -74,7 +74,7 @@ function Detail.draw()
     pane:SetShown(of ~= nil)
     if not of then return end -- only when the list is empty, and it says so
     local onDays = onSessions and State.long()
-    periods(onDays and State.menu, at.side[3] + WIDTH, at.about + PERIOD / 2 + 4, ns.History.PERIODS, State.span, function(span) State.span = span end)
+    periods(onDays and State.menu, at.side[3] + WIDTH, at.about + PERIOD / 2 + 4, State.span, function(span) State.span = span end)
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local compare = page == ComparePage.tab
     local loot = compare or page == FarmPage.loot -- without the amounts, and with a line at the bottom
@@ -104,7 +104,7 @@ function Detail.draw()
         end
         if onDays then
             c:text(L("Period"), 0, at.about, 13, "body")
-            ns.Periods.button(c, WIDTH, at.about - PERIOD / 2, PERIOD, ns.History.PERIODS, State.span)
+            ns.Periods.button(c, WIDTH, at.about - PERIOD / 2, PERIOD, State.span)
             if alone then return end
         else
             local left, right

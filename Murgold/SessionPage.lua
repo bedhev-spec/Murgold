@@ -65,8 +65,8 @@ local LINE, ARROW = 22, 16 -- height of one; room at the right for what a click 
 local function characters(c, y, of)
     local people, open, lines = People.of(of), State.whole == "people", {}
     for _, one in ipairs(people.rows) do
-        lines[#lines + 1] = { one, one.tint }
-        if one.list and open then for _, other in ipairs(one.list) do lines[#lines + 1] = { other } end end
+        lines[#lines + 1] = one
+        if one.list and open then for _, other in ipairs(one.list) do lines[#lines + 1] = other end end
     end
     y = Blocks.title(c, y, L("Per character")) + 18
     local idle = people.idle
@@ -81,17 +81,16 @@ local function characters(c, y, of)
     local right = Blocks.WIDTH - ARROW
     for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), one.net > 0 and "up" or one.net < 0 and "down" or "text" end } }) do
         local wide = c:text(column[1], right, y - 10, 12, "muted", "RIGHT"):GetStringWidth()
-        for i, line in ipairs(lines) do
-            local amount, tint = column[2](line[1])
+        for i, one in ipairs(lines) do
+            local amount, tint = column[2](one)
             wide = math.max(wide, c:number(amount, right, y + (i - .5) * LINE, 14, tint, "RIGHT"):GetStringWidth())
         end
         right = right - math.ceil(wide) - 14
     end
-    for _, line in ipairs(lines) do
-        local one, tint = line[1], line[2]
+    for _, one in ipairs(lines) do
         local middle = y + LINE / 2
-        if tint then c:rect(0, middle - 4, 9, 9, tint, 1) end
-        Blocks.named(c, one.name, nil, 17, middle, 13, right - 17, tint and "body" or "muted")
+        if one.tint then c:rect(0, middle - 4, 9, 9, one.tint, 1) end
+        Blocks.named(c, one.name, nil, 17, middle, 13, right - 17, one.tint and "body" or "muted")
         if one.list then c:glyph("down", Blocks.WIDTH - 9, middle - 4, 9, "title", open) else c:text("›", Blocks.WIDTH, middle, 14, "title", "RIGHT") end
         c:area(0, y, Blocks.WIDTH, LINE, one.list and function() State.unfold(not open and "people" or nil) end or function() State.person(one.ses) end)
         y = y + LINE

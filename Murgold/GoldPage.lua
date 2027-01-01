@@ -136,7 +136,7 @@ local function paint(c)
     if not ses then return c:text(L("The game has not shown your gold yet."), LEFT + 6, 31, 13, "muted") end
     local span = period()
     local of, known = History.of(ses, span), ses.to ~= nil
-    ns.Periods.button(c, RIGHT, TOP, HIGH, History.PERIODS, span)
+    ns.Periods.button(c, RIGHT, TOP, HIGH, span)
     local x = LEFT + 6 + math.ceil(c:text(Text.who(ses), LEFT + 6, 31, 25, "page"):GetStringWidth()) + 16
     c:record(x, 23)
     c:text(L("Session in progress · %1", Text.duration(Purse.length(ses))), x + 24, 32, 13, "caption")
@@ -159,5 +159,5 @@ function GoldPage.draw()
     local on = State.page == "gold"
     page:SetShown(on)
     if on then ns.Skin.try(canvas.draw, canvas, paint) end -- an error there must not keep the list away: its button already covers the page
-    periods(on and State.menu, RIGHT, TOP + HIGH + 4, History.PERIODS, period(), function(span) MurgoldDB.period = span end)
+    periods(on and State.menu, RIGHT, TOP + HIGH + 4, period(), function(span) MurgoldDB.period = span end)
 end

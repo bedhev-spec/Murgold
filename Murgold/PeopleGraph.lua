@@ -110,14 +110,12 @@ local function walk(of, seen)
     seen(nil, gold)
 end
 
--- The names at the right of the large one, each beside its part, with its gold now. drawn: the ones that had gold at some time.
-local function names(p, shown, tops, drawn)
+-- The names at the right of the large one, each beside its part, with its gold now. drawn: the ones that had gold at some time. all: the gold of all of them now.
+local function names(p, shown, tops, drawn, all)
     local list, c, floor = {}, p.c, p.bottom + LINES - 18
     for i, one in ipairs(shown) do
         if one.close and drawn[i] then list[#list + 1] = { name = one.name, tint = one.tint, copper = one.close, y = (tops[i] + (tops[i - 1] or p.bottom)) / 2 } end
     end
-    local all = 0
-    for _, one in ipairs(list) do all = all + one.copper end
     list[#list + 1] = { name = L("Total"), copper = all, y = tops[#tops] }
     for _, one in ipairs(list) do
         one.y = math.min(one.y, floor - LINES)
@@ -138,13 +136,9 @@ end
 
 -- What each one owns, one over the other: the top is the gold of all of them.
 function PeopleGraph.gold(c, x, y, of, big)
-    local size, height, high = big and BIG or SMALL, big and BIG.height or 140, 0
+    local size, height, high = big and BIG or SMALL, big and BIG.height or 140, of.open
     local shown = People.of(of).shown
-    walk(of, function(_, gold)
-        local all = 0
-        for _, copper in ipairs(gold) do all = all + copper end
-        high = math.max(high, all)
-    end)
+    for i = 2, #of.points, 2 do high = math.max(high, of.points[i]) end
     local p = Plot.new(c, x, y, size, height, 10, big and NAMED or size.right, 0, math.max(high * 1.06, 100), of.length)
     p.id = "gold"
     Graph.dates(p, of, big)
@@ -179,7 +173,7 @@ function PeopleGraph.gold(c, x, y, of, big)
         end
         tops = part.tops
     end
-    if big then names(p, shown, tops, drawn) end
+    if big then names(p, shown, tops, drawn, of.close) end
     Plot.hover(p, function(t, add)
         local key, index = tonumber(date("%Y%m%d", of.from + t)), #of.bars
         while index > 1 and key < of.bars[index].key do index = index - 1 end
