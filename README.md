@@ -30,6 +30,8 @@ The rest of the time, a widget follows your session: the gold earned minus the g
 
 In a dungeon, the bar offers to stop when the final boss is dead or when you leave alive; on leaving you can also pause it. If Murgold does not know the final boss of a dungeon, it asks after each boss, and **Continue** keeps the farm going.
 
+The game only lets you into a few new dungeons an hour. Murgold counts them and tells you how many are left, or in about how many minutes the next one is possible: when you hover the widget, beside the title of **Dungeons**, and in the result of a dungeon farm once two or fewer are left. This is an estimate, because the game does not give the number. Murgold counts 5 an hour for each character, all dungeons together, and may tell you to wait a little longer than you have to.
+
 ## Follow your gold
 
 Sessions need no button. From login to logout, Murgold adds up what your character earns and spends, by reason: quests, coin looted, merchants, auction house, repairs, mail, trainers, flights and trades. What it cannot explain goes to "Other".

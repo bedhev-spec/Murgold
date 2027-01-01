@@ -523,6 +523,7 @@ ns.LocaleFr = {
     ["Improvements"] = "Améliorations",
     ["Fixed"] = "Corrections",
     ["Click the name on the farm bar to switch between this farm and your whole session. The graph follows."] = "Clique sur le nom de la barre du farm pour passer de ce farm à toute ta session. Le graphique suit.",
+    ["See how many dungeons you have left this hour, or when the next one is possible: under the widget, on the Dungeons page and in the result of a dungeon farm."] = "Vois combien de donjons il te reste cette heure, ou quand le prochain est possible : sous le widget, sur la page Donjons et dans le résultat d'un farm de donjon.",
     ["All characters improved: clearer graphs, with who earned the gold and where it came from. Click a character to open its page."] = "« Tous les personnages » amélioré : graphiques plus clairs, avec qui a gagné l'or et d'où il vient. Clique sur un personnage pour ouvrir sa page.",
     ["My gold is easier to read: the period and its result first, your gold now on its own."] = "« Mon or » est plus facile à lire : la période et son résultat d'abord, ton or actuel à part.",
     ["All sessions and All characters have the same periods as My gold, from today to 1 year."] = "« Toutes ses sessions » et « Tous les personnages » ont les mêmes périodes que « Mon or », d'aujourd'hui à 1 an.",

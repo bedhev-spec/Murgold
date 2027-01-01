@@ -8,6 +8,7 @@ ns.Changelog = {
     { version = "1.4.0",
         { NEW,
             L("Click the name on the farm bar to switch between this farm and your whole session. The graph follows."),
+            L("See how many dungeons you have left this hour, or when the next one is possible: under the widget, on the Dungeons page and in the result of a dungeon farm."),
         },
         { IMPROVED,
             L("All characters improved: clearer graphs, with who earned the gold and where it came from. Click a character to open its page."),

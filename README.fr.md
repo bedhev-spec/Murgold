@@ -30,6 +30,8 @@ Le reste du temps, un widget suit ta session : l'or gagné moins l'or dépensé 
 
 Dans un donjon, la barre propose d'arrêter quand le boss final est mort ou quand tu sors vivant ; à la sortie, tu peux aussi le mettre en pause. Si Murgold ne connaît pas le boss final d'un donjon, il demande après chaque boss, et **Continuer** laisse le farm en cours.
 
+Le jeu ne te laisse entrer que dans quelques nouveaux donjons par heure. Murgold les compte et te dit combien il en reste, ou dans combien de minutes environ le prochain est possible : quand tu passes la souris sur le widget, à côté du titre de **Donjons**, et dans le résultat d'un farm de donjon dès qu'il en reste deux ou moins. C'est une estimation, car le jeu ne donne pas ce nombre. Murgold compte 5 donjons par heure pour chaque personnage, tous donjons confondus, et peut te faire attendre un peu plus que nécessaire.
+
 ## Suivre ton or
 
 Les sessions n'ont besoin d'aucun bouton. De la connexion à la déconnexion, Murgold additionne ce que ton personnage gagne et dépense, par raison : quêtes, pièces ramassées, marchands, hôtel des ventes, réparations, courrier, entraîneurs, vols et échanges. Ce qu'il ne peut pas expliquer va dans « Autre ».
