@@ -69,18 +69,18 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_UNGHOST")
 local quiet = false
-events:SetScript("OnEvent", function(_, _, login, reload)
+events:SetScript("OnEvent", ns.guard(function(_, _, login, reload)
     quiet = quiet or login or reload or false
     local kind = Read.place()
     if pending == "world" and kind == "dungeon" then inside = nil end -- out and in again before the look: too quick for a ghost
     pending, screens = kind, screens + 1
     local mine, had = screens, Recorder.current() ~= nil
-    C_Timer.After(WAIT, function()
+    C_Timer.After(WAIT, ns.guard(function()
         if mine ~= screens then return end -- another loading screen came: its own look decides
         look(quiet, had)
         quiet, pending = false, nil
-    end)
-end)
+    end))
+end))
 
 -- A farm started another way, a group, the way out: the question has no sense any more.
-C_Timer.NewTicker(.5, function() if panel and panel:IsShown() and not wanted() then panel:Hide() end end)
+C_Timer.NewTicker(.5, ns.guard(function() if panel and panel:IsShown() and not wanted() then panel:Hide() end end))

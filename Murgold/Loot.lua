@@ -20,7 +20,7 @@ local opened = {} -- the creatures whose corpse was opened since the last final 
 local gold, gain, hiddenAt -- last known gold, last rise { amount, t }, time of a money line that could not be read
 
 local function read(item, farm) -- after an error the other items still get theirs
-    local ok, there = xpcall(Prices.read, CallErrorHandler, item, farm)
+    local ok, there = ns.try(Prices.read, item, farm)
     return there or not ok
 end
 -- Reads these items. Returns those that the client has to fetch first.
@@ -37,7 +37,7 @@ function Loot.price(farm, wanted)
     local list = {}
     for _, item in ipairs(farm.items) do if wanted(item) then list[#list + 1] = item end end
     local missing = pass(farm, list)
-    if #missing > 0 then C_Timer.After(5, function() pass(farm, missing) end) end
+    if #missing > 0 then C_Timer.After(5, ns.guard(function() pass(farm, missing) end)) end
 end
 
 -- Settles who tells the prices, from this item on. True when all the items must be read again.
@@ -312,4 +312,4 @@ on.CHAT_MSG_LOOT = onLoot
 on.CHAT_MSG_MONEY = onMoneyLine
 on.PLAYER_MONEY = onGold
 for name in pairs(on) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))

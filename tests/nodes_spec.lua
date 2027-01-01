@@ -173,6 +173,6 @@ channels(true); C.wait(1); channels(false); C.wait(1); channels(true); C.wait(5)
 
 -- A farm is never touched: it starts and stops while every call of the picture fails
 start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); local cursor = SetUnitCursorTexture; SetUnitCursorTexture = function() error("client") end
-SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); assert(not pcall(pick, HERB)); assert(not medal()); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); SetUnitCursorTexture = cursor
+C.expects = true; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pick(HERB); assert(#C.reported > 0 and not medal()); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); SetUnitCursorTexture = cursor; C.expects = nil
 
 print("ok")

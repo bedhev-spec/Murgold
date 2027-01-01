@@ -95,10 +95,10 @@ for _, theme in ipairs({ "murgold", "forever" }) do
     into("Uldaman", 70); C.wait(2); same(picture(), 1); world.kind, world.name, world.id = "party", "Zul'Farrak", nil; screen(); C.wait(2); same(picture(), 0); same(placed("Zul'Farrak"), LAYOUT)
 end
 -- An error with the picture is told, and the question is there all the same
-fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; answer("Start farm"); assert(ns.Recorder.current())
+C.expects = true; fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; answer("Start farm"); assert(ns.Recorder.current()); C.expects = nil
 
 -- An error in its first drawing: nothing is left half drawn
-fresh(); ns.Text.place = function() error("x") end; into(); pcall(C.wait, 2); assert(not has("Start farm") and not has("Non merci"))
+C.expects = true; fresh(); ns.Text.place = function() error("x") end; into(); pcall(C.wait, 2); assert(not has("Start farm") and not has("Non merci")); C.expects = nil
 
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()

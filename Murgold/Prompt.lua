@@ -18,7 +18,7 @@ function Prompt.new(parent, yes, no, edge, sizes)
     panel.canvas = Canvas.new(body)
     local first, second, high = unpack(sizes or { 108, 108, 32 })
     local since = GetTime()
-    panel:SetScript("OnShow", function() since = GetTime() end)
+    panel:SetScript("OnShow", ns.guard(function() since = GetTime() end))
     function panel.calm(click) return function() if GetTime() - since >= .5 then click() end end end
     panel.yes = Controls.main(panel, first, high, yes[1], panel.calm(yes[2]))
     panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -edge, 16)

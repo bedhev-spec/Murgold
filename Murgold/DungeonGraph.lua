@@ -186,7 +186,7 @@ function DungeonGraph.build(parent)
     button = Canvas.new(b)
     canvas = Canvas.new(CreateFrame("Frame", nil, parent))
     canvas.frame:SetPoint("TOPLEFT")
-    canvas.frame:SetScript("OnHide", function(self) if MurgoldDB.noGraph then self:Hide() end end) -- with the window or the whole interface, in the middle of a slide that then never ends
+    canvas.frame:SetScript("OnHide", ns.guard(function(self) if MurgoldDB.noGraph then self:Hide() end end)) -- with the window or the whole interface, in the middle of a slide that then never ends
     canvas.frame:SetSize(SIZE.width + 2 * LEFT, TOP + 48 + SIZE.height)
 end
 

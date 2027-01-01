@@ -29,15 +29,15 @@ function Slot.handle(part) Controls.movable(get(), "bar", nil, part) end
 -- For a part that is dragged and clicked: it follows the mouse, so letting go of it may count as a click.
 local function still(part, act)
     local dragged
-    part:HookScript("OnMouseDown", function(_, button) if button == "LeftButton" then dragged = false end end) -- another one may come during a drag
-    part:HookScript("OnDragStart", function() dragged = true end)
+    part:HookScript("OnMouseDown", ns.guard(function(_, button) if button == "LeftButton" then dragged = false end end)) -- another one may come during a drag
+    part:HookScript("OnDragStart", ns.guard(function() dragged = true end))
     return function() if not dragged then act() end end
 end
 -- A part that is no button: a click acts, a drag moves it.
 function Slot.click(part, act)
     Slot.handle(part)
     act = still(part, act)
-    part:HookScript("OnMouseUp", function(_, button, inside) if button == "LeftButton" and inside ~= false then act() end end) -- as a button: not when the mouse left it
+    part:HookScript("OnMouseUp", ns.guard(function(_, button, inside) if button == "LeftButton" and inside ~= false then act() end end)) -- as a button: not when the mouse left it
 end
 -- The round button at the left: a click acts, a drag moves it.
 function Slot.button(parent, act)

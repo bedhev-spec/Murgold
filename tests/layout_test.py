@@ -7,8 +7,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / 'Murgold'
-# Uses of a later file, on purpose: only while drawing, or at a click.
-LATER = {('Forever', 'Skin'), ('Modern', 'Skin'), ('Result', 'open'), ('SettingsPage', 'Launcher')}
+# Uses of a later file, on purpose: only while drawing, at a click, or at an error.
+LATER = {('Guard', 'Read'), ('Forever', 'Skin'), ('Modern', 'Skin'), ('Result', 'open'), ('SettingsPage', 'Launcher')}
 SPEC_LISTS = 4  # window_support, bar, gold and murgold: each names the files it loads
 
 lines = (ADDON / 'Murgold.toc').read_text(encoding='utf-8').splitlines()
@@ -18,7 +18,7 @@ place = {name: index for index, name in enumerate(order)}
 # Comments and texts are not code.
 NOISE = re.compile(r'--\[\[.*?\]\]|--[^\n]*|"(?:\\.|[^"\\\n])*"', re.S)
 code = {name: NOISE.sub('', (ADDON / f'{name}.lua').read_text(encoding='utf-8')) for name in order}
-home = {part: name for name in order for part in re.findall(r'(?:^|\n)\s*(?:function )?ns\.(\w+)\s*[=(]', code[name])}
+home = {part: name for name in order for part in re.findall(r'(?:^|\n)\s*(?:function ns\.(?=\w+\()|ns\.(?=\w+ =))(\w+)', code[name])}
 
 used = set()
 for name in order:
@@ -55,6 +55,26 @@ for name in order:
 # A click goes through Controls.click, which refuses the second one of a double click on something else. Only the cross of the search field sets its own: nothing but that field is below.
 clicks = sorted(name for name in order if 'Script("OnClick"' in (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
 assert clicks == ['Controls', 'Search'], f'OnClick without Controls.click: {clicks}'
+
+# What the game calls is given as ns.guard(...): an error there is told once. Only Guard.lua tells the game of an error.
+CALLED = re.compile(r'\b(?:SetScript|HookScript|hooksecurefunc|C_Timer\.(?:NewTicker|After))\(')
+def last(source, at):  # the last argument of the call whose bracket opens just before at
+    depth, begin = 1, at
+    while depth:
+        sign = source[at]
+        if sign in '"\'': at = source.index(sign, at + 1)
+        depth += (sign in '([{') - (sign in ')]}')
+        if sign == ',' and depth == 1: begin = at + 1
+        at += 1
+    return source[begin:at - 1].strip()
+for name in order:
+    source = re.sub(r'--[^\n]*', '', (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
+    for call in CALLED.finditer(source):
+        given = last(source, call.end())
+        assert given == 'nil' or given.startswith('ns.guard(') and given.endswith(')'), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
+    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|RegisterFrameEventAndCallback|RegisterEventCallback|RegisterUnitEventCallback|ContinueOnAddOnLoaded|ChatFrame_AddMessageEventFilter|AddTooltipPostCall|NewTimer)\b|function SlashCmdList|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
+    assert all(given.startswith('ns.guard(') for given in re.split(r'\bSlashCmdList\b[^=~\n]*=(?!=)\s*', source)[1:]), f'{name}.lua has a command without ns.guard'
+    assert name == 'Guard' or not re.search(r'\b(?:xpcall|CallErrorHandler|geterrorhandler)\b', code[name]), f'{name}.lua tells the game of an error itself: use ns.try'
 
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))

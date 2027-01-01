@@ -206,7 +206,7 @@ C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; T.load(true); ns = T.ns(); C.wait
 
 -- Without the number of the bags the rest is there. When its look fails it stays away, says it once, and the farm has its bar
 local bags = C_Container; C_Container = nil; login(true); assert(shown() and text("gold") == "0c" and text("free") == nil); same(C.reported[1], nil); C_Container = bags; C.wait(1); same(text("free"), "31")
-login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1)
+C.expects = true; login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1); C.expects = nil
 
 -- Beside a result under 1g with copper, what was earned and spent shows its copper
 login(true); do

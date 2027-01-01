@@ -157,6 +157,6 @@ end
 do
     local runs = {}; for i = 1, 30 do runs[i] = farm(i, "Uldaman", "dungeon", 12 * (31 - i), 3600) end
     open(runs); C.press("Tous les farms"); C.wait(1); C.press("›"); same(State.at, 2); runs[30].seconds = nil; ns.Run.changed(runs[30])
-    for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); assert(has("1 sur .*")); C.press("›"); same(State.at, 2); C.reported = {}
+    C.expects = true; for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); assert(has("1 sur .*")); C.press("›"); same(State.at, 2); C.reported = {}; C.expects = nil
 end
 print("ok")

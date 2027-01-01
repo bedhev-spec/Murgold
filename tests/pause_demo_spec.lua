@@ -82,7 +82,7 @@ local reasons = {
     ["an answer that fails"] = { function() ns.Result.due = function() error("broken") end end, function() ns.Result.due = function() return false end end },
 }
 for why, one in pairs(reasons) do
-    login(); C.wait(1); pcall(one[1]); for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown(), why .. ": it came") end; same(MurgoldDB.pauseSeen, nil, why .. ": not seen yet")
+    C.expects = true; login(); C.wait(1); pcall(one[1]); for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown(), why .. ": it came") end; same(MurgoldDB.pauseSeen, nil, why .. ": not seen yet"); C.expects = nil
     one[2](); seconds(3); assert(not shown(), why .. ": calm again, not long enough"); seconds(5); assert(shown(), why .. ": then it comes")
     login(); seconds(8); assert(shown(), why); pcall(one[1]); C.frame(); assert(not shown(), why .. ": gone before the next picture"); pcall(one[2]); seconds(20); assert(not shown(), why .. ": gone for good")
 end
@@ -91,8 +91,8 @@ login(); for _ = 1, 6 do seconds(3); combat = true; C.wait(1); combat = false en
 -- The event of a fight and a loading screen end it too
 for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_LEAVING_WORLD" }) do login(); seconds(8); assert(shown()); C.fire(event); assert(not shown(), event) end
 -- An error in the animation ends it as well. So does nothing of the stars: the rest is there without them
-login(); seconds(8); ns.Prices.money = function() error("broken") end; for _ = 1, 4 do pcall(C.wait, 1); C.frame() end; assert(not shown() and not has(WORDS)) -- the widget uses it too, so more than one error is told
-login(); ns.Shine.new = function() error("broken") end; for _ = 1, 8 do pcall(C.wait, 1); C.frame() end; assert(shown() and has("OK"))
+C.expects = true; login(); seconds(8); ns.Prices.money = function() error("broken") end; for _ = 1, 4 do pcall(C.wait, 1); C.frame() end; assert(not shown() and not has(WORDS)); C.expects = nil -- the widget uses it too, so more than one error is told
+C.expects = true; login(); ns.Shine.new = function() error("broken") end; for _ = 1, 8 do pcall(C.wait, 1); C.frame() end; assert(shown() and has("OK")); C.expects = nil
 -- The second click of a double click on what was there before does not answer
 login(); while not shown() do C.wait(1) end; C.press("OK"); assert(shown(), "too early"); C.wait(.5); C.press("OK"); assert(not shown())
 -- A farm in progress of a character that the game hides after a login in a dungeon: not over it
@@ -114,12 +114,12 @@ for why, ends in pairs({ fight = function() C.fire("PLAYER_REGEN_DISABLED") end,
     hidden = function() UIParent:Hide(); UIParent:Show() end, reload = function() local set = world.unseen; world.unseen = true; T.load(false); world.unseen = set; ns = T.ns() end }) do
     player({ v = 1 }); passes(8); assert(shown(), why); ends(); C.frame(); assert(not shown(), why); passes(3, true); assert(has(WIDGET), why .. ": the widget is lost")
 end
-player({ v = 1 }); ns.Skin.halt = function() error("broken") end; for _ = 1, 10 do pcall(C.wait, 1); C.frame() end; assert(has(WIDGET) and not shown(), "after an error")
+C.expects = true; player({ v = 1 }); ns.Skin.halt = function() error("broken") end; for _ = 1, 10 do pcall(C.wait, 1); C.frame() end; assert(has(WIDGET) and not shown(), "after an error"); C.expects = nil
 -- Hidden in the settings, or already known: "OK", and no other presentation
 for _, save in ipairs({ { v = 1, noMini = true }, { v = 1, miniSeen = true } }) do player(save); passes(8); assert(shown() and has("OK") and not has("Suivant")); C.press("OK"); passes(9) end
 
 -- An error while it is made: nothing on the screen, and it is not tried again
-C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1)
+C.expects = true; C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1); C.expects = nil
 -- The real bar works beside all that
 ns.Recorder.start(); C.wait(2); assert(has("Stop") and not has(NAME)); C.press("Stop"); same(ns.Recorder.current(), nil)
 

@@ -464,7 +464,15 @@ function C.atlas(name)
 end
 
 C.reported = {}
-function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
+-- What the game is told of. The guards of the addon hide an error from the spec: one that it does not expect ends it here. C.expects = true where something is broken on purpose.
+function CallErrorHandler(why)
+    C.reported[#C.reported + 1] = why
+    if not C.expects then print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end
+end
+-- The handler, and the height in the stack of the function that its report is about
+function geterrorhandler() return CallErrorHandler end
+function GetCallstackHeight() local high = 0; while debug.getinfo(high + 2, "l") do high = high + 1 end; return high end
+function SetErrorCallstackHeight(high) C.height = high end
 UIParent = new("Frame")
 UIParent.level = 0
 Minimap = new("Frame")

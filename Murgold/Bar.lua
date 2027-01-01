@@ -126,8 +126,8 @@ local function build()
         local rest = paint("title", "swap")
         Skin.try(rest)
         Controls.hover(swap, paint("text", "text"), rest)
-        swap:HookScript("OnEnter", bar.about) -- the same, at the same place: below the whole bar
-        swap:HookScript("OnLeave", function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end)
+        swap:HookScript("OnEnter", ns.guard(bar.about)) -- the same, at the same place: below the whole bar
+        swap:HookScript("OnLeave", ns.guard(function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end))
         bar.sign, bar.swap = sign, swap
     end)
     bar.armor = Armor.new(bar, 12, 15)
@@ -241,4 +241,4 @@ function Bar.refresh()
     end
 end
 
-C_Timer.NewTicker(.5, Bar.refresh)
+C_Timer.NewTicker(.5, ns.guard(Bar.refresh))
