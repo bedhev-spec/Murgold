@@ -1,8 +1,9 @@
 -- MurgoldDB: made at the first login, completed when a version adds a part.
+local _, ns = ...
 local function number(value) return type(value) == "number" and value or nil end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
-events:SetScript("OnEvent", function(_, _, name)
+events:SetScript("OnEvent", ns.guard(function(_, _, name)
     if name ~= "Murgold" then return end
     if type(MurgoldDB) ~= "table" then MurgoldDB = { v = 1 } end
     for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales", "discount", "links", "welcomed" }) do
@@ -58,4 +59,4 @@ events:SetScript("OnEvent", function(_, _, name)
             one.gold, one.line = {}, ok and text or nil
         end
     end
-end)
+end))

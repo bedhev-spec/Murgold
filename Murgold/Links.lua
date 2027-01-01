@@ -15,7 +15,7 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
-events:SetScript("OnEvent", function(_, _, kind)
+events:SetScript("OnEvent", ns.guard(function(_, _, kind)
     local auctioneer = Enum.PlayerInteractionType.Auctioneer
     if not auctioneer or Read.plain(kind) ~= auctioneer then return end
     for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do -- the reagent bag too
@@ -23,4 +23,4 @@ events:SetScript("OnEvent", function(_, _, kind)
         -- A slot that cannot be read is left out without a word: it only costs a picture.
         for slot = 1, ok and Read.plain(slots) or 0 do pcall(learn, bag, slot) end
     end
-end)
+end))

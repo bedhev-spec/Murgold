@@ -138,7 +138,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -567,7 +567,7 @@ do
     GetLootRollItemLink, GetLootRollItemInfo = link_, info_
 end
 -- Paused in the save is paused for the loot, whatever fails at the login
-rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; pcall(load_, false); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
+rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; local strict, seen = CallErrorHandler, nil; CallErrorHandler = function(why) seen = why end; load_(false); CallErrorHandler = strict; assert(seen:find("refused")); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
 -- A line before its window, and a pause between them
 rec(); farmed = active(); got(300); now = now + .5; SlashCmdList.MURGOLD("pause"); open({ { id = 300, count = 1, from = { corpse(913, 1), 1 } } }); now = now + 1; SlashCmdList.MURGOLD("pause"); same(farmed.paused, nil); close(); same(goldOf(913), 14200); rec(); now = now + 5; got(300); same(ns.Run.totals(farmed).vendor, 14200)
 -- Cloth taken in the pause is not awaited after it

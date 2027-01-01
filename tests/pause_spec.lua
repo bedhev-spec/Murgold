@@ -290,7 +290,7 @@ C.expects = true; for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Promp
 do
     fresh(); local farming = ns.Sessions.farming; ns.Sessions.farming = function() error("broken") end
     local function look_(paused_) pcall(C.wait, 1); pcall(ns.Bar.refresh); local at = dot().parent; same(at.halted:IsShown(), paused_); same(at.rate:IsShown(), not paused_); same(at.light.halt:IsShown(), paused_); same(at.light.mark:IsShown(), not paused_) end
-    pcall(C.wait, 2); SlashCmdList.MURGOLD("rec"); look_(false); pcall(C.wait, 1); SlashCmdList.MURGOLD("pause"); look_(true); SlashCmdList.MURGOLD("pause"); look_(false); ns.Sessions.farming = farming
+    C.expects = true; pcall(C.wait, 2); SlashCmdList.MURGOLD("rec"); look_(false); pcall(C.wait, 1); SlashCmdList.MURGOLD("pause"); look_(true); SlashCmdList.MURGOLD("pause"); look_(false); ns.Sessions.farming = farming; C.expects = nil
 end
 
 -- The dot of the bar, in both looks

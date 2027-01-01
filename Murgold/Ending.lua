@@ -12,7 +12,7 @@ local boss -- the encounter id of the last final boss
 local units = {} -- the ids of its creatures, when the game tells them
 local calm = 0 -- when the last fight ended
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function() calm = GetTime() end)
+events:SetScript("OnEvent", ns.guard(function() calm = GetTime() end))
 
 -- A final boss just died.
 function Ending.wait(id)

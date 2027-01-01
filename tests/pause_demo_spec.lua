@@ -82,7 +82,7 @@ local reasons = {
     ["an answer that fails"] = { function() ns.Result.due = function() error("broken") end end, function() ns.Result.due = function() return false end end },
 }
 for why, one in pairs(reasons) do
-    login(); C.wait(1); pcall(one[1]); for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown(), why .. ": it came") end; same(MurgoldDB.pauseSeen, nil, why .. ": not seen yet")
+    C.expects = true; login(); C.wait(1); pcall(one[1]); for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown(), why .. ": it came") end; same(MurgoldDB.pauseSeen, nil, why .. ": not seen yet"); C.expects = nil
     one[2](); seconds(3); assert(not shown(), why .. ": calm again, not long enough"); seconds(5); assert(shown(), why .. ": then it comes")
     login(); seconds(8); assert(shown(), why); pcall(one[1]); C.frame(); assert(not shown(), why .. ": gone before the next picture"); pcall(one[2]); seconds(20); assert(not shown(), why .. ": gone for good")
 end
@@ -121,6 +121,6 @@ for _, save in ipairs({ { v = 1, noMini = true }, { v = 1, miniSeen = true } }) 
 -- An error while it is made: nothing on the screen, and it is not tried again
 C.expects = true; C.reported = {}; login(); ns.Skin.halt = function() error("broken") end; for _ = 1, 20 do pcall(C.wait, 1); C.frame(); assert(not shown() and not has(WORDS)) end; same(MurgoldDB.pauseSeen, true); same(#C.reported, 1); C.expects = nil
 -- The real bar works beside all that
-C.expects = true; ns.Recorder.start(); C.wait(2); assert(has("Stop") and not has(NAME)); C.press("Stop"); same(ns.Recorder.current(), nil); C.expects = nil
+ns.Recorder.start(); C.wait(2); assert(has("Stop") and not has(NAME)); C.press("Stop"); same(ns.Recorder.current(), nil)
 
 print("ok")

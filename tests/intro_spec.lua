@@ -132,7 +132,7 @@ for name, answer in pairs({ keep = function() C.press(KEEP) end, dot = function(
     same(C.reported[1], nil)
 end
 -- Also when a part of the widget fails at that moment
-for _, text in ipairs({ KEEP, HIDE }) do new(); local shine, target = light(), panel()[text == KEEP and "yes" or "no"]; local real = ns.Bar.refresh; mini().armor.look, ns.Bar.refresh = function() error("gone") end, function() error("gone") end; pcall(target.scripts.OnClick, target); same(MurgoldDB.miniSeen, true); assert(not notice() and not shine:IsShown(), text); ns.Bar.refresh = real end
+C.expects = true; for _, text in ipairs({ KEEP, HIDE }) do new(); local shine, target = light(), panel()[text == KEEP and "yes" or "no"]; local real = ns.Bar.refresh; mini().armor.look, ns.Bar.refresh = function() error("gone") end, function() error("gone") end; pcall(target.scripts.OnClick, target); same(MurgoldDB.miniSeen, true); assert(not notice() and not shine:IsShown(), text); ns.Bar.refresh = real end; C.expects = nil
 -- Not answered: a loading screen or a /reload shows it again, once, with its light
 new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == SPARK then lights = lights + 1 end end); same(lights, 9, "three stars of three arms")
 -- Without them the panel is there all the same, and the game is told once

@@ -87,7 +87,7 @@ C.expects = true; login(); ns.Sources.now = function() error("broken") end; ns.o
 -- An error later, while it is shown: it goes at the next drawing, and one Escape closes the window
 C.expects = true; login(); ns.open(); assert(shown()); ns.Sources.chosen = function() error("broken") end; ns.Window.draw(); assert(not shown() and #C.reported > 0); C.escape(); same(MurgoldWindow:IsShown(), false); C.expects = nil
 -- An error after a click on its buttons: it is gone all the same
-for _, name in ipairs({ "OK", "Réglages" }) do login(); ns.open(); ns.State.set = function() error("broken") end; pcall(press, name); assert(not shown(), name); C.wait(30); assert(not shown(), name) end
+C.expects = true; for _, name in ipairs({ "OK", "Réglages" }) do login(); ns.open(); ns.State.set = function() error("broken") end; pcall(press, name); assert(not shown(), name); C.wait(30); assert(not shown(), name) end; C.expects = nil
 -- Its mark is no table any more, by a command in the chat: no panel, but the window
 C.expects = true; login(); MurgoldDB.welcomed = nil; ns.open(); assert(#C.reported > 0 and not shown() and MurgoldWindow:IsShown() and has("Start farm", MurgoldWindow)); C.escape(); same(MurgoldWindow:IsShown(), false); C.expects = nil
 -- As the question at a dungeon: a band with the picture and the title, the words, two buttons over the whole width; over the middle of the window

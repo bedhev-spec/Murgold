@@ -11,7 +11,7 @@ local add = DEFAULT_CHAT_FRAME.AddMessage
 DEFAULT_CHAT_FRAME.AddMessage = function() error("chat") end; C.reported = {}
 C.expects = true; T.load(true); ns = T.ns(); C.wait(5); assert(#C.reported > 0, "the game is told"); C.expects = nil
 for _ = 1, 3 do C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5) end
-C.expects = true; T.change(500); SlashCmdList.MURGOLD("rec"); C.wait(2); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); C.fire("PLAYER_LOGOUT"); C.expects = nil
+T.change(500); SlashCmdList.MURGOLD("rec"); C.wait(2); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); C.fire("PLAYER_LOGOUT")
 DEFAULT_CHAT_FRAME.AddMessage = add; C.reported = {}
 same(#MurgoldDB.sessions, 1, "yesterday, once"); local today = ns.Purse.totals(MurgoldDB.open["Player-1"]); same(ns.Purse.sum(today), 500, "today")
 
@@ -49,8 +49,8 @@ for _, part in ipairs({ { "Menu", "draw" }, { "Menu", "build" }, { "Question", "
     if part[1] ~= "List" then assert(has("Durotar", MurgoldWindow), why .. ": the list") end
     if part[1] ~= "Detail" then assert(has("Or au cours du farm", MurgoldWindow), why .. ": the detail") end
     assert(has("D'après.*", MurgoldWindow) or has("Prix HV.*", MurgoldWindow), why .. ": the bottom line")
-    C.expects = true; if part[1] ~= "SettingsPage" then ns.State.set("page", "opts"); assert(has("Apparence", MurgoldWindow), why .. ": the settings") end; C.expects = nil
-    C.expects = true; if why == "Menu.build" then C.press("Stop") else local x, y = C.find("Stop farm", 1, MurgoldWindow); C.click(x, y) end; C.expects = nil -- the bar has one too
+    if part[1] ~= "SettingsPage" then ns.State.set("page", "opts"); assert(has("Apparence", MurgoldWindow), why .. ": the settings") end
+    if why == "Menu.build" then C.press("Stop") else local x, y = C.find("Stop farm", 1, MurgoldWindow); C.click(x, y) end -- the bar has one too
     same(ns.Recorder.current(), nil, why); same(#MurgoldDB.runs, 2, why); MurgoldWindow:Hide()
 end
 C.reported = {}
