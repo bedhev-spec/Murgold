@@ -17,7 +17,7 @@ function Menu.build(frame)
         if (Recorder.current() ~= nil) == start.stop:IsShown() then Recorder.toggle() end -- else the button shows what was true before the macro or the bar
         State.changed()
     end
-    start = Controls.main(frame, WIDTH - 28, 39, "Start farm", toggle)
+    start = Controls.main(frame, WIDTH - 28, 39, L("Start farm"), toggle)
     start.stop = Controls.main(frame, WIDTH - 28, 39, "Stop farm", toggle)
     for _, one in ipairs({ { start, "dot" }, { start.stop, "square" } }) do
         one[1]:SetPoint("TOPLEFT", 14, -Skin.art.menu)
@@ -27,7 +27,7 @@ function Menu.build(frame)
         mark:SetPoint("RIGHT", one[1].text, "LEFT", -7, 0)
         if one[2] == "dot" then Skin.glyph(mark, "dot", "onMain") else Skin.fill(mark, "onMain") end
     end
-    Controls.hint(start, "Start farm", TIP_START)
+    Controls.hint(start, L("Start farm"), TIP_START)
     Controls.hint(start.stop, "Stop farm", Text.STOP_FARM)
     for index, one in ipairs(MENUS) do
         local b = Controls.plate("plate", frame, WIDTH - 28, 39, function() State.set("page", one[1]) end)

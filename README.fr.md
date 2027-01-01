@@ -16,7 +16,7 @@ Un addon de prix peut ne connaître que les prix qu'il a vus : s'il n'en a aucun
 
 ## Enregistrer un farm
 
-1. Clique sur **Start farm** dans la fenêtre, fais Maj+clic sur le bouton de la minicarte, ou tape `/murgold rec`. La commande marche aussi dans une macro. Seul dans un donjon, tu n'as rien à faire : le farm démarre automatiquement quand tu entres.
+1. Clique sur **Démarrer** dans la fenêtre, fais Maj+clic sur le bouton de la minicarte, ou tape `/murgold rec`. La commande marche aussi dans une macro. Seul dans un donjon, tu n'as rien à faire : le farm démarre automatiquement quand tu entres.
 2. Ramasse ton butin comme d'habitude. Murgold note les objets et les pièces que tu reçois, les ennemis dont tu ramasses le butin, les boss, le temps, le lieu, tes buffs, les consommables que tu utilises et tes morts.
 3. Clique sur **Stop** dans la barre, ou refais le même raccourci.
 

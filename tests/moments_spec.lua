@@ -21,12 +21,12 @@ fresh(); C.press("Tous les farms"); rec(); C.wait(2); local live = ns.State.run;
 fresh(); C.wait(10 - C.now % 10 + .5); T.gold(700); C.fire("PLAYER_MONEY"); C.wait(.5); C.wait(2); C.wait(2); assert(ns.Purse.totals(ns.Purse.current()).other == 700 and has("+7s"), table.concat(C.texts(), " / "))
 
 -- The button still says what was true before the macro or the bar: the click only shows the truth
-fresh(); C.wait(2); rec(); C.now = C.now + 1.2; assert(has("Start farm")); C.press("Start farm"); assert(ns.Recorder.current() and has("Stop farm")); C.wait(5); coin()
-ns.Recorder.stop(); C.now = C.now + 1.2; C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Start farm")); same(#MurgoldDB.runs, 4); C.wait(5); C.press("Start farm"); assert(ns.Recorder.current()); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil)
+fresh(); C.wait(2); rec(); C.now = C.now + 1.2; assert(has("Démarrer")); C.press("Démarrer"); assert(ns.Recorder.current() and has("Stop farm")); C.wait(5); coin()
+ns.Recorder.stop(); C.now = C.now + 1.2; C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Démarrer")); same(#MurgoldDB.runs, 4); C.wait(5); C.press("Démarrer"); assert(ns.Recorder.current()); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil)
 
 -- No Auctionator: no auction result, during the farm as after it
 local shop = Auctionator; Auctionator = nil
-fresh(); C.wait(5); C.press("Start farm"); coin(); C.wait(400); local function vendor() local sum, _, gold = ns.Farms.numbers(ns.State.run); return gold == sum.vendor and has("L'addon de prix n'est pas chargé : farms comparés aux prix vendeur%.") and not has("Prix HV .*") end; assert(vendor()); C.press("Stop farm"); assert(vendor())
+fresh(); C.wait(5); C.press("Démarrer"); coin(); C.wait(400); local function vendor() local sum, _, gold = ns.Farms.numbers(ns.State.run); return gold == sum.vendor and has("L'addon de prix n'est pas chargé : farms comparés aux prix vendeur%.") and not has("Prix HV .*") end; assert(vendor()); C.press("Stop farm"); assert(vendor())
 local x, y = C.find("Or au cours du farm"); C.move(x + 180, y + 60); assert(tooltip():find("Vendeur = 1g 02s", 1, true) and not tooltip():find("HV", 1, true), tooltip()); assert(not has("HV") and has("Vendeur", nil)); C.press("Butin"); assert(has("Total au vendeur") and not has("Total, taxe .*")); C.press("Résumé")
 Auctionator = shop; C.press("F3"); assert(has("Prix HV du .*") and select(3, ns.Farms.numbers(ns.State.run)) == 10000)
 
@@ -44,12 +44,12 @@ local shown = GameTooltip.SetHyperlink; function GameTooltip.SetHyperlink() erro
 fresh(); C.wait(200); C.move(C.line("— par heure")); assert(tooltip()); C.wait(200); assert(not C.line("— par heure")); same(tooltip(), nil)
 
 -- Pressed, drawn again, released: the item that was pressed
-fresh(); C.wait(5); C.press("Start farm"); coin(); local run = ns.State.run
+fresh(); C.wait(5); C.press("Démarrer"); coin(); local run = ns.State.run
 run.items = { { link = T.link(10, "Bâton"), vendor = 1, ah = 1000 }, { link = T.link(11, "Epée"), vendor = 1, ah = 90000 } }; ns.Run.add(run, 1, 1, 1, 1); C.press("Butin"); C.wait(10)
 local b = C.move(C.find("Bâton")); b.scripts.OnMouseDown(b); ns.Run.add(run, 2, 1, 2, 1); C.wait(2); b.scripts.OnClick(b); same(run.items[1].atVendor, true); same(run.items[2].atVendor, nil); C.wait(5); C.press("Stop farm")
 
 -- Started at the door of a dungeon, then in: the list still has the farm
-fresh(); C.press("Monde ouvert"); C.wait(5); C.press("Start farm"); same(ns.State.page, "world"); T.world.kind, T.world.name, T.world.id = "party", "Zul'Farrak", 209
+fresh(); C.press("Monde ouvert"); C.wait(5); C.press("Démarrer"); same(ns.State.page, "world"); T.world.kind, T.world.name, T.world.id = "party", "Zul'Farrak", 209
 C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(10); same(ns.State.run.kind, "dungeon"); same(ns.State.page, "all"); assert(has("En cours · .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
 
 -- An old session that is in no list any more takes nothing with it
@@ -59,11 +59,11 @@ fresh(); local mine = MurgoldDB.open["Player-1"]; ns.Sessions.delete({ guid = "P
 for i = 4, 12 do MurgoldDB.runs[i] = farm(i, "F" .. i, "world", 90 - i, 3600, { ev = { 60, 1, 0, 10000 } }) end; C.press("Tous les farms"); local next_ = C.press("›"); same(next_.enabled, false); same(next_.over, false)
 
 -- A row pressed, the order changed by a drawing, released: the farm that was pressed
-fresh(); MurgoldDB.runs[1].place = "Tanaris"; C.wait(5); C.press("Start farm"); C.press("Tous les farms"); C.press("Par lieu"); C.press("Or %(HV%)"); local first = C.move(C.find(".*" .. C.plain(ns.Text.when(MurgoldDB.runs[1].start)) .. ".*")); assert(first.sub.text:find("1 h 00", 1, true)); first.scripts.OnMouseDown(first); for _ = 1, 9 do coin(); C.wait(2) end
+fresh(); MurgoldDB.runs[1].place = "Tanaris"; C.wait(5); C.press("Démarrer"); C.press("Tous les farms"); C.press("Par lieu"); C.press("Or %(HV%)"); local first = C.move(C.find(".*" .. C.plain(ns.Text.when(MurgoldDB.runs[1].start)) .. ".*")); assert(first.sub.text:find("1 h 00", 1, true)); first.scripts.OnMouseDown(first); for _ = 1, 9 do coin(); C.wait(2) end
 assert(not first.sub.text:find("1 h 00", 1, true), "the farm in progress is first now"); first.scripts.OnClick(first); same(ns.State.run, MurgoldDB.runs[1]); C.press("Par lieu"); same(ns.State.sort, "date"); C.press("Par date")
 
 -- Start farm goes away under the mouse: not lit when it comes back
-local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Start farm"); same(begin.over, false); C.wait(5)
+local begin = C.press("Stop farm"); same(begin.over, false); C.wait(5); begin = C.press("Démarrer"); same(begin.over, false); C.wait(5)
 shop = Auctionator; Auctionator = nil; run = ns.State.run; run.items = { { link = T.link(10, "Bâton"), vendor = 5 } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); C.press("Résumé"); C.wait(10); assert(not has(".*sans prix HV.*")); Auctionator = shop; C.wait(1); ns.Window.draw(); assert(has("1 objet sans prix HV, au prix vendeur"))
 
 -- A list back to front turns round again when a farm starts: the new farm is first

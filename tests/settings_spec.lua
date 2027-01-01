@@ -114,7 +114,7 @@ C.escape(); same(MurgoldWindow:IsShown(), false, "Escape closes the window"); ns
 C.press("Sessions"); ns.State.set("big", true); ns.open("opts"); assert(has("Version 0.2.0") and not has("Réduire")); C.press("Ennemis"); C.escape(); ns.open("opts"); assert(has("Version 0.2.0")); C.press("Ennemis"); C.escape(); ns.open(); same(ns.State.page, "mobs"); C.press("Réglages")
 
 -- A farm that starts from here is shown; one from the macro too, and Stop always works
-C.press("Start farm"); assert(ns.Recorder.current()); same(ns.State.page, "all"); C.press("Réglages"); C.wait(5); same(ns.State.page, "opts"); C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Version 0.2.0"))
+C.press("Démarrer"); assert(ns.Recorder.current()); same(ns.State.page, "all"); C.press("Réglages"); C.wait(5); same(ns.State.page, "opts"); C.press("Stop farm"); same(ns.Recorder.current(), nil); assert(has("Version 0.2.0"))
 C.wait(5); SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); C.wait(5); same(ns.State.page, "all"); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 -- No page left without its farm
 C.press("Réglages"); C.press("Monde ouvert"); same(ns.State.run, MurgoldDB.runs[1]); C.press("Réglages"); C.press("Sessions"); assert(has("Or maintenant"))

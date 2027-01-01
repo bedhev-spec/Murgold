@@ -78,7 +78,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The record button: gray, red under the mouse; it starts a farm and the farm bar takes the place at once
     local ring; for _, kid in ipairs(record().kids) do if kid.w == 16 then ring = kid end end
-    tint(ring, "caption"); same(over(record()), "Start farm | Note ton farm jusqu'à Stop farm."); tint(ring, "record"); C.move(1, 1); tint(ring, "caption")
+    tint(ring, "caption"); same(over(record()), "Démarrer | Note ton farm jusqu'à Stop farm."); tint(ring, "record"); C.move(1, 1); tint(ring, "caption")
     C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
     -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
     C.press("Stop"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
