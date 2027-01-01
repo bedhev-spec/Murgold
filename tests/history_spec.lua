@@ -309,6 +309,7 @@ do
     owned[ME], owned[BANK] = owned[ME] + owned[BANK], 0
     play(BANK, 30); play(ME, 600); same(all(), 10100200, "a 0 after half a minute may be the game that was not ready"); same(quiet(), 0)
     for i = 1, 2 do play(BANK, 3600); play(ME, 600); same(all(), 5100100, "emptied, visit " .. i); same(lines(), 1); same(quiet(), i - 1, "one for all of them"); same(ns.History.read(nil, "month").count, 2, "counted: those with a line") end
+    same(ns.History.read(nil, "month").people[BANK].ses.quiet, nil, "its line opens a session that is in the list")
     for i = 1, 2 do play(BANK, 30); play(ME, 600); same(all(), 5100100, "short visits after it, " .. i); same(lines(), 1); same(quiet(), 1) end
     for i = 1, 2 do login(BANK); C.wait(2); play(ME, 600); same(all(), 5100100, "gone before the game told its gold, " .. i); same(lines(), 1); same(quiet(), 1) end
     play(BANK, 600, 700); play(ME, 600); same(all(), 5100800, "gold again"); same(lines(), 2); play(BANK, 30); play(ME, 600); same(all(), 5100800)
@@ -317,6 +318,8 @@ do
     play(BANK, 600); owned["Player-9"] = 7000000; play("Player-9", 600); play(ME, 600); local total = all(); same(total, owned[ME] + owned[BANK] + 7000000)
     owned["Player-9"] = 0; login("Player-9"); C.wait(2); play(ME, 600); same(all(), total, "not ready"); play("Player-9", 30); play(ME, 600); same(all(), total, "a 0 for half a minute")
     owned["Player-9"] = 7000300; play("Player-9", 30); play(ME, 600); same(all(), total + 300, "more, sent with the addon off"); owned["Player-9"] = 0; play("Player-9", 90); play(ME, 600); same(all(), total - 7000000, "a 0 for longer than a minute")
+    -- Nothing but quiet ones of the others: the switch has one line to show
+    MurgoldDB = nil; me, owned[BANK] = ME, 300; T.load(true); C.wait(6); for i = 1, 3 do play(BANK, 600); play(ME, 600); same(quiet(), i == 1 and 0 or 1); same(lines(), 1); assert(ns.Sessions.several()) end
     -- Gold that came while the addon was off is counted on the day it was first seen, and not again on each day without gold after it. Also after the very first visit
     for _, first in ipairs({ true, false }) do
         owned[ME] = 1000000; MurgoldDB = nil; me = ME; T.load(true); ns = T.ns(); C.wait(6); if not first then owned[ME] = 1010000; C.fire("PLAYER_MONEY") end; C.wait(600); local start = owned[ME]; owned[ME] = start + 500000
