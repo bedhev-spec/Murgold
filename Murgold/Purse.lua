@@ -15,6 +15,7 @@ local NAMES = { -- earned, spent
 local session, player -- the session in progress, and the character's GUID once the game shows it
 local gold -- last known gold, nil until the game has it
 local new = false -- the session is not in MurgoldDB yet
+local prior -- the session before it, when that one has no gold and is not kept: it may be the only one that knows what the character owns
 
 Purse.booked = 0 -- how many changes have their reason: what was read before is old
 
@@ -82,8 +83,8 @@ function Purse.empty(of)
     return ok and not farm
 end
 
--- Is its balance of 0 real? At a login the game may say 0 because it is not ready; after a minute it is, and the next session still knows it.
-function Purse.broke(of) return of.to == 0 and (of.broke or of.stop - of.start >= 60) end
+-- Does it know what the character owns? At a login the game may say 0 because it is not ready; after a minute it is true.
+function Purse.knows(of) return of.to ~= nil and (of.to ~= 0 or of.stop - of.start >= 60) end
 
 -- The last session is closed at the next real login: at logout the game does not say if it is only a /reload.
 local function close(done)
@@ -102,7 +103,7 @@ local function keep()
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
     if before then ns.try(function() -- a damaged one must not stop the new one
-        session.broke = Purse.broke(before) or nil
+        prior = Purse.empty(before) and before or nil
         close(before)
     end) end
 end
@@ -153,6 +154,7 @@ function on.PLAYER_LOGOUT()
     keep()
     Reasons.flush()
     session.stop, MurgoldDB.last, MurgoldDB.unknown = time(), player, new and session or nil
+    if prior and not Purse.knows(session) and Purse.empty(session) then MurgoldDB.open[player] = prior end -- as if this login had not been
 end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))

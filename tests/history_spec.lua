@@ -300,7 +300,8 @@ do
     local BANK = "Player-7"
     local me, owned = ME, { [ME] = 100000, [BANK] = 5000000 }
     function UnitGUID() return me end; function GetUnitName() return me end; function GetMoney() return owned[me] end
-    local function play(who, seconds, gain) C.fire("PLAYER_LOGOUT"); C.wait(20); me = who; T.load(true); ns = T.ns(); C.wait(6); if gain then owned[who] = owned[who] + gain; C.fire("PLAYER_MONEY") end; C.wait(seconds) end
+    local function login(who) C.fire("PLAYER_LOGOUT"); C.timers = {}; C.wait(20); me = who; T.load(true); ns = T.ns() end -- nothing runs on after a logout
+    local function play(who, seconds, gain) login(who); C.wait(6); if gain then owned[who] = owned[who] + gain; C.fire("PLAYER_MONEY") end; C.wait(seconds) end
     local function all() ns.Sessions.deleted = ns.Sessions.deleted + 1; return ns.History.read(nil, "month").close end
     local function visits() local count = 0; for _, of in ipairs(ns.Sessions.list()) do if of.guid == BANK then count = count + 1 end end return count end
     MurgoldDB = nil; T.load(true); C.wait(1); play(ME, 600); play(BANK, 600, 100); play(ME, 600); same(all(), 5100100); same(visits(), 1)
@@ -308,8 +309,15 @@ do
     play(BANK, 30); play(ME, 600); same(visits(), 1, "a 0 after half a minute may be the game that was not ready")
     for i = 1, 2 do play(BANK, 3600); play(ME, 600); same(all(), 5100100, "emptied, visit " .. i); same(visits(), 2); same(#MurgoldDB.sessions, 1, "not kept") end
     for i = 1, 2 do play(BANK, 30); play(ME, 600); same(all(), 5100100, "short visits after it, " .. i); same(visits(), 2) end
+    for i = 1, 2 do login(BANK); C.wait(2); play(ME, 600); same(all(), 5100100, "gone before the game told its gold, " .. i); same(visits(), 2) end
     play(BANK, 600, 700); play(ME, 600); same(all(), 5100800, "gold again"); same(visits(), 2); play(BANK, 30); play(ME, 600); same(all(), 5100800)
     owned[ME], owned[BANK] = owned[ME] + owned[BANK], 0; play(BANK, 30); play(ME, 600); same(visits(), 2, "the proof of before does not hold for the gold that came after it")
+    -- One that was only ever seen, without a change: a login that is over before the game is ready, or where it says 0, hides nothing
+    play(BANK, 600); owned["Player-9"] = 7000000; play("Player-9", 600); play(ME, 600); local total = all(); same(total, owned[ME] + owned[BANK] + 7000000)
+    owned["Player-9"] = 0; login("Player-9"); C.wait(2); play(ME, 600); same(all(), total, "not ready"); play("Player-9", 30); play(ME, 600); same(all(), total, "a 0 for half a minute")
+    owned["Player-9"] = 7000300; play("Player-9", 30); play(ME, 600); same(all(), total + 300, "more, sent with the addon off"); owned["Player-9"] = 0; play("Player-9", 90); play(ME, 600); same(all(), total - 7000000, "a 0 for longer than a minute")
+    -- A farm with loot, or gold, in the new one: it stays, and the one before goes
+    local before = MurgoldDB.open[BANK]; login(BANK); C.wait(2); SlashCmdList.MURGOLD("rec"); C.wait(1); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5); C.wait(1); play(ME, 600); assert(MurgoldDB.open[BANK] ~= before, "with a farm")
     -- One that never had gold has no line, however long it is played
     owned["Player-8"] = 0; local lines = #ns.Sessions.list(); for i = 1, 2 do play("Player-8", 600); play(ME, 600) end; for _, of in ipairs(ns.Sessions.list()) do assert(of.guid ~= "Player-8") end
 end
