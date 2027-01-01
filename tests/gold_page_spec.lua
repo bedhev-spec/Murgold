@@ -155,7 +155,7 @@ end
 -- Hidden by the game: this session alone, and the page says so
 start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman", "dungeon", 2, 3600, 100000) }); ns.Purse.current().guid = nil; ns.Window.draw(); assert(has("Le jeu cache ton personnage ici : .*") and not has("Uldaman") and not has("Pièces ramassées")); same(errors, 0)
 
--- Other pages come back whole, and a farm that starts opens its own
-C.press("Sessions"); assert(not has("Meilleurs farms") and has("Or maintenant")); C.press("Mon or"); assert(has("Meilleurs farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); same(page(), "all"); assert(not has("Meilleurs farms")); same(errors, 0)
+-- Other pages come back whole, and a farm that starts leaves the page
+C.press("Sessions"); assert(not has("Meilleurs farms") and has("Or maintenant")); C.press("Mon or"); assert(has("Meilleurs farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); same(page(), "gold"); assert(has("Meilleurs farms")); same(errors, 0)
 start({ session(ME, now - DAY, 1010000, {}, { repair = 10000 }) }); do local text, w = under("Résultat"); same(text, "-1g 00s"); same(w.tint[1], ns.Skin.color.down[1], "a loss in its colour") end
 print("ok")

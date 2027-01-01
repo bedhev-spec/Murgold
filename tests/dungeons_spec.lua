@@ -87,14 +87,14 @@ list[28].guid = "Player-2"; Run.changed(list[28]); State.set("place", "dungeon|g
 -- The chosen dungeon loses its last farm: the first line takes its place
 C.press("Peu"); ns.Farms.delete(list[#list - 1]); C.press("HV par heure"); assert(has("En groupe · 3 farms")); same(listed(), "Mara Mara Vide")
 -- A loot of the farm in progress moves nothing here; its own card has the way to the dungeon only once a farm there is finished
-T.world.kind, T.world.name = "party", "Neuf"; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all", "the farm that starts is shown"); same(#small(), 0)
+T.world.kind, T.world.name = "party", "Neuf"; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "places", "the page stays"); State.farm((ns.Recorder.current())); same(State.page, "all"); same(#small(), 0)
 C.press("Donjons"); State.set("place", "dungeon|alone|Mara"); local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end); C.wheel(view, -1); local before = view.offset; assert(before > 0); run = ns.Recorder.current(); Run.add(run, 1, Run.source(run, 8127), 0, 500); C.wait(10); C.wait(10); same(view.offset, before); same(listed(), "Mara Mara Vide")
 C.wait(600); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "places"); same(listed(), "Mara Mara Neuf Vide")
-C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all"); same(#small(), 1, "a farm there is finished"); SlashCmdList.MURGOLD("rec"); C.wait(3)
+C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "places"); State.farm((ns.Recorder.current())); same(#small(), 1, "a farm there is finished"); SlashCmdList.MURGOLD("rec"); C.wait(3)
 -- The card of the farm in progress looks for its dungeon without adding the others up, after each loot
 do
     local get, asked = Dungeons.get, 0; Dungeons.get = function(...) asked = asked + 1; return get(...) end
-    SlashCmdList.MURGOLD("rec"); C.wait(3); run = ns.Recorder.current(); same(State.run, run); same(#small(), 1); asked = 0
+    SlashCmdList.MURGOLD("rec"); C.wait(3); run = ns.Recorder.current(); State.farm(run); same(#small(), 1); asked = 0
     Run.add(run, 1, Run.source(run, 8127), 0, 500); C.wait(10); same(#small(), 1); same(asked, 0); Dungeons.get = get; SlashCmdList.MURGOLD("rec"); C.wait(3)
 end
 -- More dungeons than a page: from a farm, the list turns to the line

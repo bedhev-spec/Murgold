@@ -49,7 +49,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     UIParent:Hide(); UIParent:Show(); same(list.anim:IsPlaying(), true); same(detail.anim:IsPlaying(), true)
 
     -- A farm in progress has the same mark, a finished one none
-    C.press("Tous les farms"); a, b = marks(); same(a, nil); same(b, nil); SlashCmdList.MURGOLD("rec"); C.wait(3); a, b = marks(); assert(a and b and a.anim:IsPlaying() and b.anim:IsPlaying())
+    C.press("Tous les farms"); a, b = marks(); same(a, nil); same(b, nil); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); a, b = marks(); assert(a and b and a.anim:IsPlaying() and b.anim:IsPlaying())
     -- So has the bar, left of the place; it goes on when the bar was hidden with the whole interface
     local bar, light; for _, one in ipairs(UIParent.kids) do if one ~= MurgoldWindow and one.shown and C.find("Stop", 1, one) then bar = one end end; for _, dot in ipairs(bar.kids) do for _, kid in ipairs(dot.kids or {}) do if kid.anim then assert(not light); light = kid end end end
     local b = C.box(light); same(b[3], 16); assert(b[1] >= C.box(bar)[1] + 4 and b[1] + b[3] + 4 <= left("Tanaris", bar), "clear of the edge and of the place"); same(light.anim.looping, "BOUNCE"); assert(light.anim:IsPlaying() and not light.mouse)

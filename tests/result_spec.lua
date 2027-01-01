@@ -110,7 +110,8 @@ farm(5000, 60); C.wait(1); C.press("Voir le farm"); assert(not up()); assert(Mur
 C.escape(); farm(5000, 60); ns.State.big, ns.State.ask = true, true; C.wait(1); C.press("Voir le farm"); assert(not ns.State.big and not ns.State.ask); assert(has("Or au cours du farm"))
 
 -- The window is open. On this farm: no panel. Elsewhere its page stays, and the panel comes when it is closed
-farm(5000, 60); same(ns.State.page, "all"); C.wait(3); C.escape(); C.wait(3); assert(not up(), "seen in the window")
+rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(60); ns.State.farm(run); C.wait(3); rec(); same(ns.State.run, run); C.wait(3); C.escape(); C.wait(3); assert(not up(), "seen in the window")
+ns.open("all"); farm(5000, 60); assert(ns.State.run == run and not up(), "the page stays on the farm of before"); C.wait(3); C.escape(); C.wait(3); assert(up()); C.wait(1); C.press("Fermer"); C.wait(1)
 ns.open("ses"); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(3); ns.State.set("page", "ses"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3)
 same(ns.State.page, "ses"); assert(not up()); C.escape(); C.wait(1); assert(up(), "after the window"); ns.open("ses"); C.wait(1); assert(not up()); C.escape(); C.wait(3); assert(not up())
 

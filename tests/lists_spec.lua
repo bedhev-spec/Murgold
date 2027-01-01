@@ -65,8 +65,8 @@ do
     C.wait(1); C.press("›"); same(State.at, 3); C.press(MONTH); assert(has("1 sur 1") and has("Récent")); C.wait(1); C.press("Récent"); C.wait(1)
     State.farm(many[20]); assert(names():find("Old20") and not has("1 sur 1")); same(on(), 1); assert(State.closed("recent"), "only its own")
     State.search("all", "alpha"); same(names(), "Alpha Alpha"); State.farm(many[1]); same(State.find.all, "alpha"); same(on(), 1); State.farm(many[20]); same(State.find.all, nil); same(field():GetText(), ""); assert(names():find("Old20")); same(on(), 1)
-    -- A farm that starts: its section opens, on the first page, the search is over
-    C.wait(1); State.search("all", "old"); State.fold("hour"); assert(State.closed("hour")); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(2); C.wait(2); same(State.at, 1); same(State.find.all, nil); same(on(), 1); assert(has("Dernière heure") and State.run == ns.Recorder.current())
+    -- A farm that starts: the search, the closed section and the chosen farm stay. Chosen, its section opens and the search is over
+    C.wait(1); State.search("all", "old"); State.fold("hour"); assert(State.closed("hour")); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(2); C.wait(2); same(State.find.all, "old"); assert(State.closed("hour") and State.run == many[20]); State.farm((ns.Recorder.current())); same(State.at, 1); same(State.find.all, nil); same(on(), 1); assert(has("Dernière heure") and State.run == ns.Recorder.current())
     -- Its own section closed by the player while it goes on: it stays closed at the next loot
     C.wait(1); C.press("Dernière heure"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(2); C.wait(2); same(on(), 0); assert(State.closed("hour")); C.wait(1); C.press("Dernière heure"); same(on(), 1); C.press("Stop farm"); assert(not ns.Recorder.current())
     -- A delete goes on with the newest farm that the search finds, or with the newest one
@@ -77,16 +77,16 @@ end
 -- Double clicks: the order of a column stays when the list is arranged, and what comes under the button of a question is not chosen
 open(runs()); C.press("Tous les farms"); C.press(HV); C.press("Par lieu"); C.press("Par lieu"); same(State.sort, "gold"); C.wait(1); C.press("Par lieu"); same(State.sort, "date")
 C.wait(1); C.press("Par date"); C.wait(1); State.farm(MurgoldDB.runs[1]); State.set("ask", true); C.press("Supprimer"); do local chosen, x, y = State.run, C.find("Gamma"); C.click(x, y); same(State.run, chosen, "too soon"); C.wait(1); C.click(x, y); same(State.run.place, "Gamma") end
--- A farm without loot that enters a dungeon: the list goes to all farms, and has it whatever was searched or closed there
+-- A farm without loot that enters a dungeon: the page and the chosen farm stay, whatever was searched or closed elsewhere
 for _, hide in ipairs({ function() State.search("all", "gamma") end, function() State.fold("hour") end }) do
-    T.world.kind, T.world.zone = "none", "Tanaris"; open(runs()); C.press("Tous les farms"); hide(); C.press("Monde ouvert"); SlashCmdList.MURGOLD("rec"); C.wait(3); local live = ns.Recorder.current(); same(State.page, "world"); same(on(), 1)
-    T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "all"); same(State.run, live); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+    T.world.kind, T.world.zone = "none", "Tanaris"; open(runs()); C.press("Tous les farms"); hide(); C.press("Monde ouvert"); SlashCmdList.MURGOLD("rec"); C.wait(3); local live, chosen = ns.Recorder.current(), State.run; same(State.page, "world"); same(on(), 1); assert(chosen ~= live)
+    T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "world"); same(State.run, chosen); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 end
 
 -- A farm that starts or stops outside the window, then a click before the next drawing: the click counts
 for _, page in ipairs({ { "Sessions", "ses" }, { "Mon or", "gold" }, { "Ennemis", "mobs" }, { "Donjons", "places" } }) do open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press(page[1]); C.wait(3); same(State.page, page[2]); SlashCmdList.MURGOLD("rec") end
 open(runs()); C.press("Tous les farms"); C.wait(2); SlashCmdList.MURGOLD("rec"); C.press("Gamma"); C.wait(3); same(State.run.place, "Gamma"); same(on(), 1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); State.farm(ns.Recorder.current()); C.wait(3); SlashCmdList.MURGOLD("rec"); C.press("Butin"); C.wait(3); same(State.tab, "loot")
--- The same for a section, a session, a column of the enemies, all characters and the result panel; a graph of the farm before does not become one of the new farm
+-- The same for a section, a session, a column of the enemies, all characters and the result panel; a graph is the one of the chosen farm
 do
     local function begin(page) open(runs()); C.press(page); C.wait(2); SlashCmdList.MURGOLD("rec") end
     begin("Tous les farms"); fold("Dernière heure"); C.wait(3); assert(State.closed("hour"), "folded"); SlashCmdList.MURGOLD("rec")
@@ -95,7 +95,7 @@ do
     begin("Tous les farms"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); State.order("sort", "gold", false); C.wait(3); SlashCmdList.MURGOLD("rec"); State.order("sort", "gold", true); C.wait(3); same(State.back.sort, true); SlashCmdList.MURGOLD("rec"); State.order("sort", "date", false); C.wait(3)
     -- the period of "Mon or", the graph of the dungeons, the search
     begin("Mon or"); C.press("30 jours"); C.press("7 jours"); same(MurgoldDB.period, "week"); same(State.menu, false); same(State.page, "gold"); C.wait(3); same(State.page, "gold"); SlashCmdList.MURGOLD("rec"); MurgoldDB.period = nil
-    open(runs()); C.press("Mon or"); C.press("30 jours"); same(State.menu, true); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "all", "a farm starts"); same(State.menu, false); C.press("Mon or"); same(State.menu, false); SlashCmdList.MURGOLD("rec")
+    open(runs()); C.press("Mon or"); C.press("30 jours"); same(State.menu, true); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.page, "gold", "a farm starts"); same(State.menu, true); C.press("Mon or"); same(State.menu, false); SlashCmdList.MURGOLD("rec")
     begin("Donjons"); State.showGraph(false); C.wait(3); same(State.page, "places"); same(MurgoldDB.noGraph, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.showGraph(true)
     begin("Donjons"); C.press("Farm par farm"); C.wait(3); same(State.page, "places"); same(MurgoldDB.byFarm, true); SlashCmdList.MURGOLD("rec"); MurgoldDB.byFarm = nil
     begin("Réglages"); C.press("Forever"); C.wait(3); same(State.page, "opts"); same(MurgoldDB.theme, "forever"); SlashCmdList.MURGOLD("rec"); MurgoldDB.theme = nil
@@ -106,13 +106,13 @@ do
     begin("Ennemis"); State.order("mobSort", "name", false); C.wait(3); same(State.page, "mobs"); same(State.mobSort, "name"); SlashCmdList.MURGOLD("rec"); State.order("mobSort", "gold", false)
     begin("Sessions"); MurgoldDB.sessions[1] = { rules = 1, guid = "Player-2", who = "Thrall", start = T.start - 100, stop = T.start, from = 0, to = 0, gold = {}, days = {} }; State.everyone(true); C.wait(3); same(State.page, "ses"); same(State.all, true); SlashCmdList.MURGOLD("rec"); C.wait(1); State.everyone(false)
     begin("Tous les farms"); State.farm(MurgoldDB.runs[1]); C.wait(3); same(State.run, MurgoldDB.runs[1]); same(on(), 1); SlashCmdList.MURGOLD("rec")
-    begin("Tous les farms"); State.grow("gold"); same(State.big, false); same(State.run, ns.Recorder.current()); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3)
+    begin("Tous les farms"); local chosen = State.run; State.grow("gold"); same(State.big, true); same(State.run, chosen); assert(chosen ~= ns.Recorder.current()); C.wait(1); State.grow(); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3)
 end
 -- The second click of a double click on "Annuler" chooses no line under it
 open(runs()); C.press("Tous les farms"); State.farm(MurgoldDB.runs[1]); C.wait(1); State.set("ask", true); do local x, y = C.find("Annuler"); C.click(x, y); same(State.ask, false); C.click(x, y); same(State.run, MurgoldDB.runs[1]) end C.wait(1)
 State.set("ask", true); State.set("ask", false); State.fold("hour"); assert(not State.closed("hour"), "nor folds a section"); C.wait(1); State.fold("hour"); assert(State.closed("hour")); C.wait(1); State.fold("hour"); C.wait(1)
--- A farm dropped without loot: the section of the one that is shown then opens
-open(runs()); C.press("Tous les farms"); fold("Récent"); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(State.closed("recent")); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.run.place, "Delta"); same(on(), 1)
+-- A farm dropped without loot: a closed section stays closed
+open(runs()); C.press("Tous les farms"); fold("Récent"); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(State.closed("recent")); SlashCmdList.MURGOLD("rec"); C.wait(3); same(State.run.place, "Delta"); assert(State.closed("recent")); same(on(), 0)
 -- Closed and opened again after a search: on the page of the chosen one, for farms, sessions and dungeons
 do
     local many = {}; for i = 1, 25 do many[i] = farm(i, "F" .. i, "dungeon", 300 + i, 3600) end; open(many); for _, one in ipairs({ { "Tous les farms", "all", "f20" }, { "Donjons", "places", "f20" }, { "Sessions", "ses", "28/08" } }) do

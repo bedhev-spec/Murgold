@@ -168,7 +168,7 @@ do
 end
 
 -- A farm in progress: its route grows on the screen, and its time too
-world.at = { .20, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Butin"); assert(has("Ici"), "in progress"); same(lines(), 0)
+world.at = { .20, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); C.press("Butin"); assert(has("Ici"), "in progress"); same(lines(), 0)
 world.at = { .22, .20 }; C.wait(3); world.at = { .24, .20 }; C.wait(3); C.wait(10); same(lines(), 2)
 local write, written = ns.Canvas.line, 0; ns.Canvas.line = function(...) written = written + 1; return write(...) end
 world.at = { .22, .20 }; C.wait(3); C.wait(10); same(written, 0, "back on the same way: no line is written again"); same(lines(), 2); world.at = { .22, .22 }; C.wait(3); C.wait(10); assert(written > 0); same(lines(), 3); ns.Canvas.line = write
@@ -182,7 +182,7 @@ same(#MurgoldDB.runs, 5); same(#mine.path[1], 0); assert(mine.path[1].points:fin
 do
     local function view() return table.concat(map().view, " ") end
     local function to(x, y) world.at = { x, y }; C.wait(3); C.wait(10) end
-    world.map, world.at = nil, { .30, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Butin"); assert(has("Ici")); local first = view(); near(map().view[3], 1 / 3)
+    world.map, world.at = nil, { .30, .20 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); C.press("Butin"); assert(has("Ici")); local first = view(); near(map().view[3], 1 / 3)
     local real, painted = ns.MapArt.paint, 0; ns.MapArt.paint = function(...) painted = painted + 1; return real(...) end
     to(.30, .24); to(.34, .24); to(.38, .24); same(lines(), 3); same(view(), first, "still inside"); same(painted, 0, "a new line does not draw the picture again")
     local moves = 0
@@ -202,7 +202,7 @@ end
 do
     local function view() return table.concat(map().view, " ") end
     local function to(x, y) world.at = { x, y }; C.wait(3); C.wait(10) end
-    local function start(x, y) world.map, world.at = 1446, { x, y }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Butin"); near(map().view[3], 1 / 3, "a new view") end
+    local function start(x, y) world.map, world.at = 1446, { x, y }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); C.press("Butin"); near(map().view[3], 1 / 3, "a new view") end
     local function walk(...) for _, at in ipairs({ ... }) do to(at[1], at[2]) end end
     local function stop() world.map, world.at = nil, nil; SlashCmdList.MURGOLD("rec"); C.wait(10) end
     -- Nearly as tall as the zone: its view is as high as the zone, and stays
@@ -254,7 +254,7 @@ do
     end
     -- In the game: the farm goes in and comes out
     local inside, real = false, IsInInstance; IsInInstance = function() return inside end
-    world.map, world.at = 1446, { .30, .30 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); local mine = ns.Recorder.current(); C.press("Butin"); assert(has("Ici"))
+    world.map, world.at = 1446, { .30, .30 }; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); local mine = ns.Recorder.current(); ns.State.set("run", mine); C.press("Butin"); assert(has("Ici"))
     ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 500); inside = true; C.wait(9); C.wait(10); assert(map() and has("Sortie") and not has("Ici"), "the map of the zone it left")
     ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 7000); C.wait(10); same(#ns.Finds.places(mine, 1446), 1); same(select(2, ns.Finds.places(mine, 1446)), 500, "not the gold of the dungeon")
     inside = false; world.at = { .30, .31 }; C.wait(4); C.wait(10); assert(has("Ici")); ns.Run.add(mine, select(2, ns.Recorder.current()), ns.Run.source(mine, 8127), 0, 30); same(select(2, ns.Finds.places(mine, 1446)), 530)

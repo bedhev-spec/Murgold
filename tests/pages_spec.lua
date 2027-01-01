@@ -42,7 +42,7 @@ bin(); press("Supprimer"); assert(has("1 sur 2")); same(listed(), "F9 F8 F7 F6 F
 C.wait(1); press("F4"); bin(); assert(has("Supprimer le farm « F4 » du .* %?")); toggle(); assert(has("Supprimer le farm « F4 » du .* %?")); press("Supprimer"); same(#MurgoldDB.runs, 7); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "F4") end
 -- It is then followed; in the list it is in progress. Without loot it leaves nothing on the screen.
 assert(has("En cours") and has("En cours · .*") and has("Prix HV du moment, .*")); toggle(); assert(not has("En cours · .*") and has("Prix HV du %d.*") and not has("Rien pour l'instant")); same(#MurgoldDB.runs, 7)
-press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); toggle(); same(listed():match("^%S+"), "Tanaris", "by date again, the new farm first"); assert(has("Meilleures trouvailles"), "on its first page"); toggle()
+press("Monde ouvert"); C.press("Or %(HV%)"); press("Butin"); local order, chosen = ns.State.sort, ns.State.run; toggle(); same(ns.State.sort, order, "the order stays"); assert(order ~= "date"); same(ns.State.run, chosen); assert(not has("Meilleures trouvailles"), "on its tab"); toggle(); same(ns.State.run, chosen); ns.State.set("tab", "sum"); ns.State.set("sort", "date")
 -- Started and still going while the window was closed: the page stays
 press("Monde ouvert", "F8"); C.escape(); toggle(); ns.open(); assert(C.find("F8", 2)); toggle()
 
