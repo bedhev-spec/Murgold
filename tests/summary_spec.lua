@@ -108,6 +108,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
         local b = w.kind == "Texture" and w.shown and C.box(w)
         if b and b[2] >= low and b[2] < low + 30 then top = math.min(top, b[2]); if b[1] > when[1] then picture = math.min(picture, b[1]) end end
     end
+    local note = C.box(select(3, C.find("Seul .*"))); assert(note[2] - low >= 2 and top - note[2] - note[4] >= 4, theme .. " around the gray line")
     assert(low > 0 and top - low >= 6, theme .. " under the band: " .. top - low); assert(picture - when[1] - when[3] >= 5, theme .. " before the picture: " .. picture - when[1] - when[3])
 end
 C.letters = nil
