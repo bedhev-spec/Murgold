@@ -161,7 +161,7 @@ local function drawLeft(c, x)
     local words = minutes and L("next in ~%1 min", minutes) or P(left, "1 left this hour", "%1 left this hour")
     local tint = guess and "few" or minutes and "none" or left < 3 and "few" or "enough"
     c:text("·", x, dot, 17, "caption")
-    if why then c:area(x + 10, middle - 12, 26 + c:unsure(words, x + 14, middle, 14, tint):GetStringWidth(), 24, nil, why) else c:text(words, x + 14, middle, 14, tint) end
+    if why then c:area(x + 10, middle - 12, 26 + c:unsure(words, x + 14, middle, 14, tint):GetStringWidth(), 24, nil, why).wash:Hide() else c:text(words, x + 14, middle, 14, tint) end
     return true
 end
 

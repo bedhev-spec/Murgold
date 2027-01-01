@@ -235,7 +235,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     for count, words in pairs({ [1] = "4", [5] = "dans ~12 min" }) do
         T.entered(count, nil, true); over(); local _, y, w = C.find(words, 1, tip); same(table.concat(w.tint, " ", 1, 3), doubt)
         local sign, signs = nil, 0; C.each(function(one) if one.kind == "Texture" and one:IsVisible() and one.coord and one.coord[3] == .5 then sign, signs = C.box(one), signs + 1 end end, tip); same(signs, 1); local b, whole = C.box(w), C.box(tip)
-        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
+        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 + ns.Skin.art.sign - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
         local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find(count == 1 and "WoW ne donne pas ce nombre.*" or ".*a manqué des donjons.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
     end
     T.entered(1); over(); assert(not has("WoW ne donne pas .*", tip)); C.move(1, 1)
