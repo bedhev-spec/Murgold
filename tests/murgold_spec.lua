@@ -551,6 +551,8 @@ for _, shut in ipairs({ false, true }) do
     rec()
 end
 rec(); open({ { coin = "5 Cuivre", from = { corpse(915, 1), 5 } } }); close(); rec(); now = now + 10; rec(); coin("Vous ramassez 5 Cuivre"); same(goldOf("other"), 5, "the window was closed long before"); rec()
+-- Nor what comes out of a container that is open while one farm ends and the next begins
+rec(); slots = { { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); now = now + 1; SlashCmdList.MURGOLD("rec"); got(4306, 2); close(); now = now + 10; same(ns.Run.totals(active()).vendor, 0, "a container between two farms"); rec()
 -- A container that was open at Start is no loot of the farm, whatever comes out of it. A corpse that nobody counted yet is
 slots = { { coin = "5 Cuivre", from = {} }, { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); coin("Vous ramassez 5 Cuivre"); got(4306, 2); close(); same(ns.Run.totals(active()).vendor, 0, "a container"); rec()
 h = corpse(914, 1); open({ { coin = "5 Cuivre", from = { h, 5 } } }); rec(); same(goldOf(914), 5, "a corpse, open at Start"); coin("Vous ramassez 5 Cuivre"); close(); same(ns.Run.totals(active()).vendor, 5); rec()
