@@ -264,11 +264,7 @@ local function advice(item, count, sold)
     return text .. (own > 0 and " · " .. L("vendor %1", money(own)) or "")
 end
 
--- A click moves the item to its new place in the list: the second click of a double click must not change the one that came under the mouse.
-local clicked, at = nil, 0
 local function swap(run, item)
-    if item ~= clicked and GetTime() - at < .5 then return end
-    clicked, at = item, GetTime()
     Run.swap(run, item)
     State.changed()
 end
