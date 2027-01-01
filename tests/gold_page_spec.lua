@@ -31,7 +31,7 @@ end
 local LINE = { "Or au départ", "Gagné", "Dépensé", "Résultat", "Or maintenant" }
 local function line() local list = {}; for i, name in ipairs(LINE) do list[i] = under(name) end; return table.concat(list, " | ") end
 local function twice(text) local _, _, title = C.find("Meilleurs farms"); return C.find(text, 2, title.parent) end
-local errors = 0; function CallErrorHandler(e) errors = errors + 1; print(e) end
+local errors, strict = 0, CallErrorHandler; function CallErrorHandler(e) errors = errors + 1; strict(e) end
 now = time()
 local function run(id, place, kind, days, seconds, gold, more)
     more = more or {}; more.ev, more.start, more.stop = { 60, 1, 0, gold }, now - days * DAY, now - days * DAY + seconds; return farm(id, place, kind, 0, seconds, more)
@@ -118,11 +118,11 @@ do
     start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*") and not has("Seuls les farms.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
     local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
     C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
-    MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
+    MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; C.expects = true; ns.Window.draw(); C.expects = nil; assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 
 -- An error on the page before its list was ever drawn: the list opens and its choice counts
-start({}); ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0
+start({}); C.expects = true; ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0; C.expects = nil
 
 -- A small result: the amounts it comes from show their copper. The gold of now is that of now, whatever the period
 do
