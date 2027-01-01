@@ -122,11 +122,8 @@ local function buildLog(parent)
     log:SetAllPoints(parent)
     local last, at -- at: how far the last one is from the left
     local function add(text, size, tint, x, gap)
-        local one = Skin.label(log, size, tint)
+        local one = Skin.words(log, size, tint, WIDTH - x - 9)
         one:SetPoint("TOPLEFT", last, "BOTTOMLEFT", x - at, -gap)
-        one:SetWidth(WIDTH - x - 9)
-        one:SetJustifyH("LEFT")
-        one:SetWordWrap(true)
         one:SetText(text)
         one.gap, last, at = gap, one, x
         texts[#texts + 1] = one

@@ -82,6 +82,15 @@ local function label(font, parent, size, name)
     return text
 end
 function Skin.label(...) return label("GameFontNormal", ...) end
+-- One that goes on over several lines, from the left. width: where a line ends. spacing: more room between the lines, or nil.
+function Skin.words(parent, size, name, width, spacing)
+    local text = Skin.label(parent, size, name)
+    text:SetWidth(width)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(true)
+    if spacing then text:SetSpacing(spacing) end
+    return text
+end
 -- An amount or a time alone: the font the game keeps for numbers.
 function Skin.number(...) return label(NUMBER, ...) end
 
@@ -98,6 +107,14 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
     texture:SetTexCoord(x, x + .25, upsideDown and y + .25 or y, upsideDown and y or y + .25)
     texture:SetVertexColor(unpack(color[tint]))
+end
+
+-- One of them as a new picture of this size. The caller places it.
+function Skin.icon(frame, name, size, tint)
+    local icon = frame:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    Skin.glyph(icon, name, tint)
+    return icon
 end
 
 -- A ring, 16 px, with a dot in the middle of the frame. Returns the ring.

@@ -54,11 +54,7 @@ end
 Prompt.EDGE, Prompt.ROWS, Prompt.SIGN, Prompt.GAP = 18, 70, 28, 20 -- its margin, where the first row stands, from a sign to its text, and up to the bar it is about
 -- The text of a row. above: the row before it. The caller puts the sign, 16 px wide, at its left.
 function Prompt.row(panel, width, above)
-    local text = Skin.label(panel, 14, "ask")
-    text:SetWidth(width - 2 * Prompt.EDGE - Prompt.SIGN)
-    text:SetJustifyH("LEFT")
-    text:SetWordWrap(true)
-    text:SetSpacing(3)
+    local text = Skin.words(panel, 14, "ask", width - 2 * Prompt.EDGE - Prompt.SIGN, 3)
     if above then text:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -10) else text:SetPoint("TOPLEFT", Prompt.EDGE + Prompt.SIGN, -Prompt.ROWS) end
     return text
 end

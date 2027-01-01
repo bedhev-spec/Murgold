@@ -143,11 +143,8 @@ end
 function Controls.square(parent, glyph, tint, click)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(27, 27)
-    local icon = b:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(15, 15)
-    icon:SetPoint("CENTER")
-    b.icon = icon
-    Skin.glyph(icon, glyph, tint)
+    b.icon = Skin.icon(b, glyph, 15, tint)
+    b.icon:SetPoint("CENTER")
     look(b, "square", glyph)
     Controls.click(b, click)
     return b
