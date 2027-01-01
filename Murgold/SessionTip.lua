@@ -75,7 +75,7 @@ function SessionTip.new(bar)
             band:SetPoint("BOTTOMRIGHT", -1, 1)
             canvas:rect(1, y, wide - 2, 1, "frame", 1)
             y = y + 8
-            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "tip")
+            row(Text.farms(farms), "~" .. Prices.money(worth), nil, "tip")
             row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "tip")
             y = y + 4
         end

@@ -88,19 +88,19 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
     local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
     local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); sold.clock = { 0, sold.stop - 600 }; MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
-    assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
+    assert(overGold():find(" | 2 farms = ~4g 90s | Dernier farm = ~1g 90s$"), told())
     local ground, inside, panel = band(), {}, C.box(mini().tip); same(ground[1] - panel[1], 1, "up to the line around the panel"); same(panel[1] + panel[3] - ground[1] - ground[3], 1)
     same(#topped(), 1); local b = C.box(topped()[1]); same(("%d %d %d %d"):format(b[1] - ground[1], b[2] - ground[2], b[3] - ground[3], b[4]), "0 0 0 1", "on its top edge")
     local farms, round = ns.Skin.color.farms, 0; for _, w in ipairs(mini().tip.kids) do -- over the stone of Forever, under the round line of Murgold
         if w.kind == "Texture" and w.color and w.color[1] == farms[1] and w.color[2] == farms[2] then same(w.layer .. w.sub, "BACKGROUND2") elseif tostring(w.file):find("LedgerFlatEdge") then round = round + 1; same(w.layer .. w.sub, "BACKGROUND3") end
     end; same(round, ns.Skin.theme == "forever" and 0 or 1)
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
-    same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 1, "down to the foot")
+    same(table.concat(inside, "|"), "2 farms|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 1, "down to the foot")
     -- It is solid, and its words are lighter than the ones above
-    for _, one in ipairs({ { "2 farms, estimation", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
+    for _, one in ipairs({ { "2 farms", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
     -- A thin line between the title and the rows, as wide as they are
     do
         local color, found = ns.Skin.color.line, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.h == 1 and w.color and w.color[1] == color[1] and w.color[2] == color[2] then assert(not found); found = C.box(w) end end
