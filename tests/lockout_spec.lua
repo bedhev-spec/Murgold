@@ -19,7 +19,7 @@ local function fresh(save) world.kind, world.me, world.corpse, MurgoldDB = "none
 -- A creature of a copy, and the player who loots its corpse.
 local function creature(copy, id, kind) return ("%s-0-5012-%d-%d-7272-00004C7A1B"):format(kind or "Creature", id or 209, copy) end
 local function open(guid, event) world.corpse = guid; C.fire(event or "LOOT_READY", true, false); world.corpse = nil end
-local function loot(...) open(creature(...)); C.wait(3) end
+local function loot(...) C.wait(3); open(creature(...)) end -- after the look of every 3 s, so that it hides nothing
 -- One whole visit: this many minutes inside, then the reset.
 local function visit(minutes, id) into(id); C.wait((minutes or 1) * MIN); out(); reset() end
 local function lines() local n = 0; for _, text in ipairs(chat) do if text:find("prochain donjon") then n = n + 1 end end return n, chat[#chat] end
