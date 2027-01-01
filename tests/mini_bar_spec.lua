@@ -19,6 +19,9 @@ local function told()
     return table.concat(list, " | ")
 end
 local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.move(b[1] + b[3] / 2, b[2] + b[4] / 2), mini()); return told() end
+local function band() -- behind the farms in the tooltip: its box, or nothing
+    local color, found = ns.Skin.color.band, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == color[4] then assert(not found); found = C.box(w) end end; return found
+end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
 local function last(seconds) C.wait(ns.Purse.current().start + seconds - time()) end
@@ -64,7 +67,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The tooltip: this session and nothing else
     local OLD = T.farm(1, "Tanaris", "world", 5, 1800); MurgoldDB.runs = { OLD }; ns.Run.changed(OLD)
-    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil)
+    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil)
     -- As wide as the bar and just below it; above when there is no room; its last text wraps inside
     local bar, tip = C.box(mini()), C.box(mini().tip); same(tip[1], bar[1]); same(tip[3], bar[3]); same(tip[2], bar[2] + bar[4] + 4)
     MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 5 }; local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "BOTTOM", x = 0, y = 5 } }; overGold(); bar, tip = C.box(mini()), C.box(mini().tip); same(tip[2] + tip[4], bar[2] - 4, "above"); slot().points, MurgoldDB.bar = kept, nil
@@ -82,7 +85,14 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
     local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
+    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
+    assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
+    local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
+    for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
+    same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); C.move(1, 1)
+    table.remove(MurgoldDB.runs); ns.Run.changed(sold)
     -- A farm without loot has no result
     rec(); assert(not shown()); C.press("Stop"); C.wait(1); assert(shown())
     -- The result waits for the window to close, the small bar does not

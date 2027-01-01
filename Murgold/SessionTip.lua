@@ -1,6 +1,6 @@
 -- What the small bar tells under the mouse: the session in numbers. Not the tooltip of the game, that chooses its own width: this one is as wide as the bar.
 local _, ns = ...
-local plain, Skin, Purse, Sessions, Text, Prices, L = ns.Read.plain, ns.Skin, ns.Purse, ns.Sessions, ns.Text, ns.Prices, ns.L
+local plain, Skin, Purse, Run, Sessions, Sources, Text, Prices, L = ns.Read.plain, ns.Skin, ns.Purse, ns.Run, ns.Sessions, ns.Sources, ns.Text, ns.Prices, ns.L
 local SessionTip = {}
 ns.SessionTip = SessionTip
 
@@ -14,6 +14,7 @@ function SessionTip.new(bar)
     Skin.panel(tip, "tip")
     tip:Hide()
     local title, foot, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}
+    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "band") -- behind the farms
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
     foot:SetJustifyH("LEFT")
@@ -48,10 +49,15 @@ function SessionTip.new(bar)
         row(L("Spent"), Prices.money(down))
         row(L("Result"), Prices.signed(up - down), SessionTip.tint(up - down))
         row(L("Per hour"), hourly and Prices.money(hourly) or "—")
-        local farms, worth = Sessions.farming()
+        local farms, worth, _, latest = Sessions.farming()
+        band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above
-            y = y + 6
+            y = y + 11
+            band:SetPoint("TOPLEFT", 2, 6 - y)
+            band:SetPoint("BOTTOMRIGHT", tip, "TOPRIGHT", -2, -y - 2 * LINE - 2)
             row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth))
+            row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]))
+            y = y + 4
         end
         for index = used + 1, #rows do
             rows[index][1]:Hide()
