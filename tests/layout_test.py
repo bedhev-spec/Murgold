@@ -71,8 +71,8 @@ for name in order:
     source = re.sub(r'--[^\n]*', '', (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
     for call in CALLED.finditer(source):
         given = last(source, call.end())
-        assert given == 'nil' or given.startswith('ns.guard('), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
-    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|RegisterFrameEventAndCallback|ContinueOnAddOnLoaded|ChatFrame_AddMessageEventFilter|AddTooltipPostCall|NewTimer)\b|function SlashCmdList|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
+        assert given == 'nil' or given.startswith('ns.guard(') and given.endswith(')'), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
+    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|RegisterFrameEventAndCallback|RegisterEventCallback|RegisterUnitEventCallback|ContinueOnAddOnLoaded|ChatFrame_AddMessageEventFilter|AddTooltipPostCall|NewTimer)\b|function SlashCmdList|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
     assert all(given.startswith('ns.guard(') for given in re.split(r'\bSlashCmdList\b[^=~\n]*=(?!=)\s*', source)[1:]), f'{name}.lua has a command without ns.guard'
     assert name == 'Guard' or not re.search(r'\b(?:xpcall|CallErrorHandler|geterrorhandler)\b', code[name]), f'{name}.lua tells the game of an error itself: use ns.try'
 
