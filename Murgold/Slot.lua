@@ -6,7 +6,7 @@ ns.Slot = Slot
 
 Slot.WIDTH, Slot.HEIGHT = ns.Prompt.WIDTH, 42 -- of the farm bar: the places saved before 1.2 are for this size
 local PLACE = { "TOP", "TOP", 0, -14 }
-local slot, room
+local slot, room, tall
 local kept -- in the middle of the screen: { the place it had then, x, y }
 
 local function get()
@@ -72,9 +72,9 @@ function Slot.home(stay)
     slot:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     return true
 end
--- How wide what stands in it is: a narrow one may go up to the right edge of the screen.
-function Slot.room(width)
-    if room == width then return end
-    room = width
-    get():SetClampRectInsets(0, width - Slot.WIDTH, 0, 0)
+-- How wide what stands in it is: a narrow one may go up to the right edge of the screen. high: of one that is higher than the bar, so that it stops with it at the lower edge.
+function Slot.room(width, high)
+    if room == width and tall == high then return end
+    room, tall = width, high
+    get():SetClampRectInsets(0, width - Slot.WIDTH, 0, high and Slot.HEIGHT - high or 0)
 end

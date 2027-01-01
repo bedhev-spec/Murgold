@@ -75,6 +75,11 @@ do
     farm(5000, 60); C.wait(1); drag(90, -60); MurgoldResult.scripts.OnDragStop(MurgoldResult); at(90, 60); C.press("Voir le farm"); assert(not up() and ns.State.run == MurgoldDB.runs[#MurgoldDB.runs]); C.escape()
     -- Stopped before the farm bar was there: all of it stays on the screen, not only the width of the small bar
     C.wait(2); assert(slot().clamp[2] < 0); ns.Recorder.start(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); C.wait(.1); assert(up()); same(slot().clamp[2], 0)
+    -- Down to the lower edge with its whole height, also after a drawing that changes it; the small bar and the farm bar take that back
+    local function high() return 42 - C.box(MurgoldResult)[4] end
+    local place, was = slot(), high(); assert(was < -150); same(place.clamp[4], was); run.repair = 229; ns.Run.changed(run); C.wait(1); assert(up() and high() < was, "a line more"); same(place.clamp[4], high()); same(place.clamp[2], 0)
+    C.press("Fermer"); C.wait(1); assert(mini()); same(place.clamp[4], 0); assert(place.clamp[2] < 0)
+    farm(5000, 60); same(place.clamp[4], high()); rec(); C.wait(1); assert(not up() and has("Stop")); same(place.clamp[4], 0); same(place.clamp[2], 0); SlashCmdList.MURGOLD("rec"); C.wait(1)
 end
 
 -- Items the game had not loaded: said, then the panel follows their price

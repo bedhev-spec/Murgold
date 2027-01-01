@@ -68,7 +68,9 @@ local function draw(c)
     local ok, mine = pcall(ns.Gathered.split, run) -- nor an error here
     if ok and next(mine.items) then line(L("Gathering and chests"), mine[kind]) end
     if run.repair > 0 then line(L("Repairs, not deducted"), run.repair) end
-    panel:SetHeight(EDGE + y + 16 + 32 + LOW)
+    local high = EDGE + y + 16 + 32 + LOW
+    panel:SetHeight(high)
+    ns.Slot.room(Prompt.WIDTH, high) -- at each drawing: a price that comes late may change it
 end
 
 local function build()
@@ -91,7 +93,6 @@ local function show()
     run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
     ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
-    ns.Slot.room(Prompt.WIDTH) -- without that bar it is still the one of the small bar
     ns.Slot.hold(panel, "TOPLEFT")
     panel.canvas:draw(draw)
     panel:Show()
