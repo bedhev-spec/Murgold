@@ -55,17 +55,17 @@ local function glide(width, least)
     if from == width then return size(width) end
     if bar.goal == width then return end -- on its way
     bar.goal = width
-    Slot.room(math.max(from, width))
     bar:SetScript("OnUpdate", ns.guard(function(_, seconds)
+        if width < from and over() then -- the mouse came meanwhile: before the next step
+            bar.wide = bar.now
+            return size(bar.now)
+        end
         passed = passed + seconds
         local part = math.min(passed / GLIDE, 1)
         bar.now = math.floor(from + (width - from) * part * (2 - part) + .5)
         if part == 1 then return size(width) end
-        if width < from and over() then -- the mouse came meanwhile
-            bar.wide = bar.now
-            return size(bar.now)
-        end
         bar:SetWidth(bar.now)
+        Slot.room(bar.now)
     end))
 end
 -- As wide as both its lines need, or as a panel below it. Not narrower again in the same farm and view, so that Stop rarely moves, and never under the mouse: a second click on the button of the graph would stop the farm.
@@ -202,6 +202,7 @@ function Bar.refresh()
     if not run then
         if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
         if not bar or not Skin.here(bar) then return end
+        bar:SetScript("OnUpdate", nil) -- its end would take the room of the next one
         Skin.leave(bar)
         return Slot.next()
     end
