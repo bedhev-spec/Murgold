@@ -41,10 +41,7 @@ function Welcome.build(win)
     made.told = Skin.label(made, 14, "ask")
     made.told:SetPoint("LEFT", made.name, "RIGHT", 4, 0)
     made.told:SetText(L("has been selected for AH prices."))
-    made.words = Skin.label(made, 14, "ask")
-    made.words:SetWidth(WIDE)
-    made.words:SetJustifyH("LEFT")
-    made.words:SetWordWrap(true)
+    made.words = Skin.words(made, 14, "ask", WIDE)
     Prompt.brand(made, WIDTH, EDGE, L("Thanks for using Murgold"))
     panel = made
 end

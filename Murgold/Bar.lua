@@ -104,12 +104,8 @@ local function build()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
         if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
     end) }, EDGE, { (WIDE - 8) / 2, (WIDE - 8) / 2, 32 })
-    offer.text = Skin.label(offer, 14, "ask")
+    offer.text = Skin.words(offer, 14, "ask", WIDE, 3)
     offer.text:SetPoint("TOPLEFT", EDGE, -(2 + HEAD.height + 14))
-    offer.text:SetWidth(WIDE)
-    offer.text:SetJustifyH("LEFT")
-    offer.text:SetWordWrap(true)
-    offer.text:SetSpacing(3)
     offer:Hide() -- until it has a place
 
     -- Last: an error here must not keep the parts above away. Without the switch the bar is about the farm.
