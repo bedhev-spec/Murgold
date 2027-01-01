@@ -138,7 +138,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -486,7 +486,7 @@ end
 -- Minimap button: opens, follows the mouse only while dragged, keeps its place
 local function find(key, value) for _, f in ipairs(frames) do if f[key] == value then return f end end end
 load_(false)
-local mini, opened = find("name", "MurgoldMinimapButton"), 0
+local mini, opened = find("name", "MurgoldMinimapButton"), 0; function GetCursorPosition() return 0, 0 end
 ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
 -- Shift+click starts a farm and stops it, as the macro does, and opens nothing; a plain click only opens
@@ -508,7 +508,8 @@ local page, go = pages[#pages], find("text", "Ouvrir les réglages"); page.page.
 same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function(page_) opened = opened + 1; same(page_, "opts") end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
-press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
+press("closes", true); local under, hit = CreateFrame("Button"), 0; ns.Controls.click(under, function() hit = hit + 1 end); under.scripts.OnClick(); same(hit, 0, "the second click, on the window that came over it"); now = now + 1; under.scripts.OnClick(); same(hit, 1); now = now + 1
+    combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
 MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")

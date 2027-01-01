@@ -1,6 +1,6 @@
 -- Two ways in: the minimap button, that the player can hide (MurgoldDB.noMinimap), and the page in the game's Options > AddOns, that opens the settings.
 local _, ns = ...
-local plain, L = ns.Read.plain, ns.L
+local Controls, plain, L = ns.Controls, ns.Read.plain, ns.L
 local Launcher = {}
 ns.Launcher = Launcher
 local MEDIA = "Interface\\AddOns\\Murgold\\Media\\"
@@ -26,7 +26,7 @@ local function minimapButton()
         MurgoldDB.minimap = math.deg(math.atan2(y / scale - cy, x / scale - cx))
         place()
     end
-    b:SetScript("OnClick", function() if IsShiftKeyDown() then ns.Recorder.toggle() else ns.open() end end)
+    Controls.click(b, function() if IsShiftKeyDown() then ns.Recorder.toggle() else ns.open() end end)
     b:SetScript("OnMouseDown", shade(.72))
     b:SetScript("OnMouseUp", shade(1))
     b:SetScript("OnDragStart", function() b:SetScript("OnUpdate", follow) end)
@@ -82,7 +82,7 @@ local function optionsPage()
     button:SetSize(220, 40)
     button:SetPoint("TOP", above, "BOTTOM", 0, -40)
     button:SetText(L("Open the settings"))
-    button:SetScript("OnClick", function() ns.open("opts") closeOptions() end)
+    Controls.click(button, function() ns.open("opts") closeOptions() end) -- the window opens over it
     local note = line("GameFontHighlightMedium", 40, "")
     -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
     page:SetScript("OnShow", function()

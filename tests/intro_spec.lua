@@ -36,7 +36,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.press(ARMOR); same(MurgoldDB.miniArmor, nil); assert(not checked(ARMOR) and not mini().armor:IsShown() and notice()); C.press(BAGS); same(MurgoldDB.miniBags, nil)
     ns.open("opts"); local card = T.card
     local function ticked() local n = 0; C.each(function(w) if w.kind == "Line" or tostring(w.atlas):find("^checkmark") then n = n + 1 end end, select(3, C.find(ARMOR, 1, MurgoldWindow)).parent); return n > 0 end
-    assert(not ticked()); C.wait(1); panel().armor.scripts.OnClick(panel().armor); assert(ticked(), "the page"); select(3, C.find(ARMOR, 1, MurgoldWindow)).parent.scripts.OnClick(); same(MurgoldDB.miniArmor, nil); assert(not checked(ARMOR), "the panel"); C.escape(); world.gear = nil
+    assert(not ticked()); C.wait(1); panel().armor.scripts.OnClick(panel().armor); assert(ticked(), "the page"); C.wait(1); select(3, C.find(ARMOR, 1, MurgoldWindow)).parent.scripts.OnClick(); same(MurgoldDB.miniArmor, nil); assert(not checked(ARMOR), "the panel"); C.escape(); world.gear = nil
 
     -- Kept: it goes, the widget stays, and it never comes back, nor for another character
     C.press(KEEP); same(MurgoldDB.miniSeen, true); same(MurgoldDB.noMini, nil); assert(not notice() and shown()); C.wait(1); assert(not notice()); mini().scripts.OnEnter(mini()); assert(mini().tip:IsShown(), "what it tells is back"); mini().scripts.OnLeave(mini())
