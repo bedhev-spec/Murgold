@@ -177,6 +177,7 @@ local function sizeOf(big) return type(big) == "table" and big or big and BIG or
 function Graph.dates(p, of, big)
     local c, size = p.c, p.size
     local marks, short = big and 8 or 2, of.length < ns.History.SHORT
+    if big == true and of.unit == "month" then marks = 6 end -- "Sept. 2026" is long
     if short then
         marks = math.min(marks, math.floor(of.length / 60)) -- no hour twice
     elseif size.still and of.length < 8 * 86400 then -- one name per day, where it begins

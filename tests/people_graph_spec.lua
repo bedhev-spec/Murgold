@@ -145,6 +145,19 @@ end
 begin(nil, function() return { session("Ann", 9, 900000, { loot = 100000 }, {}), session("Ben", 5, 700000, {}, { trainer = 700000 }) } end); draw("gold", true)
 assert(texts():find(" Ben ", 1, true) and texts():find(" 0c ", 1, true) and not texts():find(" Me ", 1, true), texts())
 
+-- The names of the months under the large one do not touch, wherever the history begins
+C.letters = dofile("tests/letters.lua")
+for _, language in ipairs({ "deDE", "frFR", "enUS" }) do
+    C.locale = language
+    for ago = 200, 360, 20 do
+        begin("forever", function() return { session("Ann", ago, 900000, { loot = 100000 }, {}) } end); local _, _, ground = draw("gold", true); same(of.unit, "month")
+        local row = {}; C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.box(w); if b[2] > ground[2] + ground[4] and b[1] < ground[1] + ground[3] then row[#row + 1] = b end end end, canvas.frame)
+        table.sort(row, function(a, b) return a[1] < b[1] end); assert(#row > 4)
+        for i = 2, #row do local gap = row[i][1] - row[i - 1][1] - row[i - 1][3]; assert(gap >= 10, language .. " " .. ago .. ": " .. gap) end
+    end
+end
+C.locale, C.letters = "frFR", nil
+
 -- Amounts of 999999g each: the results over the bars are left out when they do not fit, all of them
 begin(nil, function() local list = {}; for i = 1, 30 do list[i] = session("Ann", i, 0, { loot = 2000000000 }, {}); list[i].to = 0 end; list[31] = session("Ben", 3.2, 0, { loot = 100 }, {}); return list end)
 draw("bars", true); assert(not texts():find("+", 1, true), texts())

@@ -38,7 +38,7 @@ function Text.dates(at) return Text.date(at) .. " " .. FULL[tonumber(date("%m", 
 function Text.hour(at) return date("%H:%M", at) end
 function Text.when(at) return Text.day(at) .. ", " .. Text.hour(at) end
 
-function Text.who(of) return of.who or L("Your character") end
+function Text.who(of) return type(of.who) == "string" and of.who or L("Your character") end
 
 -- The name of a place. Without one it was saved with these words, whatever the language.
 local NAMELESS = { ["Donjon"] = L("Dungeon"), ["Monde ouvert"] = L("Open world") }

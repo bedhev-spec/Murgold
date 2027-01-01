@@ -67,6 +67,17 @@ for _, theme in ipairs({ "forever", "modern" }) do
 end
 open(nil, function() local list = {}; for i = 1, 14 do list[i] = session("Player-1" .. i, "Nom" .. i, 20 - i, 0, {}, {}) end; return list end)
 do local b = box("14 sans or"); C.move(b[1] + 3, b[2] + 5); local tip = T.tooltip(); assert(tip:find("Nom3\net 2 autres$"), tip); C.move(5, 5) end
+-- Damaged data, as only a save changed by hand has. A name that is no text: the page is whole, with the words for a character without a name
+open(nil, function() return { session("Player-2", "Jaina", 3, 10000, { loot = 5000 }, {}), session("Player-3", "Thrall", 2, 20000, { loot = 7000 }, {}) } end)
+for _, name in ipairs({ true, 5, {} }) do C.reported = {}; MurgoldDB.sessions[1].who = name; ns.Run.changed({}); ns.Purse.booked = ns.Purse.booked + 1; ns.Window.draw(); same(#C.reported, 0, tostring(name)); assert(has("Thrall") and has("Par personnage") and has("D'où vient l'or") and has("Or de tes personnages")) end
+-- A session that cannot be read: the side is empty, and does not keep the amounts of the page before under another title. It comes back with the session.
+open(nil, function() return { session("Player-2", "Jaina", 3, 10000, { loot = 5000 }, {}), session("Player-3", "Thrall", 2, 20000, { loot = 7000 }, {}) } end)
+C.press("Revenir à la session"); State.set("ses", MurgoldDB.sessions[2]); C.press("Toutes ses sessions"); assert(has("2g 70s")); C.wait(1)
+do
+    local days = MurgoldDB.sessions[1].days; MurgoldDB.sessions[1].days = nil; C.reported = {}; C.press("Tous les personnages"); same(State.all, true); assert(#C.reported > 0, "the game is told")
+    assert(not has("Par personnage") and not has("Période") and not C.find("2g 70s")); C.wait(1); C.press("Thrall"); same(State.all, false); assert(has("Cette session"), "the way out"); C.wait(1)
+    MurgoldDB.sessions[1].days = days; ns.Window.draw(); C.press("Tous les personnages"); C.reported = {}; ns.Window.draw(); assert(has("Par personnage") and has("Jaina")); same(#C.reported, 0)
+end
 -- Nothing earned, nothing spent
 open(nil, function() return { session("Player-2", "Jaina", 3, 10000, {}, {}) } end); same(line("Jaina"), "Jaina | 0c | 1g 00s | ›"); assert(not has("%d+ sans or")); same(select(2, table.concat(C.texts(body()), "|"):gsub("Rien", "")), 2); assert(has("Pas d'or gagné ni dépensé."))
 -- Gold that the game never told: a dash, and it is last

@@ -93,7 +93,7 @@ assert(has("—") and has("Or à la déconnexion") and not has("Or du personnage
 MurgoldDB.sessions = { session(ME, today - 9 * DAY, 0, 1, 0), session(ME, today - 2 * DAY, 0, 2, 0), session("Player-2", today - 5 * DAY, 0, 3, 0) }; MurgoldDB.open["Player-3"] = session("Player-3", today - 4 * DAY, 0, 4, 0)
 local order = {}; for i, of in ipairs(ns.Sessions.list()) do order[i] = of.days[key(of.start)] and of.days[key(of.start)].earned.loot or "now" end; same(table.concat(order, " "), "now 2 4 3 1"); MurgoldDB.open["Player-3"] = nil
 
--- In the window: the character first, its whole history; then all of them, and a shorter time
+-- In the window: the character first, over a year; then all of them, and a shorter time
 at(today, session("Player-2", today - 400 * DAY, 30000, 0, 0), session(ME, today - 70 * DAY, 200000, 300000, 0), session(ME, today - 3 * DAY, 500000, 100000, 20000))
 ns.open(); C.press("Toutes ses sessions"); local State = ns.State; same(State.span, "month", "as on My gold"); T.period("1 an")
 assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+80g 00s") and has("Non enregistré") and C.line("%+19g 00s par heure") and has("Or à la déconnexion") and C.line("20g 00s au début"), table.concat(C.texts(), "\n"))

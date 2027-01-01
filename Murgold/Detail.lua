@@ -70,7 +70,7 @@ function Detail.draw()
     local alone = onEnemies or onPlaces or onSessions and State.all -- one page: no tabs, nothing to delete
     local own = onSessions and State.own()
     local of
-    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
+    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = (State.history or not State.long()) and State.ses or nil else of = State.run end
     pane:SetShown(of ~= nil)
     if not of then return end -- only when the list is empty, and it says so
     local onDays = onSessions and State.long()
