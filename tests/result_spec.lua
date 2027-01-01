@@ -95,7 +95,7 @@ end
 -- Items the game had not loaded: said, then the panel follows their price
 fresh(USUAL); rec(); local run = ns.Recorder.current(); C.wait(3600); run.items = { { link = T.link(10, "Dent") }, { link = T.link(11, "Bâton") }, { link = T.link(12, "Coffre") } }; for item, count in ipairs({ 1, 1, 1 }) do ns.Run.add(run, 1, ns.Run.source(run, 8127), item, count) end; ns.Run.add(run, 2, ns.Run.source(run, "other"), 3, -1) -- the chest is open
 SlashCmdList.MURGOLD("rec"); C.wait(1); assert(has("2 objets sans prix, non comptés"))
-run.items[1].vendor = 122000; ns.Run.changed(run); C.wait(1); assert(has("1 objet sans prix, non compté")); run.items[2].ah = 500; ns.Run.changed(run); C.wait(1); assert(not has("1 objet sans prix, non compté"), "it has an auction price, and is counted"); run.items[2].ah, run.items[2].vendor = nil, 0; ns.Run.changed(run); C.wait(1); assert(has("22 %% de mieux.*"))
+run.items[1].vendor = 122000; ns.Run.changed(run); C.wait(1); assert(has("1 objet sans prix, non compté")); run.items[2].ah = 500; ns.Run.changed(run); C.wait(1); assert(not has("1 objet sans prix, non compté"), "it has an auction price, and is counted"); MurgoldDB.prices = "tsm"; C.wait(1); assert(has("1 objet sans prix, non compté"), "not at vendor prices"); MurgoldDB.prices = nil; C.wait(1); run.items[2].ah, run.items[2].vendor = nil, 0; ns.Run.changed(run); C.wait(1); assert(has("22 %% de mieux.*"))
 
 -- No loot: nothing but its line in chat
 fresh(); local lines = #chat; farm(nil, 60); assert(not up()); same(chat[#chat], "Murgold : farm sans butin, non gardé."); same(#chat, lines + 2)
