@@ -71,8 +71,9 @@ function SessionTip.new(bar)
         local farms, worth, _, latest = Sessions.farming()
         band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above
-            band:SetPoint("TOPLEFT", 2, -y)
-            band:SetPoint("BOTTOMRIGHT", -2, 2)
+            band:SetPoint("TOPLEFT", 1, -y) -- up to the thin line around the panel, and one like it on top
+            band:SetPoint("BOTTOMRIGHT", -1, 1)
+            canvas:rect(1, y, wide - 2, 1, "frame", 1)
             y = y + 8
             row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "tip")
             row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "tip")
