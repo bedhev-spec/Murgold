@@ -11,7 +11,7 @@ local QUIET = 10 -- seconds between two lines in the chat: who stands in the ent
 local player -- the character's GUID, once the game shows it
 local here -- the entry of the copy the player is in
 local before -- its time before this entrance, when it was there already
-local sure -- a creature told which copy it is: once for each entrance is enough
+local sure -- a corpse told which copy it is: once for each entrance is enough
 local fresh -- a real login that was not looked at yet
 local told = -QUIET
 
@@ -43,7 +43,7 @@ local function enter(instance)
     if not here then add(instance) end -- else the same copy, as after a death
 end
 
--- A creature knows its copy. So it corrects what the entrance was taken for: a reset that nobody told, or one that did not happen.
+-- A looted corpse knows its copy: in a dungeon the game hides the GUID of a live creature. So it corrects what the entrance was taken for: a reset that nobody told, or one that did not happen.
 local function saw(guid)
     if sure or not here then return end
     local instance, copy = Read.copy(guid)
@@ -70,7 +70,6 @@ local function look()
     local _, _, instance = Read.place() -- only a dungeon has an id
     if not player then return end
     if here then here.at = time() elseif instance then enter(instance) end
-    saw(plain(UnitGUID("target")))
     if fresh and (here or Read.dungeon() == false) then -- a logout resets what was left behind
         fresh = nil
         reset()
