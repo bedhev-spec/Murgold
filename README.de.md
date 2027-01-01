@@ -16,7 +16,7 @@ Ein Preis-Addon kennt unter Umständen nur Preise, die es schon gesehen hat: Hat
 
 ## Eine Farm aufzeichnen
 
-1. Klicke im Fenster auf **Start farm**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro. Allein in einem Dungeon musst du nichts tun: Die Farm startet von selbst, wenn du eintrittst.
+1. Klicke im Fenster auf **Farm starten**, klicke mit gedrückter Umschalttaste auf den Minimap-Button oder gib `/murgold rec` ein. Der Befehl funktioniert auch in einem Makro. Allein in einem Dungeon musst du nichts tun: Die Farm startet von selbst, wenn du eintrittst.
 2. Plündere wie gewohnt. Murgold notiert die Gegenstände und Münzen, die du bekommst, die geplünderten Gegner, die Bosse, die Zeit, den Ort, deine Buffs, die Verbrauchsgüter, die du benutzt, und deine Tode.
 3. Klicke auf **Stop** in der Leiste oder wiederhole denselben Klick oder Befehl.
 
