@@ -25,7 +25,7 @@ function Slot.hold(frame, point)
     frame:SetPoint(point, get(), point, 0, 0)
 end
 -- A part that is dragged to move it.
-function Slot.handle(part) Controls.movable(get(), "bar", PLACE, part) end
+function Slot.handle(part) Controls.movable(get(), "bar", nil, part) end
 -- For a part that is dragged and clicked: it follows the mouse, so letting go of it may count as a click.
 local function still(part, act)
     local dragged
