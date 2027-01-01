@@ -9,7 +9,16 @@ local function tell(why)
     told[text], count = true, count + 1
     return CallErrorHandler(why)
 end
--- Returns false after an error, else true and what fn returns.
+-- Returns false after an error, else true and what fn returns. For values of our own, see guard.
 function ns.try(fn, ...) return xpcall(fn, tell, ...) end
--- For a script, a timer, a hook or a command.
-function ns.guard(fn) return function(...) xpcall(fn, tell, ...) end end
+
+-- For a script, a timer, a hook or a command. What the game gives may be hidden, and nothing says that xpcall takes such a value: fn gets it from here, up to eight of them.
+function ns.guard(fn)
+    assert(fn) -- now, not at each call
+    local a, b, c, d, e, f, g, h
+    local function run() fn(a, b, c, d, e, f, g, h) end
+    return function(...)
+        a, b, c, d, e, f, g, h = ...
+        xpcall(run, tell)
+    end
+end
