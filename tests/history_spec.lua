@@ -295,4 +295,18 @@ do
     for visits = 1, 3 do play(BANK, 40); play(ME, 300); same(read("month", true).close, 123400 + 9990000, "visit " .. visits); same(#ns.Sessions.list(), 2); assert(ns.Sessions.several()) end
     UnitGUID, GetUnitName, GetMoney = guid, name, purse
 end
+-- A second character is emptied while the addon is off: after a visit of a minute its gold is not counted any more, and its last visit is in the list as long as nothing else knows it
+do
+    local BANK = "Player-7"
+    local me, owned = ME, { [ME] = 100000, [BANK] = 5000000 }
+    function UnitGUID() return me end; function GetUnitName() return me end; function GetMoney() return owned[me] end
+    local function play(who, seconds, gain) C.fire("PLAYER_LOGOUT"); C.wait(20); me = who; T.load(true); ns = T.ns(); C.wait(6); if gain then owned[who] = owned[who] + gain; C.fire("PLAYER_MONEY") end; C.wait(seconds) end
+    local function all() ns.Sessions.deleted = ns.Sessions.deleted + 1; return ns.History.read(nil, "month").close end
+    local function visits() local count = 0; for _, of in ipairs(ns.Sessions.list()) do if of.guid == BANK then count = count + 1 end end return count end
+    MurgoldDB = nil; T.load(true); C.wait(1); play(ME, 600); play(BANK, 600, 100); play(ME, 600); same(all(), 5100100); same(visits(), 1)
+    owned[ME], owned[BANK] = owned[ME] + owned[BANK], 0
+    play(BANK, 30); play(ME, 600); same(visits(), 1, "a 0 after half a minute may be the game that was not ready")
+    for i = 1, 2 do play(BANK, 3600); play(ME, 600); same(all(), 5100100, "emptied, visit " .. i); same(visits(), 2); same(#MurgoldDB.sessions, 1, "not kept") end
+    play(BANK, 600, 700); play(ME, 600); same(all(), 5100800, "gold again"); same(visits(), 2)
+end
 print("ok")
