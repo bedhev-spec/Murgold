@@ -13,13 +13,13 @@ function SessionTip.new(bar)
     tip:SetClampedToScreen(true)
     Skin.panel(tip, "tip")
     tip:Hide()
-    local title, foot, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}
+    local title, note, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}
     local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "band") -- behind the farms
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
-    foot:SetJustifyH("LEFT")
-    foot:SetWordWrap(true)
-    foot:SetText(L("Per hour: quests, coin, vendor and AH sales. Time in town counts. Mail and trades do not."))
+    note:SetJustifyH("LEFT")
+    note:SetWordWrap(true)
+    note:SetText(L("Per hour: quests, coin, vendor and AH sales. Time in town counts. Mail and trades do not."))
 
     local used, y
     local function row(name, amount, tint)
@@ -49,12 +49,16 @@ function SessionTip.new(bar)
         row(L("Spent"), Prices.money(down))
         row(L("Result"), Prices.signed(up - down), SessionTip.tint(up - down))
         row(L("Per hour"), hourly and Prices.money(hourly) or "—")
+        local wide = bar:GetWidth()
+        note:SetPoint("TOPLEFT", EDGE, -y)
+        note:SetWidth(wide - 2 * EDGE)
+        y = y + math.ceil(note:GetStringHeight()) + EDGE
         local farms, worth, _, latest = Sessions.farming()
         band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above
-            y = y + 11
-            band:SetPoint("TOPLEFT", 2, 6 - y)
-            band:SetPoint("BOTTOMRIGHT", tip, "TOPRIGHT", -2, -y - 2 * LINE - 2)
+            band:SetPoint("TOPLEFT", 2, -y)
+            band:SetPoint("BOTTOMRIGHT", -2, 2)
+            y = y + 8
             row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth))
             row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]))
             y = y + 4
@@ -63,12 +67,8 @@ function SessionTip.new(bar)
             rows[index][1]:Hide()
             rows[index][2]:Hide()
         end
-        local wide = bar:GetWidth()
-        foot:SetPoint("TOPLEFT", EDGE, -y - 6)
-        foot:SetWidth(wide - 2 * EDGE)
-        local high = math.ceil(y + 6 + foot:GetStringHeight() + EDGE)
-        tip:SetSize(wide, high)
-        local above = (plain(bar:GetBottom()) or high) < high + GAP
+        tip:SetSize(wide, y)
+        local above = (plain(bar:GetBottom()) or y) < y + GAP
         tip:ClearAllPoints()
         tip:SetPoint(above and "BOTTOM" or "TOP", bar, above and "TOP" or "BOTTOM", 0, above and GAP or -GAP)
     end
