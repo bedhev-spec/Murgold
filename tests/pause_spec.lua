@@ -59,6 +59,14 @@ assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was
 fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.wait(100); local farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); local length = farms[1].to - farms[1].from; assert(length > 1190 and length < 1215, length)
 -- A /reload or a login in a pause does not make it longer
 fresh(); one = start(); coin(); C.wait(100); macro(); for _ = 1, 2 do C.wait(1000); reload() end; farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); length = farms[1].to - farms[1].from; assert(length > 90 and length < 115, length)
+-- Left paused through two logins, then stopped: only the session in which it was recorded has it, also for the search. One that goes on after the login counts as a whole
+local function since() local count, gold, long = ns.Sessions.farming(); return count .. " " .. gold .. " " .. math.floor(long / 10) end
+local function with(name) local list = {}; for i, of in ipairs(ns.Sessions.list()) do list[i] = #ns.Sessions.farms(of) end; return table.concat(list, " ") .. ", " .. #ns.Finder.sessions(ns.Sessions.list(), name) end
+for _, resumed in ipairs({ false, true }) do
+    fresh(); start(); coin(); C.wait(600); macro(); for _ = 1, 2 do C.wait(700); reload(true) end; C.wait(700)
+    same(with("tanaris"), "0 0 1, 1", "paused"); if resumed then macro(); C.wait(100); macro() end
+    start(); same(run(), nil); same(since(), resumed and "1 10000 70" or "0 0 0"); same(#ns.Sessions.farmed(), resumed and 1 or 0); same(with("tanaris"), resumed and "1 0 1, 2" or "0 0 1, 1", "stopped")
+end
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)

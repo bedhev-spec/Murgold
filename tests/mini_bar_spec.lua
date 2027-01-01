@@ -87,7 +87,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
     local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
-    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
+    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); sold.clock = { 0, sold.stop - 600 }; MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
     assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
     local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end

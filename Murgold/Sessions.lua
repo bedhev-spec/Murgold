@@ -42,6 +42,23 @@ function Sessions.delete(of)
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
 end
 
+local function span(run, of, total)
+    if run.guid ~= of.guid then return end
+    local length, first, last = Purse.length(of), nil, nil
+    for i = 1, #run.clock, 2 do
+        local from = run.clock[i + 1] - of.start
+        local to = from + (run.clock[i + 2] or total or run.seconds) - run.clock[i]
+        if from < length and to > 0 then first, last = first or math.max(0, from), math.min(length, to) end
+    end
+    return first, last
+end
+-- When a farm was recorded in a session: from and to, in seconds since its start. nil when it was not, also when it only stayed paused, or is damaged.
+-- It may go on in the next session. total: the seconds of the farm in progress.
+function Sessions.span(run, of, total)
+    local ok, from, to = pcall(span, run, of, total)
+    if ok then return from, to end
+end
+
 -- All the farms since the login, active and its seconds included, both nil without one: how many, their gold as farms are compared now, their seconds, the latest one.
 function Sessions.farming(active, seconds)
     local farms, kind, gold, all = Sessions.farmed(active), Sources.kind(), 0, 0
@@ -50,7 +67,7 @@ function Sessions.farming(active, seconds)
 end
 -- One of a damaged save is left out: it must not take the others away.
 local function sound(run) return type(run.seconds) == "number" and pcall(Run.totals, run) end
--- Those farms, the oldest first and the active one last. One that goes on from the session before counts as a whole, one without that price not at all.
+-- Those farms, the oldest first and the active one last. One that goes on from the session before counts as a whole; one that was paused before it and did not go on, or without that price, not at all.
 -- The save is in order of time, so it stops at the first older farm.
 function Sessions.farmed(active)
     local session, runs, kind = Purse.current(), MurgoldDB.runs, Sources.kind()
@@ -59,31 +76,22 @@ function Sessions.farmed(active)
     for i = #runs, 1, -1 do
         local run = runs[i]
         if run.stop <= since then break end
-        if run.guid == guid and Run.told(run, kind) and sound(run) then table.insert(list, 1, run) end
+        if run.guid == guid and Run.told(run, kind) and sound(run) and (not session or Sessions.span(run, session)) then table.insert(list, 1, run) end
     end
     return list
 end
 
--- The farms of a session: { run, from, to }, in seconds since its start. A farm may go on in the next session.
+-- The farms of a session: { run, from, to }, as in Sessions.span.
 function Sessions.farms(of)
     local found, length = {}, Purse.length(of)
     local active, seconds = Recorder.current()
     local function look(run, total)
-        if run.guid ~= of.guid then return end
-        local farm
-        for i = 1, #run.clock, 2 do
-            local from = run.clock[i + 1] - of.start
-            local to = from + (run.clock[i + 2] or total) - run.clock[i]
-            if from < length and to > 0 then
-                farm = farm or { run = run, from = math.max(0, from) }
-                farm.to = math.min(length, to)
-            end
-        end
-        found[#found + 1] = farm
+        local from, to = Sessions.span(run, of, total)
+        if from then found[#found + 1] = { run = run, from = from, to = to } end
     end
     local first, last = of.start, of.start + length
     for _, run in ipairs(MurgoldDB.runs) do -- all of them: a clock that was wrong leaves them out of order
-        if run.stop > first and run.start < last then look(run, run.seconds) end
+        if run.stop > first and run.start < last then look(run) end
     end
     if active then look(active, seconds) end
     return found
