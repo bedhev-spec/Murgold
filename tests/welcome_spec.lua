@@ -49,7 +49,7 @@ end
 login(); ns.open(); C.escape(); assert(not shown() and MurgoldWindow:IsShown()); C.escape(); same(MurgoldWindow:IsShown(), false)
 login(); ns.open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); same(MurgoldWindow:IsShown(), false); ns.open(); assert(not shown())
 -- It never stops the player: a farm starts and stops beside it, and each page of the menu opens and sends it away
-login(); ns.open(); C.press("Start farm"); assert(ns.Recorder.current()); C.wait(5); local sx, sy = C.find("Stop farm", 1, MurgoldWindow); C.click(sx, sy); same(ns.Recorder.current(), nil)
+login(); ns.open(); C.press("Démarrer"); assert(ns.Recorder.current()); C.wait(5); local sx, sy = C.find("Stop farm", 1, MurgoldWindow); C.click(sx, sy); same(ns.Recorder.current(), nil)
 for _, page in ipairs({ { "Mon or", "gold" }, { "Sessions", "ses" }, { "Tous les farms", "all" }, { "Donjons", "places" }, { "Monde ouvert", "world" }, { "Ennemis", "mobs" }, { "Réglages", "opts" } }) do
     login(); ns.open(); assert(shown()); C.press(page[1]); same(ns.State.page, page[2]); assert(not shown(), page[1]); C.escape(); same(MurgoldWindow:IsShown(), false, "one Escape")
 end
@@ -79,7 +79,7 @@ for _, old in ipairs({ true, "x", 1 }) do login({ v = 1, runs = { T.farm(1, "Tan
 
 -- An error in it: the window works, and the first Escape closes it
 for _, part in ipairs({ "build", "draw" }) do
-    C.expects = true; login(); ns.Welcome[part] = function() error("broken") end; ns.open(); assert(#C.reported > 0, part); assert(not shown() and has("Start farm", MurgoldWindow), part); C.expects = nil
+    C.expects = true; login(); ns.Welcome[part] = function() error("broken") end; ns.open(); assert(#C.reported > 0, part); assert(not shown() and has("Démarrer", MurgoldWindow), part); C.expects = nil
     if part == "build" then C.escape(); same(MurgoldWindow:IsShown(), false, part) end
 end
 C.expects = true; login(); ns.Sources.now = function() error("broken") end; ns.open(); assert(not shown()); C.reported = {}; C.escape(); same(MurgoldWindow:IsShown(), false); C.expects = nil
@@ -89,7 +89,7 @@ C.expects = true; login(); ns.open(); assert(shown()); ns.Sources.chosen = funct
 -- An error after a click on its buttons: it is gone all the same
 C.expects = true; for _, name in ipairs({ "OK", "Réglages" }) do login(); ns.open(); ns.State.set = function() error("broken") end; pcall(press, name); assert(not shown(), name); C.wait(30); assert(not shown(), name) end; C.expects = nil
 -- Its mark is no table any more, by a command in the chat: no panel, but the window
-C.expects = true; login(); MurgoldDB.welcomed = nil; ns.open(); assert(#C.reported > 0 and not shown() and MurgoldWindow:IsShown() and has("Start farm", MurgoldWindow)); C.escape(); same(MurgoldWindow:IsShown(), false); C.expects = nil
+C.expects = true; login(); MurgoldDB.welcomed = nil; ns.open(); assert(#C.reported > 0 and not shown() and MurgoldWindow:IsShown() and has("Démarrer", MurgoldWindow)); C.escape(); same(MurgoldWindow:IsShown(), false); C.expects = nil
 -- As the question at a dungeon: a band with the picture and the title, the words, two buttons over the whole width; over the middle of the window
 login(); ns.open(); local title = select(3, C.find(THANKS)); local panel = title.parent.parent; local p, w = C.box(panel), C.box(MurgoldWindow)
 same(p[3], 390); assert(math.abs(p[1] + p[3] / 2 - w[1] - w[3] / 2) < 1 and math.abs(p[2] + p[4] / 2 - w[2] - w[4] / 2) < 1, "in the middle")

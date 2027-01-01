@@ -30,7 +30,7 @@ end
 
 local function ask(place, instance)
     if not panel then
-        panel = Prompt.new(UIParent, { "Start farm", answer(true) }, { L("No thanks"), answer(false) }, EDGE)
+        panel = Prompt.new(UIParent, { L("Start farm"), answer(true) }, { L("No thanks"), answer(false) }, EDGE)
         for _, b in ipairs({ panel.yes, panel.no }) do b:SetWidth((WIDE - 8) / 2) end
         panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")

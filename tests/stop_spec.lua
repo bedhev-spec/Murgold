@@ -105,7 +105,7 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "pain
     fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); local entry, dress, bad = ns.Skin.art.entry, ns.Skin.dress, false; local why = part .. ", " .. theme
     ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
     ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
-    C.expects = true; ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too"); C.expects = nil
+    C.expects = true; ns.open(); assert(has("Démarrer", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Démarrer", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too"); C.expects = nil
     pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
 end end
 

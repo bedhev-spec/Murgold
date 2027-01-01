@@ -160,7 +160,9 @@ local function story(c, y, bosses)
     local list, rest = Finds.story(run, #run.boss > 0 and 1 or 3, bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
-    y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor"))
+    local title = #run.boss > 0 and L("Bosses and best items") or L("Rares and best items")
+    y = Blocks.title(c, y, title, Farms.priced(run) and L("AH or vendor") or L("Vendor")) -- each item at the better of its two prices
+    y = Blocks.note(c, y - 4, L("Only the best item is named. Everything is in Loot.")) + 4
     for _, one in ipairs(list) do y = moment(c, y, one, one.ah / top) end
     if rest > 0 then
         c:text(L("Coin and small items"), 0, y + 10, 13, "strong")

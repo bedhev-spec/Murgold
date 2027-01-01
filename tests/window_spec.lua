@@ -8,7 +8,7 @@ local function load_(login) T.load(login); ns = T.ns() end
 -- Nothing saved: the window is only made when it is asked for, and every page can be opened
 load_(true); same(MurgoldWindow, nil); C.wait(2); same(MurgoldWindow, nil)
 SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown()); assert(has("1 session") and has("Rexxar Mok'Nathal", MurgoldWindow)); assert(C.line("— par heure"), "less than 5 minutes")
-C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. .*")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
+C.press("Tous les farms"); assert(has("0 farm") and has("Aucun farm%. Appuie sur Démarrer pour commencer%.")); C.press("Donjons"); C.press("Monde ouvert"); C.press("Sessions")
 assert(not has("Toutes ses sessions") and not has("Cette session"), "My gold has them"); T.another(); C.press("Toutes ses sessions"); assert(has("Période") and not has("Tous les personnages"), "there is only one"); C.press("Cette session")
 C.escape(); assert(not MurgoldWindow:IsShown()); assert(not C.escape())
 -- As large as drawn on a 16:9 screen without a UI scale, smaller on one that has not its width
@@ -79,7 +79,7 @@ end
 C.press("Monde ouvert"); assert(has("5 farms") and not has("Uldaman")); C.press("Tous les farms"); C.press("Zul'Farrak")
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
 assert(has(money(AH)) and has(money(VENDOR)) and C.line(money(AH) .. " par heure") and C.line("dont 1g 00s en pièces")); local seen = 0; for i = 1, 9 do local _, _, w = C.find("1g 00s", i); if w then seen = seen + 1; assert(w.number, "in the font of numbers") end end; assert(seen > 0 and not select(3, C.find("en pièces")).number, "its words not"); assert(has("1 objet sans prix HV, au prix vendeur")); assert(not has(".*habituel ici"))
-assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
+assert(has("Boss et meilleurs objets") and not has("Meilleures trouvailles")); gx, gy = C.find("Or au cours du farm"); C.move(gx + 200, gy + 60); assert(tooltip():find("HV = ", 1, true) and tooltip():find("Vendeur = ", 1, true)); C.move(at("HV")[1], 1)
 C.press("Butin"); assert(at("Qui a rapporté")[2] < at("Antu'sul")[2] and at("Antu'sul")[2] < at("Zombie de Zul'Farrak")[2] and at("Zombie de Zul'Farrak")[2] < at("Récolte et coffres")[2] and C.line("Zombie de Zul'Farrak × 9"))
 local bars = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.color[4] == .32 then bars[#bars + 1] = C.box(w) end end)
 same(#bars, 4); same(bars[1][3], 380, "the best one fills the line"); same(math.floor(bars[2][3] + .5), math.max(1, math.floor(380 * 1400 / 105000 + .5))); same(bars[3][3], 1, "a boss without loot"); for i, name in ipairs({ "Antu'sul", "Zombie de Zul'Farrak", "Theka", "Ukorz Scalpessable" }) do local t = at(name); assert(math.abs(t[2] + t[4] / 2 - bars[i][2] - 11) < 1, "behind its name") end; C.press("Résumé")
@@ -108,8 +108,8 @@ bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(
 C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the session in progress"); C.press("Autres personnages"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
-C.press("Donjons"); C.wait(5); C.press("Start farm"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Start farm")); assert(not bin(), "not a farm in progress")
-C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Start farm") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
+C.press("Donjons"); C.wait(5); C.move(C.find("Démarrer")); assert(tooltip():find("^Démarrer | "), tooltip()); C.press("Démarrer"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Démarrer")); assert(not bin(), "not a farm in progress")
+C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Démarrer") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
 -- Stopped without loot: it is gone, and the page shows another one
 C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms"))
 -- A question on the screen is not drawn over while the time goes
@@ -161,13 +161,13 @@ do
     MurgoldDB.runs = was; table.remove(MurgoldDB.sessions); ns.Run.changed(was[1]); State.farm(was[1]); C.wait(1); State.set("ask", true)
 end
 -- A farm starts and stops while the question is open: the menu says what is true
-C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop.*")); C.press("Annuler")
+C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Démarrer"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Démarrer") and not C.find("Stop.*")); C.press("Annuler")
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
 SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
-C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
+C.wait(3); T.ns().Recorder.start(); C.press("Démarrer"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
 -- Started here or while the window was closed, then stopped from the bar before the next look: the button is right within 2 s
-C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started here")
-C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started while closed")
+C.wait(1); C.press("Démarrer"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Démarrer") and not C.find("Stop.*"), "started here")
+C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Démarrer") and not C.find("Stop.*"), "started while closed")
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window

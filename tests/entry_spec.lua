@@ -13,11 +13,11 @@ local function fresh(login) world.kind, world.dead, world.group, MurgoldDB = "no
 local function answer(text) C.wait(1); C.press(text) end -- a question counts a click half a second after it came
 
 -- Comes after the loading screen, not during it
-fresh(); into(); C.wait(1); assert(not asked()); C.wait(1); assert(asked()); assert(has("Start farm") and has("Non merci"))
+fresh(); into(); C.wait(1); assert(not asked()); C.wait(1); assert(asked()); assert(has("Démarrer") and has("Non merci"))
 -- Not a click that was for what was there before
-C.press("Start farm"); assert(asked() and not ns.Recorder.current(), "at once"); C.wait(.4); C.press("Start farm"); assert(asked() and not ns.Recorder.current(), "after .4")
+C.press("Démarrer"); assert(asked() and not ns.Recorder.current(), "at once"); C.wait(.4); C.press("Démarrer"); assert(asked() and not ns.Recorder.current(), "after .4")
 -- Yes: the farm starts, the question goes, the farm bar takes its place
-answer("Start farm"); assert(not asked()); same(ns.Recorder.current().place, "Zul'Farrak"); C.wait(1); assert(has("Stop"))
+answer("Démarrer"); assert(not asked()); same(ns.Recorder.current().place, "Zul'Farrak"); C.wait(1); assert(has("Stop"))
 -- No: not again in this visit, but at the next one
 fresh(); into(); C.wait(2); answer("Non merci"); assert(not asked() and not ns.Recorder.current()); screen(); C.wait(2); assert(not asked(), "the next floor"); C.wait(60); assert(not asked())
 outside(); into(); C.wait(2); assert(asked(), "next visit")
@@ -58,14 +58,14 @@ fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still lo
 answer("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
 
 -- A double click on Start farm, with the bar in the same place between the two clicks, stops nothing
-fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; T.load(true); ns = T.ns(); C.wait(2); into(); C.wait(2); C.wait(1); local sx, sy = C.find("Start farm"); sx, sy = sx + 60, sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
+fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; T.load(true); ns = T.ns(); C.wait(2); into(); C.wait(2); C.wait(1); local sx, sy = C.find("Démarrer"); sx, sy = sx + 60, sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
 local under = C.box(select(3, C.find("Stop")).parent); assert(sx > under[1] and sx < under[1] + under[3] and sy > under[2] and sy < under[2] + under[4], "the second click is on Stop"); C.click(sx, sy); assert(ns.Recorder.current(), "still going")
 -- Nor opens the graph: its arrow is under the middle of Start farm
 local arrow = C.box(select(3, C.find("Stop")).parent.parent.more); sx = sx - 60; assert(sx > arrow[1] and sx < arrow[1] + arrow[3], "on the arrow"); C.click(sx, sy); same(MurgoldDB.graph, nil); C.wait(1); C.click(sx, sy); same(MurgoldDB.graph, true, "a second later it opens")
 C.wait(1); C.press("Stop"); assert(not ns.Recorder.current())
 
 -- Where the farm bar was put
-local function panel() return select(3, C.find("Start farm")).parent.parent end
+local function panel() return select(3, C.find("Démarrer")).parent.parent end
 local function box() return C.box(panel()) end
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); same(box()[1], 100); same(box()[2], 200)
 local x, y = C.find("Non merci"); C.move(x, y); assert(T.tooltip():find("Murgold > Réglages > Farms.", 1, true))
@@ -80,7 +80,7 @@ end
 local function placed(name)
     local p, out = box(), {}
     for _, what in ipairs({ name, QUESTION }) do local b = C.box(select(3, C.find(what))); same(b[1] - p[1], 18, "left"); assert(b[1] + b[3] <= p[1] + p[3] - 18 + .01, "stays inside"); out[#out + 1] = b[2] + b[4] / 2 - p[2] end
-    for _, what in ipairs({ "Non merci", "Start farm" }) do local b = C.box(select(3, C.find(what)).parent); out[#out + 1] = b[1] - p[1]; out[#out + 1] = b[3]; same(p[2] + p[4] - b[2] - b[4], 16); same(b[4], 32) end
+    for _, what in ipairs({ "Non merci", "Démarrer" }) do local b = C.box(select(3, C.find(what)).parent); out[#out + 1] = b[1] - p[1]; out[#out + 1] = b[3]; same(p[2] + p[4] - b[2] - b[4], 16); same(b[4], 32) end
     assert(select(3, C.find(name)).font > select(3, C.find(QUESTION)).font, "the name is larger")
     local ground, line; C.each(function(w) if w.kind == "Texture" and w.color and w:IsVisible() then local b = C.box(w); if b[3] == 336 and b[4] == 56 then ground = true elseif b[3] == 336 and b[4] == 1 then line = b[2] - p[2] end end end, panel())
     assert(ground, "a ground, also without a picture"); same(math.floor(line + .5), 58, "the line under it")
@@ -95,10 +95,10 @@ for _, theme in ipairs({ "murgold", "forever" }) do
     into("Uldaman", 70); C.wait(2); same(picture(), 1); world.kind, world.name, world.id = "party", "Zul'Farrak", nil; screen(); C.wait(2); same(picture(), 0); same(placed("Zul'Farrak"), LAYOUT)
 end
 -- An error with the picture is told, and the question is there all the same
-C.expects = true; fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; answer("Start farm"); assert(ns.Recorder.current()); C.expects = nil
+C.expects = true; fresh(); ns.PlaceArt.file = function() error("no picture") end; into(); C.wait(2); assert(asked() and has("Non merci")); assert(#C.reported >= 1); for k in pairs(C.reported) do C.reported[k] = nil end; answer("Démarrer"); assert(ns.Recorder.current()); C.expects = nil
 
 -- An error in its first drawing: nothing is left half drawn
-C.expects = true; fresh(); ns.Text.place = function() error("x") end; into(); pcall(C.wait, 2); assert(not has("Start farm") and not has("Non merci")); C.expects = nil
+C.expects = true; fresh(); ns.Text.place = function() error("x") end; into(); pcall(C.wait, 2); assert(not has("Démarrer") and not has("Non merci")); C.expects = nil
 
 -- Moved: it comes back there, at the next visit and after a /reload, and the farm bar keeps its own place
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; into(); C.wait(2); panel().scripts.OnDragStart(); panel().moved = { "TOPLEFT", "TOPLEFT", 40, -30 }; panel().scripts.OnDragStop()
