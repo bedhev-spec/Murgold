@@ -45,6 +45,11 @@ for _, old in ipairs({ "modern", "ancien" }) do MurgoldDB.theme = old; open(); a
 -- The minimap button: there unless hidden, at once and after a login. Without it /murgold opens the window
 local function mini() return MurgoldMinimapButton:IsVisible() end
 same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini())
+-- The button in the game's own options opens the window over itself: its second click is not for the card that came there
+do
+    local b, over = C.box(card(MINI)), CreateFrame("Button", nil, UIParent); over:SetFrameStrata("HIGH"); over:SetFrameLevel(999); over:SetPoint("TOPLEFT", UIParent, b[1], -b[2]); over:SetSize(b[3], b[4]); ns.Controls.click(over, function() over:Hide() end)
+    local x, y = b[1] + b[3] / 2, b[2] + b[4] / 2; same(C.click(x, y), over); assert(not over:IsShown()); C.click(x, y); same(MurgoldDB.noMinimap, nil); C.wait(1); C.click(x, y); same(MurgoldDB.noMinimap, true); C.click(x, y); same(MurgoldDB.noMinimap, nil, "the same card, quickly again")
+end
 C.press(MINI); same(MurgoldDB.noMinimap, true); assert(not checked(MINI) and not mini(), "at once")
 open(); assert(not checked(MINI) and not mini(), "after a login"); C.escape(); same(MurgoldWindow:IsShown(), false); SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has(MINI))
 C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), "back at once"); open(); assert(mini())

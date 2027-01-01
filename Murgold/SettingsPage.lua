@@ -102,7 +102,7 @@ local function newCard(parent, one)
     box:SetSize(18, 18)
     box:SetPoint("RIGHT", -PAD - 2, 0)
     card.check = Skin.art.check(box)
-    card:SetScript("OnClick", function() choose(one, not MurgoldDB[one.field] or nil) end)
+    Controls.click(card, function() choose(one, not MurgoldDB[one.field] or nil) end)
     return card
 end
 
