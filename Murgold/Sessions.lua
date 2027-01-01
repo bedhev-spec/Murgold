@@ -7,11 +7,12 @@ ns.Sessions = Sessions
 -- Does the last session of another character belong in the list? A short visit without any gold is no session, but it may be the only one that knows what that character owns now.
 local function told(of)
     if not Purse.empty(of) then return true end
+    if (of.to or 0) == 0 then return false end -- a 0 may only mean that the game was not ready
     for i = #MurgoldDB.sessions, 1, -1 do
         local one = MurgoldDB.sessions[i]
-        if one.guid == of.guid then return of.to ~= nil and one.to ~= of.to end
+        if one.guid == of.guid then return one.to ~= of.to end
     end
-    return of.to ~= nil
+    return true
 end
 
 -- Newest first. The last session of another character stays open in the save until its next login.
