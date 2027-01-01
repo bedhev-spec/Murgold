@@ -39,9 +39,9 @@ local function corpses(run)
     for _, boss in ipairs(run.boss) do
         kills[boss.id] = (kills[boss.id] or 0) + 1
         for index in ipairs(run.from) do
-            if boss.name and names[index] == boss.name and (not taken[index] or (source[boss.id] or {})[index]) then -- two ids may have one name: its corpse is of the first
-                source[boss.id], taken[index] = source[boss.id] or {}, true
-                source[boss.id][index] = true
+            if boss.name and names[index] == boss.name then
+                source[boss.id] = source[boss.id] or {}
+                if not taken[index] then source[boss.id][index], taken[index] = true, true end -- two ids may have one name: its corpse is of the first
             end
         end
     end

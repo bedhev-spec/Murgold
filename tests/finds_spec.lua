@@ -47,6 +47,7 @@ do
     local one = run({ herod(500, "Herod"), { t = 600, id = 9999, name = "Herod" } }, { 1, 1, 0 }, { 505, HEROD, 0, 400, 610, HEROD, 0, 30, 800, TRASH, 0, 50 }); ns.Run.changed(one); same(ns.Run.totals(one).ah, 480)
     local sum = 0; for _, from in ipairs(ns.Finds.sources(one)) do sum = sum + from.ah end; same(sum, 480, "the sources")
     local rows, rest = ns.Finds.story(one, 1); sum = rest; for _, row in ipairs(rows) do sum = sum + row.ah end; same(sum, 480); assert(rest >= 0, "the rest: " .. rest)
+    one = run({ herod(500, "Herod"), { t = 600, id = 9999, name = "Herod" } }, { 1, 1, 0 }, { 505, HEROD, 0, 400, 620, TRASH, 0, 70 }); ns.Run.changed(one); local bosses = ns.Finds.bosses(one); same(bosses[1].ah, 400); same(bosses[2].ah, 0, "the corpse of another creature is not his")
 end
 -- Who gave the gold, the best first: a boss killed twice is one line with all he left, enemies after their gold, what was gathered is not there
 MurgoldDB.npc[4543] = nil
