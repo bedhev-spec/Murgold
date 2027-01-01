@@ -136,6 +136,14 @@ for _, theme in ipairs({ "forever", "modern" }) do
 end
 world.free, world.gear = nil, nil
 
+-- A width that cannot be read while the bar is made: it is there, as wide as its numbers
+MurgoldDB = { v = 1, miniArmor = true, miniBags = true }; C.reported = {}; T.load(true); ns = T.ns()
+do
+    local number, broken = ns.Skin.number, true
+    ns.Skin.number = function(...) local one = number(...); local read = one.GetStringWidth; one.GetStringWidth = function(self) if broken then broken = false; error("broken") end; return read(self) end; return one end
+    C.wait(1); same(#C.reported, 1); assert(shown()); same(text("gold"), "0c"); same(text("free"), "31"); assert(C.box(mini())[3] > 100); loot(5); C.wait(1); same(text("gold"), "+5g 00s"); same(#C.reported, 1)
+end
+
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells. The rate ends where the bar does, without the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
 local function left() local a, b = C.box(mini()), C.box(mini().rate); return a[1] + a[3] - b[1] - b[3] end

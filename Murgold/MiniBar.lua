@@ -62,8 +62,11 @@ local function build()
         part:SetText(text)
         return math.ceil(part:GetStringWidth())
     end
-    local most = Prices.money(MUCH - 1)
-    bar.rooms = { gold = room(bar.gold, "+" .. most), rate = room(bar.rate, L("%1 / h", most)), armor = bar.armor:GetWidth() + room(bar.armor.left, L("%1%", 100)), free = room(bar.free, "99") }
+    bar.rooms = {} -- without them the bar is as wide as its numbers
+    Skin.try(function()
+        local most = Prices.money(MUCH - 1)
+        bar.rooms = { gold = room(bar.gold, "+" .. most), rate = room(bar.rate, L("%1 / h", most)), armor = bar.armor:GetWidth() + room(bar.armor.left, L("%1%", 100)), free = room(bar.free, "99") }
+    end)
     bar.tip = SessionTip.new(bar)
     bar:HookScript("OnEnter", function()
         if Intro.open() then return end -- at the same place
@@ -84,7 +87,7 @@ local function fit()
     end
     put(bar.first, 1, GAP)
     put(bar.gold, bar.gold:GetStringWidth(), GAP, rooms.gold)
-    x = x + GAP + math.max(math.ceil(bar.rate:GetStringWidth()), rooms.rate)
+    x = x + GAP + math.max(math.ceil(bar.rate:GetStringWidth()), rooms.rate or 0)
     local armor, bags = bar.armor:IsShown(), bar.free:IsShown()
     if not (armor or bags) then x = math.max(x, SessionTip.LEAST - GAP) end
     bar.rate:SetPoint("RIGHT", bar, "LEFT", x, 0)

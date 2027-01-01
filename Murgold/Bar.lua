@@ -203,7 +203,8 @@ function Bar.refresh()
     local open, tall, whole = MurgoldDB.graph, 0, MurgoldDB.barSession and bar.swap ~= nil or false
     if open then
         graph = graph or BarGraph.new(bar)
-        Skin.try(BarGraph.draw, graph, run, seconds, whole) -- an error there keeps neither the question nor the numbers away
+        -- An error there keeps neither the question nor the numbers away, and leaves the graph empty: half of it would be of the other view.
+        if not Skin.try(BarGraph.draw, graph, run, seconds, whole) then graph.canvas:draw(function() end) end
         tall = BarGraph.HEIGHT + 4
     end
     if graph then
