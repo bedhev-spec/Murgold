@@ -9,6 +9,7 @@ local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
 local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel, run, version
+local prices -- the kind of its amounts
 local left, minutes, guess, why -- at the last drawing, see limit
 
 function Result.hide()
@@ -67,9 +68,9 @@ local function figure(c, x, y, width, name, copper, rim, alpha)
 end
 
 local function draw(c)
-    version, left, minutes, guess, why = Run.version, limit()
+    version, prices, left, minutes, guess, why = Run.version, Sources.kind(), limit()
     local sum, _, gold, rate = Farms.numbers(run)
-    local kind = gold and Sources.kind() or "vendor" -- of the amounts
+    local kind = gold and prices or "vendor" -- of the amounts
     local text, tint = verdict(rate, gold)
     local y = Prompt.head(c, HEAD, place, run) + 12
     c:text(L("Farm finished"), 0, -8, 12, "caption")
@@ -150,7 +151,7 @@ local function look()
     if Recorder.current() or not kept(Recorder.done or run) then return close() end
     if Recorder.done then return show() end
     local count, wait, doubt = limit()
-    if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
+    if version ~= Run.version or prices ~= Sources.kind() or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, another choice of them, or a minute less to wait
 end
 ns.Slot.turn(look)
 C_Timer.NewTicker(.1, ns.guard(look)) -- often, so that nothing is missing for long after Stop

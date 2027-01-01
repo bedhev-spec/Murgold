@@ -30,6 +30,11 @@ fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 min : trop peu pour une mo
 fresh(USUAL); farm(5000, 300); assert(has("Par heure") and has("40 % de moins que d'habitude ici") and has(money(60000)))
 fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("Par heure") and has("95 % de moins que d'habitude ici") and not has("HV", MurgoldResult), "compared at vendor prices"); Auctionator = T.shop; C.wait(1); ns.Run.changed({}); C.wait(1); assert(has("L'addon de prix n'était pas chargé : pas de prix HV%.") and has("Or via vendeur") and not has("Par heure"), "an addon that comes later says nothing about this farm")
 
+-- It stays over the open window: another choice of price addon there changes its amounts too
+fresh(USUAL); rec(); do
+    local run = ns.Recorder.current(); run.items = { { link = T.link(10, "Dent"), ah = 90000, vendor = 30000 } }; C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1); ns.open(); rec(); C.wait(1); run.items[1].ah, run.items[1].vendor = 90000, 30000; ns.Run.changed(run); C.wait(1)
+    assert(has("Or estimé avec HV", MurgoldResult) and has(money(85500), MurgoldResult)); MurgoldDB.prices = "tsm"; C.wait(1); same(ns.Sources.kind(), "vendor"); assert(has("Or via vendeur", MurgoldResult) and has(money(30000), MurgoldResult) and not has(money(85500), MurgoldResult), table.concat(C.texts(MurgoldResult), " | ")); MurgoldDB.prices = nil; C.wait(1); assert(has(money(85500), MurgoldResult))
+end
 -- The colour of the answer, the auction gold and not the vendor one, and the space under the last line, with or without repairs
 local function color(text) local _, _, w = C.find(text, 1, MurgoldResult); return table.concat(w.tint, " ", 1, 3) end
 local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
