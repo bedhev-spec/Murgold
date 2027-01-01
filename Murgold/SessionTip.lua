@@ -18,7 +18,7 @@ function SessionTip.new(bar)
     Skin.panel(tip, "tip")
     tip:Hide()
     local title, note, canvas = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), Canvas.new(tip)
-    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "farms") -- solid: the scene behind the window would wash a tint out
+    local band = Skin.fill(tip:CreateTexture(nil, "BACKGROUND", nil, 2), "farms") -- under the line around the panel. Solid: the scene behind the window would wash a tint out
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
     local line = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "line")

@@ -168,6 +168,7 @@ function Modern.panel(frame, kind)
     if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
     if SOLID[kind] then
         local ground, line = slab(frame)
+        line:SetDrawLayer("BACKGROUND", 3) -- its round corners stay over what fills the panel, see SessionTip
         tint(ground, "1c2225", SOLID[kind])
         return tint(line, "68777c")
     end
