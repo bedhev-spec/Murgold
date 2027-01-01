@@ -87,10 +87,10 @@ local function keep()
     local before = MurgoldDB.open[player]
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
-    if before then xpcall(close, CallErrorHandler, before) end -- a damaged one must not stop the new one
+    if before then ns.try(close, before) end -- a damaged one must not stop the new one
 end
 
-C_Timer.NewTicker(3, function() if new then keep() end end)
+C_Timer.NewTicker(3, ns.guard(function() if new then keep() end end))
 
 local function onGold(now)
     if not session or not now then return end
@@ -128,7 +128,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
     local now = plain(GetMoney())
     if now and now ~= 0 then return onGold(now) end
     -- 0 may only mean that the game is not ready. After a while it is true.
-    C_Timer.After(5, function() onGold(plain(GetMoney())) end)
+    C_Timer.After(5, ns.guard(function() onGold(plain(GetMoney())) end))
 end
 function on.PLAYER_MONEY() onGold(plain(GetMoney())) end
 function on.PLAYER_LOGOUT()
@@ -138,7 +138,7 @@ function on.PLAYER_LOGOUT()
     session.stop, MurgoldDB.last, MurgoldDB.unknown = time(), player, new and session or nil
 end
 for name in pairs(on) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))
 
 -- Reasons as rows { name, copper, key = the one in the list, reason = the same or "other", quiet = it has no reason }, the largest first, that one last. index: 1 earned, 2 spent.
 function Purse.rows(list, index)

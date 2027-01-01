@@ -65,8 +65,14 @@ local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms
     "Best finds here", "Best gold sources here", "Latest farms", "Did a buff make you faster?", "Where", "What it dropped" }
 local function bands(where)
     if ns.State.big or not MurgoldWindow then return end
+    local titles = {} -- one walk for all of them
+    C.each(function(one) local text = one.kind == "FontString" and C.plain(one.text); if text and not titles[text] then titles[text] = one; titles[#titles + 1] = text end end, MurgoldWindow)
+    local function find(name)
+        if titles[name] then return titles[name] end
+        if name == L("Your farms here") then for _, text in ipairs(titles) do if text:sub(1, #name) == name then return titles[text] end end end
+    end
     for _, english in ipairs(PARTS) do
-        local _, _, title = C.find(L(english):gsub("%p", "%%%0") .. (english == "Your farms here" and ".*" or ""), 1, MurgoldWindow)
+        local title = find(L(english))
         if title then
             local text, band = C.box(title), nil
             for _, w in ipairs(title.parent.kids) do
@@ -88,6 +94,7 @@ end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
     local groups, order, areas, counts = {}, {}, {}, {}
+    C.boxes = {} -- nothing moves while it looks
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -143,6 +150,7 @@ local function look(where, frame)
             if down > b[4] * .4 and cut > .5 then told(where, "lit in part", cut, one.text) end
         end
     end
+    C.boxes = nil
 end
 
 -- The small bar with the most it can show beside this gold: never wider than the bar of a farm.
@@ -221,7 +229,7 @@ local function tour(language, theme)
         local all = C.addons; C.addons = one == "Auctionator" and all or {}; MurgoldDB.prices = nil; for _, of in ipairs(ns.Sources.list) do if of.name == one and one ~= "Auctionator" then MurgoldDB.prices = of.key end end
         ns.State.set("hello", true); assert(C.find(L("Thanks for using Murgold"))); see("welcome, " .. one); C.addons = all
     end
-    MurgoldDB.prices = nil; C.press("OK"); C.escape()
+    MurgoldDB.prices = nil; C.wait(1); C.press("OK"); C.escape()
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
     see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("days " .. span[1]) end; ns.State.drop(true); see("days, periods"); ns.State.drop(false); C.wait(1)
@@ -332,7 +340,7 @@ local function tour(language, theme)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop"); C.wait(1); see("short result"); MurgoldResult:Hide()
-    world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); press("No thanks"); world.kind = "none"
+    world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); C.wait(1); press("No thanks"); world.kind = "none"
     -- In the chat: a farm that goes on after a login, the session, and the end of the farm
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("gold"); C.wait(5); SlashCmdList.MURGOLD("rec")
     for i = said + 1, #T.chat do dots(tag .. "chat", T.chat[i]) end

@@ -30,16 +30,25 @@ end
 
 -- Position: { left, top, width, height }, down from the top left corner of the screen
 local AT = { TOPLEFT = { 0, 0 }, TOP = { .5, 0 }, TOPRIGHT = { 1, 0 }, LEFT = { 0, .5 }, CENTER = { .5, .5 }, RIGHT = { 1, .5 }, BOTTOMLEFT = { 0, 1 }, BOTTOM = { .5, 1 }, BOTTOMRIGHT = { 1, 1 } }
-local function plainText(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t ?", "")) end -- a picture inside a text has no letters
+local function plainText(text) -- a picture inside a text has no letters
+    text = tostring(text or "")
+    return text:find("|", 1, true) and (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t ?", "")) or text
+end
 C.plain = plainText
 -- With C.letters (tests/letters.lua) a letter is as wide as in the font, else as wide as most are.
+local sums = {} -- by kind of letters and text: the same ones are measured again and again
 local function length(w, line)
     local letters, sum = C.letters, 0
     if not letters then return #line:gsub("[\128-\191]", "") * w.font * (w.number and .43 or .5) end
     local file = w.file or ""
     letters = file:find("SemiBold") and letters.bold or file:find("NotoSans") and letters.regular or file:find("Gelasio") and letters.serif or w.number and letters.number or letters.client
-    for letter in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do sum = sum + (letters[letter] or error("no width in tests/letters.lua: " .. letter)) end
-    return sum / 1000 * w.font
+    local known = sums[letters] or {}
+    sums[letters] = known
+    if not known[line] then
+        for letter in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do sum = sum + (letters[letter] or error("no width in tests/letters.lua: " .. letter)) end
+        known[line] = sum
+    end
+    return known[line] / 1000 * w.font
 end
 local function measure(w)
     local wide, lines = 0, 0
@@ -57,7 +66,7 @@ local function measure(w)
     return wide, lines * w.font * 1.2 + (lines - 1) * (w.spacing or 0)
 end
 function C.wide(w) return w.wrap and 0 or (measure(w)) end -- what its text needs; a text over several lines has room
-function C.box(w)
+local function place(w)
     if w == UIParent then return { 0, 0, 1920, 1080 } end
     if w.scrollOf then
         local b = C.box(w.scrollOf)
@@ -86,6 +95,14 @@ function C.box(w)
         end
     end
     return out
+end
+
+-- C.boxes = {} while nothing moves: each box is then worked out once.
+function C.box(w)
+    local boxes = C.boxes
+    if not boxes then return place(w) end
+    boxes[w] = boxes[w] or place(w)
+    return boxes[w]
 end
 
 local R = kinds.Region
@@ -447,7 +464,15 @@ function C.atlas(name)
 end
 
 C.reported = {}
-function CallErrorHandler(why) C.reported[#C.reported + 1] = why end -- what the game is told of
+-- What the game is told of. The guards of the addon hide an error from the spec: one that it does not expect ends it here. C.expects = true where something is broken on purpose.
+function CallErrorHandler(why)
+    C.reported[#C.reported + 1] = why
+    if not C.expects then print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end
+end
+-- The handler, and the height in the stack of the function that its report is about
+function geterrorhandler() return CallErrorHandler end
+function GetCallstackHeight() local high = 0; while debug.getinfo(high + 2, "l") do high = high + 1 end; return high end
+function SetErrorCallstackHeight(high) C.height = high end
 UIParent = new("Frame")
 UIParent.level = 0
 Minimap = new("Frame")
@@ -595,14 +620,19 @@ function C.line(text, w)
 end
 -- The middle of a text the player sees; index: which one when there are several. A pattern after "^" or before "$" works.
 function C.find(text, index, w)
-    local left = index or 1
-    local at
-    C.each(function(one)
-        if not at and one.kind == "FontString" and (plainText(one.text) == text or plainText(one.text):find("^" .. text .. "$")) then
-            left = left - 1
-            if left == 0 then at = one end
+    local left, whole = index or 1, "^" .. text .. "$"
+    local function look(of)
+        for _, one in ipairs(of.kids) do
+            if one.shown then
+                if one.kind == "FontString" then
+                    local plain = plainText(one.text)
+                    if plain == text or plain:find(whole) then left = left - 1; if left == 0 then return one end end
+                end
+                local found = look(one); if found then return found end
+            end
         end
-    end, w)
+    end
+    local at = look(w or UIParent)
     if not at then return end
     local b = C.box(at)
     return b[1] + b[3] / 2, b[2] + b[4] / 2, at

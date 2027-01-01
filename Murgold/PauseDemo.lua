@@ -27,9 +27,7 @@ local function over()
 end
 
 local function paint(paused)
-    demo.glow:SetShown(not paused)
-    demo.halt:SetShown(paused)
-    demo.glow.play()
+    demo.light.show(true, paused)
     demo.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
     demo.rate:SetTextColor(unpack(Skin.color[paused and "worth" or "muted"]))
     demo.rate:SetText(paused and L("Paused") or L("about %1 / h", ns.Prices.money(440800)))
@@ -38,7 +36,7 @@ end
 local function turn(paused)
     if not demo then return end
     if not Skin.try(paint, paused) then return over() end
-    C_Timer.After(paused and REST or GLOW, function() turn(not paused) end)
+    C_Timer.After(paused and REST or GLOW, ns.guard(function() turn(not paused) end))
 end
 
 local function build()
@@ -48,9 +46,7 @@ local function build()
     demo:SetFrameStrata("MEDIUM")
     demo:EnableMouse(false)
     Skin.panel(demo, "bar")
-    demo.glow, demo.halt = Skin.mark(demo), Skin.halt(demo)
-    demo.glow:SetPoint("CENTER", demo, "LEFT", 17, 0)
-    demo.halt:SetPoint("CENTER", demo, "LEFT", 17, 0)
+    demo.light = Skin.light(demo, "CENTER", demo, "LEFT", 17, 0)
     -- Only the look of the button
     local stop = CreateFrame("Frame", nil, demo)
     stop:SetSize(60, Skin.art.stop)
@@ -66,10 +62,7 @@ local function build()
     more:SetPoint("RIGHT", stop, "LEFT", -8, 0)
     more:EnableMouse(false)
     Skin.art.square(more, "down")("normal")
-    local arrow = more:CreateTexture(nil, "ARTWORK")
-    arrow:SetSize(10, 10)
-    arrow:SetPoint("CENTER")
-    Skin.glyph(arrow, "down", "caption")
+    Skin.icon(more, "down", 10, "caption"):SetPoint("CENTER")
 
     local gold = Skin.number(demo, 15, "text")
     gold:SetPoint("RIGHT", more, "LEFT", -10, 8)
@@ -80,27 +73,20 @@ local function build()
     local name = Skin.label(demo, 14)
     name:SetPoint("LEFT", 41, 8)
     name:SetText(L("Example farm"))
-    local sign = demo:CreateTexture(nil, "ARTWORK")
-    sign:SetSize(16, 16)
-    sign:SetPoint("LEFT", name, "RIGHT", 7, 0)
-    Skin.glyph(sign, "swap", "swap")
+    Skin.icon(demo, "swap", 16, "swap"):SetPoint("LEFT", name, "RIGHT", 7, 0)
     local count = Skin.label(demo, 12, "muted")
     count:SetPoint("LEFT", 41, -10)
     count:SetText("Farm 2")
-    local plate = demo:CreateTexture(nil, "ARTWORK")
-    plate:SetSize(15, 15)
+    local plate = Skin.icon(demo, "armor", 15, "fit")
     plate:SetPoint("LEFT", count, "RIGHT", 12, 0)
-    Skin.glyph(plate, "armor", "fit")
     local worn = Skin.number(demo, 12, "fit")
     worn:SetPoint("LEFT", plate, "RIGHT", 3, 0)
     worn:SetText(L("%1%", 75))
     demo.rate = Skin.number(demo, 12, "muted")
     demo.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
 
-    local since = GetTime()
-    local function ok() if GetTime() - since >= .5 then over() end end -- not the second click of a double click on what was there before
     local known, edge = MurgoldDB.miniSeen, Prompt.EDGE
-    local words = Prompt.new(demo, { known and "OK" or L("Next"), ok }, { "", ok }, edge, { WIDTH - 2 * edge, 1, 36 })
+    local words = Prompt.new(demo, { known and "OK" or L("Next"), over }, { "", over }, edge, { WIDTH - 2 * edge, 1, 36 })
     words.no:Hide()
     if known then Prompt.tick(words.yes) end
     Prompt.brand(words, WIDTH, edge, L("Pause a farm"))
@@ -114,18 +100,8 @@ local function build()
     where:SetText(L("A dungeon farm can't be resumed in the open world, nor an open-world farm in a dungeon."))
     Prompt.sign(Skin.halt(words), where)
     -- Two settings that are new too, with their names on the page of the settings
-    local function option(name, field, above, off) -- off: the field turns it off
-        local one
-        one = Prompt.option(words, WIDTH, name, above, function() return not MurgoldDB[field] == (off or false) end, function()
-            if GetTime() - since < .5 then return end
-            MurgoldDB[field] = not MurgoldDB[field] or nil
-            one.look()
-        end)
-        one.look()
-        return one
-    end
-    local start = option(L("Start a dungeon farm automatically when solo"), "noAutoStart", Prompt.rule(words, WIDTH, where), true)
-    option(L("When solo, stop once the final boss is looted"), "autoStop", start)
+    local start = Prompt.option(words, WIDTH, L("Start a dungeon farm automatically when solo"), "noAutoStart", true, Prompt.rule(words, WIDTH, where))
+    Prompt.option(words, WIDTH, L("When solo, stop once the final boss is looted"), "autoStop", false, start)
     local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + Prompt.OPTIONS + 18 + 36 + 16)
     words:SetSize(WIDTH, high)
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)
@@ -136,8 +112,8 @@ local function build()
     demo:SetClampRectInsets(0, 0, 0, -(GAP + high))
     words:RegisterForDrag("LeftButton")
     local frame = demo -- the mouse may be released after it is over
-    words:SetScript("OnDragStart", function() frame:StartMoving() end)
-    words:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+    words:SetScript("OnDragStart", ns.guard(function() frame:StartMoving() end))
+    words:SetScript("OnDragStop", ns.guard(function() frame:StopMovingOrSizing() end))
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 
@@ -157,17 +133,17 @@ local function look()
     if GetTime() - calm < CALM then return end
     MurgoldDB.pauseSeen = true -- first: whatever comes next, it never comes back
     if not Skin.try(build) then return over() end
-    demo:SetScript("OnUpdate", look) -- before each picture on the screen: it is never seen beside the bar of a farm
-    demo:SetScript("OnHide", over) -- with the whole interface too: it does not come back with it
+    demo:SetScript("OnUpdate", ns.guard(look)) -- before each picture on the screen: it is never seen beside the bar of a farm
+    demo:SetScript("OnHide", ns.guard(over)) -- with the whole interface too: it does not come back with it
     demo:Show()
     turn(false)
 end
 
 local events = CreateFrame("Frame")
 for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name)
+events:SetScript("OnEvent", ns.guard(function(_, name)
     if name == "PLAYER_ENTERING_WORLD" then away = false elseif name == "PLAYER_LEAVING_WORLD" then away = true end
     calm = nil
     if demo then over() end
-end)
-C_Timer.NewTicker(1, function() if not demo then look() end end)
+end))
+C_Timer.NewTicker(1, ns.guard(function() if not demo then look() end end))

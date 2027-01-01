@@ -8,7 +8,7 @@ ns.Result = Result
 local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
 local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
-local panel, run, version, since
+local panel, run, version
 
 function Result.hide()
     Recorder.done = nil
@@ -35,8 +35,7 @@ end
 
 -- An amount in its frame.
 local function figure(c, x, y, width, name, copper, rim, alpha)
-    c:rect(x, y, width, 62, "well", -3)
-    c:outline(x, y, width, 62, rim, -2, alpha)
+    c:box(x, y, width, 62, "well", rim, -3, nil, alpha)
     c:text(name, x + 12, y + 17, 13, "caption")
     c:number(money(copper), x + 12, y + 41, ns.Skin.art.figure, "text")
 end
@@ -68,29 +67,29 @@ local function draw(c)
     local ok, mine = pcall(ns.Gathered.split, run) -- nor an error here
     if ok and next(mine.items) then line(L("Gathering and chests"), mine[kind]) end
     if run.repair > 0 then line(L("Repairs, not deducted"), run.repair) end
-    panel:SetHeight(EDGE + y + 16 + 32 + LOW)
+    local high = EDGE + y + 16 + 32 + LOW
+    panel:SetHeight(high)
+    ns.Slot.room(Prompt.WIDTH, high) -- at each drawing: a price that comes late may change it
 end
 
--- The second click of a double click on Stop farm may land here.
-local function calm(click) return function() if GetTime() - since >= .5 then click() end end end
-
 local function build()
-    panel = Prompt.new(UIParent, { L("View farm"), calm(function()
+    panel = Prompt.new(UIParent, { L("View farm"), function()
         Result.hide()
         State.farm(run)
         ns.open()
-    end) }, { L("Close"), calm(Result.hide) }, EDGE)
+    end }, { L("Close"), Result.hide }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
+    ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
 end
 
 local function show()
-    run, since, Recorder.done = Recorder.done, GetTime(), nil -- first: an error is not repeated at every look
+    run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
     ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
     ns.Slot.hold(panel, "TOPLEFT")
@@ -100,7 +99,7 @@ local function show()
 end
 
 -- Its own look, never a call from Stop: an error here cannot keep a farm from being stopped.
-C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long after Stop
+C_Timer.NewTicker(.1, ns.guard(function() -- often, so that nothing is missing for long after Stop
     local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end
@@ -108,4 +107,4 @@ C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long a
     if Recorder.current() or there or open and shown then return Result.hide() end
     if open then return end -- waits until the window is closed
     if Recorder.done then show() elseif version ~= Run.version then panel.canvas:draw(draw) end -- prices that came after Stop
-end)
+end))

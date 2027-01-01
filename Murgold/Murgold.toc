@@ -13,6 +13,7 @@ LocaleFr.lua
 LocaleDe.lua
 Locale.lua
 # Reading: the save, the game, texts and prices
+Guard.lua
 Save.lua
 Read.lua
 Text.lua

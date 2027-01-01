@@ -125,7 +125,7 @@ same(C.reported[1], nil)
 -- An error in the painting keeps the bar, with the game's look
 load_()
 ns.Modern.scrollBar = function() error("no paint") end
-view, bar = make(); view:Fit(1000); C.layout(); same(#C.reported, 1); assert(bar:IsShown() and bar.Forward:IsShown()); C.wheel(view, -1); near(view:GetVerticalScroll(), 44)
+C.expects = true; view, bar = make(); view:Fit(1000); C.layout(); same(#C.reported, 1); assert(bar:IsShown() and bar.Forward:IsShown()); C.wheel(view, -1); near(view:GetVerticalScroll(), 44); C.expects = nil
 MurgoldDB = nil
 
 -- Without the template, or without the script that ties the two: no error at a drawing, and the wheel still works
@@ -133,7 +133,7 @@ for _, missing in ipairs({ "noScrollBar", "ScrollUtil" }) do
     load_()
     local kept = ScrollUtil
     if missing == "ScrollUtil" then ScrollUtil = nil else C.noScrollBar = true end
-    local plain, orphan = make()
+    C.expects = true; local plain, orphan = make(); C.expects = nil
     same(#C.reported, 1, missing .. ": the game is told once")
     for _ = 1, 3 do plain:Fit(1000) end; C.layout(); same(#C.reported, 1, "no error at each drawing")
     assert(not orphan or not orphan:IsShown(), "no bar that does nothing")

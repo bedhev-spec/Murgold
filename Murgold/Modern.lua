@@ -56,12 +56,12 @@ function Modern.scrollBar(bar)
     knob:SetPoint("TOP")
     knob:SetPoint("BOTTOM")
     local function paint(bright) ns.Skin.fill(knob, bright and "text" or "muted") end
-    thumb:HookScript("OnEnter", function() paint(true) end)
-    thumb:HookScript("OnLeave", function() paint(held) end)
-    thumb:HookScript("OnMouseDown", function(_, button) held = held or button == "LeftButton" end) -- bright already: the mouse is on it
+    thumb:HookScript("OnEnter", ns.guard(function() paint(true) end))
+    thumb:HookScript("OnLeave", ns.guard(function() paint(held) end))
+    thumb:HookScript("OnMouseDown", ns.guard(function(_, button) held = held or button == "LeftButton" end)) -- bright already: the mouse is on it
     -- Released elsewhere, or still on the 4 px around it that also take the mouse.
-    thumb:HookScript("OnMouseUp", function(_, button) if button == "LeftButton" then held = false; paint(ns.Read.plain(thumb:IsMouseOver(4, -4, -4, 4))) end end)
-    thumb:HookScript("OnHide", function() held = false; paint(false) end)
+    thumb:HookScript("OnMouseUp", ns.guard(function(_, button) if button == "LeftButton" then held = false; paint(ns.Read.plain(thumb:IsMouseOver(4, -4, -4, 4))) end end))
+    thumb:HookScript("OnHide", ns.guard(function() held = false; paint(false) end))
     paint(false)
     for _, part in ipairs({ track.Begin, track.Middle, track.End, thumb.Begin, thumb.Middle, thumb.End }) do part:SetAlpha(0) end
     bar.Back:Hide() -- hidden, not gone: the bar still updates them
@@ -219,8 +219,7 @@ function Modern.check(box)
 end
 
 function Modern.box(c, x, y, width, height)
-    c:rect(x, y, width, height, "side", -6)
-    c:outline(x, y, width, height, "line", -4)
+    c:box(x, y, width, height, "side", "line", -6)
 end
 
 function Modern.divider(texture)

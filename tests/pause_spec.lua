@@ -17,15 +17,15 @@ local ns
 local function run() return (ns.Recorder.current()) end
 local function seconds() return math.floor(select(2, ns.Recorder.current())) end
 local function fresh(...) MurgoldDB, world.dead, world.group, world.gear = { v = 1 }, nil, nil, nil; world.kind, world.name, world.id, world.zone = "none", "Kalimdor", 1, "Tanaris"; T.load(true); ns = T.ns(); C.wait(5) end
-local function go(kind, name, id, zone) world.kind, world.name, world.id, world.zone = kind, name, id, zone or world.zone; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3) end
+local function go(kind, name, id, zone) world.kind, world.name, world.id, world.zone = kind, name, id, zone or world.zone; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); C.wait(1) end -- the second one: a question counts a click half a second after it came
 local function zul() go("party", "Zul'Farrak", 209) end
 local function out(zone) go("none", "Kalimdor", 1, zone) end
 local function coin() C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or") end
-local function macro() C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1) end
+local function macro() C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(.5); C.wait(.5) end
 local function start() C.wait(2); SlashCmdList.MURGOLD("rec"); C.wait(1); return run() end
 local function fight() C.fire("PLAYER_REGEN_DISABLED"); C.wait(1) end
 local function loot() C.fire("LOOT_READY"); C.wait(1) end
-local function reload(login) C.fire("PLAYER_LOGOUT"); T.load(login or false); ns = T.ns(); C.wait(3) end
+local function reload(login) C.fire("PLAYER_LOGOUT"); T.load(login or false); ns = T.ns(); C.wait(2); C.wait(1) end
 local function dot() -- the round button of the farm bar
     local found
     C.each(function(w) if w.kind == "Button" and w.w == 28 and w.h == 28 and w:IsVisible() and w.about then found = w end end)
@@ -51,6 +51,11 @@ assert(table.concat(chat, "|"):find("farm en pause, Tanaris") and table.concat(c
 -- Damage just before the pause is of the farm
 world.gear[5][2] = 30; macro(); same(one.repair, 150)
 
+-- The game hides the size of the group: the last known one stays. Already at the start: the farm starts all the same, as alone
+fresh(); world.group = 5; one = start(); C.wait(60); world.group = SECRET_; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); same(one.party[1], nil); assert(one.party[5] > 110); world.group = 2; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[2] > 50)
+fresh(); world.group = 5; start(); C.wait(5); ns.Recorder.stop(); world.group = nil; C.fire("GROUP_ROSTER_UPDATE"); world.group = SECRET_; one = start(); C.wait(60); assert(one.party[1] > 50, "the group has ended between two farms"); same(one.party[5], nil)
+fresh(); world.group = SECRET_; one = start(); assert(one, "it starts"); C.wait(60); assert(one.party[1] > 50); world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[5] > 50)
+
 -- Buffs: a pause is not in what they covered
 fresh(); buffs = { { spellId = 1459, duration = 0, expirationTime = 0 } }; one = start(); coin(); C.wait(60); macro(); local covered, had = one.looked, one.buffs[1].t; assert(covered >= 60 and covered <= 62); C.wait(600); same(one.looked, covered); macro(); C.wait(60)
 assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was counted: " .. one.looked); buffs = {}
@@ -59,6 +64,14 @@ assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was
 fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.wait(100); local farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); local length = farms[1].to - farms[1].from; assert(length > 1190 and length < 1215, length)
 -- A /reload or a login in a pause does not make it longer
 fresh(); one = start(); coin(); C.wait(100); macro(); for _ = 1, 2 do C.wait(1000); reload() end; farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); length = farms[1].to - farms[1].from; assert(length > 90 and length < 115, length)
+-- Left paused through two logins, then stopped: only the session in which it was recorded has it, also for the search. One that goes on after the login counts as a whole
+local function since() local count, gold, long = ns.Sessions.farming(); return count .. " " .. gold .. " " .. math.floor(long / 10) end
+local function with(name) local list = {}; for i, of in ipairs(ns.Sessions.list()) do list[i] = #ns.Sessions.farms(of) end; return table.concat(list, " ") .. ", " .. #ns.Finder.sessions(ns.Sessions.list(), name) end
+for _, resumed in ipairs({ false, true }) do
+    fresh(); start(); coin(); C.wait(600); macro(); for _ = 1, 2 do C.wait(700); reload(true) end; C.wait(700)
+    same(with("tanaris"), "0 0 1, 1", "paused"); if resumed then macro(); C.wait(100); macro() end
+    start(); same(run(), nil); same(since(), resumed and "1 10000 70" or "0 0 0"); same(#ns.Sessions.farmed(), resumed and 1 or 0); same(with("tanaris"), resumed and "1 0 1, 2" or "0 0 1, 1", "stopped")
+end
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)
@@ -69,6 +82,13 @@ C.wait(5); macro(); at = seconds(); events = #one.ev; fight(); assert(one.paused
 -- Left without a pause: the question pauses, and back inside the farm goes on at a click
 out(); assert(has(LEFT) and not has("Continuer")); C.press("Pause"); assert(one.paused and not has(LEFT)); at = seconds(); C.wait(60); same(seconds(), at); zul(); fight(); assert(one.paused and not has(LEFT)); macro(); same(one.paused, nil); same(one.away, nil)
 out(); assert(has(LEFT), "asked again the next time"); same(one.place, "Zul'Farrak")
+-- A click in the first half second of the question was for what was there before: nothing ends. So each time it comes
+for i = 1, 2 do
+    macro(); zul(); macro(); same(one.paused, nil); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has(LEFT), i)
+    C.press("Stop farm"); assert(run() == one, "at once"); C.wait(.4); C.press("Stop farm"); assert(run() == one and has(LEFT), "after .4")
+    if i == 1 then C.wait(.2); C.press("Pause"); assert(one.paused and not has(LEFT), "after .6") end
+end
+C.wait(.2); C.press("Stop farm"); same(run(), nil, "after .6"); same(#MurgoldDB.runs, 1); fresh(); zul(); one = start(); coin(); C.wait(5); out()
 -- Stop from the question
 C.press("Pause"); macro(); assert(has(AWAY)); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1); for _, key in ipairs({ "paused", "offer", "away" }) do same(MurgoldDB.runs[1][key], nil, key) end
 
@@ -117,7 +137,7 @@ world_farm(); zul(); world.dead = true; out(); C.press(RECORD); assert(run() == 
 -- Paused, and resumed by the ghost outside: inside again it is a new question
 paused(); zul(); C.press(STAY); world.dead = true; out(); macro(); same(one.paused, nil); zul(); assert(going()); world.dead = nil
 -- A click on the dot before the question comes is the question of that visit
-paused(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.6); SlashCmdList.MURGOLD("pause"); C.wait(.6); assert(asks()); C.press(STAY); C.wait(5); assert(one.paused and not has(RECORD), "asked twice")
+paused(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.6); SlashCmdList.MURGOLD("pause"); C.wait(.05); C.wait(.55); assert(asks()); C.press(STAY); C.wait(5); assert(one.paused and not has(RECORD), "asked twice")
 -- Out of its dungeon at a login: one question, not two
 fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(1); C.wait(5); assert(has("Ton farm est toujours en cours%.\nLe continuer ou l'arrêter %?") and not has(LEFT)); C.press("Continuer"); C.wait(5); assert(not has(LEFT)); zul(); out(); assert(has(LEFT), "the next time it leaves")
 -- A boss of the other dungeon does not take the question of the way out away
@@ -170,7 +190,7 @@ C.wait(2); SlashCmdList.MURGOLD("rec"); macro(); assert(chat[#chat]:find("aucun 
 for _, name in ipairs({ "GetMoney", "GetInstanceInfo", "GetInventoryItemDurability" }) do
     for _, second in ipairs({ false, true }) do
         fresh(); start(); coin(); C.wait(5); if second then macro() end
-        local was = _G[name]; _G[name] = function() error("refused by the game") end; pcall(macro); _G[name] = was
+        C.expects = true; local was = _G[name]; _G[name] = function() error("refused by the game") end; pcall(macro); _G[name] = was; C.expects = nil
         C.wait(5); C.press("Stop"); same(run(), nil, name); same(#MurgoldDB.runs, 1, name)
     end
 end
@@ -186,9 +206,9 @@ local function refuse(call, how, act)
 end
 for _, call in ipairs(HOMES) do for _, how in ipairs(type(call[1]) == "string" and { "fails" } or { "fails", "hidden" }) do
     local why = call[2] .. " " .. how
-    fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); if call[1] == C_Map then assert(chat[#chat]:find("farm repris"), why) end; C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one)
+    C.expects = true; fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); if call[1] == C_Map then assert(chat[#chat]:find("farm repris"), why) end; C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one); C.expects = nil
     if call[2] ~= "GetInstanceInfo" and call[2] ~= "IsInInstance" then -- the start of any farm needs these two
-        paused(); zul(); refuse(call, how, function() C.press(RECORD) end); assert(run() and run() ~= one, why .. ": the new one starts"); same(#MurgoldDB.runs, 1, why .. ": the old one is kept"); C.wait(5); same(run().paused, nil); coin(); same(#run().ev, 4, why .. ": the new one records")
+        C.expects = true; paused(); zul(); refuse(call, how, function() C.press(RECORD) end); assert(run() and run() ~= one, why .. ": the new one starts"); same(#MurgoldDB.runs, 1, why .. ": the old one is kept"); C.wait(5); same(run().paused, nil); coin(); same(#run().ev, 4, why .. ": the new one records"); C.expects = nil
     end
 end end
 -- In its dungeon, whose place the game refuses or hides
@@ -210,13 +230,17 @@ end
 fresh(); one = start(); coin(); C.wait(5); macro(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("pause"); assert(chat[#chat]:find("cache encore ton personnage"), chat[#chat]); world.me = "Player-1"; C.now = C.now + 1; SlashCmdList.MURGOLD("pause"); assert(run() and run().paused); C.wait(1); SlashCmdList.MURGOLD("pause"); same(run().paused, nil)
 -- The interface hidden: the command works, and the bar is right when it comes back; the question waits
 fresh(); one = start(); coin(); C.wait(5); macro(); UIParent:Hide(); C.wait(5); macro(); same(one.paused, nil); macro(); UIParent:Show(); C.wait(1); assert(has("En pause") and dot()); click(); same(one.paused, nil)
-paused(); UIParent:Hide(); zul(); UIParent:Show(); C.wait(1); assert(asks()); UIParent:Hide(); UIParent:Show(); assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak")
+paused(); UIParent:Hide(); zul(); UIParent:Show(); C.wait(1); assert(asks()); UIParent:Hide(); UIParent:Show(); assert(asks()); C.wait(1); C.press(RECORD); same(run().place, "Zul'Farrak")
 -- No loop: one pause, one resume or one record does its work once, and leaves no timer that goes on for ever
 local function calm() C.wait(5); C.wait(5); return #C.timers end
 fresh(); one = start(); coin(); local quiet = calm(); for _ = 1, 10 do macro(); macro() end; same(calm(), quiet, "timers"); same(#one.clock, 2 + 2 * 10, "one pair for each resume"); local lines = #chat; macro(); same(#chat, lines + 1); macro(); same(#chat, lines + 2)
 paused(); zul(); quiet = calm(); local made = C.made; C.press(RECORD); same(#MurgoldDB.runs, 1); for _ = 1, 20 do C.wait(1) end; same(#MurgoldDB.runs, 1, "once"); assert(calm() <= quiet, "timers"); assert(run() and not run().paused)
+-- The light fails when the farm goes on: the words beside it are right all the same
+fresh(); one = start(); coin(); C.wait(1); click(); C.wait(1); assert(dot().parent.halted:IsShown()); dot().parent.light.mark.play = function() error("no light") end
+C.expects = true; C.reported = {}; click(); C.wait(1); C.expects = nil; same(#C.reported, 1); assert(dot().parent.rate:IsShown() and not dot().parent.halted:IsShown(), "in progress")
+
 -- The art of the dot fails: the button still works
-for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end
+C.expects = true; for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end; C.expects = nil
 
 -- The question has the name of its place over the text: of the farm, or of the dungeon that can be recorded; two buttons of the same size
 local function panel() local found; C.each(function(w) if w.yes and w.canvas and w:IsVisible() then found = w end end); return found end
@@ -264,13 +288,13 @@ end end
 -- A farm that began without a name belongs to its dungeon when the name comes
 fresh(); zul(); C.hidden[209], C.hidden["Zul'Farrak"] = true, true; one = start(); coin(); C.wait(5); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; zul(); assert(not has(RECORD) and not has(LEFT), "named later")
 -- Its picture fails: the text and both buttons are there
-for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
+C.expects = true; for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end; C.expects = nil
 
 -- The figures of the session fail: the bar still shows a pause, or none, as a whole
 do
     fresh(); local farming = ns.Sessions.farming; ns.Sessions.farming = function() error("broken") end
-    local function look_(paused_) pcall(C.wait, 1); pcall(ns.Bar.refresh); local at = dot().parent; same(at.halted:IsShown(), paused_); same(at.rate:IsShown(), not paused_); same(at.halt:IsShown(), paused_); same(at.mark:IsShown(), not paused_) end
-    pcall(C.wait, 2); SlashCmdList.MURGOLD("rec"); look_(false); pcall(C.wait, 1); SlashCmdList.MURGOLD("pause"); look_(true); SlashCmdList.MURGOLD("pause"); look_(false); ns.Sessions.farming = farming
+    local function look_(paused_) pcall(C.wait, 1); pcall(ns.Bar.refresh); local at = dot().parent; same(at.halted:IsShown(), paused_); same(at.rate:IsShown(), not paused_); same(at.light.halt:IsShown(), paused_); same(at.light.mark:IsShown(), not paused_) end
+    C.expects = true; pcall(C.wait, 2); SlashCmdList.MURGOLD("rec"); look_(false); pcall(C.wait, 1); SlashCmdList.MURGOLD("pause"); look_(true); SlashCmdList.MURGOLD("pause"); look_(false); ns.Sessions.farming = farming; C.expects = nil
 end
 
 -- The dot of the bar, in both looks

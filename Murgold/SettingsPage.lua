@@ -4,9 +4,9 @@ local Read, Sources, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, 
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
-local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
+local WIDTH, PAD = Skin.MIDDLE - 40, 14 -- of a card, and around what is in it
 local SIDE = Skin.SIDE
-local WORDS = SIDE - 49 -- of the shortcuts in it
+local WORDS = Blocks.WIDTH -- of the shortcuts in it, as the texts of the detail
 
 local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
@@ -102,7 +102,7 @@ local function newCard(parent, one)
     box:SetSize(18, 18)
     box:SetPoint("RIGHT", -PAD - 2, 0)
     card.check = Skin.art.check(box)
-    card:SetScript("OnClick", function() choose(one, not MurgoldDB[one.field] or nil) end)
+    Controls.click(card, function() choose(one, not MurgoldDB[one.field] or nil) end)
     return card
 end
 
@@ -122,11 +122,8 @@ local function buildLog(parent)
     log:SetAllPoints(parent)
     local last, at -- at: how far the last one is from the left
     local function add(text, size, tint, x, gap)
-        local one = Skin.label(log, size, tint)
+        local one = Skin.words(log, size, tint, WIDTH - x - 9)
         one:SetPoint("TOPLEFT", last, "BOTTOMLEFT", x - at, -gap)
-        one:SetWidth(WIDTH - x - 9)
-        one:SetJustifyH("LEFT")
-        one:SetWordWrap(true)
         one:SetText(text)
         one.gap, last, at = gap, one, x
         texts[#texts + 1] = one
@@ -181,11 +178,12 @@ function SettingsPage.build(frame)
     edge:SetPoint("TOP", right, "TOPLEFT")
     edge:SetPoint("BOTTOM", right, "BOTTOMLEFT")
     local pane = CreateFrame("Frame", nil, right)
-    pane:SetPoint("TOPLEFT", 11, -5)
-    pane:SetPoint("BOTTOMRIGHT", -8, 5)
+    local at = Skin.art.page.side
+    pane:SetPoint("TOPLEFT", at[1], -5)
+    pane:SetPoint("BOTTOMRIGHT", at[2], 5)
     Skin.art.card(pane)
     side = Canvas.new(CreateFrame("Frame", nil, pane))
-    side.frame:SetPoint("TOPLEFT", 15, 0)
+    side.frame:SetPoint("TOPLEFT", at[3], 0)
     side.frame:SetPoint("BOTTOMRIGHT")
 end
 

@@ -5,7 +5,7 @@ local C, same, has, world = T.C, T.same, T.has, T.world
 world.auto = true
 local ns
 local function run() return (ns.Recorder.current()) end
-local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5) end
+local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(4); C.wait(1) end -- the second one: a question counts a click half a second after it came
 local function pause() SlashCmdList.MURGOLD("pause"); C.wait(2) end
 local function coin() C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or") end
 local function fresh() world.kind, world.name, world.id, world.group = "none", "Kalimdor", 1, nil; MurgoldDB = { v = 1, autoStop = true }; T.load(true); ns = T.ns(); C.wait(5) end

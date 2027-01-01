@@ -23,7 +23,7 @@ local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %
 local function asks() return has(ASK) or has("Continuer") end
 local ITEM, OTHER = T.link(20, "Plastron"), "|cff1eff00|Hitem:21::::|h[Bottes]|h|r"
 local function run() return (ns.Recorder.current()) end
-local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3) end
+local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); C.wait(1) end
 local function open(guid, ...) slots = {}; for i, link in ipairs({ ... }) do slots[i] = { from = guid, link = link } end; C.fire("LOOT_READY"); C.fire("LOOT_OPENED", true, false) end
 local function take(link) C.fire("CHAT_MSG_LOOT", "Vous recevez : " .. link .. ".") end
 local function close() slots = {}; C.fire("LOOT_CLOSED") end
@@ -61,14 +61,14 @@ farm(); loot(BOSS); kill(); goes("before the kill"); loot(BOSS); ends()
 farm(); kill(); kill(594, "Gahz'rilla", { { creatureID = 7273 } }); loot("Creature-0-4621-209-76516-7273-00003"); goes("the other one"); loot(BOSS); ends()
 
 -- The setting can come on or go off between the kill and the loot: the question comes back, and its "Continue" keeps the farm going
-farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(1); assert(has(ASK)); C.press("Continuer"); MurgoldDB.autoStop = true; loot(BOSS); goes("Continue")
+farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(1); assert(has(ASK)); C.wait(1); C.press("Continuer"); MurgoldDB.autoStop = true; loot(BOSS); goes("Continue")
 -- What it cannot see is asked on the way out, and by a login: somebody else loots the boss, or an item stays on it
 for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop"); same(run(), nil); same(#MurgoldDB.runs, 1) end
 farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
 -- That login was inside: the way out still asks. A login outside has asked already
 for _, inside in ipairs({ true, false }) do
     farm(); kill(); C.fire("PLAYER_LOGOUT"); if not inside then world.kind, world.name, world.id = "none", "Kalimdor", 1 end
-    T.load(true); ns = T.ns(); C.wait(5); assert(has("Ton farm est toujours en cours%..*")); C.press("Continuer"); go("none", "Kalimdor", 1); same(has(LEFT) and true or false, inside, "the way out")
+    T.load(true); ns = T.ns(); C.wait(5); assert(has("Ton farm est toujours en cours%..*")); C.wait(1); C.press("Continuer"); go("none", "Kalimdor", 1); same(has(LEFT) and true or false, inside, "the way out")
 end
 -- A farm in progress of an older version, that was outside its dungeon or not
 for _, away in ipairs({ true, false }) do

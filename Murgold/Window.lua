@@ -5,7 +5,7 @@ local Menu, Search, List, Detail, Large, GoldPage, SettingsPage, Question, Welco
 local Window = {}
 ns.Window = Window
 
-local LEFT, MIDDLE, RIGHT = 184, 686, Skin.SIDE -- widths of the three parts
+local LEFT, MIDDLE, RIGHT = 184, Skin.MIDDLE, Skin.SIDE -- widths of the three parts
 local WIDTH = LEFT + MIDDLE + RIGHT + 12
 local BODY, FOOT = 610, 30 -- height of the parts and of the bottom line; the one of the head is in the theme
 local LIVE = 2 -- seconds between two looks at what is in progress
@@ -103,7 +103,7 @@ local function build()
         wide:SetFrameLevel(win:GetFrameLevel() + 30)
         wide:EnableMouse(true) -- nothing below takes a click
         wide:EnableMouseWheel(true)
-        wide:SetScript("OnMouseWheel", function() end)
+        wide:SetScript("OnMouseWheel", ns.guard(function() end))
         Skin.fill(wide:CreateTexture(nil, "BACKGROUND"), "wide"):SetAllPoints(wide)
         Skin.try(page.build, wide)
         band(wide)
@@ -147,7 +147,7 @@ local function build()
     close:SetSize(30, 30) -- the theme gives it its place and its look; this one is for when it cannot
     close:SetPoint("TOPRIGHT", win, -6, -6)
     Skin.try(Skin.art.close, close)
-    close:SetScript("OnClick", function()
+    Controls.click(close, function() -- what is below it may be the farm bar with its Stop
         State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Hide()
     end)
@@ -155,12 +155,12 @@ local function build()
     Skin.try(Welcome.build, win)
 
     -- Escape hides the window: first it closes the question, the welcome, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
-    win:SetScript("OnHide", function()
+    win:SetScript("OnHide", ns.guard(function()
         if win:IsShown() or not (State.ask or State.hello or State.big or State.menu) then return end
         State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Show()
         Window.draw()
-    end)
+    end))
 end
 
 -- What /murgold and the minimap button open, on the page it had; the options page opens it on the settings.
@@ -174,6 +174,6 @@ function ns.open(page)
     Skin.try(Welcome.open) -- last: nothing in it can keep the window away
 end
 
-C_Timer.NewTicker(LIVE, function()
+C_Timer.NewTicker(LIVE, ns.guard(function()
     if win and win:IsVisible() and pulse() ~= last then Window.draw() end
-end)
+end))

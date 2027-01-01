@@ -42,7 +42,8 @@ function SettingsPanel:Close(quiet) assert(quiet == true); self.shown = false en
 function SettingsPanel:HasUnappliedSettings() return unapplied end
 function InCombatLockdown() return combat end
 C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
-CallErrorHandler = error
+function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
+function geterrorhandler() return CallErrorHandler end; function GetCallstackHeight() return 1 end; function SetErrorCallstackHeight() end
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
@@ -138,7 +139,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() now = now + 5; SlashCmdList.MURGOLD(" rec ") end
@@ -190,6 +191,8 @@ same(goldOf(7), 10); _, from = source(active(), 7); same(from.looted, 2, "two cr
 
 -- Pick Pocket, then the corpse of the same creature
 local thief = corpse(8, 1)
+do local was = total().coin; open({ { coin = "10 Cuivre", from = { corpse(71, 1), 1, corpse(71, 2), 1, corpse(71, 3), 1 } } }); close(); same(total().coin, was + 10, "no copper is lost between three corpses")
+    grouped = true; coin("Votre part du butin est de 7 Cuivre."); same(total().coin, was + 17, "the window was before the group"); grouped = false end
 open({ { coin = "7 Cuivre", from = { thief, 7 } } }); close(); open({ { coin = "9 Cuivre", from = { thief, 9 } } }); close()
 same(goldOf(8), 16, "pocket and corpse"); _, from = source(active(), 8); same(from.looted, 1)
 
@@ -484,7 +487,7 @@ end
 -- Minimap button: opens, follows the mouse only while dragged, keeps its place
 local function find(key, value) for _, f in ipairs(frames) do if f[key] == value then return f end end end
 load_(false)
-local mini, opened = find("name", "MurgoldMinimapButton"), 0
+local mini, opened = find("name", "MurgoldMinimapButton"), 0; function GetCursorPosition() return 0, 0 end
 ns.open = function() opened = opened + 1 end
 mini.scripts.OnClick(); same(opened, 1); SlashCmdList.MURGOLD(""); same(opened, 2, "/murgold and the button open the same thing")
 -- Shift+click starts a farm and stops it, as the macro does, and opens nothing; a plain click only opens
@@ -506,7 +509,8 @@ local page, go = pages[#pages], find("text", "Ouvrir les réglages"); page.page.
 same(page.name, "Murgold"); assert(find("text", "Version 0.2.0"))
 ns.open = function(page_) opened = opened + 1; same(page_, "opts") end
 local function press(why, closed) opened, SettingsPanel.shown = 0, true; go.scripts.OnClick(); same(opened, 1, why); same(SettingsPanel.shown, not closed, why) end
-press("closes", true); combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
+press("closes", true); local under, hit = CreateFrame("Button"), 0; ns.Controls.click(under, function() hit = hit + 1 end); under.scripts.OnClick(); same(hit, 0, "the second click, on the window that came over it"); now = now + 1; under.scripts.OnClick(); same(hit, 1); now = now + 1
+    combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
 MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
 local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
@@ -564,7 +568,7 @@ do
     GetLootRollItemLink, GetLootRollItemInfo = link_, info_
 end
 -- Paused in the save is paused for the loot, whatever fails at the login
-rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; pcall(load_, false); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
+rec(); farmed = active(); coin("Vous ramassez 5 Cuivre"); pause(); before = GetMoney; fire("PLAYER_LOGOUT"); GetMoney = function() if debug.traceback():find("follow") then error("refused") end return before() end; local strict, seen = CallErrorHandler, nil; CallErrorHandler = function(why) seen = why end; load_(false); CallErrorHandler = strict; assert(seen:find("refused")); GetMoney = before; now = now + 5; farmed = active(); assert(farmed.paused); coin("Vous ramassez 5 Cuivre"); same(ns.Run.totals(farmed).vendor, 5, "after an error at the login"); rec()
 -- A line before its window, and a pause between them
 rec(); farmed = active(); got(300); now = now + .5; SlashCmdList.MURGOLD("pause"); open({ { id = 300, count = 1, from = { corpse(913, 1), 1 } } }); now = now + 1; SlashCmdList.MURGOLD("pause"); same(farmed.paused, nil); close(); same(goldOf(913), 14200); rec(); now = now + 5; got(300); same(ns.Run.totals(farmed).vendor, 14200)
 -- Cloth taken in the pause is not awaited after it

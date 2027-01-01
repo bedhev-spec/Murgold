@@ -195,7 +195,7 @@ local made, info = CreateFrame, C_Texture.GetAtlasInfo
 CreateFrame = function(...) local frame = made(...); local texture = frame.CreateTexture; frame.CreateTexture = function(...) local one = texture(...); one.SetHorizTile = function() error("gone") end; return one end return frame end
 C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return info(name) end end
 local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop"); same(ns.Recorder.current(), nil) end
-farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
+C.expects = true; farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm")); C.expects = nil
 CreateFrame, C_Texture.GetAtlasInfo = made, info
 
 -- The menu of Forever has the game's pictures, round, one for each entry; the one of Modern has the icons of the addon
@@ -226,7 +226,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     table.sort(squares, function(a, b) return C.box(a)[1] < C.box(b)[1] end)
     same(drawn(squares[1]), drawn(select(3, C.find("Donjons", 1, MurgoldWindow)).parent), theme); same(drawn(squares[1]) == "Dungeon", theme == "forever", theme); same(squares[2].icon.shown ~= false, true, "bin")
     squares[1].scripts.OnMouseDown(squares[1]); same(squares[1].kids[2].atlas, theme == "forever" and "common-button-square-gray-down" or nil, "pressed"); squares[1].scripts.OnMouseUp(squares[1])
-    squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
+    C.wait(1); squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
 end
 -- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
 MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
@@ -246,8 +246,8 @@ MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Réglages"); 
 C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
 -- One that cannot be drawn: its name is there and opens its page
 do
-    MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home
-    same(#C.reported, told + 7, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
+    C.expects = true; MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told, calls = ns.Forever.entry, #C.reported, 0; ns.Forever.entry = function() calls = calls + 1; error("no art") end; ns.open(); ns.Forever.entry = home; C.expects = nil
+    same(calls, 7, "each one is tried"); same(#C.reported, told + 1, "the game is told, once"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
 end
 
 print("ok")

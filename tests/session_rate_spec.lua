@@ -85,7 +85,7 @@ last(35); toggle(); toggle(); assert(has("3 farms")); loot(100); toggle(); toggl
 -- Before the session is known: the farm in progress alone
 ns.Purse.current = function() end; C.wait(10); assert(has("1 farm"))
 -- It fails: the bar and its Stop are there all the same
-toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top")
+C.expects = true; toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(1); assert(#C.reported > 0); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top"); C.expects = nil
 -- Without the numbers of the last one, and a long name is still cut before the sign and the time
 run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; pcall(ns.Bar.refresh); C.layout(); bar = select(3, C.find("Stop")).parent.parent; assert(not has("%d+ farms?") and not has("Farm %d+") and not has(".* / h")); name, mark = C.box(bar.place), C.box(bar.swap.kids[1]); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "cut"); C.move(name[1] + 3, name[2] + 3); same(tooltip(), nil); C.move(1, 1)
 pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)
@@ -101,13 +101,13 @@ MurgoldDB = nil; login(true); MurgoldDB.barSession = true; toggle(); loot(30000)
 MurgoldDB = nil; login(true); toggle(); loot(30000); last(600); ns.Recorder.flip(); C.wait(1); press("Tanaris"); press("Session"); assert(tooltip():find("Ce farm = 18g 00s", 1, true), tooltip()); loot(30000); assert(tooltip():find("Ce farm = 36g 00s", 1, true), tooltip()); C.move(1, 1); ns.Recorder.flip()
 -- A damaged farm of this session is left out, and the session can still be shown
 toggle(); toggle(); loot(10000); toggle(); toggle(); loot(20000); C.wait(10); press("Tanaris"); assert(has("Session") and has("3 farms") and has("9g 00s")); C.reported = {}
-MurgoldDB.runs[1].ev = nil; ns.Run.changed(MurgoldDB.runs[1]); C.wait(1); assert(has("2 farms") and has("3g 00s")); MurgoldDB.runs[2].seconds = nil; ns.Run.changed(MurgoldDB.runs[2]); C.wait(1); assert(has("1 farm") and has("2g 00s")); press("Session"); assert(has("Farm 1")); same(#C.reported, 0)
+MurgoldDB.runs[1].ev = nil; ns.Run.changed(MurgoldDB.runs[1]); C.wait(1); assert(has("2 farms") and has("3g 00s")); MurgoldDB.runs[2].seconds = nil; ns.Run.changed(MurgoldDB.runs[2]); C.wait(1); assert(has("1 farm") and has("2g 00s")); toggle(); MurgoldDB.runs[3].clock = { 0, "x" }; toggle(); loot(10000); assert(has("1 farm") and has("1g 00s") and has("Stop"), "its clock"); press("Session"); assert(has("Farm 1")); same(#C.reported, 0)
 -- The switch cannot be made: the bar is whole without it and about the farm, also when the session was chosen, and at the next farm. Told once
 for _, one in ipairs({ { ns = "Slot", "click" }, { "CreateFrame" } }) do
     MurgoldDB = nil; login(true); C.wait(5); MurgoldDB.barSession, MurgoldDB.graph = true, true; local home = one.ns and ns[one.ns] or _G; local was = home[one[1]]; C.reported = {}
     local failed; home[one[1]] = function(kind, name, parent, template) if one.ns or not failed and parent and parent.about and parent.halted and not template then failed = true; error("broken") end return was(kind, name, parent, template) end
     for farm = 1, 2 do
-        toggle(); loot(10000); ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1)
+        C.expects = true; toggle(); loot(10000); ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1); C.expects = nil
         assert(has("Stop") and has("Tanaris") and has("Farm " .. farm) and has("env%. .* / h") and has("Fini ?") and has("Or au cours du farm") and not has("Session"), one[1]); same(#C.reported, 1, one[1])
         ns.Recorder.current().place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); C.layout(); local wide = C.box(select(3, C.find("Les Maleterres.*"))); assert(wide[1] + wide[3] + 12 <= C.box(select(3, C.find("Stop")).parent.parent.time)[1] + .01, "cut without the sign")
         C.press("Stop"); same(ns.Recorder.current(), nil); C.wait(1)
@@ -115,9 +115,9 @@ for _, one in ipairs({ { ns = "Slot", "click" }, { "CreateFrame" } }) do
     home[one[1]] = was
 end
 -- A width that cannot be read: the numbers and the question are there
-MurgoldDB = nil; login(true); toggle(); loot(10000); bar = select(3, C.find("Stop")).parent.parent; bar.place.GetStringWidth = function() error("hidden") end; ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1); assert(has("Farm 1") and has("env%. .* / h") and has("Fini ?")); press("Tanaris"); assert(has("Session")); bar.place.GetStringWidth = nil
+C.expects = true; MurgoldDB = nil; login(true); toggle(); loot(10000); bar = select(3, C.find("Stop")).parent.parent; bar.place.GetStringWidth = function() error("hidden") end; ns.Recorder.current().offer = "Fini ?"; last(300); C.wait(1); assert(has("Farm 1") and has("env%. .* / h") and has("Fini ?")); press("Tanaris"); assert(has("Session")); bar.place.GetStringWidth = nil; C.expects = nil
 -- No width from the first farm on, with the session chosen before: a click still goes back
 MurgoldDB = nil; login(true); MurgoldDB.barSession = true; local label = ns.Skin.label; ns.Skin.label = function(...) local one = label(...); one.GetStringWidth = function() error("hidden") end; return one end
-toggle(); assert(has("Session")); press("Session"); assert(not has("Session") and has("Tanaris")); press("Tanaris"); assert(has("Session")); ns.Skin.label = label
+C.expects = true; toggle(); assert(has("Session")); press("Session"); assert(not has("Session") and has("Tanaris")); press("Tanaris"); assert(has("Session")); ns.Skin.label = label; C.expects = nil
 
 print("ok")

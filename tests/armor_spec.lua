@@ -44,12 +44,12 @@ local asked, farming = 0, ns.Sessions.farming; ns.Sessions.farming = function(..
 for left = 90, 81, -1 do world.gear = { [5] = { link(21, "Plastron"), left, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(.5) end; assert(asked <= 1, asked); is("81 %", "fit"); ns.Sessions.farming = farming
 
 -- An error in the gold per hour does not take the armor away
-ns.Sessions.farming = function() error("gone") end; pcall(C.wait, 10); wear = function(gear) world.gear = gear; C.fire("UPDATE_INVENTORY_DURABILITY"); pcall(C.wait, 1) end
+C.expects = true; ns.Sessions.farming = function() error("gone") end; pcall(C.wait, 10); wear = function(gear) world.gear = gear; C.fire("UPDATE_INVENTORY_DURABILITY"); pcall(C.wait, 1) end; C.expects = nil
 wear({ [5] = { link(21, "Plastron"), 35, 100 } }); is("35 %", "tired"); ns.Sessions.farming = farming
 
 -- An error in the armor takes nothing else away: the gold per hour, the offer, Stop farm.
 local art, kinds = ns.Skin.glyph, 0; ns.Skin.glyph = function(texture, name, ...) if name == "armor" then error("gone") end return art(texture, name, ...) end
-wear({ [5] = { link(21, "Plastron"), 30, 100 } }); ns.Recorder.current().offer = "Le dernier boss est mort."; pcall(C.wait, 10); C.wait(1); assert(has(".*/ h") and has("Continuer") and has("Le dernier boss est mort%.")); ns.Skin.glyph = art
+C.expects = true; wear({ [5] = { link(21, "Plastron"), 30, 100 } }); ns.Recorder.current().offer = "Le dernier boss est mort."; pcall(C.wait, 10); C.wait(1); assert(has(".*/ h") and has("Continuer") and has("Le dernier boss est mort%.")); ns.Skin.glyph = art; C.expects = nil
 ns.Sessions.farming = function(...) kinds = kinds + 1; return farming(...) end
 for _ = 1, 20 do pcall(C.wait, .5) end; assert(kinds <= 2, kinds); ns.Sessions.farming = farming; C.press("Stop"); same(ns.Recorder.current(), nil); rec()
 
@@ -72,6 +72,6 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, session in ipairs({ fa
     ns.Run.rate = rate; rec()
 end end
 -- It cannot be made: the farm bar goes on without it
-world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop")); ns.Armor.new = make; C.press("Stop"); same(ns.Recorder.current(), nil)
+C.expects = true; world.gear = nil; login(); local make = ns.Armor.new; ns.Armor.new = function() error("gone") end; pcall(rec); C.wait(400); C.wait(.3); assert(has(".*/ h") and not has("— / h") and has("Stop")); ns.Armor.new = make; C.press("Stop"); same(ns.Recorder.current(), nil); C.expects = nil
 
 print("ok")

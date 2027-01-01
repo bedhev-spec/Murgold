@@ -86,11 +86,7 @@ end
 local MOST = 6 -- finds, and who gave them
 function DungeonPage.draw(c)
     local of, y = Dungeons.get(State.place), 0
-    for _, note in ipairs(notes(of)) do
-        c:text(note[1], 0, y + 9, 13, "muted")
-        if note[2] then c:area(0, y, WIDTH, 18, nil, note[2]) end
-        y = y + 18
-    end
+    for _, note in ipairs(notes(of)) do y = Blocks.note(c, y, unpack(note)) end
     y = buffs(c, y)
     local gave, last, rate, top, kind = Dungeons.gave(State.place), math.min(#of.farms, Run.RECENT), {}, 1, Sources.kind()
     local unit = gave.priced and Farms.unit() or L("Vendor")

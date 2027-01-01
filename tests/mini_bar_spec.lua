@@ -79,7 +79,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
     -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
     C.press("Stop"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
-    local farm = select(3, C.find("Stop")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
+    local farm = select(3, C.find("Stop")).parent.parent; local after, light = C.box(farm), { middle(farm.light.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
     C.wait(.3); assert(not mini():IsShown(), "gone"); C.wait(60)
     -- Stop: the result first, then the small bar again
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
@@ -87,7 +87,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
     local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
-    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
+    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); sold.clock = { 0, sold.stop - 600 }; MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
     assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
     local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
@@ -111,7 +111,7 @@ end
 
 -- The question at a dungeon comes to the same place
 world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.now = C.now + 2; C.wait(0)
-assert(has("Non merci") and not shown()); C.press("Non merci"); C.wait(1); assert(shown()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+assert(has("Non merci") and not shown()); C.wait(1); C.press("Non merci"); C.wait(1); assert(shown()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 
 -- The setting: on for a new player, and only for this bar. A farm has its bar all the same
 local NAME = "Afficher le widget quand aucun farm n'est en cours"
@@ -187,6 +187,9 @@ do
 end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
 mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop"); C.wait(1)
+-- The same while the farm bar is made for the first time: nothing puts it back
+login(true); mini().scripts.OnDragStart(mini()); local held = slot(); held.ClearAllPoints = function() error("put back in the middle of a drag") end; held.moved = { "TOP", "TOP", 3, -4 }; rec(); C.wait(1); held.ClearAllPoints = nil
+same(at(farmBar()), "TOP TOP 3 -4"); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 3 -4"); C.press("Stop"); C.wait(1)
 -- A place that is damaged
 MurgoldDB.bar = { "NOWHERE" }; login(false); same(at(mini()), "TOP TOP 0 -14"); same(MurgoldDB.bar, nil)
 
@@ -203,7 +206,7 @@ C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; T.load(true); ns = T.ns(); C.wait
 
 -- Without the number of the bags the rest is there. When its look fails it stays away, says it once, and the farm has its bar
 local bags = C_Container; C_Container = nil; login(true); assert(shown() and text("gold") == "0c" and text("free") == nil); same(C.reported[1], nil); C_Container = bags; C.wait(1); same(text("free"), "31")
-login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1)
+C.expects = true; login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1); C.expects = nil
 
 -- Beside a result under 1g with copper, what was earned and spent shows its copper
 login(true); do

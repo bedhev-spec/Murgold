@@ -145,7 +145,7 @@ press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); pr
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French
 local function session(who, guid, ago, copper) return { rules = 1, guid = guid, who = who, start = start - ago * 24 * HOUR, stop = start - ago * 24 * HOUR + 600, gold = {}, days = { [tonumber(date("%Y%m%d", start - ago * 24 * HOUR))] = { earned = { loot = copper }, spent = {} } } } end
-MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Autres personnages", "Jaina", "Toutes ses sessions"); T.period("30 jours")
+MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Autres personnages", "Jaina", "Toutes ses sessions"); C.press("30 jours"); assert(ns.State.menu, "open"); C.wait(1); C.press("30 jours"); assert(not ns.State.menu, "closed")
 same(ns.Purse.sum(ns.State.history.earned), 320); C.press("Tous les personnages"); same(ns.State.all, true); same(ns.Purse.sum(ns.State.history.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.wait(1); C.press("Revenir à la session")
 same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er janv."); same(ns.Text.day(os.time({ year = 2026, month = 1, day = 21, hour = 12 })), "21 janv.")
 
@@ -177,7 +177,7 @@ end
 -- The clock of the computer was a year behind when the session began: the large graph keeps to a few names of times
 do
     local now, texts = time(), 0; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = now - 365 * 86400, stop = now, days = { { earned = { loot = 900 }, spent = {} } }, gold = { 60, 900 }, from = 0, to = 900 } }
-    ns.open("ses"); ns.State.set("ses", MurgoldDB.sessions[1]); ns.State.set("big", true); ns.Window.draw(); assert(ns.State.big and has("Depuis la connexion"))
+    ns.State.ses = MurgoldDB.sessions[1]; ns.open("ses"); ns.State.set("ses", MurgoldDB.sessions[1]); ns.State.set("big", true); ns.Window.draw(); assert(ns.State.big and has("Depuis la connexion"))
     C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text and w.text:find("^%d+ h") then texts = texts + 1 end end, MurgoldWindow); assert(texts >= 5 and texts <= 12, texts); ns.State.set("big", false)
 end
 -- Many farms of one place in a session: their names leave the large graph its room, and each keeps its line
@@ -197,8 +197,15 @@ do
     local state, areas, held = T.ns().State, 0, 0
     MurgoldDB.runs = {}; for i = 1, 12 do MurgoldDB.runs[i] = T.farm(i, "Zul'Farrak", "party", i, 1800, { map = 209 }) end; T.ns().Run.changed(MurgoldDB.runs[1])
     for _, page in ipairs({ "gold", "places", "mobs", "ses", "world", "party", "gold", "opts" }) do state.set("page", page) end
-    for _, w in ipairs(C.frames) do if w.scripts.OnClick and (w.show or w.dots) and not w.shown then areas = areas + 1; if w.click or w.pressed or w.info then held = held + 1 end end end
+    for _, w in ipairs(C.frames) do if w.scripts.OnClick and (w.show or w.dots) and not w.shown then areas = areas + 1; if w.click or w.pressed or w.info or w.same then held = held + 1 end end end
     assert(areas > 0, "no area found"); same(held, 0)
+end
+
+-- An area that a drawing uses again for something else, at the same place, is not the one that was pressed: the quick second click does nothing. Also when only the first one had a name for what it stays
+for _, name in ipairs({ false, "first" }) do
+    local frame = CreateFrame("Frame", nil, UIParent); frame:SetSize(100, 100); frame:SetPoint("TOPLEFT", 0, 0); frame:SetFrameStrata("HIGH"); frame:SetFrameLevel(500); local canvas, did = T.ns().Canvas.new(frame), ""
+    local function draw(what, same_) canvas:draw(function(c) local area = c:area(0, 0, 100, 100, function() did = did .. what; draw("b") end); if same_ then area.same = same_ end end) end
+    C.wait(1); draw("a", name or nil); C.click(50, 50); C.click(50, 50); same(did, "a"); C.wait(1); C.click(50, 50); same(did, "ab"); frame:Hide()
 end
 
 print("ok")

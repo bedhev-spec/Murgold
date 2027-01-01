@@ -8,24 +8,10 @@ local WIDTH, EDGE, GAP = 390, Prompt.EDGE, Prompt.GAP
 local WIDE = WIDTH - 2 * EDGE
 local WORDS = Prompt.SIGN
 local panel, shine -- made when they are first wanted; false after an error
-local since -- when the panel came
--- Else the second click of a double click on what was there before, such as the result of a farm, is a choice.
-local function calm() return GetTime() - since >= .5 end
-
--- One of the options of the widget.
-local function option(name, field, above, changed)
-    return Prompt.option(panel, WIDTH, name, above, function() return MurgoldDB[field] ~= nil end, function()
-        if not calm() then return end
-        MurgoldDB[field] = not MurgoldDB[field] or nil
-        changed()
-        State.changed()
-    end)
-end
 
 local function build(bar, changed)
     local function answer(hide)
         return function()
-            if not calm() then return end
             MurgoldDB.miniSeen = true
             if hide then MurgoldDB.noMini = true end
             if Intro.hide(not hide) then Skin.arrive(bar) end -- first: whatever fails next, it is gone and stays away
@@ -49,12 +35,16 @@ local function build(bar, changed)
     local coin = Skin.label(panel, 14, "coin")
     coin:SetPoint("TOP", panel.gold, "TOPLEFT", 8 - WORDS, 0)
     coin:SetText("g")
-    panel.armor = option(L("Show the armor on it"), "miniArmor", Prompt.rule(panel, WIDTH, panel.gold), changed)
-    panel.bags = option(L("Show the free bag slots on it"), "miniBags", panel.armor, changed)
+    local function chosen()
+        changed()
+        State.changed()
+    end
+    panel.armor = Prompt.option(panel, WIDTH, L("Show the armor on it"), "miniArmor", false, Prompt.rule(panel, WIDTH, panel.gold), chosen)
+    panel.bags = Prompt.option(panel, WIDTH, L("Show the free bag slots on it"), "miniBags", false, panel.armor, chosen)
 
     Prompt.tick(panel.yes)
-    Controls.tip(panel.yes, function(tip) tip:SetText(L("You can hide it later in Murgold > Settings."), unpack(Skin.color.tip)) end)
-    Controls.tip(panel.no, function(tip) tip:SetText(L("You can show it again in Murgold > Settings."), unpack(Skin.color.tip)) end)
+    Controls.hint(panel.yes, L("You can hide it later in Murgold > Settings."))
+    Controls.hint(panel.no, L("You can show it again in Murgold > Settings."))
 end
 
 -- Under the widget, or above it when there is no room.
@@ -72,7 +62,6 @@ local function look(bar)
         panel:SetPoint(above and "BOTTOMLEFT" or "TOPLEFT", bar, above and "TOPLEFT" or "BOTTOMLEFT", 0, above and GAP or -GAP)
     end
     if panel:IsShown() then return end
-    since = GetTime()
     panel:Show()
 end
 

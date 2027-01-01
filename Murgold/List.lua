@@ -7,7 +7,7 @@ local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
 
-local WIDTH = 686
+local WIDTH = Skin.MIDDLE
 local HEAD = 103 -- where the sections start
 local TITLES = { ses = "Sessions", all = L("All farms"), places = L("Dungeons"), world = L("Open world"), mobs = L("Enemies") }
 local canvas, pager, everyone
@@ -17,9 +17,8 @@ local grown -- the dungeons had the whole page at the last drawing
 local function row(index)
     local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() if State.calm() then rows[index].pressed() end end)
     b:SetPoint("TOPLEFT", 14, -HEAD) -- fill moves it; after an error before that it still has a place
-    b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
-    b.mark = Skin.mark(b)
-    b.mark:SetPoint("LEFT", 12, 9)
+    b:HookScript("OnMouseDown", ns.guard(function() b.pressed = b.click end)) -- a drawing before the button goes up may move the rows
+    b.light = Skin.light(b, "LEFT", 12, 9)
     b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
     for _, label in ipairs({ b.name, b.sub }) do label:SetJustifyH("LEFT") end
     b.sub:SetPoint("LEFT", 12, -11)
@@ -33,14 +32,7 @@ local function fill(index, y, columns, on, live, name, sub, cells, click, paused
     local b = rows[index] or row(index)
     b:SetPoint("TOPLEFT", 14, -y)
     b:Select(on)
-    paused = live and paused ~= nil
-    if paused and not b.halt then
-        b.halt = Skin.halt(b)
-        b.halt:SetPoint("LEFT", 12, 9)
-    end
-    if b.halt then b.halt:SetShown(paused) end
-    b.mark:SetShown(live and not paused)
-    b.mark.play()
+    b.light.show(live, paused ~= nil)
     b.name:SetPoint("LEFT", live and 35 or 12, 9)
     b.name:SetWidth(live and 287 or 310)
     b.name:SetText(name)
@@ -91,7 +83,7 @@ function SESSIONS.sums(list)
         local earned, spent = Purse.totals(ses)
         came, went = came + Purse.sum(earned), went + Purse.sum(spent)
     end
-    return { { money(came) }, { money(went) }, { signed(came - went), came < went and "down" or "up" } }
+    return { { money(came) }, { money(went) }, { signed(came - went), Blocks.tint(came - went) } }
 end
 function SESSIONS.row(ses, side)
     local earned, spent = Purse.totals(ses)
@@ -101,7 +93,7 @@ function SESSIONS.row(ses, side)
     if side == "mine" then when, name = live and when, live and L("Now") or when end
     return ses == State.ses and not State.all, live, name,
         (when and when .. " · " or "") .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
-        { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
+        { { money(earned) }, { money(spent) }, { signed(earned - spent), Blocks.tint(earned - spent) } }, function() State.set("ses", ses) end
 end
 
 local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",
@@ -135,8 +127,8 @@ local function band(index)
     Skin.fill(b:CreateTexture(nil, "HIGHLIGHT"), "text", .06):SetAllPoints(b)
     b.canvas = Canvas.new(CreateFrame("Frame", nil, b))
     b.canvas.frame:SetAllPoints(b)
-    b:SetScript("OnMouseDown", function() b.pressed = b.key end) -- a drawing before the button goes up may move the bands
-    b:SetScript("OnClick", function() if b.pressed then State.fold(b.pressed) end end)
+    b:SetScript("OnMouseDown", ns.guard(function() b.pressed = b.key end)) -- a drawing before the button goes up may move the bands
+    Controls.click(b, function() if b.pressed then State.fold(b.pressed) end end)
     return b
 end
 -- The name of a section, how many lines it has and what they give together: that stays while it is closed.
@@ -199,7 +191,7 @@ function List.draw()
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
                 local back = on and not State.back[kind.order] -- now: a farm that starts before the button goes up changes the order
                 c:area(right and right - mark - width - 4 or 22, 70, width + mark + 8, 24, function() -- no wider: the next column is close
-                    State.order(kind.order, column[1], back) end)
+                    State.order(kind.order, column[1], back) end).same = column -- pressed twice quickly: the other way round
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
@@ -236,10 +228,7 @@ end
 local function button(frame, make, caption, on, about)
     local b = make(frame, 176, 30, caption, function() State.everyone(on) end)
     b:SetPoint("TOPRIGHT", -20, -16)
-    Controls.tip(b, function(tip)
-        tip:SetText(caption)
-        tip:AddLine(about, unpack(Skin.color.tip))
-    end)
+    Controls.hint(b, caption, about)
     return b
 end
 

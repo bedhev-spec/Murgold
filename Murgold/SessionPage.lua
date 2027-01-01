@@ -79,7 +79,7 @@ local function characters(c, y, of)
     end
     -- Each column is as wide as it needs, so a long name has the rest
     local right = Blocks.WIDTH - ARROW
-    for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), one.net > 0 and "up" or one.net < 0 and "down" or "text" end } }) do
+    for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), Blocks.tint(one.net) end } }) do
         local wide = c:text(column[1], right, y - 10, 12, "muted", "RIGHT"):GetStringWidth()
         for i, one in ipairs(lines) do
             local amount, tint = column[2](one)
@@ -163,7 +163,7 @@ end
 local function result(net, seconds, gap)
     local rate = Run.rate(net - (gap or 0), seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { L("Result"), signed(net), net < 0 and "down" or net > 0 and "up" or "text", { L("%1 per hour"), perHour, why } }
+    return { L("Result"), signed(net), Blocks.tint(net), { L("%1 per hour"), perHour, why } }
 end
 -- net: the result drawn beside it; while gold waits for its reason, now - before differs from it.
 local function owned(live, now, before, net)
@@ -184,7 +184,7 @@ end
 
 -- The sessions of this character before this one where gold moved, as many as there is room for.
 local function before(c, y, low)
-    local list, top, room = {}, 1, math.floor((low - y - Blocks.TITLE) / 20)
+    local list, top, room = {}, 1, math.floor((low - y - Blocks.TITLE) / Blocks.LINE)
     for _, other in ipairs(Sessions.list()) do
         if #list < room and other.guid == State.ses.guid and other.start < State.ses.start then
             local earned, spent = Purse.totals(other)
@@ -234,7 +234,7 @@ function SessionPage.one(c, low)
     if not quiet or #mine > 0 then return y end
     for i = #MurgoldDB.runs, 1, -1 do
         local run = MurgoldDB.runs[i]
-        if run.guid == of.guid and #last < math.floor((low - y - Blocks.TITLE) / 20) then last[#last + 1] = run end
+        if run.guid == of.guid and #last < math.floor((low - y - Blocks.TITLE) / Blocks.LINE) then last[#last + 1] = run end
     end
     return #last > 0 and farms(c, y, L("Your latest farms"), last) or y
 end

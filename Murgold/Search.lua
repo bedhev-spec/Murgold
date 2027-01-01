@@ -12,16 +12,12 @@ local function clearer(box)
     local b = CreateFrame("Button", nil, box)
     b:SetSize(28, 28)
     b:SetPoint("RIGHT", -1, 0)
-    local icon = b:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(10, 10)
+    local icon = Skin.icon(b, "close", 10, "muted")
     icon:SetPoint("CENTER")
     local function tint(name) return function() Skin.glyph(icon, "close", name) end end
-    tint("muted")()
-    b:SetScript("OnEnter", tint("text"))
-    b:SetScript("OnLeave", tint("muted"))
-    b:SetScript("OnHide", tint("muted")) -- a hidden one may not be told that the mouse left
-    b:SetScript("OnClick", function() box:SetText("") end)
-    Controls.tip(b, function(tip) tip:SetText(ns.L("Clear the search"), unpack(Skin.color.tip)) end)
+    Controls.hover(b, tint("text"), tint("muted"))
+    b:SetScript("OnClick", ns.guard(function() box:SetText("") end))
+    Controls.hint(b, ns.L("Clear the search"))
     return b
 end
 
@@ -36,10 +32,7 @@ local function field(frame, page, about)
     Skin.dress(box, 13, "text")
     local ok, paint = Skin.try(Skin.art.field, box)
     if not ok then paint = function() end end
-    local lens = box:CreateTexture(nil, "ARTWORK")
-    lens:SetSize(14, 14)
-    lens:SetPoint("LEFT", 9, 0)
-    Skin.glyph(lens, "search", "muted")
+    Skin.icon(box, "search", 14, "muted"):SetPoint("LEFT", 9, 0)
     local hint, clear = Skin.label(box, 13, "muted"), clearer(box)
     hint:SetPoint("LEFT", 30, 0)
     hint:SetText(about)
@@ -51,27 +44,27 @@ local function field(frame, page, about)
         clear:SetShown(not empty)
     end
     box.words = ""
-    box:SetScript("OnTextChanged", function()
+    box:SetScript("OnTextChanged", ns.guard(function()
         look()
         local words = box:GetText()
         if words == box.words then return end -- the client also calls this without a change
         box.words = words
         State.search(page, words)
-    end)
+    end))
     -- A field that keeps the focus keeps the keys of the game: a click anywhere else and a fight give them back.
-    box:SetScript("OnEditFocusGained", function()
+    box:SetScript("OnEditFocusGained", ns.guard(function()
         on = true
         look()
         box:RegisterEvent("GLOBAL_MOUSE_DOWN")
         box:RegisterEvent("PLAYER_REGEN_DISABLED")
-    end)
-    box:SetScript("OnEditFocusLost", function()
+    end))
+    box:SetScript("OnEditFocusLost", ns.guard(function()
         on = false
         look()
         box:UnregisterAllEvents()
-    end)
-    box:SetScript("OnEvent", function(_, event) if event ~= "GLOBAL_MOUSE_DOWN" or not Read.plain(box:IsMouseOver()) then box:ClearFocus() end end)
-    for _, name in ipairs({ "OnEscapePressed", "OnEnterPressed", "OnHide" }) do box:SetScript(name, function() box:ClearFocus() end) end
+    end))
+    box:SetScript("OnEvent", ns.guard(function(_, event) if event ~= "GLOBAL_MOUSE_DOWN" or not Read.plain(box:IsMouseOver()) then box:ClearFocus() end end))
+    for _, name in ipairs({ "OnEscapePressed", "OnEnterPressed", "OnHide" }) do box:SetScript(name, ns.guard(function() box:ClearFocus() end)) end
     box.look = look
     look()
     return box

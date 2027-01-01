@@ -50,12 +50,7 @@ local function build()
 
     Skin.try(function()
         local dot = Slot.button(bar, acts(function() if ready() then Recorder.flip() end end))
-        Skin.try(function() -- without its art the button still pauses and resumes
-            local mark, halt = Skin.mark(dot), Skin.halt(dot)
-            mark:SetPoint("CENTER")
-            halt:SetPoint("CENTER")
-            bar.mark, bar.halt = mark, halt
-        end)
+        Skin.try(function() bar.light = Skin.light(dot, "CENTER") end) -- without its art the button still pauses and resumes
         dot.about = Controls.tip(dot, function(tip)
             local run = Recorder.current()
             tip:SetText(run and run.paused and L("Resume the farm") or L("Pause the farm"))
@@ -65,10 +60,7 @@ local function build()
 
     local stop = Controls.main(bar, 60, Skin.art.stop, "Stop", acts(function() if ready() then Recorder.stop() end end))
     stop:SetPoint("RIGHT", -9, 0)
-    Controls.tip(stop, function(tip)
-        tip:SetText("Stop farm")
-        tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
-    end)
+    Controls.hint(stop, "Stop farm", Text.STOP_FARM)
     local more = Controls.square(bar, "down", "caption", acts(function()
         if not ready() then return end
         MurgoldDB.graph = not MurgoldDB.graph or nil
@@ -112,12 +104,8 @@ local function build()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
         if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
     end) }, EDGE, { (WIDE - 8) / 2, (WIDE - 8) / 2, 32 })
-    offer.text = Skin.label(offer, 14, "ask")
+    offer.text = Skin.words(offer, 14, "ask", WIDE, 3)
     offer.text:SetPoint("TOPLEFT", EDGE, -(2 + HEAD.height + 14))
-    offer.text:SetWidth(WIDE)
-    offer.text:SetJustifyH("LEFT")
-    offer.text:SetWordWrap(true)
-    offer.text:SetSpacing(3)
     offer:Hide() -- until it has a place
 
     -- Last: an error here must not keep the parts above away. Without the switch the bar is about the farm.
@@ -137,11 +125,9 @@ local function build()
         end
         local rest = paint("title", "swap")
         Skin.try(rest)
-        swap:HookScript("OnEnter", paint("text", "text"))
-        swap:HookScript("OnLeave", rest)
-        swap:HookScript("OnHide", rest)
-        swap:HookScript("OnEnter", bar.about) -- the same, at the same place: below the whole bar
-        swap:HookScript("OnLeave", function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end)
+        Controls.hover(swap, paint("text", "text"), rest)
+        swap:HookScript("OnEnter", ns.guard(bar.about)) -- the same, at the same place: below the whole bar
+        swap:HookScript("OnLeave", ns.guard(function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end))
         bar.sign, bar.swap = sign, swap
     end)
     bar.armor = Armor.new(bar, 12, 15)
@@ -186,16 +172,12 @@ function Bar.refresh()
     local paused = run.paused ~= nil
     if bar.paused ~= paused then -- all of it at once, before the amounts, that may fail
         bar.paused = paused
-        if bar.mark then
-            bar.mark:SetShown(not paused)
-            bar.halt:SetShown(paused)
-        end
         bar.rate:SetShown(not paused)
         bar.halted:SetShown(paused)
         bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
         if bar.dot then Controls.retell(bar.dot) end
     end
-    if bar.mark then bar.mark.play() end
+    if bar.light then bar.light.show(true, paused) end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
@@ -259,4 +241,4 @@ function Bar.refresh()
     end
 end
 
-C_Timer.NewTicker(.5, Bar.refresh)
+C_Timer.NewTicker(.5, ns.guard(Bar.refresh))

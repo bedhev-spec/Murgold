@@ -42,7 +42,7 @@ function Shine.new(frame)
     shine:SetAllPoints(frame)
     shine:SetFrameLevel(frame:GetFrameLevel() + 5)
     for index, of in ipairs(STARS) do groups[index] = star(shine, of[1], of[2], of[3]) end
-    shine:SetScript("OnShow", function() for _, group in ipairs(groups) do group:Play() end end)
-    shine:SetScript("OnHide", function() for _, group in ipairs(groups) do group:Stop() end end)
+    shine:SetScript("OnShow", ns.guard(function() for _, group in ipairs(groups) do group:Play() end end))
+    shine:SetScript("OnHide", ns.guard(function() for _, group in ipairs(groups) do group:Stop() end end))
     return shine
 end

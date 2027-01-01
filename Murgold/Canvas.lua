@@ -14,7 +14,7 @@ function Canvas:draw(paint)
     for _, pool in pairs(self.pools) do
         for i = pool.used + 1, #pool do
             pool[i]:Hide()
-            pool[i].click, pool[i].pressed, pool[i].info = nil -- they would keep a deleted farm in memory
+            pool[i].click, pool[i].pressed, pool[i].info, pool[i].same = nil -- they would keep a deleted farm in memory
         end
     end
 end
@@ -71,6 +71,12 @@ function Canvas:outline(x, y, width, height, name, level, alpha)
     self:rect(x, y + height - 1, width, 1, name, level, alpha)
     self:rect(x, y, 1, height, name, level, alpha)
     self:rect(x + width - 1, y, 1, height, name, level, alpha)
+end
+
+-- A field: a ground at this level and a thin line around it, two levels above. ground, line: their colours. groundAlpha, lineAlpha: how solid each is, or nil.
+function Canvas:box(x, y, width, height, ground, line, level, groundAlpha, lineAlpha)
+    self:rect(x, y, width, height, ground, level, groundAlpha)
+    self:outline(x, y, width, height, line, level + 2, lineAlpha)
 end
 
 local function newGlyph(frame) return frame:CreateTexture(nil, "OVERLAY") end
@@ -145,8 +151,8 @@ local function newArea(frame)
     wash:SetAllPoints(area)
     wash:SetColorTexture(1, 1, 1, .06)
     -- What was there when the button went down: a drawing before it goes up may put another line under the mouse.
-    area:SetScript("OnMouseDown", function() area.pressed = area.click end)
-    area:SetScript("OnClick", function() if area.pressed then area.pressed() end end)
+    area:SetScript("OnMouseDown", ns.guard(function() area.pressed = area.click end))
+    Controls.click(area, function() if area.pressed then area.pressed() end end)
     area.show = Controls.tip(area, function(tip)
         local item = area.link and pcall(tip.SetHyperlink, tip, area.link)
         if area.tip then tip[item and "AddLine" or "SetText"](tip, area.tip, unpack(Skin.color.tip)) end
@@ -159,7 +165,7 @@ function Canvas:area(x, y, width, height, click, tip, link)
     local area = self:take("area", newArea, x, y)
     area:SetSize(width, height)
     local other = tip ~= area.tip or link ~= area.link
-    area.click, area.tip, area.link = click, tip, link
+    area.click, area.tip, area.link, area.same = click, tip, link
     if other and GameTooltip:IsOwned(area) then
         if Read.plain(area:IsMouseOver()) then area.show() else GameTooltip:Hide() end -- used again elsewhere, or the game hides where the mouse is
     end

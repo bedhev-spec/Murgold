@@ -42,13 +42,8 @@ local function build()
     local ring = Skin.target(rec, "record")
     local function tint(name) return function() Skin.glyph(ring, "ring", name) end end
     tint("caption")()
-    rec:HookScript("OnEnter", tint("record"))
-    rec:HookScript("OnLeave", tint("caption"))
-    rec:HookScript("OnHide", tint("caption"))
-    Controls.tip(rec, function(tip)
-        tip:SetText("Start farm")
-        tip:AddLine(L("Records your farm until Stop farm."), unpack(Skin.color.tip))
-    end)
+    Controls.hover(rec, tint("record"), tint("caption"))
+    Controls.hint(rec, "Start farm", L("Records your farm until Stop farm."))
 
     bar.first, bar.second = line(), line()
     bar.gold, bar.rate = Skin.number(bar, SIZE, "text"), Skin.number(bar, SIZE, "muted")
@@ -59,13 +54,11 @@ local function build()
     bar.bag:SetSize(20, 20)
     bar.free = Skin.number(bar, SIZE, "muted")
     bar.tip = SessionTip.new(bar)
-    bar:HookScript("OnEnter", function()
+    Controls.hover(bar, function()
         if Intro.open() then return end -- at the same place
         bar.tip.tell(bar.session, bar.hourly)
         bar.tip:Show()
-    end)
-    bar:HookScript("OnLeave", function() bar.tip:Hide() end)
-    bar:HookScript("OnHide", function() bar.tip:Hide() end)
+    end, function() bar.tip:Hide() end)
 end
 
 -- One part after the other, and the bar as wide as they are, but never less than what it tells under the mouse needs. The room left then is at its end.
@@ -173,4 +166,4 @@ function MiniBar.refresh()
     Slot.room(math.max(bar:GetWidth(), Intro.room()))
 end
 
-C_Timer.NewTicker(.1, MiniBar.refresh) -- often, so that nothing is missing for long when a farm starts or its result is closed
+C_Timer.NewTicker(.1, ns.guard(MiniBar.refresh)) -- often, so that nothing is missing for long when a farm starts or its result is closed

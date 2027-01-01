@@ -45,10 +45,15 @@ for _, old in ipairs({ "modern", "ancien" }) do MurgoldDB.theme = old; open(); a
 -- The minimap button: there unless hidden, at once and after a login. Without it /murgold opens the window
 local function mini() return MurgoldMinimapButton:IsVisible() end
 same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini())
+-- The button in the game's own options opens the window over itself: its second click is not for the card that came there
+do
+    local b, over = C.box(card(MINI)), CreateFrame("Button", nil, UIParent); over:SetFrameStrata("HIGH"); over:SetFrameLevel(999); over:SetPoint("TOPLEFT", UIParent, b[1], -b[2]); over:SetSize(b[3], b[4]); ns.Controls.click(over, function() over:Hide() end)
+    local x, y = b[1] + b[3] / 2, b[2] + b[4] / 2; same(C.click(x, y), over); assert(not over:IsShown()); C.click(x, y); same(MurgoldDB.noMinimap, nil); C.wait(1); C.click(x, y); same(MurgoldDB.noMinimap, true); C.click(x, y); same(MurgoldDB.noMinimap, nil, "the same card, quickly again")
+end
 C.press(MINI); same(MurgoldDB.noMinimap, true); assert(not checked(MINI) and not mini(), "at once")
 open(); assert(not checked(MINI) and not mini(), "after a login"); C.escape(); same(MurgoldWindow:IsShown(), false); SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has(MINI))
 C.press(MINI); same(MurgoldDB.noMinimap, nil); assert(checked(MINI) and mini(), "back at once"); open(); assert(mini())
--- The words at the right end as far from the edge of the card as those at the left start
+-- The words at the right end inside the card
 do
     local left = T.at("Raccourcis")[1]; local _, _, words = C.find("Glisser", 1, MurgoldWindow); local pane = words.parent; while pane.w ~= 418 do pane = pane.parent end
     pane = C.box(pane); local right = 0; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w:IsVisible() and C.box(w)[1] == left and w.w > 300 then right = C.box(w)[1] + w.w end end, MurgoldWindow)
@@ -117,5 +122,17 @@ C.press("Réglages"); C.press("Monde ouvert"); same(ns.State.run, MurgoldDB.runs
 -- Opened from the game's options over a delete question: the question goes, it never moves to another thing
 local runs = #MurgoldDB.runs; ns.State.set("ask", true); assert(has("Supprimer la session de .*")); ns.open("opts")
 assert(has("Version 0.2.0") and not has("Annuler") and not has("Supprimer.*")); same(#MurgoldDB.runs, runs); C.press("Tous les farms"); assert(not has("Annuler"))
+
+-- The right side stands where the one of another page stands, in both themes: its card, its texts and where they end
+for _, theme in ipairs({ "forever", "modern" }) do
+    MurgoldDB.theme = theme == "forever" and theme or nil; open()
+    local function side(name)
+        local title, ends = nil, 0; C.each(function(w) if w.text == name and w.size == 20 and w:IsVisible() then title = w end end, MurgoldWindow)
+        for _, w in ipairs(title.parent.kids) do if w.kind == "Texture" and w.h == 1 and w:IsVisible() then ends = math.max(ends, C.box(w)[1] + C.box(w)[3]) end end
+        local card = C.box(title.parent.parent); return { card[1], card[2], card[3], card[4], C.box(title)[1], ends }
+    end
+    local own = side("Raccourcis"); C.press("Tous les farms"); ns.State.set("run", MurgoldDB.runs[1]); local other = side("Tanaris")
+    for i, what in ipairs({ "card x", "card y", "card width", "card height", "start of the texts", "end of the texts" }) do same(own[i], other[i], theme .. ": " .. what) end
+end
 
 print("ok")

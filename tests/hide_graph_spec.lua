@@ -37,6 +37,8 @@ end
 -- The second click of a double click, where a dungeon came, chooses none and turns nothing back; a later one does
 MurgoldDB = { v = 1 }; C.now = 2000; open(); local _, b = bar(); local x, y = b[1] + b[3] / 2, b[2] + b[4] / 2
 C.click(x, y); local chosen = State.place; C.click(x, y); same(State.place, chosen); same(MurgoldDB.noGraph, true); C.wait(1); C.click(x, y); assert(State.place ~= chosen, "a click on a dungeon again"); press(); press(); same(MurgoldDB.noGraph, nil, "a double click shows it")
+-- It came under the mouse with a click on something else: that second click does nothing
+open(); C.wait(1); C.press("Donjon B"); bar().scripts.OnClick(bar()); same(MurgoldDB.noGraph, nil, "a double click on a dungeon"); C.wait(1); bar().scripts.OnClick(bar()); same(MurgoldDB.noGraph, true)
 
 -- What comes fades in, once: the lines in place of the graph; not when the page opens, turns or is drawn again
 local function arrivals() local n, lines = 0, 0; C.each(function(w) if w.arrival then n = n + w.arrival.plays; if w.kind == "Button" then lines = lines + 1 end end end, MurgoldWindow); return n, lines end
@@ -71,5 +73,5 @@ end
 MurgoldDB = { v = 1 }; C.now = 5000; open(); local outline, drawn = ns.Canvas.outline, 0
 ns.Canvas.outline = function(_, x, _, _, high) if x == 0 and high == 23 then error("button") end end; C.reported = {}
 local key = ns.Blocks.key; ns.Blocks.key = function(...) drawn = drawn + 1; return key(...) end
-State.set("place", ns.Run.spot(MurgoldDB.runs[4])); assert(#C.reported > 0 and drawn > 0, "the graph"); ns.Canvas.outline, ns.Blocks.key, C.reported = outline, key, {}
+C.expects = true; State.set("place", ns.Run.spot(MurgoldDB.runs[4])); assert(#C.reported > 0 and drawn > 0, "the graph"); ns.Canvas.outline, ns.Blocks.key, C.reported = outline, key, {}; C.expects = nil
 print("ok")

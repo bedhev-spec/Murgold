@@ -62,17 +62,17 @@ local function visited()
             local of = list[i]
             if of.guid == run.guid then
                 if of.start + Purse.length(of) <= run.start then break end
-                if not (places[of] or ""):find(name, 1, true) then places[of] = (places[of] or "") .. " " .. name end
+                if Sessions.span(run, of) and not (places[of] or ""):find(name, 1, true) then places[of] = (places[of] or "") .. " " .. name end
             end
         end
     end
     return places
 end
 function Finder.sessions(list, typed)
-    local run = Recorder.current()
+    local run, seconds = Recorder.current()
     return pick(list, typed, function(words, one)
         local more = visited()[one]
-        if run and (one == now or one.guid == run.guid and one.start + Purse.length(one) > run.start) then more = (more or "") .. " " .. Text.plain(Text.place(run.place)) end
+        if run and Sessions.span(run, one, seconds) then more = (more or "") .. " " .. Text.plain(Text.place(run.place)) end
         return has(words, wordsOf(one, ""), more)
     end)
 end

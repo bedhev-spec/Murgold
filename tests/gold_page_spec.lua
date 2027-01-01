@@ -31,7 +31,7 @@ end
 local LINE = { "Or au départ", "Gagné", "Dépensé", "Résultat", "Or maintenant" }
 local function line() local list = {}; for i, name in ipairs(LINE) do list[i] = under(name) end; return table.concat(list, " | ") end
 local function twice(text) local _, _, title = C.find("Meilleurs farms"); return C.find(text, 2, title.parent) end
-local errors = 0; function CallErrorHandler(e) errors = errors + 1; print(e) end
+local errors, strict = 0, CallErrorHandler; function CallErrorHandler(e) errors = errors + 1; strict(e) end
 now = time()
 local function run(id, place, kind, days, seconds, gold, more)
     more = more or {}; more.ev, more.start, more.stop = { 60, 1, 0, gold }, now - days * DAY, now - days * DAY + seconds; return farm(id, place, kind, 0, seconds, more)
@@ -48,7 +48,9 @@ assert(has("Non enregistré") and has("27 %%"), "gold that changed between two s
 do
     local wide = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == 0 and (w.color[4] == .4 or w.color[4] == .25) then wide[#wide + 1] = w.w end end); table.sort(wide)
     same(#wide, 5); same(math.floor(wide[5] / wide[3] * 100 + .5), 300, "two bars, 60g and 20g"); assert(math.abs(wide[5] / wide[2] - 6) < .01, "60g earned, 10g spent"); same(wide[1], 3, "never nothing")
+    local room = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == -2 and w.h < 40 then room = math.max(room, w.w) end end, select(3, C.find("Meilleurs farms")).parent); same(wide[5], room, "the largest one fills its line")
 end
+same(ns.Purse.rows({ gap = 900, loot = 5 }, 1)[2].key, "gap", "without a reason: last, also when it is the most")
 -- The other periods; the choice is saved, and an unknown one is the first choice
 for _, one in ipairs({ { "week", "7 jours", "%+29g 99s" }, { "half", "15 jours", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
     T.period(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
@@ -97,7 +99,7 @@ do
     local function open() C.wait(1); C.press("30 jours"); same(State.menu, true); same(names(), 7) end
     same(names(), 1, "closed"); open(); same(select(3, C.find("30 jours")).tint[1], ns.Skin.color.picked[1], "the chosen one")
     local text, ground = C.box(select(3, C.find("30 jours"))), 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == ns.Skin.color.rich[1] and w.color[2] == ns.Skin.color.rich[2] then local b = C.box(w); if b[4] > 20 and b[1] < text[1] and b[1] + b[3] > text[1] + text[3] and b[2] < text[2] and b[2] + b[4] > text[2] + text[4] then ground = ground + 1 end end end, select(3, C.find("30 jours")).parent); same(ground, 1, "the ground of the chosen one")
-    C.click(C.find("Meilleur donjon")); same(names(), 1, "beside it"); same(page(), "gold"); open(); C.press("30 jours", 2); same(names(), 1, "the button")
+    C.click(C.find("Meilleur donjon")); same(names(), 1, "beside it"); same(page(), "gold"); open(); C.press("30 jours", 2); same(names(), 7, "a double click on the button"); C.wait(1); C.press("30 jours", 2); same(names(), 1, "the button")
     open(); C.escape(); assert(MurgoldWindow:IsShown()); same(names(), 1, "Escape"); C.escape(); assert(not MurgoldWindow:IsShown(), "the second one closes the window"); ns.open()
     open(); C.press("Mon or"); same(names(), 1, "its own page"); open(); C.press("Donjons"); C.press("Mon or"); same(names(), 1, "another page")
     open(); local cross; C.each(function(w) if w.normal == "RedButton-Exit" or w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end); C.click(cross[1] + 10, cross[2] + 10); assert(not MurgoldWindow:IsShown(), "the cross closes the window at once"); ns.open(); same(names(), 1)
@@ -116,11 +118,11 @@ do
     start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*") and not has("Seuls les farms.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
     local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
     C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
-    MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; ns.Window.draw(); assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
+    MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; C.expects = true; ns.Window.draw(); C.expects = nil; assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 
 -- An error on the page before its list was ever drawn: the list opens and its choice counts
-start({}); ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0
+start({}); C.expects = true; ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0; C.expects = nil
 
 -- A small result: the amounts it comes from show their copper. The gold of now is that of now, whatever the period
 do
@@ -155,4 +157,5 @@ start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman"
 
 -- Other pages come back whole, and a farm that starts opens its own
 C.press("Sessions"); assert(not has("Meilleurs farms") and has("Or maintenant")); C.press("Mon or"); assert(has("Meilleurs farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); same(page(), "all"); assert(not has("Meilleurs farms")); same(errors, 0)
+start({ session(ME, now - DAY, 1010000, {}, { repair = 10000 }) }); do local text, w = under("Résultat"); same(text, "-1g 00s"); same(w.tint[1], ns.Skin.color.down[1], "a loss in its colour") end
 print("ok")

@@ -111,7 +111,7 @@ ns.Farms.delete(MurgoldDB.runs[1]); C.wait(.5); same(paints, 2); same(#bars(), 1
 -- One lucky farm does not flatten the others: three times the average, and an arrow. The mouse still tells its amount
 local function past(list) -- minutes and copper of finished farms
     ns.Recorder.stop(); MurgoldDB.runs = {}
-    for i, of in ipairs(list) do local farm = T.farm(i, "Tanaris", "world", 0, of[1] * 60, { ev = { 1, 1, 0, of[2] } }); farm.stop = time(); MurgoldDB.runs[i] = farm end
+    for i, of in ipairs(list) do local farm = T.farm(i, "Tanaris", "world", 0, of[1] * 60, { ev = { 1, 1, 0, of[2] } }); farm.stop = time(); farm.clock = { 0, farm.stop - farm.seconds }; MurgoldDB.runs[i] = farm end
     ns.Run.changed({}); rec(); C.wait(1)
 end
 local function arrows() local found = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w.coord and w.coord[3] > w.coord[4] then found = found + 1 end end, panel()); return found end
@@ -125,13 +125,13 @@ for i = 1, 31 do many[i] = { 30, 100000 } end; past(many); assert(has("32") and 
 -- A damaged one is left out
 MurgoldDB.runs[2].ev = nil; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; C.wait(1); same(#bars(), 30); same(#C.reported, 0)
 -- An error in it: the amounts and the question below the bar are there, and it comes back by itself
-local frame = panel(); ns.Plot.new = function() error("broken") end; ns.Run.changed({}); ns.Recorder.current().offer = "Fini ?"; C.wait(1); same(#C.reported, 1, "not at every look"); same(#C.texts(frame), 0, "empty, not half drawn"); assert(frame:IsShown()); assert(has("Session") and has("Fini ?") and has("Continuer")); ns.Plot.new = new; for _ = 1, 12 do C.wait(.5) end; same(#bars(), 30); ns.Recorder.current().offer = nil
+C.expects = true; local frame = panel(); ns.Plot.new = function() error("broken") end; ns.Run.changed({}); ns.Recorder.current().offer = "Fini ?"; C.wait(1); same(#C.reported, 1, "not at every look"); same(#C.texts(frame), 0, "empty, not half drawn"); assert(frame:IsShown()); assert(has("Session") and has("Fini ?") and has("Continuer")); ns.Plot.new = new; for _ = 1, 12 do C.wait(.5) end; same(#bars(), 30); ns.Recorder.current().offer = nil; C.expects = nil
 -- Without Auctionator: at vendor prices, in the colour of the vendor
 past({ { 60, 10000 } }); local sold = MurgoldDB.runs[1]; sold.items, sold.ev = { { link = link(10, "Bâton"), vendor = 20000, ah = 900000 } }, { 1, 1, 1, 1 }; ns.Run.changed(sold); C.wait(.5); assert(over(.1):find("HV par heure = 85g 50s", 1, true), tooltip()); C.move(1, 1)
 Auctionator = nil; C.wait(.5); assert(not has("HV") and has("Vendeur") and has(ALL)); same(#bars(), 0); same(#bars("vendor"), 1); assert(over(.1):find("Vendeur par heure = 2g 00s", 1, true), tooltip()); assert(over(.1):find("Vendeur par heure = ", 1, true) and not tooltip():find("HV", 1, true), tooltip()); C.move(1, 1); Auctionator = T.shop
 
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
-ns.BarGraph.draw = function() error("broken") end; C.reported = {}; MurgoldDB.barSession = nil; SlashCmdList.MURGOLD("rec"); ns.Recorder.current().offer = "Fini ?"; C.wait(1); assert(#C.reported > 0, "the game is told"); assert(has("Stop") and has("Farm %d+") and has(".* / h") and has("Fini ?") and has("Continuer")); C.press("Stop"); same(ns.Recorder.current(), nil)
+C.expects = true; ns.BarGraph.draw = function() error("broken") end; C.reported = {}; MurgoldDB.barSession = nil; SlashCmdList.MURGOLD("rec"); ns.Recorder.current().offer = "Fini ?"; C.wait(1); assert(#C.reported > 0, "the game is told"); assert(has("Stop") and has("Farm %d+") and has(".* / h") and has("Fini ?") and has("Continuer")); C.press("Stop"); same(ns.Recorder.current(), nil); C.expects = nil
 
 print("ok")

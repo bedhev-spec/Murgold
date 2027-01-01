@@ -1,7 +1,7 @@
 -- Alone at the entrance of a dungeon with no farm in progress: starts one, or asks if one should start when the player turned that off (MurgoldDB.noAutoStart).
 -- The question can be turned off too: MurgoldDB.quiet.
 local _, ns = ...
-local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
+local Read, Recorder, Prompt, Controls, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.L
 local plain = Read.plain
 local Entry = {}
 ns.Entry = Entry
@@ -35,7 +35,7 @@ local function ask(place, instance)
         panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
-        Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings > Farms."), unpack(Skin.color.tip)) end)
+        Controls.hint(panel.no, L("To stop seeing this question:\nMurgold > Settings > Farms."))
     elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
         local at = MurgoldDB.bar
         panel:ClearAllPoints()
@@ -69,18 +69,18 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_UNGHOST")
 local quiet = false
-events:SetScript("OnEvent", function(_, _, login, reload)
+events:SetScript("OnEvent", ns.guard(function(_, _, login, reload)
     quiet = quiet or login or reload or false
     local kind = Read.place()
     if pending == "world" and kind == "dungeon" then inside = nil end -- out and in again before the look: too quick for a ghost
     pending, screens = kind, screens + 1
     local mine, had = screens, Recorder.current() ~= nil
-    C_Timer.After(WAIT, function()
+    C_Timer.After(WAIT, ns.guard(function()
         if mine ~= screens then return end -- another loading screen came: its own look decides
         look(quiet, had)
         quiet, pending = false, nil
-    end)
-end)
+    end))
+end))
 
 -- A farm started another way, a group, the way out: the question has no sense any more.
-C_Timer.NewTicker(.5, function() if panel and panel:IsShown() and not wanted() then panel:Hide() end end)
+C_Timer.NewTicker(.5, ns.guard(function() if panel and panel:IsShown() and not wanted() then panel:Hide() end end))

@@ -22,8 +22,7 @@ end
 function Periods.button(c, right, y, high, span)
     local width = wide()
     local x = right - width
-    c:rect(x, y, width, high, "well", -1)
-    c:outline(x, y, width, high, State.menu and "rich" or "frame", 1)
+    c:box(x, y, width, high, "well", State.menu and "rich" or "frame", -1)
     c:text(Periods.name(span), x + 14, y + high / 2, 14, "text")
     c:glyph("down", right - 23, y + high / 2 - 4, 9, "title", State.menu)
     c:area(x, y, width, high, function() State.drop(true) end)
@@ -36,7 +35,7 @@ function Periods.over(frame)
     drop:Hide()
     drop:SetAllPoints(frame)
     drop:SetFrameLevel(frame:GetFrameLevel() + 10)
-    drop:SetScript("OnClick", function() State.drop(false) end)
+    ns.Controls.click(drop, function() State.drop(false) end)
     local canvas = Canvas.new(drop)
     return function(on, right, y, span, choose)
         drop:SetShown(on)
@@ -45,8 +44,7 @@ function Periods.over(frame)
             local width, high = wide(), #PERIODS * LINE + 8
             local x = right - width
             c:rect(x, y, width, high, "wide", -3, 1)
-            c:rect(x, y, width, high, "well", -2)
-            c:outline(x, y, width, high, "frame", 1)
+            c:box(x, y, width, high, "well", "frame", -2)
             for i, one in ipairs(PERIODS) do
                 local top, chosen = y + 4 + (i - 1) * LINE, one[1] == span
                 if chosen then c:rect(x + 4, top, width - 8, LINE, "rich", 0) end

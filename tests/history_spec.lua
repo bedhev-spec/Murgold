@@ -264,4 +264,30 @@ do
         if one[5] == "text" then local figure; C.each(function(w) if w.kind == "FontString" and w.font == ns.Skin.art.figure and C.plain(w.text) == "0c" then figure = figure or w end end, MurgoldWindow); for i = 1, 3 do same(figure.tint[i], ns.Skin.color.text[i], "the colour of a result of 0") end end
     end
 end
+
+-- Another character that was only there for 40 seconds: its gold counts when nothing else tells it, or when it changed since its last session
+do
+    local BANK = "Player-7"
+    local function visit(to, ...) -- the bank was here a moment ago, with these sessions before
+        at(today, ...); MurgoldDB.open[BANK] = { rules = 1, guid = BANK, who = "Jaina", start = today - 100, stop = today - 60, from = to, to = to, gold = {}, days = {} }
+        ns.Sessions.deleted = ns.Sessions.deleted + 1; ns.open(); ns.State.page = "ses"; ns.Window.draw()
+        return read("month", true).close, #ns.Sessions.list(), ns.Sessions.several() and has("Tous les personnages")
+    end
+    local function long(days, gold) return session(BANK, today - days * DAY, gold, 0, 0) end
+    local function look(why, close, lines, all, ...) local a, b, c = visit(...); same(a, close, why); same(b, lines, why); same(c, all, why) end
+    look("only seen for a moment", 1000000 + 500, 2, true, 500)
+    look("its gold is not known", 1000000, 1, false, nil)
+    look("its gold changed", 1000000 + 500, 4, true, 500, long(9, 500), long(5, 300))
+    look("its last session knows it", 1000000 + 300, 3, true, 300, long(9, 500), long(5, 300))
+    look("its gold is not known now", 1000000 + 300, 3, true, nil, long(9, 500), long(5, 300))
+    look("a 0 may only mean that the game was not ready", 1000000 + 300, 3, true, 0, long(9, 500), long(5, 300))
+    look("nor does a 0 make a line for a new character", 1000000, 1, false, 0)
+    -- The same with real logins, one after the other: never a line for each visit
+    local guid, name, purse = UnitGUID, GetUnitName, GetMoney; local me, owned = ME, { [ME] = 123400, [BANK] = 9990000 }
+    function UnitGUID() return me end; function GetUnitName() return me end; function GetMoney() return owned[me] end
+    local function play(who, seconds) C.fire("PLAYER_LOGOUT"); C.wait(20); me = who; T.load(true); ns = T.ns(); C.wait(seconds) end
+    MurgoldDB = nil; T.load(true); C.wait(1); play(ME, 300)
+    for visits = 1, 3 do play(BANK, 40); play(ME, 300); same(read("month", true).close, 123400 + 9990000, "visit " .. visits); same(#ns.Sessions.list(), visits + 2); assert(ns.Sessions.several()) end
+    UnitGUID, GetUnitName, GetMoney = guid, name, purse
+end
 print("ok")

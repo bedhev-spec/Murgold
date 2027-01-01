@@ -47,7 +47,7 @@ for _, call in ipairs(INSIDE) do
     local real = home[name]
     local function undo() home[name] = real end
     stops(name .. " hidden", "macro", function() home[name] = function() return SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET end end, undo)
-    stops(name .. " fails", "bar", function() home[name] = function() error("refused by the game") end end, undo)
+    C.expects = true; stops(name .. " fails", "bar", function() home[name] = function() error("refused by the game") end end, undo); C.expects = nil
 end
 local api = { API = { v1 = { GetAuctionPriceByItemLink = function() error("broken") end, GetAuctionAgeByItemLink = function() error("broken") end } } }
 stops("Auctionator broken", "bar", function() Auctionator = api end, function() Auctionator = T.shop end)
@@ -56,7 +56,7 @@ stops("Auctionator broken", "bar", function() Auctionator = api end, function() 
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
 T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop.*"))
 world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
-C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
+C.wait(1); C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
 C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
 -- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped
@@ -69,7 +69,7 @@ world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("
 for _, one in ipairs({ { "places", "Dungeons", "get" }, { "mobs", "Enemies", "list" } }) do
     fresh(); ns.open(one[1]); C.escape(); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.page, ns.State.mob = one[1], nil
     local home, was = ns[one[2]], ns[one[2]][one[3]]; home[one[3]] = function() error("broken") end
-    pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was
+    C.expects = true; pcall(SlashCmdList.MURGOLD, ""); assert(has("Stop farm", MurgoldWindow), one[1]); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, one[1]); home[one[3]] = was; C.expects = nil
 end
 
 -- The look of the bar fails, or a text of it: Stop farm is there, for this farm and for the next one
@@ -79,13 +79,13 @@ local function text(words) local at; C.each(function(w) if w.kind == "FontString
 for _, one in ipairs({ { "art", "panel" }, { "art", "mark" }, { "art", "main" }, { "art", "main", "late" }, { "art", "second" }, { "art", "square" }, { "art", "square", "late" }, { "Text", "clock" } }) do for _, theme in ipairs({ "forever", "modern" }) do
     fresh(); MurgoldDB.theme, MurgoldDB.graph = theme, true; ns.Skin.use(theme); local reported = #C.reported; local home = one[2] == "mark" and ns.Skin or one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = one[3] and function() return broken end or broken
     for farm = 1, 2 do
-        SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm
+        C.expects = true; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm; C.expects = nil
         assert(has("Stop"), why); loot()
         if one[1] == "art" then -- nothing else goes either: the graph, the offer, the gold per hour, and no new frame at each look
             C.wait(3); assert(has("Or au cours du farm") and has("Farm %d+") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
             assert(#C.reported > reported, why .. ": the game is told")
             if one[2] == "main" then same(table.concat(text("Stop").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
-            local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide()
+            C.expects = true; local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide(); C.expects = nil
         end
         pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop.*"), why .. ": gone")
     end
@@ -95,7 +95,7 @@ end end
 -- A part of the look of the window fails while it is made: opened again it has its place, its Stop farm, and Escape closes it
 for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plate", "entry", "divider", "window", "close", "card", "tab" }) do
     fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); SlashCmdList.MURGOLD("rec"); C.wait(3); local was = ns.Skin.art[name]; ns.Skin.art[name] = broken
-    pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme
+    C.expects = true; pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme; C.expects = nil
     assert(has("Stop farm", MurgoldWindow), why); local box = C.box(MurgoldWindow); assert(box[1] > 0 and box[2] > 0, why .. ": in the middle of the screen"); assert(C.escape() and not MurgoldWindow:IsShown(), why .. ": Escape")
     C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
 end end
@@ -105,7 +105,7 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "pain
     fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); local entry, dress, bad = ns.Skin.art.entry, ns.Skin.dress, false; local why = part .. ", " .. theme
     ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
     ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
-    ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too")
+    C.expects = true; ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too"); C.expects = nil
     pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
 end end
 
@@ -117,13 +117,13 @@ for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
         w.SetPoint = function(self, point, ...) if point == "NOWHERE" or point == nil then error("refused by the game") end return put(self, point, ...) end
         return w
     end
-    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
+    T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
 end
 
 -- The delete question goes away even when the list fails behind it: Stop farm is free again
 do
     fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(3); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.set("ask", true); assert(has("Annuler"))
-    local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil); ns.List.draw = home
+    C.expects = true; local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil); ns.List.draw = home; C.expects = nil
 end
 
 -- Hidden at a login without a farm: the one started later is new, so no loading screen asks about it
@@ -145,7 +145,7 @@ fresh(); world.kind, world.name, world.id = "party", "", 36; SlashCmdList.MURGOL
 do
     fresh(); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); run.items = { { link = T.link(1, "Dent") }, { link = T.link(2, "Robe") } }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1); ns.Run.add(run, 1, ns.Run.source(run, 8127), 2, 1)
     local read, late = ns.Prices.read, nil; ns.Prices.read = function(item) if late == false then return false end; if item == run.items[1] then error("no tooltip") end; item.vendor = 7; return true end
-    late = false; C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); late = true; C.wait(6); ns.Prices.read = read; same(run.items[2].vendor, 7); same(ns.Run.totals(run).vendor, 7); C.reported = {}
+    C.expects = true; late = false; C.wait(2); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); late = true; C.wait(6); ns.Prices.read = read; same(run.items[2].vendor, 7); same(ns.Run.totals(run).vendor, 7); C.reported = {}; C.expects = nil
 end
 -- A dungeon whose name and number the game had hidden at Start keeps its name after the first loot: the next dungeon may be another one
 for _, name in ipairs({ "", SECRET }) do
@@ -155,7 +155,7 @@ for _, name in ipairs({ "", SECRET }) do
 end
 -- The gold cannot be read at Stop: it goes to its end all the same
 do
-    fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(3); local read = GetMoney; GetMoney = function() error("no gold") end; T.chat[#T.chat + 1] = "before"; SlashCmdList.MURGOLD("rec"); GetMoney = read
+    C.expects = true; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(3); local read = GetMoney; GetMoney = function() error("no gold") end; T.chat[#T.chat + 1] = "before"; SlashCmdList.MURGOLD("rec"); GetMoney = read; C.expects = nil
     same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); assert(ns.Recorder.done == MurgoldDB.runs[1], "the result shows"); C.reported = {}
 end
 -- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen

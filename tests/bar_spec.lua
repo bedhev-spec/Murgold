@@ -7,7 +7,8 @@ unpack = unpack or table.unpack -- the game has Lua 5.1
 C_Texture = { GetAtlasInfo = function() return {} end }
 C_AddOns = { IsAddOnLoaded = function() return false end }
 function issecretvalue(v) return hidden[v] == true end
-CallErrorHandler = error
+function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
+function geterrorhandler() return CallErrorHandler end; function GetCallstackHeight() return 1 end; function SetErrorCallstackHeight() end
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
 for name in ("SetColorTexture SetSpacing SetHeight SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets SetGradient"):gmatch("%a+") do quiet[name] = function() end end
@@ -28,6 +29,7 @@ local function widget(parent)
     function w:GetPoint() return self.point[1], self.point[2], self.point[3], self.point[4], self.point[5] end
     function w:GetBottom() return mouse end
     function w:GetStringHeight() return 38 end
+    function w:SetDrawLayer() end
     function w:GetStringWidth() return 40 end
     function w:GetWidth() return 47 end
     function w:GetFont() return "font", 12, "" end
@@ -64,6 +66,7 @@ SlashCmdList = {}
 C_Timer = { NewTicker = function(seconds, fn) if seconds == .5 then tick = fn elseif seconds == 3 then walk = fn end end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
+function GetCursorPosition() return 0, 0 end
 function time() return clock + math.floor(now) end
 function GetMoney() return 5 end
 function IsInGroup() return false end
@@ -78,7 +81,7 @@ function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, wo
 function GetRealZoneText() return world.zone end
 function GetInventoryItemLink() end
 function GetInventoryItemDurability() end
-C_Map = { GetBestMapForUnit = function() return 1446 end }
+C_Map = { GetBestMapForUnit = function() return 1446 end, GetMapArtLayers = function() end, GetMapArtLayerTextures = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
 
@@ -97,7 +100,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
-    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Canvas", "MapArt", "PlaceArt", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
+    for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Canvas", "MapArt", "PlaceArt", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
@@ -114,7 +117,7 @@ local function find(frame, caption)
     end
 end
 local function offer() for _, kid in ipairs(bar().kids) do if kid.yes then return kid.shown and plainText(kid.text.text) or nil, kid end end end
-local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
+local function click(caption, frame) now = now + .5; assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end -- a question counts a click half a second after it came
 local function passed() assert(find(bar(), "Pause")); active().offer = nil; tick() end -- out of the dungeon and still recording: an answer given to an older version
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
@@ -173,7 +176,7 @@ go("none", "Kalimdor", 1); passed(); fire("PLAYER_LOGOUT"); load_(true); wait(3)
 go("none", "Kalimdor", 1); passed(); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
 go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
 -- Continue answers what is on the screen, not what came since
-wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
+wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); now = now + .5; active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
 -- Two loading screens: the timer of the first says nothing, even when the ghost is not known yet
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); now = now + 1.5; fire("PLAYER_ENTERING_WORLD", false, false); wait(.6); same(offer(), nil, "stale timer"); dead = true; wait(3); same(offer(), nil); dead = false; go("party", "Zul'Farrak", 209)
 -- The character hidden at a real login: the question comes when the farm is found; not after a /reload

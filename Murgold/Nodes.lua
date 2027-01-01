@@ -70,7 +70,7 @@ local function show(plate, token)
     medal:Show()
 end
 
-look:SetScript("OnEvent", function(_, event, token)
+look:SetScript("OnEvent", ns.guard(function(_, event, token)
     if not wanted() then return Nodes.sync() end -- Blackthornes_Farmer was just told to show its own
     if event == "NAME_PLATE_UNIT_REMOVED" then
         if token == unit then hide() end
@@ -90,7 +90,7 @@ look:SetScript("OnEvent", function(_, event, token)
         local own = plate.GetUnit and plain(plate:GetUnit())
         if own and picked(own) then return show(plate, own) end
     end
-end)
+end))
 
 local function release()
     for name in pairs(set) do C_CVar.RemoveTempCVar(name) end
@@ -131,19 +131,19 @@ end
 for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "VARIABLES_LOADED", "INPUT_DEVICE_INTERFACE_TRANSITION", "PLAYER_LOGOUT" }) do events:RegisterEvent(name) end
 -- From the start, to hear of a cast before Blackthornes_Farmer, which reads the settings then and listens from the login on. The order is assumed: the game does not document it.
 for _, name in ipairs({ "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }) do events:RegisterUnitEvent(name, "player") end
-events:SetScript("OnEvent", function(_, event, login, reload)
+events:SetScript("OnEvent", ns.guard(function(_, event, login, reload)
     if event == "PLAYER_LOGOUT" then
         release()
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
         giveWay()
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
-        if MurgoldDB.nodes then C_Timer.After(SETTLE, Nodes.sync) end
+        if MurgoldDB.nodes then C_Timer.After(SETTLE, ns.guard(Nodes.sync)) end
     elseif event == "PLAYER_REGEN_ENABLED" then
-        C_Timer.After(SETTLE, Nodes.sync)
+        C_Timer.After(SETTLE, ns.guard(Nodes.sync))
     elseif event == "INPUT_DEVICE_INTERFACE_TRANSITION" then
         set = {} -- the game replaced or cleared them
-        C_Timer.After(SETTLE, Nodes.sync)
+        C_Timer.After(SETTLE, ns.guard(Nodes.sync))
     elseif MurgoldDB and MurgoldDB.nodes and (event == "VARIABLES_LOADED" or login or reload) then -- not at each loading screen: a setting the player changed since stays
-        C_Timer.After(SETTLE, Nodes.sync)
+        C_Timer.After(SETTLE, ns.guard(Nodes.sync))
     end
-end)
+end))

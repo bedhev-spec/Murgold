@@ -104,6 +104,7 @@ local function chosen() local name; C.each(function(w) if w.kind == "Button" and
 C.press("Tous les farms"); C.press("Donjons"); assert(has("3 sur 3")); same(chosen(), "Lieu12"); State.set("page", "opts"); State.set("page", "places"); same(chosen(), "Lieu12")
 -- A farm that began first and ended last: the page says since then
 list[12].start = list[12].start - 40 * 86400; list[1].place = "Lieu12"; MurgoldDB.runs = { list[1], list[12] }; Run.changed(list[12]); ns.Window.draw(); assert(has("Depuis le " .. ns.Text.date(list[12].start)), table.concat(C.texts(), "\n"))
+MurgoldDB.runs = { list[12], list[1] }; Run.changed(list[1]); ns.Window.draw(); assert(has("Depuis le " .. ns.Text.date(list[12].start)), "the first one of two")
 
 -- Scarlet Monastery: one name for four dungeons. Its last boss tells which; none, or two of them, are the other farms.
 do
