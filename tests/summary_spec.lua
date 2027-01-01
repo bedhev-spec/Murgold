@@ -93,6 +93,11 @@ MurgoldDB.runs[6] = nil; first.guid, first.who = "Player-2", "Jaina"; ns.Window.
 -- What they leave is under 1g with copper: the gold and the repairs show theirs too
 open(made({ 60, TROLL, 0, 12050 }, {}, { repair = 3080 })); assert(has("1g 20s 50c") and has("30s 80c") and C.line(", il reste 89s 70c")); open(made({ 60, TROLL, 0, 32050 }, {}, { repair = 30000 })); assert(has("3g 20s 50c") and has("3g 00s 00c") and C.line(", il reste 20s 50c"))
 open(made({ 60, TROLL, 0, 32050 }, {}, { repair = 3080 })); assert(has("3g 20s") and not has("3g 20s 50c"), "enough is left"); open(made({ 60, TROLL, 0, 12050 }, {})); assert(has("1g 20s") and not has("1g 20s 50c"), "no repairs")
+-- Only the gold that the repairs are taken from: at the auction house here, and at the vendor when that is chosen
+do
+    local dear = { { link = link(30, "Perle"), vendor = 12050, ah = 500000 } }; local one = made({ 60, TROLL, 1, 1 }, {}, { repair = 3080, items = dear })
+    open(one); assert(has("1g 20s") and not has("1g 20s 50c") and C.line(", il reste 47g 19s"), table.concat(C.texts(), " | ")); MurgoldDB.prices = "tsm"; C.wait(1); open(one); assert(has("1g 20s 50c") and C.line(", il reste 89s 70c"), table.concat(C.texts(), " | ")); MurgoldDB.prices = nil; C.wait(1)
+end
 -- The repairs are taken off, below nothing too; the coin is said only when there is some
 open(made({ 60, TROLL, 1, 1 }, {}, { repair = 40 })); assert(C.line(", il reste " .. money(60)) and not has("en pièces")); open(made({ 60, TROLL, 0, 100 }, {}, { repair = 140 })); assert(C.line(", il reste " .. C.plain(ns.Prices.signed(-40))) and has("en pièces"))
 

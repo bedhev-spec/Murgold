@@ -41,6 +41,11 @@ local function texts() return " " .. table.concat(C.texts(canvas.frame), " ") ..
 -- A day that ends under 1g with copper: each amount in the tooltip shows its copper, or they contradict the result
 begin("modern", function() return { session("Ann", 1, 2000000, { mail = 1050000 }, { other = 1050016 }), session("Ben", .95, 500000, { loot = 20000 }, { repair = 20040 }) } end)
 do local _, _, ground = draw("bars", false); local tip = over(ground, .1, false); for _, text in ipairs({ "Ann = -16c", "Courrier = +105g 00s 00c", "Autre = -105g 00s 16c", "Ben = -40c", "Pièces ramassées = +2g 00s 00c", "Réparations = -2g 00s 40c", "Résultat = -56c" }) do assert(tip:find(text, 1, true), text .. " in: " .. tip) end end
+-- The result of the day asks for it, also when each of them has more than 1g. More than four sources: the last line is their rest
+begin("modern", function() return { session("Ann", 1, 2000000, { mail = 20010 }, {}), session("Ben", .95, 500000, {}, { repair = 20066 }) } end)
+do local _, _, ground = draw("bars", false); local tip = over(ground, .1, false); for _, text in ipairs({ "Ann = +2g 00s 10c", "Ben = -2g 00s 66c", "Résultat = -56c" }) do assert(tip:find(text, 1, true), text .. " in: " .. tip) end end
+begin("modern", function() return { session("Ann", 1, 2000000, { mail = 90000, loot = 30000, quest = 20010 }, { other = 120000, repair = 20066 }), session("Ben", .95, 500000, {}, {}) } end)
+do local _, _, ground = draw("bars", false); local tip = over(ground, .1, false); assert(tip:find("Ann = -56c", 1, true) and tip:find("2 autres sources = -56c", 1, true), tip) end
 for _, theme in ipairs({ "forever", "modern" }) do
     -- Two characters, three days: Ann 30g and 10g on one day, Ben 20g on that day; the day after Ann spends 5g
     begin(theme, function() return {
