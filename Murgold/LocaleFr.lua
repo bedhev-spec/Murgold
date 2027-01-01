@@ -119,7 +119,6 @@ ns.LocaleFr = {
     ["Click the name to show this farm."] = "Clique sur le nom pour voir ce farm.",
     ["Your session"] = "Ta session",
     ["%1 / h"] = "%1 / h",
-    ["%1, estimated"] = "%1, estimation",
     ["Records your farm until Stop farm."] = "Note ton farm jusqu'à Stop farm.",
     ["Per hour: quests, coin, vendor and AH sales. Time in town counts. Mail and trades do not."] = "Par heure : quêtes, pièces, ventes au vendeur et à l'HV. Le temps en ville compte. Pas le courrier ni les échanges.",
     ["Equipment durability"] = "Durabilité de l'équipement",

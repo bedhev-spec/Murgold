@@ -18,7 +18,7 @@ function SessionTip.new(bar)
     Skin.panel(tip, "tip")
     tip:Hide()
     local title, note, canvas = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), Canvas.new(tip)
-    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "farms") -- solid: the scene behind the window would wash a tint out
+    local band = Skin.fill(tip:CreateTexture(nil, "BACKGROUND", nil, 2), "farms") -- under the line around the panel. Solid: the scene behind the window would wash a tint out
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
     local line = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "line")
@@ -71,10 +71,11 @@ function SessionTip.new(bar)
         local farms, worth, _, latest = Sessions.farming()
         band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above
-            band:SetPoint("TOPLEFT", 2, -y)
-            band:SetPoint("BOTTOMRIGHT", -2, 2)
+            band:SetPoint("TOPLEFT", 1, -y) -- up to the thin line around the panel, and one like it on top
+            band:SetPoint("BOTTOMRIGHT", -1, 1)
+            canvas:rect(1, y, wide - 2, 1, "frame", 1)
             y = y + 8
-            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "tip")
+            row(Text.farms(farms), "~" .. Prices.money(worth), nil, "tip")
             row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "tip")
             y = y + 4
         end

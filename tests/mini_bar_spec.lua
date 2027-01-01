@@ -22,6 +22,9 @@ local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.mov
 local function band() -- behind the farms in the tooltip: its box, or nothing
     local color, found = ns.Skin.color.farms, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == 1 then assert(not found); found = C.box(w) end end; return found
 end
+local function topped() -- the lines in the colour of the panel's edge: the one on top of that band
+    local edge, found = ns.Skin.color.frame, {}; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == edge[1] and w.color[2] == edge[2] then found[#found + 1] = w end end; return found
+end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
 local function last(seconds) C.wait(ns.Purse.current().start + seconds - time()) end
@@ -67,7 +70,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The tooltip: this session and nothing else
     local OLD = T.farm(1, "Tanaris", "world", 5, 1800); MurgoldDB.runs = { OLD }; ns.Run.changed(OLD)
-    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil)
+    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil); same(#topped(), 0, "no farm, no line")
     -- As wide as the bar and just below it; above when there is no room; its last text wraps inside
     local bar, tip = C.box(mini()), C.box(mini().tip); same(tip[1], bar[1]); same(tip[3], bar[3]); same(tip[2], bar[2] + bar[4] + 4)
     MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 5 }; local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "BOTTOM", x = 0, y = 5 } }; overGold(); bar, tip = C.box(mini()), C.box(mini().tip); same(tip[2] + tip[4], bar[2] - 4, "above"); slot().points, MurgoldDB.bar = kept, nil
@@ -85,15 +88,19 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
     local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
     local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); sold.clock = { 0, sold.stop - 600 }; MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
-    assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
-    local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
+    assert(overGold():find(" | 2 farms = ~4g 90s | Dernier farm = ~1g 90s$"), told())
+    local ground, inside, panel = band(), {}, C.box(mini().tip); same(ground[1] - panel[1], 1, "up to the line around the panel"); same(panel[1] + panel[3] - ground[1] - ground[3], 1)
+    same(#topped(), 1); local b = C.box(topped()[1]); same(("%d %d %d %d"):format(b[1] - ground[1], b[2] - ground[2], b[3] - ground[3], b[4]), "0 0 0 1", "on its top edge")
+    local farms, round = ns.Skin.color.farms, 0; for _, w in ipairs(mini().tip.kids) do -- over the stone of Forever, under the round line of Murgold
+        if w.kind == "Texture" and w.color and w.color[1] == farms[1] and w.color[2] == farms[2] then same(w.layer .. w.sub, "BACKGROUND2") elseif tostring(w.file):find("LedgerFlatEdge") then round = round + 1; same(w.layer .. w.sub, "BACKGROUND3") end
+    end; same(round, ns.Skin.theme == "forever" and 0 or 1)
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
-    same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 2, "down to the foot")
+    same(table.concat(inside, "|"), "2 farms|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 1, "down to the foot")
     -- It is solid, and its words are lighter than the ones above
-    for _, one in ipairs({ { "2 farms, estimation", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
+    for _, one in ipairs({ { "2 farms", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
     -- A thin line between the title and the rows, as wide as they are
     do
         local color, found = ns.Skin.color.line, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.h == 1 and w.color and w.color[1] == color[1] and w.color[2] == color[2] then assert(not found); found = C.box(w) end end
@@ -235,7 +242,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     for count, words in pairs({ [1] = "4", [5] = "dans ~12 min" }) do
         T.entered(count, nil, true); over(); local _, y, w = C.find(words, 1, tip); same(table.concat(w.tint, " ", 1, 3), doubt)
         local sign, signs = nil, 0; C.each(function(one) if one.kind == "Texture" and one:IsVisible() and one.coord and one.coord[3] == .5 then sign, signs = C.box(one), signs + 1 end end, tip); same(signs, 1); local b, whole = C.box(w), C.box(tip)
-        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
+        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 + ns.Skin.art.sign - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
         local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find(count == 1 and "WoW ne donne pas ce nombre.*" or ".*a manqué des donjons.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
     end
     T.entered(1); over(); assert(not has("WoW ne donne pas .*", tip)); C.move(1, 1)

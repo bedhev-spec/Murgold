@@ -51,6 +51,7 @@ end
 -- Why it is not sure, over this line. The panel can still be dragged there.
 local function explain(c, y, height)
     local area = c:area(0, y, WIDE, height, nil, why)
+    area.wash:Hide()
     if not area.held then area.held = true; ns.Slot.handle(area) end
 end
 

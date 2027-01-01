@@ -18,8 +18,8 @@ local told = -QUIET
 -- MurgoldDB.entered[guid]: since = when this character was first seen here, and { instance, at, over = it was reset: true, or "login" when that is only taken from one, copy, guess = nobody saw it }, the oldest first. What is older than an hour goes.
 local function live()
     local saved, now = MurgoldDB.entered[player], time()
-    if type(saved) ~= "table" then saved = { since = now } end
-    local list = { since = type(saved.since) == "number" and math.min(saved.since, now) or nil }
+    if type(saved) ~= "table" then saved = {} end
+    local list = { since = type(saved.since) == "number" and math.min(saved.since, now) or now }
     for _, one in ipairs(saved) do
         if type(one) == "table" and type(one.at) == "number" then
             one.at = math.min(one.at, now) -- the clock may go back
@@ -99,7 +99,7 @@ local MISSED = L("WoW does not give this time: it is a guess.\nMurgold missed so
 function Lockout.left()
     if not player then return end
     local list, now = live(), time()
-    local last, guess = list[#list - MOST + 1], list.since and list.since > now - HOUR
+    local last, guess = list[#list - MOST + 1], list.since > now - HOUR
     if last then guess = last.guess elseif not list[1] and not guess then return end
     return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - now) / 60) or nil, guess or nil, last and (guess and MISSED or TIME) or guess and NUMBER or nil
 end

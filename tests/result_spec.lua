@@ -168,8 +168,8 @@ local function tint(w) return table.concat(w.tint, " ", 1, 3) end
 local DOUBT = table.concat(ns.Skin.color.few, " ", 1, 3)
 for _, one in ipairs({ { 3, "2" }, { 5, "Prochain donjon dans ~12 min" } }) do
     after(one[1]); T.entered(one[1], nil, true); C.wait(1)
-    local x, y, w = C.find(one[2], 1, MurgoldResult); local sign, b = C.box(warned()), C.box(w); same(tint(w), DOUBT); same(tint(warned()), DOUBT); same(sign[1] + sign[3] + 4 <= b[1] + 1, true, "before it"); assert(math.abs(sign[2] + sign[4] / 2 - y) < .01, "on its line")
-    local area = C.move(x, y); assert(T.tooltip():find(one[1] == 3 and "^WoW ne donne pas ce nombre" or "a manqué des donjons")); local at = MurgoldDB.bar; area.scripts.OnDragStart(area); area.scripts.OnDragStop(area); assert(MurgoldDB.bar ~= at, "dragged from there"); MurgoldDB.bar = nil; C.move(1, 1)
+    local x, y, w = C.find(one[2], 1, MurgoldResult); local sign, b = C.box(warned()), C.box(w); same(tint(w), DOUBT); same(tint(warned()), DOUBT); same(sign[1] + sign[3] + 4 <= b[1] + 1, true, "before it"); assert(math.abs(sign[2] + sign[4] / 2 + ns.Skin.art.sign - y) < .01, "on its line")
+    local area = C.move(x, y); same(area.wash:IsShown(), false); assert(T.tooltip():find(one[1] == 3 and "^WoW ne donne pas ce nombre" or "a manqué des donjons")); local at = MurgoldDB.bar; area.scripts.OnDragStart(area); area.scripts.OnDragStop(area); assert(MurgoldDB.bar ~= at, "dragged from there"); MurgoldDB.bar = nil; C.move(1, 1)
     T.entered(one[1]); C.wait(1); if one[1] == 3 then same(warned(), nil, "known meanwhile") else same(tint(warned()), table.concat(ns.Skin.color.down, " ", 1, 3)); C.move(x, y); assert(T.tooltip():find("à partir de ta sortie")); C.move(1, 1) end; C.press("Fermer")
 end
 
