@@ -28,8 +28,11 @@ rec(); loot(); local x, y = C.find("Stop"); C.press("Stop"); local runs = #Murgo
 same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, runs); same(MurgoldDB.graph, nil); C.click(x, y); same(ns.Recorder.current(), nil); assert(here(MurgoldResult)); C.wait(1)
 
 -- Escape hides a panel at once: this one comes back to fade out. Escape again in that moment ends it, and is not for the menu of the game
-assert(C.escape()); goes(MurgoldResult, "Escape"); comes(mini(), "Escape"); assert(C.escape()); gone(MurgoldResult, "twice"); assert(not C.escape() and here(mini())); C.wait(1); gone(MurgoldResult); assert(here(mini()))
-rec(); loot(); C.press("Stop"); C.wait(1); assert(C.escape()); goes(MurgoldResult, "Escape, the second time"); C.wait(1); gone(MurgoldResult)
+assert(C.escape()); assert(MurgoldResult:IsShown()); C.wait(0); goes(MurgoldResult, "Escape"); comes(mini(), "Escape"); assert(C.escape()); gone(MurgoldResult, "twice"); assert(not C.escape() and here(mini())); C.wait(1); gone(MurgoldResult); assert(here(mini()))
+rec(); loot(); C.press("Stop"); C.wait(1); assert(C.escape() and C.escape()); C.wait(0); goes(MurgoldResult, "Escape, the second time"); C.wait(1); gone(MurgoldResult)
+-- A fade that the client stopped never ends by itself: what was going is hidden all the same, each of the three, and can come again
+rec(); loot(); C.press("Stop"); bar().departure:Stop(); C.wait(.6); gone(bar(), "stopped"); C.wait(1); C.press("Fermer"); MurgoldResult.departure:Stop(); C.wait(.6); gone(MurgoldResult, "stopped"); assert(here(mini()))
+C.wait(5); C.move(C.find("0c")); assert(mini().tip:IsShown()); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not mini().tip:IsShown(), "what it tells goes at once"); mini().departure:Stop(); C.move(1, 1); C.wait(.6); gone(mini(), "stopped"); loot(); C.press("Stop"); C.wait(1); assert(here(MurgoldResult)); C.press("Fermer"); C.wait(1); assert(here(mini()))
 
 -- Without loot there is no result: the widget comes. A farm stopped by the macro goes at the next look, with what comes
 rec(); C.press("Stop"); goes(bar(), "no loot"); comes(mini(), "no loot"); C.wait(1); gone(bar())

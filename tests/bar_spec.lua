@@ -190,14 +190,14 @@ for _, login in ipairs({ true, false }) do
 end
 
 -- Stop from the offer: nothing of the offers is kept in the farm
-go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not there()); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)
+go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not there()); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil); wait(1); assert(not bar().shown)
 
 -- A dungeon that is not in the list: after each boss; no name readable
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
 same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique sur Stop farm."); click("Continuer")
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
-_, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not there()); rec(); same(offer(), nil)
+_, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not there()); wait(1); assert(not bar().shown); rec(); same(offer(), nil)
 
 -- A death before any loot: the farm keeps its dungeon and its offer. Out alive, it follows the player
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz"))

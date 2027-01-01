@@ -52,7 +52,7 @@ local function widen(whole, below)
     bar.least = bar.least or {}
     bar.least[whole] = math.max(bar.least[whole] or LEAST, LEFT + math.max(first, second) + RIGHT)
     local width = below and WIDTH or math.min(bar.least[whole], WIDTH)
-    if Read.plain(bar:IsMouseOver()) then width = math.max(width, bar.wide or 0) end
+    if Read.plain(bar:IsMouseOver()) ~= false then width = math.max(width, bar.wide or 0) end
     size(width)
     bar.place:SetWidth(room(width))
     bar.wide, bar.torn = width, nil

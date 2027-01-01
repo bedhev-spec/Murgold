@@ -73,6 +73,9 @@ for _, theme in ipairs({ "forever", "modern" }) do
     rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); C.move(1, 1); C.wait(1); same(look("before the graph"), least); local more = C.box(bar().more); local x, y = more[1] + 11, more[2] + 11; press(x, y); assert(MurgoldDB.graph); C.wait(1); same(look("opened"), MOST)
     more = C.box(bar().more); x = more[1] + 11; press(x, y); assert(not MurgoldDB.graph); same(look("closed under the mouse"), MOST); C.wait(1); same(look("still there"), MOST); press(x, y); assert(MurgoldDB.graph and ns.Recorder.current(), "a second click"); C.wait(1); press(x, y)
     C.move(1, 1); C.wait(1); same(look("the mouse has left"), least)
+    -- Nor when the game hides where the mouse is. The next farm begins small, also with the mouse there
+    MurgoldDB.graph = true; ns.Bar.refresh(); MurgoldDB.graph = nil; C.hidden.hidden = true; bar().IsMouseOver = function() return "hidden" end; ns.Bar.refresh(); same(bar().w, MOST, "not known"); bar().IsMouseOver, C.hidden.hidden = nil, nil; C.move(x, y); ns.Bar.refresh(); same(look("still wide"), MOST)
+    rec(); C.move(x, y); rec(); state("Durotar", 20, 109, 1, 109, 20); same(look("the next farm, under the mouse"), least); C.move(1, 1)
     same(ns.Plot.BAR.width, MOST - 12, "the plot fills its panel")
 
     -- An error in the numbers: the name of the farm is on top again, and has all the room

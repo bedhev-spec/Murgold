@@ -123,7 +123,7 @@ local function build()
     panel:HookScript("OnHide", ns.guard(function() -- Escape hides it at once: shown again, to fade out as after Close
         if panel:IsShown() or panel.gone then return end
         panel:Show()
-        close()
+        C_Timer.After(0, ns.guard(close)) -- not in here: the client may leave an animation stopped that starts in an OnHide
     end))
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"

@@ -221,6 +221,7 @@ local function fade(frame)
     end
     if frame.arrival then frame.arrival:Stop() end
     frame.departure:Play()
+    C_Timer.After(.5, ns.guard(function() if frame.gone and not frame.departure:IsPlaying() then frame:Hide() end end)) -- the client may have stopped it, then nothing would hide the frame
 end
 -- The other way: it fades out, then hides. It counts as gone from the start.
 function Skin.leave(frame)

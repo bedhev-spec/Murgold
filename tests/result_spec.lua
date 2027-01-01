@@ -71,8 +71,8 @@ do
     local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag and w:IsShown() then return C.box(w) end end end
     local function at(x, y) local b = C.box(MurgoldResult); same(b[1], x); same(b[2], y) end
     fresh(); farm(5000, 60); C.wait(1); drag(40, -30); MurgoldResult.scripts.OnDragStop(MurgoldResult); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 40 -30"); at(40, 30)
-    C.press("Fermer"); assert(not up()); C.wait(1); same(mini()[1], 40); farm(5000, 60); at(40, 30); C.wait(1)
-    drag(70, -50); C.escape(); assert(not up()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 70 -50"); C.wait(1); same(mini()[1], 70)
+    C.press("Fermer"); assert(not up()); C.wait(1); assert(not MurgoldResult:IsShown()); same(mini()[1], 40); farm(5000, 60); at(40, 30); C.wait(1)
+    drag(70, -50); C.escape(); C.wait(0); assert(not up()); C.wait(1); assert(not MurgoldResult:IsShown()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 70 -50"); C.wait(1); same(mini()[1], 70)
     farm(5000, 60); C.wait(1); drag(90, -60); MurgoldResult.scripts.OnDragStop(MurgoldResult); at(90, 60); C.press("Voir le farm"); assert(not up() and ns.State.run == MurgoldDB.runs[#MurgoldDB.runs]); C.escape()
     -- The first result of a login comes while the farm bar is dragged: it does not put the bar back
     fresh(); rec(); C.wait(1); local bar = select(3, C.find("Stop")).parent.parent; local held = bar.points.TOPLEFT.rel
@@ -99,7 +99,7 @@ farm(5000, 60); same(chat[#chat], "Murgold : farm terminé, Uldaman, 1 min."); s
 
 -- It stays: time, a fight, a loading screen. It goes: its button, Escape, the next farm, a /reload
 C.wait(600); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(up()); C.press("Fermer"); assert(not up()); C.wait(5); assert(not up(), "closed for good")
-farm(5000, 60); C.wait(1); C.escape(); assert(not up()); C.wait(5); assert(not up(), "Escape too")
+farm(5000, 60); C.wait(1); C.escape(); C.wait(0); assert(not up()); C.wait(5); assert(not up() and not MurgoldResult:IsShown(), "Escape too")
 farm(5000, 60); rec(); C.wait(1); assert(not up() and has("Stop")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(5); assert(not up(), "no loot: the old one does not come back")
 farm(5000, 60); T.load(false); ns = T.ns(); C.wait(5); assert(not has("Voir le farm"))
 
