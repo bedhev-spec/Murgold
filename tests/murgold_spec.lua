@@ -551,6 +551,15 @@ for _, shut in ipairs({ false, true }) do
     rec()
 end
 rec(); open({ { coin = "5 Cuivre", from = { corpse(915, 1), 5 } } }); close(); rec(); now = now + 10; rec(); coin("Vous ramassez 5 Cuivre"); same(goldOf("other"), 5, "the window was closed long before"); rec()
+-- A farm that is paused in the save comes back with a corpse open: it stays as it was
+do
+    rec(); coin("Vous ramassez 1 Cuivre"); pause(); farmed = active(); assert(farmed.paused); local was = #farmed.ev; fire("PLAYER_LOGOUT"); local me = world.me; hidden[me] = true; load_(true); open({ { coin = "5 Cuivre", from = { corpse(916, 1), 5 } } }); hidden[me] = nil; now = now + 5; tick(); farmed = active(); assert(farmed.paused); same(#farmed.ev, was, "paused"); close(); rec()
+end
+-- An error of the game while the open window is read: the farm starts all the same
+do
+    local info = GetLootSlotInfo; local seen = geterrorhandler; function geterrorhandler() return function() end end
+    open({ { coin = "5 Cuivre", from = { corpse(917, 1), 5 } } }); GetLootSlotInfo = function() error("broken") end; chat = {}; rec(); GetLootSlotInfo, geterrorhandler = info, seen; assert(active() and said("farm commencé"), table.concat(chat, "|")); close(); rec()
+end
 -- Nor what comes out of a container that is open while one farm ends and the next begins
 rec(); slots = { { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); now = now + 1; SlashCmdList.MURGOLD("rec"); got(4306, 2); close(); now = now + 10; same(ns.Run.totals(active()).vendor, 0, "a container between two farms"); rec()
 -- A container that was open at Start is no loot of the farm, whatever comes out of it. A corpse that nobody counted yet is

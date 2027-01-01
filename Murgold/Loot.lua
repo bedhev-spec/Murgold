@@ -77,7 +77,7 @@ function Loot.follow(to, seconds)
     gold = plain(GetMoney())
     -- A window that is open, or was a moment ago: its lines are still on their way, and the farm before has counted them, or nobody should
     if window and not window.open and GetTime() - window.closed > LINE_WAIT then window = nil end
-    if to and window and window.open and (not window.read or window.key == "bag") then take() end
+    if to and not to.paused and window and window.open and (not window.read or window.key == "bag") then ns.try(take) end -- an error here must not stop the start
 end
 -- During a pause the farm still waits for its items, but nothing else counts.
 local function counts() return run and not run.paused end
