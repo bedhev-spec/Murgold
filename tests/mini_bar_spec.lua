@@ -120,6 +120,18 @@ C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
+-- Shorter numbers make it narrower, but not under the mouse, while its window is read. Longer ones always have their room
+for _, theme in ipairs({ "forever", "modern" }) do
+    login(true, theme); local mine = ns.Purse.current()
+    local function set(earned, spent)
+        mine.start, mine.days = time() - 3600, { [20261229] = { earned = { loot = earned }, spent = { repair = spent } } }; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1)
+        local wide, tip = C.box(mini())[3], mini().tip; if tip:IsShown() then same(C.box(tip)[3], wide) end; return wide
+    end
+    local long = set(123400, 0); same(text("gold"), "+12g 34s"); local short = set(0, 69); same(text("gold"), "-69c"); assert(short < long - 20, short)
+    set(123400, 0); overGold(); same(set(0, 69), long); same(text("gold"), "-69c"); assert(set(9999500, 0) > long); local wide = set(9999500, 0); same(set(0, 69), wide)
+    C.move(1, 1); set(0, 70); same(C.box(mini())[3], short, "after the mouse left")
+end
+
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
 local function between() local a, b = C.box(mini().gold), C.box(mini().rate); return b[1] - a[1] - a[3] end
