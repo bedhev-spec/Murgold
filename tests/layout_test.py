@@ -47,7 +47,7 @@ HIDDEN = '''GetMoney GetNumGroupMembers UnitGUID UnitIsDeadOrGhost GetUnitName U
     GetRepairAllCost InRepairMode GetNumLootItems GetLootSlotLink GetLootSlotType GetLootRollItemLink IsFishingLoot GetRealZoneText GetPlayerTradeMoney GetTargetTradeMoney
     C_Map.GetBestMapForUnit C_Container.CalculateTotalNumberOfFreeBagSlots C_Container.GetContainerNumFreeSlots C_Container.GetContainerItemID C_CVar.GetCVar
     C_Item.GetItemSpell C_Item.GetItemCount C_SpellBook.IsSpellKnown C_InputInterfaceStyle.GetCurrentStyle'''.split()
-bare = re.compile(r'(?<!plain\()(?<!plain\(\()(?<!select\(2, )(?<![\w.])(?:' + '|'.join(map(re.escape, HIDDEN)) + r')\(')
+bare = re.compile(r'(?<!plain\()(?<!plain\(\()(?<!plain\(select\(2, )(?<!plain\(\(select\(2, )(?<![\w.])(?:' + '|'.join(map(re.escape, HIDDEN)) + r')\(')
 for name in order:
     found_bare = bare.findall(code[name])
     assert not found_bare, f'{name}.lua reads without Read.plain: {found_bare}'
