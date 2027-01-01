@@ -117,7 +117,7 @@ for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
         w.SetPoint = function(self, point, ...) if point == "NOWHERE" or point == nil then error("refused by the game") end return put(self, point, ...) end
         return w
     end
-    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
+    T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
 end
 
 -- The delete question goes away even when the list fails behind it: Stop farm is free again
