@@ -6,8 +6,8 @@ ns.Skin = Skin
 
 local color, code = Skin.color, {}
 local SHARED = { -- what stands for something in the graphs and on the map
-    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246", glint = "fff6d0",
-    who1 = "2370cd", who2 = "d95926", who3 = "b07ae8", who4 = "00a888", others = "b9b0a5", -- the characters: apart in every pair, on the ground of both themes, also for colour-blind eyes
+    record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "419977", loss = "f24e71", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246", glint = "fff6d0",
+    who1 = "2370cd", who2 = "d95926", who3 = "c48af2", who4 = "00a888", others = "6f685c", -- the characters: apart in every pair, on the ground of both themes, also for colour-blind eyes
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
     enough = "a9d6a0", few = "f2b880", none = "f39c91", -- the dungeons left this hour, light beside a title; few: a guess too
 }

@@ -14,6 +14,7 @@ ns.Changelog = {
             L("All characters improved: clearer graphs, with who earned the gold and where it came from. Click a character to open its page."),
             L("My gold is easier to read: the period and its result first, your gold now on its own."),
             L("All sessions and All characters have the same periods as My gold, from today to 1 year."),
+            L("The colors of the graphs and of your characters are easier to tell apart with color blindness."),
             L("Amounts next to a result under 1g show their copper."),
             L("The summary of a farm now says that it names only the best item of each boss. Loot shows them all."),
             L("Hover the widget to see the gold of your latest farm."),
