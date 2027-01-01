@@ -11,9 +11,8 @@ local BIG = { width = Skin.MIDDLE + Skin.SIDE - 40, left = 58, right = 14, botto
 local BAR = { width = 413, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing. ground: another colour than "plot". wash: as in Plot.steps, under the line of the gold. Its panel is 12 wider: Prompt.WIDTH
 local WIDE = { width = Skin.MIDDLE - 28, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 174, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
-local NAMED = 104 -- room at the right of a large graph for the last amounts
 
-Plot.SMALL, Plot.BIG, Plot.BAR, Plot.WIDE, Plot.NAMED = SMALL, BIG, BAR, WIDE, NAMED
+Plot.SMALL, Plot.BIG, Plot.BAR, Plot.WIDE = SMALL, BIG, BAR, WIDE
 
 -- Round amounts between low and high.
 local function ticks(low, high, want)
@@ -44,6 +43,21 @@ function Plot.width(text, size, name)
     return meter:GetStringWidth()
 end
 
+local counter -- the same for amounts, that have a font of their own
+-- The room at the right of a large graph for its last amounts, as Plot.tail writes them. Takes a name, its amount, a name...
+function Plot.side(...)
+    counter = counter or Skin.number(UIParent, BIG.font + 1)
+    counter:Hide()
+    Skin.dress(counter, BIG.font + 1, "text")
+    local room = 0
+    for i = 1, select("#", ...), 2 do
+        local name, text = select(i, ...)
+        counter:SetText(text)
+        room = math.max(room, Plot.width(name, BIG.font), counter:GetStringWidth())
+    end
+    return math.ceil(room) + 14
+end
+
 -- The plot of a graph of this size at x, y of the canvas. low and high in copper, length in seconds or days.
 function Plot.new(c, x, y, size, height, top, right, low, high, length)
     local p = { c = c, size = size, x0 = x, top = y + top, bottom = y + height - size.bottom, right = x + size.width - right, foot = y + height - 8, length = length }
@@ -51,7 +65,7 @@ function Plot.new(c, x, y, size, height, top, right, low, high, length)
     local silver = math.max(high, -low) < 10000
     for _, v in ipairs(marks) do left = math.max(left, Plot.width(amount(v, silver), size.font) + 6) end -- "2499,95g" needs more room than "40g"
     p.left = x + left
-    if size ~= BIG then c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, size.ground or "plot", -1) end -- the large one has a dark ground already
+    c:rect(p.left, p.top, p.right - p.left, p.bottom - p.top, size.ground or "plot", -1)
     function p.x(t) return p.left + t / length * (p.right - p.left) end
     function p.y(copper) return p.bottom - (copper - low) / (high - low) * (p.bottom - p.top) end
     for _, v in ipairs(marks) do
@@ -209,9 +223,8 @@ end
 
 -- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher; above
 -- the eighth row it keeps only its line (row nil): the graph needs the room.
--- names: { t, name } in order of time. Returns the room they take above and at the right.
-function Plot.flags(names, length)
-    local right = NAMED
+-- names: { t, name } in order of time. right: what the last amounts take. Returns the room they take above and at the right.
+function Plot.flags(names, length, right)
     local room = BIG.width - BIG.left
     for _, one in ipairs(names) do
         one.width = Plot.width(one.name, BIG.font)

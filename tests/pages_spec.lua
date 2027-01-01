@@ -183,9 +183,23 @@ end
 -- Many farms of one place in a session: their names leave the large graph its room, and each keeps its line
 do
     local names, lines, texts, short = {}, 0, 0, 0; for i = 1, 60 do names[i] = { t = i * 900, name = "Monastère écarlate" } end
-    local top, _, rows = ns.Plot.flags(names, 60 * 900); same(rows, 8); assert(top <= 160, top)
+    local top, _, rows = ns.Plot.flags(names, 60 * 900, ns.Plot.side("Vendeur", "99999g 99s")); same(rows, 8); assert(top <= 160, top)
     local c = {}; function c.rect(_, _, y) lines = lines + 1; if y == top then short = short + 1 end end; function c.text() texts = texts + 1 end
     ns.Plot.drawFlags({ c = c, top = top, bottom = 400, x = function(t) return t end }, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
+end
+
+-- Large: the plot has the ground of the small one, on a card, and is as wide as its last amounts let it be
+do
+    local function large(copper)
+        MurgoldDB.runs = { farm(1, "Tanaris", "world", 5, 3600, { ev = { 60, 1, 0, copper } }) }; ns.open("all"); ns.State.farm(MurgoldDB.runs[1]); C.wait(1); ns.State.grow("gold"); C.wait(1)
+        local card, plot, last; local ground = table.concat(ns.Skin.color.plot, " ", 1, 3)
+        C.each(function(w) if w.kind == "Texture" and w:IsVisible() and (w.w or 0) > 800 and (w.h or 0) > 300 then if w.h > 500 then card = C.box(w) elseif table.concat(w.color, " ", 1, 3) == ground then plot = C.box(w) end end end, MurgoldWindow)
+        C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text == ns.Prices.money(copper) and w.number then last = C.box(w) end end, MurgoldWindow)
+        assert(card and plot, "the grounds")
+        assert(last[1] >= plot[1] + plot[3] + 8 and last[1] + last[3] <= card[1] + card[3] - 12, "the amount is between the plot and the edge of the card")
+        ns.State.grow(); return plot[3]
+    end
+    local poor, rich = large(500), large(99999 * 10000 + 9900); assert(poor > rich and rich > 902, poor .. " " .. rich)
 end
 
 -- One of three on the second page is deleted: the list goes to the farm that is shown then
