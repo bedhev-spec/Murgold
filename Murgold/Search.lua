@@ -17,9 +17,7 @@ local function clearer(box)
     icon:SetPoint("CENTER")
     local function tint(name) return function() Skin.glyph(icon, "close", name) end end
     tint("muted")()
-    b:SetScript("OnEnter", tint("text"))
-    b:SetScript("OnLeave", tint("muted"))
-    b:SetScript("OnHide", tint("muted")) -- a hidden one may not be told that the mouse left
+    Controls.hover(b, tint("text"), tint("muted"))
     b:SetScript("OnClick", function() box:SetText("") end)
     Controls.tip(b, function(tip) tip:SetText(ns.L("Clear the search"), unpack(Skin.color.tip)) end)
     return b
