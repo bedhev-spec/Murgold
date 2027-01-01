@@ -78,7 +78,7 @@ function History.read(ses, span)
         for _, of in ipairs(order) do
             if of.guid then
                 local one = people[of.guid] or { earned = {}, spent = {}, first = of.start }
-                people[of.guid], one.ses, one.first = one, of, math.min(one.first, of.start) -- the session in progress is last, whatever the clock said before
+                people[of.guid], one.ses, one.first = one, of.quiet and one.ses or of, math.min(one.first, of.start) -- the session in progress is last, whatever the clock said before
             end
         end
     end
@@ -125,7 +125,7 @@ function History.read(ses, span)
         local stop, net = of.start + seconds, 0
         local counts = stop >= out.from and (ses or of.guid) -- as in known
         if counts then
-            out.count, out.seconds = out.count + 1, out.seconds + math.min(seconds, stop - out.from)
+            if not of.quiet then out.count, out.seconds = out.count + 1, out.seconds + math.min(seconds, stop - out.from) end
             for key, day in pairs(of.days) do
                 local bar = barOf(key) or of.start >= out.from and out.bars[1] -- the clock went back during it
                 if bar then

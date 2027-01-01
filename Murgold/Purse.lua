@@ -15,7 +15,6 @@ local NAMES = { -- earned, spent
 local session, player -- the session in progress, and the character's GUID once the game shows it
 local gold -- last known gold, nil until the game has it
 local new = false -- the session is not in MurgoldDB yet
-local prior -- the session before it, when that one has no gold and is not kept: it may be the only one that knows what the character owns
 
 Purse.booked = 0 -- how many changes have their reason: what was read before is old
 
@@ -83,15 +82,24 @@ function Purse.empty(of)
     return ok and not farm
 end
 
--- Does it know what the character owns? At a login the game may say 0 because it is not ready; after a minute it is true.
-function Purse.knows(of) return of.to ~= nil and (of.to ~= 0 or of.stop - of.start >= 60) end
+-- Does this last session of a character tell another balance than the closed ones? At a login the game may say 0 because it is not ready; after a minute it is true.
+function Purse.news(of)
+    if not (of.guid and of.to) or of.to == 0 and of.stop - of.start < 60 then return false end
+    for i = #MurgoldDB.sessions, 1, -1 do
+        local one = MurgoldDB.sessions[i]
+        if one.guid == of.guid then return one.to ~= of.to end
+    end
+    return of.to ~= 0 -- it never had any
+end
 
 -- The last session is closed at the next real login: at logout the game does not say if it is only a /reload.
 local function close(done)
-    if Purse.empty(done) then return end
+    done.quiet = Purse.empty(done) or nil -- it has no line in the list, and is kept only for what the character owned that day
+    if done.quiet and not Purse.news(done) then return end
+    MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
+    if done.quiet then return end
     local earned, spent = Purse.totals(done)
     earned, spent = sum(earned), sum(spent)
-    MurgoldDB.sessions[#MurgoldDB.sessions + 1] = done
     Text.say(L("Last session: %1 in %2 (earned %3, spent %4).", ns.Prices.signed(earned - spent), Text.duration(Purse.length(done)), money(earned, earned - spent), money(spent, earned - spent)))
 end
 
@@ -102,10 +110,7 @@ local function keep()
     local before = MurgoldDB.open[player]
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
-    if before then ns.try(function() -- a damaged one must not stop the new one
-        prior = Purse.empty(before) and before or nil
-        close(before)
-    end) end
+    if before then ns.try(close, before) end -- a damaged one must not stop the new one
 end
 
 C_Timer.NewTicker(3, ns.guard(function() if new then keep() end end))
@@ -134,7 +139,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
         session = not login and (MurgoldDB.unknown or player and MurgoldDB.open[player]) or nil
         local whole = session and pcall(Purse.empty, session) and type(session.from) == type(session.to) and (not session.to or type(session.to) == "number")
         if whole and time() - session.stop < RELOAD then -- a damaged one is not taken back
-            gold, new = session.to, session == MurgoldDB.unknown
+            gold, new, session.quiet = session.to, session == MurgoldDB.unknown, nil
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
             new = true
@@ -154,7 +159,7 @@ function on.PLAYER_LOGOUT()
     keep()
     Reasons.flush()
     session.stop, MurgoldDB.last, MurgoldDB.unknown = time(), player, new and session or nil
-    if prior and not Purse.knows(session) and Purse.empty(session) then MurgoldDB.open[player] = prior end -- as if this login had not been
+    session.quiet = Purse.empty(session) or nil
 end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))

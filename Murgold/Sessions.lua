@@ -5,17 +5,9 @@ local Sessions = {}
 ns.Sessions = Sessions
 
 -- Does the last session of another character belong in the list? A short visit without any gold is no session, but it may be the only one that knows what that character owns now.
-local function told(of)
-    if not Purse.empty(of) then return true end
-    if not Purse.knows(of) then return false end
-    for i = #MurgoldDB.sessions, 1, -1 do
-        local one = MurgoldDB.sessions[i]
-        if one.guid == of.guid then return one.to ~= of.to end
-    end
-    return of.to ~= 0 -- it never had any
-end
+local function told(of) return not Purse.empty(of) or Purse.news(of) end
 
--- Newest first. The last session of another character stays open in the save until its next login.
+-- Newest first, also the quiet ones, that only tell what a character owned. The last session of another character stays open in the save until its next login.
 -- The save is nearly in order: putting each one in its place is far less work than sorting thousands.
 function Sessions.list()
     local list, session = {}, Purse.current()

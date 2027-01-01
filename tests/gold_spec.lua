@@ -239,9 +239,11 @@ local function text(copper) return (ns.Prices.money(copper):gsub("|c%x%x%x%x%x%x
 assert(said("Dernière session : " .. (change < 0 and "-" or "+") .. text(math.abs(change)) .. " en ") and said("(gagné " .. text(earned) .. ", dépensé " .. text(spent) .. ")"), table.concat(chat, "\n"))
 same(open().from, gold); seen = { {}, {} }; same(news(), ""); chat = {}; SlashCmdList.MURGOLD("gold"); assert(said("Gagné 0c.") and said("Dépensé 0c."), table.concat(chat, "\n"))
 
--- A login with no change and no farm is not kept, however long; with a change it is
-now = now - 3; fire("PLAYER_LOGOUT"); load_(true); same(#MurgoldDB.sessions, 1); money(-5); fire("PLAYER_LOGOUT"); chat = {}; load_(true); same(#MurgoldDB.sessions, 2); assert(said("Dernière session : -5c en 0 min"))
-for _, seconds in ipairs({ 60, 20000 }) do wait(seconds); fire("PLAYER_LOGOUT"); chat = {}; load_(true); same(#MurgoldDB.sessions, 2); assert(not said("Dernière session")) end
+-- A login with no change and no farm has no line, however long; with a change it has. The first one after gold that came offline is kept, quiet: it alone knows when that gold was there
+local function kept(lines, quiet) local count = { 0, 0 }; for _, of in ipairs(MurgoldDB.sessions) do local i = of.quiet and 2 or 1; count[i] = count[i] + 1 end; same(count[1], lines, "with a line"); same(count[2], quiet, "quiet") end
+now = now - 3; fire("PLAYER_LOGOUT"); chat = {}; load_(true); kept(1, 1); assert(not said("Dernière session")); same(MurgoldDB.sessions[2].to, gold); money(-5); fire("PLAYER_LOGOUT"); chat = {}; load_(true); kept(2, 1); assert(said("Dernière session : -5c en 0 min"))
+for _, seconds in ipairs({ 60, 20000 }) do wait(seconds); fire("PLAYER_LOGOUT"); same(open().quiet, true); chat = {}; load_(true); kept(2, 1); assert(not said("Dernière session")) end
+fire("PLAYER_LOGOUT"); local of = open(); load_(false); same(open(), of); same(of.quiet, nil, "a /reload: it goes on")
 for _, bad in ipairs({ { stop = "x" }, { start = {} }, { days = 5 } }) do local of = { guid = me, start = 1, stop = 2, days = {} }; for key, value in pairs(bad) do of[key] = value end; assert(not pcall(ns.Purse.empty, of), "a damaged session says so: a /reload does not take it back") end
 -- With a farm of this character in it, or one in progress with loot, it is: what it gave may be sold later. Not with a farm before it, after it or of another one. With a damaged one it stays
 do

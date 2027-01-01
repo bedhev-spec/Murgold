@@ -125,7 +125,10 @@ do
     MurgoldDB = nil; login(true)
     local function again() C.wait(600); C.fire("PLAYER_LOGOUT"); C.wait(20); login(true) end
     local function pause(on) C.wait(5); SlashCmdList.MURGOLD("pause"); same(ns.Recorder.current().paused, on) end
-    local function kept(count, why) same(#MurgoldDB.sessions, count, why); for _, of in ipairs(MurgoldDB.sessions) do same(#ns.Sessions.farms(of), 1, why .. ": its page shows the farm") end end
+    local function kept(count, why) -- and the first one, quiet, for the gold of that day
+        same(#MurgoldDB.sessions, count + 1, why); same(MurgoldDB.sessions[1].quiet, true)
+        for i = 2, count + 1 do local of = MurgoldDB.sessions[i]; same(of.quiet, nil); same(#ns.Sessions.farms(of), 1, why .. ": its page shows the farm") end
+    end
     again(); again(); kept(0, "nothing"); toggle(); again(); kept(0, "a farm without loot"); loot(500); again(); kept(1, "a farm in progress"); again(); kept(2, "it goes on")
     pause(true); again(); kept(3, "paused in this one"); again(); again(); again(); kept(3, "paused all the time"); pause(nil); again(); kept(4, "goes on again"); toggle(); again(); kept(5, "stopped in this one"); again(); kept(5, "after it")
 end
