@@ -6,7 +6,7 @@ ns.SettingsPage = SettingsPage
 
 local WIDTH, PAD = Skin.MIDDLE - 40, 14 -- of a card, and around what is in it
 local SIDE = Skin.SIDE
-local WORDS = SIDE - 49 -- of the shortcuts in it
+local WORDS = Blocks.WIDTH -- of the shortcuts in it, as the texts of the detail
 
 local function aboutNodes()
     if Nodes.rival() then return L("Blackthornes_Farmer already sets the interact key: Murgold shows nothing.") end
@@ -178,11 +178,12 @@ function SettingsPage.build(frame)
     edge:SetPoint("TOP", right, "TOPLEFT")
     edge:SetPoint("BOTTOM", right, "BOTTOMLEFT")
     local pane = CreateFrame("Frame", nil, right)
-    pane:SetPoint("TOPLEFT", 11, -5)
-    pane:SetPoint("BOTTOMRIGHT", -8, 5)
+    local at = Skin.art.page.side
+    pane:SetPoint("TOPLEFT", at[1], -5)
+    pane:SetPoint("BOTTOMRIGHT", at[2], 5)
     Skin.art.card(pane)
     side = Canvas.new(CreateFrame("Frame", nil, pane))
-    side.frame:SetPoint("TOPLEFT", 15, 0)
+    side.frame:SetPoint("TOPLEFT", at[3], 0)
     side.frame:SetPoint("BOTTOMRIGHT")
 end
 
