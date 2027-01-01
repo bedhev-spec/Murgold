@@ -197,8 +197,8 @@ do
     -- One farm that is two of them has one sign; farms that gave the same have no best
     show({ 20000, 50000, 90000 }); same(signs(), "best gain, worst loss"); same(select(2, signs()), "best gain, worst loss"); show({ 90000, 50000, 20000 }); same(select(2, signs()), "worst loss, best gain"); show(flat(3, 50000)); same(signs(), "last ah")
     -- Lines that end at the same place: each sign is on its own line, and none covers another, also when a boss gave much at the very end
-    for _, case in ipairs({ { 0, 60000 }, { 30000, 60000 }, { 0, 89900 }, { 30000, 89900 } }) do local late, least = case[1], case[2]
-        show({ least, 91000, 90000 }, function(i) local all = ({ least, 91000, 90000 })[i]; return { ev = late > 0 and { 60, 1, 0, all - late, 3590, 1, 0, late } or { 60, 1, 0, all } } end)
+    for _, case in ipairs({ { 0, 60000 }, { 30000, 60000 }, { 0, 89900 }, { 30000, 89900 }, { 0, 60000, { 60, 1, 0, 20000, 3532, 1, 0, 1000, 3540, 1, 0, 70000 } } }) do local late, least = case[1], case[2]
+        show({ least, 91000, 90000 }, function(i) local all = ({ least, 91000, 90000 })[i]; return { ev = i == 2 and case[3] or late > 0 and { 60, 1, 0, all - late, 3590, 1, 0, late } or { 60, 1, 0, all } } end)
         local graph, _, where = signs(); assert(graph:find("best gain") and graph:find("last ah") and graph:find("worst loss") and #where == 3, graph)
         for i, one in ipairs(where) do
             for j = 1, i - 1 do assert(math.abs(one.x - where[j].x) >= 11.9 or math.abs(one.y - where[j].y) >= 11.9, "covered") end
@@ -207,6 +207,7 @@ do
     end
     -- No room before the end of a short one: at its start
     show({ 20000, 20100, 20050 }, function(i) return { seconds = i == 1 and 36000 or 300 } end); local short, _, where = signs(); same(#where, 3, short); for _, one in ipairs(where) do assert(one.x >= edge() + 12, "on the graph") end
+    show({ 50, 90000, 100 }, function(i) return { seconds = i == 2 and 36000 or 300 } end); same(#select(3, signs()), 3, "no place left: it stays at the start")
     -- The player turns the mode on, and off again: seen at the next look, with the same farms
     cvar = {}; four(); same(signs(), ""); cvar = { colorblindMode = "1" }; ns.Window.draw(); same(signs(), "worst loss, best gain, last ah"); cvar = { colorblindMode = "0" }; ns.Window.draw(); same(signs(), "")
     -- What the game hides, or cannot be read: only colours

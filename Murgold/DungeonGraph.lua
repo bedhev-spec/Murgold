@@ -64,10 +64,10 @@ local function lines(c, x, y, of, kind)
     end
     -- At the end of its line, or further back on it when another sign is there
     local function sign(one, color)
-        local t, y = one.run.seconds, p.y(one.gold)
+        local t, y, pixel = one.run.seconds, p.y(one.gold), length / (p.right - p.left)
         while t > 0 and not free(p.x(t), y) do
-            t = math.max(0, t - Blocks.MARK * length / (p.right - p.left))
-            y = p.y(Plot.at(one.points, t))
+            t = math.max(0, t - Blocks.MARK * pixel)
+            y = p.y(Plot.at(one.points, t + 2 * pixel)) -- Plot.steps draws gains this close as one
         end
         placed[#placed + 1] = { p.x(t), y }
         Blocks.mark(c, mark(one), p.x(t), y, color)
