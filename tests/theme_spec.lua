@@ -259,7 +259,7 @@ do
     for _, theme in ipairs({ "modern", "forever" }) do
         for _, on in ipairs({ { colorblindMode = "1" }, { colorblindSimulator = "2" } }) do
             cvar = on; MurgoldDB.theme = theme; T.load(true); ns = T.ns(); are(NEW, "on since the login"); local rest = {}; for key in pairs(ns.Skin.color) do rest[key] = not OLD[key] and hex(key) or nil end
-            cvar = { colorblindMode = "0", colorblindSimulator = "0" }; ns.Skin.follow(); are(OLD, "turned off"); for key, one in pairs(rest) do same(hex(key), one, key) end; same(ns.Skin.theme, theme == "forever" and theme or nil)
+            cvar = { colorblindMode = "0", colorblindSimulator = "0" }; MurgoldDB.theme = theme == "modern" and "forever" or nil; ns.Skin.follow(); are(OLD, "turned off"); for key, one in pairs(rest) do same(hex(key), one, key) end; same(ns.Skin.theme, theme == "forever" and theme or nil)
             cvar = on; ns.Skin.follow(); are(NEW, "turned on"); for key, one in pairs(rest) do same(hex(key), one, key) end; same(ns.Skin.theme, theme == "forever" and theme or nil)
         end
     end

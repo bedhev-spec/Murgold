@@ -25,7 +25,7 @@ function Skin.rgb(hex)
     return c
 end
 
--- name: MurgoldDB.theme, "forever" or nothing. Anything else is the look of Murgold, also the "modern" of older saves. Before the first drawing: what is drawn keeps its art.
+-- name: MurgoldDB.theme, "forever" or nothing. Anything else is the look of Murgold, also the "modern" of older saves. Another one only before the first drawing: what is drawn keeps its art.
 function Skin.use(name)
     Skin.theme = name == "forever" and name or nil
     Skin.art = Skin.theme and ns.Forever or ns.Modern
