@@ -3,24 +3,30 @@
 local T = dofile("tests/window_support.lua")
 local C, same, has = T.C, T.same, T.has
 local ns
-local SECRET = {}; C.hidden[SECRET] = true
+local SECRET, OTHER = {}, {}; C.hidden[SECRET], C.hidden[OTHER] = true, true
 local function fresh() MurgoldDB = nil; T.load(true); ns = T.ns(); C.wait(5); C.reported = {} end
 C.expects = true
 
 -- What goes in and comes out is untouched; an error gives false and is told once, however often it comes, and the next call is tried again
 fresh()
 local got, calls, bad = nil, 0, true
-ns.guard(function(...) got = table.pack(...) end)(1, nil, "three", nil); same(got.n, 4); same(got[3], "three")
+ns.guard(function(...) got = { ... } end)(1, nil, "three", 4, 5, 6, 7, 8); for i, one in pairs({ 1, [3] = "three", [4] = 4, [8] = 8 }) do same(got[i], one) end; same(got[2], nil)
 local ok, a, b = ns.try(function(x) return x, x + 1 end, 5); same(ok, true); same(a, 5); same(b, 6)
 local part = ns.guard(function() calls = calls + 1; if bad then error("one part") end end)
 for _ = 1, 500 do part() end
 same(calls, 500, "tried each time"); same(#C.reported, 1); assert(C.reported[1]:find("one part")); same((ns.try(error, "again")), false); same(#C.reported, 2)
 bad = false; part(); same(calls, 501); same(#C.reported, 2)
 
+-- A hidden value goes around xpcall, that may refuse it. A call within a call keeps its own values. Nothing to call is an error where it is given
+fresh(); local real, words, again = xpcall, {}, nil
+xpcall = function(fn, tell, ...) assert(select("#", ...) == 0, "a value for xpcall"); return real(fn, tell) end
+again = ns.guard(function(depth, word) if depth == 1 then again(2, SECRET) end; words[#words + 1] = word end); again(1, "outer"); xpcall = real
+same(#words, 2); same(words[1], SECRET); same(words[2], "outer"); same(#C.reported, 0); same((pcall(ns.guard, nil)), false)
+
 -- A text that is another one each time stops at 20, one that the game hides is told once too; after a login it starts again
 fresh()
 for i = 1, 60 do ns.try(error, "number " .. i) end; same(#C.reported, 20)
-fresh(); for _ = 1, 9 do ns.try(error, SECRET) end; same(#C.reported, 1)
+fresh(); for _ = 1, 9 do ns.try(error, SECRET); ns.try(error, OTHER) end; same(#C.reported, 1); same(C.reported[1], SECRET)
 
 -- Parts that the game calls again and again: the farm bar, the widget, a graph under the mouse, an event. The others go on
 fresh(); ns.Recorder.start(); C.wait(2); assert(has("Stop"))
