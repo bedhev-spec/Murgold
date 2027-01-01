@@ -234,6 +234,10 @@ paused(); UIParent:Hide(); zul(); UIParent:Show(); C.wait(1); assert(asks()); UI
 local function calm() C.wait(5); C.wait(5); return #C.timers end
 fresh(); one = start(); coin(); local quiet = calm(); for _ = 1, 10 do macro(); macro() end; same(calm(), quiet, "timers"); same(#one.clock, 2 + 2 * 10, "one pair for each resume"); local lines = #chat; macro(); same(#chat, lines + 1); macro(); same(#chat, lines + 2)
 paused(); zul(); quiet = calm(); local made = C.made; C.press(RECORD); same(#MurgoldDB.runs, 1); for _ = 1, 20 do C.wait(1) end; same(#MurgoldDB.runs, 1, "once"); assert(calm() <= quiet, "timers"); assert(run() and not run().paused)
+-- The light fails when the farm goes on: the words beside it are right all the same
+fresh(); one = start(); coin(); C.wait(1); click(); C.wait(1); assert(dot().parent.halted:IsShown()); dot().parent.light.mark.play = function() error("no light") end
+C.expects = true; C.reported = {}; click(); C.wait(1); C.expects = nil; same(#C.reported, 1); assert(dot().parent.rate:IsShown() and not dot().parent.halted:IsShown(), "in progress")
+
 -- The art of the dot fails: the button still works
 C.expects = true; for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end; C.expects = nil
 
