@@ -186,6 +186,27 @@ function Plot.hover(p, info)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil
 end
 
+-- The names under bars, one for each length of 1: the last one and every step-th before it, moved to stay inside the plot, a repeated one only once. name(index) gives one.
+function Plot.names(p, count, step, name)
+    local named
+    for i = count, 1, -step do
+        local text = name(i)
+        local half = Plot.width(text, p.size.font) / 2
+        if text ~= named then p.c:text(text, math.max(p.left + half, math.min(p.right - half, p.x(i - .5))), p.foot, p.size.font, "muted", "CENTER") end
+        named = text
+    end
+end
+
+-- The mouse over the same bars: it takes a whole one. bar: how wide they are. info(index, add) writes the tooltip of one, add as in Plot.hover.
+function Plot.pick(p, count, bar, info)
+    p.thick = bar + 2
+    Plot.hover(p, function(t, add)
+        local index = math.min(count, math.floor(t) + 1)
+        info(index, add)
+        return index - .5
+    end)
+end
+
 -- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher; above
 -- the eighth row it keeps only its line (row nil): the graph needs the room.
 -- names: { t, name } in order of time. Returns the room they take above and at the right.

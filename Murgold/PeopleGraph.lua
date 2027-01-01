@@ -84,11 +84,7 @@ function PeopleGraph.bars(c, x, y, of, big)
             if fits then c:number(short(up - down), middle, math.max(p.top, p.y(up) - 9), 13, "text", "CENTER") end
         end
     end
-    Plot.hover(p, function(t, add)
-        local index = math.min(#of.bars, math.floor(t) + 1)
-        told(add, of, index)
-        return index - .5
-    end)
+    Plot.pick(p, #of.bars, bar, function(index, add) told(add, of, index) end)
     return height
 end
 
