@@ -219,8 +219,7 @@ function Modern.check(box)
 end
 
 function Modern.box(c, x, y, width, height)
-    c:rect(x, y, width, height, "side", -6)
-    c:outline(x, y, width, height, "line", -4)
+    c:box(x, y, width, height, "side", "line", -6)
 end
 
 function Modern.divider(texture)
