@@ -348,6 +348,9 @@ for _, when in ipairs({ -.5, -.3, 1, 2.05 }) do
     repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); wait(5); news(); if when < 0 then money(-150); wait(-when) end
     RepairAllItems(); repair = 0; money(200); if when > 0 then wait(when); money(-150) elseif when > -.5 then fire("PLAYER_LOGOUT") end; wait(5); local got = {}; local all = news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", when .. ": " .. all)
 end
+-- The gold comes late, and the purchase too late to be the repair
+repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); news(); RepairAllItems(); repair = 0; wait(1.8); money(200); wait(.3); money(-150); wait(5)
+do local got, all = {}, news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", all) end
 hide(MERCHANT); wait(5)
 -- Beside a result under 1g with copper, the totals show theirs; the amounts by reason do not
 for _, one in ipairs({ { 20056, "-56c", "Gagné 2g 00s 00c", "Dépensé 2g 00s 56c", "(gagné 2g 00s 00c, dépensé 2g 00s 56c)" }, { 20100, "-1s", "Gagné 2g 00s", "Dépensé 2g 01s", "(gagné 2g 00s, dépensé 2g 01s)" } }) do
