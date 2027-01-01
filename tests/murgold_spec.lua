@@ -545,6 +545,15 @@ rec(); farmed = active(); h = corpse(906, 1); open({ { id = 300, count = 1, from
 rec(); farmed = active(); open({ { id = 300, count = 1, from = {} } }); pause(); pause(); got(300); close(); same(goldOf("other"), 14200); pause(); got(300); same(goldOf("other"), 14200, "another one, no source"); rec()
 -- Stop with a corpse open: what the ended farm saw stays its own, not of the next one
 rec(); farmed = active(); h = corpse(908, 1); open({ { coin = "5 Cuivre", from = { h, 5 } }, { id = 300, count = 1, from = { h, 1 } } }); rec(); same(last(), farmed); rec(); got(300); close(); same(#active().ev, 0); same(ns.Run.totals(farmed).vendor, 5 + 14200); rec()
+-- The same for its coin, when the line comes after the next farm began: with the window open, and closed a moment ago. Much later it is other coin
+for _, shut in ipairs({ false, true }) do
+    rec(); farmed = active(); h = corpse(913, 1); open({ { coin = "5 Cuivre", from = { h, 5 } } }); rec(); same(last(), farmed); same(ns.Run.totals(farmed).vendor, 5); if shut then close() end; now = now + 1; SlashCmdList.MURGOLD("rec"); now = now + 1; coin("Vous ramassez 5 Cuivre"); if not shut then close() end; same(#active().ev, 0, "counted in the farm before")
+    rec()
+end
+rec(); open({ { coin = "5 Cuivre", from = { corpse(915, 1), 5 } } }); close(); rec(); now = now + 10; rec(); coin("Vous ramassez 5 Cuivre"); same(goldOf("other"), 5, "the window was closed long before"); rec()
+-- A container that was open at Start is no loot of the farm, whatever comes out of it. A corpse that nobody counted yet is
+slots = { { coin = "5 Cuivre", from = {} }, { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); coin("Vous ramassez 5 Cuivre"); got(4306, 2); close(); same(ns.Run.totals(active()).vendor, 0, "a container"); rec()
+h = corpse(914, 1); open({ { coin = "5 Cuivre", from = { h, 5 } } }); rec(); same(goldOf(914), 5, "a corpse, open at Start"); coin("Vous ramassez 5 Cuivre"); close(); same(ns.Run.totals(active()).vendor, 5); rec()
 -- A pause is no Stop: rolls stay rolls, and a window that closes meanwhile is closed
 do
     local link_, info_ = GetLootRollItemLink, GetLootRollItemInfo

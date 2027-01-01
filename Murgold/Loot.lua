@@ -73,8 +73,11 @@ function Loot.follow(to, seconds)
     end
     if not to and #pending > 0 and #run.ev > 0 then late[#late + 1] = { t = GetTime(), run = run, pending = pending, counted = counted } end -- without loot it is not kept
     run, clock = to, seconds -- before the game is asked: a farm that is over receives no coin and no new item, even if it refuses
-    window, pending, early, rolls, opened, counted, coinTaken, gain, hiddenAt = nil, {}, {}, {}, {}, {}, {}, nil, nil
+    pending, early, rolls, opened, counted, coinTaken, gain, hiddenAt = {}, {}, {}, {}, {}, {}, nil, nil
     gold = plain(GetMoney())
+    -- A window that is open, or was a moment ago: its lines are still on their way, and the farm before has counted them, or nobody should
+    if window and not window.open and GetTime() - window.closed > LINE_WAIT then window = nil end
+    if to and window and window.open and (not window.read or window.key == "bag") then take() end
 end
 -- During a pause the farm still waits for its items, but nothing else counts.
 local function counts() return run and not run.paused end
