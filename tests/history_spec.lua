@@ -137,7 +137,12 @@ local view; C.each(function(w) if w.kind == "ScrollFrame" then view = w end end)
 local jaina = table.remove(MurgoldDB.sessions, 1); ns.Window.draw(); same(State.all, false); assert(not has("Tous les personnages") and not has("Revenir à la session")); table.insert(MurgoldDB.sessions, 1, jaina); C.wait(1)
 -- Whose name the game hides, and an open session with nothing in it, are no other character
 MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.sessions[1].guid = "Player-2"; ns.State.set("ses", ns.Purse.current()); C.press("Toutes ses sessions")
-MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages")); MurgoldDB.open["Player-3"] = nil
+MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages"))
+do -- Also after an hour; one with a farm is
+    local of, runs = MurgoldDB.open["Player-3"], MurgoldDB.runs; of.stop = today + 3600; ns.Window.draw(); assert(ns.Purse.empty(of) and not has("Tous les personnages"))
+    MurgoldDB.runs = { T.farm(1, "Durotar", "world", 0, 60, { guid = "Player-3", start = today + 60, stop = today + 120 }) }; ns.Window.draw(); assert(not ns.Purse.empty(of) and has("Tous les personnages")); MurgoldDB.runs = runs
+end
+MurgoldDB.open["Player-3"] = nil
 MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()
 -- From one long page to the other: at its top, and the line under the tabs goes with them
 local function under() local _, y = C.find("Période"); local n = 0; C.each(function(w) local b = w.kind == "Texture" and w.w == 380 and w.h == 1 and C.box(w); if b and math.abs(b[2] - y - 47) < 1 then n = n + 1 end end); return n end
@@ -287,7 +292,7 @@ do
     function UnitGUID() return me end; function GetUnitName() return me end; function GetMoney() return owned[me] end
     local function play(who, seconds) C.fire("PLAYER_LOGOUT"); C.wait(20); me = who; T.load(true); ns = T.ns(); C.wait(seconds) end
     MurgoldDB = nil; T.load(true); C.wait(1); play(ME, 300)
-    for visits = 1, 3 do play(BANK, 40); play(ME, 300); same(read("month", true).close, 123400 + 9990000, "visit " .. visits); same(#ns.Sessions.list(), visits + 2); assert(ns.Sessions.several()) end
+    for visits = 1, 3 do play(BANK, 40); play(ME, 300); same(read("month", true).close, 123400 + 9990000, "visit " .. visits); same(#ns.Sessions.list(), 2); assert(ns.Sessions.several()) end
     UnitGUID, GetUnitName, GetMoney = guid, name, purse
 end
 print("ok")

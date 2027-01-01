@@ -239,9 +239,23 @@ local function text(copper) return (ns.Prices.money(copper):gsub("|c%x%x%x%x%x%x
 assert(said("Dernière session : " .. (change < 0 and "-" or "+") .. text(math.abs(change)) .. " en ") and said("(gagné " .. text(earned) .. ", dépensé " .. text(spent) .. ")"), table.concat(chat, "\n"))
 same(open().from, gold); seen = { {}, {} }; same(news(), ""); chat = {}; SlashCmdList.MURGOLD("gold"); assert(said("Gagné 0c.") and said("Dépensé 0c."), table.concat(chat, "\n"))
 
--- A login of a few seconds with no change is not kept; with a change, or a minute long, it is
+-- A login with no change and no farm is not kept, however long; with a change it is
 now = now - 3; fire("PLAYER_LOGOUT"); load_(true); same(#MurgoldDB.sessions, 1); money(-5); fire("PLAYER_LOGOUT"); chat = {}; load_(true); same(#MurgoldDB.sessions, 2); assert(said("Dernière session : -5c en 0 min"))
-wait(60); fire("PLAYER_LOGOUT"); load_(true); same(#MurgoldDB.sessions, 3)
+for _, seconds in ipairs({ 60, 20000 }) do wait(seconds); fire("PLAYER_LOGOUT"); chat = {}; load_(true); same(#MurgoldDB.sessions, 2); assert(not said("Dernière session")) end
+for _, bad in ipairs({ { stop = "x" }, { start = {} }, { days = 5 } }) do local of = { guid = me, start = 1, stop = 2, days = {} }; for key, value in pairs(bad) do of[key] = value end; assert(not pcall(ns.Purse.empty, of), "a damaged session says so: a /reload does not take it back") end
+-- With a farm of this character in it, or one in progress with loot, it is: what it gave may be sold later. Not with a farm before it, after it or of another one. With a damaged one it stays
+do
+    local function farm(from, to, more) local run = { guid = me, start = from, stop = to, ev = { 1, 1, 0, 5 } }; for key, value in pairs(more or {}) do run[key] = value end return run end
+    for _, case in ipairs({
+        { true, function(s) return farm(s + 100, s + 200) end }, { true, function(s) return farm(s - 500, s + 1) end }, { true, function(s) return farm(s + 599, s + 900) end }, { true, function(s) return farm(s - 50, s + 900) end },
+        { false, function(s) return farm(s - 500, s) end }, { false, function(s) return farm(s + 700, s + 900) end }, { false, nil, function(s) return farm(s + 700) end }, { false, function(s) return farm(s + 100, s + 200, { guid = "Player-9" }) end }, { true, function(s) return farm(s + 100, s + 200, { start = "x" }) end },
+        { true, nil, function(s) return farm(s + 100) end }, { false, nil, function(s) return farm(s + 100, nil, { ev = {} }) end }, { true, nil, function(s) return farm(s + 100, nil, { ev = false }) end } }) do
+        local s = open().start; wait(600); fire("PLAYER_LOGOUT"); local of, count = open(), #MurgoldDB.sessions
+        MurgoldDB.runs, MurgoldDB.active = { case[2] and case[2](s) }, { [me] = case[3] and case[3](s) or nil }
+        same(ns.Purse.empty(of), not case[1], "case " .. _); MurgoldDB.active = {}; local runs = MurgoldDB.runs; if not case[3] then load_(true); same(#MurgoldDB.sessions, count + (case[1] and 1 or 0), "case " .. _) end; MurgoldDB.runs = {}
+        if case[1] and not case[3] then same(table.remove(MurgoldDB.sessions), of) end
+    end
+end
 
 -- Gold not ready at login, then really 0
 fire("PLAYER_LOGOUT"); real = gold; gold = 0; load_(true); wait(2); gold = real; fire("PLAYER_MONEY"); same(open().from, real); seen = { {}, {} }; same(news(), "")

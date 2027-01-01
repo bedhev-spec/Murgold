@@ -65,10 +65,21 @@ function Purse.line(of)
 end
 function Purse.length(of) return math.max(0, (of == session and time() or of.stop) - of.start) end -- the clock may go back
 
--- Nothing happened in it: not worth keeping.
+-- A farm of this character in that time, or one in progress, with loot: its loot may be sold in a later session.
+local function farmed(guid, from, to)
+    local active = MurgoldDB.active[guid]
+    if active and active.start < to and #active.ev > 0 then return true end
+    for _, run in ipairs(MurgoldDB.runs) do
+        if run.guid == guid and run.start < to and run.stop > from then return true end
+    end
+end
+-- No gold and no farm in it: not worth keeping. It is kept when a damaged farm does not tell.
 function Purse.empty(of)
     local earned, spent = Purse.totals(of)
-    return of.stop - of.start < 60 and sum(earned) + sum(spent) == 0
+    local from, to = of.start + 0, of.stop + 0 -- an error in a damaged session, for the one who asks
+    if sum(earned) + sum(spent) ~= 0 then return false end
+    local ok, farm = pcall(farmed, of.guid, from, to)
+    return ok and not farm
 end
 
 -- The last session is closed at the next real login: at logout the game does not say if it is only a /reload.
