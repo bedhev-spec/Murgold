@@ -19,7 +19,7 @@ local function clearer(box)
     tint("muted")()
     Controls.hover(b, tint("text"), tint("muted"))
     b:SetScript("OnClick", function() box:SetText("") end)
-    Controls.tip(b, function(tip) tip:SetText(ns.L("Clear the search"), unpack(Skin.color.tip)) end)
+    Controls.hint(b, ns.L("Clear the search"))
     return b
 end
 
