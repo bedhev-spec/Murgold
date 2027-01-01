@@ -520,6 +520,7 @@ ns.LocaleFr = {
     ["All sessions and All characters have the same periods as My gold, from today to 1 year."] = "« Toutes ses sessions » et « Tous les personnages » ont les mêmes périodes que « Mon or », d'aujourd'hui à 1 an.",
     ["Amounts next to a result under 1g show their copper."] = "Les montants à côté d'un résultat de moins de 1g montrent leur cuivre.",
     ["Hover the widget to see the gold of your latest farm."] = "Passe la souris sur le widget pour voir l'or de ton dernier farm.",
+    ["The result of a farm can be dragged, like the farm bar."] = "Le résultat d'un farm peut être déplacé, comme la barre du farm.",
     ["The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after the final boss is looted."] = "L'arrêt automatique d'un farm de donjon en solo est plus rapide : 4 à 5 secondes après le butin du boss final.",
     ["The settings have a new tab, Farms."] = "Les réglages ont un nouvel onglet, Farms.",
     ["A farm page that did not open when its saved data was damaged. In theory impossible, unless you edit the save file by hand."] = "Une page de farm qui ne s'ouvrait pas quand ses données étaient abîmées. En théorie impossible, sauf si tu modifies la sauvegarde à la main.",
