@@ -16,7 +16,7 @@ login(true); MurgoldDB.barSession = true; MurgoldDB.runs = { T.farm(1, "Tanaris"
 -- The first farm: no average before 5 minutes, then the one of this farm
 local function about() C.move(1, 1); local box = T.at("1 farm"); C.move(box[1] + 3, box[2] + 3); return tooltip() end
 local function ABOUT(own, farms, all, view, prices)
-    return ("Or par heure, aux prix %s | Ce farm = %s | Session, %s = %s |   | %sLe temps entre deux farms ne compte pas. | Clique le nom pour voir %s."):format(prices or "HV", own, farms, all, own == "—" and "Moins de 5 minutes : trop peu pour une moyenne. | " or "", view or "ce farm")
+    return ("Or par heure, aux prix %s | Ce farm = %s | Session, %s = %s |   | %sLe temps entre deux farms ne compte pas. | Clique sur le nom pour voir %s."):format(prices or "HV", own, farms, all, own == "—" and "Moins de 5 minutes : trop peu pour une moyenne. | " or "", view or "ce farm")
 end
 toggle(); says("1 farm", "— / h"); same(about(), ABOUT("—", "1 farm", "—")); loot(30000); last(299); says("1 farm", "— / h"); last(300); says("1 farm", "env. 36g 00s / h"); same(tooltip(), ABOUT("36g 00s", "1 farm", "36g 00s"), "with the mouse still there"); C.move(1, 1); last(500); says("1 farm", "env. 21g 60s / h"); assert(not has("1 farms")); last(595) -- 600 once stopped
 

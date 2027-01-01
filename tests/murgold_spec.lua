@@ -470,6 +470,17 @@ loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
 same((ns.Prices.money(184005):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "18g 40s")
+-- Beside a result under 1g that has copper, the amounts it comes from show their copper too
+do
+    local function plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+    for _, one in ipairs({ { -56, " 24c" }, { 56, " 24c" }, { 9999, " 24c" }, { 10056, "" }, { 0, "" }, { 100, "" }, { -100, "" }, { 10000, "" } }) do
+        same(plain(ns.Prices.money(2221924, one[1])), "222g 19s" .. one[2], "beside " .. one[1])
+    end
+    same(plain(ns.Prices.money(2221924)), "222g 19s", "beside nothing")
+    same(plain(ns.Prices.money(2221904, -56)), "222g 19s 04c"); same(plain(ns.Prices.money(9999990000, -56)), "999999g 00s 00c")
+    same(plain(ns.Prices.money(1924, -56)), "19s 24c"); same(plain(ns.Prices.money(1900, -56)), "19s", "below 1g as before")
+    same(plain(ns.Prices.signed(-2221924, -56)), "-222g 19s 24c"); same(plain(ns.Prices.signed(-2221924)), "-222g 19s")
+end
 -- Minimap button: opens, follows the mouse only while dragged, keeps its place
 local function find(key, value) for _, f in ipairs(frames) do if f[key] == value then return f end end end
 load_(false)

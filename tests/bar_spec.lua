@@ -141,7 +141,7 @@ click("Stop"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(),
 rec(); assert(bar().shown); same(#UIParent.kids, 2, "one bar for all farms, and its place"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one")
 fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 0); wait(1); same(offer(), nil, "a wipe")
-fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.")
+fire("ENCOUNTER_END", 600, "Ukorz", 1, 5, 1); wait(1); same(offer(), "Ukorz, le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique sur Stop farm.")
 wait(600); assert(offer(), "it never leaves by itself"); local dark = find(bar(), "Continuer"); dark.scripts.OnEnter(); same(dark.kids[2].atlas, "common-button-tertiary-hover"); dark.scripts.OnLeave(); same(dark.kids[2].atlas, "common-button-tertiary-normal")
 -- Continue hides it, also when the second event of the same kill comes
 click("Continuer"); same(offer(), nil, "at once"); same(active().offer, nil); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer(), "the same boss, ten minutes later, in a new copy")
@@ -187,7 +187,7 @@ go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); 
 
 -- A dungeon that is not in the list: after each boss; no name readable
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
-same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."); click("Continuer")
+same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique sur Stop farm."); click("Continuer")
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
 _, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)

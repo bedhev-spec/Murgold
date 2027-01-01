@@ -12,6 +12,7 @@ local RIGHT = LEFT + WIDTH
 local STATEMENT, REASONS, CHART = 74, 150, 398 -- where each line of cards begins
 local ROWS, ROW = 192, 33 -- room for the reasons of a side, and the most that one takes
 local CELL = 91 -- height of a best farm
+local OWNED, FIRST, PART = 260, 156, 162 -- statement: the frame of the gold of now; in the other one, where the first amount begins and how wide each is
 local SIZE = { width = WIDTH - 28, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 164, still = true, ground = "well", wash = .1 }
 
 local ICONS = "Interface\\Icons\\"
@@ -41,27 +42,33 @@ local function heading(c, x, y, text, more)
     if more then c:text(more, x + CARD - 14, y + 20, 12, "muted", "RIGHT") end
 end
 
--- What it had, earned, spent, and has now. known: the game told the gold.
-local function statement(c, of, known)
-    local y, high, wide = STATEMENT, 64, WIDTH - CARD - GAP
-    local net, up, down = known and of.close - of.open, Purse.sum(of.earned), Purse.sum(of.spent)
-    Skin.art.box(c, LEFT, y, wide, high)
-    for i, one in ipairs({ { L("Gold at the start · %1", (date("%Y", of.from) == date("%Y") and Text.day or Text.date)(of.from)), known and money(of.open) }, { L("Earned"), signed(up), "up" }, { L("Spent"), down > 0 and signed(-down) or money(0), "down" } }) do
-        local x = LEFT + (i - 1) * wide / 3
-        if i > 1 then c:rect(x, y + 12, 1, high - 24, "line", -3) end
-        c:text(one[1], x + 16, y + 18, 13, "caption")
-        c:number(one[2] or "—", x + 16, y + 42, 21, one[3] or "text")
+-- The period, the gold at its start, earned, spent and their result; then the gold of now, whatever the period. known: the game told the gold.
+local function statement(c, of, known, span)
+    local y, high = STATEMENT, 64
+    local up, down = Purse.sum(of.earned), Purse.sum(of.spent)
+    local net = up - down
+    local function tint(copper) return copper > 0 and "up" or copper < 0 and "down" or "text" end
+    Skin.art.box(c, LEFT, y, WIDTH - OWNED - GAP, high)
+    c:text(ns.Periods.name(span), LEFT + 14, y + 21, 17, "name")
+    c:text(span == "today" and Text.date(of.from) or L("Since %1", Text.date(of.from)), LEFT + 14, y + 44, 11, "caption")
+    local amounts, widest = {}, 0
+    for i, one in ipairs({ { L("Gold at the start"), known and money(of.open, net) or "—", "text" }, { L("Earned"), signed(up, net), tint(up) },
+        { L("Spent"), signed(-down, net), tint(-down) }, { L("Result"), signed(net), tint(net) } }) do
+        local x = LEFT + FIRST + (i - 1) * PART
+        c:rect(x, y + 12, 1, high - 24, "line", -3)
+        c:text(one[1], x + 14, y + 18, 13, "caption")
+        amounts[i] = { c:number(one[2], x + 14, y + 42, 21, one[3]), one[3] }
+        widest = math.max(widest, amounts[i][1]:GetStringWidth())
     end
-    local x = RIGHT - CARD
-    Skin.art.box(c, x, y, CARD, high)
-    c:rect(x, y, CARD, high, "rich", -5, .13)
-    c:outline(x, y, CARD, high, "rich", -3, .75)
+    if widest > PART - 17 then for _, one in ipairs(amounts) do Skin.dress(one[1], 17, one[2]) end end -- all at one size
+    local x = RIGHT - OWNED
+    Skin.art.box(c, x, y, OWNED, high)
+    c:rect(x, y, OWNED, high, "rich", -5, .13)
+    c:outline(x, y, OWNED, high, "rich", -3, .75)
     c:icon(ICONS .. "INV_Misc_Coin_17", x + 13, y + 13, 38, Skin.color.line)
     c:text(L("Gold now"), x + 64, y + 17, 13, "caption")
-    local now = c:number(known and money(of.close) or "—", x + 64, y + 42, 28, "text")
-    c:text(L("Result"), x + CARD - 14, y + 17, 13, "caption", "RIGHT")
-    local result = c:number(known and signed(net) or "—", x + CARD - 14, y + 42, 18, known and (net < 0 and "down" or "up") or "text", "RIGHT")
-    if now:GetStringWidth() + result:GetStringWidth() + 14 > CARD - 78 then Skin.dress(now, 26, "text") end -- two amounts of six digits; a size of Modern.fonts
+    local now = c:number(known and money(of.close, net) or "—", x + 64, y + 42, 28, "text")
+    for _, size in ipairs({ 26, 21 }) do if now:GetStringWidth() > OWNED - 78 then Skin.dress(now, size, "text") end end -- sizes of Modern.fonts
 end
 
 -- One side of the reasons. rows: as in Purse.rows. top: the largest amount of both sides, so a longer bar is always more gold. step: of a row.
@@ -140,7 +147,7 @@ local function paint(c)
     local x = LEFT + 6 + math.ceil(c:text(Text.who(ses), LEFT + 6, 31, 25, "page"):GetStringWidth()) + 16
     c:record(x, 23)
     c:text(L("Session in progress · %1", Text.duration(Purse.length(ses))), x + 24, 32, 13, "caption")
-    statement(c, of, known)
+    statement(c, of, known, span)
     local came, went, top = Purse.rows(of.earned, 1), Purse.rows(of.spent, 2), 1
     for _, side in ipairs({ came, went }) do for _, one in ipairs(side) do top = math.max(top, one.copper) end end
     local step = math.min(ROW, math.floor(ROWS / math.max(#came, #went, 1)))

@@ -13,13 +13,18 @@ local function wide()
     return math.ceil(most) + 52
 end
 
+-- The name of a period, as shown.
+function Periods.name(span)
+    for _, one in ipairs(PERIODS) do if one[1] == span then return one[2] end end
+end
+
 -- right: where it ends. span: the chosen one.
 function Periods.button(c, right, y, high, span)
     local width = wide()
     local x = right - width
     c:rect(x, y, width, high, "well", -1)
     c:outline(x, y, width, high, State.menu and "rich" or "frame", 1)
-    for _, one in ipairs(PERIODS) do if one[1] == span then c:text(one[2], x + 14, y + high / 2, 14, "text") end end
+    c:text(Periods.name(span), x + 14, y + high / 2, 14, "text")
     c:glyph("down", right - 23, y + high / 2 - 4, 9, "title", State.menu)
     c:area(x, y, width, high, function() State.drop(true) end)
 end

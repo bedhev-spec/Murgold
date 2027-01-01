@@ -5,7 +5,7 @@ local Blocks = {}
 ns.Blocks = Blocks
 
 local WIDTH = Plot.SMALL.width -- of the text, inside the card
-local COLUMN = 181 -- where the second column starts
+local COLUMN = 179 -- where the second column starts
 local SPACE = 4 -- between an amount and its words: two texts, as they have two fonts
 Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
 -- What the buffs of a farm cannot show, on both pages that have them.

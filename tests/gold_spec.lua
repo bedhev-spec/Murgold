@@ -317,4 +317,10 @@ do
     MurgoldDB.discount = "gone"; load_(true); same(type(MurgoldDB.discount), "table")
 end
 
+-- Beside a result under 1g with copper, the totals show theirs; the amounts by reason do not
+for _, one in ipairs({ { 20056, "-56c", "Gagné 2g 00s 00c", "Dépensé 2g 00s 56c", "(gagné 2g 00s 00c, dépensé 2g 00s 56c)" }, { 20100, "-1s", "Gagné 2g 00s", "Dépensé 2g 01s", "(gagné 2g 00s, dépensé 2g 01s)" } }) do
+    fire("PLAYER_LOGOUT"); load_(true); wait(6); money(20000); wait(5); money(-one[1]); wait(5); chat = {}; SlashCmdList.MURGOLD("gold"); wait(3)
+    assert(said("Session en cours : " .. one[2] .. " en ") and said(one[3] .. " : ") and said(one[4] .. " : ") and said(" 2g 00s."), table.concat(chat, "\n"))
+    fire("PLAYER_LOGOUT"); chat = {}; load_(true); assert(said("Dernière session : " .. one[2] .. " en ") and said(one[5]), table.concat(chat, "\n"))
+end
 print("ok")

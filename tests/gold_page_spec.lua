@@ -22,6 +22,15 @@ local function start(sessions, runs, login)
     ns.open("gold")
 end
 local function page() return ns.State.page end
+-- The amount of the line at the top that is right under its name, and its text widget
+local function under(name)
+    local _, _, title = C.find("Meilleurs farms"); local word = select(3, C.find(name, 1, title.parent)); local a, text, widget = C.box(word)
+    C.each(function(w) local b = w ~= word and w.kind == "FontString" and w.text ~= "" and C.box(w); if b and not widget and math.abs(b[1] - a[1]) < .5 and b[2] > a[2] and b[2] < a[2] + 40 then text, widget = C.plain(w.text), w end end, title.parent)
+    return text, widget
+end
+local LINE = { "Or au départ", "Gagné", "Dépensé", "Résultat", "Or maintenant" }
+local function line() local list = {}; for i, name in ipairs(LINE) do list[i] = under(name) end; return table.concat(list, " | ") end
+local function twice(text) local _, _, title = C.find("Meilleurs farms"); return C.find(text, 2, title.parent) end
 local errors = 0; function CallErrorHandler(e) errors = errors + 1; print(e) end
 now = time()
 local function run(id, place, kind, days, seconds, gold, more)
@@ -33,7 +42,7 @@ start({}); C.escape(); ns.State.page = load_page; SlashCmdList.MURGOLD(""); same
 -- The statement adds up, and every reason is there with its share, on one scale for both sides
 start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
 assert(has("Rexxar Mok'Nathal") and has("Session en cours · %d+ min")); do local mark; C.each(function(w) if w.kind == "Frame" and w.anim then assert(not mark); mark = w end end, select(3, C.find("Meilleurs farms")).parent); assert(mark.anim:IsPlaying(), "the record mark") end
-assert(has("Or au départ · 23 août") and has("77c"), "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
+assert(has("30 jours") and has("Depuis le 23 août %d+") and under("Or au départ") == "77c", "at the start"); assert(has("%+109g 99s") and has("%-10g 00s") and has("100g 00s"), table.concat(C.texts(), "|"))
 same(C.box(select(3, C.find("Ventes HV")))[1] - C.box(select(3, C.find("Quêtes")))[1], 1, "V has no free pixel at its left"); assert(has("Ventes HV") and has("55 %%") and has("Pièces ramassées") and has("18 %%") and has("Quêtes") and has("< 1 %%") and has("Réparations") and has("100 %%")); assert(not has("99g 00s"), "nothing of another character")
 assert(has("Non enregistré") and has("27 %%"), "gold that changed between two sessions"); C.move(C.find("Non enregistré")); assert(tooltip():find("désactivé", 1, true)); C.move(1, 1)
 do
@@ -51,8 +60,9 @@ do
     local clock, saved = C.clock, MurgoldDB; local noon = date("*t", now); noon = time({ year = noon.year, month = noon.month, day = noon.day, hour = 12 }); C.clock = C.clock + noon - now; now = noon
     start({ session(ME, noon - 26 * HOUR, 300000, { loot = 200000 }, {}), session(ME, noon - 8 * HOUR, 500000, { quest = 600000 }, { repair = 100000 }) }, { run(1, "Uldaman", "dungeon", 1, 3600, 100000), run(2, "Durotar", "world", .2, 1800, 100000) })
     T.period("Aujourd'hui"); same(MurgoldDB.period, "today"); assert(has("Aujourd'hui"))
-    assert(has("Or au départ · " .. C.plain(ns.Text.day(now)):gsub("%p", "%%%0")) and has("50g 00s") and has("%+60g 00s") and has("%-10g 00s") and has("%+50g 00s") and has("100g 00s"), table.concat(C.texts(), "|")); assert(has("Durotar") and not has("Uldaman"), "the farms of today"); assert(not has("Du .* à aujourd'hui") and not has("Enregistré depuis .*") and has(C.plain(ns.Text.date(now)):gsub("%p", "%%%0")))
-    T.period("7 jours"); assert(has("30g 00s") and has("%+80g 00s") and has("Uldaman")); T.period("Aujourd'hui"); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
+    assert(twice("Aujourd'hui") and under("Or au départ") == "50g 00s" and has("%+60g 00s") and has("%-10g 00s") and has("%+50g 00s") and has("100g 00s"), table.concat(C.texts(), "|")); assert(has("Durotar") and not has("Uldaman"), "the farms of today"); assert(not has("Du .* à aujourd'hui") and not has("Enregistré depuis .*") and twice((C.plain(ns.Text.date(now)):gsub("%p", "%%%0"))), "the date of today, in the line and over the graph")
+    same(under("Or maintenant"), "100g 00s")
+    T.period("7 jours"); assert(under("Or au départ") == "30g 00s" and has("%+80g 00s") and has("Uldaman")); same(under("Or maintenant"), "100g 00s", "the same for every period"); T.period("Aujourd'hui"); C.press("Gagné et dépensé"); C.press("Or au fil du temps"); same(errors, 0)
     -- The best farms begin at midnight, also on the days when the clock changes
     local best, asked, from = ns.Best.of, nil, ns.History.since; ns.Best.of = function(guid, since) asked = since; return best(guid, since) end
     for _, day in ipairs({ { 2026, 3, 29 }, { 2026, 10, 25 }, { 2026, 11, 1 }, { 2026, 7, 14 } }) do ns.History.since = function() return time({ year = day[1], month = day[2], day = day[3], hour = 12 }) end; asked = nil; ns.Window.draw(); same(date("%Y-%m-%d %H:%M", asked), ("%d-%02d-%02d 00:00"):format(day[1], day[2], day[3])) end
@@ -112,12 +122,33 @@ end
 -- An error on the page before its list was ever drawn: the list opens and its choice counts
 start({}); ns.Graph.gold = function() error("no graph") end; C.press("30 jours"); C.press("1 an"); same(MurgoldDB.period, "year"); same(ns.State.menu, false); assert(errors > 0); errors = 0
 
+-- A small result: the amounts it comes from show their copper. The gold of now is that of now, whatever the period
+do
+    local function set(from, earned, spent, before)
+        start(before or {}); local me = ns.Purse.current()
+        me.from, me.to = from, from + earned - spent
+        me.days = { [key(now)] = { earned = { loot = earned }, spent = { repair = spent } } }; ns.Purse.booked = ns.Purse.booked + 1; ns.Window.draw()
+    end
+    local function sizes() local list = {}; for i, name in ipairs(LINE) do list[i] = select(2, under(name)).font end; return table.concat(list, " ") end
+    set(2221980, 984, 1040, { session(ME, now - 10 * DAY, 2121980, { quest = 100000 }, {}) })
+    T.period("Aujourd'hui"); same(line(), "222g 19s 80c | +9s 84c | -10s 40c | -56c | 222g 19s 24c"); same(sizes(), "20 20 20 20 27", "21 and 28, as this theme has them")
+    assert(twice("Aujourd'hui") and not has("Depuis le .*"), "the date alone under today")
+    T.period("30 jours"); same(line(), "212g 19s | +10g 09s | -10s 40c | +9g 99s | 222g 19s"); assert(twice("30 jours") and has("Depuis le .*"), table.concat(C.texts(), "|"))
+    -- Nothing: 0 is neither a gain nor a loss
+    set(2221900, 0, 0); T.period("Aujourd'hui"); same(line(), "222g 19s | 0c | 0c | 0c | 222g 19s")
+    for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local _, w = under(name); for i = 1, 3 do same(w.tint[i], ns.Skin.color.text[i], name) end end
+    -- Too wide for its cell, with the letters as wide as in the fonts: all four get a smaller size
+    C.letters = dofile("tests/letters.lua"); set(0, 1999999999, 1999999900); same(line(), "0c | +199999g 99s 99c | -199999g 99s 00c | +99c | 99c"); same(sizes():sub(1, 11), "16 16 16 16", "17, as this theme has it"); C.letters = nil
+    same(errors, 0)
+    start({ session(ME, now - 40 * DAY, 0, { loot = 77 }, {}), session("Player-2", now - 4 * DAY, 5000000, { loot = 990000 }, {}), session(ME, now - 9 * DAY, 77, { auction = 600000, loot = 199900, quest = 100 }, { repair = 100000 }) })
+end
+
 -- Nothing yet: a character of this minute
 start({}); for _, name in ipairs({ "Gagné", "Dépensé", "Résultat" }) do local page = select(3, C.find("Meilleurs farms")).parent; local x, y = C.find(name, 1, page); local seen; C.each(function(w) if w.kind == "FontString" and w.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == "0c" then local b = C.box(w); seen = seen or b[2] > y and b[2] < y + 45 and math.abs(b[1] + b[3] / 2 - x) < 60 end end, page); assert(seen, name .. " is 0c") end; assert(has("Rien") and has("Période sans farm d'au moins 5 min%.") and has("Période sans farm d'au moins 15 min%.") and has("Enregistré depuis le .*")); local hour = ns.Text.hour(MurgoldDB.open["Player-1"].start); assert(has(hour) and not C.find(hour, 2, select(3, C.find("Meilleurs farms")).parent), "the hour once"); C.press("Gagné et dépensé"); assert(has("Pas d'or gagné ni dépensé%.")); C.press("Or au fil du temps"); same(errors, 0)
 -- Its gold is not known, then it is 0
 do
     local real = GetMoney; GetMoney = function() return 0 end; UIParent.kids, C.frames, C.tickers, C.timers, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil; MurgoldDB = { v = 1 }
-    ns = nil; T.load(true); ns = T.ns(); ns.open("gold"); if not ns.Purse.current().to then assert(has("—") and has("Le jeu n'a pas encore montré ton or%."), table.concat(C.texts(), "|")) end; C.press("Gagné et dépensé"); C.press("Or au fil du temps"); C.wait(6); C.wait(6); assert(ns.Purse.current().to == 0 and not has("—")); same(errors, 0); GetMoney = real
+    ns = nil; T.load(true); ns = T.ns(); ns.open("gold"); if not ns.Purse.current().to then assert(has("—") and has("Le jeu n'a pas encore montré ton or%."), table.concat(C.texts(), "|")); same(line(), "— | 0c | 0c | 0c | —", "gold not known") end; C.press("Gagné et dépensé"); C.press("Or au fil du temps"); C.wait(6); C.wait(6); assert(ns.Purse.current().to == 0 and not has("—")); same(errors, 0); GetMoney = real
 end
 -- Hidden by the game: this session alone, and the page says so
 start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman", "dungeon", 2, 3600, 100000) }); ns.Purse.current().guid = nil; ns.Window.draw(); assert(has("Le jeu cache ton personnage ici : .*") and not has("Uldaman") and not has("Pièces ramassées")); same(errors, 0)

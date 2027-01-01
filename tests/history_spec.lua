@@ -228,4 +228,40 @@ for _, owned in ipairs({ 24999500, 50001000, 123456789 }) do
     C.move(line + 1, ty + 60); assert(tooltip():find("17 déc. 2026", 1, true), tooltip()); C.move(5, 5); C.move(left + 2, ty + 60); assert(tooltip() and tooltip():find("17 déc. 2026", 1, true), "the whole graph answers")
 end
 
+-- All characters: the totals of what was earned and spent show their copper too
+do
+    at(today, session("Player-2", today - DAY, 1000000, 10000, 10056)); ns.open(); C.press("Toutes ses sessions"); C.press("Tous les personnages")
+    assert(C.find("1g 00s 00c", 1, MurgoldWindow) and C.find("1g 00s 56c", 1, MurgoldWindow), table.concat(C.texts(), "\n"))
+end
+
+-- Gold that still waits for its reason is not in the result: the amounts follow the result that is drawn, not the gold
+do
+    at(today); local live = ns.Purse.current()
+    live.from, live.to = 2221980, 2221980
+    live.days = { [key(today)] = { earned = { loot = 20000 }, spent = { repair = 20056 } } }; ns.Purse.booked = ns.Purse.booked + 1
+    ns.open(); ns.Window.draw()
+    for _, page in ipairs({ "Toutes ses sessions", "Cette session" }) do
+        C.press(page); assert(C.find("222g 19s 80c", 2, MurgoldWindow) and C.line("222g 19s 80c au début"), page .. ": " .. table.concat(C.texts(), "\n"))
+    end
+end
+
+-- A result under 1g with copper: the amounts it comes from show their copper, so they do not contradict it. A result of 0 is not a gain
+do
+    local function plain(text) return (C.plain(text)) end
+    for _, one in ipairs({ { 20056, "222g 19s 24c", "222g 19s 80c au début", "Gagné = 2g 00s 00c | Dépensé = 2g 00s 56c | Résultat = -56c", "down", { "2g 00s 00c", "2g 00s 56c" } },
+        { 20100, "222g 18s", "222g 19s au début", "Gagné = 2g 00s | Dépensé = 2g 01s | Résultat = -1s", "down" }, { 20000, "222g 19s", "222g 19s au début", "Gagné = 2g 00s | Dépensé = 2g 00s | Résultat = 0c", "text", { "2g 00s" } } }) do
+        at(today); local live = ns.Purse.current()
+        live.from, live.to = 2221980, 2221980 + 20000 - one[1]
+        live.days = { [key(today)] = { earned = { loot = 20000 }, spent = { repair = one[1] } } }; ns.Purse.booked = ns.Purse.booked + 1
+        ns.open(); ns.Window.draw()
+        local function shows() -- the two figures of the page, over all its sessions and for this one
+            assert(C.line(one[3]), table.concat(C.texts(), "\n")); assert(C.find(one[2], 1, MurgoldWindow), table.concat(C.texts(), "\n"))
+        end
+        C.press("Toutes ses sessions"); shows()
+        local _, y = C.find("Par jour"); local p = T.plot("Par jour"); C.move(p[1] + p[3] / 2, y + 60); assert(plain(tooltip()):find(one[4], 1, true), tooltip()); C.move(1, 1)
+        C.press("Cette session"); shows()
+        if one[6] then for _, total in ipairs(one[6]) do assert(C.find(total, 1, MurgoldWindow), total .. ": " .. table.concat(C.texts(), "\n")) end end
+        if one[5] == "text" then local figure; C.each(function(w) if w.kind == "FontString" and w.font == ns.Skin.art.figure and C.plain(w.text) == "0c" then figure = figure or w end end, MurgoldWindow); for i = 1, 3 do same(figure.tint[i], ns.Skin.color.text[i], "the colour of a result of 0") end end
+    end
+end
 print("ok")

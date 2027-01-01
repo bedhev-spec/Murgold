@@ -18,7 +18,7 @@ C_TooltipInfo.GetHyperlink = function(unit) local name = names[tonumber(unit:mat
 
 local ns
 local BOSS, TRASH, UKORZ = "Creature-0-4621-209-76516-7267-00001", "Creature-0-4621-209-76516-8127-00002", 600
-local ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique Stop farm%."
+local ASK = "Ukorz, le boss final, est mort%.\nRamasse ton butin%. Plus rien à tuer %? Clique sur Stop farm%."
 local LEFT = "Tu es sorti du donjon%.\nArrêter le farm, ou le mettre en pause %?"
 local function asks() return has(ASK) or has("Continuer") end
 local ITEM, OTHER = T.link(20, "Plastron"), "|cff1eff00|Hitem:21::::|h[Bottes]|h|r"
