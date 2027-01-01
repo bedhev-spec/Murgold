@@ -204,6 +204,12 @@ end
 -- In no group. A number that the game hides is not "alone".
 function Read.alone() return plain(GetNumGroupMembers()) == 0 end
 
+-- Did the player turn on the colorblind mode of the game, or one of its filters?
+function Read.colorblind()
+    local ok, mode, filter = pcall(function() return plain(C_CVar.GetCVar("colorblindMode")), plain(C_CVar.GetCVar("colorblindSimulator")) end)
+    return ok and ((tonumber(mode) or 0) > 0 or (tonumber(filter) or 0) > 0)
+end
+
 function Read.gamepad()
     local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
     return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad

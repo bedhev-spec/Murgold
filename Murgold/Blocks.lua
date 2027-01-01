@@ -104,7 +104,9 @@ function Blocks.graph(c, y, shown)
     return y + Blocks.TITLE + shown.draw(c, 0, y + Blocks.TITLE, false)
 end
 
--- Drawn from the right: { colour, text, square }. most: a longer text is cut there.
+-- The sign of a line for who cannot go by its colour: "best", "worst" or "last", its middle here.
+function Blocks.mark(c, name, x, y, tint) c:glyph(name == "last" and "dot" or "down", x - 5, y - 5, 10, tint, name == "best") end
+-- Drawn from the right: { colour, text, square }. mark: the sign of its line, in place of a piece of it. most: a longer text is cut there.
 function Blocks.key(parts, most)
     return function(c, right, y)
         for i = #parts, 1, -1 do
@@ -114,6 +116,9 @@ function Blocks.key(parts, most)
             if parts[i][3] then
                 c:rect(x - 14, y - 4, 9, 9, parts[i][1], 1, parts[i][4])
                 x = x - 14
+            elseif parts[i].mark then
+                Blocks.mark(c, parts[i].mark, x - 11, y, parts[i][1])
+                x = x - 17
             else
                 c:rect(x - 17, y - 1, 12, 3, parts[i][1], 1)
                 x = x - 17

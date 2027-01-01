@@ -163,4 +163,40 @@ C.expects = true; C.reported[1] = nil; ns.Plot.new = function() error("no graph"
 -- An error in the lines of another page: the graph does not stay over them
 C.expects = true; show(flat(5, 50000)); assert(has("Farm par farm")); local numbers = ns.Farms.numbers; ns.Farms.numbers = function() error("no numbers") end; C.press("Tous les farms"); assert(not has("Farm par farm")); ns.Farms.numbers = numbers; C.reported = {}; C.expects = nil
 
+-- With the colorblind mode of the game or one of its filters: a sign at the end of the line of the best, the worst and the latest farm, and the same one in the key. Without them only colours
+do
+    MurgoldDB.byFarm = nil
+    local cvar = {}; C_CVar = { GetCVar = function(name) assert(name == "colorblindMode" or name == "colorblindSimulator", name); return cvar[name] end }
+    local NAMES = { [.75] = "last" }
+    -- "best gain x y" ... of the signs in the graph, then those of the key, from the left
+    local function signs()
+        local graph, key, top = {}, {}, at("Farm par farm")[2] + 41
+        C.each(function(w)
+            if not (w.kind == "Texture" and w:IsVisible() and tostring(w.file):find("Glyphs") and w.w == 10 and w.coord[3] >= .125 and math.max(w.coord[3], w.coord[4]) == .25 and w.coord[1] >= .5) then return end
+            local b, color = C.box(w), nil; if b[1] < edge() - 6 or b[1] > edge() + wide or b[2] < at("Farm par farm")[2] - 20 then return end
+            for _, name in ipairs({ "gain", "loss", "ah" }) do if math.abs(w.tint[1] - ns.Skin.color[name][1]) < .001 and math.abs(w.tint[2] - ns.Skin.color[name][2]) < .001 then color = name end end
+            local list = b[2] + 5 > top and graph or key
+            list[#list + 1] = { x = b[1] + 5, y = b[2] + 5, what = (NAMES[w.coord[1]] or w.coord[3] > w.coord[4] and "best" or "worst") .. " " .. tostring(color) }
+        end, root)
+        local function told(list) table.sort(list, function(a, b) return a.x < b.x end); local all = {}; for i, one in ipairs(list) do all[i] = one.what end return table.concat(all, ", ") end
+        return told(graph), told(key), graph
+    end
+    -- The latest farm is the longest, the worst the shortest
+    local function four() show({ 90000, 20000, 50000, 40000 }, function(i) return { seconds = ({ 1800, 900, 1200, 3600 })[i] } end) end
+    for _, off in ipairs({ {}, { colorblindMode = "0", colorblindSimulator = "0" }, { colorblindMode = "x" } }) do cvar = off; four(); same(signs(), ""); same(select(2, signs()), "", "the key has its lines") end
+    for _, on in ipairs({ { colorblindMode = "1", colorblindSimulator = "0" }, { colorblindMode = "0", colorblindSimulator = "2" }, { colorblindSimulator = "3" } }) do
+        cvar = on; four(); local graph, key, where = signs(); same(graph, "worst loss, best gain, last ah"); same(key, "last ah, best gain, worst loss"); assert(has("Meilleur") and has("Pire") and has("Dernier") and has("L'autre"))
+        -- Each one on the end of its line
+        for _, one in ipairs(where) do
+            local found; each(function(w, b) local color = ns.Skin.color[one.what:match("%a+$")]; if is(w, color) and b[4] == 2 and math.abs(b[1] + b[3] - one.x) < 1 and math.abs(b[2] + 1 - one.y) < 1 then found = true end end); assert(found, one.what .. ": beside its line")
+        end
+        assert(math.abs(where[3].x - where[1].x - wide * .75) < wide * .03, "a quarter of the time"); assert(where[2].y < where[3].y and where[3].y < where[1].y, "more gold is higher")
+    end
+    -- One farm that is two of them has one sign; farms that gave the same have no best
+    show({ 20000, 50000, 90000 }); same(signs(), "best gain, worst loss"); same(select(2, signs()), "best gain, worst loss"); show({ 90000, 50000, 20000 }); same(select(2, signs()), "worst loss, best gain"); show(flat(3, 50000)); same(signs(), "last ah")
+    -- What the game hides, or cannot be read: only colours
+    C.hidden.hidden = true; cvar = { colorblindMode = "hidden", colorblindSimulator = "hidden" }; four(); same(signs(), ""); C.hidden.hidden = nil
+    C_CVar.GetCVar = function() error("gone") end; four(); same(signs(), ""); assert(has("Meilleur")); C_CVar = nil; four(); same(signs(), ""); assert(has("Meilleur"))
+end
+
 print("ok")

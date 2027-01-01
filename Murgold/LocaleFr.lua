@@ -535,6 +535,7 @@ ns.LocaleFr = {
     ["All characters improved: clearer graphs, with who earned the gold and where it came from. Click a character to open its page."] = "« Tous les personnages » amélioré : graphiques plus clairs, avec qui a gagné l'or et d'où il vient. Clique sur un personnage pour ouvrir sa page.",
     ["My gold is easier to read: the period and its result first, your gold now on its own."] = "« Mon or » est plus facile à lire : la période et son résultat d'abord, ton or actuel à part.",
     ["The colors of the graphs and of your characters are easier to tell apart with color blindness."] = "Les couleurs des graphiques et de tes personnages se distinguent mieux en cas de daltonisme.",
+    ["With the colorblind mode or filter of the game on, the graph of a dungeon marks its best, worst and latest farm."] = "Avec le mode daltonien ou un filtre daltonien du jeu, le graphique d'un donjon marque le meilleur, le pire et le dernier farm.",
     ["All sessions and All characters have the same periods as My gold, from today to 1 year."] = "« Toutes ses sessions » et « Tous les personnages » ont les mêmes périodes que « Mon or », d'aujourd'hui à 1 an.",
     ["Amounts next to a result under 1g show their copper."] = "Les montants à côté d'un résultat de moins de 1g montrent leur cuivre.",
     ["The summary of a farm now says that it names only the best item of each boss. Loot shows them all."] = "Le résumé d'un farm dit maintenant qu'il ne nomme que le meilleur objet de chaque boss. Butin les montre tous.",

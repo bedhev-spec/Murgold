@@ -1,6 +1,6 @@
 -- The two graphs of the chosen dungeon, under the list, with a button that hides them: the gold during its latest farms, and what each farm gave per hour in two parts, the oldest at the left.
 local _, ns = ...
-local Skin, Canvas, Plot, Blocks, Run, Farms, Dungeons, Sources, State, Text, money, L = ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.Dungeons, ns.Sources, ns.State, ns.Text, ns.Prices.money, ns.L
+local Read, Skin, Canvas, Plot, Blocks, Run, Farms, Dungeons, Sources, State, Text, money, L = ns.Read, ns.Skin, ns.Canvas, ns.Plot, ns.Blocks, ns.Run, ns.Farms, ns.Dungeons, ns.Sources, ns.State, ns.Text, ns.Prices.money, ns.L
 local SIZE = Plot.WIDE
 local DungeonGraph = {}
 ns.DungeonGraph = DungeonGraph
@@ -55,6 +55,8 @@ local function lines(c, x, y, of, kind)
     local last, best, worst = list[1], list[top], list[low]
     if best.gold == worst.gold then best, worst = nil, nil end
     local function tint(one) return one == best and "gain" or one == worst and "loss" or one == last and "ah" or nil end
+    local signs = Read.colorblind()
+    local function mark(one) return signs and (one == best and "best" or one == worst and "worst" or "last") or nil end
     for _, boss in ipairs(last.run.boss) do
         local at = p.x(math.min(boss.t, length))
         c:rect(at, p.top, 1, p.bottom - p.top, "flag", 2)
@@ -65,6 +67,7 @@ local function lines(c, x, y, of, kind)
         local look = color and {} or THIN
         look.stop = one.run.seconds
         Plot.steps(p, one.points, one == last and 6 or color and 5 or 4, function() return color or "caption" end, nil, look)
+        if color and signs then Blocks.mark(c, mark(one), p.x(look.stop), p.y(one.gold), color) end
     end
     Plot.hover(p, function(t, add)
         for _, boss in ipairs(last.run.boss) do
@@ -85,9 +88,9 @@ local function lines(c, x, y, of, kind)
         if worst and worst ~= last then point(worst, L("Worst, %1", Text.day(worst.run.start))) end
         return t, marks
     end)
-    local key = { { tint(last), best == last and L("Latest and best") or worst == last and L("Latest and worst") or L("Latest") } }
-    if best and best ~= last then key[#key + 1] = { "gain", L("Best") } end
-    if worst and worst ~= last then key[#key + 1] = { "loss", L("Worst") } end
+    local key = { { tint(last), best == last and L("Latest and best") or worst == last and L("Latest and worst") or L("Latest"), mark = mark(last) } }
+    if best and best ~= last then key[#key + 1] = { "gain", L("Best"), mark = mark(best) } end
+    if worst and worst ~= last then key[#key + 1] = { "loss", L("Worst"), mark = mark(worst) } end
     local others = #list - #key
     if others > 0 then key[#key + 1] = { "caption", others > 1 and L("The others") or L("The other") } end
     return key
