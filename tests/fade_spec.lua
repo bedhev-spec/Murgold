@@ -41,7 +41,7 @@ rec(); loot(); SlashCmdList.MURGOLD("rec"); looks(); goes(bar(), "the macro"); c
 -- The next farm starts while the result is there
 ns.Recorder.start(); looks(); goes(MurgoldResult, "the next farm"); comes(bar(), "the next farm"); assert(not here(mini())); C.wait(1); gone(MurgoldResult); assert(here(bar()) and has("Stop"))
 -- A farm starts while the bar of the last one still fades: it stays
-C.press("Stop"); ns.Recorder.start(); ns.Bar.refresh(); comes(bar(), "again"); plays = bar().arrival.plays; C.wait(1); assert(here(bar()) and has("Stop")); same(bar().arrival.plays, plays, "not hidden and shown again"); gone(mini())
+C.press("Stop"); ns.Recorder.start(); ns.Bar.refresh(); comes(bar(), "again"); plays = bar().arrival.plays; C.wait(1); assert(here(bar()) and has("Stop")); same(bar().arrival.plays, plays, "not hidden and shown again"); C.wait(5); C.press("Stop"); ns.Recorder.start(); ns.Bar.refresh(); C.wait(.4); ns.Recorder.stop(); ns.Bar.refresh(); C.wait(.15); goes(bar(), "its second fade is not cut short"); C.wait(1); ns.Recorder.start(); C.wait(1); gone(mini())
 -- With the window open the result waits: the widget comes, and the result once the window is closed
 loot(); ns.open("ses"); C.press("Stop"); goes(bar(), "the window"); comes(mini(), "the window"); C.wait(1); assert(not here(MurgoldResult)); MurgoldWindow:Hide(); looks(); comes(MurgoldResult, "the window is closed"); assert(not here(mini())); C.wait(1)
 
