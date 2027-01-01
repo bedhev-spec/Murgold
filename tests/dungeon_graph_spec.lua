@@ -210,6 +210,12 @@ do
     show({ 50, 90000, 100 }, function(i) return { seconds = i == 2 and 36000 or 300 } end); same(#select(3, signs()), 3, "no place left: it stays at the start")
     -- The player turns the mode on, and off again: seen at the next look, with the same farms
     cvar = {}; four(); same(signs(), ""); cvar = { colorblindMode = "1" }; ns.Window.draw(); same(signs(), "worst loss, best gain, last ah"); cvar = { colorblindMode = "0" }; ns.Window.draw(); same(signs(), "")
+    -- In the open window without a click: the colours with the signs, and back
+    local function lines(hex) local count = 0; each(function(w, b) local c = w.color; if b[4] == 2 and ("%02x%02x%02x"):format(math.floor(c[1] * 255 + .5), math.floor(c[2] * 255 + .5), math.floor(c[3] * 255 + .5)) == hex then count = count + 1 end end); return count > 0 end
+    for _ = 1, 2 do
+        cvar = { colorblindMode = "0" }; C.wait(1); assert(lines("1f9e5a") and lines("e66767") and not lines("419977") and not lines("f24e71"), "as before"); same(signs(), "")
+        cvar = { colorblindSimulator = "1" }; C.wait(1); assert(lines("419977") and lines("f24e71") and not lines("1f9e5a") and not lines("e66767"), "with a filter"); same(signs(), "worst loss, best gain, last ah")
+    end
     -- What the game hides, or cannot be read: only colours
     C.hidden["1"] = true; cvar = { colorblindMode = "1", colorblindSimulator = "1" }; four(); same(signs(), ""); C.hidden["1"] = nil
     C_CVar.GetCVar = function() error("gone") end; four(); same(signs(), ""); assert(has("Meilleur")); C_CVar = nil; four(); same(signs(), ""); assert(has("Meilleur"))

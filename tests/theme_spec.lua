@@ -250,4 +250,20 @@ do
     same(calls, 7, "each one is tried"); same(#C.reported, told + 1, "the game is told, once"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
 end
 
+-- The colorblind mode of the game or a filter has its own green, red, purple and gray, in both themes; no other colour changes, and everybody else keeps the old ones
+do
+    local OLD, NEW = { gain = "1f9e5a", loss = "e66767", who3 = "b07ae8", others = "b9b0a5" }, { gain = "419977", loss = "f24e71", who3 = "c48af2", others = "6f685c" }
+    local cvar = {}; C_CVar = { GetCVar = function(name) return cvar[name] end }
+    local function hex(key) local c = ns.Skin.color[key]; return ("%02x%02x%02x"):format(math.floor(c[1] * 255 + .5), math.floor(c[2] * 255 + .5), math.floor(c[3] * 255 + .5)) end
+    local function are(list, why) for key, one in pairs(list) do same(hex(key), one, why); same(ns.Skin.paint("a", key), "|cff" .. one .. "a|r", why) end end
+    for _, theme in ipairs({ "modern", "forever" }) do
+        for _, on in ipairs({ { colorblindMode = "1" }, { colorblindSimulator = "2" } }) do
+            cvar = on; MurgoldDB.theme = theme; T.load(true); ns = T.ns(); are(NEW, "on since the login"); local rest = {}; for key in pairs(ns.Skin.color) do rest[key] = not OLD[key] and hex(key) or nil end
+            cvar = { colorblindMode = "0", colorblindSimulator = "0" }; ns.Skin.follow(); are(OLD, "turned off"); for key, one in pairs(rest) do same(hex(key), one, key) end; same(ns.Skin.theme, theme == "forever" and theme or nil)
+            cvar = on; ns.Skin.follow(); are(NEW, "turned on"); for key, one in pairs(rest) do same(hex(key), one, key) end; same(ns.Skin.theme, theme == "forever" and theme or nil)
+        end
+    end
+    C_CVar.GetCVar = function() error("gone") end; ns.Skin.follow(); are(OLD, "not to be read"); C_CVar, MurgoldDB.theme = nil, nil; T.load(true); ns = T.ns(); are(OLD, "a game without the setting")
+end
+
 print("ok")
