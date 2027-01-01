@@ -154,10 +154,10 @@ local function moment(c, y, one, share)
     return y + 33
 end
 
--- A farm with a boss or a rare in order of time, with as many other finds as there is room down to low: at least one, or three without a boss. The gold of the lines adds up to the farm.
-local function story(c, y, low, bosses)
+-- A farm with a boss or a rare in order of time, with one other find, or three without a boss. The gold of the lines adds up to the farm.
+local function story(c, y, bosses)
     local run = State.run
-    local list, rest = Finds.story(run, math.max(#run.boss > 0 and 1 or 3, math.min(5, math.floor((low - y - Blocks.TITLE - 20) / 33) - #run.boss)), bosses)
+    local list, rest = Finds.story(run, #run.boss > 0 and 1 or 3, bosses)
     local top = 1
     for _, one in ipairs(list) do top = math.max(top, one.ah) end
     y = Blocks.title(c, y, L("Your farm, in order"), Farms.priced(run) and L("AH") or L("Vendor"))
@@ -170,10 +170,10 @@ local function story(c, y, low, bosses)
     return y - 2
 end
 
--- A farm without a boss or a rare: its best finds, three to six, down to low.
-local function best(c, y, low)
+-- A farm without a boss or a rare: its three best finds.
+local function best(c, y)
     local run = State.run
-    return Blocks.finds(c, y, L("Best finds"), Farms.priced(run) and L("AH") or L("Vendor"), Finds.items(run), math.max(3, math.min(6, math.floor((low - y - Blocks.TITLE) / 27))), run.stop and L("Nothing found"))
+    return Blocks.finds(c, y, L("Best finds"), Farms.priced(run) and L("AH") or L("Vendor"), Finds.items(run), 3, run.stop and L("Nothing found"))
 end
 
 -- The end of the page: this farm among the others of its place, down to low. For the first one an empty place that says what comes.
@@ -236,9 +236,8 @@ end
 -- room: how high the page is without scrolling.
 function FarmPage.sum(c, room)
     local run, others = State.run, Farms.others(State.run)
-    local y, below = Blocks.graph(c, parts(c, 0), FarmPage.graph()), #others > 0 and Blocks.TITLE + 4 + 20 * math.min(#others + 1, 3) or Blocks.TITLE + 66
-    local bosses = Finds.bosses(run)
-    return here(c, (#bosses > 0 and story or best)(c, y, room - below, bosses), room, others)
+    local y, bosses = Blocks.graph(c, parts(c, 0), FarmPage.graph()), Finds.bosses(run)
+    return here(c, (#bosses > 0 and story or best)(c, y, bosses), room, others)
 end
 
 -- Where an item sells best, first. A price far above the usual one of several days: a warning, nobody may pay it. No room for the vendor price then.
