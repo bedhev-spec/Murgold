@@ -79,9 +79,12 @@ local function bars(name) return rects(name or "ah", function(b) return b[4] ~= 
 local function line() return rects("text", function(b) return b[4] == 2 end) end
 local function near(a, b, why) assert(math.abs(a - b) < .6, (why or "") .. ": " .. a .. " and " .. b) end
 MurgoldDB = nil; T.load(true); ns = T.ns(); C.wait(1); MurgoldDB.graph, MurgoldDB.barSession = true, true
+local function key() local found = 0; C.each(function(w) if w.kind == "FontString" and C.plain(w.text) == "Session" then found = found + 1 end end, panel()); return found end
 -- The first farm: nothing to tell before 5 minutes
-rec(); coin(30000); last(290); assert(has(ALL) and not has(TITLE) and has(SHORT) and has("Farm 1") and has("1g")); same(#bars(), 0); same(#line(), 0); local said = C.box(select(3, C.find(SHORT))); for _, grid in ipairs(rects("grid", function() return true end)) do assert(grid[2] < said[2] or grid[2] > said[2] + said[4], "a line through the words") end; assert(over(.5):find("^Farm 1 = Tanaris | HV par heure = — | Temps = 4 min"), tooltip()); C.move(1, 1)
-last(306); assert(not has(SHORT)); same(#bars(), 1); same(#line(), 1); near(line()[1][2] + 1, bars()[1][2], "alone it is its own average")
+rec(); coin(30000); last(290); assert(has(ALL) and not has(TITLE) and has(SHORT) and has("Farm 1") and has("1g")); same(#bars(), 0); same(#line(), 0); same(key(), 0, "no line, no name for it"); local said = C.box(select(3, C.find(SHORT))); for _, grid in ipairs(rects("grid", function() return true end)) do assert(grid[2] < said[2] or grid[2] > said[2] + said[4], "a line through the words") end; assert(over(.5):find("^Farm 1 = Tanaris | HV par heure = — | Temps = 4 min"), tooltip()); C.move(1, 1)
+-- A pause draws the time it stands at: 5 minutes on the bar are 5 minutes here
+last(298); last(300); same(#bars(), 0, "not drawn since"); ns.Recorder.flip(); C.wait(.5); same(#bars(), 1); assert(not has(SHORT)); ns.Recorder.flip()
+last(306); assert(not has(SHORT)); same(#bars(), 1); same(#line(), 1); same(key(), 1); near(line()[1][2] + 1, bars()[1][2], "alone it is its own average")
 last(600); rec(); C.wait(4000); world.zone = "Durotar"; rec(); last(100); coin(60000); last(290)
 -- A farm of less than 5 minutes has its number and no bar. Its gold is in the average
 same(#bars(), 1); assert(has("Farm 1") and has("Farm 2") and not has(SHORT)); assert(over(.8):find("^Farm 2 = Durotar | HV par heure = — | Temps = 4 min | HV = 6g 00s"), tooltip()); C.move(1, 1); assert(line()[1][2] < bars()[1][2] - 10, "the average is higher")
@@ -89,7 +92,8 @@ last(600); C.wait(5); local one, two = unpack(bars()); same(#bars(), 2); same(on
 same(over(.2):gsub("%d+g %d+s", "N", 1), "Farm 1 = Tanaris | HV par heure = N | Temps = 10 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(1):gsub("%d+g %d+s", "N", 1), "Farm 2 = Durotar | HV par heure = N | Temps = 10 min | HV = 6g 00s | Vendeur = 6g 00s")
 local rate = tonumber(over(1):match("HV par heure = (%d+)g")); assert(rate >= 35 and rate <= 36, tooltip()); C.move(1, 1)
 -- Of the farm in progress, the time up to now and not up to its last save
-coin(1e8); for _ = 1, 5 do C.wait(5); assert(over(1):find("HV par heure = " .. C.plain(ns.Prices.money(ns.Run.rate(ns.Run.totals(ns.Recorder.current()).ah, panel().at))), 1, true), tooltip()) end; C.move(1, 1); coin(-1e8); C.wait(5)
+coin(1e8); for _ = 1, 5 do C.wait(5); assert(over(1):find("HV par heure = " .. C.plain(ns.Prices.money(ns.Run.rate(ns.Run.totals(ns.Recorder.current()).ah, panel().at))), 1, true), tooltip()) end
+C.now = C.now + 60; local live, now = ns.Recorder.current(); assert(now - live.seconds >= 60); ns.Bar.refresh(); same(panel().at, now); assert(over(1):find("HV par heure = " .. C.plain(ns.Prices.money(ns.Run.rate(ns.Run.totals(live).ah, now))), 1, true), tooltip()); C.move(1, 1); coin(-1e8); C.wait(5)
 -- It is drawn as rarely as the other one
 local new, paints = ns.Plot.new, 0; ns.Plot.new = function(...) paints = paints + 1; return new(...) end
 C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(paints, 2)

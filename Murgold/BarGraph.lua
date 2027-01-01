@@ -19,7 +19,7 @@ function BarGraph.new(bar)
 end
 
 -- A bar for each farm since the login, the one in progress last, and the line of their average: the gold per hour that the farm bar shows. One under 5 minutes has no bar.
-local function hourly(c, x, y, run, seconds, kind)
+local function hourly(c, x, y, run, seconds, kind, right)
     local size, list, gold, all, top = Plot.BAR, {}, 0, 0, 0
     for i, one in ipairs(Sessions.farmed(run)) do
         local sum, long = Run.totals(one), one == run and seconds or one.seconds
@@ -27,6 +27,7 @@ local function hourly(c, x, y, run, seconds, kind)
         gold, all, top = gold + sum[kind], all + long, math.max(top, list[i].rate or 0)
     end
     local count, average = #list, Run.rate(gold, all)
+    Blocks.key({ { kind, kind == "ah" and L("AH") or L("Vendor"), true }, average and { "text", "Session" } or nil })(c, right, 15)
     if average then top = math.max(average, math.min(top, average * CUT)) end
     local p = Plot.new(c, x, y, size, size.height, 4, size.right, 0, (top > 0 and math.max(top, 100) or 10000) * 1.08, count)
     local room = (p.right - p.left) / count
@@ -62,17 +63,14 @@ end
 function BarGraph.draw(panel, run, seconds, whole)
     local sum, priced = Run.totals(run), Farms.priced(run) -- another table after each change
     local session = Purse.current()
-    local same = run == panel.run and priced == panel.priced and whole == panel.whole and session == panel.session and Run.past == panel.past
-    -- In a pause the seconds stand still, but an item may still arrive. 350: a pixel of the graph
+    local same = run == panel.run and priced == panel.priced and whole == panel.whole and session == panel.session and Run.past == panel.past and run.paused == panel.paused
+    -- In a pause the seconds stand still: drawn when it begins, and when an item still arrives. 350: a pixel of the graph
     if same and seconds < panel.at + (sum ~= panel.sum and (run.paused and 0 or SOON) or math.max(EVERY, panel.at / 350)) then return end
-    panel.run, panel.sum, panel.priced, panel.whole, panel.session, panel.past, panel.at = run, sum, priced, whole, session, Run.past, seconds
+    panel.run, panel.sum, panel.priced, panel.whole, panel.session, panel.past, panel.paused, panel.at = run, sum, priced, whole, session, Run.past, run.paused, seconds
     panel.canvas:draw(function(c)
-        local right, kind = Prompt.WIDTH - 12, Sources.kind()
+        local right = Prompt.WIDTH - 12
         c:text(whole and L("Gold per hour of each farm") or L("Gold during the farm"), 12, 15, 12, "muted")
-        if whole then
-            Blocks.key({ { kind, kind == "ah" and L("AH") or L("Vendor"), true }, { "text", "Session" } })(c, right, 15)
-            return hourly(c, 6, 24, run, seconds, kind)
-        end
+        if whole then return hourly(c, 6, 24, run, seconds, Sources.kind(), right) end
         local parts = { { "vendor", L("Vendor") } }
         if priced then table.insert(parts, 1, { "ah", L("AH") }) end
         Blocks.key(parts)(c, right, 15)
