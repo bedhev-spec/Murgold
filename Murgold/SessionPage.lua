@@ -79,7 +79,7 @@ local function characters(c, y, of)
     end
     -- Each column is as wide as it needs, so a long name has the rest
     local right = Blocks.WIDTH - ARROW
-    for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), one.net > 0 and "up" or one.net < 0 and "down" or "text" end } }) do
+    for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), Blocks.tint(one.net) end } }) do
         local wide = c:text(column[1], right, y - 10, 12, "muted", "RIGHT"):GetStringWidth()
         for i, one in ipairs(lines) do
             local amount, tint = column[2](one)
@@ -163,7 +163,7 @@ end
 local function result(net, seconds, gap)
     local rate = Run.rate(net - (gap or 0), seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { L("Result"), signed(net), net < 0 and "down" or net > 0 and "up" or "text", { L("%1 per hour"), perHour, why } }
+    return { L("Result"), signed(net), Blocks.tint(net), { L("%1 per hour"), perHour, why } }
 end
 -- net: the result drawn beside it; while gold waits for its reason, now - before differs from it.
 local function owned(live, now, before, net)

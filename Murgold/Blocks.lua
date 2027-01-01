@@ -11,6 +11,9 @@ Blocks.WIDTH, Blocks.COLUMN = WIDTH, COLUMN
 -- What the buffs of a farm cannot show, on both pages that have them.
 Blocks.HIDDEN = L("The game hides your buffs in a fight: one that\nstarts and ends in the same fight does not show.\nNor does a buff of less than a minute.")
 
+-- The colour of a result: more, less, or nothing changed.
+function Blocks.tint(copper) return copper > 0 and "up" or copper < 0 and "down" or "text" end
+
 -- An amount per hour, or a dash and the reason in a tooltip.
 function Blocks.average(gold, text)
     if not gold then return "—", L("Under 5 minutes: too short for an average.") end

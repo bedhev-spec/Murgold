@@ -47,7 +47,7 @@ local function statement(c, of, known, span)
     local y, high = STATEMENT, 64
     local up, down = Purse.sum(of.earned), Purse.sum(of.spent)
     local net = up - down
-    local function tint(copper) return copper > 0 and "up" or copper < 0 and "down" or "text" end
+    local tint = Blocks.tint
     Skin.art.box(c, LEFT, y, WIDTH - OWNED - GAP, high)
     c:text(ns.Periods.name(span), LEFT + 14, y + 21, 17, "name")
     c:text(span == "today" and Text.date(of.from) or L("Since %1", Text.date(of.from)), LEFT + 14, y + 44, 11, "caption")
