@@ -19,6 +19,7 @@ ns.Changelog = {
             L("The result of a farm can be dragged, like the farm bar."),
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after the final boss is looted."),
             L("The settings have a new tab, Farms."),
+            L("In French, the Start farm button has a shorter name."),
         },
         { FIXED,
             L("A farm page that did not open when its saved data was damaged. In theory impossible, unless you edit the save file by hand."),

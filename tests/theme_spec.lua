@@ -56,7 +56,7 @@ local function tour(theme)
     -- The head of the window over its parts, and in the detail the name, its line, the text and the tabs, one below the other
     local win, last = C.box(MurgoldWindow), 0; assert(win[4] <= 768, "fits the smallest screen of the client"); same(win[4], ns.Skin.art.top + 646, "a taller head takes no room from the pages")
     local function next_(box, why) assert(box[2] - win[2] >= last, why); last = box[2] + box[4] - win[2] end
-    next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Start farm"), "Start farm")
+    next_(at("Murgold")); assert(last < ns.Skin.art.top); last = ns.Skin.art.top; next_(at("Démarrer"), "Démarrer")
     last = ns.Skin.art.top; next_(at("Rexxar Mok'Nathal", 2), "name")
     local lines = {}; C.each(function(w) if w.kind == "Texture" and w.shown and w.h == 1 and w.w == 380 and w.layer ~= "BACKGROUND" and C.box(w)[2] < at("Résultat", 2)[2] then lines[#lines + 1] = C.box(w) end end, MurgoldWindow); same(#lines, theme and 1 or 2, "a line below the name in Modern, and one below the tabs")
     table.sort(lines, function(a, b) return a[2] < b[2] end); if not theme then next_(lines[1], "line") end
@@ -121,7 +121,7 @@ local function hex(c) return ("%02x%02x%02x"):format(math.floor(c[1] * 255 + .5)
 local function button(text, index) local _, _, label = C.find(text, index); return label.parent, label end
 local function ground(b) for _, kid in ipairs(b.kids) do if kid.kind == "Texture" and tostring(kid.file):find("LedgerFlatFill") then return kid end end end
 SlashCmdList.MURGOLD(""); C.press("Tous les farms")
-local start, label = button("Start farm"); same(hex(label.tint), "281b14"); assert(label.file:find("SemiBold")); same(label.shadow[1], 0, "no shadow")
+local start, label = button("Démarrer"); same(hex(label.tint), "281b14"); assert(label.file:find("SemiBold")); same(label.shadow[1], 0, "no shadow")
 same(hex(ground(start).tint), "b08a68"); start.scripts.OnEnter(start); same(hex(ground(start).tint), "c29a78", "under the mouse"); start.scripts.OnMouseDown(start); same(hex(ground(start).tint), "a28062", "pressed"); start.scripts.OnMouseUp(start); start.scripts.OnLeave(start); same(hex(ground(start).tint), "b08a68")
 local back, text = button("‹"); same(back.enabled, false); same(text.alpha, .3, "nothing before the first page"); same(hex(text.tint), "f2eee5")
 ns.State.set("ask", true); local yes = button("Supprimer"); same(hex(ground(yes).tint), "8c3d36", "a delete is red"); C.press("Annuler")

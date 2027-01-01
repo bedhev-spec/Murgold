@@ -108,8 +108,8 @@ bin(); C.escape(); assert(MurgoldWindow:IsShown() and not has("Annuler")); same(
 C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the session in progress"); C.press("Autres personnages"); C.press("Jaina"); bin(); assert(has("Supprimer la session de Jaina du .* %?")); C.press("Supprimer"); assert(has("2 sessions")); same(MurgoldDB.open["Player-2"], nil); same(#MurgoldDB.runs, 8, "the farms stay")
 
 -- A farm from the window: its page opens and follows it, whatever starts or stops it
-C.press("Donjons"); C.wait(5); C.press("Start farm"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Start farm")); assert(not bin(), "not a farm in progress")
-C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Start farm") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
+C.press("Donjons"); C.wait(5); C.press("Démarrer"); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Démarrer")); assert(not bin(), "not a farm in progress")
+C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Démarrer") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
 -- Stopped without loot: it is gone, and the page shows another one
 C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms"))
 -- A question on the screen is not drawn over while the time goes
@@ -161,13 +161,13 @@ do
     MurgoldDB.runs = was; table.remove(MurgoldDB.sessions); ns.Run.changed(was[1]); State.farm(was[1]); C.wait(1); State.set("ask", true)
 end
 -- A farm starts and stops while the question is open: the menu says what is true
-C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop.*")); C.press("Annuler")
+C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Démarrer"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Démarrer") and not C.find("Stop.*")); C.press("Annuler")
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
 SlashCmdList.MURGOLD("rec"); C.wait(3); T.ns().Recorder.stop(); T.ns().Recorder.start(); C.press("Stop farm", 1); assert(not T.ns().Recorder.current(), "the first click")
-C.wait(3); T.ns().Recorder.start(); C.press("Start farm"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
+C.wait(3); T.ns().Recorder.start(); C.press("Démarrer"); assert(T.ns().Recorder.current(), "Start farm never stops one"); C.wait(3); T.ns().Recorder.stop()
 -- Started here or while the window was closed, then stopped from the bar before the next look: the button is right within 2 s
-C.wait(1); C.press("Start farm"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started here")
-C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Start farm") and not C.find("Stop.*"), "started while closed")
+C.wait(1); C.press("Démarrer"); C.wait(1); T.ns().Recorder.stop(); C.wait(2); assert(C.find("Démarrer") and not C.find("Stop.*"), "started here")
+C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open(); C.now = C.now + 1; T.ns().Recorder.stop(); C.wait(2); assert(C.find("Démarrer") and not C.find("Stop.*"), "started while closed")
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window

@@ -34,7 +34,7 @@ local function asked() return has("Cette action.*", MurgoldWindow) and select(3,
 ns.State.set("ask", true); assert(asked() and has("Supprimer le farm « Tanaris ».*")); ns.State.set("ask", false); assert(not asked()); C.reported = {}
 C.expects = true; MurgoldDB.runs[1].place = nil; ns.State.run = MurgoldDB.runs[1]; ns.State.set("ask", true); assert(not asked(), "no question about the wrong farm"); assert(#C.reported > 0); same(ns.State.ask, false, "nor later, about another one"); MurgoldWindow:Hide(); C.expects = nil
 -- The farm to show after one without loot cannot be found: the button is right all the same
-C.expects = true; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("all"); assert(has("Stop farm", MurgoldWindow)); local newest = ns.Farms.newest; ns.Farms.newest = function() error("no start") end; SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Start farm", MurgoldWindow) and not has("Stop farm", MurgoldWindow)); ns.Farms.newest = newest; MurgoldWindow:Hide(); C.expects = nil
+C.expects = true; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("all"); assert(has("Stop farm", MurgoldWindow)); local newest = ns.Farms.newest; ns.Farms.newest = function() error("no start") end; SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Démarrer", MurgoldWindow) and not has("Stop farm", MurgoldWindow)); ns.Farms.newest = newest; MurgoldWindow:Hide(); C.expects = nil
 -- The angle of the minimap button is no number
 MurgoldDB = nil; MurgoldDB = { minimap = {} }; C.reported = {}; T.load(true); ns = T.ns(); C.wait(5); same(#C.reported, 0, "the minimap button")
 
