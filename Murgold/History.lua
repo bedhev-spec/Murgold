@@ -6,18 +6,16 @@ ns.History = History
 
 local DAY = 86400
 History.SHORT = 2 * DAY -- a history this short shows hours
-History.PERIODS = { { "today", ns.L("Today") }, { "week", ns.L("7 days") }, { "half", ns.L("15 days") }, { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "six", ns.L("6 months") }, { "year", ns.L("1 year") } } -- as MurgoldDB.period has it, and as shown
-History.SPANS = { { "all", ns.L("All time") } } -- as State.span has it: the same, and all the sessions
-for i, one in ipairs(History.PERIODS) do table.insert(History.SPANS, i, one) end
+History.PERIODS = { { "today", ns.L("Today") }, { "week", ns.L("7 days") }, { "half", ns.L("15 days") }, { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "six", ns.L("6 months") }, { "year", ns.L("1 year") } } -- as MurgoldDB.period and State.span have it, and as shown
 local BACK = { today = { 0, 0 }, week = { 0, 6 }, half = { 0, 14 }, month = { 0, 29 }, quarter = { 0, 90 }, six = { 6, 0 }, year = { 12, 0 } } -- months and days before today
 
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end
 local function keyOf(at) return tonumber(date("%Y%m%d", at)) end
 
--- The noon of the first day of a period, or nil for all the time.
+-- The noon of the first day of a period.
 local function since(span)
     local now, back = date("*t"), BACK[span]
-    return back and noon(now.year, now.month - back[1], now.day - back[2])
+    return noon(now.year, now.month - back[1], now.day - back[2])
 end
 History.since = since
 
@@ -26,7 +24,7 @@ History.since = since
 -- first: where the history starts, so a long span over a young save still has bars that say something.
 local function bars(span, first)
     local now, from = date("*t"), date("*t", first)
-    local start = math.max(noon(from.year, from.month, from.day), since(span) or 0)
+    local start = math.max(noon(from.year, from.month, from.day), since(span))
     local days = math.floor((noon(now.year, now.month, now.day) - start) / DAY + .5) + 1
     local list, unit, count = {}, "day", days
     if days > 185 then -- six months are weeks

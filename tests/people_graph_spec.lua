@@ -20,7 +20,7 @@ local function begin(theme, make)
 end
 -- Draws one graph alone, its corner at 100, 100. Returns its height, its size and its plot.
 local function draw(graph, big, span)
-    of = ns.History.read(nil, span or "all")
+    of = ns.History.read(nil, span or "year")
     local frame = CreateFrame("Frame", nil, UIParent); frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -100); frame:SetSize(1100, 600)
     if canvas then canvas.frame:Hide() end
     canvas = ns.Canvas.new(frame)
@@ -85,7 +85,7 @@ local function crowd(days)
 end
 for _, days in ipairs({ 1, 3, 12, 30, 170, 400 }) do
     begin(days == 30 and "forever" or nil, crowd(days))
-    for _, span in ipairs(days > 30 and { "month", "quarter", "year", "all" } or { "all" }) do for _, big in ipairs({ false, true }) do for _, graph in ipairs({ "bars", "gold" }) do
+    for _, span in ipairs(days > 30 and { "month", "quarter", "year" } or { "year" }) do for _, big in ipairs({ false, true }) do for _, graph in ipairs({ "bars", "gold" }) do
         local why = days .. " " .. span .. " " .. graph .. (big and " large" or ""); local height, width, ground = draw(graph, big, span)
         assert(rects() <= 1650, why .. ": " .. rects() .. " rectangles")
         C.each(function(w)

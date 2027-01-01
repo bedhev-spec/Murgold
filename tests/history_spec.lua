@@ -29,21 +29,21 @@ local function ups(of) local list = {}; for i, one in ipairs(of.bars) do list[i]
 
 assert(time and date)
 -- Nothing but the session in progress: one bar, a flat line, whatever the period
-at(moment(2026, 12, 26)); for _, one in ipairs(ns.History.SPANS) do local of = read(one[1]); same(shape(of), "1 day", one[1]); same(#of.points, 0); same(of.open, 1000000); same(of.close, 1000000); same(of.count, 1); assert(of.length >= 1) end
+at(moment(2026, 12, 26)); for _, one in ipairs(ns.History.PERIODS) do local of = read(one[1]); same(shape(of), "1 day", one[1]); same(#of.points, 0); same(of.open, 1000000); same(of.close, 1000000); same(of.count, 1); assert(of.length >= 1) end
 
 -- A period never begins before the first session; days, then weeks, then months
 local function oldest(days) at(moment(2026, 12, 26), session(ME, moment(2026, 12, 26 - days), 0, 10, 0)) end
-oldest(9); for _, one in ipairs(ns.History.SPANS) do same(shape(read(one[1])), ({ today = "1 day", week = "7 day" })[one[1]] or "10 day", one[1]) end
-oldest(30); same(shape(read("month")), "30 day"); same(shape(read("all")), "31 day"); oldest(31); same(shape(read("all")), "5 week"); same(shape(read("month")), "30 day")
-oldest(181); same(shape(read("quarter")), "13 week"); same(shape(read("all")), "26 week"); oldest(184); same(shape(read("all")), "27 week"); same(shape(read("six")), "27 week"); oldest(185); same(shape(read("all")), "7 month")
-oldest(1000); same(shape(read("month")), "30 day"); same(shape(read("quarter")), "13 week"); same(shape(read("six")), "27 week"); same(shape(read("year")), "13 month", "from the day itself, so the first month is a part"); same(shape(read("all")), "34 month"); same(shape(read("week")), "7 day"); same(shape(read("half")), "15 day")
+oldest(9); for _, one in ipairs(ns.History.PERIODS) do same(shape(read(one[1])), ({ today = "1 day", week = "7 day" })[one[1]] or "10 day", one[1]) end
+oldest(30); same(shape(read("month")), "30 day"); same(shape(read("year")), "31 day"); oldest(31); same(shape(read("year")), "5 week"); same(shape(read("month")), "30 day")
+oldest(181); same(shape(read("quarter")), "13 week"); same(shape(read("year")), "26 week"); oldest(184); same(shape(read("year")), "27 week"); same(shape(read("six")), "27 week"); oldest(185); same(shape(read("year")), "7 month")
+oldest(1000); same(shape(read("month")), "30 day"); same(shape(read("quarter")), "13 week"); same(shape(read("six")), "27 week"); same(shape(read("year")), "13 month", "from the day itself, so the first month is a part"); same(shape(read("week")), "7 day"); same(shape(read("half")), "15 day")
 
 -- Every day is in one bar: the first and the last of a period, the day before it is not. In a year: a change of year, of month, of clock
 for _, today in ipairs({ moment(2026, 12, 26), moment(2027, 1, 1, 0), moment(2028, 2, 29, 23), moment(2027, 3, 31), moment(2027, 10, 31, 1) }) do
     local list, d = {}, date("*t", today)
     for back = 800, 1, -1 do list[#list + 1] = session(ME, moment(d.year, d.month, d.day - back), #list, 1, 0) end
     at(today, unpack(list)); ns.Purse.current().from, ns.Purse.current().to = 800, 800
-    local month, quarter, year, all = read("month"), read("quarter"), read("year"), read("all")
+    local month, quarter, year = read("month"), read("quarter"), read("year")
     same(ups(month), ("1 "):rep(29) .. "0", "one a day"); same(ups(quarter), ("7 "):rep(12) .. "6"); 
     for _, one in ipairs({ { read("six"), 6 }, { year, 12 } }) do -- from the same day, six or twelve months before
         local first, days = moment(d.year, d.month - one[2], d.day, 0), {}
@@ -54,14 +54,14 @@ for _, today in ipairs({ moment(2026, 12, 26), moment(2027, 1, 1, 0), moment(202
         end
         same(one[1].from, first); for i, b in ipairs(one[1].bars) do same(b.up, days[i] or 0, one[2] .. " months, bar " .. i) end
     end
-    same(ns.Purse.sum(all.earned), 800); same(ns.Purse.sum(month.earned), 29); same(month.count, 30); same(quarter.bars[13].key, key(moment(d.year, d.month, d.day - 6)))
-    for _, of in ipairs({ month, quarter, year, all, read("week"), read("half"), read("six") }) do for i = 2, #of.bars do assert(of.bars[i].key > of.bars[i - 1].key) end; same(of.from + of.length, time()) end
+    same(ns.Purse.sum(month.earned), 29); same(month.count, 30); same(quarter.bars[13].key, key(moment(d.year, d.month, d.day - 6)))
+    for _, of in ipairs({ month, quarter, year, read("week"), read("half"), read("six") }) do for i = 2, #of.bars do assert(of.bars[i].key > of.bars[i - 1].key) end; same(of.from + of.length, time()) end
 end
 
 -- What was owned: from the first gold that is known; each session ends on what the character had; what changed with the addon off is there too
 local today = moment(2026, 12, 26)
 at(today, session(ME, today - 10 * DAY, 200000, 50000, 10000), session("Player-2", today - 8 * DAY, 30000, 5000, 0), session(ME, today - 5 * DAY, 400000, 0, 100000))
-local one, all = read("all"), read("all", true)
+local one, all = read("year"), read("year", true)
 same(one.open, 200000); same(one.close, 1000000); same(one.count, 3); same(one.seconds, 2 * HOUR); same(#one.points, 8)
 local values = {}; for i = 2, #one.points, 2 do values[#values + 1] = one.points[i] end; same(table.concat(values, " "), "240000 400000 300000 1000000")
 same(one.points[1], HOUR); same(one.points[3], 5 * DAY); same(one.points[5], 5 * DAY + HOUR); same(one.points[7], 10 * DAY)
@@ -70,23 +70,23 @@ same(all.open, 230000, "a character is there from the start, its first session i
 MurgoldDB.sessions[1].start, MurgoldDB.sessions[1].stop, MurgoldDB.sessions[1].days = today - 60 * DAY, today - 60 * DAY + HOUR, { [key(today - 60 * DAY)] = MurgoldDB.sessions[1].days[key(today - 10 * DAY)] }
 one = read("month"); same(one.open, 240000); same(one.count, 2); same(next(one.earned) and one.earned.loot, 0); same(#one.points, 6)
 -- Without a known amount, or with a character that the game hides
-MurgoldDB.sessions = { session(ME, today - 3 * DAY, 0, 7, 0) }; MurgoldDB.sessions[1].from, MurgoldDB.sessions[1].to = nil, nil; one = read("all"); same(one.open, 1000000); same(one.earned.loot, 7)
-MurgoldDB.sessions = { session(ME, today - 3 * DAY, 500000, 0, 0) }; ns.Purse.current().guid = nil; same(read("all", true).close, 500000, "not counted twice"); same(read("all").close, 1000000, "alone, it is known"); ns.Purse.current().guid = ME
+MurgoldDB.sessions = { session(ME, today - 3 * DAY, 0, 7, 0) }; MurgoldDB.sessions[1].from, MurgoldDB.sessions[1].to = nil, nil; one = read("year"); same(one.open, 1000000); same(one.earned.loot, 7)
+MurgoldDB.sessions = { session(ME, today - 3 * DAY, 500000, 0, 0) }; ns.Purse.current().guid = nil; same(read("year", true).close, 500000, "not counted twice"); same(read("year").close, 1000000, "alone, it is known"); ns.Purse.current().guid = ME
 -- By character: one whose gold is not known has what it earned and no more; one that the game hides is nobody
 MurgoldDB.sessions = { session("Player-2", today - 5 * DAY, 0, 7, 2), session("Player-2", today - 3 * DAY, 0, 1, 0), session(nil, today - 2 * DAY, 0, 9, 0), session("Player-3", today - 4 * DAY, 500, 20, 0) }; for i = 1, 2 do MurgoldDB.sessions[i].from, MurgoldDB.sessions[i].to = nil, nil end
-all = read("all", true); local two, three = all.people["Player-2"], all.people["Player-3"]; same(two.earned.loot, 8); same(two.spent.repair, 2); same(two.open, nil); same(two.close, nil); same(two.first, today - 5 * DAY); same(two.ses, MurgoldDB.sessions[2])
+all = read("year", true); local two, three = all.people["Player-2"], all.people["Player-3"]; same(two.earned.loot, 8); same(two.spent.repair, 2); same(two.open, nil); same(two.close, nil); same(two.first, today - 5 * DAY); same(two.ses, MurgoldDB.sessions[2])
 same(three.open, 500); same(three.close, 520); same(all.earned.loot, 28); same(all.close, 1000520); same(all.movers[1], "Player-3"); same(all.movers[2], 520); local count = 0; for _ in pairs(all.people) do count = count + 1 end; same(count, 3)
-same(all.bars[1].by["Player-2"].earned.loot, 7); same(all.bars[2].by["Player-3"].earned.loot, 20); same(all.bars[2].by["Player-2"], nil); same(all.bars[4].by, nil); same(read("all").people, nil, "one character: nothing to split")
+same(all.bars[1].by["Player-2"].earned.loot, 7); same(all.bars[2].by["Player-3"].earned.loot, 20); same(all.bars[2].by["Player-2"], nil); same(all.bars[4].by, nil); same(read("year").people, nil, "one character: nothing to split")
 -- The clock of the computer was ahead, then right again: the first session is still the oldest one, and what each one had never goes below nothing
-MurgoldDB.sessions = { session(ME, today + 30 * DAY, 100, 7, 0) }; all = read("all", true); same(all.people[ME].first, ns.Purse.current().start); same(all.people[ME].ses, ns.Purse.current())
+MurgoldDB.sessions = { session(ME, today + 30 * DAY, 100, 7, 0) }; all = read("year", true); same(all.people[ME].first, ns.Purse.current().start); same(all.people[ME].ses, ns.Purse.current())
 MurgoldDB.sessions = { session("Player-3", today - 50 * DAY, 900, 0, 0), session("Player-2", today - 40 * DAY, 1000, 200, 0, { stop = today - 5 * DAY, days = { [key(today - 10 * DAY)] = { earned = { loot = 200 }, spent = {} } } }), session("Player-3", today - 39 * DAY, 0, 0, 0) }; all = read("month", true); assert(#all.movers > 0)
 for i = 1, #all.movers, 2 do assert(all.movers[i + 1] >= 0); if all.movers[i] == "Player-2" then same(all.movers[i + 1], 1200) end end; same(all.people["Player-2"].close, 1200); same(all.people["Player-3"].open, 0)
 
 -- A session dated after today, from a clock that was ahead
-MurgoldDB.sessions = { session("Player-2", today + 40 * DAY, 100, 7, 0) }; for _, span in ipairs(ns.History.SPANS) do one = ns.History.read(MurgoldDB.sessions[1], span[1]); same(shape(one), "1 day"); same(one.bars[1].up, 7); same(one.close, 107) end
-MurgoldDB.sessions = { session(ME, today - 9 * DAY, 100, 7, 0), session(ME, today + 40 * DAY, 200, 7, 0) }; one = read("all"); assert(#one.points > 4); for i = 1, #one.points, 2 do assert(one.points[i] <= one.length, "inside the graph") end
+MurgoldDB.sessions = { session("Player-2", today + 40 * DAY, 100, 7, 0) }; for _, span in ipairs(ns.History.PERIODS) do one = ns.History.read(MurgoldDB.sessions[1], span[1]); same(shape(one), "1 day"); same(one.bars[1].up, 7); same(one.close, 107) end
+MurgoldDB.sessions = { session(ME, today - 9 * DAY, 100, 7, 0), session(ME, today + 40 * DAY, 200, 7, 0) }; one = read("year"); assert(#one.points > 4); for i = 1, #one.points, 2 do assert(one.points[i] <= one.length, "inside the graph") end
 -- The gold is not known yet: a dash and no line, also when it was large
-MurgoldDB.sessions = {}; ns.Purse.current().from, ns.Purse.current().to = nil, nil; ns.open(); C.press("Toutes ses sessions"); one = read("all"); same(one.open, nil); same(one.close, nil)
+MurgoldDB.sessions = {}; ns.Purse.current().from, ns.Purse.current().to = nil, nil; ns.open(); C.press("Toutes ses sessions"); one = read("year"); same(one.open, nil); same(one.close, nil)
 assert(has("—") and has("Or à la déconnexion") and not has("Or du personnage") and has("Par jour")); ns.State.graph = "gold"; ns.State.set("big", true); assert(has("Réduire")); ns.State.set("big", false); C.escape(); ns.Purse.current().from, ns.Purse.current().to = 1000000, 1000000
 
 -- The order of the list: sessions of another character are saved later than they were played
@@ -95,28 +95,28 @@ local order = {}; for i, of in ipairs(ns.Sessions.list()) do order[i] = of.days[
 
 -- In the window: the character first, its whole history; then all of them, and a shorter time
 at(today, session("Player-2", today - 400 * DAY, 30000, 0, 0), session(ME, today - 70 * DAY, 200000, 300000, 0), session(ME, today - 3 * DAY, 500000, 100000, 20000))
-ns.open(); C.press("Toutes ses sessions"); local State = ns.State
+ns.open(); C.press("Toutes ses sessions"); local State = ns.State; same(State.span, "month", "as on My gold"); T.period("1 an")
 assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+80g 00s") and has("Non enregistré") and C.line("%+19g 00s par heure") and has("Or à la déconnexion") and C.line("20g 00s au début"), table.concat(C.texts(), "\n"))
-T.period("30 jours"); assert(has("Par jour") and has("%+50g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); T.period("Depuis le début")
-C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); T.period("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); T.period("3 mois"); assert(has("Par semaine")); T.period("Depuis le début"); C.wait(1); C.press("Revenir à la session")
+T.period("30 jours"); assert(has("Par jour") and has("%+50g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); T.period("1 an")
+C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("3 sessions · 2 h 00 de jeu")); T.period("3 mois"); assert(has("Par semaine")); T.period("1 an"); C.wait(1); C.press("Revenir à la session")
 -- The period: one button that ends where the page ends, a click counts on all of it
 local function box(text) return C.box(select(3, C.find(text))) end
 do
-    local word, shut, key_ = box("Période"), box("Depuis le début"), C.box(select(3, C.find("Résultat", 3)))
+    local word, shut, key_ = box("Période"), box("1 an"), C.box(select(3, C.find("Résultat", 3)))
     local left, right = shut[1] - 14, key_[1] + key_[3] + 5; assert(word[1] + word[3] + 14 < left); local middle = word[2] + word[4] / 2 -- the key stands 5 inside its band
     for _, x in ipairs({ left + 2, right - 2 }) do for _, y in ipairs({ middle - 10, middle + 10 }) do C.click(x, y); same(State.menu, true, x .. " " .. y); C.escape(); same(State.menu, false); assert(MurgoldWindow:IsShown()) end end
     C.click(left - 3, middle); C.click(right + 3, middle); same(State.menu, false, "beside it")
     -- The list: all the names, the one that is used at the end; each works, and stays when the list closes another way
-    local function names() local n = 0; for _, one in ipairs(ns.History.SPANS) do if C.find(C.plain(one[2]), 1, select(3, C.find("Période")).parent.parent) then n = n + 1 end end return n end
-    local function open() C.wait(1); C.click(left + 2, middle); same(State.menu, true); same(names(), 8) end
-    same(names(), 1); for _, one in ipairs(ns.History.SPANS) do T.period(one[2]); same(State.span, one[1]); same(names(), 1) end
-    open(); C.click(word[1] + 2, middle); same(State.menu, false, "a click beside the list"); same(State.span, "all")
+    local function names() local n = 0; for _, one in ipairs(ns.History.PERIODS) do if C.find(C.plain(one[2]), 1, select(3, C.find("Période")).parent.parent) then n = n + 1 end end return n end
+    local function open() C.wait(1); C.click(left + 2, middle); same(State.menu, true); same(names(), 7) end
+    same(names(), 1); for _, one in ipairs(ns.History.PERIODS) do T.period(one[2]); same(State.span, one[1]); same(names(), 1) end
+    open(); C.click(word[1] + 2, middle); same(State.menu, false, "a click beside the list"); same(State.span, "year")
     -- Another session, page or tab closes it; so does the way to all characters, where a period is chosen too
     open(); C.press("Mon or"); same(State.menu, false); C.press("Sessions"); same(names(), 1)
     open(); C.press("Tous les personnages"); same(State.all, true); same(State.menu, false); open(); C.wait(30); same(State.menu, true, "it stays while time passes"); C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(State.menu, false)
     open(); State.set("ses", State.ses); same(State.menu, false); same(State.sesTab, "one"); C.press("Toutes ses sessions")
     -- It covers a graph: the second click of a double click on a name does not enlarge it, a later one does
-    T.period("30 jours"); C.wait(1); open(); local b = box("1 an"); local x, y = b[1] + 3, b[2] + 28 + 5; C.click(x, y); C.click(x, y); same(State.span, "all"); same(State.big, false, "a double click"); C.wait(1); C.click(x, y); same(State.big, true, "the graph is under that name"); State.grow(); C.wait(1)
+    T.period("30 jours"); C.wait(1); open(); local b = box("1 an"); local x, y = b[1] + 3, b[2] + 21; C.click(x, y); C.click(x, y); same(State.span, "year"); same(State.big, false, "a double click"); C.wait(1); C.click(x, y); same(State.big, true, "the graph is under that name"); State.grow(); C.wait(1)
     -- Nothing new is made when it opens again
     open(); C.escape(); local made = C.made; for _ = 1, 3 do open(); C.escape() end; same(C.made, made); C.wait(1)
 end
@@ -124,7 +124,7 @@ end
 local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end
 C.move(C.find("Tous les personnages")); assert(tooltip():find("^Tous les personnages | L'or gagné et dépensé par tous tes personnages"), tooltip()); same(lit(), 1); T.period("30 jours")
 C.wait(1); C.press("Tous les personnages"); same(State.all, true); same(lit(), 0); assert(has("3 sessions") and not has("Cette session") and not has("Toutes ses sessions") and has("Or réel de tous tes personnages, ensemble%.") and has("Revenir à la session")); assert(not has("Tous les personnages", nil) or not C.find("Tous les personnages", 2), "only the title of the page")
-C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); T.period("Depuis le début")
+C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); T.period("1 an")
 -- Who has the gold: the richest first, together what is shown as owned now
 local rich, poor = select(2, C.find("Rexxar Mok'Nathal")), select(2, C.find("Jaina")); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
 C.move(C.find("Revenir à la session")); assert(tooltip():find("Montre à nouveau la session choisie", 1, true)); C.move(1, 1)
@@ -145,7 +145,7 @@ same(under(), 1); C.wheel(view, -1); assert(view.offset > 0); C.wait(1); C.press
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
-T.period("30 jours"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); T.period("Depuis le début")
+T.period("30 jours"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); T.period("1 an")
 same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 52g 00s | Dépensé = 2g 00s | Résultat = +50g 00s"); C.press("Tous les personnages"); same(over("Par mois", .999, 60), "déc. 2026 | Rexxar Mok'Nathal = +50g 00s |     Non enregistré = +42g 00s |     Pièces ramassées = +10g 00s |     Réparations = -2g 00s", "who, and why"); C.wait(1); C.press("Revenir à la session")
 -- Large: the one that was clicked, with the button or on the graph
 local function grow(title) local x, y, label = C.find(title); C.click(x + label:GetStringWidth() / 2 + 14, y) end
@@ -159,14 +159,14 @@ C.wait(1); C.press("Réduire"); same(State.big, false); C.wait(1)
 grow("Or du personnage"); assert(large("Or du personnage") and not large("Par semaine") and has("100g 00s")); C.wait(1); C.press("Réduire"); C.wait(1)
 local x, y = C.find("Par semaine"); C.click(x + 100, y + 70); assert(large("Par semaine")); C.wait(1); C.press("Réduire"); C.wait(1); x, y = C.find("Or du personnage"); C.click(x + 100, y + 70); assert(large("Or du personnage")); C.wait(1); C.press("Réduire")
 -- Another character through one of its sessions; its last known gold
-C.press("Autres personnages"); same(State.ses.who, "Jaina"); assert(has("Or à la déconnexion")); C.press("Toutes ses sessions"); assert(has("Or à la déconnexion") and has("1 session · 1 h 00 de jeu") and has("3g 00s", nil)); C.press("Cette session")
+C.press("Autres personnages"); same(State.ses.who, "Jaina"); assert(has("Or à la déconnexion")); C.press("Toutes ses sessions"); assert(has("Or à la déconnexion") and has("0 session · 0 min de jeu") and has("Pas d'or gagné ni dépensé%.") and has("3g 00s", nil), "older than the period"); C.press("Cette session")
 
 -- A session that began the evening before a period: only what came after midnight counts, on its own day
 local before, first = moment(2026, 11, 26, 23), moment(2026, 11, 27, 1)
 at(today, session(ME, today - 60 * DAY, 0, 0, 0), session(ME, before, 100, 0, 0, { stop = first, to = 1000, gold = { 60, 600, 5400, 900 }, days = { [key(before)] = { earned = { loot = 600 }, spent = {} }, [key(first)] = { earned = { loot = 300 }, spent = {} } } }))
 one = read("month"); same(one.earned.loot, 300); same(one.bars[1].up, 300); same(one.open, 700, "owned at midnight"); same(one.count, 2); same(one.seconds, HOUR, "played since midnight"); same(one.points[1], 1800); same(one.points[2], 1000)
 -- The first evening: the line moves when the gold does, not only at the end
-at(today); local live = ns.Purse.current(); C.wait(5 * HOUR); live.gold, live.to = { 1800, 400000, 7200, 900000 }, 1900000; one = read("all"); same(one.open, 1000000); same(table.concat(one.points, " "), "1800 1400000 7200 1900000"); same(one.close, 1900000)
+at(today); local live = ns.Purse.current(); C.wait(5 * HOUR); live.gold, live.to = { 1800, 400000, 7200, 900000 }, 1900000; one = read("year"); same(one.open, 1000000); same(table.concat(one.points, " "), "1800 1400000 7200 1900000"); same(one.close, 1900000)
 
 -- The axes. A wide range starts at 0, a narrow one does not and has marks enough; the line starts at what was owned, not at 0
 local color = ns.Skin.color
@@ -177,7 +177,7 @@ assert(marks():find(" 80g 85g 90g 95g 100g ", 1, true), marks()); local _, top =
 at(today, session(ME, today - 19 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(marks():find(" 0 50g 100g ", 1, true), marks())
 -- The bars: never wide, the last one named; a first evening shows hours
 local function widest() local wide = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color.gain[1] and w.color[2] == color.gain[2] and w.h ~= 9 then wide = math.max(wide, w.w) end end, MurgoldWindow); return wide end; same(widest(), 7); assert(select(2, table.concat(C.texts(), "\n"):gsub("26 déc%.", "")) >= 2, "today ends both graphs")
-at(today, session(ME, today - 1800 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); assert(widest() > 1 and widest() < 5.1, "five years of months do not touch: " .. widest())
+at(today, session(ME, today - 29 * DAY, 100000, 40000, 0)); ns.open(); C.press("Toutes ses sessions"); same(#ns.State.history.bars, 30); local p_ = T.plot("Par jour"); assert(widest() == 7 and widest() < p_[3] / 30, "the most bars there are do not touch: " .. widest())
 at(today); C.wait(7200); ns.open(); C.press("Toutes ses sessions"); assert(has("12:00") and has("13:00") and has("14:00"), table.concat(C.texts(), "\n"))
 
 -- Days of a few silver fill the graph too, with silver on the axis; from 1g on the axis is in gold

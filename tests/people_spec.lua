@@ -72,7 +72,7 @@ same(bar.by["Player-E"].earned.loot, 1); same(bar.by["Player-F"].earned.loot, 5)
 local now = time()
 local function session(who, ago, gold, up) return { rules = 1, guid = "Player-" .. who, who = who, start = now - ago * DAY, stop = now - ago * DAY + HOUR, from = gold - up, to = gold, gold = {}, days = { [tonumber(date("%Y%m%d", now - ago * DAY))] = { earned = { loot = up }, spent = {} } } } end
 MurgoldDB.sessions = {}; for i, who in ipairs({ "Ann", "Ben", "Cid", "Dan", "Eve", "Fay" }) do MurgoldDB.sessions[#MurgoldDB.sessions + 1] = session(who, 200 - i, i * 1000, i * 1000); if i % 2 == 0 then MurgoldDB.sessions[#MurgoldDB.sessions + 1] = session(who, i, i * 2000, i * 1000) end end
-local all, month = ns.History.read(nil, "all"), ns.History.read(nil, "month"); same(told(People.of(all).shown), told(People.of(month).shown)); same(told(People.of(all).rows), told(People.of(month).rows)); assert(sum(all.earned) > sum(month.earned))
+local all, month = ns.History.read(nil, "year"), ns.History.read(nil, "month"); same(told(People.of(all).shown), told(People.of(month).shown)); same(told(People.of(all).rows), told(People.of(month).rows)); assert(sum(all.earned) > sum(month.earned))
 for _, read in ipairs({ all, month }) do
     local open, close, up, down = 0, 0, 0, 0; for _, who in ipairs(People.of(read).shown) do open, close, up, down = open + who.open, close + who.close, up + sum(who.earned), down + sum(who.spent); same(who.open + who.net, who.close, who.name) end
     same(open, read.open); same(close, read.close); same(up, sum(read.earned)); same(down, sum(read.spent))

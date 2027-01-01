@@ -3,7 +3,7 @@ local _, ns = ...
 local Farms, Dungeons, Enemies, Sessions, History, Recorder, Purse, Finder, Sections = ns.Farms, ns.Dungeons, ns.Enemies, ns.Sessions, ns.History, ns.Recorder, ns.Purse, ns.Finder, ns.Sections
 
 -- run, ses, mob, place, zone: the chosen farm, session, enemy (creature id), dungeon (Run.spot) and map { run, map } of a route. live: the farm in progress when the window was last drawn. back: by the name of an order ("sort", "mobSort", "placeSort"), true when its list is back to front. all: the gold of all characters in place of the chosen session. span: over which time. big: the large graph, or "compare" for the page of ComparePage; optTab: the tab of the settings, "cards", "farms" or "log". graph: which one, "gold" or "bars", where a page has two. ask: the question before a delete. find: by page, what the player typed in its search field. folded: by page, the keys of the sections that are closed. whole: the list that is open to its end: the buffs of this dungeon, or "people", the characters without a colour.
-local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", optTab = "cards", all = false, span = "all", big = false, graph = "gold", ask = false, hello = false, find = {}, folded = {} }
+local State = { page = "gold", sort = "date", mobSort = "gold", placeSort = "rate", back = {}, at = 1, tab = "sum", sesTab = "one", optTab = "cards", all = false, span = "month", big = false, graph = "gold", ask = false, hello = false, find = {}, folded = {} }
 ns.State = State
 function State.per() return State.page == "places" and not MurgoldDB.noGraph and 4 or 8 end -- rows of a page without sections: under the dungeons there is a graph
 

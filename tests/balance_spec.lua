@@ -28,7 +28,7 @@ local today = time({ year = 2026, month = 12, day = 26, hour = 12 })
 
 -- Whatever happened, a period adds up: owned at its start, earned, spent, owned now. So do its bars and its line
 local function coins(change) T.gold(change); C.fire("PLAYER_MONEY") end
-local SPANS = { "today", "week", "half", "month", "quarter", "six", "year", "all" }
+local SPANS = { "today", "week", "half", "month", "quarter", "six", "year" }
 -- With all characters, each one has what its own page has; so do the bars and the line, put together again
 local parted = 0
 local function told(list) local parts = {}; for reason, copper in pairs(list) do if copper ~= 0 then parts[#parts + 1] = reason .. " " .. copper end end; table.sort(parts); return table.concat(parts, ", ") end
@@ -91,7 +91,7 @@ do
         end
         at(evening, unpack(list)); ns.Purse.current().from, ns.Purse.current().to = mine, mine
     end
-    years(0); adds("no gap"); same(read("all").earned.gap, nil); same(read("all").spent.gap, nil)
+    years(0); adds("no gap"); same(read("year").earned.gap, nil); same(read("year").spent.gap, nil)
     years(5000); adds("gaps"); local month = read("month"); same(month.earned.gap, 15000, "20 and 10 days ago, and now"); same(month.spent.gap, 10000, "gains and losses apart")
     -- A deleted session: its result is not recorded any more, but nothing else moves
     local before, gone = read("month"), nil; for i, of in ipairs(MurgoldDB.sessions) do if of.guid == ME and of.start > evening - 7 * DAY then gone = gone or i end end
@@ -107,7 +107,7 @@ do
     years(0); local now_ = ns.Purse.current(); coins(1 - GetMoney()); C.wait(5); now_.from, now_.to, now_.days = 1, 1, {}; local close = read("month").close
     coins(400); same(now_.to, 401); same(read("month").close, close, "it waits"); C.wait(5); same(read("month").close, close + 400); same(read("month").earned.other, 400); adds("a change")
     -- Hidden by the game: only the session in progress is its own
-    now_.guid = nil; local alone = ns.History.read(now_, "all"); same(alone.count, 1); same(alone.open + 400, alone.close); adds("hidden"); now_.guid = ME
+    now_.guid = nil; local alone = ns.History.read(now_, "year"); same(alone.count, 1); same(alone.open + 400, alone.close); adds("hidden"); now_.guid = ME
 end
 -- The window asks again at each drawing: read once, until the gold, the period, the minute or the sessions change
 do

@@ -15,7 +15,7 @@ local function open(theme, make)
     C.clock = time({ year = 2026, month = 12, day = 26, hour = 12 }) - C.now
     MurgoldDB = { v = 1, theme = theme }; T.load(true); ns = T.ns(); State, color, now = ns.State, ns.Skin.color, time()
     MurgoldDB.sessions = make(); local me = ns.Purse.current(); me.from, me.to = 900000, 900000
-    SlashCmdList.MURGOLD(""); C.press("Sessions"); C.press("Tous les personnages"); C.wait(1); assert(State.all)
+    SlashCmdList.MURGOLD(""); C.press("Sessions"); C.press("Tous les personnages"); T.period("1 an"); C.wait(1); assert(State.all)
 end
 -- The body of the page: what scrolls
 local function body() local found; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then found = w.child end end); return found end
@@ -50,7 +50,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The one being played has "My gold", another one its own page over the same time; the second click of a double click opens no graph there
     T.period("30 jours"); C.wait(1); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); local b_ = box("Jaina"); C.click(b_[1] + 2, b_[2] + 5); same(State.all, false); same(State.sesTab, "days"); same(State.ses.who, "Jaina"); same(State.ses, MurgoldDB.sessions[2], "its newest session"); same(State.span, "month"); assert(has("Or du personnage"))
     for down = 0, 300, 10 do C.click(b_[1] + 60, b_[2] + down); same(State.big, false, "a graph opened " .. down .. " below") end; same(State.sesTab, "days");
-    C.wait(1); local _, low = C.find("Or du personnage"); C.click(b_[1] + 60, low + 70); same(State.big, true, "a new click opens it"); State.grow(); C.wait(1); C.wait(1); C.press("Tous les personnages"); C.wait(1); T.period("Depuis le début"); C.wait(1)
+    C.wait(1); local _, low = C.find("Or du personnage"); C.click(b_[1] + 60, low + 70); same(State.big, true, "a new click opens it"); State.grow(); C.wait(1); C.wait(1); C.press("Tous les personnages"); C.wait(1); T.period("1 an"); C.wait(1)
     click("Rexxar Mok'Nathal"); same(State.page, "gold"); assert(has("Où il va")); C.wait(1); C.press("Sessions"); assert(State.all, "the way back"); assert(has("Par personnage"))
     -- Large: who has which colour is told there
     State.grow("bars"); assert(has("Réduire")); local wide = 0; for _, name in ipairs({ "Jaina", "Rexxar Mok'Nathal", "Thrall", "Résultat" }) do local found; C.each(function(w) if w.text == name and w.font == 12 and C.box(w)[1] > wide then found = C.box(w)[1] end end); assert(found, name); wide = found end
@@ -79,7 +79,7 @@ open(nil, ten)
 same(names(), "Ida Hal Gus", "with the one being played: four"); same(line("6 autres"), "6 autres | +18g 00s | 228g 00s"); same(#painted("others", 9), 3, "the list, coin, repairs")
 local top = box("D'où vient l'or")[2]; click("6 autres"); same(names(), "Ida Hal Gus Fay Eve Dan Cid Ben Ann"); same(box("D'où vient l'or")[2] - top, 6 * 22); same(line("Ann"), "Ann | +50s | 10g 50s | ›")
 click("6 autres"); same(names(), "Ida Hal Gus Fay Eve Dan Cid Ben Ann", "the second click of a double click"); C.wait(1); click("6 autres"); same(names(), "Ida Hal Gus"); C.wait(1); click("6 autres"); C.wait(1)
-T.period("30 jours"); assert(names():find("Ann"), "still open over another time"); T.period("Depuis le début"); C.wait(1); click("Ann"); same(State.ses.who, "Ann"); same(State.sesTab, "days"); assert(has("Or du personnage"))
+T.period("30 jours"); assert(names():find("Ann"), "still open over another time"); T.period("1 an"); C.wait(1); click("Ann"); same(State.ses.who, "Ann"); same(State.sesTab, "days"); assert(has("Or du personnage"))
 -- A dungeon opens its own list with the same word: the characters are closed then, no more
 C.wait(1); C.press("Tous les personnages"); C.wait(1); assert(names():find("Ann")); State.whole = "dungeon|alone|X"; ns.Window.draw(); same(names(), "Ida Hal Gus")
 -- The mouse button goes down on a character whose last session is deleted meanwhile: no error

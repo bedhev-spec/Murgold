@@ -150,7 +150,7 @@ local function period(name)
     local gold = ns.State.page == "gold"
     local frame = select(3, C.find(ns.L(gold and "Best farms" or "Period"))).parent
     if not gold then frame = frame.parent end -- the list covers the whole side
-    for _, one in ipairs(ns.History.SPANS) do
+    for _, one in ipairs(ns.History.PERIODS) do
         local x, y = C.find(one[2], 1, frame)
         if x then C.click(x, y) break end
     end

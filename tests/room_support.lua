@@ -177,6 +177,7 @@ local function begin(language, theme)
     GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
     MurgoldDB = { v = 1, theme = theme }
     T.load(true); ns = T.ns(); L = ns.L
+    ns.State.span = "year" -- the longest one: it has every session
 end
 -- Every page and small panel, in one language and one look.
 local function tour(language, theme)
@@ -223,7 +224,7 @@ local function tour(language, theme)
     MurgoldDB.prices = nil; C.press("OK"); C.escape()
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
-    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do T.period(span[2]); see("days " .. span[1]) end; ns.State.drop(true); see("days, periods"); ns.State.drop(false); C.wait(1)
+    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("days " .. span[1]) end; ns.State.drop(true); see("days, periods"); ns.State.drop(false); C.wait(1)
     press("My gold"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("gold " .. span[1]) end; ns.State.drop(true); see("gold, periods"); ns.State.drop(false); C.wait(1)
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
     do -- a best dungeon with too few farms, alone and in a group
