@@ -41,8 +41,15 @@ end
 Sessions.deleted = 0 -- how many, for what is kept from them
 function Sessions.delete(of)
     Sessions.deleted = Sessions.deleted + 1
-    for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
-    if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
+    for index, done in ipairs(MurgoldDB.sessions) do if done == of then table.remove(MurgoldDB.sessions, index) break end end
+    local who, now = of.guid, Purse.current()
+    if not who or of == now then return end
+    if MurgoldDB.open[who] == of then MurgoldDB.open[who] = nil end
+    -- The last line of another character: nothing else shows its quiet ones, and its gold would stay in the total for ever.
+    if now and now.guid == who or MurgoldDB.open[who] and not MurgoldDB.open[who].quiet then return end
+    for _, one in ipairs(MurgoldDB.sessions) do if one.guid == who and not one.quiet then return end end
+    for i = #MurgoldDB.sessions, 1, -1 do if MurgoldDB.sessions[i].guid == who then table.remove(MurgoldDB.sessions, i) end end
+    MurgoldDB.open[who] = nil
 end
 
 local function span(run, of, total)

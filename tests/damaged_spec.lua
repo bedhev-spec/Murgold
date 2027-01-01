@@ -55,7 +55,7 @@ for _, bad in ipairs({ "gone", "x" }) do
     fresh(); local one, two = T.farm(1, "Durotar", "world", 9, 3600), T.farm(2, "Tanaris", "world", 5, 3600); if bad == "gone" then bad = nil end; one.start, one.stop = bad, bad
     MurgoldDB.runs = { one, two }; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 } }; MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 }; C.fire("PLAYER_LOGOUT"); C.reported = {}
     T.load(true); ns = T.ns(); C.wait(3); for _, page in ipairs({ "all", "world", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
-    same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(#MurgoldDB.sessions, 1, "kept")
+    same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(MurgoldDB.sessions[1].to, 9, "kept"); same(#MurgoldDB.sessions, 2); same(MurgoldDB.sessions[2].quiet, true, "what the login before saw")
 end
 -- A kill without its id or its time, or no kill at all, in a finished farm and in one in progress: the kills stay, and every page opens
 for _, bad in ipairs({ { t = 500, name = "Chef" }, { t = 500, id = {}, name = "Chef" }, { id = 448, name = "Chef" }, { t = "x", id = 448, name = "Chef" }, 7, "list" }) do

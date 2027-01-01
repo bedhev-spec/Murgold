@@ -54,6 +54,7 @@ events:SetScript("OnEvent", ns.guard(function(_, _, name)
     -- The client refuses a save with more than 262143 different values, and starts an empty one. The line of a long session has hundreds,
     -- so that of a finished one becomes a single text: read by Purse.line. An older version finds an empty line and leaves the text alone.
     for _, one in ipairs(MurgoldDB.sessions) do
+        if type(one.days) == "table" and next(one.days) then one.quiet = nil end -- 1.3.0 went on with a quiet one
         if #one.gold > 0 then
             local ok, text = pcall(table.concat, one.gold, ",")
             one.gold, one.line = {}, ok and text or nil

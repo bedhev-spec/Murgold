@@ -323,6 +323,15 @@ do
     -- Chosen on the page of all characters, a quiet one has its line beside those of the others, until another one is chosen
     owned["Player-6"] = 400; play("Player-6", 600, 50); play(ME, 600); same(lines(), 1, "the one with gold"); local one = ns.History.read(nil, "month").people[BANK].ses; same(one.quiet, true)
     ns.State.ses = one; local list = ns.State.sessions(); same(#list, 2); assert(list[1] == one or list[2] == one); for _, of in ipairs(list) do if of ~= one then ns.State.ses = of end end; same(#ns.State.sessions(), 1); ns.State.ses = nil
+    -- A character goes with its last line: its quiet ones go too. While it has another line they stay, and those of the character being played always do
+    for _, last in ipairs({ "quiet", "gold" }) do
+        MurgoldDB = nil; me, owned[ME], owned[BANK] = ME, 100000, 700; T.load(true); C.wait(6); play(BANK, 600, 100); play(ME, 600, 5); owned[BANK] = 900; play(BANK, 600); play(ME, 600, 5); play(BANK, 600, last == "gold" and 30 or nil); play(ME, 600, 5); local own = 0; for _, of in ipairs(MurgoldDB.sessions) do own = own + (of.guid == ME and 1 or 0) end
+        same(quiet(), 1); same(all(), owned[ME] + owned[BANK]); ns.Sessions.delete(MurgoldDB.sessions[2]); if last == "gold" then same(quiet(), 1, "another line is left"); same(all(), owned[ME] + owned[BANK]); ns.Sessions.delete(MurgoldDB.open[BANK]) end
+        same(quiet(), 0); same(MurgoldDB.open[BANK], nil); same(ns.Sessions.several(), false); same(all(), owned[ME], last); same(#MurgoldDB.sessions, own, "his own stay"); local before = #MurgoldDB.sessions; ns.Sessions.delete(MurgoldDB.sessions[#MurgoldDB.sessions]); same(#MurgoldDB.sessions, before - 1)
+    end
+    -- 1.3.0 takes a quiet one back after a /reload, gives it gold, and does not know the key: it has its line again
+    MurgoldDB.sessions = { { rules = 1, guid = BANK, who = BANK, start = time() - 900, stop = time() - 300, from = 1, to = 91, gold = {}, quiet = true, days = { [20261230] = { earned = { loot = 90 }, spent = {} } } }, { rules = 1, guid = BANK, who = BANK, start = time() - 200, stop = time() - 100, from = 91, to = 91, gold = {}, quiet = true, days = {} } }
+    play(ME, 10); same(MurgoldDB.sessions[1].quiet, nil); same(MurgoldDB.sessions[2].quiet, true)
     -- Gold that came while the addon was off is counted on the day it was first seen, and not again on each day without gold after it. Also after the very first visit
     for _, first in ipairs({ true, false }) do
         C.now = C.now + (15 - date("*t", time()).hour) % 24 * 3600 -- not over midnight
