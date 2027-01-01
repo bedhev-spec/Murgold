@@ -17,6 +17,12 @@ for _ = 1, 500 do part() end
 same(calls, 500, "tried each time"); same(#C.reported, 1); assert(C.reported[1]:find("one part")); same((ns.try(error, "again")), false); same(#C.reported, 2)
 bad = false; part(); same(calls, 501); same(#C.reported, 2)
 
+-- The report is about the function that failed, as without a guard
+fresh(); local strict, about = CallErrorHandler, nil
+CallErrorHandler = function(why) about = debug.getinfo(GetCallstackHeight() - C.height + 1, "f").func; strict(why) end
+local function fails() local none; return none.field + 1 end
+ns.guard(fails)(); CallErrorHandler = strict; assert(about == fails); same(C.height, nil); same(#C.reported, 1)
+
 -- A hidden value goes around xpcall, that may refuse it. A call within a call keeps its own values. Nothing to call is an error where it is given
 fresh(); local real, words, again = xpcall, {}, nil
 xpcall = function(fn, tell, ...) assert(select("#", ...) == 0, "a value for xpcall"); return real(fn, tell) end

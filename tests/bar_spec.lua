@@ -8,6 +8,7 @@ C_Texture = { GetAtlasInfo = function() return {} end }
 C_AddOns = { IsAddOnLoaded = function() return false end }
 function issecretvalue(v) return hidden[v] == true end
 function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
+function geterrorhandler() return CallErrorHandler end; function GetCallstackHeight() return 1 end; function SetErrorCallstackHeight() end
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
 for name in ("SetColorTexture SetSpacing SetHeight SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets SetGradient"):gmatch("%a+") do quiet[name] = function() end end

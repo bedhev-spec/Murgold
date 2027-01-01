@@ -3,11 +3,14 @@
 local _, ns = ...
 local told, count = {}, 0
 
+-- In place of the game's CallErrorHandler, with the same three calls: the report shows the function that failed, not this one.
 local function tell(why)
     local text = ns.Read.plain(why) or "hidden"
     if told[text] or count == 20 then return end
     told[text], count = true, count + 1
-    return CallErrorHandler(why)
+    SetErrorCallstackHeight(GetCallstackHeight() - 1)
+    geterrorhandler()(why)
+    SetErrorCallstackHeight(nil)
 end
 -- Returns false after an error, else true and what fn returns. For values of our own, see guard.
 function ns.try(fn, ...) return xpcall(fn, tell, ...) end
