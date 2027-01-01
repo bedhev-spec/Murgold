@@ -343,10 +343,10 @@ for _, parts in ipairs({ { 3069, -17204, 7890 }, { -6245 }, { 14462, -20707 }, {
     repair = 20707; fire("UPDATE_INVENTORY_DURABILITY"); news(); RepairAllItems(); repair = 0; for _, part in ipairs(parts) do money(part); wait(.1) end; wait(3)
     local got, all = {}, news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+14462 repair-20707", table.concat(parts, " ") .. ": " .. all)
 end
--- Both in one piece, and something bought before or after it: that is no repair
+-- Both in one piece, and something bought before or after it: that is no repair. Also when a logout asks for all reasons at once
 for _, when in ipairs({ -.5, -.3, 1, 2.05 }) do
     repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); wait(5); news(); if when < 0 then money(-150); wait(-when) end
-    RepairAllItems(); repair = 0; money(200); if when > 0 then wait(when); money(-150) end; wait(5); local got = {}; local all = news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", when .. ": " .. all)
+    RepairAllItems(); repair = 0; money(200); if when > 0 then wait(when); money(-150) elseif when > -.5 then fire("PLAYER_LOGOUT") end; wait(5); local got = {}; local all = news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", when .. ": " .. all)
 end
 hide(MERCHANT); wait(5)
 -- Beside a result under 1g with copper, the totals show theirs; the amounts by reason do not
