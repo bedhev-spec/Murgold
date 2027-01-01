@@ -103,7 +103,7 @@ local function load_(login)
     for _, name in ipairs({ -- by area, as in the TOC
         "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices",
         "Offers", "Run", "Path",
-        "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
+        "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links", "Lockout",
         "Sessions", "History", "People", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "PeopleGraph", "Blocks", "MapArt", "PlaceArt", "Periods",
