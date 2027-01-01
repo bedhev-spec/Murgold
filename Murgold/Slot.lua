@@ -48,7 +48,7 @@ function Slot.button(parent, act)
     local glow = b:CreateTexture(nil, "HIGHLIGHT")
     glow:SetAllPoints(b)
     ns.Skin.fill(glow, "record", .18)
-    b:SetScript("OnClick", still(b, act))
+    Controls.click(b, still(b, act))
     return b
 end
 -- In the middle of the screen with what hangs below it, for a while: not saved, unless the player drags it or it stays there.

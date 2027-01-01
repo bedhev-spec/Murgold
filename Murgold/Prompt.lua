@@ -83,7 +83,7 @@ function Prompt.option(panel, width, name, field, off, above, changed)
     text:SetText(name)
     function one.look() check(not MurgoldDB[field] == off, true) end
     one.look()
-    one:SetScript("OnClick", panel.calm(function()
+    Controls.click(one, panel.calm(function()
         MurgoldDB[field] = not MurgoldDB[field] or nil
         one.look()
         if changed then changed() end
