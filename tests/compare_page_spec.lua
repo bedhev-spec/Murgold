@@ -207,7 +207,7 @@ end
 local plain = gear(); for _, one in ipairs(plain) do one.vendor = 9000000 end
 load_({ items = plain }); same(dot(), nil); load_(); assert(dot()); C.press("Réglages"); ns.State.set("optTab", "farms"); T.pressCard(SET); C.press("Tous les farms"); same(dot(), nil); C.press("Réglages"); T.pressCard(SET); C.press("Tous les farms"); assert(dot())
 for _, page in ipairs({ "places", "mobs" }) do ns.State.set("page", page); same(dot(), nil, page) end
-ns.State.set("page", "all"); local items = ns.Compare.items; ns.Compare.items = function() error("broken") end; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; for _ = 1, 3 do ns.Window.draw() end
+C.expects = true; ns.State.set("page", "all"); local items = ns.Compare.items; ns.Compare.items = function() error("broken") end; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; for _ = 1, 3 do ns.Window.draw() end; C.expects = nil
 same(#C.reported, 1); same(dot(), nil); assert(has("Or estimé avec HV")); ns.Compare.items, C.reported = items, {}
 
 print("ok")

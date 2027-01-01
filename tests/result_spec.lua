@@ -58,7 +58,7 @@ outside(1446); local seen = pictures(); assert(#seen >= 4 and seen[1]:find("^144
 outside(1449); assert(pictures()[1]:find("^1449"), "another zone"); world.kind, world.id = "party", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(1); C.press("Non merci"); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman", "the map is gone")
 -- A dungeon without a picture, and an error of the game: the panel is whole
 world.id = 999; farm(5000, 60); same(#pictures(), 0); assert(has("Uldaman") and has("Fermer"))
-local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
+C.expects = true; local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}; C.expects = nil
 
 -- Where the bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; T.load(true); ns = T.ns(); C.wait(5); farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
@@ -137,7 +137,7 @@ farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparat
 fresh(); local chatted, read, asked = DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read, 0
 rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.items[1] = run.items[1] or { link = "item:1" }; C.wait(3)
 DEFAULT_CHAT_FRAME.AddMessage = function() error("chat") end; ns.Prices.read = function(...) asked = asked + 1; return read(...) end
-C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.reported > 0, "the game is told"); C.reported = {}; DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read = chatted, read; C.wait(1); assert(up()); assert(asked > 0, "the prices were read")
+C.expects = true; C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.reported > 0, "the game is told"); C.reported = {}; DEFAULT_CHAT_FRAME.AddMessage, ns.Prices.read = chatted, read; C.wait(1); assert(up()); assert(asked > 0, "the prices were read"); C.expects = nil
 
 -- Nor does an error while reading the repairs
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end

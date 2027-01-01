@@ -171,7 +171,7 @@ C.wait(10 - GetTime() % 10); C.escape(); T.ns().Recorder.start(); T.ns().open();
 -- The mouse button goes down on the row of a farm that is dropped before it goes up
 C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wait(3); T.ns().Recorder.stop(); C.wait(3); T.ns().State.set("run", gone); C.wait(3); assert(T.ns().State.run ~= gone and T.ns().State.run.id)
 -- The first drawing fails: nothing stays over the window
-T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire"))
+C.expects = true; T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire")); C.expects = nil
 
 -- A double click on the cross closes the window and presses nothing below it: not Stop nor the dot of the farm bar, not the dot of the widget, nor a setting of its first look. A click later does
 do

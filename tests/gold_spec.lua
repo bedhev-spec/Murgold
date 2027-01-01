@@ -12,7 +12,7 @@ function CreateFrame()
     frames[#frames + 1] = f
     return f
 end
-CallErrorHandler = error
+function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList = {}
 C_Timer = { NewTicker = function() end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }

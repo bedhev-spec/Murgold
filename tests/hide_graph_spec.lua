@@ -73,5 +73,5 @@ end
 MurgoldDB = { v = 1 }; C.now = 5000; open(); local outline, drawn = ns.Canvas.outline, 0
 ns.Canvas.outline = function(_, x, _, _, high) if x == 0 and high == 23 then error("button") end end; C.reported = {}
 local key = ns.Blocks.key; ns.Blocks.key = function(...) drawn = drawn + 1; return key(...) end
-State.set("place", ns.Run.spot(MurgoldDB.runs[4])); assert(#C.reported > 0 and drawn > 0, "the graph"); ns.Canvas.outline, ns.Blocks.key, C.reported = outline, key, {}
+C.expects = true; State.set("place", ns.Run.spot(MurgoldDB.runs[4])); assert(#C.reported > 0 and drawn > 0, "the graph"); ns.Canvas.outline, ns.Blocks.key, C.reported = outline, key, {}; C.expects = nil
 print("ok")

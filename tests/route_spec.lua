@@ -113,7 +113,7 @@ do
     b.path[1].map, b.zones = 1446, { [1446] = 50 }; ns.Run.changed(b)
     for _, one in ipairs({ { ns.MapArt, "paint" }, { ns.Canvas, "line" }, { ns.Finds, "places" } }) do
         ns.State.farm(a); C.press("Butin"); local real, broken = one[1][one[2]], false; one[1][one[2]] = function(...) real(...); broken = true; error("broken") end
-        pcall(function() ns.State.farm(b); C.press("Butin") end); one[1][one[2]] = real; assert(broken, one[2]); ns.State.farm(a); C.press("Butin")
+        C.expects = true; pcall(function() ns.State.farm(b); C.press("Butin") end); one[1][one[2]] = real; assert(broken, one[2]); ns.State.farm(a); C.press("Butin"); C.expects = nil
         local edge = {}; C.each(function(w) if w.kind == "Line" and w.thick == 5 then edge[#edge + 1] = w.from[4] - w.till[4] end end); assert(#edge == 2 and math.abs(edge[1]) < .01, one[2]); assert(corner(), one[2]); same(lines(), 2)
         for _, tile in ipairs(map().tiles) do assert(not tile.shown or tile.file > 144900, one[2]) end
     end

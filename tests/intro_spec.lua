@@ -80,8 +80,8 @@ local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "B
 same(slot().clamp[2], 390 - 410); panel().scripts.OnDragStart(panel()); slot().moved = { "LEFT", "LEFT", 40, 7 }; panel().scripts.OnDragStop(panel()); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 40 7"); C.press(KEEP); same(slot().clamp[2], mini().w - 410)
 
 -- When it cannot be made or drawn, the widget is there all the same; the game is told once
-login({ v = 1, miniSeen = true }); local tick = ns.Skin.tick; MurgoldDB.miniSeen, ns.Skin.tick = nil, function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); same(slot().clamp[2], mini().w - 410); ns.Skin.tick = tick
-new(); panel().bags.look = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); mini().scripts.OnEnter(mini()); assert(mini().tip:IsShown())
+C.expects = true; login({ v = 1, miniSeen = true }); local tick = ns.Skin.tick; MurgoldDB.miniSeen, ns.Skin.tick = nil, function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); same(slot().clamp[2], mini().w - 410); ns.Skin.tick = tick; C.expects = nil
+C.expects = true; new(); panel().bags.look = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(shown() and not notice()); mini().scripts.OnEnter(mini()); assert(mini().tip:IsShown()); C.expects = nil
 
 
 -- The stars on the widget, while the panel is there: nothing else shines
@@ -116,7 +116,7 @@ new(); C.press(HIDE); ns.open("opts"); C.press(NAME); C.escape(); top(); new(); 
 -- Dragged there: it stays where it was let go, with the panel and after it
 new(); panel().scripts.OnDragStart(panel()); slot().moved = { "LEFT", "LEFT", 60, 9 }; panel().scripts.OnDragStop(panel()); C.wait(1); same(C.box(mini())[1], 60); C.press(KEEP); same(C.box(mini())[1], 60); same(table.concat(MurgoldDB.bar, " "), "LEFT LEFT 60 9"); login(); same(C.box(mini())[1], 60)
 -- When the panel fails, the widget is at its place
-new(); middle(); panel().bags.look = function() error("gone") end; C.wait(1); top(); same(#C.reported, 1); combat = true; C.wait(1); assert(shown(), "without the panel a fight changes nothing"); combat = false
+C.expects = true; new(); middle(); panel().bags.look = function() error("gone") end; C.wait(1); top(); same(#C.reported, 1); combat = true; C.wait(1); assert(shown(), "without the panel a fight changes nothing"); combat = false; C.expects = nil
 -- One time: after any answer neither the panel nor its light comes back, whatever happens next
 local function reload() C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(1); C.wait(1) end
 local function screen() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(1); C.wait(3) end
@@ -136,7 +136,7 @@ for _, text in ipairs({ KEEP, HIDE }) do new(); local shine, target = light(), p
 -- Not answered: a loading screen or a /reload shows it again, once, with its light
 new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == SPARK then lights = lights + 1 end end); same(lights, 9, "three stars of three arms")
 -- Without them the panel is there all the same, and the game is told once
-login({ v = 1, miniSeen = true }); ns.Shine.new = function() error("gone") end; MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); same(light(), nil); C.press(KEEP); assert(shown() and not notice())
+C.expects = true; login({ v = 1, miniSeen = true }); ns.Shine.new = function() error("gone") end; MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); same(light(), nil); C.press(KEEP); assert(shown() and not notice()); C.expects = nil
 
 -- The row of a setting shows what is saved and saves what it shows, also when the field turns the setting off
 do
