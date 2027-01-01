@@ -320,8 +320,12 @@ do
     owned["Player-9"] = 7000300; play("Player-9", 30); play(ME, 600); same(all(), total + 300, "more, sent with the addon off"); owned["Player-9"] = 0; play("Player-9", 90); play(ME, 600); same(all(), total - 7000000, "a 0 for longer than a minute")
     -- Nothing but quiet ones of the others: the switch has one line to show
     MurgoldDB = nil; me, owned[BANK] = ME, 300; T.load(true); C.wait(6); for i = 1, 3 do play(BANK, 600); play(ME, 600); same(quiet(), i == 1 and 0 or 1); same(lines(), 1); assert(ns.Sessions.several()) end
+    -- Chosen on the page of all characters, a quiet one has its line beside those of the others, until another one is chosen
+    owned["Player-6"] = 400; play("Player-6", 600, 50); play(ME, 600); same(lines(), 1, "the one with gold"); local one = ns.History.read(nil, "month").people[BANK].ses; same(one.quiet, true)
+    ns.State.ses = one; local list = ns.State.sessions(); same(#list, 2); assert(list[1] == one or list[2] == one); for _, of in ipairs(list) do if of ~= one then ns.State.ses = of end end; same(#ns.State.sessions(), 1); ns.State.ses = nil
     -- Gold that came while the addon was off is counted on the day it was first seen, and not again on each day without gold after it. Also after the very first visit
     for _, first in ipairs({ true, false }) do
+        C.now = C.now + (15 - date("*t", time()).hour) % 24 * 3600 -- not over midnight
         owned[ME] = 1000000; MurgoldDB = nil; me = ME; T.load(true); ns = T.ns(); C.wait(6); if not first then owned[ME] = 1010000; C.fire("PLAYER_MONEY") end; C.wait(600); local start = owned[ME]; owned[ME] = start + 500000
         for day = 1, 9 do
             C.now = C.now + DAY; play(ME, 900); local today, week = ns.History.read(ns.Purse.current(), "today"), ns.History.read(ns.Purse.current(), "week")
