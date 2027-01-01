@@ -167,9 +167,24 @@ local function small(where, copper)
     -- What it tells under the mouse, also below the narrowest bar
     for _, off in ipairs({ false, true }) do
         MurgoldDB.miniArmor, MurgoldDB.miniBags = not off or nil, not off or nil; ns.MiniBar.refresh()
-        assert(bar.armor:IsShown() ~= off); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown()); look(where .. " told" .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
+        assert(bar.armor:IsShown() ~= off)
+        for _, count in ipairs({ 0, 1, 5 }) do -- the dungeons left this hour
+            T.entered(count, 60); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown() and (C.find(count == 5 and L("in ~%1 min", 60) or L("Dungeons left this hour"), 1, bar.tip) ~= nil) == (count > 0)); look(where .. " told " .. count .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
+        end
+        T.entered(0)
     end
     world.gear, world.free = nil, nil
+end
+
+-- The dungeons left this hour, beside the title of their page: free of the search field.
+local function limits(where)
+    for _, count in ipairs({ 1, 4, 5 }) do
+        T.entered(count, 60); ns.Window.draw(); look(where .. ", entered " .. count)
+        local words = select(3, C.find(count == 5 and L("next in ~%1 min", 60) or L(count == 4 and "1 left this hour" or "%1 left this hour", 5 - count), 1, MurgoldWindow)); assert(words, where)
+        local field; C.each(function(w) if w.kind == "EditBox" then field = w end end, MurgoldWindow)
+        local over = C.box(words)[1] + C.box(words)[3] + 8 - C.box(field)[1]; if over > 0 then told(where, "under the search", over, words.text) end
+    end
+    T.entered(0); ns.Window.draw()
 end
 
 local function boss(t, id, name) return { t = t, id = id, name = name } end
@@ -273,7 +288,7 @@ local function tour(language, theme)
     for i, one in ipairs({ { enchanter = false }, { enchanter = false, noAH = true }, {} }) do ns.State.set("tab", "sum"); open(farm(17 + i, "Uldaman", "dungeon", 1, 3600, one), "compare"); see("compare, empty " .. i) end; for _ = 1, 4 do table.remove(MurgoldDB.runs) end; ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("dungeon " .. one.key) end
     MurgoldDB.noGraph = true; for _, one in ipairs(ns.State.places()) do ns.State.set("place", one.key); see("no graph " .. one.key) end; MurgoldDB.noGraph = nil; ns.State.changed()
-    local x, y = C.find(L("Dungeon, date, character")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); ns.State.find = {}; press("By date"); see("dungeons, by date"); press("By place"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
+    local x, y = C.find(L("Dungeon, date, character")); C.click(x, y); C.type("zzz"); see("no dungeon found"); C.key("Escape"); ns.State.find = {}; limits(tag .. "dungeons, by place"); press("By date"); see("dungeons, by date"); limits(tag .. "dungeons, by date"); press("By place"); press("Open world"); see("open world"); press("Enemies"); see("enemies"); ns.State.set("mob", 7272); see("enemy"); ns.State.set("mob", 5677); see("enemy, few")
     do -- the same pages without a price addon: at vendor prices
         C.addons.Auctionator = nil; C.wait(1); press("All farms"); press("By date"); see("vendor, all farms"); press("Vendor per hour"); see("vendor, sorted"); press("Vendor gold"); see("vendor, by gold"); press("By place"); see("vendor, by place"); press("By date")
         for _, i in ipairs({ 1, 3, 12 }) do ns.State.farm(MurgoldDB.runs[i]); see("vendor, farm " .. i); ns.State.set("tab", "loot"); see("vendor, loot " .. i) end
@@ -340,6 +355,11 @@ local function tour(language, theme)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop"); C.wait(1); see("short result"); MurgoldResult:Hide()
+    for _, count in ipairs({ 3, 5 }) do -- a farm in a dungeon, with few or none left this hour
+        C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); run.kind = "dungeon"; C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.entered(count, 60); C.press("Stop"); C.wait(1)
+        assert(C.find(count == 5 and L("Next dungeon in ~%1 min", 60) or L("Dungeons left this hour"), 1, MurgoldResult)); see("result, entered " .. count); MurgoldResult:Hide()
+    end
+    T.entered(0)
     world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); C.wait(1); press("No thanks"); world.kind = "none"
     -- In the chat: a farm that goes on after a login, the session, and the end of the farm
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.load(true); ns = T.ns(); C.wait(5); SlashCmdList.MURGOLD("gold"); C.wait(5); SlashCmdList.MURGOLD("rec")

@@ -143,4 +143,20 @@ C.expects = true; C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.report
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end
 SlashCmdList.MURGOLD("rec"); C.wait(2); assert(up() and has(money(40))); C.wait(1); C.press("Fermer")
 
+-- The dungeons left this hour, after a farm in a dungeon: nothing while three are left, a line for two and one, a band in red for none
+local LEFT, NEXT = "Donjons restants cette heure", "Prochain donjon dans .*"
+local function after(count, minutes) world.kind, world.id = "party", 70; fresh(); T.entered(count, minutes); farm(5000, 3600); T.entered(count, minutes); C.wait(1) end
+local function gap(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
+for count = 0, 2 do after(count); assert(up() and not has(LEFT, MurgoldResult) and not has(NEXT, MurgoldResult), count) end
+for left = 2, 1, -1 do
+    after(5 - left); assert(not has(NEXT, MurgoldResult)); local _, y = C.find(LEFT, 1, MurgoldResult); local x, same_, w = C.find(tostring(left), 1, MurgoldResult); same(same_, y, "one line"); local p = C.box(MurgoldResult); assert(math.abs(C.box(w)[1] + C.box(w)[3] - p[1] - p[3] + 24) < .01, "at the right edge")
+end
+local line = gap(LEFT); local high = MurgoldResult:GetHeight()
+after(5); assert(not has(LEFT, MurgoldResult)); local _, _, words = C.find("Prochain donjon dans ~12 min", 1, MurgoldResult); same(table.concat(words.tint, " ", 1, 3), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(math.abs(gap(NEXT) - line) < 12 and MurgoldResult:GetHeight() > high, "the panel grows with it")
+local ground = 0; C.each(function(w) if w.kind == "Texture" and w:IsVisible() and w.h == 28 and w.w == 3 then ground = ground + 1 end end, MurgoldResult); same(ground, 2, "the band of the answer and this one")
+-- While the panel is open: a minute less, then one is left
+C.wait(60); assert(has("Prochain donjon dans ~11 min", MurgoldResult)); C.wait(11 * 60); assert(has(LEFT, MurgoldResult) and has("1", MurgoldResult) and not has(NEXT, MurgoldResult)); C.wait(20 * 60); assert(up() and not has(LEFT, MurgoldResult)); C.press("Fermer")
+-- Not after a farm in the open world
+fresh(); outside(1446); T.entered(5); C.wait(2); ns.Run.changed({}); C.wait(1); assert(up() and not has(NEXT, MurgoldResult)); T.entered(4); ns.Run.changed({}); C.wait(1); assert(not has(LEFT, MurgoldResult)); C.press("Fermer")
+
 print("ok")
