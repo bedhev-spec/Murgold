@@ -43,6 +43,7 @@ function SettingsPanel:HasUnappliedSettings() return unapplied end
 function InCombatLockdown() return combat end
 C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
 function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
+function geterrorhandler() return CallErrorHandler end; function GetCallstackHeight() return 1 end; function SetErrorCallstackHeight() end
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end }
 SlashCmdList, UNKNOWNOBJECT = {}, "Inconnu"
 ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { hex = "|cff1eff00" }, { hex = "|cff0070dd" } }
