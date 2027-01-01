@@ -430,6 +430,7 @@ ns.LocaleFr = {
     ["Commands"] = "Commandes",
     ["Opens the window"] = "Ouvre la fenêtre",
     ["Starts or stops a farm"] = "Commence ou arrête un farm",
+    ["Pauses or resumes a farm"] = "Met en pause ou reprend un farm",
     ["Shows the current session"] = "Affiche la session en cours",
     ["Minimap button"] = "Bouton de la minicarte",
     ["Click"] = "Clic",

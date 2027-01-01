@@ -41,7 +41,7 @@ local SECTIONS = {
         { name = L("Note my buffs and consumables during a farm"), field = "noBuffs", about = L("A dungeon then says if a buff made you faster.") } },
 }
 local SHORTCUTS = {
-    { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold gold", L("Shows the current session") } },
+    { L("Commands"), { "/murgold", L("Opens the window") }, { "/murgold rec", L("Starts or stops a farm") }, { "/murgold pause", L("Pauses or resumes a farm") }, { "/murgold gold", L("Shows the current session") } },
     { L("Minimap button"), { L("Click"), L("Opens the window") }, { L("Shift+click"), L("Starts or stops a farm") }, { L("Drag"), L("Moves it") } },
 }
 local page, view, version, side, reload, refused, log, open -- open: the tab that was drawn last

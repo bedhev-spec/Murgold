@@ -55,7 +55,7 @@ do
     assert(right > 0 and right <= pane[1] + pane[3] - 10, right .. " of " .. pane[1] + pane[3])
 end
 -- The card at the right says what opens and starts Murgold; nothing about a button that is hidden
-assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
+assert(has("Raccourcis") and has("/murgold") and has("/murgold rec") and has("/murgold pause") and has("Met en pause ou reprend un farm") and has("/murgold gold") and has("Bouton de la minicarte") and has("Maj+clic") and has("Glisser"))
 C.press(MINI); assert(has("Raccourcis") and has("/murgold gold") and not has("Bouton de la minicarte") and not has("Maj+clic") and not has("Glisser")); C.press(MINI); assert(has("Maj+clic"))
 MurgoldMinimapButton.scripts.OnEnter(); same(T.tooltip(), "Murgold | Clic pour ouvrir | Maj+clic pour commencer ou arrêter un farm | Glisser pour déplacer"); MurgoldMinimapButton.scripts.OnLeave()
 -- Two tabs of cards: what shows on the screen, and the farms. All fit, without a bar and nothing to scroll, above the bottom line of the window
