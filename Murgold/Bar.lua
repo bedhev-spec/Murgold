@@ -43,11 +43,15 @@ local function fit()
     bar.swap:SetWidth(bar.reach + SIGN)
 end
 local function over() return Read.plain(bar:IsMouseOver()) ~= false end
-local function size(width)
-    bar:SetScript("OnUpdate", nil)
-    bar.now, bar.goal = width, nil
+local function be(width)
+    bar.now = width
     bar:SetWidth(width)
     Slot.room(width)
+end
+local function size(width)
+    bar:SetScript("OnUpdate", nil)
+    bar.goal = nil
+    be(width)
 end
 -- The same, but not at once. least: what the numbers need, they never run into each other meanwhile.
 local function glide(width, least)
@@ -55,6 +59,7 @@ local function glide(width, least)
     if from == width then return size(width) end
     if bar.goal == width then return end -- on its way
     bar.goal = width
+    be(from)
     bar:SetScript("OnUpdate", ns.guard(function(_, seconds)
         if width < from and over() then -- the mouse came meanwhile: before the next step
             bar.wide = bar.now
@@ -62,10 +67,8 @@ local function glide(width, least)
         end
         passed = passed + seconds
         local part = math.min(passed / GLIDE, 1)
-        bar.now = math.floor(from + (width - from) * part * (2 - part) + .5)
         if part == 1 then return size(width) end
-        bar:SetWidth(bar.now)
-        Slot.room(bar.now)
+        be(math.floor(from + (width - from) * part * (2 - part) + .5))
     end))
 end
 -- As wide as both its lines need, or as a panel below it. Not narrower again in the same farm and view, so that Stop rarely moves, and never under the mouse: a second click on the button of the graph would stop the farm.

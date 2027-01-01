@@ -88,6 +88,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- What is longer has its room at once; a farm that starts has its width at once
     MurgoldDB.barSession = nil; rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); same(now(), least); state("Monastère écarlate", 20, 109, 1, 109, 20); assert(now() > least, "a longer name")
     MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.05); rec(); rec(); MurgoldDB.graph = nil; state("Durotar", 20, 109, 1, 109, 20); C.wait(1); same(look("the next farm, in the middle of it"), least)
+    -- A longer name in the same moment as the graph: its room at once, the rest in time
+    rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); C.frame(.2); same(now(), least); MurgoldDB.graph = true; state("Monastère écarlate", 20, 109, 1, 109, 20); assert(now() > least and now() < MOST, now()); assert(C.wide(bar().place) <= bar().place.w, "the name is cut"); C.frame(.2); same(now(), MOST); MurgoldDB.graph = nil; ns.Bar.refresh(); C.frame(.2)
     -- The farm stops in the middle of it: the result keeps its room at the lower edge
     MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.05); ns.Recorder.stop(); ns.Bar.refresh(); MurgoldDB.graph = nil; local slot = MurgoldResult.points.TOPLEFT.rel; local low = slot.clamp[4]; assert(low < 0, low); for _ = 1, 4 do C.frame(.1) end; same(slot.clamp[4], low); rec(); state("Durotar", 20, 109, 1, 109, 20); MurgoldDB.barSession = true
     -- Nor when the game hides where the mouse is. The next farm begins small, also with the mouse there
