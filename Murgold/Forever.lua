@@ -285,8 +285,7 @@ local function newStone(frame)
 end
 function Forever.box(c, x, y, width, height)
     c:take("stone", newStone, x, y):SetSize(width, height)
-    c:rect(x, y, width, height, "mid", -6, .3)
-    c:outline(x, y, width, height, "line", -4)
+    c:box(x, y, width, height, "mid", "line", -6, .3)
 end
 
 function Forever.divider(texture)

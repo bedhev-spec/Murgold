@@ -1,7 +1,7 @@
 -- Alone at the entrance of a dungeon with no farm in progress: starts one, or asks if one should start when the player turned that off (MurgoldDB.noAutoStart).
 -- The question can be turned off too: MurgoldDB.quiet.
 local _, ns = ...
-local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
+local Read, Recorder, Prompt, Controls, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.L
 local plain = Read.plain
 local Entry = {}
 ns.Entry = Entry
@@ -35,7 +35,7 @@ local function ask(place, instance)
         panel:Hide() -- an error in its first drawing must not leave it half empty
         panel:SetFrameStrata("MEDIUM")
         Controls.movable(panel, "ask", MurgoldDB.bar or { "TOP", "TOP", 0, -14 }) -- until it is moved, where the farm bar will be
-        Controls.tip(panel.no, function(tip) tip:SetText(L("To stop seeing this question:\nMurgold > Settings > Farms."), unpack(Skin.color.tip)) end)
+        Controls.hint(panel.no, L("To stop seeing this question:\nMurgold > Settings > Farms."))
     elseif MurgoldDB.bar and not MurgoldDB.ask and not panel:IsShown() then -- never moved: the farm bar may have been, since
         local at = MurgoldDB.bar
         panel:ClearAllPoints()

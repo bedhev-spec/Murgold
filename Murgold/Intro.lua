@@ -43,8 +43,8 @@ local function build(bar, changed)
     panel.bags = Prompt.option(panel, WIDTH, L("Show the free bag slots on it"), "miniBags", false, panel.armor, chosen)
 
     Prompt.tick(panel.yes)
-    Controls.tip(panel.yes, function(tip) tip:SetText(L("You can hide it later in Murgold > Settings."), unpack(Skin.color.tip)) end)
-    Controls.tip(panel.no, function(tip) tip:SetText(L("You can show it again in Murgold > Settings."), unpack(Skin.color.tip)) end)
+    Controls.hint(panel.yes, L("You can hide it later in Murgold > Settings."))
+    Controls.hint(panel.no, L("You can show it again in Murgold > Settings."))
 end
 
 -- Under the widget, or above it when there is no room.

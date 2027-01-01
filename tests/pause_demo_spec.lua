@@ -26,7 +26,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     same(#C.reported, 0, tostring(C.reported[1]))
     -- The red light, then the pause for one second, and again
     local states = {}
-    for _ = 1, 70 do C.wait(.1); C.frame(); local now = has("En pause"); if now ~= (states[#states] or {})[1] then states[#states + 1] = { now, 0 } end; states[#states][2] = states[#states][2] + 1; same(picture().glow:IsShown(), not now, "the red light"); same(picture().halt:IsShown(), now, "the two bars"); if not now then assert(picture().glow.anim:IsPlaying(), "it glows") end end
+    for _ = 1, 70 do C.wait(.1); C.frame(); local now = has("En pause"); if now ~= (states[#states] or {})[1] then states[#states + 1] = { now, 0 } end; states[#states][2] = states[#states][2] + 1; same(picture().light.mark:IsShown(), not now, "the red light"); same(picture().light.halt:IsShown(), now, "the two bars"); if not now then assert(picture().light.mark.anim:IsPlaying(), "it glows") end end
     assert(#states >= 4, "a loop"); for i = 2, #states - 1 do local long = states[i][1] and 10 or 24; assert(math.abs(states[i][2] - long) <= 1, states[i][2]) end
 
     -- A picture: nothing in it is a button or takes the mouse, and a click anywhere on it changes nothing

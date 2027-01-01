@@ -33,7 +33,6 @@ local function hourly(c, x, y, run, seconds, kind, right)
     local room = (p.right - p.left) / count
     local bar, word = math.min(26, room * .7), Plot.width("Farm " .. count, size.font) + 6 <= room
     local step = math.ceil((Plot.width(count, size.font) + 6) / room) -- between two numbers, from the right
-    p.thick = bar + 2
     for i, one in ipairs(list) do
         local middle, rate = p.x(i - .5), one.rate or 0
         local high = p.y(math.min(rate, top))
@@ -47,15 +46,13 @@ local function hourly(c, x, y, run, seconds, kind, right)
         c:text(select(2, Blocks.average()), (p.left + p.right) / 2, p.y(7500), 12, "muted", "CENTER") -- between the lines of 50s and 1g
     end
     local perHour = Farms.perHour() -- in words, as the bars were drawn
-    Plot.hover(p, function(t, add)
-        local index = math.min(count, math.floor(t) + 1)
+    Plot.pick(p, count, bar, function(index, add)
         local one = list[index]
         add("Farm " .. index, Text.place(one.place))
         add(perHour, (Blocks.average(one.rate)))
         add(L("Time"), Text.duration(one.seconds))
         if kind == "ah" then add(L("AH"), money(one.ah)) end
         add(L("Vendor"), money(one.vendor))
-        return index - .5
     end)
 end
 

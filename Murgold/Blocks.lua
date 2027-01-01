@@ -50,6 +50,13 @@ function Blocks.figures(c, y, columns)
     return y + 52 + lines * 18
 end
 
+-- A gray line of text under the amounts, from y. tip: its tooltip, or nil. Returns the y below.
+function Blocks.note(c, y, text, tip)
+    c:text(text, 0, y + 9, 13, "muted")
+    if tip then c:area(0, y, WIDTH, 18, nil, tip) end
+    return y + 18
+end
+
 -- What the farm cost in repairs, on one line. left: the gold without them.
 function Blocks.repairs(c, y, run, left)
     Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
@@ -64,8 +71,7 @@ function Blocks.choices(c, x, middle, list, large)
         all = all + widths[index] + 1
     end
     local y = middle - math.ceil(high / 2)
-    c:rect(x, y, all, high, "well", -1)
-    c:outline(x, y, all, high, "frame", 1)
+    c:box(x, y, all, high, "well", "frame", -1)
     for index, one in ipairs(list) do
         local on, width = one[2], widths[index]
         if on then c:rect(x + 1, y + 1, width, high - 2, "rich", 0) end
@@ -77,6 +83,7 @@ function Blocks.choices(c, x, middle, list, large)
     return all
 end
 
+Blocks.LINE = 20 -- what a line of a list takes, with the air below it
 Blocks.TITLE = 40 -- what a title takes: the air above its band, the band, and down to what is under it
 
 -- A title in a band that sets its part apart from the one above. Returns it and the middle of the band.
@@ -127,7 +134,7 @@ end
 function Blocks.line(c, y, name, more, amount, share, click, tint)
     Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, share, nil, tint)
     if click then c:area(0, y, WIDTH, 18, click) end
-    return y + 20
+    return y + Blocks.LINE
 end
 
 -- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.

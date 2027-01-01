@@ -12,6 +12,7 @@ local SHARED = { -- what stands for something in the graphs and on the map
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
+Skin.MIDDLE = 686 -- width of the list: the pages over it, the large graph, the graph under it and the cards of the settings follow
 Skin.SIDE = 418 -- width of the right side of the window: its texts, the graphs, the picture of a place and the settings follow
 
 -- "ffd100", or with how solid it is: "ffd10080".
@@ -82,6 +83,15 @@ local function label(font, parent, size, name)
     return text
 end
 function Skin.label(...) return label("GameFontNormal", ...) end
+-- One that goes on over several lines, from the left. width: where a line ends. spacing: more room between the lines, or nil.
+function Skin.words(parent, size, name, width, spacing)
+    local text = Skin.label(parent, size, name)
+    text:SetWidth(width)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(true)
+    if spacing then text:SetSpacing(spacing) end
+    return text
+end
 -- An amount or a time alone: the font the game keeps for numbers.
 function Skin.number(...) return label(NUMBER, ...) end
 
@@ -98,6 +108,14 @@ function Skin.glyph(texture, name, tint, upsideDown)
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
     texture:SetTexCoord(x, x + .25, upsideDown and y + .25 or y, upsideDown and y or y + .25)
     texture:SetVertexColor(unpack(color[tint]))
+end
+
+-- One of them as a new picture of this size. The caller places it.
+function Skin.icon(frame, name, size, tint)
+    local icon = frame:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    Skin.glyph(icon, name, tint)
+    return icon
 end
 
 -- A ring, 16 px, with a dot in the middle of the frame. Returns the ring.
@@ -161,6 +179,19 @@ function Skin.halt(parent)
         stroke:SetPoint("CENTER", x, 0)
     end
     return halt
+end
+
+-- The light of a farm in progress: the mark and its halt at one place, given as for SetPoint. light.show(on, paused) shows the right one, or none.
+function Skin.light(parent, ...)
+    local light = { mark = Skin.mark(parent), halt = Skin.halt(parent) }
+    light.mark:SetPoint(...)
+    light.halt:SetPoint(...)
+    function light.show(on, paused)
+        light.mark:SetShown(on and not paused)
+        light.halt:SetShown(on and paused)
+        light.mark.play()
+    end
+    return light
 end
 
 -- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.

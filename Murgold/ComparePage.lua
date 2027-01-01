@@ -66,8 +66,7 @@ local function cards(c, y, list)
     for n, one in ipairs(list) do
         local g, top = one.guess, y + (n - 1) * (CARD + BETWEEN)
         local row = { g = g, top = top, texts = sides(g, g.mean and range(g.all)) }
-        c:rect(0, top, WIDTH, CARD, "well", -2, .6)
-        c:outline(0, top, WIDTH, CARD, "line", -1)
+        c:box(0, top, WIDTH, CARD, "well", "line", -2, .6)
         Blocks.picture(c, one.item, IN, top + 6, 27)
         local name, count = Blocks.words(one)
         Blocks.named(c, name, count, 42, top + 20, 13, WIDTH - 42 - IN)

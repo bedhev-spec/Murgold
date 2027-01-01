@@ -11,13 +11,6 @@ local TIP_START = L("Records your farm until Stop farm:\nloot, coin, enemies, bo
 local start
 local entries = {}
 
-local function tipOf(b, title, text)
-    Controls.tip(b, function(tip)
-        tip:SetText(title)
-        tip:AddLine(text, unpack(Skin.color.tip))
-    end)
-end
-
 function Menu.build(frame)
     Skin.fill(frame:CreateTexture(nil, "BACKGROUND"), "rail"):SetAllPoints(frame)
     local function toggle()
@@ -34,8 +27,8 @@ function Menu.build(frame)
         mark:SetPoint("RIGHT", one[1].text, "LEFT", -7, 0)
         if one[2] == "dot" then Skin.glyph(mark, "dot", "onMain") else Skin.fill(mark, "onMain") end
     end
-    tipOf(start, "Start farm", TIP_START)
-    tipOf(start.stop, "Stop farm", Text.STOP_FARM)
+    Controls.hint(start, "Start farm", TIP_START)
+    Controls.hint(start.stop, "Stop farm", Text.STOP_FARM)
     for index, one in ipairs(MENUS) do
         local b = Controls.plate("plate", frame, WIDTH - 28, 39, function() State.set("page", one[1]) end)
         b:SetPoint("TOPLEFT", 14, -Skin.art.menu - 61 - (index - 1) * 47)

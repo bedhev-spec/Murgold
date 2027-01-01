@@ -73,6 +73,12 @@ function Canvas:outline(x, y, width, height, name, level, alpha)
     self:rect(x + width - 1, y, 1, height, name, level, alpha)
 end
 
+-- A field: a ground at this level and a thin line around it, two levels above. ground, line: their colours. groundAlpha, lineAlpha: how solid each is, or nil.
+function Canvas:box(x, y, width, height, ground, line, level, groundAlpha, lineAlpha)
+    self:rect(x, y, width, height, ground, level, groundAlpha)
+    self:outline(x, y, width, height, line, level + 2, lineAlpha)
+end
+
 local function newGlyph(frame) return frame:CreateTexture(nil, "OVERLAY") end
 function Canvas:glyph(name, x, y, size, tint, upsideDown)
     local icon = self:take("glyph", newGlyph, x, y)

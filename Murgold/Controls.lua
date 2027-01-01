@@ -48,17 +48,33 @@ function Controls.click(b, act)
     end)
 end
 
+-- What changes under the mouse: over() when it comes, rest() when it leaves or the frame hides. A hidden one may not be told that the mouse left.
+function Controls.hover(frame, over, rest)
+    frame:HookScript("OnEnter", over)
+    frame:HookScript("OnLeave", rest)
+    frame:HookScript("OnHide", rest)
+end
+
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
 function Controls.tip(frame, fill)
     local function show()
         GameTooltip:SetOwner(frame, "ANCHOR_BOTTOM")
         if fill(GameTooltip) ~= false then GameTooltip:Show() else GameTooltip:Hide() end
     end
-    frame:HookScript("OnEnter", show)
-    local function hide() if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end
-    frame:HookScript("OnLeave", hide)
-    frame:HookScript("OnHide", hide)
+    Controls.hover(frame, show, function() if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end)
     return show
+end
+
+-- A tooltip that never changes: a title and a text below it, or one sentence, without text.
+function Controls.hint(frame, title, text)
+    Controls.tip(frame, function(tip)
+        if text then
+            tip:SetText(title)
+            tip:AddLine(text, unpack(Skin.color.tip))
+        else
+            tip:SetText(title, unpack(Skin.color.tip))
+        end
+    end)
 end
 
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
@@ -129,11 +145,8 @@ end
 function Controls.square(parent, glyph, tint, click)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(27, 27)
-    local icon = b:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(15, 15)
-    icon:SetPoint("CENTER")
-    b.icon = icon
-    Skin.glyph(icon, glyph, tint)
+    b.icon = Skin.icon(b, glyph, 15, tint)
+    b.icon:SetPoint("CENTER")
     look(b, "square", glyph)
     Controls.click(b, click)
     return b
@@ -177,9 +190,7 @@ function Controls.tab(parent, caption, click)
             b:Select(b.on)
         end
     end
-    b:SetScript("OnEnter", over(true))
-    b:SetScript("OnLeave", over(false))
-    b:SetScript("OnHide", over(false)) -- a hidden one may not be told that the mouse left
+    Controls.hover(b, over(true), over(false))
     Controls.click(b, click)
     b:Select(false)
     return b

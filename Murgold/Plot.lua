@@ -7,9 +7,9 @@ ns.Plot = Plot
 
 -- Room around the plot, and how many marks it wants on the gold axis. left: at least; the amounts of the axis make their own room, so a small graph starts under its title.
 local SMALL = { width = Skin.SIDE - 38, left = 0, right = 0, bottom = 18, marks = 3, font = 11 }
-local BIG = { width = Skin.SIDE + 646, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
+local BIG = { width = Skin.MIDDLE + Skin.SIDE - 40, left = 58, right = 14, bottom = 24, marks = 6, font = 13, height = 490 }
 local BAR = { width = 398, left = 0, right = 8, bottom = 18, marks = 3, font = 11, height = 106, still = true } -- still: a click opens nothing. ground: another colour than "plot". wash: as in Plot.steps, under the line of the gold
-local WIDE = { width = 658, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 174, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
+local WIDE = { width = Skin.MIDDLE - 28, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 174, still = true, times = { 0, .25, .5, .75, 1 } } -- under a list
 local LINE = 2 -- thickness, and the smallest step in time that is drawn
 local NAMED = 104 -- room at the right of a large graph for the last amounts
 
@@ -169,12 +169,10 @@ local function newHover(frame)
             dot:SetShown(one and true or false)
         end
     end
-    f:SetScript("OnEnter", function()
+    ns.Controls.hover(f, function()
         f.mouse = nil
         f:SetScript("OnUpdate", follow)
-    end)
-    f:SetScript("OnLeave", clear)
-    f:SetScript("OnHide", clear)
+    end, clear)
     ns.Controls.click(f, function() if not f.plot.size.still then State.grow(f.plot.id) end end)
     clear()
     return f
@@ -186,6 +184,27 @@ function Plot.hover(p, info)
     local f = p.c:take("hover", newHover, x, p.top)
     f:SetSize(p.size.width, p.foot + 8 - p.top)
     f.plot, f.info, f.x, f.mouse = p, info, x, nil
+end
+
+-- The names under bars, one for each length of 1: the last one and every step-th before it, moved to stay inside the plot, a repeated one only once. name(index) gives one.
+function Plot.names(p, count, step, name)
+    local named
+    for i = count, 1, -step do
+        local text = name(i)
+        local half = Plot.width(text, p.size.font) / 2
+        if text ~= named then p.c:text(text, math.max(p.left + half, math.min(p.right - half, p.x(i - .5))), p.foot, p.size.font, "muted", "CENTER") end
+        named = text
+    end
+end
+
+-- The mouse over the same bars: it takes a whole one. bar: how wide they are. info(index, add) writes the tooltip of one, add as in Plot.hover.
+function Plot.pick(p, count, bar, info)
+    p.thick = bar + 2
+    Plot.hover(p, function(t, add)
+        local index = math.min(count, math.floor(t) + 1)
+        info(index, add)
+        return index - .5
+    end)
 end
 
 -- Large view: names above the plot, each at the right of its own line. A name that reaches the next line goes one row higher; above

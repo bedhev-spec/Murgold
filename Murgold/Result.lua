@@ -35,8 +35,7 @@ end
 
 -- An amount in its frame.
 local function figure(c, x, y, width, name, copper, rim, alpha)
-    c:rect(x, y, width, 62, "well", -3)
-    c:outline(x, y, width, 62, rim, -2, alpha)
+    c:box(x, y, width, 62, "well", rim, -3, nil, alpha)
     c:text(name, x + 12, y + 17, 13, "caption")
     c:number(money(copper), x + 12, y + 41, ns.Skin.art.figure, "text")
 end
