@@ -115,7 +115,7 @@ local function find(frame, caption)
     end
 end
 local function offer() for _, kid in ipairs(bar().kids) do if kid.yes then return kid.shown and plainText(kid.text.text) or nil, kid end end end
-local function click(caption, frame) assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end
+local function click(caption, frame) now = now + .5; assert(find(frame or bar(), caption), "no button " .. caption).scripts.OnClick() end -- a question counts a click half a second after it came
 local function passed() assert(find(bar(), "Pause")); active().offer = nil; tick() end -- out of the dungeon and still recording: an answer given to an older version
 local function go(kind, name, id) world.kind, world.name, world.id = kind, name, id; fire("PLAYER_ENTERING_WORLD", false, false); wait(3) end
 local function loot() fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent") end
@@ -174,7 +174,7 @@ go("none", "Kalimdor", 1); passed(); fire("PLAYER_LOGOUT"); load_(true); wait(3)
 go("none", "Kalimdor", 1); passed(); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
 go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
 -- Continue answers what is on the screen, not what came since
-wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
+wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Continuer"); now = now + .5; active().offer = "Autre question"; seen.scripts.OnClick(); same(offer(), "Autre question"); click("Continuer"); same(offer(), nil)
 -- Two loading screens: the timer of the first says nothing, even when the ghost is not known yet
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); now = now + 1.5; fire("PLAYER_ENTERING_WORLD", false, false); wait(.6); same(offer(), nil, "stale timer"); dead = true; wait(3); same(offer(), nil); dead = false; go("party", "Zul'Farrak", 209)
 -- The character hidden at a real login: the question comes when the farm is found; not after a /reload

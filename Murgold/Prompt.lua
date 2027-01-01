@@ -6,6 +6,7 @@ ns.Prompt = Prompt
 Prompt.WIDTH = 410 -- of the farm bar too
 
 -- yes, no: { caption, click }. edge: its margin; its owner sets its size. sizes: widths of both buttons and their height.
+-- It comes by itself: a click in its first half second was meant for what was there before, and does nothing.
 function Prompt.new(parent, yes, no, edge, sizes)
     local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Skin.panel(panel, "offer")
@@ -16,9 +17,12 @@ function Prompt.new(parent, yes, no, edge, sizes)
     body:SetHeight(1)
     panel.canvas = Canvas.new(body)
     local first, second, high = unpack(sizes or { 108, 108, 32 })
-    panel.yes = Controls.main(panel, first, high, yes[1], yes[2])
+    local since = GetTime()
+    panel:SetScript("OnShow", function() since = GetTime() end)
+    function panel.calm(click) return function() if GetTime() - since >= .5 then click() end end end
+    panel.yes = Controls.main(panel, first, high, yes[1], panel.calm(yes[2]))
     panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -edge, 16)
-    panel.no = Controls.second(panel, second, high, no[1], no[2])
+    panel.no = Controls.second(panel, second, high, no[1], panel.calm(no[2]))
     panel.no:SetPoint("RIGHT", panel.yes, "LEFT", -8, 0)
     return panel
 end
@@ -66,8 +70,8 @@ function Prompt.rule(panel, width, above)
     line:SetPoint("TOPLEFT", above, "BOTTOMLEFT", -Prompt.SIGN, -14)
     return line
 end
--- A box for a setting, as on the page of the settings. on: tells whether it is checked. above: the line, or the option before it.
-function Prompt.option(panel, width, name, above, on, click)
+-- A box for a setting, as on the page of the settings. off: the field turns it off. above: the line, or the option before it. changed: called after a click, or nil.
+function Prompt.option(panel, width, name, field, off, above, changed)
     local one = CreateFrame("Button", nil, panel)
     one:SetSize(width - 2 * Prompt.EDGE, 22)
     one:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, above.look and -6 or -10)
@@ -77,8 +81,13 @@ function Prompt.option(panel, width, name, above, on, click)
     local check, text = Skin.art.check(box), Skin.label(one, 14, "ask")
     text:SetPoint("LEFT", Prompt.SIGN, 0)
     text:SetText(name)
-    one:SetScript("OnClick", click)
-    function one.look() check(on(), true) end
+    function one.look() check(not MurgoldDB[field] == off, true) end
+    one.look()
+    one:SetScript("OnClick", panel.calm(function()
+        MurgoldDB[field] = not MurgoldDB[field] or nil
+        one.look()
+        if changed then changed() end
+    end))
     return one
 end
 Prompt.OPTIONS = 14 + 1 + 10 + 22 + 6 + 22 -- how high a line and two options are

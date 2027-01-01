@@ -58,10 +58,10 @@ assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.
 assert set(re.findall(r'\bMurgoldDB\.(\w+)', source)) == {'miniSeen', 'pauseSeen'}, 'PauseDemo.lua reads or writes other saved data'
 assert re.findall(r'\bMurgoldDB\.\w+ = [^\n]*', source) == ['MurgoldDB.pauseSeen = true '], 'PauseDemo.lua saves something else'
 # Its two check boxes stand on the panel of the text, never on the picture, and change these two settings only.
-options = re.findall(r'(?<!function )(?<!\.)\boption\((.*)\)', source)
+options = re.findall(r'\boption\((.*)\)', source)
 assert [re.findall(r'"(\w+)"', one)[-1] for one in options] == ['noAutoStart', 'autoStop'], 'PauseDemo.lua has other options'
-assert re.findall(r'Prompt\.option\((\w+)', source) == ['words'], 'an option of PauseDemo.lua is not on the panel of the text'
-assert re.findall(r'\bMurgoldDB(?!\.\w)[^\n]*?\]', source) == ['MurgoldDB[field]'] * 3, 'PauseDemo.lua reaches other saved data'
+assert re.findall(r'Prompt\.option\((\w+)', source) == ['words'] * 2, 'an option of PauseDemo.lua is not on the panel of the text'
+assert not re.search(r'\bMurgoldDB(?!\.\w)', source), 'PauseDemo.lua reaches other saved data'
 for word in ('ns.Bar', 'ns.MiniBar', 'ns.Slot', 'ns.Controls', '"Button"', 'SlashCmdList'):
     assert word not in source, f'PauseDemo.lua uses {word}'
 known = [name for name in order if name != 'PauseDemo' and 'PauseDemo' in code[name]]
