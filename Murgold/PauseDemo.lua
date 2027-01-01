@@ -3,7 +3,7 @@
 local _, ns = ...
 local plain, Skin, Prompt, Shine, Recorder, L = ns.Read.plain, ns.Skin, ns.Prompt, ns.Shine, ns.Recorder, ns.L
 
-local WIDTH, HEIGHT, GAP = Prompt.WIDTH, 42, Prompt.GAP -- the size of the real one
+local WIDTH, HEIGHT, GAP = Prompt.WIDTH, 42, Prompt.GAP -- the size of the real one when it shows the most
 local CALM = 5 -- seconds in a row in which nothing speaks against it
 local GLOW, REST = 2.4, 1 -- seconds: the red light, then the pause
 local demo -- made when it comes; false once it is over

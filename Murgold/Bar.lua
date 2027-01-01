@@ -41,16 +41,21 @@ local function fit()
     bar.sign:SetPoint("LEFT", name + 7, 0)
     bar.swap:SetWidth(bar.reach + SIGN)
 end
--- As wide as both its lines need. Not narrower again in the same farm and view, so that Stop rarely moves, and never than a panel below it.
+local function size(width)
+    bar:SetWidth(width)
+    Slot.room(width)
+end
+-- As wide as both its lines need, or as a panel below it. Not narrower again in the same farm and view, so that Stop rarely moves, and never under the mouse: a second click on the button of the graph would stop the farm.
 local function widen(whole, below)
     local first = wide(bar.place) + (bar.swap and SIGN or 0) + GAP + wide(bar.time) + 12 + wide(bar.gold)
-    local second = wide(bar.farms) + (bar.armor and bar.armor:IsShown() and 12 + bar.armor:GetWidth() or 0) + GAP + math.max(wide(bar.rate), wide(bar.halted)) -- a pause moves nothing
+    local second = wide(bar.farms) + (bar.armor and bar.armor:IsShown() and 12 + bar.armor:GetWidth() or 0) + GAP + wide(bar.rate) -- its place is large enough for "Paused"
     bar.least = bar.least or {}
     bar.least[whole] = math.max(bar.least[whole] or LEAST, LEFT + math.max(first, second) + RIGHT)
     local width = below and WIDTH or math.min(bar.least[whole], WIDTH)
-    bar:SetWidth(width)
+    if Read.plain(bar:IsMouseOver()) then width = math.max(width, bar.wide or 0) end
+    size(width)
     bar.place:SetWidth(room(width))
-    Slot.room(width)
+    bar.wide, bar.torn = width, nil
 end
 
 local function build()
@@ -180,7 +185,8 @@ function Bar.refresh()
     if not bar:IsShown() then
         bar:Show() -- with its Stop button, before anything that can fail
         Slot.home() -- it may be in the middle of the screen, see Intro
-        Slot.room(WIDTH)
+        size(WIDTH)
+        bar.wide = nil
         Skin.try(Skin.arrive, bar)
     end
     local paused = run.paused ~= nil
@@ -192,7 +198,8 @@ function Bar.refresh()
         if bar.dot then Controls.retell(bar.dot) end
     end
     if bar.light then bar.light.show(true, paused) end
-    bar:SetWidth(WIDTH) -- until the end: after an error the name of the farm may need all of it
+    if bar.torn then size(WIDTH) end -- the last look ended in an error: the name of the farm may need all of it
+    bar.torn = true
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount

@@ -32,6 +32,7 @@ local function widget(parent)
     function w:SetDrawLayer() end
     function w:GetStringWidth() return 40 end
     function w:GetWidth() return 47 end
+    function w:IsMouseOver() return false end
     function w:GetFont() return "font", 12, "" end
     function w:GetText() return self.text end
     function w:StopMovingOrSizing() if self.moved then self.point, self.moved = self.moved, nil end end

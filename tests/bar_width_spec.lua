@@ -20,7 +20,7 @@ local function login(theme)
     MurgoldDB = { v = 1, theme = theme }; T.load(true); ns = T.ns(); C.wait(1)
     farming = ns.Sessions.farming
     ns.Sessions.farming = function(...) if all then return unpack(all) end return farming(...) end
-    all = nil; rec()
+    all, C.mouse = nil, nil; rec()
 end
 -- The width, after a look at both lines: room in the middle, the buttons right after the amounts, the left edge where it was.
 local left
@@ -31,10 +31,10 @@ local function look(why)
     same(box[1], left or box[1], why); left = box[1]
     same(C.box(b.more)[1], end_ - 99, why); for _, part in ipairs({ b.gold, b.rate }) do local at = C.box(part); assert(math.abs(at[1] + at[3] - end_ + 109) < .01, why) end
     local first = C.box(b.time)[1] - C.box(b.sign)[1] - 16
-    local second = end_ - 109 - math.max(wide(b.rate), wide(b.halted)) - (b.armor:IsShown() and C.box(b.armor)[1] + C.box(b.armor)[3] or C.box(b.farms)[1] + wide(b.farms))
+    local second = end_ - 109 - wide(b.rate) - (b.armor:IsShown() and C.box(b.armor)[1] + C.box(b.armor)[3] or C.box(b.farms)[1] + wide(b.farms))
     local gap = box[3] < MOST and 18 or 12
     assert(first >= gap - .01 and second >= gap - .01, ("%s: %.1f and %.1f between both sides"):format(why, first, second))
-    assert(C.box(b.place)[1] + C.box(b.place)[3] + 23 + 12 <= C.box(b.time)[1] + .01 and b.place:GetStringWidth() <= b.place.w, why .. ": the room of the name")
+    assert(C.box(b.place)[1] + C.box(b.place)[3] + 23 + 12 <= C.box(b.time)[1] + .01 and (box[3] == MOST or C.wide(b.place) <= b.place.w), why .. ": the room of the name")
     assert(C.box(b.swap)[1] + C.box(b.swap)[3] <= C.box(b.more)[1], why .. ": the name takes the clicks of a button")
     same(b.points.TOPLEFT.rel.clamp[2], box[3] - 410, why .. ": the room at the edge of the screen")
     return box[3], math.min(first, second)
@@ -53,12 +53,14 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- The farm has its own width, and both come back after a click. The next farm begins with the least
     MurgoldDB.barSession = nil; ns.Bar.refresh(); same(look("this farm"), least); MurgoldDB.barSession = true; ns.Bar.refresh(); same(look("the session again"), wide)
     rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); same(look("the next farm"), least)
+    -- The second line counts too, with the armor: a short time and much gold per hour
+    rec(); rec(); state("Durotar", 20, 109, 128, 123456789, 400); wide, gap = look("the second line"); assert(wide > least and wide < MOST and gap < 21, wide)
     -- A pause moves nothing
     state("Durotar", 1425, 34567, 128, 3456789, 360000); wide = look("before the pause"); ns.Recorder.flip(); ns.Bar.refresh(); assert(has("En pause")); same(look("a pause"), wide); ns.Recorder.flip(); ns.Bar.refresh()
 
     -- A long name needs more, up to the width of the panels; then it is cut, and the name of the session cannot be clicked over the button
     rec(); rec(); MurgoldDB.barSession = nil; state("Monastère écarlate", 20, 109, 1, 109, 20); wide = look("a dungeon"); assert(wide > least and wide < MOST, wide)
-    state("Monastère écarlate", 1425, 34567, 4, 124456, 5025); wide = look("a dungeon, later"); assert(wide <= MOST); same(C.plain(bar().place.text), "Monastère écarlate"); assert(ns.Skin.theme ~= "forever" or bar().place:GetStringWidth() < bar().place.w, "not cut")
+    state("Monastère écarlate", 1425, 34567, 4, 124456, 5025); wide = look("a dungeon, later"); assert(wide <= MOST); same(C.plain(bar().place.text), "Monastère écarlate"); assert(C.wide(bar().place) <= bar().place.w, "not cut")
     rec(); rec(); state("Les Maleterres de l'Ouest et de l'Est", 1, 1, 1, 1, 1); same(look("cut"), MOST); MurgoldDB.barSession = true; ns.Bar.refresh(); same(look("the session of a long name"), least)
 
     -- As wide as what hangs below it, for as long as it does, and with the same edges
@@ -66,11 +68,16 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local function graph() return select(3, C.find("Or par heure de chaque farm")).parent.parent end
     MurgoldDB.graph = true; ns.Bar.refresh(); below(graph(), "the graph"); MurgoldDB.graph = nil; ns.Bar.refresh(); same(look("closed"), least)
     ns.Recorder.current().offer = "Fini ?"; C.wait(1); C.wait(1); below(select(3, C.find("Continuer")).parent.parent, "a question"); MurgoldDB.graph = true; ns.Bar.refresh(); below(graph(), "both"); C.press("Continuer"); MurgoldDB.graph = nil; ns.Bar.refresh(); same(look("answered"), least)
+    -- Never narrower under the mouse: a second click on the button of the graph opens it again, and does not stop the farm
+    local function press(x, y) C.click(x, y); C.layout() end
+    rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); C.move(1, 1); C.wait(1); same(look("before the graph"), least); local more = C.box(bar().more); local x, y = more[1] + 11, more[2] + 11; press(x, y); assert(MurgoldDB.graph); C.wait(1); same(look("opened"), MOST)
+    more = C.box(bar().more); x = more[1] + 11; press(x, y); assert(not MurgoldDB.graph); same(look("closed under the mouse"), MOST); C.wait(1); same(look("still there"), MOST); press(x, y); assert(MurgoldDB.graph and ns.Recorder.current(), "a second click"); C.wait(1); press(x, y)
+    C.move(1, 1); C.wait(1); same(look("the mouse has left"), least)
     same(ns.Plot.BAR.width, MOST - 12, "the plot fills its panel")
 
     -- An error in the numbers: the name of the farm is on top again, and has all the room
-    ns.Recorder.current().place = "Les Maleterres de l'Ouest et de l'Est"; C.expects = true; ns.Sessions.farming = function() error("broken") end; pcall(C.wait, 11); C.expects = nil
-    assert(has("Les Maleterres.*") and not has("Session")); local b = bar(); same(b.w, MOST); assert(C.box(b.sign)[1] + 16 + 12 <= C.box(b.time)[1] + .01, "over the time")
+    ns.Recorder.current().place = "Les Maleterres de l'Ouest et de l'Est"; C.expects = true; ns.Sessions.farming = function() error("broken") end; pcall(C.wait, 11); pcall(C.wait, 1); C.expects = nil
+    assert(has("Les Maleterres.*") and not has("Session")); local b = bar(); same(b.w, MOST); same(b.points.TOPLEFT.rel.clamp[2], MOST - 410, "Stop stays on the screen"); assert(C.box(b.sign)[1] + 16 + 12 <= C.box(b.time)[1] + .01, "over the time")
     C.press("Stop"); C.wait(1)
 end
 
