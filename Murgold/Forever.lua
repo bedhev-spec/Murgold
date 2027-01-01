@@ -11,7 +11,7 @@ Forever.colors = {
     section = "ffd100", option = "ffffff", swap = "ffffff",
     onMain = "ffd100", picked = "1a0f07", frame = "7a6148", onDanger = "ffd100", onSecond = "ffd100", mark = "ffd100", delete = "e06a52", medal = "e2bd74",
     rail = "0e0a08cc", mid = "120d0a8c", side = "0e0a08", wide = "120d0a", head = "2a221e", headLine = "2a221e", foot = "2a221e", footLine = "5e4d37", columnLine = "5e4d37",
-    line = "5e4d37", rule = "33281d", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", shade = "000000ab",
+    line = "5e4d37", rule = "33281d", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", farms = "5c4214", shade = "000000ab",
 }
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame

@@ -14,7 +14,7 @@ function SessionTip.new(bar)
     Skin.panel(tip, "tip")
     tip:Hide()
     local title, note, rows = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), {}
-    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "band") -- behind the farms
+    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "farms") -- solid: the scene behind the window would wash a tint out
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
     note:SetJustifyH("LEFT")
@@ -22,7 +22,7 @@ function SessionTip.new(bar)
     note:SetText(L("Per hour: quests, coin, vendor and AH sales. Time in town counts. Mail and trades do not."))
 
     local used, y
-    local function row(name, amount, tint)
+    local function row(name, amount, tint, words)
         used = used + 1
         local one = rows[used]
         if not one then
@@ -32,6 +32,7 @@ function SessionTip.new(bar)
         one[1]:SetPoint("TOPLEFT", EDGE, -y)
         one[2]:SetPoint("TOPRIGHT", -EDGE, -y)
         one[1]:SetText(name)
+        one[1]:SetTextColor(unpack(Skin.color[words or "muted"]))
         one[2]:SetText(amount)
         one[2]:SetTextColor(unpack(Skin.color[tint or "text"]))
         one[1]:Show()
@@ -59,8 +60,8 @@ function SessionTip.new(bar)
             band:SetPoint("TOPLEFT", 2, -y)
             band:SetPoint("BOTTOMRIGHT", -2, 2)
             y = y + 8
-            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth))
-            row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]))
+            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "body")
+            row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "body")
             y = y + 4
         end
         for index = used + 1, #rows do

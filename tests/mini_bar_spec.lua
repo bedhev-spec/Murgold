@@ -20,7 +20,7 @@ local function told()
 end
 local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.move(b[1] + b[3] / 2, b[2] + b[4] / 2), mini()); return told() end
 local function band() -- behind the farms in the tooltip: its box, or nothing
-    local color, found = ns.Skin.color.band, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == color[4] then assert(not found); found = C.box(w) end end; return found
+    local color, found = ns.Skin.color.farms, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == 1 then assert(not found); found = C.box(w) end end; return found
 end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
@@ -92,6 +92,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
     same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 2, "down to the foot")
+    -- It is solid, and its words are lighter than the ones above
+    for _, one in ipairs({ { "2 farms, estimation", "body" }, { "Dernier farm", "body" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
     -- The note about the gold per hour is right below that line, over the farms
     local hourly, note = C.box(select(3, C.find("Par heure", 1, mini().tip))), C.box(select(3, C.find("Par heure : quêtes.*", 1, mini().tip))); local under = note[2] - hourly[2] - hourly[4]; assert(under >= 0 and under < 8, under); assert(note[2] + note[4] + 8 <= ground[2], "free of the band"); C.move(1, 1)
     table.remove(MurgoldDB.runs); ns.Run.changed(sold)
