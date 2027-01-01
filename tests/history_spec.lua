@@ -241,7 +241,7 @@ do
     live.days = { [key(today)] = { earned = { loot = 20000 }, spent = { repair = 20056 } } }; ns.Purse.booked = ns.Purse.booked + 1
     ns.open(); ns.Window.draw()
     for _, page in ipairs({ "Toutes ses sessions", "Cette session" }) do
-        C.press(page); assert(C.find("222g 19s 80c", 1, MurgoldWindow) and C.line("222g 19s 80c au début"), page .. ": " .. table.concat(C.texts(), "\n"))
+        C.press(page); assert(C.find("222g 19s 80c", 2, MurgoldWindow) and C.line("222g 19s 80c au début"), page .. ": " .. table.concat(C.texts(), "\n"))
     end
 end
 
