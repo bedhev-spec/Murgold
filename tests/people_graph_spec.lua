@@ -38,6 +38,9 @@ local function rects() local n = 0; C.each(function(w) if w.kind == "Texture" th
 local function over(ground, part, big) C.move(ground[1] + part * ground[3], big and 300 or 170); return T.tooltip() end
 local function texts() return " " .. table.concat(C.texts(canvas.frame), " ") .. " " end
 
+-- A day that ends under 1g with copper: each amount in the tooltip shows its copper, or they contradict the result
+begin("modern", function() return { session("Ann", 1, 2000000, { mail = 1050000 }, { other = 1050016 }), session("Ben", .95, 500000, { loot = 20000 }, { repair = 20040 }) } end)
+do local _, _, ground = draw("bars", false); local tip = over(ground, .1, false); for _, text in ipairs({ "Ann = -16c", "Courrier = +105g 00s 00c", "Autre = -105g 00s 16c", "Ben = -40c", "Pièces ramassées = +2g 00s 00c", "Réparations = -2g 00s 40c", "Résultat = -56c" }) do assert(tip:find(text, 1, true), text .. " in: " .. tip) end end
 for _, theme in ipairs({ "forever", "modern" }) do
     -- Two characters, three days: Ann 30g and 10g on one day, Ben 20g on that day; the day after Ann spends 5g
     begin(theme, function() return {

@@ -59,7 +59,7 @@ end
 
 -- What the farm cost in repairs, on one line. left: the gold without them.
 function Blocks.repairs(c, y, run, left)
-    Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
+    Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair, left), left < 0 and signed(left) or money(left))
 end
 
 -- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height.

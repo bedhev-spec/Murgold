@@ -250,6 +250,20 @@ do
     end
 end
 
+-- The same in the list of the sessions, in its line and in the sum of its section. Not from 1000g on: there is no room
+do
+    for _, one in ipairs({ { 10000000 - 1, 10000000 - 57, "+56c", "999g 99s 99c", "999g 99s 43c" }, { 20000, 20056, "-56c", "2g 00s 00c", "2g 00s 56c" }, { 20000, 20100, "-1s", "2g 00s", "2g 01s" }, { 12345678, 12345622, "+56c", "1234g 56s", "1234g 56s" } }) do
+        at(today); ns.Purse.current().days = { [key(today)] = { earned = { loot = one[1] }, spent = { repair = one[2] } } }; ns.Purse.booked = ns.Purse.booked + 1; ns.open("ses"); ns.Window.draw()
+        local lines, n = {}, 0; C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text and w.text ~= "" then local b = C.box(w); local y = math.floor(b[2] + b[4] / 2 + .5); lines[y] = lines[y] or {}; table.insert(lines[y], { C.plain(w.text), b }) end end, MurgoldWindow)
+        for _, all in pairs(lines) do
+            table.sort(all, function(a, b) return a[2][1] < b[2][1] end)
+            for i = 1, #all - 2 do if all[i][1] == one[4] and all[i + 1][1] == one[5] and all[i + 2][1] == one[3] then
+                n = n + 1; for k = math.max(i, 2), i + 2 do assert(all[k - 1][2][1] + all[k - 1][2][3] + 8 <= all[k][2][1], one[3] .. ": too close, " .. all[k - 1][1] .. " and " .. all[k][1]) end
+            end end
+        end
+        same(n, 2, one[3] .. ": the line and the sum of its section")
+    end
+end
 -- A result under 1g with copper: the amounts it comes from show their copper, so they do not contradict it. A result of 0 is not a gain
 do
     local function plain(text) return (C.plain(text)) end

@@ -77,13 +77,15 @@ end
 
 local SESSIONS = { count = function(count) return P(count, "%1 session", "%1 sessions") end, none = "", lost = L("No session found."),
     columns = { { nil, L("Character") }, { nil, L("Earned"), 430 }, { nil, L("Spent"), 534 }, { nil, L("Result"), 646 } } }
+-- shortcut: no copper from 1000g on, as six digits leave no room for it in a column.
+local function beside(copper, result) return money(copper, copper < 10000000 and result or nil) end
 function SESSIONS.sums(list)
     local came, went = 0, 0
     for _, ses in ipairs(list) do
         local earned, spent = Purse.totals(ses)
         came, went = came + Purse.sum(earned), went + Purse.sum(spent)
     end
-    return { { money(came) }, { money(went) }, { signed(came - went), Blocks.tint(came - went) } }
+    return { { beside(came, came - went) }, { beside(went, came - went) }, { signed(came - went), Blocks.tint(came - went) } }
 end
 function SESSIONS.row(ses, side)
     local earned, spent = Purse.totals(ses)
@@ -93,7 +95,7 @@ function SESSIONS.row(ses, side)
     if side == "mine" then when, name = live and when, live and L("Now") or when end
     return ses == State.ses and not State.all, live, name,
         (when and when .. " · " or "") .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
-        { { money(earned) }, { money(spent) }, { signed(earned - spent), Blocks.tint(earned - spent) } }, function() State.set("ses", ses) end
+        { { beside(earned, earned - spent) }, { beside(spent, earned - spent) }, { signed(earned - spent), Blocks.tint(earned - spent) } }, function() State.set("ses", ses) end
 end
 
 local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",

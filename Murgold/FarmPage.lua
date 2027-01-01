@@ -100,7 +100,8 @@ function FarmPage.figures(c, y, width)
     local perHour, why = Blocks.average(rate)
     if not gold then perHour, why = "—", NO_AH end
     local priced, last = Farms.priced(run), nil
-    local ah, vendor = { L("Estimated gold (AH)"), priced and money(sum.ah) or "—", "text" }, { L("Gold at vendor"), money(sum.vendor), "text" }
+    local function beside(copper) return money(copper, run.repair > 0 and copper - run.repair or nil) end -- what the repairs leave of it stands below
+    local ah, vendor = { L("Estimated gold (AH)"), priced and beside(sum.ah) or "—", "text" }, { L("Gold at vendor"), beside(sum.vendor), "text" }
     local first = kind == "ah" and ah or vendor
     first[4] = { L("%1 per hour"), perHour, why }
     for _, other in ipairs(Farms.others(run)) do if other.start < run.start and Run.counts(other, kind) then last = last or other end end

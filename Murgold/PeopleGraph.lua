@@ -19,27 +19,27 @@ PeopleGraph.square = square
 
 -- Where gold came from and went, the largest first, on no more than most lines.
 local function sources(add, earned, spent, most)
-    local rows = Purse.rows(earned, 1)
+    local rows, net = Purse.rows(earned, 1), Purse.sum(earned) - Purse.sum(spent)
     for _, one in ipairs(Purse.rows(spent, 2)) do rows[#rows + 1] = { name = one.name, copper = -one.copper } end
     table.sort(rows, function(a, b)
         local x, y = math.abs(a.copper), math.abs(b.copper)
         return x > y or x == y and (a.copper > b.copper or a.copper == b.copper and a.name < b.name)
     end)
     local shown, rest = #rows > most and most - 1 or #rows, 0
-    for i, one in ipairs(rows) do if i <= shown then add("    " .. one.name, signed(one.copper)) else rest = rest + one.copper end end
-    if #rows > shown then add("    " .. L("%1 more sources", #rows - shown), signed(rest)) end
+    for i, one in ipairs(rows) do if i <= shown then add("    " .. one.name, signed(one.copper, net)) else rest = rest + one.copper end end
+    if #rows > shown then add("    " .. L("%1 more sources", #rows - shown), signed(rest, net)) end
 end
 
 -- The tooltip of a bar: who earned and spent, and why. owned: their gold at this moment, or nil.
 local function told(add, of, index, owned)
     local bar, shown = of.bars[index], People.of(of).shown
-    local list, played, earned, spent = People.inBar(of, bar), {}, {}, {}
+    local list, played, earned, spent, net = People.inBar(of, bar), {}, {}, {}, bar.up - bar.down
     for i in ipairs(shown) do if list[i] and Purse.sum(list[i].earned) + Purse.sum(list[i].spent) > 0 then played[#played + 1] = i end end
     GameTooltip:AddLine(Graph.barName(of, index))
     if #played == 0 then GameTooltip:AddLine(L("No gold earned or spent."), unpack(Skin.color.muted)) end
     for _, i in ipairs(played) do
         local one = list[i]
-        add(square(shown[i].tint) .. Skin.paint(shown[i].name, "tip"), signed(Purse.sum(one.earned) - Purse.sum(one.spent)))
+        add(square(shown[i].tint) .. Skin.paint(shown[i].name, "tip"), signed(Purse.sum(one.earned) - Purse.sum(one.spent), net))
         if #played <= FEW then sources(add, one.earned, one.spent, 4) end
         for reason, copper in pairs(one.earned) do earned[reason] = (earned[reason] or 0) + copper end
         for reason, copper in pairs(one.spent) do spent[reason] = (spent[reason] or 0) + copper end
@@ -48,7 +48,7 @@ local function told(add, of, index, owned)
         GameTooltip:AddLine(" ")
         sources(add, earned, spent, 6)
     end
-    if #played > 1 then add(L("Result"), signed(bar.up - bar.down)) end
+    if #played > 1 then add(L("Result"), signed(net)) end
     if owned then add(L("Gold"), money(owned)) end
 end
 

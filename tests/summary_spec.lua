@@ -90,6 +90,9 @@ local fourth = place(6, 5, 100); MurgoldDB.runs[6] = fourth; ns.State.farm(fourt
 -- Another character is named. Three farms here: a page without scrolling has no room for the fourth
 MurgoldDB.runs[6] = nil; first.guid, first.who = "Player-2", "Jaina"; ns.Window.draw(); ns.State.farm(second); assert(C.find(when(first) .. " · Jaina"), table.concat(C.texts(MurgoldWindow), "\n"))
 
+-- What they leave is under 1g with copper: the gold and the repairs show theirs too
+open(made({ 60, TROLL, 0, 12050 }, {}, { repair = 3080 })); assert(has("1g 20s 50c") and has("30s 80c") and C.line(", il reste 89s 70c")); open(made({ 60, TROLL, 0, 32050 }, {}, { repair = 30000 })); assert(has("3g 20s 50c") and has("3g 00s 00c") and C.line(", il reste 20s 50c"))
+open(made({ 60, TROLL, 0, 32050 }, {}, { repair = 3080 })); assert(has("3g 20s") and not has("3g 20s 50c"), "enough is left"); open(made({ 60, TROLL, 0, 12050 }, {})); assert(has("1g 20s") and not has("1g 20s 50c"), "no repairs")
 -- The repairs are taken off, below nothing too; the coin is said only when there is some
 open(made({ 60, TROLL, 1, 1 }, {}, { repair = 40 })); assert(C.line(", il reste " .. money(60)) and not has("en pièces")); open(made({ 60, TROLL, 0, 100 }, {}, { repair = 140 })); assert(C.line(", il reste " .. C.plain(ns.Prices.signed(-40))) and has("en pièces"))
 
