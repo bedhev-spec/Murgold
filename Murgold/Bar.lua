@@ -77,7 +77,7 @@ local function widen(whole, below)
     local width = below and WIDTH or math.min(bar.least[whole], WIDTH)
     if over() then width = math.max(width, bar.wide or 0) end
     if bar.wide then glide(width, math.min(bar.least[whole], width)) else size(width) end -- at once when it comes in
-    bar.place:SetWidth(room(width))
+    bar.place:SetWidth(room(math.min(width, bar.now))) -- on its way to more, the name has what is there
     bar.wide, bar.torn = width, nil
 end
 
