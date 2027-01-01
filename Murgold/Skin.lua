@@ -9,6 +9,7 @@ local SHARED = { -- what stands for something in the graphs and on the map
     record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246", glint = "fff6d0",
     who1 = "2370cd", who2 = "d95926", who3 = "b07ae8", who4 = "00a888", others = "b9b0a5", -- the characters: apart in every pair, on the ground of both themes, also for colour-blind eyes
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
+    enough = "a9d6a0", few = "f2b880", none = "f39c91", -- the dungeons left this hour, light beside a title; few: a guess too
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
@@ -102,11 +103,11 @@ function Skin.fill(texture, name, alpha)
 end
 
 -- One of the addon's own icons, white in the file.
-local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11, search = 12, close = 13, gold = 14, swap = 15 }
+local GLYPHS = { ses = 0, all = 1, places = 2, world = 3, bin = 4, grow = 5, down = 6, dot = 7, mobs = 8, opts = 9, ring = 10, armor = 11, search = 12, close = 13, gold = 14, swap = 15, warn = 16 }
 function Skin.glyph(texture, name, tint, upsideDown)
-    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 4
+    local x, y = GLYPHS[name] % 4 / 4, math.floor(GLYPHS[name] / 4) / 8
     texture:SetTexture("Interface\\AddOns\\Murgold\\Media\\Glyphs")
-    texture:SetTexCoord(x, x + .25, upsideDown and y + .25 or y, upsideDown and y or y + .25)
+    texture:SetTexCoord(x, x + .25, upsideDown and y + .125 or y, upsideDown and y or y + .125)
     texture:SetVertexColor(unpack(color[tint]))
 end
 

@@ -123,7 +123,7 @@ login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never m
 world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1)
 local ARMOR, BAGS = "Y afficher l'armure", "Y afficher la place dans les sacs"
 ns.open("opts"); assert(T.checked(ARMOR) and T.checked(BAGS) and mini().armor:IsShown()); C.press(ARMOR); same(MurgoldDB.miniArmor, nil); assert(not T.checked(ARMOR) and not mini().armor:IsShown() and text("free") == "31")
-C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 220, "the rows need this"); C.move(1, 1)
+C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 226, "the rows need this"); C.move(1, 1)
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
@@ -142,8 +142,8 @@ end
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
 local function between() local a, b = C.box(mini().gold), C.box(mini().rate); return b[1] - a[1] - a[3] end
-local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 220); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
-ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); same(between(), near); C.escape(); world.gear = nil
+local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 226); overGold(); same(C.box(mini().tip)[3], 226); C.move(1, 1)
+ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 226); same(between(), near); C.escape(); world.gear = nil
 
 -- The rate stays calm: new gold is in the balance at once, in the rate at the next step of 10 seconds
 do
@@ -216,4 +216,29 @@ login(true); do
         assert(overGold():find(one[2], 1, true), told()); C.move(1, 1)
     end
 end
+
+-- The dungeons left this hour, below a thin line between the session and the farms; nothing without one
+login(true); do
+    local function lines() local n, last = 0, nil; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w:IsVisible() and w.color and w.color[1] == ns.Skin.color.line[1] and C.box(w)[3] == C.box(mini().tip)[3] - 24 then n, last = n + 1, C.box(w)[2] end end, mini().tip); return n, last end
+    local function tint(words) local _, _, w = C.find(words, 1, mini().tip); return table.concat(w.tint, " ", 1, 3) end
+    local function is(name) return table.concat(ns.Skin.color[name], " ", 1, 3) end
+    assert(not overGold():find("onjon")); same(lines(), 1, "the one below the title")
+    T.entered(1); C.move(1, 1); assert(overGold():find("| Donjons restants cette heure = 4$"), told()); same(tint("4"), is("text")); same(tint("Donjons restants cette heure"), is("muted"))
+    local n, split = lines(); same(n, 2); local _, note = C.find("Par heure : quêtes.*", 1, mini().tip); local _, row = C.find("4", 1, mini().tip); assert(note < split and split < row)
+    T.entered(5); C.move(1, 1); C.move(middle(mini().gold)); same(tint("dans ~12 min"), is("down")); same(tint("Prochain donjon"), is("down")); assert(has(".*à partir de ta sortie.*", mini().tip) and not has("WoW ne donne pas ce nombre.*", mini().tip)); T.entered(1); C.move(1, 1); overGold()
+    rec(); ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 5000); rec(); ns.Result.hide(); C.wait(5); T.entered(3); assert(overGold():find("| Donjons restants cette heure = 2 | 1 farm.*| Dernier farm = "), told())
+    local b = band(); local _, y = C.find("2", 1, mini().tip); assert(b[2] > y + 14, "above the band of the farms"); C.move(1, 1)
+end
+-- A guess: the sign and the number in light orange, and why in the same panel, as nobody can point at it
+for _, theme in ipairs({ "forever", "modern" }) do
+    login(true, theme); local function over() C.move(1, 1); C.move(middle(mini().gold)) end; local tip = mini().tip; local doubt = table.concat(ns.Skin.color.few, " ", 1, 3)
+    for count, words in pairs({ [1] = "4", [5] = "dans ~12 min" }) do
+        T.entered(count, nil, true); over(); local _, y, w = C.find(words, 1, tip); same(table.concat(w.tint, " ", 1, 3), doubt)
+        local sign, signs = nil, 0; C.each(function(one) if one.kind == "Texture" and one:IsVisible() and one.coord and one.coord[3] == .5 then sign, signs = C.box(one), signs + 1 end end, tip); same(signs, 1); local b, whole = C.box(w), C.box(tip)
+        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
+        local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find(count == 1 and "WoW ne donne pas ce nombre.*" or ".*a manqué des donjons.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
+    end
+    T.entered(1); over(); assert(not has("WoW ne donne pas .*", tip)); C.move(1, 1)
+end
+
 print("ok")

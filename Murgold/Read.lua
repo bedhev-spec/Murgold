@@ -68,6 +68,21 @@ function Read.soldItem(subject)
     return type(subject) == "string" and match(subject, "AUCTION_SOLD_MAIL_SUBJECT") or nil
 end
 
+-- What a line of the game says about the copies of dungeons: "reset", or "full" when it refuses one more for now.
+-- "Players are still inside" is a reset too: who is outside gets a new copy.
+function Read.copyLine(text)
+    text = plain(text)
+    if type(text) ~= "string" then return end
+    if match(text, "INSTANCE_RESET_SUCCESS") or match(text, "INSTANCE_RESET_FAILED") then return "reset" end
+    return match(text, "TRANSFER_ABORT_TOO_MANY_INSTANCES") and "full" or nil
+end
+
+-- Of a creature in a dungeon: the instance id, and which copy of it. nil for anything else, or when the game hides it.
+function Read.copy(guid)
+    local kind, server, instance, copy = (plain(guid) or ""):match("^(%a+)%-%d+%-(%d+)%-(%d+)%-(%d+)%-")
+    if kind == "Creature" or kind == "Vehicle" then return tonumber(instance), server .. ":" .. copy end
+end
+
 -- "creature" and its id, or another kind of loot source: "gather", "bag", "other".
 function Read.source(guid)
     guid = plain(guid)

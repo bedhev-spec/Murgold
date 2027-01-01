@@ -36,6 +36,7 @@ local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldR
 fresh(USUAL); farm(122000, 3600); same(color("22 %% de mieux.*"), table.concat(ns.Skin.color.up, " ", 1, 3)); local gap = space("22 %% de mieux.*"); local p, b = C.box(MurgoldResult), C.box(select(3, C.find("Fermer")).parent); assert(math.abs(p[2] + p[4] - b[2] - b[4] - 18) < .01)
 fresh(USUAL); rec(); local two = ns.Recorder.current(); C.wait(3600); two.items = { { link = T.link(10, "Dent"), vendor = 5000, ah = 82000 } }; ns.Run.add(two, 1, ns.Run.source(two, 8127), 1, 1); two.repair = 229; local read = ns.Prices.read; ns.Prices.read = function() return true end; SlashCmdList.MURGOLD("rec"); C.wait(1); ns.Prices.read = read
 same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(has(money(77900)) and not has(money(5000)), "less the 5 % of the auction house"); assert(math.abs(space("Réparations, non déduites") - gap) < 8, "the buttons go down with the repairs")
+fresh(); farm(5000, 3600); same(color("Pas encore assez .*"), table.concat(ns.Skin.color.body, " ", 1, 3), "no answer: quiet")
 
 -- Behind the title the place of the farm, inside the thin line of the panel: the picture of the dungeon, or the map of the zone, never both
 local function pictures()
@@ -142,5 +143,34 @@ C.expects = true; C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.report
 -- Nor does an error while reading the repairs
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end
 SlashCmdList.MURGOLD("rec"); C.wait(2); assert(up() and has(money(40))); C.wait(1); C.press("Fermer")
+
+-- The dungeons left this hour, after a farm in a dungeon: nothing while three are left, a line for two and one, a band in red for none
+local LEFT, NEXT = "Donjons restants cette heure", "Prochain donjon dans .*"
+local function after(count, minutes) world.kind, world.id = "party", 70; fresh(); T.entered(count, minutes); farm(5000, 3600); T.entered(count, minutes); C.wait(1) end
+local function gap(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
+for count = 0, 2 do after(count); assert(up() and not has(LEFT, MurgoldResult) and not has(NEXT, MurgoldResult), count) end
+for left = 2, 1, -1 do
+    after(5 - left); assert(not has(NEXT, MurgoldResult)); local _, y = C.find(LEFT, 1, MurgoldResult); local x, same_, w = C.find(tostring(left), 1, MurgoldResult); same(same_, y, "one line"); local p = C.box(MurgoldResult); assert(math.abs(C.box(w)[1] + C.box(w)[3] - p[1] - p[3] + 24) < .01, "at the right edge")
+end
+local line = gap(LEFT); local high = MurgoldResult:GetHeight()
+after(5); assert(not has(LEFT, MurgoldResult)); local _, _, words = C.find("Prochain donjon dans ~12 min", 1, MurgoldResult); same(table.concat(words.tint, " ", 1, 3), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(math.abs(gap(NEXT) - line) < 12 and MurgoldResult:GetHeight() > high, "the panel grows with it")
+local ground = 0; C.each(function(w) if w.kind == "Texture" and w:IsVisible() and w.h == 28 and w.w == 3 then ground = ground + 1 end end, MurgoldResult); same(ground, 2, "the band of the answer and this one")
+-- While the panel is open: a minute less, then one is left
+C.wait(60); assert(has("Prochain donjon dans ~11 min", MurgoldResult)); C.wait(11 * 60); assert(has(LEFT, MurgoldResult) and has("1", MurgoldResult) and not has(NEXT, MurgoldResult)); C.wait(20 * 60); assert(up() and not has(LEFT, MurgoldResult)); C.press("Fermer")
+-- Not after a farm in the open world
+fresh(); outside(1446); T.entered(5); C.wait(2); ns.Run.changed({}); C.wait(1); assert(up() and not has(NEXT, MurgoldResult)); T.entered(4); ns.Run.changed({}); C.wait(1); assert(not has(LEFT, MurgoldResult)); C.press("Fermer")
+
+-- A guess: the sign before the number or the minutes, both in light orange, and why in a tooltip. The panel is dragged from there too. A time has the sign also when its number is known: in red, with another reason
+local function warned() -- the sign: its box and its colour
+    local found; C.each(function(w) if w.kind == "Texture" and w:IsVisible() and w.coord and w.coord[3] == .5 and tostring(w.file):find("Glyphs") then assert(not found, "one sign"); found = w end end, MurgoldResult); return found
+end
+local function tint(w) return table.concat(w.tint, " ", 1, 3) end
+local DOUBT = table.concat(ns.Skin.color.few, " ", 1, 3)
+for _, one in ipairs({ { 3, "2" }, { 5, "Prochain donjon dans ~12 min" } }) do
+    after(one[1]); T.entered(one[1], nil, true); C.wait(1)
+    local x, y, w = C.find(one[2], 1, MurgoldResult); local sign, b = C.box(warned()), C.box(w); same(tint(w), DOUBT); same(tint(warned()), DOUBT); same(sign[1] + sign[3] + 4 <= b[1] + 1, true, "before it"); assert(math.abs(sign[2] + sign[4] / 2 - y) < .01, "on its line")
+    local area = C.move(x, y); assert(T.tooltip():find(one[1] == 3 and "^WoW ne donne pas ce nombre" or "a manqué des donjons")); local at = MurgoldDB.bar; area.scripts.OnDragStart(area); area.scripts.OnDragStop(area); assert(MurgoldDB.bar ~= at, "dragged from there"); MurgoldDB.bar = nil; C.move(1, 1)
+    T.entered(one[1]); C.wait(1); if one[1] == 3 then same(warned(), nil, "known meanwhile") else same(tint(warned()), table.concat(ns.Skin.color.down, " ", 1, 3)); C.move(x, y); assert(T.tooltip():find("à partir de ta sortie")); C.move(1, 1) end; C.press("Fermer")
+end
 
 print("ok")

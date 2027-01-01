@@ -153,6 +153,18 @@ local function drawBand(index, kind, columns, part)
     b:Show()
 end
 
+-- Beside the title of the dungeons, from x: how many the game still gives this hour. false when there is nothing to tell.
+local function drawLeft(c, x)
+    local left, minutes, guess, why = ns.Lockout.left()
+    if not left then return false end
+    local dot, middle = unpack(Skin.art.beside)
+    local words = minutes and L("next in ~%1 min", minutes) or P(left, "1 left this hour", "%1 left this hour")
+    local tint = guess and "few" or minutes and "none" or left < 3 and "few" or "enough"
+    c:text("·", x, dot, 17, "caption")
+    if why then c:area(x + 10, middle - 12, 26 + c:unsure(words, x + 14, middle, 14, tint):GetStringWidth(), 24, nil, why) else c:text(words, x + 14, middle, 14, tint) end
+    return true
+end
+
 local OTHERS = { ses = SESSIONS, mobs = ENEMIES }
 function List.draw()
     local kind = State.dungeons() and DUNGEONS or OTHERS[State.page] or FARMS
@@ -178,8 +190,10 @@ function List.draw()
         switch = { { L("By date"), way == "date", function() State.arrange("date") end }, { L("By place"), way == "place", function() State.arrange("place") end } }
     end
     canvas:draw(function(c)
-        local label = c:text(TITLES[State.page], 20, 31, 25, "page")
-        if kind.count then c:text(kind.count(count), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
+        local x = 20 + c:text(TITLES[State.page], 20, 31, 25, "page"):GetStringWidth()
+        -- Before the search field there is room for one of the two: how many farms a search found comes first. No number of dungeons: one that is farmed both ways has two lines
+        local told = State.page == "places" and not (kind.count and State.find.places) and drawLeft(c, x + 10)
+        if kind.count and not told then c:text(kind.count(count), x + 14, 33, 14, "caption") end
         if switch then Blocks.choices(c, 14, 81, switch) end -- in place of the name of the first column
         for index = switch and 2 or 1, #columns do
             local column = columns[index]
