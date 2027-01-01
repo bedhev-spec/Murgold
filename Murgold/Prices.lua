@@ -63,7 +63,7 @@ function Prices.read(item, farm)
     return true
 end
 
-local GOLD, SILVER, COPPER = "|cffffd100g|r", "|cffd5d9dfs|r", "|cffe09a5a" .. ns.L("c") .. "|r"
+local GOLD, SILVER, COPPER = "|cffffd100g|r", "|cffb4c7des|r", "|cffe09a5a" .. ns.L("c") .. "|r"
 function Prices.money(copper)
     copper = math.floor(copper)
     local gold, silver = math.floor(copper / 10000), math.floor(copper / 100) % 100
