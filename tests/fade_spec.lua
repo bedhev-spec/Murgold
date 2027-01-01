@@ -16,6 +16,7 @@ local function fresh(theme)
     T.load(true); ns = T.ns(); C.wait(5); C.reported = {}
 end
 local function rec() C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(1) end
+local plays
 local function loot() local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(1) end
 
 for _, theme in ipairs({ "forever", "modern" }) do
@@ -40,12 +41,12 @@ rec(); loot(); SlashCmdList.MURGOLD("rec"); looks(); goes(bar(), "the macro"); c
 -- The next farm starts while the result is there
 ns.Recorder.start(); looks(); goes(MurgoldResult, "the next farm"); comes(bar(), "the next farm"); assert(not here(mini())); C.wait(1); gone(MurgoldResult); assert(here(bar()) and has("Stop"))
 -- A farm starts while the bar of the last one still fades: it stays
-C.press("Stop"); ns.Recorder.start(); ns.Bar.refresh(); comes(bar(), "again"); C.wait(1); assert(here(bar()) and has("Stop")); gone(mini())
+C.press("Stop"); ns.Recorder.start(); ns.Bar.refresh(); comes(bar(), "again"); plays = bar().arrival.plays; C.wait(1); assert(here(bar()) and has("Stop")); same(bar().arrival.plays, plays, "not hidden and shown again"); gone(mini())
 -- With the window open the result waits: the widget comes, and the result once the window is closed
 loot(); ns.open("ses"); C.press("Stop"); goes(bar(), "the window"); comes(mini(), "the window"); C.wait(1); assert(not here(MurgoldResult)); MurgoldWindow:Hide(); looks(); comes(MurgoldResult, "the window is closed"); assert(not here(mini())); C.wait(1)
 
 -- The question at a dungeon takes the place of the result: the widget does not show in between
-MurgoldDB.noAutoStart = true; local plays = mini().arrival.plays; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.5); C.wait(1.6); assert(has("Non merci")); assert(not here(MurgoldResult)); looks(); same(mini().arrival.plays, plays); assert(not here(mini()))
+MurgoldDB.noAutoStart = true; plays = mini().arrival.plays; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.5); C.wait(1.6); assert(has("Non merci")); assert(not here(MurgoldResult)); looks(); same(mini().arrival.plays, plays); assert(not here(mini()))
 C.wait(1); C.press("Non merci"); C.wait(1); assert(here(mini()))
 
 -- The interface is hidden in the middle of a fade, or before it: nothing that was going is there when it comes back
