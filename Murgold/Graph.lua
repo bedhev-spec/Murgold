@@ -178,16 +178,10 @@ function Graph.columns(c, x, y, of, big, most)
     high, low = math.max(high, least), math.max(low, least)
     local p = Plot.new(c, x, y, size, height, 8, size.right, -low * 1.05, high * 1.05, #bars)
     local bar = math.min(most, (p.right - p.left) / #bars * .75)
-    p.thick, p.id = bar + 2, "bars"
+    p.id = "bars"
     if Purse.sum(of.earned) + Purse.sum(of.spent) == 0 then c:text(L("No gold earned or spent."), (p.left + p.right) / 2, p.y(0) - 16, 13, "muted", "CENTER") end
     local step = math.max(1, math.ceil((#bars - 1) / (big and 10 or 3))) -- between two names
-    for i, one in ipairs(bars) do
-        if (#bars - i) % step == 0 then
-            local name = of.unit == "month" and Text.month(one.at) or Text.day(one.at)
-            local half = Plot.width(name, size.font) / 2
-            c:text(name, math.max(p.left + half, math.min(p.right - half, p.x(i - .5))), p.foot, size.font, "muted", "CENTER")
-        end
-    end
+    Plot.names(p, #bars, step, function(i) return (of.unit == "month" and Text.month or Text.day)(bars[i].at) end)
     return p, bar, height
 end
 function Graph.bars(c, x, y, of, big)
@@ -200,14 +194,12 @@ function Graph.bars(c, x, y, of, big)
         local before = bars[i - 1]
         if before then c:line(p.x(i - 1.5), p.y(before.up - before.down), middle, p.y(one.up - one.down), "text") end
     end
-    Plot.hover(p, function(t, add)
-        local index = math.min(#bars, math.floor(t) + 1)
+    Plot.pick(p, #bars, bar, function(index, add)
         local one = bars[index]
         GameTooltip:AddLine(Graph.barName(of, index))
         add(L("Earned"), money(one.up, one.up - one.down))
         add(L("Spent"), money(one.down, one.up - one.down))
         add(L("Result"), signed(one.up - one.down))
-        return index - .5
     end)
     return height
 end

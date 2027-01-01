@@ -118,8 +118,8 @@ local function bars(c, x, y, of, kind)
     local first = count - of.usual.count + 1 -- of those that make the usual amount
     local reach = bar / 2 + 5 + side -- of an amount beside its bar: free of the next one, and inside the graph
     local beside = told and reach + 4 <= room - math.max(bar, amount) / 2 and p.x(count - .5) + reach <= p.right
-    p.thick = bar + 2
-    local step, named = math.max(1, math.ceil((day + 4 + math.max(0, day - room) / 2) / room)), nil -- between two names, from the right; the last one is moved to stay inside
+    local step = math.max(1, math.ceil((day + 4 + math.max(0, day - room) / 2) / room)) -- between two names, from the right; the last one is moved to stay inside
+    Plot.names(p, count, step, function(i) return names[i] end)
     for i = count, 1, -1 do
         local middle, high = p.x(i - .5), p.y(math.min(rates[i], top))
         local edge, solid = math.max(high, p.y(low[i])), i == count and 1 or i < first and .35 or .6 -- between the two parts
@@ -136,18 +136,12 @@ local function bars(c, x, y, of, kind)
             c:number(amounts[i], middle, over, SIZE.font, "text", "CENTER")
         end
         if rates[i] > top then c:glyph("down", middle - 4, high - (told and 25 or 10), 8, "caption") end
-        if (count - i) % step == 0 then
-            local half = Plot.width(names[i], SIZE.font) / 2
-            if names[i] ~= named then c:text(names[i], math.max(p.left + half, math.min(p.right - half, middle)), p.foot, SIZE.font, "muted", "CENTER") end
-            named = names[i]
-        end
     end
     if not of.few then
         local from = p.x(math.max(first, 1) - 1)
         c:rect(from, p.y(usual) - 1, p.x(count) - from, 2, "text", 5)
     end
-    Plot.hover(p, function(t, add)
-        local index = math.min(count, math.floor(t) + 1)
+    Plot.pick(p, count, bar, function(index, add)
         local run = at(index)
         GameTooltip:AddLine(Text.when(run.start))
         add(perHour, money(rates[index]))
@@ -158,7 +152,6 @@ local function bars(c, x, y, of, kind)
         if several then add(L("Character"), Text.who(run)) end
         local item, gold = best(run, kind)
         if item then add(L("Best item"), item .. " " .. money(gold)) end
-        return index - .5
     end)
     return { { "ah", L("Coins, gray and white"), true }, { "gain", L("Green or better"), true }, not of.few and { "text", L("Usual") } or nil }
 end
