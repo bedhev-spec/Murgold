@@ -137,9 +137,7 @@ local function build()
         end
         local rest = paint("title", "swap")
         Skin.try(rest)
-        swap:HookScript("OnEnter", paint("text", "text"))
-        swap:HookScript("OnLeave", rest)
-        swap:HookScript("OnHide", rest)
+        Controls.hover(swap, paint("text", "text"), rest)
         swap:HookScript("OnEnter", bar.about) -- the same, at the same place: below the whole bar
         swap:HookScript("OnLeave", function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end)
         bar.sign, bar.swap = sign, swap

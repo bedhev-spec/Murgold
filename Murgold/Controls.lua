@@ -46,16 +46,20 @@ function Controls.click(b, act)
     end)
 end
 
+-- What changes under the mouse: over() when it comes, rest() when it leaves or the frame hides. A hidden one may not be told that the mouse left.
+function Controls.hover(frame, over, rest)
+    frame:HookScript("OnEnter", over)
+    frame:HookScript("OnLeave", rest)
+    frame:HookScript("OnHide", rest)
+end
+
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
 function Controls.tip(frame, fill)
     local function show()
         GameTooltip:SetOwner(frame, "ANCHOR_BOTTOM")
         if fill(GameTooltip) ~= false then GameTooltip:Show() else GameTooltip:Hide() end
     end
-    frame:HookScript("OnEnter", show)
-    local function hide() if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end
-    frame:HookScript("OnLeave", hide)
-    frame:HookScript("OnHide", hide)
+    Controls.hover(frame, show, function() if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end)
     return show
 end
 
@@ -175,9 +179,7 @@ function Controls.tab(parent, caption, click)
             b:Select(b.on)
         end
     end
-    b:SetScript("OnEnter", over(true))
-    b:SetScript("OnLeave", over(false))
-    b:SetScript("OnHide", over(false)) -- a hidden one may not be told that the mouse left
+    Controls.hover(b, over(true), over(false))
     Controls.click(b, click)
     b:Select(false)
     return b

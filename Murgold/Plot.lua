@@ -169,12 +169,10 @@ local function newHover(frame)
             dot:SetShown(one and true or false)
         end
     end
-    f:SetScript("OnEnter", function()
+    ns.Controls.hover(f, function()
         f.mouse = nil
         f:SetScript("OnUpdate", follow)
-    end)
-    f:SetScript("OnLeave", clear)
-    f:SetScript("OnHide", clear)
+    end, clear)
     ns.Controls.click(f, function() if not f.plot.size.still then State.grow(f.plot.id) end end)
     clear()
     return f
