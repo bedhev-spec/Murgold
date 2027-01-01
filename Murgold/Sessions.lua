@@ -4,6 +4,16 @@ local Purse, Recorder, Run, Sources = ns.Purse, ns.Recorder, ns.Run, ns.Sources
 local Sessions = {}
 ns.Sessions = Sessions
 
+-- Does the last session of another character belong in the list? A short visit without any gold is no session, but it may be the only one that knows what that character owns now.
+local function told(of)
+    if not Purse.empty(of) then return true end
+    for i = #MurgoldDB.sessions, 1, -1 do
+        local one = MurgoldDB.sessions[i]
+        if one.guid == of.guid then return of.to ~= nil and one.to ~= of.to end
+    end
+    return of.to ~= nil
+end
+
 -- Newest first. The last session of another character stays open in the save until its next login.
 -- The save is nearly in order: putting each one in its place is far less work than sorting thousands.
 function Sessions.list()
@@ -17,7 +27,7 @@ function Sessions.list()
         list[i + 1] = of
     end
     if session then put(session) end
-    for _, other in pairs(MurgoldDB.open) do if other ~= session and not Purse.empty(other) then put(other) end end
+    for _, other in pairs(MurgoldDB.open) do if other ~= session and told(other) then put(other) end end
     for i = #MurgoldDB.sessions, 1, -1 do put(MurgoldDB.sessions[i]) end
     return list
 end
@@ -30,7 +40,7 @@ function Sessions.several()
         return of.guid ~= nil and of.guid ~= first
     end
     if session then another(session) end
-    for _, of in pairs(MurgoldDB.open) do if of ~= session and not Purse.empty(of) and another(of) then return true end end
+    for _, of in pairs(MurgoldDB.open) do if of ~= session and told(of) and another(of) then return true end end
     for _, of in ipairs(MurgoldDB.sessions) do if another(of) then return true end end
     return false
 end
