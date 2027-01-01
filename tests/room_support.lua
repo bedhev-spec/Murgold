@@ -61,7 +61,7 @@ end
 -- On the right panel each title is in a band: the title 7 from its left, what is at the right, if anything, 5 from its right.
 local banded = {} -- the titles that were seen
 local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms of this session", "Your latest farms", "Previous sessions", "Per character",
-    "Since login", "Gold of your characters", "Character's gold", "Per day", "Per week", "Gold during the farm", "Your farm, in order", "Best finds", "Your farms here", "Where the gold came from", "Gathering and chests", "Enemies and others",
+    "Since login", "Gold of your characters", "Character's gold", "Per day", "Per week", "Gold during the farm", "Bosses and best items", "Rares and best items", "Best finds", "Your farms here", "Where the gold came from", "Gathering and chests", "Enemies and others",
     "Best finds here", "Best gold sources here", "Latest farms", "Did a buff make you faster?", "Where", "What it dropped" }
 local function bands(where)
     if ns.State.big or not MurgoldWindow then return end
@@ -277,7 +277,7 @@ local function tour(language, theme)
     assert(C.find(ns.L("you sold %1 at %2", "%d%d%d", ".*"):gsub("^", ".* ")))
     ns.State.farm(MurgoldDB.runs[8]); ns.State.grow(); see("large farm"); C.wait(1); ns.State.grow(); C.wait(1); ns.State.set("ask", true); see("delete a farm"); press("Cancel")
     open(keep(13, 5, { items = {}, ev = { 1, 1, 0, 500 }, party = { [5] = 3600 } })); see("first in a group"); open(farm(14, "Uldaman", "dungeon", 4, 3600)); see("first here"); open(farm(15, "Uldaman", "dungeon", 3, 100, { ev = {} })); see("short")
-    open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing")
+    open(farm(16, "Scholomance", "dungeon", 2, 3600, { instance = 189, boss = {} })); see("wing"); MurgoldDB.rare[8127] = true; ns.Window.draw(); see("a rare, no boss"); MurgoldDB.rare[8127] = nil; ns.Window.draw()
     -- The gear: each best one, each reason, and amounts as wide as they get
     local de, gear, taken = { 40, 1, 901, 12345, 35, 2, 901, 12345, 20, 1, 902, 234567, 5, 1, 903, 987654 }, {}, {}
     for i, one in ipairs({ { ah = 2345678, vendor = 123456, de = de }, { vendor = 222222, de = de }, { vendor = 88888, unsellable = true, de = de }, { vendor = 100000, de = de }, { vendor = 12345, ah = 54321, de = { 100, 1, 20725, 987654 } }, { vendor = 12345, ah = 54321, de = {} }, { vendor = 12345, ah = 54321, de = { 100, 1, 901, 0 } }, { vendor = 11111, ah = 9999, de = de },

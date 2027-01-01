@@ -89,8 +89,8 @@ do
     local function dragons() local out = {}; C.each(function(w) if w.kind == "Texture" and w.atlas and w.atlas:find("icon%-elite") and w.sub ~= 9 then out[#out + 1] = { C.box(w)[2], w.atlas:match("%a+$") } end end, MurgoldWindow); table.sort(out, function(a, b) return a[1] < b[1] end); for i, one in ipairs(out) do out[i] = one[2] end return table.concat(out, " ") end
     C.press("Résumé"); assert(C.line("Zombie rare") and not C.line("Hérode rare")); same(dragons(), "gold silver gold", "the graph, then the story"); C.press("Butin"); assert(C.line("Zombie rare × 2") and not C.line("Hérode rare")); same(dragons(), "silver gold")
     -- A rare alone, in the open world: told in order too, and it takes the place of one find
-    local alone = run({}, { 1, 0, 0 }, { 10, TRASH, 0, 5 }); alone.kind = "world"; MurgoldDB.runs = { alone }; ns.Run.changed(alone); ns.State.farm(alone); C.press("Résumé"); assert(C.find("Ton farm, dans l'ordre") and C.line("Zombie rare") and not C.find("Meilleures trouvailles")); same(dragons(), "silver")
-    MurgoldDB.rare[7272] = nil; ns.Window.draw(); assert(C.find("Meilleures trouvailles") and not C.find("Ton farm, dans l'ordre")); MurgoldDB.rare[7272] = true; C.escape()
+    local alone = run({}, { 1, 0, 0 }, { 10, TRASH, 0, 5 }); alone.kind = "world"; MurgoldDB.runs = { alone }; ns.Run.changed(alone); ns.State.farm(alone); C.press("Résumé"); assert(C.find("Rares et meilleurs objets") and C.line("Zombie rare") and not C.find("Meilleures trouvailles")); same(dragons(), "silver")
+    MurgoldDB.rare[7272] = nil; ns.Window.draw(); assert(C.find("Meilleures trouvailles") and not C.find("Rares et meilleurs objets")); MurgoldDB.rare[7272] = true; C.escape()
 end
 MurgoldDB.rare[7272] = nil
 

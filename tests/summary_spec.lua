@@ -40,11 +40,14 @@ end
 local function rows(pattern) local n = 0; for _, text in ipairs(C.texts(MurgoldWindow)) do if C.plain(text):find(pattern) then n = n + 1 end end return n end
 
 -- On the page: a line for each, the rest on the last one, and they add up to the farm
+local function beside(text) local _, y = C.find("Boss et meilleurs objets"); for index = 1, 9 do local _, other = C.find(text, index); if other and math.abs(other - y) < 1 then return true end end end -- at the right of the title
 open(made({ 60, TROLL, 1, 2, 70, TROLL, 0, 30, 510, CHIEF, 2, 1, 511, CHIEF, 3, 1, 512, CHIEF, 4, 1, 905, RIVAL, 0, 25 }, CHIEFS))
-assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); assert(at("Troll")[2] < at("Chef")[2] and at("Chef")[2] < at("Rival")[2] and at("Rival")[2] < at("Pièces et petits objets")[2])
+assert(beside("HV ou vendeur") and has("Seul l'objet le plus cher est nommé%. Tout est dans Butin%.") and not has("Meilleures trouvailles")); assert(at("Troll")[2] < at("Chef")[2] and at("Chef")[2] < at("Rival")[2] and at("Rival")[2] < at("Pièces et petits objets")[2])
 same(at("Pièces et petits objets")[1], at("1 min")[1], "under the times"); assert(select(3, C.find("Pièces et petits objets")).file:find("SemiBold"))
 assert(has("1 min") and has("8 min") and has("15 min")); assert(C.line("Objet 1 × 2") and C.line("Objet 2 et 2 autres") and has("Seulement des pièces"), table.concat(C.texts(MurgoldWindow), "\n")); assert(has(money(200)) and has(money(61)) and has(money(25)) and has(money(30)))
 C.move(C.find("Objet 2")); same(T.tooltip(), "[Objet 2]"); C.press("Chef"); same(ns.State.mob, 3); same(ns.State.page, "mobs")
+-- Without auction prices only the vendor is named
+open(made({ 510, CHIEF, 2, 1 }, CHIEFS, { noAH = true })); assert(beside("Vendeur") and not has("HV ou vendeur"))
 -- One more thing: the word is alone. A boss nobody opened. Gathered, fished and unknown
 open(made({ 60, CHEST, 1, 1, 510, CHIEF, 2, 1, 511, CHIEF, 3, 1 }, CHIEFS)); assert(C.line("Objet 2 et 1 autre") and has("Pas ouvert, ou rien dessus") and has("Récolte ou coffre") and not has("Pièces et petits objets"))
 for kind, word in pairs({ fish = "Pêche", other = "Autre" }) do open(made({ 60, 1, 1, 1 }, CHIEFS, { from = { { kind = kind } } })); assert(has(word), word) end
@@ -52,12 +55,12 @@ for kind, word in pairs({ fish = "Pêche", other = "Autre" }) do open(made({ 60,
 -- Any other farm: its best finds, the best first, as many as there is room for, and at least three
 local many = {}; for index = 1, 12 do many[index] = { link = link(40 + index, "Trouvaille " .. index .. "."), vendor = 100 - index, unsellable = true } end
 local ev = { 5, TROLL, 0, 7 }; for index = 1, 12 do for _, v in ipairs({ 10 * index, TROLL, index, 1 }) do ev[#ev + 1] = v end end
-open(farm(1, "Tanaris", "world", 9, 3600, { ev = ev, from = FROM, items = many })); assert(has("Meilleures trouvailles") and not has("Ton farm, dans l'ordre")); local shown = rows("^Trouvaille"); assert(shown >= 3 and shown <= 6, shown); assert(at("Trouvaille 1%.")[2] < at("Trouvaille 2%.")[2]); assert(not has("Pièces"), "a coin is not a find")
+open(farm(1, "Tanaris", "world", 9, 3600, { ev = ev, from = FROM, items = many })); assert(has("Meilleures trouvailles") and not has(".* et meilleurs objets") and not has("Seul .*")); local shown = rows("^Trouvaille"); assert(shown >= 3 and shown <= 6, shown); assert(at("Trouvaille 1%.")[2] < at("Trouvaille 2%.")[2]); assert(not has("Pièces"), "a coin is not a find")
 C.move(C.find("Trouvaille 1%.")); same(T.tooltip(), "[Trouvaille 1.]")
 open(farm(1, "Tanaris", "world", 9, 3600, { ev = { 5, TROLL, 0, 7 }, from = FROM })); assert(has("Rien trouvé"))
 -- With a rare it is told in order, and still shows three finds. With a boss there is room for one
 local two = { 6, OGRE, 0, 1, 7, CHIEF, 0, 1 }; for _, v in ipairs(ev) do two[#two + 1] = v end
-local function finds(boss, ...) for _, npc in ipairs({ ... }) do MurgoldDB.rare[npc] = true end; open(farm(1, "Tanaris", "world", 9, 3600, { ev = two, from = FROM, items = many, boss = boss })); assert(has("Ton farm, dans l'ordre") and not has("Meilleures trouvailles")); MurgoldDB.rare = {}; return rows("^Trouvaille") end
+local function finds(boss, ...) for _, npc in ipairs({ ... }) do MurgoldDB.rare[npc] = true end; open(farm(1, "Tanaris", "world", 9, 3600, { ev = two, from = FROM, items = many, boss = boss })); assert(has((#boss > 0 and "Boss" or "Rares") .. " et meilleurs objets") and not has("Meilleures trouvailles")); MurgoldDB.rare = {}; return rows("^Trouvaille") end
 same(finds({}, 2), 3); same(finds({}, 2, 3), 3); same(finds({ CHIEFS[1] }, 2), 1)
 
 -- A chest that was opened is not in the loot: no word about its price either
@@ -99,7 +102,7 @@ C.letters = dofile("tests/letters.lua")
 for _, theme in ipairs({ "modern", "forever" }) do
     MurgoldDB.theme = theme; UIParent.kids, C.frames, C.tickers, C.timers, C.over, C.mouse, MurgoldWindow = {}, {}, {}, {}, nil, nil, nil; T.load(true); ns = T.ns(); ns.open("all")
     MurgoldDB.runs = { made({ 3540, CHIEF, 1, 1 }, { { t = 3540, id = 1, name = "Chef" } }) }; ns.State.farm(MurgoldDB.runs[1]); C.press("Résumé")
-    local title = select(3, C.find("Ton farm, dans l'ordre")); local under, when = C.box(title), C.box(select(3, C.find("59 min"))); local low, picture, top = 0, math.huge, math.huge
+    local title = select(3, C.find("Boss et meilleurs objets")); local under, when = C.box(title), C.box(select(3, C.find("59 min"))); local low, picture, top = 0, math.huge, math.huge
     for _, w in ipairs(title.parent.kids) do local b = w.kind == "Texture" and w.shown and C.box(w); if b and w.h == 24 and b[2] <= under[2] and b[2] + 24 >= under[2] + under[4] then low = b[2] + 24 end end
     for _, w in ipairs(title.parent.kids) do
         local b = w.kind == "Texture" and w.shown and C.box(w)
