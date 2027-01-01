@@ -116,8 +116,12 @@ do
     ns.open("all"); farm(5000, 60); C.wait(1); same(ns.State.run, run); over("the window has another farm"); C.wait(1)
     for _, page in ipairs({ "ses", "gold", "opts" }) do ns.open(page); farm(5000, 60); C.wait(1); same(ns.State.page, page); over(page); C.wait(1) end
     farm(5000, 60); C.wait(1); MurgoldWindow:Hide(); C.wait(3); assert(up(), "the window is closed"); ns.open("ses"); C.wait(3); assert(up(), "the window is opened"); C.wait(600); assert(up(), "ten minutes later")
+    -- A click on the window brings it to the front of its layer: the panel follows. The questions of the game are in the layer above
+    same(MurgoldResult.strata, "HIGH"); MurgoldWindow:SetFrameLevel(700); C.wait(1); over("the window came to the front"); farm(5000, 60); C.wait(1); over("the next one"); farm(5000, 60); C.wait(1); C.wait(1); assert(up())
     -- Its button opens the farm in the open window
     C.press("Voir le farm"); assert(not up()); same(ns.State.page, "all"); same(ns.State.run, MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1)
+    -- Its farm is deleted in the window: the panel goes, and so does one that was about to come. Another farm deleted leaves it
+    farm(5000, 60); C.wait(1); ns.State.farm(MurgoldDB.runs[#MurgoldDB.runs - 1]); ns.State.delete(); C.wait(1); assert(up(), "another one"); ns.State.farm(MurgoldDB.runs[#MurgoldDB.runs]); ns.State.delete(); C.wait(1); assert(not up(), "deleted"); C.wait(3); assert(not up())
     -- The next farm takes its place; without loot there is none
     farm(5000, 60); C.wait(1); assert(up()); rec(); C.wait(1); assert(not up()); rec(); C.wait(1); assert(not up()); MurgoldWindow:Hide(); C.wait(3); assert(not up())
 end

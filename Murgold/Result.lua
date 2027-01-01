@@ -116,7 +116,7 @@ local function build()
     end }, { L("Close"), close }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
-    panel:SetFrameStrata("DIALOG") -- over the window
+    panel:SetFrameStrata("HIGH") -- as the window, see front; the layer above belongs to the questions of the game
     panel:SetClampedToScreen(true)
     ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
@@ -129,6 +129,12 @@ local function build()
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
 end
 
+-- Over the window. A click brings that one before all that is in its layer, so it is asked at every look.
+local function front()
+    local level = MurgoldWindow and MurgoldWindow:IsShown() and MurgoldWindow:GetFrameLevel() + 100
+    if level and panel:GetFrameLevel() < level then panel:SetFrameLevel(level) end
+end
+
 local function show()
     run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
@@ -139,11 +145,17 @@ local function show()
     ns.Bar.refresh() -- goes at the same time: a farm can be stopped without its bar
 end
 
+-- Not deleted in the window meanwhile. It is the last one, or near it.
+local function kept(one)
+    for i = #MurgoldDB.runs, 1, -1 do if MurgoldDB.runs[i] == one then return true end end
+end
+
 -- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
 local function look()
     if not Result.due() then return end
-    if Recorder.current() then return close() end
-    if Recorder.done then return show() end
+    if Recorder.current() or not kept(Recorder.done or run) then return close() end
+    if Recorder.done then show() end
+    front()
     local count, wait, doubt = limit()
     if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
 end
