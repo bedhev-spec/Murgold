@@ -15,10 +15,12 @@ local sure -- a corpse told which copy it is: once for each entrance is enough
 local fresh -- a real login that was not looked at yet
 local told = -QUIET
 
--- MurgoldDB.entered[guid]: { instance, at, over = it was reset: true, or "login" when that is only taken from one, copy }, the oldest first. What is older than an hour goes.
+-- MurgoldDB.entered[guid]: since = when this character was first seen here, and { instance, at, over = it was reset: true, or "login" when that is only taken from one, copy, guess = nobody saw it }, the oldest first. What is older than an hour goes.
 local function live()
-    local saved, now, list = MurgoldDB.entered[player], time(), {}
-    for _, one in ipairs(type(saved) == "table" and saved or {}) do
+    local saved, now = MurgoldDB.entered[player], time()
+    if type(saved) ~= "table" then saved = { since = now } end
+    local list = { since = type(saved.since) == "number" and math.min(saved.since, now) or nil }
+    for _, one in ipairs(saved) do
         if type(one) == "table" and type(one.at) == "number" then
             one.at = math.min(one.at, now) -- the clock may go back
             if one.at > now - HOUR then list[#list + 1] = one end
@@ -76,23 +78,28 @@ local function look()
     end
 end
 
--- The game refuses. When it counts more than we do, some were entered without the addon: the next one comes with the oldest we know, or sooner.
+-- The game refuses. When it counts more than we do, some were entered without the addon: the next one comes with the oldest we know, in an hour when we know none, or sooner.
 local function refused()
     local list = live()
-    if not list[1] then return end
-    while #list < MOST do table.insert(list, 1, { at = list[1].at, over = true }) end
+    local at = list[1] and list[1].at or time()
+    while #list < MOST do table.insert(list, 1, { at = at, over = true, guess = true }) end
     if GetTime() - told < QUIET then return end
     told = GetTime()
-    say(L("next dungeon in ~%1 min.", select(2, Lockout.left())))
+    local _, minutes, guess = Lockout.left()
+    say(guess and L("next dungeon in ~%1 min at most.", minutes) or L("next dungeon in ~%1 min.", minutes))
 end
 
--- How many are left, and the minutes until the next when there is none. nil: no dungeon in the last hour.
+local NUMBER = L("WoW does not give this number.\nMurgold guesses until it has followed you for an hour.")
+local TIME = L("WoW does not give this time: it is a guess.\nMurgold counts an hour from your way out or the reset.")
+-- How many are left, the minutes until the next when there is none, whether the number is a guess (in the first hour of a character there may be more than we saw), and for a guess or a time why it is not sure.
+-- nil: no dungeon in the last hour.
 -- With more than 5 the game let the player in: for it the oldest ones were over.
 function Lockout.left()
-    local list = player and live() or {}
-    if not list[1] then return end
-    local last = list[#list - MOST + 1]
-    return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - time()) / 60) or nil
+    if not player then return end
+    local list, now = live(), time()
+    local last, guess = list[#list - MOST + 1], list.since and list.since > now - HOUR
+    if last then guess = last.guess elseif not list[1] and not guess then return end
+    return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - now) / 60) or nil, guess or nil, guess and NUMBER or last and TIME or nil
 end
 
 local events = CreateFrame("Frame")

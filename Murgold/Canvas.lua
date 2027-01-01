@@ -87,6 +87,15 @@ function Canvas:glyph(name, x, y, size, tint, upsideDown)
     return icon
 end
 
+-- What is not sure: the sign of a warning, then the text, or the amount that ends at x (side "RIGHT"), in this colour. As text.
+function Canvas:unsure(text, x, y, size, name, side)
+    local right = side == "RIGHT"
+    local label = (right and self.number or self.text)(self, text, right and x or x + size + 4, y, size, name, side)
+    if right then x = x - math.ceil(label:GetStringWidth()) - size - 4 end
+    self:glyph("warn", x, y - size / 2, size, name)
+    return label
+end
+
 -- The mark of what is in progress, 16 px wide and high. Its own pool: the animation stays on it.
 function Canvas:record(x, y, paused)
     if paused then return self:take("halt", Skin.halt, x, y) end

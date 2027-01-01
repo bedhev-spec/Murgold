@@ -155,11 +155,13 @@ end
 
 -- Beside the title of the dungeons, from x: how many the game still gives this hour. false when there is nothing to tell.
 local function drawLeft(c, x)
-    local left, minutes = ns.Lockout.left()
+    local left, minutes, guess, why = ns.Lockout.left()
     if not left then return false end
-    local dot, words = unpack(Skin.art.beside)
+    local dot, middle = unpack(Skin.art.beside)
+    local words = minutes and L("next in ~%1 min", minutes) or P(left, "1 left this hour", "%1 left this hour")
+    local tint = guess and "few" or minutes and "none" or left < 3 and "few" or "enough"
     c:text("·", x, dot, 17, "caption")
-    c:text(minutes and L("next in ~%1 min", minutes) or P(left, "1 left this hour", "%1 left this hour"), x + 14, words, 14, minutes and "none" or left < 3 and "few" or "enough")
+    if why then c:area(x + 10, middle - 12, 26 + c:unsure(words, x + 14, middle, 14, tint):GetStringWidth(), 24, nil, why) else c:text(words, x + 14, middle, 14, tint) end
     return true
 end
 

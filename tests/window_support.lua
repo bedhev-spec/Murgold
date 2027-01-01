@@ -119,6 +119,7 @@ local function load_(login)
     if not world.presents then MurgoldDB.pauseSeen = true end -- nor the pause; pause_demo_spec looks at that
     if not world.auto then MurgoldDB.noAutoStart = true end -- nor does a farm start by itself; auto_spec looks at that
     if not world.unseen then MurgoldDB.miniSeen = true end -- nor is the widget new to them; intro_spec looks at that
+    if not world.new and world.me then MurgoldDB.entered[world.me] = MurgoldDB.entered[world.me] or {} end -- nor is the character: what it did in the last hour is known; lockout_spec looks at a new one
     C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
     load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page
@@ -164,9 +165,9 @@ end
 -- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
 local function another() ns.State.own = function() return false end; ns.Window.draw() end
 
--- This character entered so many dungeons within the hour. The first one is over in this many minutes, each other one ten minutes later.
-local function entered(count, minutes)
-    local list = {}; for i = 1, count do list[i] = { instance = 0, at = time() - HOUR + ((minutes or 12) + 10 * (i - 1)) * 60, over = true } end
+-- This character entered so many dungeons within the hour. The first one is over in this many minutes, each other one ten minutes later. guess: a new character, and nobody saw them.
+local function entered(count, minutes, guess)
+    local list = { since = guess and time() or nil }; for i = 1, count do list[i] = { instance = 0, at = time() - HOUR + ((minutes or 12) + 10 * (i - 1)) * 60, over = true, guess = guess } end
     MurgoldDB.entered[world.me] = list
 end
 

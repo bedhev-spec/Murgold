@@ -160,4 +160,17 @@ C.wait(60); assert(has("Prochain donjon dans ~11 min", MurgoldResult)); C.wait(1
 -- Not after a farm in the open world
 fresh(); outside(1446); T.entered(5); C.wait(2); ns.Run.changed({}); C.wait(1); assert(up() and not has(NEXT, MurgoldResult)); T.entered(4); ns.Run.changed({}); C.wait(1); assert(not has(LEFT, MurgoldResult)); C.press("Fermer")
 
+-- A guess: the sign before the number or the minutes, both in light orange, and why in a tooltip. The panel is dragged from there too. A time has the sign also when its number is known: in red, with another reason
+local function warned() -- the sign: its box and its colour
+    local found; C.each(function(w) if w.kind == "Texture" and w:IsVisible() and w.coord and w.coord[3] == .5 and tostring(w.file):find("Glyphs") then assert(not found, "one sign"); found = w end end, MurgoldResult); return found
+end
+local function tint(w) return table.concat(w.tint, " ", 1, 3) end
+local DOUBT = table.concat(ns.Skin.color.few, " ", 1, 3)
+for _, one in ipairs({ { 3, "2" }, { 5, "Prochain donjon dans ~12 min" } }) do
+    after(one[1]); T.entered(one[1], nil, true); C.wait(1)
+    local x, y, w = C.find(one[2], 1, MurgoldResult); local sign, b = C.box(warned()), C.box(w); same(tint(w), DOUBT); same(tint(warned()), DOUBT); same(sign[1] + sign[3] + 4 <= b[1] + 1, true, "before it"); assert(math.abs(sign[2] + sign[4] / 2 - y) < .01, "on its line")
+    local area = C.move(x, y); assert(T.tooltip():find("^WoW ne donne pas ce nombre")); local at = MurgoldDB.bar; area.scripts.OnDragStart(area); area.scripts.OnDragStop(area); assert(MurgoldDB.bar ~= at, "dragged from there"); MurgoldDB.bar = nil; C.move(1, 1)
+    T.entered(one[1]); C.wait(1); if one[1] == 3 then same(warned(), nil, "known meanwhile") else same(tint(warned()), table.concat(ns.Skin.color.down, " ", 1, 3)); C.move(x, y); assert(T.tooltip():find("^WoW ne donne pas ce temps")); C.move(1, 1) end; C.press("Fermer")
+end
+
 print("ok")
