@@ -590,7 +590,7 @@ function C.move(x, y)
         C.over = top
         if top and top.scripts.OnEnter then top.scripts.OnEnter(top) end
     end
-    if top and top.scripts.OnUpdate then top.scripts.OnUpdate(top) end
+    if top and top.scripts.OnUpdate then top.scripts.OnUpdate(top, 0) end
     return top
 end
 function C.click(x, y)

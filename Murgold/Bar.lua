@@ -12,6 +12,7 @@ local SIGN = 7 + 16 -- after the name: the gap and the two-way sign
 local EDGE = Prompt.EDGE -- of the question below the bar
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
+local GLIDE = .2 -- seconds from one width to another, as a fade
 local CALM = 10 -- seconds of farm between two looks at the gold per hour: it changes with every second
 local bar, offer, graph -- made at the first farm; the graph when it is first opened
 
@@ -41,9 +42,31 @@ local function fit()
     bar.sign:SetPoint("LEFT", name + 7, 0)
     bar.swap:SetWidth(bar.reach + SIGN)
 end
+local function over() return Read.plain(bar:IsMouseOver()) ~= false end
 local function size(width)
+    bar:SetScript("OnUpdate", nil)
+    bar.now, bar.goal = width, nil
     bar:SetWidth(width)
     Slot.room(width)
+end
+-- The same, but not at once. least: what the numbers need, they never run into each other meanwhile.
+local function glide(width, least)
+    local from, passed = math.max(bar.now, least), 0
+    if from == width then return size(width) end
+    if bar.goal == width then return end -- on its way
+    bar.goal = width
+    Slot.room(math.max(from, width))
+    bar:SetScript("OnUpdate", ns.guard(function(_, seconds)
+        passed = passed + seconds
+        local part = math.min(passed / GLIDE, 1)
+        bar.now = math.floor(from + (width - from) * part * (2 - part) + .5)
+        if part == 1 then return size(width) end
+        if width < from and over() then -- the mouse came meanwhile
+            bar.wide = bar.now
+            return size(bar.now)
+        end
+        bar:SetWidth(bar.now)
+    end))
 end
 -- As wide as both its lines need, or as a panel below it. Not narrower again in the same farm and view, so that Stop rarely moves, and never under the mouse: a second click on the button of the graph would stop the farm.
 local function widen(whole, below)
@@ -52,8 +75,8 @@ local function widen(whole, below)
     bar.least = bar.least or {}
     bar.least[whole] = math.max(bar.least[whole] or LEAST, LEFT + math.max(first, second) + RIGHT)
     local width = below and WIDTH or math.min(bar.least[whole], WIDTH)
-    if Read.plain(bar:IsMouseOver()) ~= false then width = math.max(width, bar.wide or 0) end
-    size(width)
+    if over() then width = math.max(width, bar.wide or 0) end
+    if bar.wide then glide(width, math.min(bar.least[whole], width)) else size(width) end -- at once when it comes in
     bar.place:SetWidth(room(width))
     bar.wide, bar.torn = width, nil
 end
