@@ -18,6 +18,7 @@ Modern.beside = { 29, 30 } -- the middles of a dot and of words beside the name 
 Modern.sign = 1 -- how much higher the warning sign stands than the middle of its line: so do the letters of this font in the game
 Modern.badge = { 58, 53, -36 }
 Modern.stop = 28
+Modern.more = 22 -- the button of the graph beside it
 Modern.top, Modern.menu = 72, 20
 Modern.title = { 27, "LEFT", "TOPLEFT", 94, -36 }
 Modern.page = { side = { 11, -8, 2 }, name = 22, about = 58, tabs = 73, bin = 8, line = 41, picture = { -11, 0, 0, 338 } }

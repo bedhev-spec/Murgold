@@ -29,7 +29,7 @@ local function look(why)
     local function wide(part) return math.ceil(part:GetStringWidth()) end
     local end_ = box[1] + box[3]
     same(box[1], left or box[1], why); left = box[1]
-    same(C.box(b.more)[1], end_ - 99, why); for _, part in ipairs({ b.gold, b.rate }) do local at = C.box(part); assert(math.abs(at[1] + at[3] - end_ + 109) < .01, why) end
+    local m = C.box(b.more); same(m[1] + m[3] / 2, end_ - 88, why); same(m[3], ns.Skin.art.more, why); assert(m[1] + m[3] <= end_ - 69 and m[1] >= end_ - 109, why .. ": beside Stop and the amounts"); for _, part in ipairs({ b.gold, b.rate }) do local at = C.box(part); assert(math.abs(at[1] + at[3] - end_ + 109) < .01, why) end
     local first = C.box(b.time)[1] - C.box(b.sign)[1] - 16
     local second = end_ - 109 - wide(b.rate) - (b.armor:IsShown() and C.box(b.armor)[1] + C.box(b.armor)[3] or C.box(b.farms)[1] + wide(b.farms))
     local gap = box[3] < MOST and 18 or 12

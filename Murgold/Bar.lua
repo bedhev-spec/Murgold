@@ -85,13 +85,13 @@ local function build()
         MurgoldDB.graph = not MurgoldDB.graph or nil
         if bar.more.again then bar.more.again() end
     end))
-    more:SetSize(22, 22)
-    more:SetPoint("RIGHT", stop, "LEFT", -8, 0)
+    more:SetSize(Skin.art.more, Skin.art.more)
+    more:SetPoint("CENTER", stop, "LEFT", -19, 0)
     more.icon:SetSize(10, 10)
     more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and L("Hide the graph") or L("Show the graph"), unpack(Skin.color.tip)) end)
     bar.more = more
     bar.gold = Skin.number(bar, 15, "text")
-    bar.gold:SetPoint("RIGHT", more, "LEFT", -10, 8)
+    bar.gold:SetPoint("RIGHT", stop, "LEFT", -40, 8)
     bar.time = Skin.number(bar, 15, "text")
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
@@ -100,9 +100,9 @@ local function build()
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", LEFT, -10)
     bar.rate = Skin.number(bar, 12, "muted")
-    bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    bar.rate:SetPoint("RIGHT", stop, "LEFT", -40, -10)
     bar.halted = Skin.label(bar, 12, "worth") -- in its place while the farm is paused, in the font of the words beside it
-    bar.halted:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    bar.halted:SetPoint("RIGHT", stop, "LEFT", -40, -10)
     bar.halted:SetText(L("Paused"))
     bar.about = Controls.tip(bar, function(tip)
         if not bar.count then return false end -- after an error

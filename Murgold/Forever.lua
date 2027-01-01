@@ -17,6 +17,7 @@ Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is adde
 Forever.beside, Forever.sign = { 30, 31 }, 0 -- see Modern
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.stop = 32 -- height of Stop on the farm bar: its art has an empty edge, 29 are seen
+Forever.more = 32 -- the button of the graph beside it, whose art has an empty edge too: 23 are seen
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
 Forever.title = { 13, "CENTER", "TOP", 0, -12 } -- the name in the head: its size, its point, the one of the window, x, y
 Forever.page = { side = { 5, -3, 8 }, name = 26, about = 67, tabs = 84, bin = 12, picture = { 2, 11, 45, 308 } } -- side: left and right of the card in its part of the window, and of the text in the card; heights in the detail; line: the one below the name, where the theme has one; picture: x, how much narrower than Skin.SIDE, top and height of the one behind the head
