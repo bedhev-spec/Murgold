@@ -14,7 +14,7 @@ Forever.colors = {
     line = "5e4d37", rule = "33281d", axis = "7a6148", grid = "4a3a2b", plot = "281b14", well = "1a120d", rich = "c79a3a", flag = "8a6d4a", band = "ffd10017", bandKey = "ffd10059", farms = "5c4214", shade = "000000ab",
 }
 Forever.figure, Forever.numbers = 22, 0 -- size of the big amounts; what is added to the size of every amount
-Forever.beside, Forever.sign = { 31, 30 }, 0 -- see Modern
+Forever.beside, Forever.sign = { 30, 31 }, 0 -- see Modern
 Forever.badge = { 65, 27.3, -15.8 } -- size and centre: the coin of the logo, low and left in the art, fills the ring of the frame
 Forever.stop = 32 -- height of Stop on the farm bar: its art has an empty edge, 29 are seen
 Forever.top, Forever.menu = 24, 44 -- height of the head of the window, and where Start farm stands below it
