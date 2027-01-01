@@ -58,7 +58,7 @@ fresh(); into(); C.wait(1.5); screen(); C.wait(1); assert(not asked(), "still lo
 answer("Non merci"); into("Zul'Farrak", 210); C.wait(2); assert(asked())
 
 -- A double click on Start farm, with the bar in the same place between the two clicks, stops nothing
-fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; into(); C.wait(2); C.wait(1); local sx, sy = C.find("Start farm"); sx, sy = sx + 60, sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
+fresh(); MurgoldDB.bar = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 200 }; T.load(true); ns = T.ns(); C.wait(2); into(); C.wait(2); C.wait(1); local sx, sy = C.find("Start farm"); sx, sy = sx + 60, sy + 10; C.click(sx, sy); for _, t in ipairs(C.tickers) do t.fn() end
 local under = C.box(select(3, C.find("Stop")).parent); assert(sx > under[1] and sx < under[1] + under[3] and sy > under[2] and sy < under[2] + under[4], "the second click is on Stop"); C.click(sx, sy); assert(ns.Recorder.current(), "still going")
 -- Nor opens the graph: its arrow is under the middle of Start farm
 local arrow = C.box(select(3, C.find("Stop")).parent.parent.more); sx = sx - 60; assert(sx > arrow[1] and sx < arrow[1] + arrow[3], "on the arrow"); C.click(sx, sy); same(MurgoldDB.graph, nil); C.wait(1); C.click(sx, sy); same(MurgoldDB.graph, true, "a second later it opens")

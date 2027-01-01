@@ -61,7 +61,7 @@ world.id = 999; farm(5000, 60); same(#pictures(), 0); assert(has("Uldaman") and 
 local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
 
 -- Where the bar was put
-fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
+fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; T.load(true); ns = T.ns(); C.wait(5); farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
 
 -- Dragged like the farm bar: the place they share is saved, and the small bar stands there after it. Escape in the middle of a drag keeps the place. Its buttons still work
 do
@@ -73,6 +73,10 @@ do
     C.press("Fermer"); assert(not up()); C.wait(1); same(mini()[1], 40); farm(5000, 60); at(40, 30); C.wait(1)
     drag(70, -50); C.escape(); assert(not up()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 70 -50"); C.wait(1); same(mini()[1], 70)
     farm(5000, 60); C.wait(1); drag(90, -60); MurgoldResult.scripts.OnDragStop(MurgoldResult); at(90, 60); C.press("Voir le farm"); assert(not up() and ns.State.run == MurgoldDB.runs[#MurgoldDB.runs]); C.escape()
+    -- The first result of a login comes while the farm bar is dragged: it does not put the bar back
+    fresh(); rec(); C.wait(1); local bar = select(3, C.find("Stop")).parent.parent; local held = bar.points.TOPLEFT.rel
+    bar.scripts.OnDragStart(bar); held.ClearAllPoints = function() error("put back in the middle of a drag") end; held.moved = { "TOPLEFT", "TOPLEFT", 55, -66 }
+    ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 500); rec(); C.wait(1); held.ClearAllPoints = nil; assert(up()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 55 -66"); at(55, 66); C.wait(1); C.press("Fermer"); assert(not up())
     -- Stopped before the farm bar was there: all of it stays on the screen, not only the width of the small bar
     C.wait(2); assert(slot().clamp[2] < 0); ns.Recorder.start(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); C.wait(.1); assert(up()); same(slot().clamp[2], 0)
     -- Down to the lower edge with its whole height, also after a drawing that changes it; the small bar and the farm bar take that back
