@@ -174,7 +174,7 @@ function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
         if bar then bar:Hide() end
-        if graph then graph.run, graph.sum, graph.before = nil, nil, nil end -- a farm that is over is not kept in memory
+        if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
         return
     end
     if not bar then build() end

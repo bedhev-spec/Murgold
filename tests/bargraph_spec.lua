@@ -1,7 +1,7 @@
 -- The graph under the farm bar: opened and closed, kept, drawn only when something is new. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
 local T = dofile("tests/window_support.lua")
-local C, same, has, tooltip, world = T.C, T.same, T.has, T.tooltip, T.world
+local C, same, has, tooltip, world, link = T.C, T.same, T.has, T.tooltip, T.world, T.link
 -- In Forever, where no other ground has the colour of the one behind a graph
 MurgoldDB = { v = 1, theme = "forever" }; T.load(true)
 local ns = T.ns()
@@ -61,35 +61,68 @@ ns.open("all"); ns.State.tab = "sum"; ns.Window.draw(); local ground = grounds(M
 local x, y, w, h = unpack(C.box(ground[1])); local mark = C.box(select(3, C.find("0", 1, MurgoldWindow))); assert(w > 200 and w < 380 and h > 90 and h < 142 and mark[1] + mark[3] < x, "the amounts stay outside")
 ns.State.set("big", true); C.each(function(b) if b.kind == "FontString" and b.text == "Réduire" then same(#grounds(b.parent.parent), 0, "the large graph") end end)
 ns.State.set("big", false); C.escape()
--- It follows the switch of the bar. The session: its farms in a row, without the time between them, up to the time and the gold on top
-local ALL = "Or de tes farms depuis la connexion"
+-- It follows the switch of the bar. The session: a bar for the gold per hour of each farm, and the line of their average, the amounts that the farm bar tells
+local ALL, SHORT = "Or par heure de chaque farm", "Moins de 5 minutes : trop peu pour une moyenne."
 local function coin(copper) local run, now = ns.Recorder.current(); ns.Run.add(run, now, ns.Run.source(run, 8127), 0, copper) end
 local function last(seconds) local _, now = ns.Recorder.current(); C.wait(seconds - now) end
-local function over(part) -- what is told at a part of the time
-    local box = frameOf(has(ALL) and ALL or TITLE); C.move(1, 1); C.move(box[1] + 200, box[2] + 80); local w = C.over; local p = w.plot
+local function panel() return select(3, C.find(has(ALL) and ALL or TITLE)).parent end
+local function over(part) -- what is told at a part of the width
+    local box = C.box(panel()); C.move(1, 1); C.move(box[1] + 200, box[2] + 80); local w = C.over; local p = w.plot
     C.move(C.box(w)[1] + p.left - w.x + part * (p.right - p.left), box[2] + 80); return tooltip()
 end
+local function rects(name, test) -- in a colour, from the left: { x, y, width, height }
+    local color, list = ns.Skin.color[name], {}
+    C.each(function(w) if w.kind == "Texture" and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[3] == color[3] then local b = C.box(w); if test(b) then list[#list + 1] = b end end end, panel())
+    table.sort(list, function(a, b) return a[1] < b[1] end); return list
+end
+local function bars(name) return rects(name or "ah", function(b) return b[4] ~= 9 end) end -- not the square of the key
+local function line() return rects("text", function(b) return b[4] == 2 end) end
+local function near(a, b, why) assert(math.abs(a - b) < .6, (why or "") .. ": " .. a .. " and " .. b) end
 MurgoldDB = nil; T.load(true); ns = T.ns(); C.wait(1); MurgoldDB.graph, MurgoldDB.barSession = true, true
-rec(); last(300); coin(30000); last(595); rec(); C.wait(4000); world.zone = "Durotar"; rec(); last(100); coin(60000); last(300); C.wait(5)
-assert(has(ALL) and not has(TITLE)); assert(has("Farm 1") and has("Farm 2") and has("9g 00s") and has("15 min"))
-same(over(.2), "Farm 1 = Tanaris | Temps = 3 min | HV = 0c | Vendeur = 0c"); same(over(.6), "Farm 1 = Tanaris | Temps = 9 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(.7), "Farm 2 = Durotar | Temps = 11 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(1), "Farm 2 = Durotar | Temps = 15 min | HV = 9g 00s | Vendeur = 9g 00s"); C.move(1, 1)
--- The line between two farms stands where the second one starts
-local lines = 0; C.each(function(w) if w.kind == "Texture" and w.w == 1 and w.color and w.color[1] == ns.Skin.color.flag[1] and w.color[2] == ns.Skin.color.flag[2] then lines = lines + 1 end end, select(3, C.find(ALL)).parent); same(lines, 1)
+-- The first farm: nothing to tell before 5 minutes
+rec(); coin(30000); last(290); assert(has(ALL) and not has(TITLE) and has(SHORT) and has("Farm 1") and has("1g")); same(#bars(), 0); same(#line(), 0); local said = C.box(select(3, C.find(SHORT))); for _, grid in ipairs(rects("grid", function() return true end)) do assert(grid[2] < said[2] or grid[2] > said[2] + said[4], "a line through the words") end; assert(over(.5):find("^Farm 1 = Tanaris | HV par heure = — | Temps = 4 min"), tooltip()); C.move(1, 1)
+last(306); assert(not has(SHORT)); same(#bars(), 1); same(#line(), 1); near(line()[1][2] + 1, bars()[1][2], "alone it is its own average")
+last(600); rec(); C.wait(4000); world.zone = "Durotar"; rec(); last(100); coin(60000); last(290)
+-- A farm of less than 5 minutes has its number and no bar. Its gold is in the average
+same(#bars(), 1); assert(has("Farm 1") and has("Farm 2") and not has(SHORT)); assert(over(.8):find("^Farm 2 = Durotar | HV par heure = — | Temps = 4 min | HV = 6g 00s"), tooltip()); C.move(1, 1); assert(line()[1][2] < bars()[1][2] - 10, "the average is higher")
+last(600); C.wait(5); local one, two = unpack(bars()); same(#bars(), 2); same(one[3], two[3]); near(one[4] * 2, two[4], "twice the gold in the same time"); near(one[2] + one[4], two[2] + two[4], "on the same ground"); near(two[2] + two[4] - line()[1][2] - 1, (one[4] + two[4]) / 2, "the average")
+same(over(.2):gsub("%d+g %d+s", "N", 1), "Farm 1 = Tanaris | HV par heure = N | Temps = 10 min | HV = 3g 00s | Vendeur = 3g 00s"); same(over(1):gsub("%d+g %d+s", "N", 1), "Farm 2 = Durotar | HV par heure = N | Temps = 10 min | HV = 6g 00s | Vendeur = 6g 00s")
+local rate = tonumber(over(1):match("HV par heure = (%d+)g")); assert(rate >= 35 and rate <= 36, tooltip()); C.move(1, 1)
+-- Of the farm in progress, the time up to now and not up to its last save
+coin(1e8); for _ = 1, 5 do C.wait(5); assert(over(1):find("HV par heure = " .. C.plain(ns.Prices.money(ns.Run.rate(ns.Run.totals(ns.Recorder.current()).ah, panel().at))), 1, true), tooltip()) end; C.move(1, 1); coin(-1e8); C.wait(5)
+-- It is drawn as rarely as the other one
+local new, paints = ns.Plot.new, 0; ns.Plot.new = function(...) paints = paints + 1; return new(...) end
+C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(paints, 2)
 -- A click on the name: this farm alone, at once, and back
 local name = T.at("Session"); C.click(name[1] + 3, name[2] + 3); assert(has(TITLE) and not has(ALL) and not has("Farm 1")); assert(over(1):find("Vendeur = 6g 00s", 1, true), tooltip()); C.move(1, 1)
-name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1")); assert(over(1):find("HV = 9g 00s", 1, true), tooltip()); C.move(1, 1)
--- The farms that are over are read once, and it is drawn as rarely as the other one
-local before, reads, farms, paints = ns.Graph.before, 0, ns.Graph.farms, 0; ns.Graph.before = function(...) reads = reads + 1; return before(...) end; ns.Graph.farms = function(...) paints = paints + 1; return farms(...) end
-C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(reads, 0); same(paints, 2)
--- One of them deleted, also in a pause
-ns.Recorder.flip(); C.wait(1); ns.Farms.delete(MurgoldDB.runs[1]); C.wait(1); same(reads, 1); assert(has(ALL) and has("Farm 1") and not has("Farm 2")); same(over(1):match("^[^|]+"), "Farm 1 = Durotar "); C.move(1, 1); ns.Recorder.flip(); C.wait(1)
--- Many: a number where the word has no room, nothing where neither has
-rec(); for i = 1, 30 do local one = T.farm(i, "Tanaris", "world", 0, i == 30 and 6000 or 300); one.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = one end; ns.Run.changed({}); rec(); C.wait(1); assert(has(ALL) and has("Farm 31") and not has("Farm 5") and not has("5"))
--- A damaged one is left out. The rest cannot be read: this farm alone, and the question below the bar is there. It comes back by itself
-MurgoldDB.runs[2].ev = nil; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; C.wait(1); assert(has(ALL)); same(#C.reported, 0)
-ns.Graph.before = function() error("broken") end; ns.Run.changed({}); ns.Recorder.current().offer = "Fini ?"; C.wait(1); assert(has(TITLE) and not has(ALL) and has("Session") and has("Fini ?") and has("Continuer")); for _ = 1, 100 do C.wait(.5) end; same(#C.reported, 1, "once a minute"); for _ = 1, 24 do C.wait(.5) end; same(#C.reported, 2); ns.Graph.before = before; for _ = 1, 130 do C.wait(.5) end; assert(has(ALL) and not has(TITLE))
--- An item that arrives in a pause is drawn at once, and only once
-ns.Recorder.current().offer = nil; coin(10000); C.wait(3); ns.Recorder.flip(); C.wait(1); paints = 0; coin(20000); C.wait(.5); same(paints, 1); local top = select(3, C.find("Session")).parent; assert(over(1):find("HV = " .. C.plain(top.gold.text), 1, true), tooltip()); C.move(1, 1); C.wait(5); same(paints, 1); ns.Recorder.flip(); ns.Graph.farms = farms
+name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1") and not has(TITLE))
+-- In a pause: gold that still arrives is drawn at once, and only once
+ns.Recorder.flip(); C.wait(1); paints = 0; coin(20000); C.wait(.5); same(paints, 1); assert(over(1):find("HV = 8g 00s", 1, true), tooltip()); C.move(1, 1); C.wait(5); same(paints, 1)
+-- Nor does a session that is known late, after a /reload, wait for the end of the pause
+local current = ns.Purse.current; ns.Purse.current = function() end; C.wait(.5); paints = 0; C.wait(5); same(paints, 0); ns.Purse.current = current; C.wait(.5); same(paints, 1)
+-- A farm deleted in a pause is gone at once
+ns.Farms.delete(MurgoldDB.runs[1]); C.wait(.5); same(paints, 2); same(#bars(), 1); assert(has("Farm 1") and not has("Farm 2")); assert(over(1):find("^Farm 1 = Durotar"), tooltip()); C.move(1, 1); ns.Recorder.flip(); C.wait(1)
+-- One lucky farm does not flatten the others: three times the average, and an arrow. The mouse still tells its amount
+local function past(list) -- minutes and copper of finished farms
+    ns.Recorder.stop(); MurgoldDB.runs = {}
+    for i, of in ipairs(list) do local farm = T.farm(i, "Tanaris", "world", 0, of[1] * 60, { ev = { 1, 1, 0, of[2] } }); farm.stop = time(); MurgoldDB.runs[i] = farm end
+    ns.Run.changed({}); rec(); C.wait(1)
+end
+local function arrows() local found = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w.coord and w.coord[3] > w.coord[4] then found = found + 1 end end, panel()); return found end
+past({ { 60, 100000 }, { 60, 100000 }, { 6, 1000000 }, { 60, 100000 } }); local high = bars(); same(#high, 4); same(arrows(), 1); near(high[3][4], 3 * (high[3][2] + high[3][4] - line()[1][2] - 1), "three times"); assert(high[1][4] > 5); assert(over(.5):find("HV par heure = 1000g", 1, true), tooltip()); C.move(1, 1)
+past({ { 60, 100000 }, { 60, 200000 } }); same(arrows(), 0)
+-- The average above every bar, from a farm too short for its own: still inside
+past({ { 60, 100000 }, { 4, 900000 } }); same(#bars(), 1); same(arrows(), 0); local ground = rects("plot", function() return true end)[1]; assert(line()[1][2] > ground[2] + 2 and line()[1][2] < bars()[1][2] - 20, "the line leaves the graph")
+-- Many: numbers only, for all of them, up to the last
+local many = {}; for i = 1, 9 do many[i] = { 30, 100000 } end; past(many); assert(has("1") and has("2") and has("9") and has("10") and not has("Farm %d+")); same(#bars(), 9)
+for i = 1, 31 do many[i] = { 30, 100000 } end; past(many); assert(has("32") and has("30") and not has("31") and not has("1") and not has("Farm %d+")); same(#bars(), 31); local before = -1; for _, b in ipairs(bars()) do assert(b[1] > before, "one bar over another"); before = b[1] + b[3] end
+-- A damaged one is left out
+MurgoldDB.runs[2].ev = nil; ns.Run.changed(MurgoldDB.runs[2]); C.reported = {}; C.wait(1); same(#bars(), 30); same(#C.reported, 0)
+-- An error in it: the amounts and the question below the bar are there, and it comes back by itself
+ns.Plot.new = function() error("broken") end; ns.Run.changed({}); ns.Recorder.current().offer = "Fini ?"; C.wait(1); same(#C.reported, 1, "not at every look"); assert(has("Session") and has("Fini ?") and has("Continuer")); ns.Plot.new = new; for _ = 1, 12 do C.wait(.5) end; same(#bars(), 30); ns.Recorder.current().offer = nil
+-- Without Auctionator: at vendor prices, in the colour of the vendor
+past({ { 60, 10000 } }); local sold = MurgoldDB.runs[1]; sold.items, sold.ev = { { link = link(10, "Bâton"), vendor = 20000, ah = 900000 } }, { 1, 1, 1, 1 }; ns.Run.changed(sold); C.wait(.5); assert(over(.1):find("HV par heure = 85g 50s", 1, true), tooltip()); C.move(1, 1)
+Auctionator = nil; C.wait(.5); assert(not has("HV") and has("Vendeur") and has(ALL)); same(#bars(), 0); same(#bars("vendor"), 1); assert(over(.1):find("Vendeur par heure = 2g 00s", 1, true), tooltip()); assert(over(.1):find("Vendeur par heure = ", 1, true) and not tooltip():find("HV", 1, true), tooltip()); C.move(1, 1); Auctionator = T.shop
 
 -- The graph fails: the bar and its Stop are there all the same
 T.load(true); ns = T.ns(); C.wait(5); if ns.Recorder.current() then SlashCmdList.MURGOLD("rec"); C.wait(5) end
