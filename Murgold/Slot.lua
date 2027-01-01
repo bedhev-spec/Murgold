@@ -4,7 +4,7 @@ local Controls = ns.Controls
 local Slot = {}
 ns.Slot = Slot
 
-Slot.WIDTH, Slot.HEIGHT = ns.Prompt.WIDTH, 42 -- of the farm bar: the places saved before 1.2 are for this size
+Slot.WIDTH, Slot.HEIGHT = 410, 42 -- never another width, also when a bar has one: the saved places are for this size
 local PLACE = { "TOP", "TOP", 0, -14 }
 local slot, room, tall
 local kept -- in the middle of the screen: { the place it had then, x, y }

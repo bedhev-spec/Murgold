@@ -79,12 +79,12 @@ do
     bar.scripts.OnDragStart(bar); held.ClearAllPoints = function() error("put back in the middle of a drag") end; held.moved = { "TOPLEFT", "TOPLEFT", 55, -66 }
     ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 500); rec(); C.wait(1); held.ClearAllPoints = nil; assert(up()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 55 -66"); at(55, 66); C.wait(1); C.press("Fermer"); assert(not up())
     -- Stopped before the farm bar was there: all of it stays on the screen, not only the width of the small bar
-    C.wait(2); assert(slot().clamp[2] < 0); ns.Recorder.start(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); C.wait(.1); assert(up()); same(slot().clamp[2], 0)
+    C.wait(2); assert(slot().clamp[2] < 0); ns.Recorder.start(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); C.wait(.1); assert(up()); same(MurgoldResult.w, 425); same(slot().clamp[2], 425 - 410)
     -- Down to the lower edge with its whole height, also after a drawing that changes it; the small bar and the farm bar take that back
     local function high() return 42 - C.box(MurgoldResult)[4] end
-    local place, was = slot(), high(); assert(was < -150); same(place.clamp[4], was); run.repair = 229; ns.Run.changed(run); C.wait(1); assert(up() and high() < was, "a line more"); same(place.clamp[4], high()); same(place.clamp[2], 0)
+    local place, was = slot(), high(); assert(was < -150); same(place.clamp[4], was); run.repair = 229; ns.Run.changed(run); C.wait(1); assert(up() and high() < was, "a line more"); same(place.clamp[4], high()); same(place.clamp[2], 15)
     C.press("Fermer"); C.wait(1); assert(mini()); same(place.clamp[4], 0); assert(place.clamp[2] < 0)
-    farm(5000, 60); same(place.clamp[4], high()); rec(); C.wait(1); assert(not up() and has("Stop")); same(place.clamp[4], 0); same(place.clamp[2], 0); SlashCmdList.MURGOLD("rec"); C.wait(1)
+    farm(5000, 60); same(place.clamp[4], high()); rec(); C.wait(1); assert(not up() and has("Stop")); same(place.clamp[4], 0); same(place.clamp[2], select(3, C.find("Stop")).parent.parent.w - 410); SlashCmdList.MURGOLD("rec"); C.wait(1)
 end
 
 -- Items the game had not loaded: said, then the panel follows their price

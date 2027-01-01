@@ -17,6 +17,7 @@ ns.Changelog = {
             L("Amounts next to a result under 1g show their copper."),
             L("The summary of a farm now says that it names only the best item of each boss. Loot shows them all."),
             L("Hover the widget to see the gold of your latest farm."),
+            L("The farm bar takes only the room it needs."),
             L("The result of a farm can be dragged, like the farm bar."),
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after the final boss is looted."),
             L("The settings have a new tab, Farms."),

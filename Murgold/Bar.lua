@@ -6,9 +6,9 @@ local Sessions, Sources, Blocks, Offers, L = ns.Sessions, ns.Sources, ns.Blocks,
 local Bar = {}
 ns.Bar = Bar
 
-local WIDTH = Prompt.WIDTH
+local LEAST, WIDTH = 352, Prompt.WIDTH -- between them it is as wide as what it shows: a session with small amounts, or a short name, has always the same size
+local LEFT, RIGHT, GAP = 41, 109, 18 -- what the light and what the buttons take; at least, between both sides of a line while there is room
 local SIGN = 7 + 16 -- after the name: the gap and the two-way sign
-local ROOM = WIDTH - 41 - SIGN - 2 * 12 - 109 -- for the name with the time and the gold: 109 is what the buttons take
 local EDGE = Prompt.EDGE -- of the question below the bar
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
@@ -28,15 +28,29 @@ local function ready()
     return run and (run.paused or seconds >= 1)
 end
 
+local function wide(part) return math.ceil(part:GetStringWidth()) end
+-- For the name, beside the time and the gold, on a bar of this width.
+local function room(width) return width - LEFT - (bar.swap and SIGN or 0) - 12 - wide(bar.time) - 12 - wide(bar.gold) - RIGHT end
 -- The sign stands right after the name, that is cut when there is no room for both. A click reaches as far as the widest name that this farm had, so a second one in the same place goes back.
 local function fit()
-    local room = ROOM - math.ceil(bar.time:GetStringWidth()) - math.ceil(bar.gold:GetStringWidth())
-    bar.place:SetWidth(bar.swap and room or room + SIGN)
+    local most = room(WIDTH)
+    bar.place:SetWidth(most)
     if not bar.swap then return end
-    local wide = math.min(math.ceil(bar.place:GetStringWidth()), room)
-    bar.reach = math.max(wide, bar.reach or 0) -- also over the longer time of the session
-    bar.sign:SetPoint("LEFT", wide + 7, 0)
+    local name = math.min(wide(bar.place), most)
+    bar.reach = math.max(name, bar.reach or 0) -- also over the longer time of the session
+    bar.sign:SetPoint("LEFT", name + 7, 0)
     bar.swap:SetWidth(bar.reach + SIGN)
+end
+-- As wide as both its lines need. Not narrower again in the same farm and view, so that Stop rarely moves, and never than a panel below it.
+local function widen(whole, below)
+    local first = wide(bar.place) + (bar.swap and SIGN or 0) + GAP + wide(bar.time) + 12 + wide(bar.gold)
+    local second = wide(bar.farms) + (bar.armor and bar.armor:IsShown() and 12 + bar.armor:GetWidth() or 0) + GAP + math.max(wide(bar.rate), wide(bar.halted)) -- a pause moves nothing
+    bar.least = bar.least or {}
+    bar.least[whole] = math.max(bar.least[whole] or LEAST, LEFT + math.max(first, second) + RIGHT)
+    local width = below and WIDTH or math.min(bar.least[whole], WIDTH)
+    bar:SetWidth(width)
+    bar.place:SetWidth(room(width))
+    Slot.room(width)
 end
 
 local function build()
@@ -76,10 +90,10 @@ local function build()
     bar.time = Skin.number(bar, 15, "text")
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
-    bar.place:SetPoint("LEFT", 41, 8)
+    bar.place:SetPoint("LEFT", LEFT, 8)
     bar.place:SetJustifyH("LEFT")
     bar.farms = Skin.label(bar, 12, "muted")
-    bar.farms:SetPoint("LEFT", 41, -10)
+    bar.farms:SetPoint("LEFT", LEFT, -10)
     bar.rate = Skin.number(bar, 12, "muted")
     bar.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.halted = Skin.label(bar, 12, "worth") -- in its place while the farm is paused, in the font of the words beside it
@@ -111,7 +125,7 @@ local function build()
     -- Last: an error here must not keep the parts above away. Without the switch the bar is about the farm.
     Skin.try(function()
         local swap = CreateFrame("Frame", nil, bar) -- over the name and its sign
-        swap:SetPoint("LEFT", 41, 8)
+        swap:SetPoint("LEFT", LEFT, 8)
         swap:SetSize(60 + SIGN, 18) -- until fit, and if it never can: the way back from the session must be there
         Slot.click(swap, acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end))
         local sign = swap:CreateTexture(nil, "ARTWORK")
@@ -178,6 +192,7 @@ function Bar.refresh()
         if bar.dot then Controls.retell(bar.dot) end
     end
     if bar.light then bar.light.show(true, paused) end
+    bar:SetWidth(WIDTH) -- until the end: after an error the name of the farm may need all of it
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
@@ -218,7 +233,7 @@ function Bar.refresh()
     local held = paused and Run.totals(run) or nil -- the seconds stand still, but an item may still arrive
     if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole or bar.others ~= Run.past or bar.held ~= held then
         if bar.run ~= run then -- an error below must not leave the numbers of the last farm
-            bar.count, bar.reach = nil, nil
+            bar.count, bar.reach, bar.least = nil, nil, nil
             bar.farms:SetText("")
             bar.rate:SetText("")
         end
@@ -239,6 +254,7 @@ function Bar.refresh()
         bar.gold:SetText(money(bar.past[1] + Run.totals(run)[kind]))
         Skin.try(fit)
     end
+    Skin.try(widen, whole, open or asked ~= nil)
 end
 
 C_Timer.NewTicker(.5, ns.guard(Bar.refresh))

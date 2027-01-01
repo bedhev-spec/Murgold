@@ -176,9 +176,9 @@ rec(); same(at(farmBar()), "TOP TOP 90 -60"); drag(farmBar(), { "BOTTOM", "BOTTO
 drag(mini().armor, { "RIGHT", "RIGHT", -3, 1 }); rec(); same(at(farmBar()), "RIGHT RIGHT -3 1", "a farm bar that was there before"); C.press("Stop"); C.wait(1)
 login(false); same(at(mini()), "RIGHT RIGHT -3 1");
 -- Up to the right edge of the screen: its own width counts there, and that of the farm bar during a farm
-same(slot().clamp[2], mini().w - 410); rec(); same(slot().clamp[2], 0); C.press("Stop"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
+same(slot().clamp[2], mini().w - 410); rec(); assert(farmBar().w < 410); same(slot().clamp[2], farmBar().w - 410); C.press("Stop"); C.wait(1); same(slot().clamp[2], mini().w - 410); assert(slot().mouse == false, "nothing invisible takes the mouse")
 -- Back before it has faded out: it stays, with its own room at the edge
-C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], 0); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
+C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], farmBar().w - 410); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
 -- A farm stopped without its bar, before the next look of that bar: never two at the same place
 local function big() for _, w in ipairs(UIParent.kids) do if w.farms and w.place then return w end end end
 rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not big():IsShown())
