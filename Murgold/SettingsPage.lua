@@ -4,7 +4,7 @@ local Read, Sources, Skin, Controls, Canvas, Blocks, State, Nodes, L = ns.Read, 
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 
-local WIDTH, PAD = 646, 14 -- of a card, and around what is in it
+local WIDTH, PAD = Skin.MIDDLE - 40, 14 -- of a card, and around what is in it
 local SIDE = Skin.SIDE
 local WORDS = SIDE - 49 -- of the shortcuts in it
 

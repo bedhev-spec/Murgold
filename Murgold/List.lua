@@ -7,7 +7,7 @@ local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local List = {}
 ns.List = List
 
-local WIDTH = 686
+local WIDTH = Skin.MIDDLE
 local HEAD = 103 -- where the sections start
 local TITLES = { ses = "Sessions", all = L("All farms"), places = L("Dungeons"), world = L("Open world"), mobs = L("Enemies") }
 local canvas, pager, everyone
