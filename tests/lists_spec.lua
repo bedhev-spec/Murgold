@@ -159,7 +159,7 @@ do
     open(runs); C.press("Tous les farms"); C.wait(1); C.press("›"); same(State.at, 2); runs[30].seconds = nil; ns.Run.changed(runs[30])
     C.expects = true; for _ = 1, 3 do C.press("‹") end; assert(#C.reported > 0); same(State.at, 1); assert(has("1 sur .*")); C.press("›"); same(State.at, 2); C.reported = {}; C.expects = nil
 end
--- Beside the title of the dungeons, and only there: how many are left this hour, at half the height of its capitals, in its colour. By date it takes the place of the number of farms
+-- Beside the title of the dungeons, and only there: how many are left this hour, at half the height of its capitals, in its colour. By date it takes the place of the number of farms, but not of what a search found
 local function beside(text) for index = 1, 9 do local _, y = C.find(text, index, MurgoldWindow); if y and math.abs(y - select(2, C.find("Donjons", 2, MurgoldWindow))) < 4 then return true end end return false end
 for _, theme in ipairs({ "modern", "forever" }) do
     open(runs(), theme); again(MurgoldDB); same(ns.Skin.theme, theme == "forever" and theme or nil); ns.open(); C.press("Donjons"); C.wait(1); C.press("Par lieu"); C.wait(1); assert(not has("·") and not has(".* cette heure"), "no dungeon yet")
@@ -169,7 +169,9 @@ for _, theme in ipairs({ "modern", "forever" }) do
         same(title[2] + title[4] / 2 - y, theme == "forever" and 1 or 3); assert(title[1] + title[3] < dot[1] and dot[1] + dot[3] < b[1], "title, dot, words")
     end
     C.press("Par date"); T.entered(0); ns.Window.draw(); assert(beside("1 farm") and not beside("·")); T.entered(5); ns.Window.draw(); assert(beside("prochain dans ~12 min") and beside("·") and not beside("1 farm"))
-    C.wait(10); assert(has("prochain dans ~12 min")); C.wait(60); assert(has("prochain dans ~11 min"), "a minute later, without a click")
+    local b = C.box(field()); C.click(b[1] + 60, b[2] + 15); C.type("bet"); assert(beside("1 farm") and not beside("prochain dans .*")); field():SetText(""); assert(beside("prochain dans ~12 min") and not beside("1 farm"))
+    C.wait(1); C.press("Par lieu"); C.click(b[1] + 60, b[2] + 15); C.type("bet"); assert(beside("prochain dans ~12 min"), "the dungeons themselves have no number"); field():SetText(""); C.wait(1); C.press("Par date")
+    C.wait(5); assert(has("prochain dans ~12 min")); C.wait(60); assert(has("prochain dans ~11 min"), "a minute later, without a click")
     for _, name in ipairs({ "Tous les farms", "Monde ouvert", "Ennemis", "Sessions" }) do C.press(name); assert(not has("prochain dans .*", MurgoldWindow), name) end
 end
 print("ok")
