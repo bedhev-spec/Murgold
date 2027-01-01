@@ -159,8 +159,8 @@ do
     during({ { 4000, ev } }); ns.Plot.steps = steps; assert(most > 300 and most <= wide + 2, most); same(final, 40000)
 end
 -- An error in it is told once, and the list and the detail are there all the same
-C.reported[1] = nil; ns.Plot.new = function() error("no graph") end; Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; ns.Plot.new = real; assert(has("Derniers farms")); same(rows(), 1)
+C.expects = true; C.reported[1] = nil; ns.Plot.new = function() error("no graph") end; Run.changed(MurgoldDB.runs[1]); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; ns.Plot.new = real; assert(has("Derniers farms")); same(rows(), 1); C.expects = nil
 -- An error in the lines of another page: the graph does not stay over them
-show(flat(5, 50000)); assert(has("Farm par farm")); local numbers = ns.Farms.numbers; ns.Farms.numbers = function() error("no numbers") end; C.press("Tous les farms"); assert(not has("Farm par farm")); ns.Farms.numbers = numbers; C.reported = {}
+C.expects = true; show(flat(5, 50000)); assert(has("Farm par farm")); local numbers = ns.Farms.numbers; ns.Farms.numbers = function() error("no numbers") end; C.press("Tous les farms"); assert(not has("Farm par farm")); ns.Farms.numbers = numbers; C.reported = {}; C.expects = nil
 
 print("ok")

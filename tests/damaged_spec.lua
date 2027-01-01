@@ -91,7 +91,7 @@ end
 -- A damaged session in progress: the gold of the new one is right from the first change, after a login and after a /reload
 for _, bad in ipairs({ {}, { start = 1, stop = "x", days = {}, gold = {} }, { start = 1, stop = 1, gold = {} }, { start = 1, stop = 1, days = { 7 }, gold = {} }, { start = 1, stop = 1, days = {} }, { start = 1, stop = 1, days = {}, gold = {}, from = "x", to = 5 }, { start = 1, stop = 1, days = {}, gold = {}, from = 5, to = {} }, { start = 1, stop = 1, days = {}, gold = {}, from = {}, to = {} }, { start = 1, stop = 1, days = {}, gold = {}, to = 5 } }) do for _, login in ipairs({ true, false }) do
     fresh(); T.change(1000); C.fire("PLAYER_LOGOUT"); if bad.stop == 1 then bad.stop = time() end; MurgoldDB.open["Player-1"] = bad; C.reported = {}
-    T.load(login, not login); ns = T.ns(); C.wait(3); T.change(700); T.change(50); C.wait(3); same(ns.Purse.sum((ns.Purse.totals(ns.Purse.current()))), 750, tostring(login)); assert(#C.reported <= 1)
+    C.expects = true; T.load(login, not login); ns = T.ns(); C.wait(3); T.change(700); T.change(50); C.wait(3); same(ns.Purse.sum((ns.Purse.totals(ns.Purse.current()))), 750, tostring(login)); assert(#C.reported <= 1); C.expects = nil
 end end
 -- A number that no clock gives
 for _, seconds in ipairs({ -90, 1 / 0, 0 / 0 }) do
@@ -121,7 +121,7 @@ fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT")
 T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().party.x, nil); C.press("Stop")
 -- A damaged session in progress: at most one error, then the next ones are kept
 for _, bad in ipairs({ 7, true, {} }) do
-    fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = bad; pcall(T.load, true); ns = T.ns(); C.wait(5); T.change(500); C.wait(100); C.fire("PLAYER_LOGOUT")
+    C.expects = true; fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = bad; pcall(T.load, true); ns = T.ns(); C.wait(5); T.change(500); C.wait(100); C.fire("PLAYER_LOGOUT"); C.expects = nil
     T.load(true); ns = T.ns(); C.wait(5); same(#MurgoldDB.sessions, 1, "the session after the damaged one"); ns.open("ses"); MurgoldWindow:Hide()
 end
 fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = 7; T.load(false); ns = T.ns(); C.wait(5); T.change(500); assert(type(MurgoldDB.open["Player-1"]) == "table", "a /reload too")

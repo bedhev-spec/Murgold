@@ -79,7 +79,7 @@ wide.zones = { [1449] = 300, [1446] = 300 }; ns.Window.draw(); same(#drawn, 1, "
 -- A zone without a picture; a farm just begun
 open(bare); art, ground = seen(); same(#art, 0); assert(ground); bare.zones = {}; ns.Window.draw(); art, ground = seen(); same(#art, 0); assert(ground)
 -- An error of the game there: told once, the page is whole
-C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each
+C.expects = true; C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each; C.expects = nil
 
 -- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))

@@ -189,7 +189,7 @@ C.wait(2); SlashCmdList.MURGOLD("rec"); macro(); assert(chat[#chat]:find("aucun 
 for _, name in ipairs({ "GetMoney", "GetInstanceInfo", "GetInventoryItemDurability" }) do
     for _, second in ipairs({ false, true }) do
         fresh(); start(); coin(); C.wait(5); if second then macro() end
-        local was = _G[name]; _G[name] = function() error("refused by the game") end; pcall(macro); _G[name] = was
+        C.expects = true; local was = _G[name]; _G[name] = function() error("refused by the game") end; pcall(macro); _G[name] = was; C.expects = nil
         C.wait(5); C.press("Stop"); same(run(), nil, name); same(#MurgoldDB.runs, 1, name)
     end
 end
@@ -205,9 +205,9 @@ local function refuse(call, how, act)
 end
 for _, call in ipairs(HOMES) do for _, how in ipairs(type(call[1]) == "string" and { "fails" } or { "fails", "hidden" }) do
     local why = call[2] .. " " .. how
-    fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); if call[1] == C_Map then assert(chat[#chat]:find("farm repris"), why) end; C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one)
+    C.expects = true; fresh(); one = start(); coin(); C.wait(5); macro(); refuse(call, how, function() SlashCmdList.MURGOLD("pause") end); same(one.paused, nil, why .. ": it goes on"); if call[1] == C_Map then assert(chat[#chat]:find("farm repris"), why) end; C.wait(5); coin(); same(#one.ev, 8, why .. ": and records"); assert(run() == one); C.expects = nil
     if call[2] ~= "GetInstanceInfo" and call[2] ~= "IsInInstance" then -- the start of any farm needs these two
-        paused(); zul(); refuse(call, how, function() C.press(RECORD) end); assert(run() and run() ~= one, why .. ": the new one starts"); same(#MurgoldDB.runs, 1, why .. ": the old one is kept"); C.wait(5); same(run().paused, nil); coin(); same(#run().ev, 4, why .. ": the new one records")
+        C.expects = true; paused(); zul(); refuse(call, how, function() C.press(RECORD) end); assert(run() and run() ~= one, why .. ": the new one starts"); same(#MurgoldDB.runs, 1, why .. ": the old one is kept"); C.wait(5); same(run().paused, nil); coin(); same(#run().ev, 4, why .. ": the new one records"); C.expects = nil
     end
 end end
 -- In its dungeon, whose place the game refuses or hides
@@ -235,7 +235,7 @@ local function calm() C.wait(5); C.wait(5); return #C.timers end
 fresh(); one = start(); coin(); local quiet = calm(); for _ = 1, 10 do macro(); macro() end; same(calm(), quiet, "timers"); same(#one.clock, 2 + 2 * 10, "one pair for each resume"); local lines = #chat; macro(); same(#chat, lines + 1); macro(); same(#chat, lines + 2)
 paused(); zul(); quiet = calm(); local made = C.made; C.press(RECORD); same(#MurgoldDB.runs, 1); for _ = 1, 20 do C.wait(1) end; same(#MurgoldDB.runs, 1, "once"); assert(calm() <= quiet, "timers"); assert(run() and not run().paused)
 -- The art of the dot fails: the button still works
-for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end
+C.expects = true; for _, part in ipairs({ "mark", "halt" }) do fresh(); local was = ns.Skin[part]; ns.Skin[part] = function() error("broken") end; one = start(); coin(); pcall(C.wait, 5); C.wait(1); ns.Skin[part] = was; click(); assert(one.paused, part); C.wait(1); assert(has("En pause")); click(); same(one.paused, nil) end; C.expects = nil
 
 -- The question has the name of its place over the text: of the farm, or of the dungeon that can be recorded; two buttons of the same size
 local function panel() local found; C.each(function(w) if w.yes and w.canvas and w:IsVisible() then found = w end end); return found end
@@ -283,7 +283,7 @@ end end
 -- A farm that began without a name belongs to its dungeon when the name comes
 fresh(); zul(); C.hidden[209], C.hidden["Zul'Farrak"] = true, true; one = start(); coin(); C.wait(5); C.hidden[209], C.hidden["Zul'Farrak"] = nil, nil; zul(); assert(not has(RECORD) and not has(LEFT), "named later")
 -- Its picture fails: the text and both buttons are there
-for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end
+C.expects = true; for _, press in ipairs({ RECORD, STAY }) do paused(); ns.Prompt.head = function() error("broken") end; pcall(zul); pcall(C.wait, 1); assert(asks()); C.press(press); same(run() == one, press == STAY) end; C.expects = nil
 
 -- The figures of the session fail: the bar still shows a pause, or none, as a whole
 do

@@ -7,7 +7,7 @@ unpack = unpack or table.unpack -- the game has Lua 5.1
 C_Texture = { GetAtlasInfo = function() return {} end }
 C_AddOns = { IsAddOnLoaded = function() return false end }
 function issecretvalue(v) return hidden[v] == true end
-CallErrorHandler = error
+function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
 -- A frame, texture or text: keeps what the tests look at. The other methods the bar uses do nothing; an unknown name is an error.
 local quiet = {}
 for name in ("SetColorTexture SetSpacing SetHeight SetSize SetFrameStrata SetAllPoints SetTexture ClearAllPoints SetTextColor SetOwner AddLine SetBackdrop SetBackdropColor SetBackdropBorderColor SetFont SetClampedToScreen SetMovable EnableMouse SetMouseClickEnabled RegisterForDrag SetVertexColor SetFromAlpha SetToAlpha SetDuration SetLooping SetBlendMode SetTextureSliceMargins SetHorizTile SetVertTile SetTexCoord SetWidth SetJustifyH SetWordWrap StartMoving ClearTextureSlice SetAlpha SetSnapToPixelGrid SetTexelSnappingBias SetClampRectInsets SetGradient"):gmatch("%a+") do quiet[name] = function() end end
@@ -28,6 +28,7 @@ local function widget(parent)
     function w:GetPoint() return self.point[1], self.point[2], self.point[3], self.point[4], self.point[5] end
     function w:GetBottom() return mouse end
     function w:GetStringHeight() return 38 end
+    function w:SetDrawLayer() end
     function w:GetStringWidth() return 40 end
     function w:GetWidth() return 47 end
     function w:GetFont() return "font", 12, "" end
@@ -79,7 +80,7 @@ function GetInstanceInfo() return world.name, world.kind, 1, "", 5, 0, false, wo
 function GetRealZoneText() return world.zone end
 function GetInventoryItemLink() end
 function GetInventoryItemDurability() end
-C_Map = { GetBestMapForUnit = function() return 1446 end }
+C_Map = { GetBestMapForUnit = function() return 1446 end, GetMapArtLayers = function() end, GetMapArtLayerTextures = function() end }
 Enum = { TooltipDataLineType = { SellPrice = 11 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
 
