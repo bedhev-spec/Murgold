@@ -33,7 +33,7 @@ at(moment(2026, 12, 26)); for _, one in ipairs(ns.History.SPANS) do local of = r
 
 -- A period never begins before the first session; days, then weeks, then months
 local function oldest(days) at(moment(2026, 12, 26), session(ME, moment(2026, 12, 26 - days), 0, 10, 0)) end
-oldest(9); for _, one in ipairs(ns.History.SPANS) do same(shape(read(one[1])), "10 day", one[1]) end
+oldest(9); for _, one in ipairs(ns.History.SPANS) do same(shape(read(one[1])), ({ today = "1 day", week = "7 day" })[one[1]] or "10 day", one[1]) end
 oldest(30); same(shape(read("month")), "30 day"); same(shape(read("all")), "31 day"); oldest(31); same(shape(read("all")), "5 week"); same(shape(read("month")), "30 day")
 oldest(181); same(shape(read("quarter")), "13 week"); same(shape(read("all")), "26 week"); oldest(184); same(shape(read("all")), "27 week"); same(shape(read("six")), "27 week"); oldest(185); same(shape(read("all")), "7 month")
 oldest(1000); same(shape(read("month")), "30 day"); same(shape(read("quarter")), "13 week"); same(shape(read("six")), "27 week"); same(shape(read("year")), "13 month", "from the day itself, so the first month is a part"); same(shape(read("all")), "34 month"); same(shape(read("week")), "7 day"); same(shape(read("half")), "15 day")
@@ -97,18 +97,34 @@ local order = {}; for i, of in ipairs(ns.Sessions.list()) do order[i] = of.days[
 at(today, session("Player-2", today - 400 * DAY, 30000, 0, 0), session(ME, today - 70 * DAY, 200000, 300000, 0), session(ME, today - 3 * DAY, 500000, 100000, 20000))
 ns.open(); C.press("Toutes ses sessions"); local State = ns.State
 assert(has("Rexxar Mok'Nathal", MurgoldWindow) and has("Période") and has("Or du personnage") and has("Par semaine") and has("3 sessions · 2 h 00 de jeu") and has("%+80g 00s") and has("Non enregistré") and C.line("%+19g 00s par heure") and has("Or à la déconnexion") and C.line("20g 00s au début"), table.concat(C.texts(), "\n"))
-C.press("30 jours"); assert(has("Par jour") and has("%+50g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); C.press("Tout")
-C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); C.press("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); C.press("3 mois"); assert(has("Par semaine")); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
--- The periods: they do not touch the word before them nor each other, the last one ends where the page ends, a click counts on the whole button
+T.period("30 jours"); assert(has("Par jour") and has("%+50g 00s") and has("2 sessions · 1 h 00 de jeu") and C.line("50g 00s au début")); T.period("Depuis le début")
+C.press("Tous les personnages"); assert(has("Tous les personnages") and has("Or de tes personnages") and has("Par mois") and has("4 sessions · 3 h 00 de jeu")); T.period("1 an"); assert(has("Par mois") and has("3 sessions · 2 h 00 de jeu")); T.period("3 mois"); assert(has("Par semaine")); T.period("Depuis le début"); C.wait(1); C.press("Revenir à la session")
+-- The period: one button that ends where the page ends, a click counts on all of it
 local function box(text) return C.box(select(3, C.find(text))) end
-local before = box("Période"); for _, name in ipairs({ "30 jours", "3 mois", "1 an", "Tout" }) do local b = box(name); assert(before[1] + before[3] + 14 < b[1], name); before = b end
-local key_ = C.box(select(3, C.find("Résultat", 3))); local gap = key_[1] + key_[3] + 5 - before[1] - before[3]; assert(gap >= 11 and gap <= 14, gap) -- the key stands 5 inside its band
-for _, one in ipairs({ { "30 jours", "month" }, { "1 an", "year" }, { "Tout", "all" } }) do local b = box(one[1]); C.click(b[1] - 5, b[2] - 2); same(State.span, one[2]); C.click(b[1] + b[3] + 5, b[2] + b[4] + 2); same(State.span, one[2]) end
+do
+    local word, shut, key_ = box("Période"), box("Depuis le début"), C.box(select(3, C.find("Résultat", 3)))
+    local left, right = shut[1] - 14, key_[1] + key_[3] + 5; assert(word[1] + word[3] + 14 < left); local middle = word[2] + word[4] / 2 -- the key stands 5 inside its band
+    for _, x in ipairs({ left + 2, right - 2 }) do for _, y in ipairs({ middle - 10, middle + 10 }) do C.click(x, y); same(State.menu, true, x .. " " .. y); C.escape(); same(State.menu, false); assert(MurgoldWindow:IsShown()) end end
+    C.click(left - 3, middle); C.click(right + 3, middle); same(State.menu, false, "beside it")
+    -- The list: all the names, the one that is used at the end; each works, and stays when the list closes another way
+    local function names() local n = 0; for _, one in ipairs(ns.History.SPANS) do if C.find(C.plain(one[2]), 1, select(3, C.find("Période")).parent.parent) then n = n + 1 end end return n end
+    local function open() C.wait(1); C.click(left + 2, middle); same(State.menu, true); same(names(), 8) end
+    same(names(), 1); for _, one in ipairs(ns.History.SPANS) do T.period(one[2]); same(State.span, one[1]); same(names(), 1) end
+    open(); C.click(word[1] + 2, middle); same(State.menu, false, "a click beside the list"); same(State.span, "all")
+    -- Another session, page or tab closes it; so does the way to all characters, where a period is chosen too
+    open(); C.press("Mon or"); same(State.menu, false); C.press("Sessions"); same(names(), 1)
+    open(); C.press("Tous les personnages"); same(State.all, true); same(State.menu, false); open(); C.wait(30); same(State.menu, true, "it stays while time passes"); C.press("Revenir à la session"); same(State.all, false); same(State.sesTab, "days"); same(State.menu, false)
+    open(); State.set("ses", State.ses); same(State.menu, false); same(State.sesTab, "one"); C.press("Toutes ses sessions")
+    -- It covers a graph: the second click of a double click on a name does not enlarge it, a later one does
+    T.period("30 jours"); C.wait(1); open(); local b = box("1 an"); local x, y = b[1] + 3, b[2] + 28 + 5; C.click(x, y); C.click(x, y); same(State.span, "all"); same(State.big, false, "a double click"); C.wait(1); C.click(x, y); same(State.big, true, "the graph is under that name"); State.grow(); C.wait(1)
+    -- Nothing new is made when it opens again
+    open(); C.escape(); local made = C.made; for _ = 1, 3 do open(); C.escape() end; same(C.made, made); C.wait(1)
+end
 -- All characters: a button over the list, that turns into the way back. The list keeps its sessions, none of them is lit.
 local function lit() local n = 0; C.each(function(w) if w.cells and w.on then n = n + 1 end end); return n end
-C.move(C.find("Tous les personnages")); assert(tooltip():find("^Tous les personnages | L'or gagné et dépensé par tous tes personnages"), tooltip()); same(lit(), 1); C.press("30 jours")
+C.move(C.find("Tous les personnages")); assert(tooltip():find("^Tous les personnages | L'or gagné et dépensé par tous tes personnages"), tooltip()); same(lit(), 1); T.period("30 jours")
 C.wait(1); C.press("Tous les personnages"); same(State.all, true); same(lit(), 0); assert(has("3 sessions") and not has("Cette session") and not has("Toutes ses sessions") and has("Or réel de tous tes personnages, ensemble%.") and has("Revenir à la session")); assert(not has("Tous les personnages", nil) or not C.find("Tous les personnages", 2), "only the title of the page")
-C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); C.press("Tout")
+C.press("Revenir à la session"); same(State.all, true, "the second click of a double click"); C.wait(1); T.period("Depuis le début")
 -- Who has the gold: the richest first, together what is shown as owned now
 local rich, poor = select(2, C.find("Rexxar Mok'Nathal")), select(2, C.find("Jaina")); assert(has("Par personnage") and rich < poor and has("103g 00s") and has("3g 00s"), table.concat(C.texts(), "\n"))
 C.move(C.find("Revenir à la session")); assert(tooltip():find("Montre à nouveau la session choisie", 1, true)); C.move(1, 1)
@@ -129,7 +145,7 @@ same(under(), 1); C.wheel(view, -1); assert(view.offset > 0); C.wait(1); C.press
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
-C.press("30 jours"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); C.press("Tout")
+T.period("30 jours"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); T.period("Depuis le début")
 same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 52g 00s | Dépensé = 2g 00s | Résultat = +50g 00s"); C.press("Tous les personnages"); same(over("Par mois", .999, 60), "déc. 2026 | Rexxar Mok'Nathal = +50g 00s |     Non enregistré = +42g 00s |     Pièces ramassées = +10g 00s |     Réparations = -2g 00s", "who, and why"); C.wait(1); C.press("Revenir à la session")
 -- Large: the one that was clicked, with the button or on the graph
 local function grow(title) local x, y, label = C.find(title); C.click(x + label:GetStringWidth() / 2 + 14, y) end

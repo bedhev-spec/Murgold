@@ -48,9 +48,9 @@ for _, theme in ipairs({ "forever", "modern" }) do
     coin = box("Réparations"); local fixed = at(painted("who1", 9)); coin = box("Pièces ramassées"); assert(math.abs((fixed[3] + 1) / (a[3] + 1) - 1.5) < .01, "spent on the same scale")
     C.move(coin[1] + 5, coin[2] + 5); same(T.tooltip(), "Pièces ramassées\nJaina  10g 00s\nRexxar Mok'Nathal  30g 00s"); C.move(5, 5)
     -- The one being played has "My gold", another one its own page over the same time; the second click of a double click opens no graph there
-    C.press("30 jours"); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); local b_ = box("Jaina"); C.click(b_[1] + 2, b_[2] + 5); same(State.all, false); same(State.sesTab, "days"); same(State.ses.who, "Jaina"); same(State.ses, MurgoldDB.sessions[2], "its newest session"); same(State.span, "month"); assert(has("Or du personnage"))
+    T.period("30 jours"); C.wait(1); same(line("Jaina"), "Jaina | +15g 00s | 65g 00s | ›"); local b_ = box("Jaina"); C.click(b_[1] + 2, b_[2] + 5); same(State.all, false); same(State.sesTab, "days"); same(State.ses.who, "Jaina"); same(State.ses, MurgoldDB.sessions[2], "its newest session"); same(State.span, "month"); assert(has("Or du personnage"))
     for down = 0, 300, 10 do C.click(b_[1] + 60, b_[2] + down); same(State.big, false, "a graph opened " .. down .. " below") end; same(State.sesTab, "days");
-    C.wait(1); local _, low = C.find("Or du personnage"); C.click(b_[1] + 60, low + 70); same(State.big, true, "a new click opens it"); State.grow(); C.wait(1); C.wait(1); C.press("Tous les personnages"); C.wait(1); C.press("Tout")
+    C.wait(1); local _, low = C.find("Or du personnage"); C.click(b_[1] + 60, low + 70); same(State.big, true, "a new click opens it"); State.grow(); C.wait(1); C.wait(1); C.press("Tous les personnages"); C.wait(1); T.period("Depuis le début"); C.wait(1)
     click("Rexxar Mok'Nathal"); same(State.page, "gold"); assert(has("Où il va")); C.wait(1); C.press("Sessions"); assert(State.all, "the way back"); assert(has("Par personnage"))
     -- Large: who has which colour is told there
     State.grow("bars"); assert(has("Réduire")); local wide = 0; for _, name in ipairs({ "Jaina", "Rexxar Mok'Nathal", "Thrall", "Résultat" }) do local found; C.each(function(w) if w.text == name and w.font == 12 and C.box(w)[1] > wide then found = C.box(w)[1] end end); assert(found, name); wide = found end
@@ -61,7 +61,7 @@ end
 for _, theme in ipairs({ "forever", "modern" }) do
     open(theme, function() return { session("Player-2", "Jaina", 60, 0, { loot = 50000 }, { repair = 50000 }), session("Player-3", "Thrall", 50, 20000, {}, {}), session("Player-4", "Baine", 40, 0, {}, {}) } end)
     same(line("Jaina"), "Jaina | 0c | 0c | ›", "it played"); same(line("1 sans or"), "1 sans or | Résultat | Or maintenant"); local first = painted("who1", 9)[1]; assert(math.abs(first[2] + 4 - box("Jaina")[2] - box("Jaina")[4] / 2) < 1.1, "the first colour")
-    C.press("30 jours"); assert(not C.find("Jaina", 1, body()) and has("Thrall")); same(line("2 sans or"), "2 sans or | Résultat | Or maintenant"); same(#painted("who1", 9), 0); same(#painted("who2", 9), 1, "Thrall keeps the second colour")
+    T.period("30 jours"); assert(not C.find("Jaina", 1, body()) and has("Thrall")); same(line("2 sans or"), "2 sans or | Résultat | Or maintenant"); same(#painted("who1", 9), 0); same(#painted("who2", 9), 1, "Thrall keeps the second colour")
     local b = box("2 sans or"); C.move(b[1] + 3, b[2] + 5); same(T.tooltip(), "Pas d'or, et rien gagné\nni dépensé sur cette période :\nBaine\nJaina"); C.move(5, 5)
     State.grow("bars"); local named = 0; C.each(function(w) if w.kind == "FontString" and w.font == 12 and (w.text == "Jaina" or w.text == "Baine") then named = named + 1 end end); same(named, 0, "in the key"); State.grow(); C.wait(1)
 end
@@ -79,7 +79,7 @@ open(nil, ten)
 same(names(), "Ida Hal Gus", "with the one being played: four"); same(line("6 autres"), "6 autres | +18g 00s | 228g 00s"); same(#painted("others", 9), 3, "the list, coin, repairs")
 local top = box("D'où vient l'or")[2]; click("6 autres"); same(names(), "Ida Hal Gus Fay Eve Dan Cid Ben Ann"); same(box("D'où vient l'or")[2] - top, 6 * 22); same(line("Ann"), "Ann | +50s | 10g 50s | ›")
 click("6 autres"); same(names(), "Ida Hal Gus Fay Eve Dan Cid Ben Ann", "the second click of a double click"); C.wait(1); click("6 autres"); same(names(), "Ida Hal Gus"); C.wait(1); click("6 autres"); C.wait(1)
-C.press("30 jours"); assert(names():find("Ann"), "still open over another time"); C.press("Tout"); click("Ann"); same(State.ses.who, "Ann"); same(State.sesTab, "days"); assert(has("Or du personnage"))
+T.period("30 jours"); assert(names():find("Ann"), "still open over another time"); T.period("Depuis le début"); C.wait(1); click("Ann"); same(State.ses.who, "Ann"); same(State.sesTab, "days"); assert(has("Or du personnage"))
 -- A dungeon opens its own list with the same word: the characters are closed then, no more
 C.wait(1); C.press("Tous les personnages"); C.wait(1); assert(names():find("Ann")); State.whole = "dungeon|alone|X"; ns.Window.draw(); same(names(), "Ida Hal Gus")
 -- The mouse button goes down on a character whose last session is deleted meanwhile: no error

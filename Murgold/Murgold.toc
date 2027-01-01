@@ -63,6 +63,7 @@ PeopleGraph.lua
 Blocks.lua
 MapArt.lua
 PlaceArt.lua
+Periods.lua
 # On the screen, without the window
 Prompt.lua
 Slot.lua

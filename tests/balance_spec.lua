@@ -28,7 +28,7 @@ local today = time({ year = 2026, month = 12, day = 26, hour = 12 })
 
 -- Whatever happened, a period adds up: owned at its start, earned, spent, owned now. So do its bars and its line
 local function coins(change) T.gold(change); C.fire("PLAYER_MONEY") end
-local SPANS = { "week", "half", "month", "quarter", "six", "year", "all" }
+local SPANS = { "today", "week", "half", "month", "quarter", "six", "year", "all" }
 -- With all characters, each one has what its own page has; so do the bars and the line, put together again
 local parted = 0
 local function told(list) local parts = {}; for reason, copper in pairs(list) do if copper ~= 0 then parts[#parts + 1] = reason .. " " .. copper end end; table.sort(parts); return table.concat(parts, ", ") end

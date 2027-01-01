@@ -150,9 +150,9 @@ function State.set(field, value)
             moved()
         end
     elseif follow() and field == "big" then value = false end
-    State[field] = value
+    State[field], State.menu = value, false
     if field == "page" then
-        State.at, State.big, State.ask, State.hello, State.menu = 1, false, false, false, false -- an open question would move to what the new page shows
+        State.at, State.big, State.ask, State.hello = 1, false, false, false -- an open question would move to what the new page shows
         local kind = State.farming()
         if kind and not (State.run and (kind == "all" or State.run.kind == kind)) then State.run = Farms.newest(kind) end
         if State.dungeons() then toPlace() end -- back on the page of the chosen one
@@ -215,10 +215,12 @@ function State.unfold(list)
     moved()
     State.changed()
 end
--- The list of periods on "My gold", open or not.
+local went = -1 -- a graph may have come under the mouse
+-- The list of periods, open or not.
 function State.drop(on)
     follow()
     State.menu = on
+    if not on then went = GetTime() end
     moved()
     State.changed()
 end
@@ -226,7 +228,6 @@ end
 function State.calm() return GetTime() - hid >= .5 end
 
 -- From the page of all characters to the one of a character, over the same time. The one being played has "My gold". ses: one of its sessions.
-local went = -1
 function State.person(ses)
     local there = false -- it may be deleted since the button of the mouse went down
     for _, of in ipairs(Sessions.list()) do there = there or of == ses end
@@ -241,7 +242,7 @@ end
 
 local shrunk = -1
 function State.grow(graph)
-    if not State.big and GetTime() - went < .5 then return end -- a graph came under the second click on a character
+    if not State.big and GetTime() - went < .5 then return end -- the second click of a double click
     if State.big then shrunk = GetTime() elseif graph then State.graph = graph end
     State.set("big", not State.big)
 end
@@ -325,6 +326,7 @@ function State.settle()
     end
     State.ses = State.ses or State.firstSession()
     State.all = State.all and Sessions.several() -- the last session of the others was deleted
+    State.menu = State.menu and (State.page == "gold" or State.page == "ses" and State.long()) -- a farm that starts leaves the page
     if State.page == "ses" and State.long() and State.ses then State.history = History.of(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then
         local best = State.mobs()[1]

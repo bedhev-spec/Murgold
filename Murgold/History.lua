@@ -6,8 +6,9 @@ ns.History = History
 
 local DAY = 86400
 History.SHORT = 2 * DAY -- a history this short shows hours
-History.SPANS = { { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "year", ns.L("1 year") }, { "all", ns.L("All") } } -- as State.span has it, and as shown
-History.PERIODS = { { "today", ns.L("Today") }, { "week", ns.L("7 days") }, { "half", ns.L("15 days") }, { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "six", ns.L("6 months") }, { "year", ns.L("1 year") } } -- of the page of the gold
+History.PERIODS = { { "today", ns.L("Today") }, { "week", ns.L("7 days") }, { "half", ns.L("15 days") }, { "month", ns.L("30 days") }, { "quarter", ns.L("3 months") }, { "six", ns.L("6 months") }, { "year", ns.L("1 year") } } -- as MurgoldDB.period has it, and as shown
+History.SPANS = { { "all", ns.L("All time") } } -- as State.span has it: the same, and all the sessions
+for i, one in ipairs(History.PERIODS) do table.insert(History.SPANS, i, one) end
 local BACK = { today = { 0, 0 }, week = { 0, 6 }, half = { 0, 14 }, month = { 0, 29 }, quarter = { 0, 90 }, six = { 6, 0 }, year = { 12, 0 } } -- months and days before today
 
 local function noon(year, month, day) return time({ year = year, month = month, day = day, hour = 12 }) end

@@ -67,7 +67,7 @@ local function drawChoices(one, chosen)
     one.canvas:draw(function(c)
         local list = {}
         for index, choice in ipairs(one.choices) do list[index] = { choice.name, choice.key == chosen, function() choose(one, choice.key) end } end
-        one.canvas.frame:SetWidth(Blocks.choices(c, 0, 14, list, false, true))
+        one.canvas.frame:SetWidth(Blocks.choices(c, 0, 14, list, true))
     end)
 end
 

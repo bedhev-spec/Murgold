@@ -159,7 +159,7 @@ T.another(); C.press("Toutes ses sessions"); rows, order, total, last = read(); 
 -- All characters, then a period: the older sales go with their gold
 C.press("Tous les personnages"); rows, order, total, last = read(); same(#State.history.sessions, 6); same(order, "Lin, Runes, Robe de la chouette, A, Perle, B, C, D"); same(last[1], "7 autres, cautions rendues"); local shown = 0; for _, copper in ipairs({ 12000, 5000, 2000, 1000, 1000, 900, 800, 700 }) do shown = shown + copper * .95 end; same(last[2], money(State.history.earned.auction - shown)); same(total, money(State.history.earned.auction))
 two.guid = nil; ns.Run.changed({}); C.wait(61); ns.Window.draw(); same(#State.history.sessions, 5, "a session without a character is not in the total"); same(read().Lin[1], money(3800 * 2)); two.guid = "Player-1"; C.wait(61); ns.Window.draw()
-C.press("30 jours"); rows, order = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); C.press("Tout"); C.wait(1); C.press("Revenir à la session")
+T.period("30 jours"); rows, order = read(); same(order, "Lin, Runes, Robe de la chouette, Perle, Soie"); T.period("Depuis le début"); C.wait(1); C.press("Revenir à la session")
 -- The picture and the tooltip of an item that a farm gave; the question mark of the game for another one, without a tooltip
 look(two); local files = {}; C.each(function(w) if w.kind == "Texture" and w.sub == 7 and w.file and w.w == 25 and w:IsVisible() then files[#files + 1] = w.file end end, MurgoldWindow); table.sort(files); same(table.concat(files, " "), "100011 134400")
 local view; C.each(function(w) if w.kind == "ScrollFrame" and w:IsVisible() then view = w end end); for _ = 1, 30 do C.wheel(view, -1) end

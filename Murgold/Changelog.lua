@@ -15,6 +15,7 @@ ns.Changelog = {
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after you have looted the final boss, instead of 5 to 8."),
             L("The settings have a new tab, Farms: the automatic start and stop, the auction prices, disenchanting and the buffs are there now."),
             L("The button of the farm bar says Stop, which leaves more room for the place and the amounts."),
+            L("All sessions and All characters have the list of periods of My gold: today, 7 days, 15 days and 6 months are new there."),
         },
         { FIXED,
             L("Fixed a farm page that could not open when its saved data was damaged. In practice, this only happened if you edited the saved data file by hand: Murgold never saves a farm that way."),
