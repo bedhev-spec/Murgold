@@ -58,13 +58,22 @@ assert clicks == ['Controls', 'Search'], f'OnClick without Controls.click: {clic
 
 # What the game calls is given as ns.guard(...): an error there is told once. Only Guard.lua tells the game of an error.
 CALLED = re.compile(r'\b(?:SetScript|HookScript|hooksecurefunc|C_Timer\.(?:NewTicker|After))\(')
+def last(source, at):  # the last argument of the call whose bracket opens just before at
+    depth, begin = 1, at
+    while depth:
+        sign = source[at]
+        if sign in '"\'': at = source.index(sign, at + 1)
+        depth += (sign in '([{') - (sign in ')]}')
+        if sign == ',' and depth == 1: begin = at + 1
+        at += 1
+    return source[begin:at - 1].strip()
 for name in order:
     source = re.sub(r'--[^\n]*', '', (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
     for call in CALLED.finditer(source):
-        given = source[source.index(',', call.end()) + 1:].lstrip()
-        assert given.startswith(('ns.guard(', 'nil)')), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
-    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|AddTooltipPostCall|NewTimer)\b|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
-    assert all(given.startswith('ns.guard(') for given in re.split(r'\bSlashCmdList\b[^=\n]*= ', source)[1:]), f'{name}.lua has a command without ns.guard'
+        given = last(source, call.end())
+        assert given == 'nil' or given.startswith('ns.guard('), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
+    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|RegisterFrameEventAndCallback|ContinueOnAddOnLoaded|ChatFrame_AddMessageEventFilter|AddTooltipPostCall|NewTimer)\b|function SlashCmdList|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
+    assert all(given.startswith('ns.guard(') for given in re.split(r'\bSlashCmdList\b[^=~\n]*=(?!=)\s*', source)[1:]), f'{name}.lua has a command without ns.guard'
     assert name == 'Guard' or not re.search(r'\b(?:xpcall|CallErrorHandler|geterrorhandler)\b', code[name]), f'{name}.lua tells the game of an error itself: use ns.try'
 
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
