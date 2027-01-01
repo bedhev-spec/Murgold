@@ -170,7 +170,6 @@ function Bar.refresh()
         Skin.try(Skin.arrive, bar)
     end
     local paused = run.paused ~= nil
-    if bar.light then bar.light.show(true, paused) end
     if bar.paused ~= paused then -- all of it at once, before the amounts, that may fail
         bar.paused = paused
         bar.rate:SetShown(not paused)
@@ -178,6 +177,7 @@ function Bar.refresh()
         bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
         if bar.dot then Controls.retell(bar.dot) end
     end
+    if bar.light then bar.light.show(true, paused) end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
