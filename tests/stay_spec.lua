@@ -62,6 +62,15 @@ fresh(); ns.open("all"); macro(); State.set("run", live()); State.grow(); assert
 -- On the page of the open world it is the newest of these, and a large graph of another page stays open
 fresh(); MurgoldDB.runs[31] = T.farm(31, "Uldaman", "dungeon", 5, 1800); ns.Run.changed(MurgoldDB.runs[31]); ns.open("world"); macro(); State.set("run", live()); macro(); same(State.run, MurgoldDB.runs[1]); same(State.page, "world")
 fresh(); ns.open("all"); macro(); State.set("run", live()); State.set("page", "ses"); State.grow("gold"); assert(State.big and has("Réduire")); macro(); assert(State.run.id and State.big and has("Réduire")); same(State.page, "ses")
+-- The page of the open world without a farm of its own: no "press Start farm" while one is in progress in a dungeon
+T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; fresh(); MurgoldDB.runs = {}; T.load(false); ns = T.ns(); State = ns.State; C.wait(5); ns.open("world"); assert(has("Aucun farm%. .*")); macro(); T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3)
+same(State.page, "world"); same(live().kind, "dungeon"); assert(has("0 farm") and not has("Aucun farm%. .*")); State.search("world", "z"); assert(has("Aucun farm trouvé%.")); State.search("world", ""); macro(); assert(has("Aucun farm%. .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
+-- The farm on the screen had no loot and is gone at the click: no large graph of another one
+fresh(); ns.open("all"); macro(); State.set("run", live()); C.wait(5); SlashCmdList.MURGOLD("rec"); State.grow("gold"); same(State.big, false); assert(State.run.id)
+-- "Voir le farm" over an open list of periods: it does not stay open where nobody sees it
+fresh(); ns.open("gold"); C.press("30 jours"); same(State.menu, true); State.farm(MurgoldDB.runs[1]); same(State.menu, false)
+-- "Voir le farm" closes the welcome too, as a page of the menu does
+fresh(); ns.open("ses"); macro(); loot(); macro(); C.wait(1); State.set("hello", true); C.press("Voir le farm"); same(State.hello, false); same(State.page, "all")
 -- Nothing was there to look at: the first farm shows
 fresh(true); ns.open("all"); same(State.run, nil); macro(); same(State.run, live()); macro(); same(State.run, nil); macro(); loot(); macro(); same(State.run, MurgoldDB.runs[1])
 -- It starts by itself at the entrance of a dungeon

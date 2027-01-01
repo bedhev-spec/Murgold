@@ -139,7 +139,7 @@ end
 -- Shows a farm, whatever was open.
 function State.farm(run)
     follow()
-    State.run, State.big, State.ask = run, false, false
+    State.run, State.big, State.ask, State.hello = run, false, false, false
     toFarm()
     State.changed()
 end
