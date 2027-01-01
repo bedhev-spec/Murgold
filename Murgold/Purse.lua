@@ -82,6 +82,9 @@ function Purse.empty(of)
     return ok and not farm
 end
 
+-- Is its balance of 0 real? At a login the game may say 0 because it is not ready; after a minute it is, and the next session still knows it.
+function Purse.broke(of) return of.to == 0 and (of.broke or of.stop - of.start >= 60) end
+
 -- The last session is closed at the next real login: at logout the game does not say if it is only a /reload.
 local function close(done)
     if Purse.empty(done) then return end
@@ -98,7 +101,10 @@ local function keep()
     local before = MurgoldDB.open[player]
     session.guid, session.who, new = player, plain(GetUnitName("player", true)), false
     MurgoldDB.open[player] = session
-    if before then ns.try(close, before) end -- a damaged one must not stop the new one
+    if before then ns.try(function() -- a damaged one must not stop the new one
+        session.broke = Purse.broke(before) or nil
+        close(before)
+    end) end
 end
 
 C_Timer.NewTicker(3, ns.guard(function() if new then keep() end end))

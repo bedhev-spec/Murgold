@@ -307,6 +307,10 @@ do
     owned[ME], owned[BANK] = owned[ME] + owned[BANK], 0
     play(BANK, 30); play(ME, 600); same(visits(), 1, "a 0 after half a minute may be the game that was not ready")
     for i = 1, 2 do play(BANK, 3600); play(ME, 600); same(all(), 5100100, "emptied, visit " .. i); same(visits(), 2); same(#MurgoldDB.sessions, 1, "not kept") end
-    play(BANK, 600, 700); play(ME, 600); same(all(), 5100800, "gold again"); same(visits(), 2)
+    for i = 1, 2 do play(BANK, 30); play(ME, 600); same(all(), 5100100, "short visits after it, " .. i); same(visits(), 2) end
+    play(BANK, 600, 700); play(ME, 600); same(all(), 5100800, "gold again"); same(visits(), 2); play(BANK, 30); play(ME, 600); same(all(), 5100800)
+    owned[ME], owned[BANK] = owned[ME] + owned[BANK], 0; play(BANK, 30); play(ME, 600); same(visits(), 2, "the proof of before does not hold for the gold that came after it")
+    -- One that never had gold has no line, however long it is played
+    owned["Player-8"] = 0; local lines = #ns.Sessions.list(); for i = 1, 2 do play("Player-8", 600); play(ME, 600) end; for _, of in ipairs(ns.Sessions.list()) do assert(of.guid ~= "Player-8") end
 end
 print("ok")
