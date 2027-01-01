@@ -111,7 +111,7 @@ C.press("Sessions"); C.press("Ce personnage"); assert(not bin(), "not the sessio
 C.press("Donjons"); C.wait(5); C.move(C.find("Démarrer")); assert(tooltip():find("^Démarrer | "), tooltip()); C.press("Démarrer"); same(ns.State.page, "places"); assert(has("Stop farm") and not has("Démarrer")); C.press("Tous les farms"); ns.State.set("run", (ns.Recorder.current())); assert(has("Tous les farms", nil) and has("9 farms") and has("En cours", nil) and has("Rien pour l'instant")); assert(has("Stop farm") and not has("Démarrer")); assert(not bin(), "not a farm in progress")
 C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 2 Argent"); C.wait(2); assert(has("1g 02s")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("Démarrer") and has("9 farms") and bin()); C.press("Annuler"); same(#MurgoldDB.runs, 9)
 -- Stopped without loot: it is gone, and the page shows another one
-C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms"))
+C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("10 farms")); ns.State.set("run", (ns.Recorder.current())); assert(has("En cours · .*")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); assert(has("9 farms") and ns.State.run.id and not has("En cours · .*"))
 -- A question on the screen is not drawn over while the time goes
 bin(); C.wait(2); assert(has("Annuler")); C.escape(); C.escape(); assert(not MurgoldWindow:IsShown()); ns.open(); assert(not has("Annuler"))
 -- Closed with the button while the large graph is open: closed at once, and small at the next opening

@@ -169,7 +169,8 @@ function State.set(field, value)
             toPlace()
         end
     elseif field == "run" then -- the list always has what the detail shows
-        if State.farming() then bring(value) else toFarm() end
+        local kind = State.farming()
+        if kind and (kind == "all" or kind == value.kind) then bring(value) else toFarm() end
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
     elseif field == "ses" then State.sesTab, State.all = "one", false
         bring(value)
@@ -185,7 +186,6 @@ function State.turn(side)
 end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
 function State.order(field, key, back)
-    follow() -- first: it may turn to a new farm, in the order of time
     State.back[field] = back
     State.set(field, key)
 end
