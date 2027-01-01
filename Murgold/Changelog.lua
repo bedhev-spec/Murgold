@@ -23,6 +23,7 @@ ns.Changelog = {
             L("A farm paused before you logged in, then stopped, no longer counts as gold since login."),
             L("All characters now counts the gold of a character you only logged in to for a moment."),
             L("A double click no longer also clicks what comes under the mouse."),
+            L("A click in the moment a question appears under the farm bar no longer stops the farm."),
         },
     },
     { version = "1.3.0",

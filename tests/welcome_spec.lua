@@ -16,10 +16,10 @@ local function told(name)
     if ns.Skin.theme == "forever" then assert(gold.shadow[1] == .8 and gold.dark[1] == tint[1], "bold with the font of the game") else assert(gold.file:find("SemiBold"), "bold") end
     return math.abs(b[1] - a[1] - a[3] - 4) < .01 and math.abs(b[2] + b[4] / 2 - a[2] - a[4] / 2) < .01 and has("Tu peux en changer dans les réglages%.")
 end
--- The buttons of the panel: "Réglages" is also in the menu.
+-- The buttons of the panel: "Réglages" is also in the menu. They count a click half a second after it came.
 local function press(name)
     local panel = select(3, C.find(THANKS)).parent.parent
-    C.click(C.find(name, 1, panel))
+    C.wait(1); C.click(C.find(name, 1, panel))
 end
 
 for _, theme in ipairs({ "murgold", "forever" }) do
@@ -34,6 +34,8 @@ end
 
 -- Seen counts, not answered: a /reload with the panel open
 login(); ns.open(); assert(shown()); C.fire("PLAYER_LOGOUT"); T.load(false); ns = T.ns(); C.wait(5); ns.open(); assert(not shown())
+-- A click that was for what was there before is no answer, each time it comes
+login(); ns.open(); for _ = 1, 2 do C.press("OK"); assert(shown(), "at once"); C.wait(1); C.escape(); assert(not shown()); ns.State.set("hello", true) end; press("OK"); assert(not shown())
 -- Settings: the page of the settings, without the panel
 login(); ns.open(); press("Réglages"); assert(not shown()); same(ns.State.page, "opts"); assert(has("Prix de l'HV"), "the tab with the prices")
 -- From the options of the game it opens on the settings: there too
@@ -59,13 +61,13 @@ local over, under = select(3, C.find("Supprimer")).parent, select(3, C.find("OK"
 
 -- Who tells the prices: nobody, another addon, the one that was chosen but is not there
 local all = C.addons
-C.addons = {}; login(); ns.open(); assert(shown() and has(NONE)); C.press("OK"); assert(not shown())
+C.addons = {}; login(); ns.open(); assert(shown() and has(NONE)); press("OK"); assert(not shown())
 C.addons, TSM_API = { TradeSkillMaster = true }, { GetCustomPriceValue = function() end, ToItemString = function() end }; login(); ns.open(); assert(told("TSM"))
 C.addons = all; login({ v = 1, prices = "tsm" }); ns.open(); assert(shown() and has("TSM introuvable : pas de prix HV%. Choisis Automatique ou installe%-le%.") and not has(NONE) and not has(CHOSEN))
 TSM_API = nil
 
 -- Another character sees it too, once; the first one does not see it again
-login(); ns.open(); assert(shown()); C.press("OK")
+login(); ns.open(); assert(shown()); press("OK")
 for _, one in ipairs({ { "Player-2", true }, { "Player-1", false }, { "Player-2", false } }) do
     C.fire("PLAYER_LOGOUT"); world.me = one[1]; T.load(true); ns = T.ns(); C.wait(5); ns.open(); same(shown(), one[2], one[1])
 end

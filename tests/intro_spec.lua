@@ -55,7 +55,7 @@ login({ v = 1, noMini = true }); assert(not shown() and not notice()); same(Murg
 new(); C.wait(5); dot(); assert(ns.Recorder.current()); same(MurgoldDB.miniSeen, true); C.wait(1); assert(not notice()); C.press("Stop"); C.wait(1); assert(shown() and not notice())
 new(); rec(); assert(has("Stop") and not notice()); same(MurgoldDB.miniSeen, nil); C.press("Stop"); C.wait(1); assert(shown() and notice())
 -- The question at a dungeon and the result of a farm are at that place
-world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.now = C.now + 2; C.wait(0); assert(has("Non merci") and not notice()); C.press("Non merci"); C.wait(1); assert(notice()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.now = C.now + 2; C.wait(0); assert(has("Non merci") and not notice()); C.wait(1); C.press("Non merci"); C.wait(1); assert(notice()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); C.wait(1); assert(MurgoldResult:IsShown() and not notice()); C.wait(60); C.press("Fermer"); C.wait(1); assert(notice()); C.wait(1)
 
 -- It comes under the mouse: the second click of a double click is no choice. The one after it is, with the mouse
@@ -137,5 +137,15 @@ for _, text in ipairs({ KEEP, HIDE }) do new(); local shine, target = light(), p
 new(); screen(); assert(notice() and light():IsShown()); reload(); assert(notice() and light():IsShown()); same((select(3, C.find(TITLE, 2))), nil); local lights = 0; C.each(function(w) if w.file == SPARK then lights = lights + 1 end end); same(lights, 9, "three stars of three arms")
 -- Without them the panel is there all the same, and the game is told once
 login({ v = 1, miniSeen = true }); ns.Shine.new = function() error("gone") end; MurgoldDB.miniSeen = nil; C.wait(1); C.wait(1); C.wait(1); same(#C.reported, 1); assert(notice() and shown()); same(light(), nil); C.press(KEEP); assert(shown() and not notice())
+
+-- The row of a setting shows what is saved and saves what it shows, also when the field turns the setting off
+do
+    login({ v = 1, miniSeen = true, miniBags = true }); local told = 0; local one = ns.Prompt.new(UIParent, { "OK", function() end }, { "", function() end }, 18); one:SetSize(390, 200); one:SetPoint("CENTER")
+    local rule = ns.Prompt.rule(one, 390, ns.Prompt.row(one, 390)); local first = ns.Prompt.option(one, 390, "Sans farm", "noAutoStart", true, rule, function() told = told + 1 end); ns.Prompt.option(one, 390, "Les sacs", "miniBags", false, first)
+    local function lit(name) return T.checked(name) end
+    MurgoldDB.noAutoStart = nil; first.look(); assert(lit("Sans farm") and lit("Les sacs")); C.press("Sans farm"); same(MurgoldDB.noAutoStart, nil, "at once"); same(told, 0); C.wait(1)
+    C.press("Sans farm"); C.press("Les sacs"); same(MurgoldDB.noAutoStart, true); same(MurgoldDB.miniBags, nil); assert(not lit("Sans farm") and not lit("Les sacs")); same(told, 1)
+    C.press("Sans farm"); C.press("Les sacs"); same(MurgoldDB.noAutoStart, nil); same(MurgoldDB.miniBags, true); assert(lit("Sans farm") and lit("Les sacs")); one:Hide()
+end
 
 print("ok")

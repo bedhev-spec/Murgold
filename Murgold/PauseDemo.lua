@@ -97,10 +97,8 @@ local function build()
     demo.rate = Skin.number(demo, 12, "muted")
     demo.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
 
-    local since = GetTime()
-    local function ok() if GetTime() - since >= .5 then over() end end -- not the second click of a double click on what was there before
     local known, edge = MurgoldDB.miniSeen, Prompt.EDGE
-    local words = Prompt.new(demo, { known and "OK" or L("Next"), ok }, { "", ok }, edge, { WIDTH - 2 * edge, 1, 36 })
+    local words = Prompt.new(demo, { known and "OK" or L("Next"), over }, { "", over }, edge, { WIDTH - 2 * edge, 1, 36 })
     words.no:Hide()
     if known then Prompt.tick(words.yes) end
     Prompt.brand(words, WIDTH, edge, L("Pause a farm"))
@@ -114,18 +112,8 @@ local function build()
     where:SetText(L("A dungeon farm can't be resumed in the open world, nor an open-world farm in a dungeon."))
     Prompt.sign(Skin.halt(words), where)
     -- Two settings that are new too, with their names on the page of the settings
-    local function option(name, field, above, off) -- off: the field turns it off
-        local one
-        one = Prompt.option(words, WIDTH, name, above, function() return not MurgoldDB[field] == (off or false) end, function()
-            if GetTime() - since < .5 then return end
-            MurgoldDB[field] = not MurgoldDB[field] or nil
-            one.look()
-        end)
-        one.look()
-        return one
-    end
-    local start = option(L("Start a dungeon farm automatically when solo"), "noAutoStart", Prompt.rule(words, WIDTH, where), true)
-    option(L("When solo, stop once the final boss is looted"), "autoStop", start)
+    local start = Prompt.option(words, WIDTH, L("Start a dungeon farm automatically when solo"), "noAutoStart", true, Prompt.rule(words, WIDTH, where))
+    Prompt.option(words, WIDTH, L("When solo, stop once the final boss is looted"), "autoStop", false, start)
     local high = math.ceil(Prompt.ROWS + how:GetStringHeight() + 10 + where:GetStringHeight() + Prompt.OPTIONS + 18 + 36 + 16)
     words:SetSize(WIDTH, high)
     words:SetPoint("TOP", demo, "BOTTOM", 0, -GAP)

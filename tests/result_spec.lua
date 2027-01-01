@@ -55,7 +55,7 @@ local function outside(map) -- a farm in the open world
 end
 fresh(); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman"); assert(has("Farm terminé"))
 outside(1446); local seen = pictures(); assert(#seen >= 4 and seen[1]:find("^1446"), #seen)
-outside(1449); assert(pictures()[1]:find("^1449"), "another zone"); world.kind, world.id = "party", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.press("Non merci"); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman", "the map is gone")
+outside(1449); assert(pictures()[1]:find("^1449"), "another zone"); world.kind, world.id = "party", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(1); C.press("Non merci"); farm(5000, 60); same(table.concat(pictures()), LFG .. "Uldaman", "the map is gone")
 -- A dungeon without a picture, and an error of the game: the panel is whole
 world.id = 999; farm(5000, 60); same(#pictures(), 0); assert(has("Uldaman") and has("Fermer"))
 local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.reported = {}; outside(1446); same(#C.reported, 1); for _ = 1, 3 do ns.Run.changed(MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1) end; same(#C.reported, 1, "told once, whatever draws it again"); assert(has("Or estimé avec HV") and has("Fermer") and #pictures() == 0); ns.MapArt.each, C.reported = each, {}
@@ -93,7 +93,7 @@ same(ns.State.page, "ses"); assert(not up()); C.escape(); C.wait(1); assert(up()
 -- The question at the entrance takes its place
 world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); farm(5000, 60); assert(up())
 world.kind = "party"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(has("Commencer un farm en solo %?") and not up())
-C.press("Non merci")
+C.wait(1); C.press("Non merci")
 
 -- An error in the panel: the farm is stopped and kept, and the next one starts
 world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
@@ -118,6 +118,6 @@ C.reported = {}; SlashCmdList.MURGOLD("rec"); assert(#C.reported > 0, "the game 
 
 -- Nor does an error while reading the repairs
 fresh(); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 5000); run.repair = 40; C.wait(3); ns.Wear.read = function() error("wear") end
-SlashCmdList.MURGOLD("rec"); C.wait(2); assert(up() and has(money(40))); C.press("Fermer")
+SlashCmdList.MURGOLD("rec"); C.wait(2); assert(up() and has(money(40))); C.wait(1); C.press("Fermer")
 
 print("ok")
