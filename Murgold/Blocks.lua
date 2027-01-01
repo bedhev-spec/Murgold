@@ -64,8 +64,7 @@ function Blocks.choices(c, x, middle, list, large)
         all = all + widths[index] + 1
     end
     local y = middle - math.ceil(high / 2)
-    c:rect(x, y, all, high, "well", -1)
-    c:outline(x, y, all, high, "frame", 1)
+    c:box(x, y, all, high, "well", "frame", -1)
     for index, one in ipairs(list) do
         local on, width = one[2], widths[index]
         if on then c:rect(x + 1, y + 1, width, high - 2, "rich", 0) end

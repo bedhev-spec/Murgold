@@ -63,8 +63,7 @@ local function statement(c, of, known, span)
     if widest > PART - 17 then for _, one in ipairs(amounts) do Skin.dress(one[1], 17, one[2]) end end -- all at one size
     local x = RIGHT - OWNED
     Skin.art.box(c, x, y, OWNED, high)
-    c:rect(x, y, OWNED, high, "rich", -5, .13)
-    c:outline(x, y, OWNED, high, "rich", -3, .75)
+    c:box(x, y, OWNED, high, "rich", "rich", -5, .13, .75)
     c:icon(ICONS .. "INV_Misc_Coin_17", x + 13, y + 13, 38, Skin.color.line)
     c:text(L("Gold now"), x + 64, y + 17, 13, "caption")
     local now = c:number(known and money(of.close, net) or "—", x + 64, y + 42, 28, "text")
