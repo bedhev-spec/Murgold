@@ -13,11 +13,15 @@ local left, minutes, guess, why -- at the last drawing, see limit
 
 function Result.hide()
     Recorder.done = nil
-    if panel then panel:Hide() end
+    if panel and ns.Skin.here(panel) then ns.Skin.leave(panel) end
+end
+local function close()
+    Result.hide()
+    ns.Slot.next()
 end
 
 -- On the screen, or about to be there.
-function Result.due() return panel and panel:IsShown() or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
+function Result.due() return panel and ns.Skin.here(panel) or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
 
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
@@ -109,13 +113,18 @@ local function build()
         Result.hide()
         State.farm(run)
         ns.open()
-    end }, { L("Close"), Result.hide }, EDGE)
+    end }, { L("Close"), close }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
     ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
+    panel:HookScript("OnHide", ns.guard(function() -- Escape hides it at once: shown again, to fade out as after Close
+        if panel:IsShown() or panel.gone then return end
+        panel:Show()
+        close()
+    end))
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
 end
@@ -123,22 +132,24 @@ end
 local function show()
     run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
-    ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
     ns.Slot.hold(panel, "TOPLEFT")
     panel.canvas:draw(draw)
     panel:Show()
     ns.Skin.arrive(panel)
+    ns.Bar.refresh() -- goes at the same time: a farm can be stopped without its bar
 end
 
--- Its own look, never a call from Stop: an error here cannot keep a farm from being stopped.
-C_Timer.NewTicker(.1, ns.guard(function() -- often, so that nothing is missing for long after Stop
-    local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
+-- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
+local function look()
+    local shown, open = panel and ns.Skin.here(panel), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end
     local there = open and State.run == done and State.farming() -- the window shows it already
-    if Recorder.current() or there or open and shown then return Result.hide() end
+    if Recorder.current() or there or open and shown then return close() end
     if open then return end -- waits until the window is closed
     if Recorder.done then return show() end
     local count, wait, doubt = limit()
     if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
-end))
+end
+ns.Slot.turn(look)
+C_Timer.NewTicker(.1, ns.guard(look)) -- often, so that nothing is missing for long after Stop

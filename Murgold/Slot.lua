@@ -51,6 +51,10 @@ function Slot.button(parent, act)
     Controls.click(b, still(b, act))
     return b
 end
+local looks = {}
+-- Who stands here by turns gives how it looks whether it is its turn. Who goes calls next, so that the next one comes in at the same time and not at its own next look.
+function Slot.turn(look) looks[#looks + 1] = look end
+function Slot.next() for _, look in ipairs(looks) do ns.try(look) end end
 -- In the middle of the screen with what hangs below it, for a while: not saved, unless the player drags it or it stays there.
 function Slot.center(width, high)
     kept = { MurgoldDB.bar, -width / 2, math.floor(high / 2) }

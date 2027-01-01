@@ -4,7 +4,7 @@ local T = dofile("tests/window_support.lua")
 local C, same, has, world, chat = T.C, T.same, T.has, T.world, T.chat
 local ns
 local function money(copper) return C.plain(ns.Prices.money(copper)) end
-local function up() return MurgoldResult ~= nil and MurgoldResult:IsShown() end
+local function up() return MurgoldResult ~= nil and ns.Skin.here(MurgoldResult) end
 local function rec() C.wait(2); SlashCmdList.MURGOLD("rec") end
 local function fresh(rates)
     world.kind, world.name, world.id, world.group, MurgoldDB, MurgoldResult = "party", "Uldaman", 70, nil, nil, nil

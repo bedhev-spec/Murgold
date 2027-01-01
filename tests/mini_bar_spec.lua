@@ -8,7 +8,7 @@ local function login(real, theme)
     C.reported = {}; T.load(real); ns = T.ns(); C.wait(1)
 end
 local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w end end end
-local function shown() local w = mini(); return w ~= nil and w:IsShown() and w.here == true end
+local function shown() local w = mini(); return w ~= nil and ns.Skin.here(w) end
 local function slot() return mini().points.LEFT.rel end
 -- What it tells under the mouse, or nothing: "name = amount | ..."
 local function told()
@@ -181,14 +181,14 @@ same(slot().clamp[2], mini().w - 410); rec(); assert(farmBar().w < 410); same(sl
 C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and mini():IsShown()); same(slot().clamp[2], farmBar().w - 410); ns.Recorder.stop(); ns.Bar.refresh(); ns.MiniBar.refresh(); assert(shown()); same(slot().clamp[2], mini().w - 410); C.wait(.3); assert(shown(), "the fade does not hide it")
 -- A farm stopped without its bar, before the next look of that bar: never two at the same place
 local function big() for _, w in ipairs(UIParent.kids) do if w.farms and w.place then return w end end end
-rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not big():IsShown())
-rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not farmBar_:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not ns.Skin.here(big()))
+rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not ns.Skin.here(farmBar_) and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
 -- The interface hidden during the fade: it does not stay
-C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); mini().departure:Stop(); C.wait(.1); assert(not mini():IsShown()); C.wait(5); C.press("Stop"); C.wait(1); assert(shown() and mini().tip.clamped)
+C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(mini():IsShown()); UIParent:Hide(); UIParent:Show(); assert(not mini():IsShown()); C.wait(5); C.press("Stop"); C.wait(1); assert(shown() and mini().tip.clamped)
 -- A farm that starts while the interface is hidden: the widget is not over its bar when the interface is back
 do
-    local parent, seen = mini(), true; local visible = parent.IsVisible; parent.IsVisible = function(self) return seen and visible(self) end
-    C.wait(5); seen = false; ns.Recorder.start(); ns.MiniBar.refresh(); assert(parent.departure:IsPlaying()); ns.MiniBar.refresh(); assert(not parent:IsShown()); parent.IsVisible, seen = nil, true; C.wait(5); C.press("Stop"); C.wait(1)
+    local parent = mini()
+    C.wait(5); UIParent:Hide(); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not parent:IsShown()); UIParent:Show(); assert(not parent:IsShown()); C.wait(5); C.press("Stop"); C.wait(1)
     C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); ns.MiniBar.refresh(); assert(parent:IsShown() and parent.departure:IsPlaying(), "it fades to the end"); C.wait(1); assert(not parent:IsShown())
     C.wait(5); C.press("Stop"); C.wait(1); assert(shown())
 end

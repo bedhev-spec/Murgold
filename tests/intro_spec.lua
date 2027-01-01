@@ -10,7 +10,7 @@ world.unseen = true
 local function login(save) if save then MurgoldDB = save end; C.reported = {}; T.load(true); ns = T.ns(); C.wait(1); C.wait(1) end -- the second one: a click counts
 local function new(theme) login({ v = 1, theme = theme }) end
 local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w end end end
-local function shown() local w = mini(); return w ~= nil and w:IsShown() and w.here == true end
+local function shown() local w = mini(); return w ~= nil and ns.Skin.here(w) end
 local function notice() return (select(3, C.find(TITLE))) end
 local function panel() for _, w in ipairs(mini().kids) do if w.yes then return w end end end
 local function slot() return mini().points.LEFT.rel end

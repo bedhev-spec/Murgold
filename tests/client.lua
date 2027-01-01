@@ -187,9 +187,9 @@ function A:SetLooping(way) self.looping = way end
 function A:Play()
     self.playing, self.plays = true, self.plays + 1
     local run = self.plays
-    if self.finished then C_Timer.After(self.fade.seconds, function() -- a frame that is hidden meanwhile stops it, and it never finishes
+    if self.finished then C.timers[#C.timers + 1] = { at = C.now + self.fade.seconds, fade = true, fn = function() -- a frame that is hidden meanwhile stops it, and it never finishes
         if self.playing and self.plays == run and self.owner:IsVisible() then self.playing = false; self.finished() end
-    end) end
+    end } end
 end
 function A:Stop() self.playing = false end
 function A:IsPlaying() return self.playing or false end
@@ -523,6 +523,9 @@ function C.wait(seconds)
     C.timers = {}
     for _, timer in ipairs(due) do if timer.at <= C.now then timer.fn() else C.timers[#C.timers + 1] = timer end end
     for _, ticker in ipairs(C.tickers) do ticker.fn() end
+    if seconds < 1 then return end -- a whole second is long enough for a fade that began in it
+    due, C.timers = C.timers, {}
+    for _, timer in ipairs(due) do if timer.fade then timer.fn() else C.timers[#C.timers + 1] = timer end end
 end
 -- Escape, as UIParent does it: hides every special frame that is shown.
 function C.escape()

@@ -177,12 +177,13 @@ end
 function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
-        if bar then bar:Hide() end
         if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
-        return
+        if not bar or not Skin.here(bar) then return end
+        Skin.leave(bar)
+        return Slot.next()
     end
     if not bar then build() end
-    if not bar:IsShown() then
+    if not Skin.here(bar) then
         bar:Show() -- with its Stop button, before anything that can fail
         Slot.home() -- it may be in the middle of the screen, see Intro
         size(WIDTH)
@@ -264,4 +265,5 @@ function Bar.refresh()
     Skin.try(widen, whole, open or asked ~= nil)
 end
 
+Slot.turn(Bar.refresh)
 C_Timer.NewTicker(.5, ns.guard(Bar.refresh))
