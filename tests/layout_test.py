@@ -42,6 +42,16 @@ assert found == SPEC_LISTS, f'{found} lists of files in the specs instead of {SP
 
 print(f'Order of {len(order)} files: ok')
 
+# The game may hide these answers: each one is read through Read.plain, on the spot.
+HIDDEN = '''GetMoney GetNumGroupMembers UnitGUID UnitIsDeadOrGhost GetUnitName UnitLevel UnitName UnitOnTaxi UnitClassification UnitIsUnit UnitIsGameObject UnitChannelInfo
+    GetRepairAllCost InRepairMode GetNumLootItems GetLootSlotLink GetLootSlotType GetLootRollItemLink IsFishingLoot GetRealZoneText GetPlayerTradeMoney GetTargetTradeMoney
+    C_Map.GetBestMapForUnit C_Container.CalculateTotalNumberOfFreeBagSlots C_Container.GetContainerNumFreeSlots C_Container.GetContainerItemID C_CVar.GetCVar
+    C_Item.GetItemSpell C_Item.GetItemCount C_SpellBook.IsSpellKnown C_InputInterfaceStyle.GetCurrentStyle'''.split()
+bare = re.compile(r'(?<!plain\()(?<!plain\(\()(?<!select\(2, )(?<![\w.])(?:' + '|'.join(map(re.escape, HIDDEN)) + r')\(')
+for name in order:
+    found_bare = bare.findall(code[name])
+    assert not found_bare, f'{name}.lua reads without Read.plain: {found_bare}'
+
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
 assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.lua does more than ask whether a farm is recorded'
