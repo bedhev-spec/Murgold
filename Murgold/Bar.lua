@@ -34,7 +34,7 @@ local function fit()
     bar.place:SetWidth(bar.swap and room or room + SIGN)
     if not bar.swap then return end
     local wide = math.min(math.ceil(bar.place:GetStringWidth()), room)
-    bar.reach = math.min(math.max(wide, bar.reach or 0), room)
+    bar.reach = math.max(wide, bar.reach or 0) -- also over the longer time of the session
     bar.sign:SetPoint("LEFT", wide + 7, 0)
     bar.swap:SetWidth(bar.reach + SIGN)
 end
@@ -97,9 +97,8 @@ local function build()
         if not bar.count then return false end -- after an error
         tip:SetText(bar.kind == "ah" and L("Gold per hour, at AH prices") or L("Gold per hour, at vendor prices"))
         local r, g, b = unpack(Skin.color.tip)
-        for _, row in ipairs({ { L("This farm"), bar.own }, { L("Session, %1", Text.farms(bar.count)), bar.all } }) do
-            tip:AddDoubleLine(row[1], (Blocks.average(row[2])), r, g, b, 1, 1, 1)
-        end
+        tip:AddDoubleLine(L("This farm"), (Blocks.average(bar.own)), r, g, b, 1, 1, 1)
+        tip:AddDoubleLine(L("Session, %1", Text.farms(bar.count)), (Blocks.average(bar.all)), r, g, b, 1, 1, 1)
         tip:AddLine(" ")
         if not bar.own then tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted)) end
         tip:AddLine(L("The time between two farms does not count."), unpack(Skin.color.muted))
@@ -174,7 +173,7 @@ function Bar.refresh()
     local run, seconds = Recorder.current()
     if not run then
         if bar then bar:Hide() end
-        if graph then graph.run, graph.sum, graph.before = nil, nil, nil end -- a farm that is over is not kept in memory
+        if graph then graph.run, graph.sum = nil, nil end -- a farm that is over is not kept in memory
         return
     end
     if not bar then build() end
@@ -204,10 +203,14 @@ function Bar.refresh()
     local open, tall, whole = MurgoldDB.graph, 0, MurgoldDB.barSession and bar.swap ~= nil or false
     if open then
         graph = graph or BarGraph.new(bar)
-        Skin.try(BarGraph.draw, graph, run, seconds, whole) -- an error there keeps neither the question nor the numbers away
+        -- An error there keeps neither the question nor the numbers away, and leaves the graph empty: half of it would be of the other view.
+        if not Skin.try(BarGraph.draw, graph, run, seconds, whole) then graph.canvas:draw(function() end) end
         tall = BarGraph.HEIGHT + 4
     end
-    if graph then graph:SetShown(open or false) end
+    if graph then
+        graph:SetShown(open or false)
+        if not open then graph.run = nil end -- opened again it is drawn, also in a pause
+    end
     local asked = ns.Ending.asked(run)
     if asked then
         offer.asked = run.offer

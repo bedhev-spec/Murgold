@@ -86,7 +86,7 @@ local function fit()
         put(bar.bag, 20, GAP)
         put(bar.free, bar.free:GetStringWidth(), 5)
     end
-    x = math.max(x + GAP, SessionTip.LEAST)
+    x = math.max(x + GAP, SessionTip.LEAST, bar.tip:IsShown() and bar:GetWidth() or 0) -- its window is as wide, and does not shrink while it is read
     bar:SetWidth(x)
 end
 

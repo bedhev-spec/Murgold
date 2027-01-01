@@ -19,6 +19,9 @@ local function told()
     return table.concat(list, " | ")
 end
 local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.move(b[1] + b[3] / 2, b[2] + b[4] / 2), mini()); return told() end
+local function band() -- behind the farms in the tooltip: its box, or nothing
+    local color, found = ns.Skin.color.farms, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == 1 then assert(not found); found = C.box(w) end end; return found
+end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
 local function last(seconds) C.wait(ns.Purse.current().start + seconds - time()) end
@@ -64,7 +67,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The tooltip: this session and nothing else
     local OLD = T.farm(1, "Tanaris", "world", 5, 1800); MurgoldDB.runs = { OLD }; ns.Run.changed(OLD)
-    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil)
+    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil)
     -- As wide as the bar and just below it; above when there is no room; its last text wraps inside
     local bar, tip = C.box(mini()), C.box(mini().tip); same(tip[1], bar[1]); same(tip[3], bar[3]); same(tip[2], bar[2] + bar[4] + 4)
     MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 5 }; local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "BOTTOM", x = 0, y = 5 } }; overGold(); bar, tip = C.box(mini()), C.box(mini().tip); same(tip[2] + tip[4], bar[2] - 4, "above"); slot().points, MurgoldDB.bar = kept, nil
@@ -82,7 +85,18 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
     local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
+    local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
+    assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
+    local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
+    for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
+    same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 2, "down to the foot")
+    -- It is solid, and its words are lighter than the ones above
+    for _, one in ipairs({ { "2 farms, estimation", "body" }, { "Dernier farm", "body" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
+    -- The note about the gold per hour is right below that line, over the farms
+    local hourly, note = C.box(select(3, C.find("Par heure", 1, mini().tip))), C.box(select(3, C.find("Par heure : quêtes.*", 1, mini().tip))); local under = note[2] - hourly[2] - hourly[4]; assert(under >= 0 and under < 8, under); assert(note[2] + note[4] + 8 <= ground[2], "free of the band"); C.move(1, 1)
+    table.remove(MurgoldDB.runs); ns.Run.changed(sold)
     -- A farm without loot has no result
     rec(); assert(not shown()); C.press("Stop"); C.wait(1); assert(shown())
     -- The result waits for the window to close, the small bar does not
@@ -107,6 +121,18 @@ ns.open("opts"); assert(T.checked(ARMOR) and T.checked(BAGS) and mini().armor:Is
 C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 220, "the rows need this"); C.move(1, 1)
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
+
+-- Shorter numbers make it narrower, but not under the mouse, while its window is read. Longer ones always have their room
+for _, theme in ipairs({ "forever", "modern" }) do
+    login(true, theme); local mine = ns.Purse.current()
+    local function set(earned, spent)
+        mine.start, mine.days = time() - 3600, { [20261229] = { earned = { loot = earned }, spent = { repair = spent } } }; ns.Purse.booked = ns.Purse.booked + 1; C.wait(.1)
+        local wide, tip = C.box(mini())[3], mini().tip; if tip:IsShown() then same(C.box(tip)[3], wide) end; return wide
+    end
+    local long = set(123400, 0); same(text("gold"), "+12g 34s"); local short = set(0, 69); same(text("gold"), "-69c"); assert(short < long - 20, short)
+    set(123400, 0); overGold(); same(set(0, 69), long); same(text("gold"), "-69c"); assert(set(9999500, 0) > long); local wide = set(9999500, 0); same(set(0, 69), wide)
+    C.move(1, 1); set(0, 70); same(C.box(mini())[3], short, "after the mouse left")
+end
 
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
