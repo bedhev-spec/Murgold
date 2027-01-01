@@ -65,8 +65,14 @@ local PARTS = { "Where the gold comes from", "Sold at the auction house", "Farms
     "Best finds here", "Best gold sources here", "Latest farms", "Did a buff make you faster?", "Where", "What it dropped" }
 local function bands(where)
     if ns.State.big or not MurgoldWindow then return end
+    local titles = {} -- one walk for all of them
+    C.each(function(one) local text = one.kind == "FontString" and C.plain(one.text); if text and not titles[text] then titles[text] = one; titles[#titles + 1] = text end end, MurgoldWindow)
+    local function find(name)
+        if titles[name] then return titles[name] end
+        if name == L("Your farms here") then for _, text in ipairs(titles) do if text:sub(1, #name) == name then return titles[text] end end end
+    end
     for _, english in ipairs(PARTS) do
-        local _, _, title = C.find(L(english):gsub("%p", "%%%0") .. (english == "Your farms here" and ".*" or ""), 1, MurgoldWindow)
+        local title = find(L(english))
         if title then
             local text, band = C.box(title), nil
             for _, w in ipairs(title.parent.kids) do
@@ -88,6 +94,7 @@ end
 -- Checks what is on the screen, or in one frame.
 local function look(where, frame)
     local groups, order, areas, counts = {}, {}, {}, {}
+    C.boxes = {} -- nothing moves while it looks
     local function add(w, b, text)
         local list = groups[w.parent]
         if not list then list = {}; groups[w.parent] = list; order[#order + 1] = list end
@@ -143,6 +150,7 @@ local function look(where, frame)
             if down > b[4] * .4 and cut > .5 then told(where, "lit in part", cut, one.text) end
         end
     end
+    C.boxes = nil
 end
 
 -- The small bar with the most it can show beside this gold: never wider than the bar of a farm.

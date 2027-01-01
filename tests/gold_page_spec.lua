@@ -48,7 +48,9 @@ assert(has("Non enregistré") and has("27 %%"), "gold that changed between two s
 do
     local wide = {}; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == 0 and (w.color[4] == .4 or w.color[4] == .25) then wide[#wide + 1] = w.w end end); table.sort(wide)
     same(#wide, 5); same(math.floor(wide[5] / wide[3] * 100 + .5), 300, "two bars, 60g and 20g"); assert(math.abs(wide[5] / wide[2] - 6) < .01, "60g earned, 10g spent"); same(wide[1], 3, "never nothing")
+    local room = 0; C.each(function(w) if w.kind == "Texture" and w.color and w.sub == -2 and w.h < 40 then room = math.max(room, w.w) end end, select(3, C.find("Meilleurs farms")).parent); same(wide[5], room, "the largest one fills its line")
 end
+same(ns.Purse.rows({ gap = 900, loot = 5 }, 1)[2].key, "gap", "without a reason: last, also when it is the most")
 -- The other periods; the choice is saved, and an unknown one is the first choice
 for _, one in ipairs({ { "week", "7 jours", "%+29g 99s" }, { "half", "15 jours", "%+109g 99s" }, { "quarter", "3 mois", "%+110g 00s" }, { "six", "6 mois", "%+110g 00s" }, { "year", "1 an", "%+110g 00s" } }) do
     T.period(one[2]); same(MurgoldDB.period, one[1]); assert(has("100g 00s") and has(one[3]), one[1] .. ": " .. table.concat(C.texts(), "|")); same(errors, 0, one[1])
@@ -155,4 +157,5 @@ start({ session(ME, now - 3 * DAY, 0, { loot = 5000 }, {}) }, { run(1, "Uldaman"
 
 -- Other pages come back whole, and a farm that starts opens its own
 C.press("Sessions"); assert(not has("Meilleurs farms") and has("Or maintenant")); C.press("Mon or"); assert(has("Meilleurs farms")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(2); same(page(), "all"); assert(not has("Meilleurs farms")); same(errors, 0)
+start({ session(ME, now - DAY, 1010000, {}, { repair = 10000 }) }); do local text, w = under("Résultat"); same(text, "-1g 00s"); same(w.tint[1], ns.Skin.color.down[1], "a loss in its colour") end
 print("ok")

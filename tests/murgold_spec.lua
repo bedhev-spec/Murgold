@@ -190,6 +190,8 @@ same(goldOf(7), 10); _, from = source(active(), 7); same(from.looted, 2, "two cr
 
 -- Pick Pocket, then the corpse of the same creature
 local thief = corpse(8, 1)
+do local was = total().coin; open({ { coin = "10 Cuivre", from = { corpse(71, 1), 1, corpse(71, 2), 1, corpse(71, 3), 1 } } }); close(); same(total().coin, was + 10, "no copper is lost between three corpses")
+    grouped = true; coin("Votre part du butin est de 7 Cuivre."); same(total().coin, was + 17, "the window was before the group"); grouped = false end
 open({ { coin = "7 Cuivre", from = { thief, 7 } } }); close(); open({ { coin = "9 Cuivre", from = { thief, 9 } } }); close()
 same(goldOf(8), 16, "pocket and corpse"); _, from = source(active(), 8); same(from.looted, 1)
 
