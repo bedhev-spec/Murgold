@@ -473,6 +473,8 @@ loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
 same((ns.Prices.money(184005):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "18g 40s")
+-- An amount per hour may be less than a copper: it has no sign
+for copper, text in pairs({ [0] = "0c", [.9] = "0c", [-.1] = "0c", [-.9] = "0c", [1.5] = "+1c", [-1.5] = "-1c", [-100.7] = "-1s" }) do same((ns.Prices.signed(copper):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), text, copper) end
 -- Beside a result under 1g that has copper, the amounts it comes from show their copper too
 do
     local function plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end

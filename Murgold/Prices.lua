@@ -76,4 +76,7 @@ function Prices.money(copper, result)
     return table.concat(text, " ")
 end
 function Prices.gold(copper) return math.floor(copper / 10000) .. GOLD end -- where there is no room for the silver
-function Prices.signed(copper, result) return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper), result) end
+function Prices.signed(copper, result)
+    copper = copper < 0 and math.ceil(copper) or math.floor(copper) -- less than a copper has no sign
+    return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper), result)
+end
