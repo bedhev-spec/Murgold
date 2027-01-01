@@ -22,6 +22,7 @@ ns.Changelog = {
             L("A farm page that did not open when its saved data was damaged. In theory impossible, unless you edit the save file by hand."),
             L("A farm paused before you logged in, then stopped, no longer counts as gold since login."),
             L("All characters now counts the gold of a character you only logged in to for a moment."),
+            L("A double click no longer also clicks what comes under the mouse."),
         },
     },
     { version = "1.3.0",

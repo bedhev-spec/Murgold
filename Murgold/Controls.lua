@@ -33,6 +33,19 @@ function Controls.movable(frame, key, first, handle)
     handle:HookScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
 end
 
+-- A click, but not the second one of a double click when something else came under the mouse with the first.
+-- What a drawing uses again has in pressed what it was when the button went down, or in same what it still is.
+local at, left, low, last = -1, 0, 0, nil
+function Controls.click(b, act)
+    b:SetScript("OnClick", function(...)
+        local x, y = GetCursorPosition()
+        local now = b.same or b.pressed or b
+        if now ~= last and GetTime() - at < .5 and math.abs(x - left) < 8 and math.abs(y - low) < 8 then return end
+        at, left, low, last = GetTime(), x, y, now
+        act(...)
+    end)
+end
+
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
 function Controls.tip(frame, fill)
     local function show()
@@ -83,7 +96,7 @@ local function button(kind, tint)
         b.text = Skin.label(b, 14, tint)
         b.text:SetPoint("CENTER")
         b.text:SetText(caption)
-        b:SetScript("OnClick", click)
+        Controls.click(b, click)
         if not look(b, kind, width, height) then b.text:SetTextColor(unpack(Skin.color.text)) end -- its own colour is for its own ground
         return b
     end
@@ -106,7 +119,7 @@ function Controls.plate(kind, parent, width, height, click)
         paint(on)
     end
     b:Select(false)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -120,7 +133,7 @@ function Controls.square(parent, glyph, tint, click)
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
     look(b, "square", glyph)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -140,7 +153,7 @@ function Controls.arrow(parent, sign, click)
         Skin.fill(line, state == "hover" and "rich" or "frame")
         b.text:SetAlpha(state == "disabled" and .3 or 1)
     end)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -165,7 +178,7 @@ function Controls.tab(parent, caption, click)
     b:SetScript("OnEnter", over(true))
     b:SetScript("OnLeave", over(false))
     b:SetScript("OnHide", over(false)) -- a hidden one may not be told that the mouse left
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     b:Select(false)
     return b
 end

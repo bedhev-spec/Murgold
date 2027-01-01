@@ -185,7 +185,7 @@ end
 function DungeonGraph.build(parent)
     local b = CreateFrame("Button", nil, parent)
     Skin.fill(b:CreateTexture(nil, "HIGHLIGHT"), "text", .08):SetAllPoints(b)
-    b:SetScript("OnClick", function()
+    ns.Controls.click(b, function()
         if not State.calm() then return end
         State.showGraph(MurgoldDB.noGraph)
         Skin.slide(canvas.frame, MurgoldDB.noGraph)

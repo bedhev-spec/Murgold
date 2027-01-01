@@ -53,6 +53,11 @@ same(MurgoldDB.group.all, "place"); same(MurgoldDB.group.world, nil); again(Murg
 -- What a damaged save may have there
 for _, bad in ipairs({ 5, "x", { all = 5, world = {}, places = "zone" }, { all = "date" } }) do MurgoldDB.group = bad; C.press("Monde ouvert"); C.press("Tous les farms"); same(names(), "Delta Alpha Gamma Beta Alpha"); C.press("Donjons"); assert(State.dungeons()); C.press("Tous les farms"); C.wait(1); C.press("Par lieu"); same(MurgoldDB.group.all, "place"); C.wait(1); C.press("Par date") end
 
+-- What is still the same acts at each press, however quick: an arrow, a section
+do
+    local many = {}; for i = 1, 25 do many[i] = farm(i, "Old" .. i, "world", 300 + i, 3600) end; open(many); C.press("Tous les farms"); C.press("›"); C.press("›"); same(State.at, 3); C.press("‹"); C.press("‹"); same(State.at, 1)
+    local was = names(); C.press(MONTH); same(names(), ""); C.press(MONTH); same(names(), was)
+end
 -- A farm chosen elsewhere opens its section, on its page; a search that would hide it is emptied, another one stays
 do
     local many = runs(); for i = 6, 25 do many[i] = farm(i, "Old" .. i, "world", 300 + i, 3600) end; open(many); C.press("Tous les farms"); assert(has("1 sur 4") and band(MONTH .. ""):find("22 farms", 1, true)); C.press("›"); assert(band(MONTH):find("22 farms  ·  suite", 1, true), band(MONTH))

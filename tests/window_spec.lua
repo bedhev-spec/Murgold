@@ -98,7 +98,7 @@ local before = #MurgoldDB.runs; C.click(C.line("Dent × 2")); same(#MurgoldDB.ru
 local function grow() local a, b, t = C.find("Or au cours du farm"); C.click(a + t:GetStringWidth() / 2 + 14, b) end
 grow(); assert(has("Réduire") and has("Theka") and has("Ukorz Scalpessable") and has("Vendeur", nil)); assert(has("Bâton %+9g 50s"), "the biggest find")
 local rx, ry = C.find("Gnomeregan"); local on = C.under(rx, ry)[1]; assert(on.kind ~= "Button" or not on.scripts.OnClick or C.box(on)[3] > 900, "the list below takes no click")
-C.escape(); assert(MurgoldWindow:IsShown() and not has("Réduire")); grow(); C.press("Réduire"); assert(not has("Réduire")); C.click(gx + 200, gy + 60); assert(has("Réduire"), "a click on the small graph"); C.press("Tous les farms"); assert(not has("Réduire"), "a menu entry closes it")
+C.escape(); assert(MurgoldWindow:IsShown() and not has("Réduire")); C.wait(1); grow(); C.press("Réduire"); assert(not has("Réduire")); C.click(gx + 200, gy + 60); assert(has("Réduire"), "a click on the small graph"); C.press("Tous les farms"); assert(not has("Réduire"), "a menu entry closes it")
 
 -- Delete: asks first, and nothing behind takes a click
 C.press("Tous les farms"); C.press("Zul'Farrak")
@@ -140,6 +140,26 @@ MurgoldDB = nil; T.load(true); C.wait(5); T.ns().open(); C.press("Donjons"); C.p
 -- A double click on "Réduire", which is over the delete button, asks nothing; a click later does
 C.wait(2); SlashCmdList.MURGOLD("rec"); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 4, 3600), T.farm(2, "Durotar", "world", 3, 3600) }; T.ns().Run.changed(MurgoldDB.runs[1]); C.wait(3); C.press("Tous les farms"); C.press("Tanaris")
 T.ns().State.grow(); local rx, ry = C.find("Réduire"); C.click(rx + 24, ry); C.click(rx + 24, ry); assert(not T.has("Supprimer le farm.*") and not T.has("Réduire")); C.wait(1); C.click(rx + 24, ry); assert(T.has("Supprimer le farm.*"))
+-- A double click does one thing. On a farm in the page of a session it opens the farm, also where the graph of that farm comes
+do
+    local ns, runs, over = T.ns(), {}, nil; local State = ns.State; C.wait(1); State.set("ask", false); C.escape(); local was = MurgoldDB.runs
+    for i = 1, 12 do runs[i] = T.farm(i, "F" .. i, "world", 50 - 2 * i, 3600) end; MurgoldDB.runs = runs; ns.Run.changed(runs[1])
+    local session = { rules = 1, guid = "Player-1", who = "Rexxar Mok'Nathal", start = T.start - 50 * T.HOUR, stop = T.start - 20 * T.HOUR, from = 0, to = 0, gold = {}, days = {} }; table.insert(MurgoldDB.sessions, session); ns.open()
+    local function line(i) C.wait(1); State.set("page", "ses"); State.set("ses", session); C.wait(1); local x, y = C.find("F" .. i .. " .*"); C.click(x, y); T.same(State.run, runs[i]); T.same(State.page, "all"); return x, y end
+    for i = 1, 12 do
+        local x, y = line(i); C.click(x, y); T.same(State.big, false, "F" .. i); C.wait(1); C.click(x, y); if State.big then over = i end
+    end
+    -- Later it acts, and a click that was refused does not make that longer; at another spot it acts at once
+    local x, y = line(assert(over, "a farm where the graph comes")); C.wait(.4); C.click(x, y); T.same(State.big, false, "after .4"); C.wait(.2); C.click(x, y); T.same(State.big, true, "after .6")
+    x, y = line(over); C.click(x + 20, y); T.same(State.big, true, "beside it")
+    -- On the large graph it only makes it small: no farm of the list behind it is chosen, and no section closed
+    C.press("Réduire"); State.farm(runs[11]); C.wait(1)
+    for _, name in ipairs({ "F12", "Cette semaine" }) do
+        x, y = C.find(name); State.grow("gold"); C.wait(1); C.click(x, y); T.same(State.big, false, name); C.click(x, y); T.same(State.run, runs[11], name); assert(C.find("F12"), "still open"); C.wait(1)
+    end
+    C.click(x, y); assert(not C.find("F12"), "a click later"); C.wait(1); C.click(x, y); C.wait(1)
+    MurgoldDB.runs = was; table.remove(MurgoldDB.sessions); ns.Run.changed(was[1]); State.farm(was[1]); C.wait(1); State.set("ask", true)
+end
 -- A farm starts and stops while the question is open: the menu says what is true
 C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Stop farm") and C.find("Stop") and not C.find("Start farm"), "in progress"); C.wait(1); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(C.find("Start farm") and not C.find("Stop.*")); C.press("Annuler")
 -- Another farm took the place of the one drawn: Stop farm in the window stops it at the first click
