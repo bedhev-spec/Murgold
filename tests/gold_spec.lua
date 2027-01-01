@@ -245,15 +245,18 @@ for _, seconds in ipairs({ 60, 20000 }) do wait(seconds); fire("PLAYER_LOGOUT");
 for _, bad in ipairs({ { stop = "x" }, { start = {} }, { days = 5 } }) do local of = { guid = me, start = 1, stop = 2, days = {} }; for key, value in pairs(bad) do of[key] = value end; assert(not pcall(ns.Purse.empty, of), "a damaged session says so: a /reload does not take it back") end
 -- With a farm of this character in it, or one in progress with loot, it is: what it gave may be sold later. Not with a farm before it, after it or of another one. With a damaged one it stays
 do
-    local function farm(from, to, more) local run = { guid = me, start = from, stop = to, ev = { 1, 1, 0, 5 } }; for key, value in pairs(more or {}) do run[key] = value end return run end
+    local function farm(from, to, more) local run = { guid = me, start = from, stop = to, ev = { 1, 1, 0, 5 }, clock = { 0, from }, seconds = (to or from + 100) - from }; for key, value in pairs(more or {}) do run[key] = value end return run end
     for _, case in ipairs({
         { true, function(s) return farm(s + 100, s + 200) end }, { true, function(s) return farm(s - 500, s + 1) end }, { true, function(s) return farm(s + 599, s + 900) end }, { true, function(s) return farm(s - 50, s + 900) end },
         { false, function(s) return farm(s - 500, s) end }, { false, function(s) return farm(s + 700, s + 900) end }, { false, nil, function(s) return farm(s + 700) end }, { false, function(s) return farm(s + 100, s + 200, { guid = "Player-9" }) end }, { true, function(s) return farm(s + 100, s + 200, { start = "x" }) end },
-        { true, nil, function(s) return farm(s + 100) end }, { false, nil, function(s) return farm(s + 100, nil, { ev = {} }) end }, { true, nil, function(s) return farm(s + 100, nil, { ev = false }) end } }) do
+        { true, nil, function(s) return farm(s + 100) end }, { false, nil, function(s) return farm(s + 100, nil, { ev = {} }) end }, { true, nil, function(s) return farm(s + 100, nil, { ev = false }) end },
+        -- Paused from before it until after it, or going on in it
+        { false, function(s) return farm(s - 500, s + 900, { clock = { 0, s - 500, 100, s + 700 }, seconds = 150 }) end }, { true, function(s) return farm(s - 500, s + 900, { clock = { 0, s - 500, 100, s + 300 }, seconds = 150 }) end }, { true, function(s) return farm(s - 500, s + 900, { clock = false }) end },
+        { false, nil, function(s) return farm(s - 500) end }, { true, nil, function(s) return farm(s - 500, nil, { clock = { 0, s - 500, 100, s + 300 }, seconds = 150 }) end }, { false, nil, function(s) return farm(s + 100) end, "Player-9" } }) do
         local s = open().start; wait(600); fire("PLAYER_LOGOUT"); local of, count = open(), #MurgoldDB.sessions
-        MurgoldDB.runs, MurgoldDB.active = { case[2] and case[2](s) }, { [me] = case[3] and case[3](s) or nil }
-        same(ns.Purse.empty(of), not case[1], "case " .. _); MurgoldDB.active = {}; local runs = MurgoldDB.runs; if not case[3] then load_(true); same(#MurgoldDB.sessions, count + (case[1] and 1 or 0), "case " .. _) end; MurgoldDB.runs = {}
-        if case[1] and not case[3] then same(table.remove(MurgoldDB.sessions), of) end
+        MurgoldDB.runs, MurgoldDB.active = { case[2] and case[2](s) }, { [case[4] or me] = case[3] and case[3](s) or nil }
+        same(ns.Purse.empty(of), not case[1], "case " .. _); MurgoldDB.active = {}; local stays = case[1] and not case[3]; load_(true); same(#MurgoldDB.sessions, count + (stays and 1 or 0), "case " .. _); MurgoldDB.runs = {} -- one in progress at a real login: session_rate_spec
+        if stays then same(table.remove(MurgoldDB.sessions), of) end
     end
 end
 

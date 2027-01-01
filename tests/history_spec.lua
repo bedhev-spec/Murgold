@@ -140,7 +140,7 @@ MurgoldDB.sessions[1].guid = nil; ns.Window.draw(); assert(not has("Tous les per
 MurgoldDB.open["Player-3"] = { rules = 1, guid = "Player-3", who = "Thrall", start = today, stop = today, gold = {}, days = {} }; local all_ = MurgoldDB.sessions; MurgoldDB.sessions = {}; assert(ns.Purse.empty(MurgoldDB.open["Player-3"])); ns.Window.draw(); assert(not has("Tous les personnages"))
 do -- Also after an hour; one with a farm is
     local of, runs = MurgoldDB.open["Player-3"], MurgoldDB.runs; of.stop = today + 3600; ns.Window.draw(); assert(ns.Purse.empty(of) and not has("Tous les personnages"))
-    MurgoldDB.runs = { T.farm(1, "Durotar", "world", 0, 60, { guid = "Player-3", start = today + 60, stop = today + 120 }) }; ns.Window.draw(); assert(not ns.Purse.empty(of) and has("Tous les personnages")); MurgoldDB.runs = runs
+    MurgoldDB.runs = { T.farm(1, "Durotar", "world", 0, 60, { guid = "Player-3", start = today + 60, stop = today + 120, clock = { 0, today + 60 } }) }; ns.Window.draw(); assert(not ns.Purse.empty(of) and has("Tous les personnages")); MurgoldDB.runs = runs
 end
 MurgoldDB.open["Player-3"] = nil
 MurgoldDB.sessions = { all_[1] }; ns.Window.draw(); assert(has("Tous les personnages"), "the character of now and one other"); MurgoldDB.sessions = all_; ns.Window.draw()

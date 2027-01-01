@@ -54,17 +54,9 @@ function Sessions.delete(of)
 end
 
 local function span(run, of, total)
-    if run.guid ~= of.guid then return end
-    local length, first, last = Purse.length(of), nil, nil
-    for i = 1, #run.clock, 2 do
-        local from = run.clock[i + 1] - of.start
-        local to = from + (run.clock[i + 2] or total or run.seconds) - run.clock[i]
-        if from < length and to > 0 then first, last = first or math.max(0, from), math.min(length, to) end
-    end
-    return first, last
+    if run.guid == of.guid then return Run.span(run, of.start, Purse.length(of), total) end
 end
--- When a farm was recorded in a session: from and to, in seconds since its start. nil when it was not, also when it only stayed paused, or is damaged.
--- It may go on in the next session. total: the seconds of the farm in progress.
+-- Run.span for a farm and a session, and nil for a damaged one. A farm may go on in the next session.
 function Sessions.span(run, of, total)
     local ok, from, to = pcall(span, run, of, total)
     if ok then return from, to end

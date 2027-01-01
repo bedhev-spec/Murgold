@@ -1,6 +1,6 @@
 -- The character's real gold from login to logout, without any button: earned, spent, by reason, and the line of the graph.
 local _, ns = ...
-local plain, money, Reasons, Text, L = ns.Read.plain, ns.Prices.money, ns.Reasons, ns.Text, ns.L
+local plain, money, Reasons, Run, Text, L = ns.Read.plain, ns.Prices.money, ns.Reasons, ns.Run, ns.Text, ns.L
 local Purse = {}
 ns.Purse = Purse
 
@@ -65,12 +65,12 @@ function Purse.line(of)
 end
 function Purse.length(of) return math.max(0, (of == session and time() or of.stop) - of.start) end -- the clock may go back
 
--- A farm of this character in that time, or one in progress, with loot: its loot may be sold in a later session.
+-- Was a farm of this character recorded in that time, a finished one or one in progress with loot? Its loot may be sold in a later session.
 local function farmed(guid, from, to)
     local active = MurgoldDB.active[guid]
-    if active and active.start < to and #active.ev > 0 then return true end
+    if active and #active.ev > 0 and Run.span(active, from, to - from) then return true end
     for _, run in ipairs(MurgoldDB.runs) do
-        if run.guid == guid and run.start < to and run.stop > from then return true end
+        if run.guid == guid and run.start < to and run.stop > from and Run.span(run, from, to - from) then return true end
     end
 end
 -- No gold and no farm in it: not worth keeping. It is kept when a damaged farm does not tell.
