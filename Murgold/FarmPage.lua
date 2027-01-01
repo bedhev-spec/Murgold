@@ -112,20 +112,14 @@ function FarmPage.figures(c, y, width)
     end
     if sum.coin > 0 then vendor[#vendor + 1] = { L("incl. %1 in coin"), money(sum.coin) } end
     y = Blocks.figures(c, y, { first, first == ah and vendor or priced and ah or nil })
-    for _, text in ipairs(notes(run)) do
-        c:text(text, 0, y + 9, 13, "muted")
-        y = y + 18
-    end
+    for _, text in ipairs(notes(run)) do y = Blocks.note(c, y, text) end
     if run.repair > 0 then
         Blocks.repairs(c, y + 9, run, (gold or sum.vendor) - run.repair)
         y = y + 18
     end
     local state, deaths = { run.level and L("Level %1", run.level) }, run.deaths or 0
     if deaths > 0 then state[#state + 1] = P(deaths, "%1 death", "%1 deaths") end
-    if #state > 0 then
-        c:text(table.concat(state, " · "), 0, y + 9, 13, "muted")
-        y = y + 18
-    end
+    if #state > 0 then y = Blocks.note(c, y, table.concat(state, " · ")) end
     return used(c, buffs(c, y, run), run, width)
 end
 
