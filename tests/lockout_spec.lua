@@ -55,12 +55,17 @@ fresh(); into(209); C.wait(MIN); into(70); C.wait(MIN); out(); C.wait(10 * MIN);
 fresh(); for _ = 1, 5 do visit(6) end; local before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); local count, text = lines(); same(count, before + 1); same(text, "Murgold : prochain donjon dans ~36 min.")
 C.fire("UI_ERROR_MESSAGE", 1, TRANSFER_ABORT_TOO_MANY_INSTANCES); same(lines(), before + 1); C.wait(10); C.fire("UI_ERROR_MESSAGE", 1, TRANSFER_ABORT_TOO_MANY_INSTANCES); same(lines(), before + 2)
 -- Refused although some should be left, because of dungeons entered without the addon: none is left, until the oldest known one is over
-fresh(); visit(6); C.wait(20 * MIN); visit(6); left(3); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 34); same(lines(), before + 1); C.wait(34 * MIN + 3); left(4)
+fresh(); visit(6); C.wait(20 * MIN); visit(6); left(3); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 34); same(lines(), before + 1); reset(); C.wait(34 * MIN + 3); left(4, nil, "a reset after it changes nothing")
 -- Nothing known at all: no line, as nobody knows when
 fresh(); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(nil); same(lines(), before)
 
 -- A logout resets what was left behind, a /reload does not. A login inside is the same copy
 fresh(); into(); out(); T.load(false); ns = T.ns(); into(); left(4, nil, "/reload"); out(); T.load(true); ns = T.ns(); left(4); into(); left(3, nil, "login"); T.load(true); ns = T.ns(); left(3); screen(); left(3, nil, "login inside")
+-- A reset that the game tells after the login, before the next entrance: the hour begins with it. Later it is one of another copy
+fresh(); into(); out(); T.load(true); ns = T.ns(); C.wait(30 * MIN); reset(); C.wait(40 * MIN); left(4); C.wait(20 * MIN + 3); left(nil)
+fresh(); into(); out(); T.load(true); ns = T.ns(); C.wait(30 * MIN); into(); out(); reset(); left(3); C.wait(30 * MIN + 3); left(4)
+-- One that was told before the logout keeps its time
+fresh(); into(); out(); reset(); T.load(true); ns = T.ns(); C.wait(30 * MIN); reset(); C.wait(30 * MIN + 3); left(nil)
 -- The login of a character that the game hides until after the next loading screen
 fresh(); into(); out(); world.me = nil; T.load(true); ns = T.ns(); screen(); world.me = "Player-1"; C.wait(3); into(); left(3, nil, "a login all the same")
 -- Each character has its own

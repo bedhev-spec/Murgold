@@ -15,7 +15,7 @@ local sure -- a creature told which copy it is: once for each entrance is enough
 local fresh -- a real login that was not looked at yet
 local told = -QUIET
 
--- MurgoldDB.entered[guid]: { instance, at, over = it was reset, copy }, the oldest first. What is older than an hour goes.
+-- MurgoldDB.entered[guid]: { instance, at, over = it was reset: true, or "login" when that is only taken from one, copy }, the oldest first. What is older than an hour goes.
 local function live()
     local saved, now, list = MurgoldDB.entered[player], time(), {}
     for _, one in ipairs(type(saved) == "table" and saved or {}) do
@@ -30,8 +30,10 @@ local function live()
 end
 
 local function add(instance, copy)
+    local list = live()
+    for _, one in ipairs(list) do one.over = one.over and true end -- a reset told from now on is not one of these
     here = { instance = instance, at = time(), copy = copy }
-    table.insert(live(), here)
+    list[#list + 1] = here
 end
 
 local function enter(instance)
@@ -56,10 +58,10 @@ local function saw(guid)
     if not here then add(instance, copy) end
 end
 
--- Every copy but the one the player is in. at: when, if it is known.
+-- Every copy but the one the player is in. at: when, if the game told it; it may still do so after a login.
 local function reset(at)
     for _, one in ipairs(live()) do
-        if one ~= here and not one.over then one.over, one.at = true, at or one.at end
+        if one ~= here and one.over ~= true then one.over, one.at = at and true or "login", at or one.at end
     end
 end
 
