@@ -129,9 +129,9 @@ C.hidden[INSTANCE_RESET_SUCCESS] = true; say(INSTANCE_RESET_SUCCESS); out(); int
 local sentence = TRANSFER_ABORT_TOO_MANY_INSTANCES; TRANSFER_ABORT_TOO_MANY_INSTANCES, INSTANCE_RESET_FAILED = nil, nil; say(sentence); left(4); INSTANCE_RESET_FAILED = "Impossible %s."; TRANSFER_ABORT_TOO_MANY_INSTANCES = sentence
 
 -- A damaged save, a clock that went back
-for _, entered in ipairs({ 5, { ["Player-1"] = { 5, {}, { at = "x" }, { at = 0 / 0 }, since = "x" } } }) do fresh({ v = 1, entered = entered }); left(nil); into(); left(4); guess(false) end
-for _, entered in ipairs({ { ["Player-1"] = "x" }, { ["Player-1"] = 5 } }) do fresh({ v = 1, entered = entered }); left(5); into(); left(4); guess(true, "as a new character") end
-fresh({ v = 1, entered = { ["Player-1"] = { { instance = 70, at = C.clock + 1e6, over = true } } } }); left(4); C.wait(61 * MIN); left(nil, nil, "never longer than an hour")
+for _, entered in ipairs({ 5, { ["Player-1"] = { 5, {}, { at = "x" }, { at = 0 / 0 }, since = 0 } } }) do fresh({ v = 1, entered = entered }); left(nil); into(); left(4); guess(false) end
+for _, entered in ipairs({ { ["Player-1"] = "x" }, { ["Player-1"] = 5 }, { ["Player-1"] = {} }, { ["Player-1"] = { since = "x" } } }) do fresh({ v = 1, entered = entered }); left(5); into(); left(4); guess(true, "as a new character") end
+fresh({ v = 1, entered = { ["Player-1"] = { since = 0, { instance = 70, at = C.clock + 1e6, over = true } } } }); left(4); C.wait(61 * MIN); left(nil, nil, "never longer than an hour")
 same(C.reported[1], nil)
 
 print("ok")
