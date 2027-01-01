@@ -12,6 +12,7 @@ local SHARED = { -- what stands for something in the graphs and on the map
 }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
+Skin.MIDDLE = 686 -- width of the list: the pages over it, the large graph, the graph under it and the cards of the settings follow
 Skin.SIDE = 418 -- width of the right side of the window: its texts, the graphs, the picture of a place and the settings follow
 
 -- "ffd100", or with how solid it is: "ffd10080".

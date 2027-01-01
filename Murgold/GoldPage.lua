@@ -5,7 +5,7 @@ local money, signed, L = ns.Prices.money, ns.Prices.signed, ns.L
 local GoldPage = {}
 ns.GoldPage = GoldPage
 
-local LEFT, GAP, WIDTH = 14, 12, 686 + Skin.SIDE - 28
+local LEFT, GAP, WIDTH = 14, 12, Skin.MIDDLE + Skin.SIDE - 28
 local CARD = math.floor((WIDTH - 2 * GAP) / 3) -- three side by side
 local INSIDE = CARD - 24 -- of what is in one
 local RIGHT = LEFT + WIDTH

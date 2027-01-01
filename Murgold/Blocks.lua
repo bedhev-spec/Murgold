@@ -83,6 +83,7 @@ function Blocks.choices(c, x, middle, list, large)
     return all
 end
 
+Blocks.LINE = 20 -- what a line of a list takes, with the air below it
 Blocks.TITLE = 40 -- what a title takes: the air above its band, the band, and down to what is under it
 
 -- A title in a band that sets its part apart from the one above. Returns it and the middle of the band.
@@ -133,7 +134,7 @@ end
 function Blocks.line(c, y, name, more, amount, share, click, tint)
     Blocks.row(c, y + 9, name .. (more and Skin.paint(" · " .. more, "muted") or ""), amount, share, nil, tint)
     if click then c:area(0, y, WIDTH, 18, click) end
-    return y + 20
+    return y + Blocks.LINE
 end
 
 -- share: of the best line, 0 to 1, as a bar behind the line. alpha: how solid it is.

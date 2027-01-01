@@ -189,7 +189,7 @@ local function here(c, y, low, others)
         return y + height
     end
     local list, rate, top = { run }, {}, 1
-    for i = 1, math.min(#others, math.max(2, math.floor((low - y) / 20) - 1)) do list[#list + 1] = others[i] end
+    for i = 1, math.min(#others, math.max(2, math.floor((low - y) / Blocks.LINE) - 1)) do list[#list + 1] = others[i] end
     table.sort(list, function(a, b) return a.start > b.start end)
     for _, one in ipairs(list) do
         rate[one] = select(4, Farms.numbers(one))
@@ -200,7 +200,7 @@ local function here(c, y, low, others)
         local more = " · " .. (mine and L("this farm") or one.guid ~= run.guid and Text.who(one) or Text.length(one)) -- no room for both
         Blocks.row(c, y + 9, mine and paint(when .. more, "title") or when .. paint(more, "muted"), rate[one] and money(rate[one]) or "—", (rate[one] or 0) / top, mine and .55 or .22)
         if not mine then c:area(0, y, WIDTH, 18, function() State.set("run", one) end) end
-        y = y + 20
+        y = y + Blocks.LINE
     end
     return y - 2
 end

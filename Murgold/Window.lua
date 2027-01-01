@@ -5,7 +5,7 @@ local Menu, Search, List, Detail, Large, GoldPage, SettingsPage, Question, Welco
 local Window = {}
 ns.Window = Window
 
-local LEFT, MIDDLE, RIGHT = 184, 686, Skin.SIDE -- widths of the three parts
+local LEFT, MIDDLE, RIGHT = 184, Skin.MIDDLE, Skin.SIDE -- widths of the three parts
 local WIDTH = LEFT + MIDDLE + RIGHT + 12
 local BODY, FOOT = 610, 30 -- height of the parts and of the bottom line; the one of the head is in the theme
 local LIVE = 2 -- seconds between two looks at what is in progress
