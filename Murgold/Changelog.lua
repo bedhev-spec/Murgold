@@ -16,7 +16,7 @@ ns.Changelog = {
             L("The window stays on your page when a farm starts or stops."),
             L("The result of a farm also shows while the window is open."),
             L("The result of a farm can be dragged, like the farm bar."),
-            L("To stop a farm and to close its result is as smooth as to start one."),
+            L("Stopping a farm and closing its result are now as smooth as starting one."),
             L("The farm bar takes only the room it needs."),
             L("Hover the widget to see the gold of your latest farm."),
             L("The automatic stop of a solo dungeon farm is faster: 4 to 5 seconds after the final boss is looted."),
