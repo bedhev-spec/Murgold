@@ -17,7 +17,7 @@ ns.Changelog = {
             L("The button of the farm bar says Stop, which leaves more room for the place and the amounts."),
             L("All sessions and All characters have the list of periods of My gold: today, 7 days, 15 days and 6 months are new there, and 1 year is the longest."),
             L("Hover the widget to also see the gold of your latest farm. A band now sets your farms, an estimate, apart from the gold you really earned."),
-            L("The top of My gold is easier to read: the period first, then your gold at the start, what you earned and spent, and the result. Your gold now stands on its own. Next to a result under 1g, these amounts also show their copper."),
+            L("The top of My gold is easier to read: the period first, then your gold at the start, what you earned and spent, and the result. Your gold now stands on its own. Here, on the pages of your sessions, in the widget and in the chat, amounts next to a result under 1g now show their copper."),
         },
         { FIXED,
             L("Fixed a farm page that could not open when its saved data was damaged. In practice, this only happened if you edited the saved data file by hand: Murgold never saves a farm that way."),
