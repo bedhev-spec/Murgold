@@ -36,6 +36,7 @@ local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldR
 fresh(USUAL); farm(122000, 3600); same(color("22 %% de mieux.*"), table.concat(ns.Skin.color.up, " ", 1, 3)); local gap = space("22 %% de mieux.*"); local p, b = C.box(MurgoldResult), C.box(select(3, C.find("Fermer")).parent); assert(math.abs(p[2] + p[4] - b[2] - b[4] - 18) < .01)
 fresh(USUAL); rec(); local two = ns.Recorder.current(); C.wait(3600); two.items = { { link = T.link(10, "Dent"), vendor = 5000, ah = 82000 } }; ns.Run.add(two, 1, ns.Run.source(two, 8127), 1, 1); two.repair = 229; local read = ns.Prices.read; ns.Prices.read = function() return true end; SlashCmdList.MURGOLD("rec"); C.wait(1); ns.Prices.read = read
 same(color("22 %% de moins.*"), table.concat(ns.Skin.color.down, " ", 1, 3)); assert(has(money(77900)) and not has(money(5000)), "less the 5 % of the auction house"); assert(math.abs(space("Réparations, non déduites") - gap) < 8, "the buttons go down with the repairs")
+fresh(); farm(5000, 3600); same(color("Pas encore assez .*"), table.concat(ns.Skin.color.body, " ", 1, 3), "no answer: quiet")
 
 -- Behind the title the place of the farm, inside the thin line of the panel: the picture of the dungeon, or the map of the zone, never both
 local function pictures()

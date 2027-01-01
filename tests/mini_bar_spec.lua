@@ -227,6 +227,6 @@ login(true); do
     local n, split = lines(); same(n, 2); local _, note = C.find("Par heure : quêtes.*", 1, mini().tip); local _, row = C.find("4", 1, mini().tip); assert(note < split and split < row)
     T.entered(5); C.move(1, 1); assert(overGold():find("| Prochain donjon = dans ~12 min$"), told()); same(tint("dans ~12 min"), is("down")); same(tint("Prochain donjon"), is("down"))
     rec(); ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 5000); rec(); ns.Result.hide(); C.wait(5); T.entered(3); assert(overGold():find("| Donjons restants cette heure = 2 | 1 farm.*| Dernier farm = "), told())
-    local b = band(); local _, y = C.find("2", 1, mini().tip); assert(b[2] > y + 8, "above the band of the farms"); C.move(1, 1)
+    local b = band(); local _, y = C.find("2", 1, mini().tip); assert(b[2] > y + 14, "above the band of the farms"); C.move(1, 1)
 end
 print("ok")
