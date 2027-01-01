@@ -103,7 +103,7 @@ local function load_(login)
     for _, name in ipairs({ -- by area, as in the TOC
         "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices",
         "Offers", "Run", "Path",
-        "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
+        "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links", "Lockout",
         "Sessions", "History", "People", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
         "Plot", "Graph", "PeopleGraph", "Blocks", "MapArt", "PlaceArt", "Periods",
@@ -119,6 +119,7 @@ local function load_(login)
     if not world.presents then MurgoldDB.pauseSeen = true end -- nor the pause; pause_demo_spec looks at that
     if not world.auto then MurgoldDB.noAutoStart = true end -- nor does a farm start by itself; auto_spec looks at that
     if not world.unseen then MurgoldDB.miniSeen = true end -- nor is the widget new to them; intro_spec looks at that
+    if not world.new and world.me then MurgoldDB.entered[world.me] = MurgoldDB.entered[world.me] or { since = 0 } end -- nor is the character: what it did in the last hour is known; lockout_spec looks at a new one
     C.fire("PLAYER_LOGIN"); C.fire("PLAYER_ENTERING_WORLD", login, not login)
     for _ = 1, 3 do C.frame() end
     load_page, ns.State.page = ns.State.page, "ses" -- the specs begin on the sessions; gold_page_spec looks at the real first page
@@ -164,5 +165,11 @@ end
 -- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
 local function another() ns.State.own = function() return false end; ns.Window.draw() end
 
-return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+-- This character entered so many dungeons within the hour. The first one is over in this many minutes, each other one ten minutes later. guess: a new character, and nobody saw them.
+local function entered(count, minutes, guess)
+    local list = { since = guess and time() or 0 }; for i = 1, count do list[i] = { instance = 0, at = time() - HOUR + ((minutes or 12) + 10 * (i - 1)) * 60, over = true, guess = guess } end
+    MurgoldDB.entered[world.me] = list
+end
+
+return { another = another, entered = entered, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

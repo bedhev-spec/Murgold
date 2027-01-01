@@ -5,10 +5,11 @@ local SessionTip = {}
 ns.SessionTip = SessionTip
 
 local EDGE, LINE, GAP = 12, 18, 4 -- around the texts, height of a row, between the bar and the panel
-SessionTip.LEAST = 220 -- its rows need this: the bar is never narrower
+SessionTip.LEAST = 226 -- its rows need this: the bar is never narrower
 
 local function newName(tip) return Skin.label(tip, 13, "muted") end
 local function newAmount(tip) return Skin.number(tip, 13, "text") end
+local function newWhy(tip) return Skin.words(tip, 12, "muted", 0) end
 
 function SessionTip.new(bar)
     local tip = CreateFrame("Frame", nil, bar, "BackdropTemplate")
@@ -17,7 +18,7 @@ function SessionTip.new(bar)
     Skin.panel(tip, "tip")
     tip:Hide()
     local title, note, canvas = Skin.label(tip, 14, "title"), Skin.label(tip, 12, "muted"), Canvas.new(tip)
-    local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "farms") -- solid: the scene behind the window would wash a tint out
+    local band = Skin.fill(tip:CreateTexture(nil, "BACKGROUND", nil, 2), "farms") -- under the line around the panel. Solid: the scene behind the window would wash a tint out
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
     local line = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "line")
@@ -52,13 +53,29 @@ function SessionTip.new(bar)
         note:SetPoint("TOPLEFT", EDGE, -y)
         note:SetWidth(wide - 2 * EDGE)
         y = y + math.ceil(note:GetStringHeight()) + EDGE
+        local left, minutes, guess, why = ns.Lockout.left()
+        if left then
+            canvas:rect(EDGE, y - 3, wide - 2 * EDGE, 1, "line")
+            y = y + 7
+            local amount, tint = minutes and L("in ~%1 min", minutes) or left, minutes and not guess and "down"
+            row(minutes and L("Next dungeon") or guess and L("Dungeons left") or L("Dungeons left this hour"), why and "" or amount, nil, tint)
+            if why then -- told below: nobody can point at it here
+                canvas:unsure(amount, wide - EDGE, y - LINE + 7, 13, tint or "few", "RIGHT")
+                local words = canvas:take("why", newWhy, EDGE, y)
+                words:SetWidth(wide - 2 * EDGE)
+                words:SetText((why:gsub("\n", " ")))
+                y = y + math.ceil(words:GetStringHeight())
+            end
+            y = y + 6
+        end
         local farms, worth, _, latest = Sessions.farming()
         band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above
-            band:SetPoint("TOPLEFT", 2, -y)
-            band:SetPoint("BOTTOMRIGHT", -2, 2)
+            band:SetPoint("TOPLEFT", 1, -y) -- up to the thin line around the panel, and one like it on top
+            band:SetPoint("BOTTOMRIGHT", -1, 1)
+            canvas:rect(1, y, wide - 2, 1, "frame", 1)
             y = y + 8
-            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "tip")
+            row(Text.farms(farms), "~" .. Prices.money(worth), nil, "tip")
             row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "tip")
             y = y + 4
         end

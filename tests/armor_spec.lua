@@ -11,7 +11,7 @@ local function shown()
     local x, y, text = C.find("%d+ %%")
     if not x then return end
     local tint; for _, name in ipairs({ "fit", "worn", "tired", "broken" }) do if text.tint[1] == ns.Skin.color[name][1] and text.tint[2] == ns.Skin.color[name][2] then tint = name end end
-    local icon = text.parent.icon; same(icon.tint[1], text.tint[1]); same(icon.tint[2], text.tint[2]); same(icon.coord[1], .75); same(icon.coord[3], .5)
+    local icon = text.parent.icon; same(icon.tint[1], text.tint[1]); same(icon.tint[2], text.tint[2]); same(icon.coord[1], .75); same(icon.coord[3], .25)
     return text.text, tint, x, y, text
 end
 local function is(percent, tint) local a, b = shown(); same(a, percent); same(b, tint, percent) end

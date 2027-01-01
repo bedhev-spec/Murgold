@@ -22,6 +22,9 @@ local function overGold() C.move(1, 1); local b = C.box(mini().gold); same(C.mov
 local function band() -- behind the farms in the tooltip: its box, or nothing
     local color, found = ns.Skin.color.farms, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == color[1] and w.color[2] == color[2] and w.color[4] == 1 then assert(not found); found = C.box(w) end end; return found
 end
+local function topped() -- the lines in the colour of the panel's edge: the one on top of that band
+    local edge, found = ns.Skin.color.frame, {}; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.color and w.color[1] == edge[1] and w.color[2] == edge[2] then found[#found + 1] = w end end; return found
+end
 local function text(part) local w = mini()[part]; return w:IsShown() and C.plain(w.text) or nil end
 local function loot(gold) C.fire("CHAT_MSG_MONEY", ("Vous ramassez %d Or"):format(gold)); T.change(gold * 10000) end
 local function last(seconds) C.wait(ns.Purse.current().start + seconds - time()) end
@@ -67,7 +70,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
 
     -- The tooltip: this session and nothing else
     local OLD = T.farm(1, "Tanaris", "world", 5, 1800); MurgoldDB.runs = { OLD }; ns.Run.changed(OLD)
-    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil)
+    same(overGold(), "Depuis la connexion = 30 min | Gagné = 8g 00s | Dépensé = 10g 00s | Résultat = -2g 00s | Par heure = 6g 00s", "a farm of before the login is not in it"); same(tooltip(), nil); same(band(), nil); same(#topped(), 0, "no farm, no line")
     -- As wide as the bar and just below it; above when there is no room; its last text wraps inside
     local bar, tip = C.box(mini()), C.box(mini().tip); same(tip[1], bar[1]); same(tip[3], bar[3]); same(tip[2], bar[2] + bar[4] + 4)
     MurgoldDB.bar = { "BOTTOM", "BOTTOM", 0, 5 }; local kept = slot().points; slot().points = { BOTTOM = { rel = UIParent, to = "BOTTOM", x = 0, y = 5 } }; overGold(); bar, tip = C.box(mini()), C.box(mini().tip); same(tip[2] + tip[4], bar[2] - 4, "above"); slot().points, MurgoldDB.bar = kept, nil
@@ -85,15 +88,19 @@ for _, theme in ipairs({ "forever", "modern" }) do
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
     local result = C.box(MurgoldResult); same(result[1], C.box(slot())[1]); same(result[2], C.box(slot())[2]); assert(MurgoldResult.arrival:IsPlaying()); C.press("Fermer"); C.wait(1); assert(shown() and not has("Stop.*") and mini().arrival:IsPlaying())
     -- The farm of this session in the tooltip, as an estimate, and not in the gold
-    local gold = text("gold"); assert(overGold():find(" | 1 farm, estimation = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
+    local gold = text("gold"); assert(overGold():find(" | 1 farm = ~3g 00s | Dernier farm = ~3g 00s$"), told()); same(gold, "0c"); C.move(1, 1)
     -- And the latest one alone, at the price that farms are compared at. A band is behind both, and behind nothing else
     local sold = T.farm(2, "Tanaris", "world", 0, 600, { items = { { link = link(10, "Bâton"), vendor = 5000, ah = 20000 } }, ev = { 1, 1, 1, 1 } }); sold.stop = time(); sold.clock = { 0, sold.stop - 600 }; MurgoldDB.runs[#MurgoldDB.runs + 1] = sold; ns.Run.changed(sold)
-    assert(overGold():find(" | 2 farms, estimation = ~4g 90s | Dernier farm = ~1g 90s$"), told())
-    local ground, inside, panel = band(), {}, C.box(mini().tip); assert(ground[1] > panel[1] and ground[1] + ground[3] < panel[1] + panel[3], "inside the panel")
+    assert(overGold():find(" | 2 farms = ~4g 90s | Dernier farm = ~1g 90s$"), told())
+    local ground, inside, panel = band(), {}, C.box(mini().tip); same(ground[1] - panel[1], 1, "up to the line around the panel"); same(panel[1] + panel[3] - ground[1] - ground[3], 1)
+    same(#topped(), 1); local b = C.box(topped()[1]); same(("%d %d %d %d"):format(b[1] - ground[1], b[2] - ground[2], b[3] - ground[3], b[4]), "0 0 0 1", "on its top edge")
+    local farms, round = ns.Skin.color.farms, 0; for _, w in ipairs(mini().tip.kids) do -- over the stone of Forever, under the round line of Murgold
+        if w.kind == "Texture" and w.color and w.color[1] == farms[1] and w.color[2] == farms[2] then same(w.layer .. w.sub, "BACKGROUND2") elseif tostring(w.file):find("LedgerFlatEdge") then round = round + 1; same(w.layer .. w.sub, "BACKGROUND3") end
+    end; same(round, ns.Skin.theme == "forever" and 0 or 1)
     for _, w in ipairs(mini().tip.kids) do if w.kind == "FontString" and w.shown then local b = C.box(w); if b[2] >= ground[2] + 2 and b[2] + b[4] <= ground[2] + ground[4] - 2 then inside[#inside + 1] = C.plain(w.text) else assert(b[2] + b[4] <= ground[2] - 2 or b[2] >= ground[2] + ground[4] + 2, w.text .. ": at the edge of the band") end end end
-    same(table.concat(inside, "|"), "2 farms, estimation|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 2, "down to the foot")
+    same(table.concat(inside, "|"), "2 farms|~4g 90s|Dernier farm|~1g 90s"); same(panel[2] + panel[4] - ground[2] - ground[4], 1, "down to the foot")
     -- It is solid, and its words are lighter than the ones above
-    for _, one in ipairs({ { "2 farms, estimation", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
+    for _, one in ipairs({ { "2 farms", "tip" }, { "Dernier farm", "tip" }, { "Par heure", "muted" }, { "Gagné", "muted" } }) do tint(select(3, C.find(one[1], 1, mini().tip)), one[2]) end
     -- A thin line between the title and the rows, as wide as they are
     do
         local color, found = ns.Skin.color.line, nil; for _, w in ipairs(mini().tip.kids) do if w.kind == "Texture" and w.shown and w.h == 1 and w.color and w.color[1] == color[1] and w.color[2] == color[2] then assert(not found); found = C.box(w) end end
@@ -123,7 +130,7 @@ login(false); assert(not shown(), "after a /reload"); same(mini(), nil, "never m
 world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1)
 local ARMOR, BAGS = "Y afficher l'armure", "Y afficher la place dans les sacs"
 ns.open("opts"); assert(T.checked(ARMOR) and T.checked(BAGS) and mini().armor:IsShown()); C.press(ARMOR); same(MurgoldDB.miniArmor, nil); assert(not T.checked(ARMOR) and not mini().armor:IsShown() and text("free") == "31")
-C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 220, "the rows need this"); C.move(1, 1)
+C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not mini().bag:IsShown() and not mini().second:IsShown() and shown()); C.escape(); same(overGold():match("^Depuis la connexion"), "Depuis la connexion"); same(C.box(mini().tip)[3], C.box(mini())[3]); assert(C.box(mini())[3] >= 226, "the rows need this"); C.move(1, 1)
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
@@ -142,8 +149,8 @@ end
 -- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
 local function between() local a, b = C.box(mini().gold), C.box(mini().rate); return b[1] - a[1] - a[3] end
-local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 220); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
-ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); same(between(), near); C.escape(); world.gear = nil
+local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 226); overGold(); same(C.box(mini().tip)[3], 226); C.move(1, 1)
+ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 226); same(between(), near); C.escape(); world.gear = nil
 
 -- The rate stays calm: new gold is in the balance at once, in the rate at the next step of 10 seconds
 do
@@ -216,4 +223,29 @@ login(true); do
         assert(overGold():find(one[2], 1, true), told()); C.move(1, 1)
     end
 end
+
+-- The dungeons left this hour, below a thin line between the session and the farms; nothing without one
+login(true); do
+    local function lines() local n, last = 0, nil; C.each(function(w) if w.kind == "Texture" and w.h == 1 and w:IsVisible() and w.color and w.color[1] == ns.Skin.color.line[1] and C.box(w)[3] == C.box(mini().tip)[3] - 24 then n, last = n + 1, C.box(w)[2] end end, mini().tip); return n, last end
+    local function tint(words) local _, _, w = C.find(words, 1, mini().tip); return table.concat(w.tint, " ", 1, 3) end
+    local function is(name) return table.concat(ns.Skin.color[name], " ", 1, 3) end
+    assert(not overGold():find("onjon")); same(lines(), 1, "the one below the title")
+    T.entered(1); C.move(1, 1); assert(overGold():find("| Donjons restants cette heure = 4$"), told()); same(tint("4"), is("text")); same(tint("Donjons restants cette heure"), is("muted"))
+    local n, split = lines(); same(n, 2); local _, note = C.find("Par heure : quêtes.*", 1, mini().tip); local _, row = C.find("4", 1, mini().tip); assert(note < split and split < row)
+    T.entered(5); C.move(1, 1); C.move(middle(mini().gold)); same(tint("dans ~12 min"), is("down")); same(tint("Prochain donjon"), is("down")); assert(has(".*à partir de ta sortie.*", mini().tip) and not has("WoW ne donne pas ce nombre.*", mini().tip)); T.entered(1); C.move(1, 1); overGold()
+    rec(); ns.Run.add(ns.Recorder.current(), 1, ns.Run.source(ns.Recorder.current(), 8127), 0, 5000); rec(); ns.Result.hide(); C.wait(5); T.entered(3); assert(overGold():find("| Donjons restants cette heure = 2 | 1 farm.*| Dernier farm = "), told())
+    local b = band(); local _, y = C.find("2", 1, mini().tip); assert(b[2] > y + 14, "above the band of the farms"); C.move(1, 1)
+end
+-- A guess: the sign and the number in light orange, and why in the same panel, as nobody can point at it
+for _, theme in ipairs({ "forever", "modern" }) do
+    login(true, theme); local function over() C.move(1, 1); C.move(middle(mini().gold)) end; local tip = mini().tip; local doubt = table.concat(ns.Skin.color.few, " ", 1, 3)
+    for count, words in pairs({ [1] = "4", [5] = "dans ~12 min" }) do
+        T.entered(count, nil, true); over(); local _, y, w = C.find(words, 1, tip); same(table.concat(w.tint, " ", 1, 3), doubt)
+        local sign, signs = nil, 0; C.each(function(one) if one.kind == "Texture" and one:IsVisible() and one.coord and one.coord[3] == .5 then sign, signs = C.box(one), signs + 1 end end, tip); same(signs, 1); local b, whole = C.box(w), C.box(tip)
+        assert(sign[1] + sign[3] <= b[1] and math.abs(sign[2] + sign[4] / 2 + ns.Skin.art.sign - y) < 1 and math.abs(b[1] + b[3] - whole[1] - whole[3] + 12) < .01, "before the number, at the right edge")
+        local _, name = C.find(count == 1 and "Donjons restants" or "Prochain donjon", 1, tip); assert(math.abs(name - y) < 1.5, "one line"); local _, _, why = C.find(count == 1 and "WoW ne donne pas ce nombre.*" or ".*a manqué des donjons.*", 1, tip); local w_ = C.box(why); assert(w_[2] > y and w_[2] + w_[4] <= whole[2] + whole[4], "below it, inside")
+    end
+    T.entered(1); over(); assert(not has("WoW ne donne pas .*", tip)); C.move(1, 1)
+end
+
 print("ok")

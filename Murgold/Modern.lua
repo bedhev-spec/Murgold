@@ -14,6 +14,8 @@ Modern.colors = {
     line = "465055", rule = "343f44", axis = "68777c", grid = "343f44", plot = "171d20", well = "171d20", rich = "b08a68", flag = "66777d", band = "b08a6833", bandKey = "b08a6899", farms = "4a3c31", shade = "000000b3",
 }
 Modern.figure, Modern.numbers = 21, -1 -- its font is wider than the one of the game's numbers
+Modern.beside = { 29, 30 } -- the middles of a dot and of words beside the name of a page: measured in the game, where the letters of a font do not stand on the middle of their line
+Modern.sign = 1 -- how much higher the warning sign stands than the middle of its line: so do the letters of this font in the game
 Modern.badge = { 58, 53, -36 }
 Modern.stop = 28
 Modern.top, Modern.menu = 72, 20
@@ -166,6 +168,7 @@ function Modern.panel(frame, kind)
     if kind == "offer" then return ns.Skin.backdrop(frame, "1c2225", 1, "b08a68") end
     if SOLID[kind] then
         local ground, line = slab(frame)
+        line:SetDrawLayer("BACKGROUND", 3) -- its round corners stay over what fills the panel, see SessionTip
         tint(ground, "1c2225", SOLID[kind])
         return tint(line, "68777c")
     end

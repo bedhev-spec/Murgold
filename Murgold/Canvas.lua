@@ -87,6 +87,15 @@ function Canvas:glyph(name, x, y, size, tint, upsideDown)
     return icon
 end
 
+-- What is not sure: the sign of a warning, then the text, or the amount that ends at x (side "RIGHT"), in this colour. As text.
+function Canvas:unsure(text, x, y, size, name, side)
+    local right = side == "RIGHT"
+    local label = (right and self.number or self.text)(self, text, right and x or x + size + 4, y, size, name, side)
+    if right then x = x - math.ceil(label:GetStringWidth()) - size - 4 end
+    self:glyph("warn", x, y - size / 2 - Skin.art.sign, size, name)
+    return label
+end
+
 -- The mark of what is in progress, 16 px wide and high. Its own pool: the animation stays on it.
 function Canvas:record(x, y, paused)
     if paused then return self:take("halt", Skin.halt, x, y) end
@@ -150,6 +159,7 @@ local function newArea(frame)
     local wash = area:CreateTexture(nil, "HIGHLIGHT")
     wash:SetAllPoints(area)
     wash:SetColorTexture(1, 1, 1, .06)
+    area.wash = wash
     -- What was there when the button went down: a drawing before it goes up may put another line under the mouse.
     area:SetScript("OnMouseDown", ns.guard(function() area.pressed = area.click end))
     Controls.click(area, function() if area.pressed then area.pressed() end end)
@@ -164,6 +174,7 @@ end
 function Canvas:area(x, y, width, height, click, tip, link)
     local area = self:take("area", newArea, x, y)
     area:SetSize(width, height)
+    area.wash:Show() -- a caller may hide it
     local other = tip ~= area.tip or link ~= area.link
     area.click, area.tip, area.link, area.same = click, tip, link
     if other and GameTooltip:IsOwned(area) then

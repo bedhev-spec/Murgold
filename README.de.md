@@ -30,6 +30,8 @@ Sonst zeigt ein Widget deine Session: Einnahmen minus Ausgaben seit dem Login un
 
 In einem Dungeon schlägt die Leiste vor, die Farm zu beenden, wenn der Endboss tot ist oder wenn du den Dungeon lebend verlässt; beim Verlassen kannst du sie auch pausieren. Kennt Murgold den Endboss eines Dungeons nicht, fragt es nach jedem Boss, und mit **Weiter** läuft die Farm weiter.
 
+Das Spiel lässt dich pro Stunde nur in wenige neue Dungeons. Murgold zählt sie und sagt dir, wie viele übrig sind oder in etwa wie vielen Minuten der nächste möglich ist: wenn du mit der Maus über das Widget fährst, neben dem Titel von **Dungeons** und im Ergebnis einer Dungeon-Farm, sobald zwei oder weniger übrig sind. Das ist eine Schätzung, denn das Spiel nennt die Zahl nicht. Murgold rechnet für jeden Charakter mit 5 Dungeons pro Stunde, alle zusammen, und nennt vielleicht eine etwas längere Wartezeit als nötig. In der ersten Stunde, in der es einen Charakter begleitet, können ihm Dungeons entgangen sein: Dann zeigt es 5, abzüglich der gesehenen, mit einem Warnzeichen. Danach wird vor dem ersten Dungeon der Stunde nichts angezeigt. Die Minuten haben dieses Zeichen immer. Ein Tooltip (beim Widget eine Zeile darunter) sagt, warum.
+
 ## Dein Gold verfolgen
 
 Sessions brauchen keinen Button. Vom Login bis zum Logout zählt Murgold zusammen, was dein Charakter einnimmt und ausgibt, nach Grund: Quests, erbeutete Münzen, Händler, Auktionshaus, Reparaturen, Post, Lehrer, Flüge und Handel. Was es nicht erklären kann, steht unter „Sonstiges“.
