@@ -145,7 +145,7 @@ press("Butin"); assert(has("HV 85c · vendeur 1c"), "seven days is not old"); pr
 
 -- Thirty days: not the day before them, both sessions of a character, and the first of a month in French
 local function session(who, guid, ago, copper) return { rules = 1, guid = guid, who = who, start = start - ago * 24 * HOUR, stop = start - ago * 24 * HOUR + 600, gold = {}, days = { [tonumber(date("%Y%m%d", start - ago * 24 * HOUR))] = { earned = { loot = copper }, spent = {} } } } end
-MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Autres personnages", "Jaina", "Toutes ses sessions"); T.period("30 jours")
+MurgoldDB.sessions = { session("Jaina", "Player-2", 40, 100000), session("Jaina", "Player-2", 5, 300), session("Jaina", "Player-2", 3, 20), session("Thrall", "Player-3", 2, 5000) }; press("Sessions", "Autres personnages", "Jaina", "Toutes ses sessions"); C.press("30 jours"); assert(ns.State.menu, "open"); C.wait(1); C.press("30 jours"); assert(not ns.State.menu, "closed")
 same(ns.Purse.sum(ns.State.history.earned), 320); C.press("Tous les personnages"); same(ns.State.all, true); same(ns.Purse.sum(ns.State.history.earned), 5320 + ns.Purse.sum((ns.Purse.totals(ns.Purse.current())))); C.wait(1); C.press("Revenir à la session")
 same(ns.Text.day(os.time({ year = 2026, month = 1, day = 1, hour = 12 })), "1er janv."); same(ns.Text.day(os.time({ year = 2026, month = 1, day = 21, hour = 12 })), "21 janv.")
 

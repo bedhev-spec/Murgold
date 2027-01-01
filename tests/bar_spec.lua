@@ -64,6 +64,7 @@ SlashCmdList = {}
 C_Timer = { NewTicker = function(seconds, fn) if seconds == .5 then tick = fn elseif seconds == 3 then walk = fn end end, After = function(seconds, fn) timers[#timers + 1] = { at = now + seconds, fn = fn } end }
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function GetTime() return now end
+function GetCursorPosition() return 0, 0 end
 function time() return clock + math.floor(now) end
 function GetMoney() return 5 end
 function IsInGroup() return false end

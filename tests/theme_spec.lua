@@ -226,7 +226,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     table.sort(squares, function(a, b) return C.box(a)[1] < C.box(b)[1] end)
     same(drawn(squares[1]), drawn(select(3, C.find("Donjons", 1, MurgoldWindow)).parent), theme); same(drawn(squares[1]) == "Dungeon", theme == "forever", theme); same(squares[2].icon.shown ~= false, true, "bin")
     squares[1].scripts.OnMouseDown(squares[1]); same(squares[1].kids[2].atlas, theme == "forever" and "common-button-square-gray-down" or nil, "pressed"); squares[1].scripts.OnMouseUp(squares[1])
-    squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
+    C.wait(1); squares[1].scripts.OnClick(squares[1]); same(ns.State.page, "places"); C.escape()
 end
 -- The tabs of Forever stand on the picture of a place: each has a dark ground, inside its art and below it
 MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Tous les farms")
