@@ -539,6 +539,7 @@ ns.LocaleFr = {
     ["Amounts next to a result under 1g show their copper."] = "Les montants à côté d'un résultat de moins de 1g montrent leur cuivre.",
     ["The summary of a farm now says that it names only the best item of each boss. Loot shows them all."] = "Le résumé d'un farm dit maintenant qu'il ne nomme que le meilleur objet de chaque boss. Butin les montre tous.",
     ["Hover the widget to see the gold of your latest farm."] = "Passe la souris sur le widget pour voir l'or de ton dernier farm.",
+    ["The result of a farm also shows while the window is open."] = "Le résultat d'un farm s'affiche aussi quand la fenêtre est ouverte.",
     ["The window stays on your page when a farm starts or stops."] = "La fenêtre reste sur ta page quand un farm démarre ou s'arrête.",
     ["To stop a farm and to close its result is as smooth as to start one."] = "Arrêter un farm et fermer son résultat est aussi fluide que d'en démarrer un.",
     ["A session with no gold and no farm is no longer kept."] = "Une session sans or ni farm n'est plus gardée.",

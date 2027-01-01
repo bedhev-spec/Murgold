@@ -1,4 +1,4 @@
--- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm, the question at the entrance of a dungeon or a /reload.
+-- The result of the farm that was just stopped (Recorder.done), where the farm bar was, also while the window is open. It goes with a click, Escape, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
 local Recorder, Run, Farms, Finds, State, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Prompt, ns.Text, ns.Prices.money
 local Sources, L, P = ns.Sources, ns.L, ns.P
@@ -21,7 +21,7 @@ local function close()
 end
 
 -- On the screen, or about to be there.
-function Result.due() return panel and ns.Skin.here(panel) or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
+function Result.due() return panel and ns.Skin.here(panel) or Recorder.done end
 
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
@@ -116,7 +116,7 @@ local function build()
     end }, { L("Close"), close }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
-    panel:SetFrameStrata("MEDIUM")
+    panel:SetFrameStrata("DIALOG") -- over the window
     panel:SetClampedToScreen(true)
     ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
@@ -141,12 +141,8 @@ end
 
 -- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
 local function look()
-    local shown, open = panel and ns.Skin.here(panel), MurgoldWindow and MurgoldWindow:IsShown()
-    local done = Recorder.done or shown and run
-    if not done then return end
-    local there = open and State.run == done and State.farming() -- the window shows it already
-    if Recorder.current() or there or open and shown then return close() end
-    if open then return end -- waits until the window is closed
+    if not Result.due() then return end
+    if Recorder.current() then return close() end
     if Recorder.done then return show() end
     local count, wait, doubt = limit()
     if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait

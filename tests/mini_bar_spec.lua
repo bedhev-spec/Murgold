@@ -111,8 +111,8 @@ for _, theme in ipairs({ "forever", "modern" }) do
     table.remove(MurgoldDB.runs); ns.Run.changed(sold)
     -- A farm without loot has no result
     rec(); assert(not shown()); C.press("Stop"); C.wait(1); assert(shown())
-    -- The result waits for the window to close, the small bar does not
-    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop"); C.wait(1); assert(shown()); C.escape(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+    -- The small bar waits for the result to go, also with the window open
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldWindow:Hide(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
     same(C.reported[1], nil)
 end
 

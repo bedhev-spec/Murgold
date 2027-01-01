@@ -555,7 +555,7 @@ function C.texts(w)
     return list
 end
 -- Frames that take the mouse at a place, the top one first.
-local STRATA = { MEDIUM = 1, HIGH = 2 }
+local STRATA = { MEDIUM = 1, HIGH = 2, DIALOG = 3 }
 local function strata(w) while w do if w.strata then return STRATA[w.strata] end w = w.parent end return 0 end
 function C.under(x, y)
     local list = {}

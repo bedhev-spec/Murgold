@@ -109,11 +109,18 @@ farm(5000, 60); C.wait(1); C.press("Voir le farm"); assert(not up()); assert(Mur
 -- Also when a graph was large, or a question open, at the last look in the window
 C.escape(); farm(5000, 60); ns.State.big, ns.State.ask = true, true; C.wait(1); C.press("Voir le farm"); assert(not ns.State.big and not ns.State.ask); assert(has("Or au cours du farm"))
 
--- The window is open. On this farm: no panel. Elsewhere its page stays, and the panel comes when it is closed
-rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(60); ns.State.farm(run); C.wait(3); rec(); same(ns.State.run, run); C.wait(3); C.escape(); C.wait(3); assert(not up(), "seen in the window")
-ns.open("all"); farm(5000, 60); assert(ns.State.run == run and not up(), "the page stays on the farm of before"); C.wait(3); C.escape(); C.wait(3); assert(up()); C.wait(1); C.press("Fermer"); C.wait(1)
-ns.open("ses"); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(3); ns.State.set("page", "ses"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3)
-same(ns.State.page, "ses"); assert(not up()); C.escape(); C.wait(1); assert(up(), "after the window"); ns.open("ses"); C.wait(1); assert(not up()); C.escape(); C.wait(3); assert(not up())
+-- The window is open: the panel shows at once and over it, whatever the window has, and the window stays as it was. Open or close the window, the panel stays until it is closed
+do
+    local function over(why) assert(up() and MurgoldWindow:IsShown(), why); C.wait(1); MurgoldResult:ClearAllPoints(); MurgoldResult:SetPoint("TOPLEFT", MurgoldWindow, "TOPLEFT", 40, -40); C.press("Fermer"); assert(not up() and MurgoldWindow:IsShown(), why .. ": its button is over the window") end
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(60); ns.State.farm(run); C.wait(3); rec(); C.wait(1); same(ns.State.run, run); over("the window has this farm"); C.wait(1)
+    ns.open("all"); farm(5000, 60); C.wait(1); same(ns.State.run, run); over("the window has another farm"); C.wait(1)
+    for _, page in ipairs({ "ses", "gold", "opts" }) do ns.open(page); farm(5000, 60); C.wait(1); same(ns.State.page, page); over(page); C.wait(1) end
+    farm(5000, 60); C.wait(1); MurgoldWindow:Hide(); C.wait(3); assert(up(), "the window is closed"); ns.open("ses"); C.wait(3); assert(up(), "the window is opened"); C.wait(600); assert(up(), "ten minutes later")
+    -- Its button opens the farm in the open window
+    C.press("Voir le farm"); assert(not up()); same(ns.State.page, "all"); same(ns.State.run, MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1)
+    -- The next farm takes its place; without loot there is none
+    farm(5000, 60); C.wait(1); assert(up()); rec(); C.wait(1); assert(not up()); rec(); C.wait(1); assert(not up()); MurgoldWindow:Hide(); C.wait(3); assert(not up())
+end
 
 -- The question at the entrance takes its place
 world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); farm(5000, 60); assert(up())
