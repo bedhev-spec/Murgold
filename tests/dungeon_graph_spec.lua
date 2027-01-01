@@ -172,30 +172,45 @@ do
     local function signs()
         local graph, key, top = {}, {}, at("Farm par farm")[2] + 41
         C.each(function(w)
-            if not (w.kind == "Texture" and w:IsVisible() and tostring(w.file):find("Glyphs") and w.w == 10 and w.coord[3] >= .125 and math.max(w.coord[3], w.coord[4]) == .25 and w.coord[1] >= .5) then return end
-            local b, color = C.box(w), nil; if b[1] < edge() - 6 or b[1] > edge() + wide or b[2] < at("Farm par farm")[2] - 20 then return end
+            if not (w.kind == "Texture" and w:IsVisible() and tostring(w.file):find("Glyphs") and w.w == 12 and w.coord[3] >= .125 and math.max(w.coord[3], w.coord[4]) == .25 and w.coord[1] >= .5) then return end
+            local b, color = C.box(w), nil; if b[1] < edge() - 7 or b[1] > edge() + wide or b[2] < at("Farm par farm")[2] - 20 then return end
             for _, name in ipairs({ "gain", "loss", "ah" }) do if math.abs(w.tint[1] - ns.Skin.color[name][1]) < .001 and math.abs(w.tint[2] - ns.Skin.color[name][2]) < .001 then color = name end end
-            local list = b[2] + 5 > top and graph or key
-            list[#list + 1] = { x = b[1] + 5, y = b[2] + 5, what = (NAMES[w.coord[1]] or w.coord[3] > w.coord[4] and "best" or "worst") .. " " .. tostring(color) }
+            local list = b[2] + 6 > top and graph or key
+            list[#list + 1] = { x = b[1] + 6, y = b[2] + 6, what = (NAMES[w.coord[1]] or w.coord[3] > w.coord[4] and "best" or "worst") .. " " .. tostring(color) }
         end, root)
         local function told(list) table.sort(list, function(a, b) return a.x < b.x end); local all = {}; for i, one in ipairs(list) do all[i] = one.what end return table.concat(all, ", ") end
-        return told(graph), told(key), graph
+        return told(graph), told(key), graph, key
     end
     -- The latest farm is the longest, the worst the shortest
     local function four() show({ 90000, 20000, 50000, 40000 }, function(i) return { seconds = ({ 1800, 900, 1200, 3600 })[i] } end) end
     for _, off in ipairs({ {}, { colorblindMode = "0", colorblindSimulator = "0" }, { colorblindMode = "x" } }) do cvar = off; four(); same(signs(), ""); same(select(2, signs()), "", "the key has its lines") end
     for _, on in ipairs({ { colorblindMode = "1", colorblindSimulator = "0" }, { colorblindMode = "0", colorblindSimulator = "2" }, { colorblindSimulator = "3" } }) do
-        cvar = on; four(); local graph, key, where = signs(); same(graph, "worst loss, best gain, last ah"); same(key, "last ah, best gain, worst loss"); assert(has("Meilleur") and has("Pire") and has("Dernier") and has("L'autre"))
+        cvar = on; four(); local graph, key, where, beside = signs(); same(graph, "worst loss, best gain, last ah"); same(key, "last ah, best gain, worst loss"); assert(has("Meilleur") and has("Pire") and has("Dernier") and has("L'autre"))
         -- Each one on the end of its line
         for _, one in ipairs(where) do
             local found; each(function(w, b) local color = ns.Skin.color[one.what:match("%a+$")]; if is(w, color) and b[4] == 2 and math.abs(b[1] + b[3] - one.x) < 1 and math.abs(b[2] + 1 - one.y) < 1 then found = true end end); assert(found, one.what .. ": beside its line")
         end
+        -- In the key each one stands before its word, on its line, and after the word before
+        local before = 0; for i, word in ipairs({ "Dernier", "Meilleur", "Pire" }) do local b = C.box(select(3, C.find(word, 1, root))); assert(beside[i].x - 6 >= before and beside[i].x + 6 <= b[1] and b[1] - beside[i].x < 13 and math.abs(b[2] + b[4] / 2 - beside[i].y) <= 2, word); before = b[1] + b[3] end
         assert(math.abs(where[3].x - where[1].x - wide * .75) < wide * .03, "a quarter of the time"); assert(where[2].y < where[3].y and where[3].y < where[1].y, "more gold is higher")
     end
     -- One farm that is two of them has one sign; farms that gave the same have no best
     show({ 20000, 50000, 90000 }); same(signs(), "best gain, worst loss"); same(select(2, signs()), "best gain, worst loss"); show({ 90000, 50000, 20000 }); same(select(2, signs()), "worst loss, best gain"); show(flat(3, 50000)); same(signs(), "last ah")
+    -- Lines that end at the same place: each sign is on its own line, and none covers another, also when a boss gave much at the very end
+    for _, case in ipairs({ { 0, 60000 }, { 30000, 60000 }, { 0, 89900 }, { 30000, 89900 } }) do local late, least = case[1], case[2]
+        show({ least, 91000, 90000 }, function(i) local all = ({ least, 91000, 90000 })[i]; return { ev = late > 0 and { 60, 1, 0, all - late, 3590, 1, 0, late } or { 60, 1, 0, all } } end)
+        local graph, _, where = signs(); assert(graph:find("best gain") and graph:find("last ah") and graph:find("worst loss") and #where == 3, graph)
+        for i, one in ipairs(where) do
+            for j = 1, i - 1 do assert(math.abs(one.x - where[j].x) >= 11.9 or math.abs(one.y - where[j].y) >= 11.9, "covered") end
+            local found; each(function(w, b) if is(w, ns.Skin.color[one.what:match("%a+$")]) and b[4] == 2 and b[1] - 1 <= one.x and b[1] + b[3] + 1 >= one.x and math.abs(b[2] + 1 - one.y) < 1 then found = true end end); assert(found, one.what .. ": not on its line")
+        end
+    end
+    -- No room before the end of a short one: at its start
+    show({ 20000, 20100, 20050 }, function(i) return { seconds = i == 1 and 36000 or 300 } end); local short, _, where = signs(); same(#where, 3, short); for _, one in ipairs(where) do assert(one.x >= edge() + 12, "on the graph") end
+    -- The player turns the mode on, and off again: seen at the next look, with the same farms
+    cvar = {}; four(); same(signs(), ""); cvar = { colorblindMode = "1" }; ns.Window.draw(); same(signs(), "worst loss, best gain, last ah"); cvar = { colorblindMode = "0" }; ns.Window.draw(); same(signs(), "")
     -- What the game hides, or cannot be read: only colours
-    C.hidden.hidden = true; cvar = { colorblindMode = "hidden", colorblindSimulator = "hidden" }; four(); same(signs(), ""); C.hidden.hidden = nil
+    C.hidden["1"] = true; cvar = { colorblindMode = "1", colorblindSimulator = "1" }; four(); same(signs(), ""); C.hidden["1"] = nil
     C_CVar.GetCVar = function() error("gone") end; four(); same(signs(), ""); assert(has("Meilleur")); C_CVar = nil; four(); same(signs(), ""); assert(has("Meilleur"))
 end
 

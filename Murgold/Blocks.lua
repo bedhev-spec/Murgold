@@ -105,7 +105,8 @@ function Blocks.graph(c, y, shown)
 end
 
 -- The sign of a line for who cannot go by its colour: "best", "worst" or "last", its middle here.
-function Blocks.mark(c, name, x, y, tint) c:glyph(name == "last" and "dot" or "down", x - 5, y - 5, 10, tint, name == "best") end
+Blocks.MARK = 12
+function Blocks.mark(c, name, x, y, tint) c:glyph(name == "last" and "dot" or "down", x - Blocks.MARK / 2, y - Blocks.MARK / 2, Blocks.MARK, tint, name == "best") end
 -- Drawn from the right: { colour, text, square }. mark: the sign of its line, in place of a piece of it. most: a longer text is cut there.
 function Blocks.key(parts, most)
     return function(c, right, y)
