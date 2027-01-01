@@ -201,4 +201,11 @@ do
     assert(areas > 0, "no area found"); same(held, 0)
 end
 
+-- An area that a drawing uses again for something else, at the same place, is not the one that was pressed: the quick second click does nothing. Also when only the first one had a name for what it stays
+for _, name in ipairs({ false, "first" }) do
+    local frame = CreateFrame("Frame", nil, UIParent); frame:SetSize(100, 100); frame:SetPoint("TOPLEFT", 0, 0); frame:SetFrameStrata("HIGH"); frame:SetFrameLevel(500); local canvas, did = T.ns().Canvas.new(frame), ""
+    local function draw(what, same_) canvas:draw(function(c) c:area(0, 0, 100, 100, function() did = did .. what; draw("b") end).same = same_ end) end
+    C.wait(1); draw("a", name or nil); C.click(50, 50); C.click(50, 50); same(did, "a"); C.wait(1); C.click(50, 50); same(did, "ab"); frame:Hide()
+end
+
 print("ok")
