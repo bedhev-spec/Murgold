@@ -197,7 +197,7 @@ do
     local state, areas, held = T.ns().State, 0, 0
     MurgoldDB.runs = {}; for i = 1, 12 do MurgoldDB.runs[i] = T.farm(i, "Zul'Farrak", "party", i, 1800, { map = 209 }) end; T.ns().Run.changed(MurgoldDB.runs[1])
     for _, page in ipairs({ "gold", "places", "mobs", "ses", "world", "party", "gold", "opts" }) do state.set("page", page) end
-    for _, w in ipairs(C.frames) do if w.scripts.OnClick and (w.show or w.dots) and not w.shown then areas = areas + 1; if w.click or w.pressed or w.info then held = held + 1 end end end
+    for _, w in ipairs(C.frames) do if w.scripts.OnClick and (w.show or w.dots) and not w.shown then areas = areas + 1; if w.click or w.pressed or w.info or w.same then held = held + 1 end end end
     assert(areas > 0, "no area found"); same(held, 0)
 end
 

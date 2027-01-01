@@ -14,7 +14,7 @@ function Canvas:draw(paint)
     for _, pool in pairs(self.pools) do
         for i = pool.used + 1, #pool do
             pool[i]:Hide()
-            pool[i].click, pool[i].pressed, pool[i].info = nil -- they would keep a deleted farm in memory
+            pool[i].click, pool[i].pressed, pool[i].info, pool[i].same = nil -- they would keep a deleted farm in memory
         end
     end
 end
