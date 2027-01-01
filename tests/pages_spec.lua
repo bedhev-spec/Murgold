@@ -199,6 +199,9 @@ do
         assert(last[1] >= plot[1] + plot[3] + 8 and last[1] + last[3] <= card[1] + card[3] - 12, "the amount is between the plot and the edge of the card")
         ns.State.grow(); return plot[3]
     end
+    large(500); ns.State.grow("gold"); C.wait(1) -- coin: the same at both prices
+    local names = {}; C.each(function(w) if w.kind == "FontString" and w.text == "HV" then names[#names + 1] = C.box(w) end end, select(3, C.find("Réduire")).parent.parent); table.sort(names, function(one, two) return one[2] < two[2] end)
+    same(#names, 2); assert(names[2][2] >= names[1][2] + names[1][4], "the name at the line is below the one in the key"); ns.State.grow()
     local poor, rich = large(500), large(99999 * 10000 + 9900); assert(poor > rich and rich > 902, poor .. " " .. rich)
 end
 

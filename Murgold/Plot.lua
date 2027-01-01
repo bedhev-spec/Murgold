@@ -239,7 +239,7 @@ function Plot.flags(names, length, right)
         end
         if one.row < 8 then rows = math.max(rows, one.row + 1) else one.row = nil end
     end
-    return rows * 18 + 12, right, rows
+    return math.max(rows * 18 + 12, 20), right, rows -- 20: the name of the upper last amount stays below the key
 end
 function Plot.drawFlags(p, y, names, rows)
     for _, one in ipairs(names) do
