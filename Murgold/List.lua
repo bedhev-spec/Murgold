@@ -18,8 +18,7 @@ local function row(index)
     local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() if State.calm() then rows[index].pressed() end end)
     b:SetPoint("TOPLEFT", 14, -HEAD) -- fill moves it; after an error before that it still has a place
     b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
-    b.mark = Skin.mark(b)
-    b.mark:SetPoint("LEFT", 12, 9)
+    b.light = Skin.light(b, "LEFT", 12, 9)
     b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
     for _, label in ipairs({ b.name, b.sub }) do label:SetJustifyH("LEFT") end
     b.sub:SetPoint("LEFT", 12, -11)
@@ -33,14 +32,7 @@ local function fill(index, y, columns, on, live, name, sub, cells, click, paused
     local b = rows[index] or row(index)
     b:SetPoint("TOPLEFT", 14, -y)
     b:Select(on)
-    paused = live and paused ~= nil
-    if paused and not b.halt then
-        b.halt = Skin.halt(b)
-        b.halt:SetPoint("LEFT", 12, 9)
-    end
-    if b.halt then b.halt:SetShown(paused) end
-    b.mark:SetShown(live and not paused)
-    b.mark.play()
+    b.light.show(live, paused ~= nil)
     b.name:SetPoint("LEFT", live and 35 or 12, 9)
     b.name:SetWidth(live and 287 or 310)
     b.name:SetText(name)

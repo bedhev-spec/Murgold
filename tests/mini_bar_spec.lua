@@ -79,7 +79,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.move(middle(record())); click(record()); assert(ns.Recorder.current() and not shown() and has("Stop") and has("Tanaris")); tint(ring, "record"); C.wait(60); assert(not shown()); tint(ring, "caption")
     -- It fades out under the farm bar, that fades in at the same place, as high, with the red dot where the button was
     C.press("Stop"); C.wait(1); assert(shown()); C.wait(5); local before, button = C.box(mini()), { middle(record()) }; click(record()); assert(mini():IsShown() and not shown() and mini().departure:IsPlaying() and not mini().arrival:IsPlaying())
-    local farm = select(3, C.find("Stop")).parent.parent; local after, light = C.box(farm), { middle(farm.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
+    local farm = select(3, C.find("Stop")).parent.parent; local after, light = C.box(farm), { middle(farm.light.mark) }; assert(farm.arrival:IsPlaying()); same(after[1], before[1]); same(after[4], 42); same(after[2] + 1.5, before[2], "as much above as below"); same(light[1], button[1]); same(light[2], button[2])
     C.wait(.3); assert(not mini():IsShown(), "gone"); C.wait(60)
     -- Stop: the result first, then the small bar again
     local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 30000); C.press("Stop"); ns.MiniBar.refresh(); assert(not shown(), "the result comes there"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.wait(60); assert(not shown())
