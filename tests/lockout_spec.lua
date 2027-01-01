@@ -6,8 +6,6 @@ INSTANCE_RESET_SUCCESS, INSTANCE_RESET_FAILED, INSTANCE_RESET_FAILED_OFFLINE = "
 TRANSFER_ABORT_TOO_MANY_INSTANCES = "Vous êtes entré dans trop d'instances récemment."
 local MIN = 60
 local ns
-local player = UnitGUID
-function UnitGUID(unit) if unit == "target" then return world.target end return player() end
 function GetNumLootItems() return world.corpse and 1 or 0 end
 function GetLootSourceInfo(slot) assert(slot == 1 and world.corpse, "no such slot"); return world.corpse, 1 end
 function IsFishingLoot() return false end
@@ -17,10 +15,11 @@ local function into(id) world.kind, world.name, world.id = "party", "Zul'Farrak"
 local function out() world.kind, world.dead = "none", nil; screen() end
 local function say(text) C.fire("CHAT_MSG_SYSTEM", text) end
 local function reset() say("Zul'Farrak a été réinitialisé.") end
-local function fresh(save) world.kind, world.me, world.target, world.corpse, MurgoldDB = "none", "Player-1", nil, nil, save; T.load(true); ns = T.ns() end
--- A creature of a copy, and the player who targets one.
+local function fresh(save) world.kind, world.me, world.corpse, MurgoldDB = "none", "Player-1", nil, save; T.load(true); ns = T.ns() end
+-- A creature of a copy, and the player who loots its corpse.
 local function creature(copy, id, kind) return ("%s-0-5012-%d-%d-7272-00004C7A1B"):format(kind or "Creature", id or 209, copy) end
-local function target(...) world.target = creature(...); C.wait(3); world.target = nil end
+local function open(guid, event) world.corpse = guid; C.fire(event or "LOOT_READY", true, false); world.corpse = nil end
+local function loot(...) open(creature(...)); C.wait(3) end
 -- One whole visit: this many minutes inside, then the reset.
 local function visit(minutes, id) into(id); C.wait((minutes or 1) * MIN); out(); reset() end
 local function lines() local n = 0; for _, text in ipairs(chat) do if text:find("prochain donjon") then n = n + 1 end end return n, chat[#chat] end
@@ -72,29 +71,29 @@ fresh(); into(); out(); world.me = nil; T.load(true); ns = T.ns(); screen(); wor
 world.me = "Player-2"; world.kind = "none"; T.load(true); ns = T.ns(); left(nil); into(); left(4); world.me = "Player-1"; world.kind = "none"; T.load(true); ns = T.ns(); left(3); world.me = "Player-1"
 
 -- The number of the copy, from a creature. Another number: a new copy, although nobody told of a reset. The old one gets back the time of its own way out
-fresh(); into(); target(1); out(); C.wait(30 * MIN); into(); C.wait(10 * MIN); left(4); target(2); left(3, nil, "another copy"); C.wait(20 * MIN); left(4, nil, "an hour after the way out of the first"); out(); C.wait(MIN); into(); target(2); left(4)
-fresh(); into(); target(1); out(); C.wait(30 * MIN); into(); target(2); out(); reset(); left(3); C.wait(30 * MIN); left(4, nil, "the later reset was not one of the first copy")
--- The same from a corpse, also when it only comes with the second event, and from a vehicle
-for index, event in ipairs({ "LOOT_READY", "LOOT_OPENED" }) do fresh(); into(); target(1, 209, "Vehicle"); out(); into(); C.fire("LOOT_READY"); left(4); world.corpse = creature(index + 1); C.fire(event, true, false); world.corpse = nil; left(3, nil, event) end
+fresh(); into(); loot(1); out(); C.wait(30 * MIN); into(); C.wait(10 * MIN); left(4); loot(2); left(3, nil, "another copy"); C.wait(20 * MIN); left(4, nil, "an hour after the way out of the first"); out(); C.wait(MIN); into(); loot(2); left(4)
+fresh(); into(); loot(1); out(); C.wait(30 * MIN); into(); loot(2); out(); reset(); left(3); C.wait(30 * MIN); left(4, nil, "the later reset was not one of the first copy")
+-- Also when the corpse only comes with the second event, and from a vehicle
+for index, event in ipairs({ "LOOT_READY", "LOOT_OPENED" }) do fresh(); into(); loot(1, 209, "Vehicle"); out(); into(); C.fire("LOOT_READY"); left(4); open(creature(index + 1), event); left(3, nil, event) end
 -- Two dungeons, or two servers, may have the same number
-fresh(); into(209); target(1); into(70); target(1, 70); left(3); fresh(); into(); target(1); out(); into(); world.target = creature(1):gsub("5012", "5013"); C.wait(3); left(3); world.target = nil
+fresh(); into(209); loot(1); into(70); loot(1, 70); left(3); fresh(); into(); loot(1); out(); into(); open((creature(1):gsub("5012", "5013"))); left(3)
 -- The next floor is the same copy. A second number without a loading screen is not believed
-fresh(); into(); target(1); screen(); target(1); left(4, nil, "a floor"); target(2); left(4, nil, "no screen between them")
+fresh(); into(); loot(1); screen(); loot(1); left(4, nil, "a floor"); loot(2); left(4, nil, "no screen between them")
 -- The same number: no new copy, whatever was told or taken for a reset. It is open again, for the next entrance too
-fresh(); into(); target(1); out(); reset(); into(); left(3); target(1); left(4, nil, "it was not reset"); out(); into(); left(4, nil, "open again")
-out(); T.load(true); ns = T.ns(); into(); left(3); target(1); left(4, nil, "the login reset nothing")
+fresh(); into(); loot(1); out(); reset(); into(); left(3); loot(1); left(4, nil, "it was not reset"); out(); into(); left(4, nil, "open again")
+out(); T.load(true); ns = T.ns(); into(); left(3); loot(1); left(4, nil, "the login reset nothing")
 -- So with five: the one that seemed over for the game counts again
-fresh(); for copy = 1, 5 do into(); target(copy); C.wait(6 * MIN); out(); if copy < 5 then reset() end end; left(0, 36); reset(); into(); left(0, 42); target(5); left(0, 36)
+fresh(); for copy = 1, 5 do into(); loot(copy); C.wait(6 * MIN); out(); if copy < 5 then reset() end end; left(0, 36); reset(); into(); left(0, 42); loot(5); left(0, 36)
 -- A copy whose number was not seen takes the first one, and keeps it
-fresh(); into(); out(); into(); target(3); left(4); out(); into(); target(3); left(4); out(); into(); target(4); left(3)
+fresh(); into(); out(); into(); loot(3); left(4); out(); into(); loot(3); left(4); out(); into(); loot(4); left(3)
 -- Back in an older one although another was open
-fresh(); into(); target(1); out(); reset(); into(); target(2); out(); C.wait(10 * MIN); into(); target(1); left(3); out(); C.wait(50 * MIN); left(4, nil, "the second one kept its time")
+fresh(); into(); loot(1); out(); reset(); into(); loot(2); out(); C.wait(10 * MIN); into(); loot(1); left(3); out(); C.wait(50 * MIN); left(4, nil, "the second one kept its time")
 -- No creature of this dungeon, or hidden: nothing changes
 for _, guid in ipairs({ "Player-1", creature(2, 70), creature(2, 209, "Pet"), creature(2, 209, "GameObject"), "Creature-0-5012", {} }) do
-    fresh(); into(); target(1); out(); into(); world.target = guid; if type(guid) == "table" then C.hidden[guid] = true end; C.wait(3); left(4); C.hidden = {}; target(2); left(3, nil, "the next one counts")
+    fresh(); into(); loot(1); out(); into(); if type(guid) == "table" then C.hidden[guid] = true end; open(guid); left(4); C.hidden = {}; loot(2); left(3, nil, "the next one counts")
 end
-fresh(); into(); target(1); out(); into(); world.corpse = creature(2); C.hidden[world.corpse] = true; C.fire("LOOT_READY"); left(4, nil, "a hidden corpse"); C.hidden, world.corpse = {}, nil
-world.target = creature(2); C.wait(3); out(); C.wait(3); left(3, nil, "outside"); world.target = nil
+fresh(); into(); loot(1); out(); into(); C.hidden[creature(2)] = true; loot(2); left(4, nil, "a hidden corpse"); C.hidden = {}
+out(); loot(2); left(4, nil, "outside")
 
 -- What the game hides for a moment: the character, the dungeon, its id. It counts once they are there
 fresh(); world.kind, world.me = "party", nil; T.load(true); ns = T.ns(); left(nil); reset(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); world.me = "Player-1"; C.wait(3); left(4); same(ns.Recorder.current(), nil)
