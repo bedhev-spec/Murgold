@@ -164,5 +164,11 @@ end
 -- The page of a session as it is for another character than the one being played: with its tabs, so all its sessions can be opened.
 local function another() ns.State.own = function() return false end; ns.Window.draw() end
 
-return { another = another, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
+-- This character entered so many dungeons within the hour. The first one is over in this many minutes, each other one ten minutes later.
+local function entered(count, minutes)
+    local list = {}; for i = 1, count do list[i] = { instance = 0, at = time() - HOUR + ((minutes or 12) + 10 * (i - 1)) * 60, over = true } end
+    MurgoldDB.entered[world.me] = list
+end
+
+return { another = another, entered = entered, period = period, C = C, same = same, has = has, at = at, card = card, pressCard = pressCard, checked = checked, picked = picked, tooltip = tooltip, plot = plot, link = link, farm = farm, HOUR = HOUR, start = start, load = load_, seconds = seconds, change = change,
     AH = AH, VENDOR = VENDOR, shop = shop, ns = function() return ns end, gold = function(copper) gold = gold + copper end, world = world, chat = chat }

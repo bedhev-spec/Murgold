@@ -5,7 +5,7 @@ local SessionTip = {}
 ns.SessionTip = SessionTip
 
 local EDGE, LINE, GAP = 12, 18, 4 -- around the texts, height of a row, between the bar and the panel
-SessionTip.LEAST = 220 -- its rows need this: the bar is never narrower
+SessionTip.LEAST = 226 -- its rows need this: the bar is never narrower
 
 local function newName(tip) return Skin.label(tip, 13, "muted") end
 local function newAmount(tip) return Skin.number(tip, 13, "text") end
@@ -52,6 +52,14 @@ function SessionTip.new(bar)
         note:SetPoint("TOPLEFT", EDGE, -y)
         note:SetWidth(wide - 2 * EDGE)
         y = y + math.ceil(note:GetStringHeight()) + EDGE
+        local left, minutes = ns.Lockout.left()
+        if left then
+            canvas:rect(EDGE, y - 3, wide - 2 * EDGE, 1, "line")
+            y = y + 7
+            local tint = minutes and "down"
+            row(minutes and L("Next dungeon") or L("Dungeons left this hour"), minutes and L("in ~%1 min", minutes) or left, tint, tint)
+            y = y + 6
+        end
         local farms, worth, _, latest = Sessions.farming()
         band:SetShown(farms > 0)
         if farms > 0 then -- an estimate: never added to the gold above

@@ -153,6 +153,16 @@ local function drawBand(index, kind, columns, part)
     b:Show()
 end
 
+-- Beside the title of the dungeons, from x: how many the game still gives this hour. false when there is nothing to tell.
+local function drawLeft(c, x)
+    local left, minutes = ns.Lockout.left()
+    if not left then return false end
+    local dot, words = unpack(Skin.art.beside)
+    c:text("·", x, dot, 17, "caption")
+    c:text(minutes and L("next in ~%1 min", minutes) or P(left, "1 left this hour", "%1 left this hour"), x + 14, words, 14, minutes and "none" or left < 3 and "few" or "enough")
+    return true
+end
+
 local OTHERS = { ses = SESSIONS, mobs = ENEMIES }
 function List.draw()
     local kind = State.dungeons() and DUNGEONS or OTHERS[State.page] or FARMS
@@ -178,8 +188,9 @@ function List.draw()
         switch = { { L("By date"), way == "date", function() State.arrange("date") end }, { L("By place"), way == "place", function() State.arrange("place") end } }
     end
     canvas:draw(function(c)
-        local label = c:text(TITLES[State.page], 20, 31, 25, "page")
-        if kind.count then c:text(kind.count(count), 34 + label:GetStringWidth(), 33, 14, "caption") end -- a dungeon farmed both ways has two lines
+        local x = 20 + c:text(TITLES[State.page], 20, 31, 25, "page"):GetStringWidth()
+        -- Before the search there is room for one of the two. No number of dungeons: one that is farmed both ways has two lines
+        if not (State.page == "places" and drawLeft(c, x + 10)) and kind.count then c:text(kind.count(count), x + 14, 33, 14, "caption") end
         if switch then Blocks.choices(c, 14, 81, switch) end -- in place of the name of the first column
         for index = switch and 2 or 1, #columns do
             local column = columns[index]
