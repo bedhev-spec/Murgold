@@ -55,7 +55,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     for free, name in pairs({ [80] = "fit", [56] = "fit", [55] = "worn", [32] = "worn", [31] = "tired", [16] = "tired", [15] = "broken", [0] = "broken" }) do world.free = free; C.wait(0); same(text("free"), tostring(free)); tint(mini().free, name) end
     world.family, world.free = { [3] = 1, [4] = 32 }, 34; C.wait(0); tint(mini().free, "fit"); world.family, world.free = nil, 33; C.wait(0); tint(mini().free, "worn"); world.bags, world.free = {}, 32; C.wait(0); same(text("free"), "32"); tint(mini().free, "muted"); world.bags = { [0] = 16, 16, 16, 16, 16 }; C.wait(0); tint(mini().free, "worn"); world.bags = { [0] = 32 }; C.wait(0); same(text("free"), "32"); tint(mini().free, "fit") -- the sizes alone change
     world.bags, world.family = nil, { [2] = "hidden" }; C.hidden.hidden = true; C.wait(0); tint(mini().free, "muted"); world.bags, world.family = { [0] = 16, "hidden" }, nil; C.wait(0); tint(mini().free, "muted"); C.hidden.hidden = nil
-    world.bags, world.free = nil, 4; C.wait(0); same(C.box(mini())[3], wide, "as wide with one digit")
+    world.bags, world.free = nil, 4; C.wait(0); assert(C.box(mini())[3] < wide, "as wide as what it says")
     world.free = 0; C.wait(1); same(text("free"), "0"); world.free = "hidden"; C.hidden.hidden = true; C.wait(1); same(text("free"), nil); assert(not mini().bag:IsShown() and mini().second:IsShown()); world.gear = {}; C.fire("PLAYER_EQUIPMENT_CHANGED", 5, true); C.wait(1)
     assert(not mini().second:IsShown(), "no line before nothing"); world.free, C.hidden.hidden = nil, nil; C.wait(1); same(text("free"), "31")
 
@@ -120,35 +120,11 @@ C.press(BAGS); same(MurgoldDB.miniBags, nil); assert(text("free") == nil and not
 world.gear[5][2] = 70; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(not mini().armor:IsShown(), "nor with new damage"); rec(); assert(has("70 %%"), "the farm bar"); C.press("Stop"); C.wait(1); login(false); assert(shown() and not mini().armor:IsShown() and text("free") == nil)
 ns.open("opts"); C.press(NAME); assert(not shown() and not T.card(ARMOR).mouse and not T.card(BAGS).mouse); C.press(NAME); assert(shown() and T.card(ARMOR).mouse); C.press(ARMOR); C.press(BAGS); same(MurgoldDB.miniArmor, true); same(MurgoldDB.miniBags, true); assert(mini().armor:IsShown() and text("free") == "31"); C.escape(); world.gear = nil
 
--- Nothing moves with the numbers: not the edge, nor a part, nor the end of the rate. Also while the mouse is there
-for _, theme in ipairs({ "forever", "modern" }) do
-    login(true, theme); local mine = ns.Purse.current()
-    local function set(earned, spent, hours, free, low)
-        mine.start, mine.days = time() - hours * 3600, { [20261229] = { earned = { loot = earned }, spent = { repair = spent } } }; ns.Purse.booked = ns.Purse.booked + 1
-        world.free, world.gear = free, { [5] = { link(21, "Plastron"), low, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(11)
-        local at, last = {}, nil; for _, part in ipairs({ "first", "gold", "rate", "second", "armor", "bag", "free" }) do local b = C.box(mini()[part]); assert(not last or b[1] >= last + (part == "free" and 4.9 or 13.9), part .. ": too near the one before"); last = b[1] + b[3]; at[#at + 1] = part == "rate" and last or b[1] end
-        at[#at + 1] = C.box(mini())[3]; assert(last + 13 <= C.box(mini())[1] + at[#at], "over the edge"); return table.concat(at, " ")
-    end
-    local all = set(971, 1040, 1, 2, 96); same(text("gold"), "-69c"); overGold()
-    for _, one in ipairs({ { 0, 0, 1, 31, 100 }, { 123456, 0, 2, 80, 5 }, { 0, 9999999, 3, 0, 40 }, { 9999999, 0, 1, 99, 100 }, { 14940000, 0, 1, 7, 9 }, { 999990000, 0, 1, 12, 12 } }) do same(set(unpack(one)), all); same(C.box(mini().tip)[3], C.box(mini())[3]) end
-    same(text("gold"), "+99999g"); C.move(1, 1)
-    set(9999999990000, 0, 2, 128, 100); same(text("gold"), "+999999999g"); assert(text("rate"):find("^%d%d%d%d%d%d%d%d%dg"), text("rate")); same(text("free"), "128") -- more than the room: wider, and still nothing over another
-end
-world.free, world.gear = nil, nil
-
--- A width that cannot be read while the bar is made: it is there, as wide as its numbers
-MurgoldDB = { v = 1, miniArmor = true, miniBags = true }; C.reported = {}; T.load(true); ns = T.ns()
-do
-    local number, broken = ns.Skin.number, true
-    ns.Skin.number = function(...) local one = number(...); local read = one.GetStringWidth; one.GetStringWidth = function(self) if broken then broken = false; error("broken") end; return read(self) end; return one end
-    C.wait(1); same(#C.reported, 1); assert(shown()); same(text("gold"), "0c"); same(text("free"), "31"); assert(C.box(mini())[3] > 100); loot(5); C.wait(1); same(text("gold"), "+5g 00s"); same(#C.reported, 1)
-end
-
--- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells. The rate ends where the bar does, without the other parts
+-- A new player: the gold and its rate alone, the two boxes empty. Never narrower than what it tells; what is left of that room is at its end, so the rate is as near to the gold as with the other parts
 MurgoldDB = nil; login(false); world.gear = { [5] = { link(21, "Plastron"), 80, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(1); assert(shown() and not mini().armor:IsShown() and not mini().bag:IsShown() and not mini().second:IsShown()); same(text("free"), nil); same(text("gold") .. text("rate"), "0c— / h")
-local function left() local a, b = C.box(mini()), C.box(mini().rate); return a[1] + a[3] - b[1] - b[3] end
-local wide = C.box(mini())[3]; assert(math.abs(left() - 14) < .01, left()); assert(wide >= 220 and wide < 260, wide); overGold(); same(C.box(mini().tip)[3], wide); C.move(1, 1)
-ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > wide and left() > 14); C.escape(); world.gear = nil
+local function between() local a, b = C.box(mini().gold), C.box(mini().rate); return b[1] - a[1] - a[3] end
+local near = between(); assert(near >= 14 and near < 15, near); same(C.box(mini())[3], 220); overGold(); same(C.box(mini().tip)[3], 220); C.move(1, 1)
+ns.open("opts"); assert(not T.checked(ARMOR) and not T.checked(BAGS)); C.press(ARMOR); same(MurgoldDB.miniArmor, true); assert(mini().armor:IsShown() and has("80 %%")); C.press(BAGS); same(MurgoldDB.miniBags, true); same(text("free"), "31"); assert(C.box(mini())[3] > 220); same(between(), near); C.escape(); world.gear = nil
 
 -- The rate stays calm: new gold is in the balance at once, in the rate at the next step of 10 seconds
 do

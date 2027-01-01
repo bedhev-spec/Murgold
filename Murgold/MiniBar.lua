@@ -58,15 +58,6 @@ local function build()
     bar.bag:SetAtlas("gamepad-radialgamemenu-icon-main-bags")
     bar.bag:SetSize(20, 20)
     bar.free = Skin.number(bar, SIZE, "muted")
-    local function room(part, text) -- each gets its own text before the bar shows
-        part:SetText(text)
-        return math.ceil(part:GetStringWidth())
-    end
-    bar.rooms = {} -- without them the bar is as wide as its numbers
-    Skin.try(function()
-        local most = Prices.money(MUCH - 1)
-        bar.rooms = { gold = room(bar.gold, "+" .. most), rate = room(bar.rate, L("%1 / h", most)), armor = bar.armor:GetWidth() + room(bar.armor.left, L("%1%", 100)), free = room(bar.free, "99") }
-    end)
     bar.tip = SessionTip.new(bar)
     bar:HookScript("OnEnter", function()
         if Intro.open() then return end -- at the same place
@@ -77,28 +68,26 @@ local function build()
     bar:HookScript("OnHide", function() bar.tip:Hide() end)
 end
 
--- One part after the other, each in the room of the most it usually shows: neither they nor the edge of the bar move with the numbers. The gold per hour is at the right of its room.
--- Never narrower than what the bar tells under the mouse needs.
+-- One part after the other, and the bar as wide as they are, but never less than what it tells under the mouse needs. The room left then is at its end.
 local function fit()
-    local x, rooms = EDGE + 16, bar.rooms
-    local function put(part, wide, gap, room)
+    local x = EDGE + 16
+    local function put(part, wide, gap)
         part:SetPoint("LEFT", bar, "LEFT", x + gap, 0)
-        x = x + gap + math.max(math.ceil(wide), room or 0)
+        x = x + gap + math.ceil(wide)
     end
     put(bar.first, 1, GAP)
-    put(bar.gold, bar.gold:GetStringWidth(), GAP, rooms.gold)
-    x = x + GAP + math.max(math.ceil(bar.rate:GetStringWidth()), rooms.rate or 0)
+    put(bar.gold, bar.gold:GetStringWidth(), GAP)
+    put(bar.rate, bar.rate:GetStringWidth(), GAP)
     local armor, bags = bar.armor:IsShown(), bar.free:IsShown()
-    if not (armor or bags) then x = math.max(x, SessionTip.LEAST - GAP) end
-    bar.rate:SetPoint("RIGHT", bar, "LEFT", x, 0)
     bar.second:SetShown(armor or bags)
     if armor or bags then put(bar.second, 1, GAP) end
-    if armor then put(bar.armor, bar.armor:GetWidth(), GAP, rooms.armor) end
+    if armor then put(bar.armor, bar.armor:GetWidth(), GAP) end
     if bags then
         put(bar.bag, 20, GAP)
-        put(bar.free, bar.free:GetStringWidth(), 5, rooms.free)
+        put(bar.free, bar.free:GetStringWidth(), 5)
     end
-    bar:SetWidth(x + GAP)
+    x = math.max(x + GAP, SessionTip.LEAST)
+    bar:SetWidth(x)
 end
 
 -- What changed since the last look; true when a width did.

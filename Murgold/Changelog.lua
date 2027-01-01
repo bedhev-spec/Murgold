@@ -15,7 +15,6 @@ ns.Changelog = {
             L("The settings have a new tab, Farms: the automatic start and stop, the auction prices, disenchanting and the buffs are there now."),
             L("The button of the farm bar says Stop, which leaves more room for the place and the amounts."),
             L("Hover the widget to also see the gold of your latest farm. A band now sets your farms, an estimate, apart from the gold you really earned."),
-            L("The widget keeps its width: its numbers have a fixed place and no longer move when they change."),
         },
         { FIXED,
             L("Fixed a farm page that could not open when its saved data was damaged. In practice, this only happened if you edited the saved data file by hand: Murgold never saves a farm that way."),
