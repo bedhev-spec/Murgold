@@ -334,7 +334,10 @@ do
     ns.Sessions.delete(MurgoldDB.sessions[#MurgoldDB.sessions - 1]); same(lines(), 1); same(quiet(), 1, "another finished one is left"); same(all(), owned[ME] + 1500)
     -- 1.3.0 takes a quiet one back after a /reload, gives it gold, and does not know the key: it has its line again
     MurgoldDB.sessions = { { rules = 1, guid = BANK, who = BANK, start = time() - 900, stop = time() - 300, from = 1, to = 91, gold = {}, quiet = true, days = { [20261230] = { earned = { loot = 90 }, spent = {} } } }, { rules = 1, guid = BANK, who = BANK, start = time() - 200, stop = time() - 100, from = 91, to = 91, gold = {}, quiet = true, days = {} } }
-    play(ME, 10); same(MurgoldDB.sessions[1].quiet, nil); same(MurgoldDB.sessions[2].quiet, true)
+    MurgoldDB.open[BANK] = { rules = 1, guid = BANK, who = BANK, start = time() - 90, stop = time() - 50, from = 91, to = 99, gold = {}, quiet = true, days = { [20261230] = { earned = { loot = 8 }, spent = {} } } }
+    play(ME, 10); same(MurgoldDB.sessions[1].quiet, nil); same(MurgoldDB.sessions[2].quiet, true); same(MurgoldDB.open[BANK].quiet, nil, "the last one, too"); same(lines(), 2)
+    -- Two others with nothing but quiet ones: both have a line, whichever is chosen
+    MurgoldDB = nil; me, owned[BANK], owned["Player-5"] = ME, 300, 500; T.load(true); C.wait(6); play(BANK, 600); play("Player-5", 600); play(ME, 600); same(lines(), 2); ns.State.turn("others"); assert(ns.State.ses and ns.State.ses.quiet); same(#ns.State.sessions(), 2); ns.State.ses = nil
     -- Gold that came while the addon was off is counted on the day it was first seen, and not again on each day without gold after it. Also after the very first visit
     for _, first in ipairs({ true, false }) do
         C.now = C.now + (15 - date("*t", time()).hour) % 24 * 3600 -- not over midnight

@@ -47,12 +47,14 @@ function State.side()
     if Sessions.several() then return (not State.ses or State.mine(State.ses)) and "mine" or "others" end
 end
 local function ofSide(side)
-    local some, quiet = {}, {} -- a quiet one is a line only when it is chosen, or when there is no other
+    local some, all, loud = {}, {}, false -- a quiet one is a line only when it is chosen, or when there are no others
     for _, of in ipairs(Sessions.list()) do
-        local list = of.quiet and of ~= State.ses and quiet or some
-        if not side or State.mine(of) == (side == "mine") then list[#list + 1] = of end
+        if not side or State.mine(of) == (side == "mine") then
+            all[#all + 1], loud = of, loud or not of.quiet
+            if not of.quiet or of == State.ses then some[#some + 1] = of end
+        end
     end
-    return #some > 0 and some or quiet
+    return loud and some or all
 end
 function State.sessions() -- and their side
     local side = State.side()
