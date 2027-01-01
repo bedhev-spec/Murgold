@@ -181,10 +181,10 @@ for _, theme in ipairs({ "modern", "forever" }) do
         T.entered(one[1], nil, true); ns.Window.draw(); local x, y, w = C.find(one[2], 1, MurgoldWindow); assert(x, one[2]); same(table.concat(w.tint, " ", 1, 3), table.concat(ns.Skin.color.few, " ", 1, 3))
         local sign; C.each(function(g) if g.kind == "Texture" and g:IsVisible() and g.coord and g.coord[3] == .5 and tostring(g.file):find("Glyphs") then sign = g end end, MurgoldWindow); local s, d, b = C.box(sign), C.box(select(3, C.find("·", 1, MurgoldWindow))), C.box(w)
         assert(d[1] + d[3] < s[1] and s[1] + s[3] < b[1] and math.abs(s[2] + s[4] / 2 - y) < .01, "dot, sign, words")
-        for _, at in ipairs({ x, s[1] + 5 }) do C.move(at, y); assert(T.tooltip() and T.tooltip():find("^WoW ne donne pas ce nombre"), "why") end; C.move(1, 1)
+        for _, at in ipairs({ x, s[1] + 5 }) do C.move(at, y); assert(T.tooltip() and T.tooltip():find(one[1] < 5 and "^WoW ne donne pas ce nombre" or "a manqué des donjons"), "why") end; C.move(1, 1)
     end
     T.entered(1); ns.Window.draw(); local x, y = C.find("4 restants cette heure", 1, MurgoldWindow); C.move(x, y); same(T.tooltip(), nil, "known: nothing to explain"); C.move(1, 1)
-    T.entered(5); ns.Window.draw(); local a, b = C.find("prochain dans ~12 min", 1, MurgoldWindow); C.move(a, b); assert(T.tooltip():find("^WoW ne donne pas ce temps"), "a time is never sure"); C.move(1, 1)
+    T.entered(5); ns.Window.draw(); local a, b = C.find("prochain dans ~12 min", 1, MurgoldWindow); C.move(a, b); assert(T.tooltip():find("à partir de ta sortie"), "a time is never sure"); C.move(1, 1)
 end
 
 print("ok")
