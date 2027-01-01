@@ -192,13 +192,7 @@ function State.own() return not State.all and State.ses ~= nil and State.mine(St
 -- The page over a longer time: of all characters, or of the one of the session.
 function State.long() return State.all or State.sesTab == "days" and not State.own() end
 
--- Two buttons take turns at one place: the second click of a double click does nothing.
-local turned = -1
-function State.everyone(on)
-    if GetTime() - turned < .5 then return end
-    turned = GetTime()
-    State.set("all", on)
-end
+function State.everyone(on) State.set("all", on) end
 
 -- The graph under the dungeons, or more of them in its place. The page stays the one of the chosen dungeon.
 function State.showGraph(on)
@@ -240,23 +234,16 @@ function State.person(ses)
     moved()
 end
 
-local shrunk = -1
 function State.grow(graph)
     if not State.big and GetTime() - went < .5 then return end -- the second click of a double click
-    if State.big then shrunk = GetTime() elseif graph then State.graph = graph end
+    if not State.big and graph then State.graph = graph end
     State.set("big", not State.big)
 end
 
 function State.compare() State.set("big", "compare") end
 
--- The buttons of a farm are under "Shrink" and "Back": the second click of a double click there does nothing.
-local function settled() return GetTime() - shrunk >= .5 end
-function State.confirm()
-    if settled() then State.set("ask", true) end
-end
-function State.spot()
-    if settled() then State.set("place", ns.Run.spot(State.run)) end
-end
+function State.confirm() State.set("ask", true) end
+function State.spot() State.set("place", ns.Run.spot(State.run)) end
 function State.delete()
     if State.page == "ses" then
         local side = State.side()

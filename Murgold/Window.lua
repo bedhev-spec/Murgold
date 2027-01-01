@@ -147,7 +147,7 @@ local function build()
     close:SetSize(30, 30) -- the theme gives it its place and its look; this one is for when it cannot
     close:SetPoint("TOPRIGHT", win, -6, -6)
     Skin.try(Skin.art.close, close)
-    close:SetScript("OnClick", function()
+    Controls.click(close, function() -- what is below it may be the farm bar with its Stop
         State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Hide()
     end)

@@ -136,7 +136,7 @@ local function band(index)
     b.canvas = Canvas.new(CreateFrame("Frame", nil, b))
     b.canvas.frame:SetAllPoints(b)
     b:SetScript("OnMouseDown", function() b.pressed = b.key end) -- a drawing before the button goes up may move the bands
-    b:SetScript("OnClick", function() if b.pressed then State.fold(b.pressed) end end)
+    Controls.click(b, function() if b.pressed then State.fold(b.pressed) end end)
     return b
 end
 -- The name of a section, how many lines it has and what they give together: that stays while it is closed.
@@ -199,7 +199,7 @@ function List.draw()
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
                 local back = on and not State.back[kind.order] -- now: a farm that starts before the button goes up changes the order
                 c:area(right and right - mark - width - 4 or 22, 70, width + mark + 8, 24, function() -- no wider: the next column is close
-                    State.order(kind.order, column[1], back) end)
+                    State.order(kind.order, column[1], back) end).same = column -- pressed twice quickly: the other way round
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)

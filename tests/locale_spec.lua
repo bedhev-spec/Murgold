@@ -60,7 +60,7 @@ end
 use("enUS"); local said = #T.chat
 local function english(where) assert(has("Dungeon") or has(".*“Dungeon”.*"), where); assert(not has(".*Donjon.*"), where) end
 C.now, world.kind, world.name, world.zone = C.now + 60, "party", nil, nil; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Start a solo farm?")); english("the question at the entrance")
-C.press("Start farm"); local run = ns.Recorder.current(); same(run.place, "Donjon"); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(1); english("the bar")
+C.wait(1); C.press("Start farm"); local run = ns.Recorder.current(); same(run.place, "Donjon"); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(1); english("the bar")
 C.press("Stop"); C.wait(1); assert(MurgoldResult:IsShown()); english("the result"); MurgoldResult:Hide()
 for i = said + 1, #T.chat do assert(not T.chat[i]:find("Donjon"), T.chat[i]) end; same(T.chat[#T.chat], "Murgold: farm ended, Dungeon, 1 min.")
 ns.open("ses"); ns.State.grow("gold"); C.wait(1); english("the large graph"); ns.State.grow(); C.wait(1); MurgoldWindow:Hide()

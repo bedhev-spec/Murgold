@@ -52,16 +52,20 @@ for name in order:
     found_bare = bare.findall(code[name])
     assert not found_bare, f'{name}.lua reads without Read.plain: {found_bare}'
 
+# A click goes through Controls.click, which refuses the second one of a double click on something else. Only the cross of the search field sets its own: nothing but that field is below.
+clicks = sorted(name for name in order if 'Script("OnClick"' in (ADDON / f'{name}.lua').read_text(encoding='utf-8'))
+assert clicks == ['Controls', 'Search'], f'OnClick without Controls.click: {clicks}'
+
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
 assert set(re.findall(r'\bRecorder\.(\w+)', source)) == {'current'}, 'PauseDemo.lua does more than ask whether a farm is recorded'
 assert set(re.findall(r'\bMurgoldDB\.(\w+)', source)) == {'miniSeen', 'pauseSeen'}, 'PauseDemo.lua reads or writes other saved data'
 assert re.findall(r'\bMurgoldDB\.\w+ = [^\n]*', source) == ['MurgoldDB.pauseSeen = true '], 'PauseDemo.lua saves something else'
 # Its two check boxes stand on the panel of the text, never on the picture, and change these two settings only.
-options = re.findall(r'(?<!function )(?<!\.)\boption\((.*)\)', source)
+options = re.findall(r'\boption\((.*)\)', source)
 assert [re.findall(r'"(\w+)"', one)[-1] for one in options] == ['noAutoStart', 'autoStop'], 'PauseDemo.lua has other options'
-assert re.findall(r'Prompt\.option\((\w+)', source) == ['words'], 'an option of PauseDemo.lua is not on the panel of the text'
-assert re.findall(r'\bMurgoldDB(?!\.\w)[^\n]*?\]', source) == ['MurgoldDB[field]'] * 3, 'PauseDemo.lua reaches other saved data'
+assert re.findall(r'Prompt\.option\((\w+)', source) == ['words'] * 2, 'an option of PauseDemo.lua is not on the panel of the text'
+assert not re.search(r'\bMurgoldDB(?!\.\w)', source), 'PauseDemo.lua reaches other saved data'
 for word in ('ns.Bar', 'ns.MiniBar', 'ns.Slot', 'ns.Controls', '"Button"', 'SlashCmdList'):
     assert word not in source, f'PauseDemo.lua uses {word}'
 known = [name for name in order if name != 'PauseDemo' and 'PauseDemo' in code[name]]

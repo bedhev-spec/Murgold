@@ -111,7 +111,7 @@ end
 
 -- The question at a dungeon comes to the same place
 world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.now = C.now + 2; C.wait(0)
-assert(has("Non merci") and not shown()); C.press("Non merci"); C.wait(1); assert(shown()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+assert(has("Non merci") and not shown()); C.wait(1); C.press("Non merci"); C.wait(1); assert(shown()); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 
 -- The setting: on for a new player, and only for this bar. A farm has its bar all the same
 local NAME = "Afficher le widget quand aucun farm n'est en cours"
@@ -187,6 +187,9 @@ do
 end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
 mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop"); C.wait(1)
+-- The same while the farm bar is made for the first time: nothing puts it back
+login(true); mini().scripts.OnDragStart(mini()); local held = slot(); held.ClearAllPoints = function() error("put back in the middle of a drag") end; held.moved = { "TOP", "TOP", 3, -4 }; rec(); C.wait(1); held.ClearAllPoints = nil
+same(at(farmBar()), "TOP TOP 3 -4"); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 3 -4"); C.press("Stop"); C.wait(1)
 -- A place that is damaged
 MurgoldDB.bar = { "NOWHERE" }; login(false); same(at(mini()), "TOP TOP 0 -14"); same(MurgoldDB.bar, nil)
 

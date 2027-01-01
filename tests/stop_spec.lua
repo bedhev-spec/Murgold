@@ -56,7 +56,7 @@ stops("Auctionator broken", "bar", function() Auctionator = api end, function() 
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
 T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop.*"))
 world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
-C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
+C.wait(1); C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
 C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
 -- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped
@@ -117,7 +117,7 @@ for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
         w.SetPoint = function(self, point, ...) if point == "NOWHERE" or point == nil then error("refused by the game") end return put(self, point, ...) end
         return w
     end
-    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
+    T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
 end
 
 -- The delete question goes away even when the list fails behind it: Stop farm is free again

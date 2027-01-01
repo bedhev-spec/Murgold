@@ -4,17 +4,19 @@ local Skin = ns.Skin
 local Controls = {}
 ns.Controls = Controls
 
--- Dragged by handle, the frame itself by default. Its place is kept in MurgoldDB[key].
+-- Dragged by handle, the frame itself by default. Its place is kept in MurgoldDB[key]. first: where it stands until then, or nil for one more handle: another one may be dragging it.
 function Controls.movable(frame, key, first, handle)
     handle = handle or frame
     local function put(at)
         frame:ClearAllPoints() -- the client may have put a frame with a name where another character left it
         frame:SetPoint(at[1], UIParent, at[2], at[3], at[4])
     end
-    if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
-    if not MurgoldDB[key] then put(first) end
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
+    if first then
+        if MurgoldDB[key] and not pcall(put, MurgoldDB[key]) then MurgoldDB[key] = nil end -- a damaged one must not keep the bar and its Stop away
+        if not MurgoldDB[key] then put(first) end
+        frame:SetClampedToScreen(true)
+        frame:SetMovable(true)
+    end
     handle:EnableMouse(true)
     handle:RegisterForDrag("LeftButton")
     local moving
@@ -31,6 +33,19 @@ function Controls.movable(frame, key, first, handle)
     end)
     handle:SetScript("OnDragStop", drop)
     handle:HookScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
+end
+
+-- A click, but not the second one of a double click when something else came under the mouse with the first.
+-- What a drawing uses again has in pressed what it was when the button went down, or in same what it still is.
+local at, left, low, last = -1, 0, 0, nil
+function Controls.click(b, act)
+    b:SetScript("OnClick", function(...)
+        local x, y = GetCursorPosition()
+        local now = b.same or b.pressed or b
+        if now ~= last and GetTime() - at < .5 and math.abs(x - left) < 8 and math.abs(y - low) < 8 then return end
+        at, left, low, last = GetTime(), x, y, now
+        act(...)
+    end)
 end
 
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
@@ -83,7 +98,7 @@ local function button(kind, tint)
         b.text = Skin.label(b, 14, tint)
         b.text:SetPoint("CENTER")
         b.text:SetText(caption)
-        b:SetScript("OnClick", click)
+        Controls.click(b, click)
         if not look(b, kind, width, height) then b.text:SetTextColor(unpack(Skin.color.text)) end -- its own colour is for its own ground
         return b
     end
@@ -106,7 +121,7 @@ function Controls.plate(kind, parent, width, height, click)
         paint(on)
     end
     b:Select(false)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -120,7 +135,7 @@ function Controls.square(parent, glyph, tint, click)
     b.icon = icon
     Skin.glyph(icon, glyph, tint)
     look(b, "square", glyph)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -140,7 +155,7 @@ function Controls.arrow(parent, sign, click)
         Skin.fill(line, state == "hover" and "rich" or "frame")
         b.text:SetAlpha(state == "disabled" and .3 or 1)
     end)
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     return b
 end
 
@@ -165,7 +180,7 @@ function Controls.tab(parent, caption, click)
     b:SetScript("OnEnter", over(true))
     b:SetScript("OnLeave", over(false))
     b:SetScript("OnHide", over(false)) -- a hidden one may not be told that the mouse left
-    b:SetScript("OnClick", click)
+    Controls.click(b, click)
     b:Select(false)
     return b
 end

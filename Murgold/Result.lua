@@ -8,7 +8,7 @@ ns.Result = Result
 local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
 local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
-local panel, run, version, since
+local panel, run, version
 
 function Result.hide()
     Recorder.done = nil
@@ -68,29 +68,29 @@ local function draw(c)
     local ok, mine = pcall(ns.Gathered.split, run) -- nor an error here
     if ok and next(mine.items) then line(L("Gathering and chests"), mine[kind]) end
     if run.repair > 0 then line(L("Repairs, not deducted"), run.repair) end
-    panel:SetHeight(EDGE + y + 16 + 32 + LOW)
+    local high = EDGE + y + 16 + 32 + LOW
+    panel:SetHeight(high)
+    ns.Slot.room(Prompt.WIDTH, high) -- at each drawing: a price that comes late may change it
 end
 
--- The second click of a double click on Stop farm may land here.
-local function calm(click) return function() if GetTime() - since >= .5 then click() end end end
-
 local function build()
-    panel = Prompt.new(UIParent, { L("View farm"), calm(function()
+    panel = Prompt.new(UIParent, { L("View farm"), function()
         Result.hide()
         State.farm(run)
         ns.open()
-    end) }, { L("Close"), calm(Result.hide) }, EDGE)
+    end }, { L("Close"), Result.hide }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
+    ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
 end
 
 local function show()
-    run, since, Recorder.done = Recorder.done, GetTime(), nil -- first: an error is not repeated at every look
+    run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
     ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
     ns.Slot.hold(panel, "TOPLEFT")

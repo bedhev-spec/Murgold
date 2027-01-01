@@ -175,7 +175,7 @@ local function newHover(frame)
     end)
     f:SetScript("OnLeave", clear)
     f:SetScript("OnHide", clear)
-    f:SetScript("OnClick", function() if not f.plot.size.still then State.grow(f.plot.id) end end)
+    ns.Controls.click(f, function() if not f.plot.size.still then State.grow(f.plot.id) end end)
     clear()
     return f
 end
