@@ -344,7 +344,7 @@ for _, parts in ipairs({ { 3069, -17204, 7890 }, { -6245 }, { 14462, -20707 }, {
     local got, all = {}, news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+14462 repair-20707", table.concat(parts, " ") .. ": " .. all)
 end
 -- Both in one piece, and something bought before or after it: that is no repair
-for _, when in ipairs({ -.5, 1, 2.05 }) do
+for _, when in ipairs({ -.5, -.3, 1, 2.05 }) do
     repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); wait(5); news(); if when < 0 then money(-150); wait(-when) end
     RepairAllItems(); repair = 0; money(200); if when > 0 then wait(when); money(-150) end; wait(5); local got = {}; local all = news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", when .. ": " .. all)
 end
