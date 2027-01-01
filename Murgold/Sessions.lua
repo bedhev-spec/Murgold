@@ -42,19 +42,26 @@ function Sessions.delete(of)
     if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
 end
 
--- All the farms since the login, active and its seconds included, both nil without one: how many, their gold as farms are compared now, their seconds. A farm
--- that goes on from the session before counts as a whole, one without that price not at all. The bar asks twice a second: the save is in order of time, so it stops at the first older farm.
+-- All the farms since the login, active and its seconds included, both nil without one: how many, their gold as farms are compared now, their seconds, the latest one.
 function Sessions.farming(active, seconds)
+    local farms, kind, gold, all = Sessions.farmed(active), Sources.kind(), 0, 0
+    for _, run in ipairs(farms) do gold, all = gold + Run.totals(run)[kind], all + (run == active and seconds or run.seconds) end
+    return #farms, gold, all, farms[#farms]
+end
+-- One of a damaged save is left out: it must not take the others away.
+local function sound(run) return type(run.seconds) == "number" and pcall(Run.totals, run) end
+-- Those farms, the oldest first and the active one last. One that goes on from the session before counts as a whole, one without that price not at all.
+-- The save is in order of time, so it stops at the first older farm.
+function Sessions.farmed(active)
     local session, runs, kind = Purse.current(), MurgoldDB.runs, Sources.kind()
     local since, guid = (session or active).start, (active or session).guid
-    local count, gold = active and 1 or 0, active and Run.totals(active)[kind] or 0
-    seconds = seconds or 0
+    local list = { active }
     for i = #runs, 1, -1 do
         local run = runs[i]
         if run.stop <= since then break end
-        if run.guid == guid and Run.told(run, kind) then count, gold, seconds = count + 1, gold + Run.totals(run)[kind], seconds + run.seconds end
+        if run.guid == guid and Run.told(run, kind) and sound(run) then table.insert(list, 1, run) end
     end
-    return count, gold, seconds
+    return list
 end
 
 -- The farms of a session: { run, from, to }, in seconds since its start. A farm may go on in the next session.

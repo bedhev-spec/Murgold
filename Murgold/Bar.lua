@@ -1,5 +1,5 @@
--- The bar shown while a farm is recorded: place, time, gold so far and Stop, and the gold per hour of the farms since the login. Below it, the graph when the player opened it
--- (MurgoldDB.graph), then the offer to stop.
+-- The bar shown while a farm is recorded: its place, time, gold so far and gold per hour, and Stop. A click on the name shows the session instead, all the farms since the login
+-- (MurgoldDB.barSession), and back. Below it, the graph when the player opened it (MurgoldDB.graph), then the offer to stop.
 local _, ns = ...
 local Read, Skin, Controls, Slot, Armor, Prompt, BarGraph, Recorder, Run, Text, money = ns.Read, ns.Skin, ns.Controls, ns.Slot, ns.Armor, ns.Prompt, ns.BarGraph, ns.Recorder, ns.Run, ns.Text, ns.Prices.money
 local Sessions, Sources, Blocks, Offers, L = ns.Sessions, ns.Sources, ns.Blocks, ns.Offers, ns.L
@@ -7,7 +7,8 @@ local Bar = {}
 ns.Bar = Bar
 
 local WIDTH = Prompt.WIDTH
-local ROOM = WIDTH - 182 -- for the second line, between the light and the graph button
+local SIGN = 7 + 16 -- after the name: the gap and the two-way sign
+local ROOM = WIDTH - 41 - SIGN - 2 * 12 - 109 -- for the name with the time and the gold: 109 is what the buttons take
 local EDGE = Prompt.EDGE -- of the question below the bar
 local WIDE, HEAD = WIDTH - 2 * EDGE, Prompt.top(WIDTH, EDGE, 56)
 local strip = ns.PlaceArt.strip(HEAD.width, HEAD.height)
@@ -21,12 +22,21 @@ local function acts(click)
     end
 end
 
--- The second line. "Session" gives its room to the armor when the line is too long.
+-- The bar may appear between the two clicks of a double click that started the farm, in the same place: the second one does nothing.
+local function ready()
+    local run, seconds = Recorder.current()
+    return run and (run.paused or seconds >= 1)
+end
+
+-- The sign stands right after the name, that is cut when there is no room for both. A click reaches as far as the widest name that this farm had, so a second one in the same place goes back.
 local function fit()
-    bar.farms:SetText(L("Session, %1", bar.count))
-    local wide = bar.farms:GetStringWidth() + bar.rate:GetStringWidth() + 10 -- the rate keeps its text during a pause, so nothing moves
-    if bar.armor and bar.armor:IsShown() then wide = wide + 12 + bar.armor:GetWidth() end
-    if wide > ROOM then bar.farms:SetText(bar.count) end
+    local room = ROOM - math.ceil(bar.time:GetStringWidth()) - math.ceil(bar.gold:GetStringWidth())
+    bar.place:SetWidth(bar.swap and room or room + SIGN)
+    if not bar.swap then return end
+    local wide = math.min(math.ceil(bar.place:GetStringWidth()), room)
+    bar.reach = math.max(wide, bar.reach or 0) -- also over the longer time of the session
+    bar.sign:SetPoint("LEFT", wide + 7, 0)
+    bar.swap:SetWidth(bar.reach + SIGN)
 end
 
 local function build()
@@ -39,11 +49,7 @@ local function build()
     bar:Hide() -- to come in as at every other farm
 
     Skin.try(function()
-        local dot = Slot.button(bar, acts(function()
-            local run, seconds = Recorder.current()
-            -- Not the second click of a double click that started the farm with the widget, in the same place.
-            if run and (run.paused or seconds >= 1) then Recorder.flip() end
-        end))
+        local dot = Slot.button(bar, acts(function() if ready() then Recorder.flip() end end))
         Skin.try(function() -- without its art the button still pauses and resumes
             local mark, halt = Skin.mark(dot), Skin.halt(dot)
             mark:SetPoint("CENTER")
@@ -57,22 +63,19 @@ local function build()
         bar.dot = dot
     end)
 
-    local stop = Controls.main(bar, 92, 32, "Stop farm", acts(function()
-        local run, seconds = Recorder.current()
-        -- The bar may appear between the two clicks of a double click on a Start button in the same place.
-        if run and (run.paused or seconds >= 1) then Recorder.stop() end
-    end))
+    local stop = Controls.main(bar, 60, Skin.art.stop, "Stop", acts(function() if ready() then Recorder.stop() end end))
     stop:SetPoint("RIGHT", -9, 0)
     Controls.tip(stop, function(tip)
         tip:SetText("Stop farm")
         tip:AddLine(Text.STOP_FARM, unpack(Skin.color.tip))
     end)
     local more = Controls.square(bar, "down", "caption", acts(function()
+        if not ready() then return end
         MurgoldDB.graph = not MurgoldDB.graph or nil
         if bar.more.again then bar.more.again() end
     end))
-    more:SetSize(24, 24)
-    more:SetPoint("RIGHT", stop, "LEFT", -6, 0)
+    more:SetSize(22, 22)
+    more:SetPoint("RIGHT", stop, "LEFT", -8, 0)
     more.icon:SetSize(10, 10)
     more.again = Controls.tip(more, function(tip) tip:SetText(MurgoldDB.graph and L("Hide the graph") or L("Show the graph"), unpack(Skin.color.tip)) end)
     bar.more = more
@@ -82,7 +85,6 @@ local function build()
     bar.time:SetPoint("RIGHT", bar.gold, "LEFT", -12, 0)
     bar.place = Skin.label(bar, 14)
     bar.place:SetPoint("LEFT", 41, 8)
-    bar.place:SetPoint("RIGHT", bar.time, "LEFT", -12, 0)
     bar.place:SetJustifyH("LEFT")
     bar.farms = Skin.label(bar, 12, "muted")
     bar.farms:SetPoint("LEFT", 41, -10)
@@ -92,12 +94,15 @@ local function build()
     bar.halted:SetPoint("RIGHT", more, "LEFT", -10, -10)
     bar.halted:SetText(L("Paused"))
     bar.about = Controls.tip(bar, function(tip)
-        tip:SetText(L("Gold per hour of your session"))
+        if not bar.count then return false end -- after an error
+        tip:SetText(bar.kind == "ah" and L("Gold per hour, at AH prices") or L("Gold per hour, at vendor prices"))
+        local r, g, b = unpack(Skin.color.tip)
+        tip:AddDoubleLine(L("This farm"), (Blocks.average(bar.own)), r, g, b, 1, 1, 1)
+        tip:AddDoubleLine(L("Session, %1", Text.farms(bar.count)), (Blocks.average(bar.all)), r, g, b, 1, 1, 1)
         tip:AddLine(" ")
-        tip:AddLine(Sources.kind() == "ah" and L("Average of your farms since login, at AH prices.\nThe time between two farms does not count.") or L("Average of your farms since login, at vendor prices.\nThe time between two farms does not count."), unpack(Skin.color.tip))
-        if bar.known then return end
-        tip:AddLine(" ")
-        tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted))
+        if not bar.own then tip:AddLine(select(2, Blocks.average()), unpack(Skin.color.muted)) end
+        tip:AddLine(L("The time between two farms does not count."), unpack(Skin.color.muted))
+        if bar.swap then tip:AddLine(bar.whole and L("Click the name to show this farm.") or L("Click the name to show the session."), unpack(Skin.color.tip)) end
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(function()
@@ -115,7 +120,30 @@ local function build()
     offer.text:SetSpacing(3)
     offer:Hide() -- until it has a place
 
-    -- Last: an error here must not keep the parts above away.
+    -- Last: an error here must not keep the parts above away. Without the switch the bar is about the farm.
+    Skin.try(function()
+        local swap = CreateFrame("Frame", nil, bar) -- over the name and its sign
+        swap:SetPoint("LEFT", 41, 8)
+        swap:SetSize(60 + SIGN, 18) -- until fit, and if it never can: the way back from the session must be there
+        Slot.click(swap, acts(function() if ready() then MurgoldDB.barSession = not MurgoldDB.barSession or nil end end))
+        local sign = swap:CreateTexture(nil, "ARTWORK")
+        sign:SetSize(16, 16)
+        sign:SetPoint("LEFT", 67, 0)
+        local function paint(name, tint)
+            return function()
+                bar.place:SetTextColor(unpack(Skin.color[name]))
+                Skin.glyph(sign, "swap", tint)
+            end
+        end
+        local rest = paint("title", "swap")
+        Skin.try(rest)
+        swap:HookScript("OnEnter", paint("text", "text"))
+        swap:HookScript("OnLeave", rest)
+        swap:HookScript("OnHide", rest)
+        swap:HookScript("OnEnter", bar.about) -- the same, at the same place: below the whole bar
+        swap:HookScript("OnLeave", function() if GameTooltip:IsOwned(bar) then GameTooltip:Hide() end end)
+        bar.sign, bar.swap = sign, swap
+    end)
     bar.armor = Armor.new(bar, 12, 15)
     bar.armor:SetPoint("LEFT", bar.farms, "RIGHT", 12, 0)
     Slot.handle(bar.armor)
@@ -172,13 +200,17 @@ function Bar.refresh()
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
     bar.gold:SetText(money(Run.totals(run).ah))
-    local open, tall = MurgoldDB.graph, 0
+    local open, tall, whole = MurgoldDB.graph, 0, MurgoldDB.barSession and bar.swap ~= nil or false
     if open then
         graph = graph or BarGraph.new(bar)
-        BarGraph.draw(graph, run, seconds)
+        -- An error there keeps neither the question nor the numbers away, and leaves the graph empty: half of it would be of the other view.
+        if not Skin.try(BarGraph.draw, graph, run, seconds, whole) then graph.canvas:draw(function() end) end
         tall = BarGraph.HEIGHT + 4
     end
-    if graph then graph:SetShown(open or false) end
+    if graph then
+        graph:SetShown(open or false)
+        if not open then graph.run = nil end -- opened again it is drawn, also in a pause
+    end
     local asked = ns.Ending.asked(run)
     if asked then
         offer.asked = run.offer
@@ -197,21 +229,33 @@ function Bar.refresh()
             last = panel
         end
     end
-    if bar.armor and bar.armor.look() and bar.count then fit() end
+    if bar.armor then bar.armor.look() end
+    Skin.try(fit)
     -- The offer to stop does not wait for this one: an error here must not keep it away.
     local step, kind = math.floor(seconds / CALM), Sources.kind()
-    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind then
-        local count, gold, spent = Sessions.farming(run, seconds)
-        local rate = Run.rate(gold, spent)
-        bar.count = Text.farms(count)
-        bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
-        local known = rate and kind
-        if known ~= bar.known then
-            bar.known = known
-            Controls.retell(bar) -- it says at which prices, or why there is no amount
+    local held = paused and Run.totals(run) or nil -- the seconds stand still, but an item may still arrive
+    if bar.run ~= run or bar.step ~= step or bar.kind ~= kind or bar.whole ~= whole or bar.others ~= Run.past or bar.held ~= held then
+        if bar.run ~= run then -- an error below must not leave the numbers of the last farm
+            bar.count, bar.reach = nil, nil
+            bar.farms:SetText("")
+            bar.rate:SetText("")
         end
-        bar.run, bar.step, bar.kind = run, step, kind -- after an error above it is tried again at the next tick
-        fit()
+        local count, gold, spent = Sessions.farming(run, seconds)
+        local mine = Run.totals(run)[kind]
+        bar.count, bar.own, bar.all = count, Run.rate(mine, seconds), Run.rate(gold, spent)
+        bar.past = { gold - mine, spent - seconds } -- of the farms before this one
+        local rate = bar.own
+        if whole then rate = bar.all end
+        bar.farms:SetText(whole and Text.farms(count) or "Farm " .. count)
+        bar.rate:SetText(rate and L("about %1 / h", money(rate)) or L("— / h"))
+        bar.run, bar.step, bar.kind, bar.whole, bar.others, bar.held = run, step, kind, whole, Run.past, held -- others: one was deleted, also in a pause; after an error above it is tried again at the next tick
+        Controls.retell(bar)
+    end
+    if whole then -- over the farm, that is there first: after an error above it stays
+        bar.place:SetText("Session")
+        bar.time:SetText(Text.clock(bar.past[2] + seconds))
+        bar.gold:SetText(money(bar.past[1] + Run.totals(run)[kind]))
+        Skin.try(fit)
     end
 end
 

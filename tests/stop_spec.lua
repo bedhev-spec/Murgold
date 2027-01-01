@@ -10,7 +10,7 @@ local function fresh() world.kind, world.zone, world.name, world.id, world.dead,
 local function loot() local run = ns.Recorder.current(); run.items[1] = { link = T.link(10, "Bâton"), vendor = 1000, ah = 5000 }; ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1) end
 local WAYS = {
     macro = function() SlashCmdList.MURGOLD("rec") end,
-    bar = function() C.press("Stop farm") end,
+    bar = function() C.press("Stop") end,
     window = function() ns.open(); C.click(C.find("Stop farm", 1, MurgoldWindow)) end, -- over the question of the bar
     minimap = function() C.shift = true; MurgoldMinimapButton.scripts.OnClick(); C.shift = nil end,
 }
@@ -23,7 +23,7 @@ local function stops(why, way, setup, undo)
     undo()
     same(ns.Recorder.current(), nil, why .. ", " .. way); same(next(MurgoldDB.active), nil, why); same(#MurgoldDB.runs, 1, why .. ": kept")
     local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, why .. ": it receives nothing more")
-    C.wait(5); assert(not has("Stop farm"), why .. ": the bar is gone"); if MurgoldWindow then MurgoldWindow:Hide() end
+    C.wait(5); assert(not has("Stop.*"), why .. ": the bar is gone"); if MurgoldWindow then MurgoldWindow:Hide() end
     SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current(), why .. ": the next one starts"); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 end
 
@@ -54,14 +54,14 @@ stops("Auctionator broken", "bar", function() Auctionator = api end, function() 
 
 -- The character is hidden after a login in a dungeon: its farm comes back by itself, and can be stopped
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
-T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop farm"))
-world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop farm"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
+T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop.*"))
+world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
 C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
-C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
+C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
 -- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); same(MurgoldDB.last, "Player-1"); world.me = SECRET
-T.load(false); ns = T.ns(); C.wait(1); assert(ns.Recorder.current() and has("Stop farm"), "/reload"); C.wait(1); C.press("Stop farm"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); same(next(MurgoldDB.active), nil)
+T.load(false); ns = T.ns(); C.wait(1); assert(ns.Recorder.current() and has("Stop"), "/reload"); C.wait(1); C.press("Stop"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); same(next(MurgoldDB.active), nil)
 -- A login may be another character: not its farm
 world.me = "Player-1"; fresh(); SlashCmdList.MURGOLD("rec"); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current(), nil); world.me = "Player-1"
 
@@ -80,14 +80,14 @@ for _, one in ipairs({ { "art", "panel" }, { "art", "mark" }, { "art", "main" },
     fresh(); MurgoldDB.theme, MurgoldDB.graph = theme, true; ns.Skin.use(theme); local reported = #C.reported; local home = one[2] == "mark" and ns.Skin or one[1] == "art" and ns.Skin.art or ns[one[1]]; local was = home[one[2]]; home[one[2]] = one[3] and function() return broken end or broken
     for farm = 1, 2 do
         SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); pcall(C.wait, 1); pcall(C.wait, 2); local why = table.concat(one, " ") .. ", " .. theme .. ", farm " .. farm
-        assert(has("Stop farm"), why); loot()
+        assert(has("Stop"), why); loot()
         if one[1] == "art" then -- nothing else goes either: the graph, the offer, the gold per hour, and no new frame at each look
-            C.wait(3); assert(has("Or au cours du farm") and has("Session, .*") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
+            C.wait(3); assert(has("Or au cours du farm") and has("Farm %d+") and has(".* / h"), why); ns.Recorder.current().offer = "Arrêter ?"; C.wait(1); assert(has("Arrêter ?") and has("Continuer"), why)
             assert(#C.reported > reported, why .. ": the game is told")
-            if one[2] == "main" then same(table.concat(text("Stop farm").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
+            if one[2] == "main" then same(table.concat(text("Stop").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
             local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide()
         end
-        pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop farm"), why .. ": gone")
+        pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop.*"), why .. ": gone")
     end
     same(#MurgoldDB.runs, 2); home[one[2]] = was
 end end
@@ -117,24 +117,24 @@ for _, bad in ipairs({ { "NOWHERE", "TOP", 0, 0 }, {}, 7 }) do
         w.SetPoint = function(self, point, ...) if point == "NOWHERE" or point == nil then error("refused by the game") end return put(self, point, ...) end
         return w
     end
-    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop farm")); same(MurgoldDB.bar, nil); local at = text("Stop farm").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop farm"); same(ns.Recorder.current(), nil); CreateFrame = make
+    SlashCmdList.MURGOLD("rec"); C.wait(3); assert(has("Stop")); same(MurgoldDB.bar, nil); local at = text("Stop").parent.parent.points.TOPLEFT.rel.points.TOP; same(at.x .. " " .. at.y, "0 -14", "its first place"); ns.open(); assert(MurgoldWindow:IsShown()); same(MurgoldDB.window, nil); MurgoldWindow:Hide(); C.press("Stop"); same(ns.Recorder.current(), nil); CreateFrame = make
 end
 
 -- The delete question goes away even when the list fails behind it: Stop farm is free again
 do
     fresh(); MurgoldDB.runs = { T.farm(1, "Tanaris", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(3); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.set("ask", true); assert(has("Annuler"))
-    local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil); ns.List.draw = home
+    local home = ns.List.draw; ns.List.draw = function() error("broken") end; pcall(C.press, "Annuler"); assert(not has("Annuler")); pcall(C.press, "Stop"); same(ns.Recorder.current(), nil); ns.List.draw = home
 end
 
 -- Hidden at a login without a farm: the one started later is new, so no loading screen asks about it
 fresh(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
-C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "a new farm"); C.press("Stop farm"); same(ns.Recorder.current(), nil)
+C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "a new farm"); C.press("Stop"); same(ns.Recorder.current(), nil)
 
 -- Started while the zone has no name, and no event when it has one
-fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.Recorder.current().place, ""); world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(has("Durotar")); world.zone = "Tanaris"; C.wait(3); same(ns.Recorder.current().place, "Durotar", "then only an event moves it"); C.press("Stop farm")
+fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.Recorder.current().place, ""); world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(has("Durotar")); world.zone = "Tanaris"; C.wait(3); same(ns.Recorder.current().place, "Durotar", "then only an event moves it"); C.press("Stop")
 -- Its first loot came before the name: the farm takes the name all the same, and keeps it. The time stays on the last known map meanwhile
 fresh(); world.zone = ""; SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); local map = C_Map.GetBestMapForUnit; C_Map.GetBestMapForUnit = function() end; for _ = 1, 10 do C.wait(3) end; same(next(ns.Recorder.current().zones), 1446); assert(ns.Recorder.current().zones[1446] >= 27, "hidden map"); C_Map.GetBestMapForUnit = map
-ns.open("all"); local version = ns.Run.version; world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(ns.Run.version > version, "the lists are told"); assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(3); same(ns.Recorder.current().place, "Durotar"); C.press("Stop farm"); same(MurgoldDB.runs[1].place, "Durotar"); MurgoldWindow:Hide()
+ns.open("all"); local version = ns.Run.version; world.zone = "Durotar"; C.wait(3); same(ns.Recorder.current().place, "Durotar"); assert(ns.Run.version > version, "the lists are told"); assert(has("Durotar", MurgoldWindow)); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(3); same(ns.Recorder.current().place, "Durotar"); C.press("Stop"); same(MurgoldDB.runs[1].place, "Durotar"); MurgoldWindow:Hide()
 -- Loot in a dungeon that never told its name: the zone outside is not its place
 fresh(); world.kind, world.name = "party", ""; SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current().place, ""); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); world.kind, world.name = "none", "Kalimdor"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(6); same(ns.Recorder.current().kind, "dungeon"); same(ns.Recorder.current().place, ""); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil)
 -- The new name shows in an open window at its next look
@@ -160,6 +160,6 @@ do
 end
 -- A farm that was hidden at login and that Start farm finds: said once, not asked at a later loading screen
 fresh(); SlashCmdList.MURGOLD("rec"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(2); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(3); world.me = "Player-1"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current())
-C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop farm")
+C.wait(9); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked late"); C.press("Stop")
 
 print("ok")

@@ -76,7 +76,7 @@ farm(5000, 60); same(chat[#chat], "Murgold : farm terminé, Uldaman, 1 min."); s
 -- It stays: time, a fight, a loading screen. It goes: its button, Escape, the next farm, a /reload
 C.wait(600); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(up()); C.press("Fermer"); assert(not up()); C.wait(5); assert(not up(), "closed for good")
 farm(5000, 60); C.wait(1); C.escape(); assert(not up()); C.wait(5); assert(not up(), "Escape too")
-farm(5000, 60); rec(); C.wait(1); assert(not up() and has("Stop farm")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(5); assert(not up(), "no loot: the old one does not come back")
+farm(5000, 60); rec(); C.wait(1); assert(not up() and has("Stop")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(5); assert(not up(), "no loot: the old one does not come back")
 farm(5000, 60); T.load(false); ns = T.ns(); C.wait(5); assert(not has("Voir le farm"))
 
 -- The second click of a double click on Stop farm presses nothing

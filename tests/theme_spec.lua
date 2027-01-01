@@ -77,10 +77,10 @@ local function tour(theme)
     C.press("Résumé"); C.press("Donjons"); look("places"); C.press("Farm par farm"); look("bars"); MurgoldDB.byFarm = nil; C.press("Ennemis"); look("mobs"); C.press("Mon or"); look("gold"); C.press("Gagné et dépensé"); look("gold bars"); C.press("Réglages"); look("opts"); ns.State.set("optTab", "farms"); look("opts farms"); C.press("Nouveautés"); look("change log"); C.press("Général"); C.press("Tous les farms")
     ns.State.set("ask", true); look("ask"); C.press("Annuler"); C.escape()
     SlashCmdList.MURGOLD("rec"); MurgoldDB.graph = true; ns.Recorder.current().offer = "Le dernier boss est mort."; C.wait(1); C.wait(1); look("bar")
-    C.press("Continuer"); C.wait(5); C.press("Stop farm"); same(ns.Recorder.current(), nil, "stops")
+    C.press("Continuer"); C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil, "stops")
     -- A result with an answer, then the question at the entrance of a dungeon
     local saved = MurgoldDB.runs; MurgoldDB.runs = {}; for i = 1, 3 do MurgoldDB.runs[i] = farm(i, "Tanaris", "world", 100 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
-    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop farm"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
+    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
     local was = { T.world.kind, T.world.name }; T.world.kind, T.world.name = "party", "Uldaman"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Non merci")); look("entry", true); T.world.kind, T.world.name = unpack(was)
     MurgoldDB.runs, used.size = saved, C.fonts; ns.Run.changed(saved); T.gold(-5000)
     same(C.reported[1], nil, "no part of the look fails")
@@ -194,7 +194,7 @@ MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); C.wait(5)
 local made, info = CreateFrame, C_Texture.GetAtlasInfo
 CreateFrame = function(...) local frame = made(...); local texture = frame.CreateTexture; frame.CreateTexture = function(...) local one = texture(...); one.SetHorizTile = function() error("gone") end; return one end return frame end
 C_Texture.GetAtlasInfo = function(name) if not name:find("Ribbon") then return info(name) end end
-local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop farm"); same(ns.Recorder.current(), nil) end
+local function farm() C.wait(3); SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 1), 0, 500); C.wait(3); C.press("Stop"); same(ns.Recorder.current(), nil) end
 farm(); C.wait(1); assert(MurgoldResult:IsShown() and T.has("Voir le farm"))
 CreateFrame, C_Texture.GetAtlasInfo = made, info
 
