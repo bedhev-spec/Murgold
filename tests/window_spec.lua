@@ -173,6 +173,25 @@ C.wait(3); T.ns().Recorder.start(); local gone = T.ns().Recorder.current(); C.wa
 -- The first drawing fails: nothing stays over the window
 T.load(true); C.wait(5); T.ns().Menu.draw = function() error("broken") end; pcall(T.ns().open); assert(not T.has("Annuler") and not T.has("Réduire"))
 
+-- A double click on the cross closes the window and presses nothing below it: not Stop nor the dot of the farm bar, not the dot of the widget, nor a setting of its first look. A click later does
+do
+    local function below(target) -- what shares the place of the bar moves, until the middle of that button is under the cross
+        C.wait(2); T.ns().open("ses"); local cross; C.each(function(w) if w.kind == "Button" and w.w == 36 and w.h == 36 then cross = C.box(w) end end, MurgoldWindow)
+        local b, slot = C.box(target.button), target.slot; local at = C.box(slot); slot.points = { TOPLEFT = { rel = UIParent, to = "TOPLEFT", x = at[1] + cross[1] + 18 - b[1] - b[3] / 2, y = -(at[2] + cross[2] + 18 - b[2] - b[4] / 2) } }
+        C.wait(1); local x, y = cross[1] + 18, cross[2] + 18; C.click(x, y); assert(not MurgoldWindow:IsShown()); same(C.click(x, y), target.button, "under the cross"); return x, y
+    end
+    local function login(save) save.v, save.theme = 1, "modern"; MurgoldDB = save; T.load(true); C.wait(1); C.wait(5) end
+    local function dot(w) for _, kid in ipairs(w.kids) do if kid.kind == "Button" and kid.w == 28 then return kid end end end
+    local run = function() return (T.ns().Recorder.current()) end
+    login({}); T.ns().Recorder.start(); C.wait(2); local stop = select(3, C.find("Stop")).parent; local bar = stop.parent; local slot = bar.points.TOPLEFT.rel
+    local x, y = below({ button = stop, slot = slot }); assert(run(), "Stop"); C.wait(1); C.click(x, y); assert(not run(), "a click later")
+    C.wait(2); T.ns().Recorder.start(); C.wait(2); x, y = below({ button = dot(bar), slot = slot }); assert(not run().paused, "the dot of the bar"); C.wait(1); C.click(x, y); assert(run().paused); T.ns().Recorder.stop()
+    local mini; login({}); C.each(function(w) if w.free and w.bag then mini = w end end); slot = mini.points.LEFT.rel
+    x, y = below({ button = dot(mini), slot = slot }); assert(not run(), "the dot of the widget"); C.wait(1); C.click(x, y); assert(run()); T.ns().Recorder.stop()
+    T.world.unseen = true; login({}); T.world.unseen = nil; C.each(function(w) if w.free and w.bag then mini = w end end); slot = mini.points.LEFT.rel; local box = select(3, C.find("Y afficher l'armure")).parent
+    x, y = below({ button = box, slot = slot }); same(MurgoldDB.miniArmor, nil, "a setting"); C.wait(1); C.click(x, y); same(MurgoldDB.miniArmor, true)
+end
+
 -- The clock of the computer is set back during a session: its line stays in the graph
 for _, back in ipairs({ 300, 3000, 7200 }) do
     MurgoldDB = nil; T.load(true); C.wait(3000); T.change(400); C.clock = C.clock - back; C.wait(20); T.change(50000); C.wait(20); T.ns().open("ses"); T.ns().State.grow()
