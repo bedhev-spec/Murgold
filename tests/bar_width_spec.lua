@@ -84,12 +84,12 @@ for _, theme in ipairs({ "forever", "modern" }) do
     end
     MurgoldDB.graph = true; ns.Bar.refresh(); same(now(), least); goes(least, MOST, "opened"); MurgoldDB.graph = nil; ns.Bar.refresh(); goes(MOST, least, "closed")
     -- The mouse comes while it gets narrower: it stops, and goes on once the mouse has left
-    MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.2); MurgoldDB.graph = nil; ns.Bar.refresh(); C.frame(.05); local half = now(); local b = C.box(bar()); C.move(b[1] + 150, b[2] + 4); same(now(), half); C.frame(.3); same(now(), half, "no step more"); C.wait(1); same(now(), half, "under the mouse"); C.move(1, 1); C.wait(1); C.frame(.2); same(now(), least)
+    MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.2); MurgoldDB.graph = nil; ns.Bar.refresh(); C.frame(.05); local half = now(); local b = C.box(bar()); C.mouse = { b[1] + 150, b[2] + 4 }; C.frame(.05); same(now(), half, "not one step more"); C.frame(.3); same(now(), half); C.wait(1); same(now(), half, "under the mouse"); C.move(1, 1); C.wait(1); C.frame(.2); same(now(), least)
     -- What is longer has its room at once; a farm that starts has its width at once
     MurgoldDB.barSession = nil; rec(); rec(); state("Durotar", 20, 109, 1, 109, 20); same(now(), least); state("Monastère écarlate", 20, 109, 1, 109, 20); assert(now() > least, "a longer name")
     MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.05); rec(); rec(); MurgoldDB.graph = nil; state("Durotar", 20, 109, 1, 109, 20); C.wait(1); same(look("the next farm, in the middle of it"), least)
     -- The farm stops in the middle of it: the result keeps its room at the lower edge
-    MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.05); rec(); MurgoldDB.graph = nil; local slot = MurgoldResult.points.TOPLEFT.rel; local low = slot.clamp[4]; assert(low < 0, low); for _ = 1, 4 do C.frame(.1) end; same(slot.clamp[4], low); rec(); state("Durotar", 20, 109, 1, 109, 20); MurgoldDB.barSession = true
+    MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.05); ns.Recorder.stop(); ns.Bar.refresh(); MurgoldDB.graph = nil; local slot = MurgoldResult.points.TOPLEFT.rel; local low = slot.clamp[4]; assert(low < 0, low); for _ = 1, 4 do C.frame(.1) end; same(slot.clamp[4], low); rec(); state("Durotar", 20, 109, 1, 109, 20); MurgoldDB.barSession = true
     -- Nor when the game hides where the mouse is. The next farm begins small, also with the mouse there
     MurgoldDB.graph = true; ns.Bar.refresh(); C.frame(.2); MurgoldDB.graph = nil; C.hidden.hidden = true; bar().IsMouseOver = function() return "hidden" end; ns.Bar.refresh(); C.frame(.2); same(bar().w, MOST, "not known"); bar().IsMouseOver, C.hidden.hidden = nil, nil; C.move(x, y); ns.Bar.refresh(); same(look("still wide"), MOST)
     rec(); C.move(x, y); rec(); state("Durotar", 20, 109, 1, 109, 20); same(look("the next farm, under the mouse"), least); C.move(1, 1)
