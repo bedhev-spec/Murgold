@@ -280,6 +280,8 @@ do
     look("its gold changed", 1000000 + 500, 4, true, 500, long(9, 500), long(5, 300))
     look("its last session knows it", 1000000 + 300, 3, true, 300, long(9, 500), long(5, 300))
     look("its gold is not known now", 1000000 + 300, 3, true, nil, long(9, 500), long(5, 300))
+    look("a 0 may only mean that the game was not ready", 1000000 + 300, 3, true, 0, long(9, 500), long(5, 300))
+    look("nor does a 0 make a line for a new character", 1000000, 1, false, 0)
     -- The same with real logins, one after the other: never a line for each visit
     local guid, name, purse = UnitGUID, GetUnitName, GetMoney; local me, owned = ME, { [ME] = 123400, [BANK] = 9990000 }
     function UnitGUID() return me end; function GetUnitName() return me end; function GetMoney() return owned[me] end
