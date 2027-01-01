@@ -9,6 +9,7 @@ SessionTip.LEAST = 226 -- its rows need this: the bar is never narrower
 
 local function newName(tip) return Skin.label(tip, 13, "muted") end
 local function newAmount(tip) return Skin.number(tip, 13, "text") end
+local function newWhy(tip) return Skin.words(tip, 12, "muted", 0) end
 
 function SessionTip.new(bar)
     local tip = CreateFrame("Frame", nil, bar, "BackdropTemplate")
@@ -52,12 +53,19 @@ function SessionTip.new(bar)
         note:SetPoint("TOPLEFT", EDGE, -y)
         note:SetWidth(wide - 2 * EDGE)
         y = y + math.ceil(note:GetStringHeight()) + EDGE
-        local left, minutes = ns.Lockout.left()
+        local left, minutes, guess, why = ns.Lockout.left()
         if left then
             canvas:rect(EDGE, y - 3, wide - 2 * EDGE, 1, "line")
             y = y + 7
-            local tint = minutes and "down"
-            row(minutes and L("Next dungeon") or L("Dungeons left this hour"), minutes and L("in ~%1 min", minutes) or left, tint, tint)
+            local amount, tint = minutes and L("in ~%1 min", minutes) or left, minutes and not guess and "down"
+            row(minutes and L("Next dungeon") or guess and L("Dungeons left") or L("Dungeons left this hour"), why and "" or amount, nil, tint)
+            if why then -- told below: nobody can point at it here
+                canvas:unsure(amount, wide - EDGE, y - LINE + 7, 13, tint or "few", "RIGHT")
+                local words = canvas:take("why", newWhy, EDGE, y)
+                words:SetWidth(wide - 2 * EDGE)
+                words:SetText((why:gsub("\n", " ")))
+                y = y + math.ceil(words:GetStringHeight())
+            end
             y = y + 6
         end
         local farms, worth, _, latest = Sessions.farming()

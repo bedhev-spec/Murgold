@@ -102,6 +102,7 @@ local function look(where, frame)
     end
     C.each(function(w)
         if w.kind == "Texture" and w.layer == "ARTWORK" and w.sub == 6 then return add(w, C.box(w), "an icon") end -- of an item, by its edge
+        if w.kind == "Texture" and w.coord and w.coord[3] == .5 and tostring(w.file):find("Glyphs") then return add(w, C.box(w), "a warning") end
         if w.kind == "Frame" and w.w == 18 and w.h == 18 and w.parent.kind == "Button" then return add(w, C.box(w), "a checkbox") end
         if w.kind == "Button" and w.show then areas[#areas + 1] = w end -- of a canvas
         if w.kind ~= "FontString" or w.text == "" or w.parent.alpha == .01 then return end
@@ -168,8 +169,8 @@ local function small(where, copper)
     for _, off in ipairs({ false, true }) do
         MurgoldDB.miniArmor, MurgoldDB.miniBags = not off or nil, not off or nil; ns.MiniBar.refresh()
         assert(bar.armor:IsShown() ~= off)
-        for _, count in ipairs({ 0, 1, 5 }) do -- the dungeons left this hour
-            T.entered(count, 60); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown() and (C.find(count == 5 and L("in ~%1 min", 60) or L("Dungeons left this hour"), 1, bar.tip) ~= nil) == (count > 0)); look(where .. " told " .. count .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
+        for _, count in ipairs({ 0, 1, 5, -1, -5 }) do -- the dungeons left this hour; below 0: as a guess
+            T.entered(math.abs(count), 60, count < 0 or nil); bar.scripts.OnEnter(bar); assert(bar.tip:IsShown() and (C.find(math.abs(count) == 5 and L("in ~%1 min", 60) or L(count < 0 and "Dungeons left" or "Dungeons left this hour"), 1, bar.tip) ~= nil) == (count ~= 0)); look(where .. " told " .. count .. (off and ", narrow" or "")); bar.scripts.OnLeave(bar)
         end
         T.entered(0)
     end
@@ -178,8 +179,8 @@ end
 
 -- The dungeons left this hour, beside the title of their page: free of the search field.
 local function limits(where)
-    for _, count in ipairs({ 1, 4, 5 }) do
-        T.entered(count, 60); ns.Window.draw(); look(where .. ", entered " .. count)
+    for _, count in ipairs({ 1, 4, 5, -1, -4, -5 }) do -- below 0: as a guess
+        T.entered(math.abs(count), 60, count < 0 or nil); ns.Window.draw(); look(where .. ", entered " .. count); hover(where, MurgoldWindow); count = math.abs(count)
         local words = select(3, C.find(count == 5 and L("next in ~%1 min", 60) or L(count == 4 and "1 left this hour" or "%1 left this hour", 5 - count), 1, MurgoldWindow)); assert(words, where)
         local field; C.each(function(w) if w.kind == "EditBox" then field = w end end, MurgoldWindow)
         local over = C.box(words)[1] + C.box(words)[3] + 8 - C.box(field)[1]; if over > 0 then told(where, "under the search", over, words.text) end
@@ -355,9 +356,9 @@ local function tour(language, theme)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
     for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
     C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop"); C.wait(1); see("short result"); MurgoldResult:Hide()
-    for _, count in ipairs({ 3, 5 }) do -- a farm in a dungeon, with few or none left this hour
-        C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); run.kind = "dungeon"; C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.entered(count, 60); C.press("Stop"); C.wait(1)
-        assert(C.find(count == 5 and L("Next dungeon in ~%1 min", 60) or L("Dungeons left this hour"), 1, MurgoldResult)); see("result, entered " .. count); MurgoldResult:Hide()
+    for _, count in ipairs({ 3, 5, -3, -5 }) do -- a farm in a dungeon, with few or none left this hour; below 0: as a guess
+        C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); run.kind = "dungeon"; C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.entered(math.abs(count), 60, count < 0 or nil); C.press("Stop"); C.wait(1)
+        assert(C.find(math.abs(count) == 5 and L("Next dungeon in ~%1 min", 60) or L("Dungeons left this hour"), 1, MurgoldResult)); see("result, entered " .. count); MurgoldResult:Hide()
     end
     T.entered(0)
     world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); C.wait(1); press("No thanks"); world.kind = "none"

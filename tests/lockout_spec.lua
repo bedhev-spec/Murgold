@@ -10,6 +10,10 @@ function GetNumLootItems() return world.corpse and 1 or 0 end
 function GetLootSourceInfo(slot) assert(slot == 1 and world.corpse, "no such slot"); return world.corpse, 1 end
 function IsFishingLoot() return false end
 local function left(count, minutes, why) local a, b = ns.Lockout.left(); same(a, count, why); same(b, minutes, why) end
+local function guess(is, why) -- with its reason: another one for a time that is sure of its number, none for a number alone
+    local _, minutes, guessed, reason = ns.Lockout.left(); same(guessed, is or nil, why)
+    same(reason and reason:match("^WoW ne donne pas ce (%a+)"), is and "nombre" or minutes and "temps" or nil, why)
+end
 local function screen(login, reload) C.fire("PLAYER_ENTERING_WORLD", login or false, reload or false) end
 local function into(id) world.kind, world.name, world.id = "party", "Zul'Farrak", id or 209; screen() end
 local function out() world.kind, world.dead = "none", nil; screen() end
@@ -26,6 +30,9 @@ local function lines() local n = 0; for _, text in ipairs(chat) do if text:find(
 
 -- Nothing to tell before the first dungeon. It counts at the entrance, without a farm and in a group too
 fresh(); left(nil); into(); left(4); same(ns.Recorder.current(), nil); fresh(); world.group = 5; into(); left(4); world.group = nil
+-- Farms have no say: five times in and out with a reset and no farm are five; a farm that is stopped and another one started in the same copy are one
+fresh(); for _ = 1, 5 do into(); out(); reset() end; left(0, 60); same(ns.Recorder.current(), nil)
+fresh(); into(); C.wait(5); SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); C.wait(5); SlashCmdList.MURGOLD("rec"); same(ns.Recorder.current(), nil); C.wait(5); SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); left(4); C.wait(5); SlashCmdList.MURGOLD("rec")
 -- The same copy: the next floor, a /reload, a death and the way back, out and in again without a reset
 screen(); left(4); T.load(false); ns = T.ns(); left(4); world.dead = true; world.kind = "none"; screen(); C.wait(5); into(); world.dead = nil; left(4); out(); C.wait(MIN); into(); left(4, nil, "no reset")
 -- After a reset it is a new one; also when the game says that players are still inside. Players who are offline: no reset
@@ -51,12 +58,25 @@ out(); reset(); into(); left(0, 48); C.wait(48 * MIN + 3); left(1)
 fresh(); into(209); C.wait(MIN); into(70); C.wait(MIN); out(); C.wait(10 * MIN); into(209); for _, id in ipairs({ 90, 43, 47 }) do C.wait(MIN); into(id) end; out(); left(0, 47)
 
 -- Refused: one line in the chat, not one for each step in the entrance. The line of the game may come in red on the screen or in the chat
-fresh(); for _ = 1, 5 do visit(6) end; local before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); local count, text = lines(); same(count, before + 1); same(text, "Murgold : prochain donjon dans ~36 min.")
+fresh(); for _ = 1, 5 do visit(6) end; local before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); local count, text = lines(); same(count, before + 1); same(text, "Murgold : prochain donjon dans ~36 min."); guess(false, "all five were seen")
 C.fire("UI_ERROR_MESSAGE", 1, TRANSFER_ABORT_TOO_MANY_INSTANCES); same(lines(), before + 1); C.wait(10); C.fire("UI_ERROR_MESSAGE", 1, TRANSFER_ABORT_TOO_MANY_INSTANCES); same(lines(), before + 2)
 -- Refused although some should be left, because of dungeons entered without the addon: none is left, until the oldest known one is over
-fresh(); visit(6); C.wait(20 * MIN); visit(6); left(3); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 34); same(lines(), before + 1); reset(); C.wait(34 * MIN + 3); left(4, nil, "a reset after it changes nothing")
--- Nothing known at all: no line, as nobody knows when
-fresh(); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(nil); same(lines(), before)
+fresh(); visit(6); C.wait(20 * MIN); visit(6); left(3); before = lines(); guess(false); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 34); guess(true); count, text = lines(); same(count, before + 1); same(text, "Murgold : prochain donjon dans ~34 min au plus."); reset(); C.wait(34 * MIN + 3); left(4, nil, "a reset after it changes nothing"); guess(false)
+-- Nothing known at all: an hour at most. Once one is possible, there is again none, until the hour is over
+fresh(); before = lines(); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 60); guess(true); count, text = lines(); same(count, before + 1); same(text, "Murgold : prochain donjon dans ~60 min au plus.")
+C.wait(20 * MIN); into(); left(0, 40); guess(true); C.wait(40 * MIN + 3); left(4); guess(false)
+
+-- A new character: nobody knows what it entered in the hour before. 5 less what was seen, as a guess, also with none; after an hour it is known. A /reload and a login do not begin again
+local function new() world.new = true; fresh(); world.new = nil end
+new(); left(5); guess(true); into(); left(4); guess(true); C.wait(30 * MIN); T.load(false); ns = T.ns(); guess(true, "/reload"); T.load(true); ns = T.ns(); guess(true, "login"); C.wait(29 * MIN); guess(true); C.wait(MIN + 3); left(4); guess(false, "an hour later")
+new(); C.wait(60 * MIN); left(nil); new(); T.load(true); ns = T.ns(); C.wait(60 * MIN); left(nil, nil, "the login did not begin it again")
+-- With five seen it is known at once. A refusal before that: none is left, still a guess
+new(); for _ = 1, 4 do visit(1) end; left(1); guess(true); visit(1); left(0, 56); guess(false)
+new(); visit(1); say(TRANSFER_ABORT_TOO_MANY_INSTANCES); left(0, 60); guess(true); C.wait(60 * MIN); left(nil); guess(false)
+-- While the game hides the character nothing is told, and its hour begins when it is there
+world.new = true; world.kind, world.me, MurgoldDB = "none", nil, nil; T.load(true); ns = T.ns(); left(nil); C.wait(30 * MIN); world.me, world.new = "Player-1", nil; C.wait(3); left(5); C.wait(59 * MIN); guess(true); C.wait(MIN); left(nil)
+-- The clock went back: never longer than an hour
+new(); MurgoldDB.entered["Player-1"].since = time() + 1e6; guess(true); C.wait(60 * MIN); left(nil)
 
 -- A logout resets what was left behind, a /reload does not. A login inside is the same copy
 fresh(); into(); out(); T.load(false); ns = T.ns(); into(); left(4, nil, "/reload"); out(); T.load(true); ns = T.ns(); left(4); into(); left(3, nil, "login"); T.load(true); ns = T.ns(); left(3); screen(); left(3, nil, "login inside")
@@ -104,7 +124,8 @@ C.hidden[INSTANCE_RESET_SUCCESS] = true; say(INSTANCE_RESET_SUCCESS); out(); int
 local sentence = TRANSFER_ABORT_TOO_MANY_INSTANCES; TRANSFER_ABORT_TOO_MANY_INSTANCES, INSTANCE_RESET_FAILED = nil, nil; say(sentence); left(4); INSTANCE_RESET_FAILED = "Impossible %s."; TRANSFER_ABORT_TOO_MANY_INSTANCES = sentence
 
 -- A damaged save, a clock that went back
-for _, entered in ipairs({ 5, { ["Player-1"] = "x" }, { ["Player-1"] = 5 }, { ["Player-1"] = { 5, {}, { at = "x" }, { at = 0 / 0 } } } }) do fresh({ v = 1, entered = entered }); left(nil); into(); left(4) end
+for _, entered in ipairs({ 5, { ["Player-1"] = { 5, {}, { at = "x" }, { at = 0 / 0 }, since = "x" } } }) do fresh({ v = 1, entered = entered }); left(nil); into(); left(4); guess(false) end
+for _, entered in ipairs({ { ["Player-1"] = "x" }, { ["Player-1"] = 5 } }) do fresh({ v = 1, entered = entered }); left(5); into(); left(4); guess(true, "as a new character") end
 fresh({ v = 1, entered = { ["Player-1"] = { { instance = 70, at = C.clock + 1e6, over = true } } } }); left(4); C.wait(61 * MIN); left(nil, nil, "never longer than an hour")
 same(C.reported[1], nil)
 

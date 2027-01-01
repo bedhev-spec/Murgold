@@ -174,4 +174,17 @@ for _, theme in ipairs({ "modern", "forever" }) do
     C.wait(5); assert(has("prochain dans ~12 min")); C.wait(60); assert(has("prochain dans ~11 min"), "a minute later, without a click")
     for _, name in ipairs({ "Tous les farms", "Monde ouvert", "Ennemis", "Sessions" }) do C.press(name); assert(not has("prochain dans .*", MurgoldWindow), name) end
 end
+-- A guess: the sign of a warning before the words, in light orange, and why in a tooltip. From the start, without a dungeon
+for _, theme in ipairs({ "modern", "forever" }) do
+    open(runs(), theme); again(MurgoldDB); ns.open(); C.press("Donjons"); C.wait(1); C.press("Par lieu"); C.wait(1)
+    for _, one in ipairs({ { 0, "5 restants cette heure" }, { 1, "4 restants cette heure" }, { 5, "prochain dans ~12 min" } }) do
+        T.entered(one[1], nil, true); ns.Window.draw(); local x, y, w = C.find(one[2], 1, MurgoldWindow); assert(x, one[2]); same(table.concat(w.tint, " ", 1, 3), table.concat(ns.Skin.color.few, " ", 1, 3))
+        local sign; C.each(function(g) if g.kind == "Texture" and g:IsVisible() and g.coord and g.coord[3] == .5 and tostring(g.file):find("Glyphs") then sign = g end end, MurgoldWindow); local s, d, b = C.box(sign), C.box(select(3, C.find("·", 1, MurgoldWindow))), C.box(w)
+        assert(d[1] + d[3] < s[1] and s[1] + s[3] < b[1] and math.abs(s[2] + s[4] / 2 - y) < .01, "dot, sign, words")
+        for _, at in ipairs({ x, s[1] + 5 }) do C.move(at, y); assert(T.tooltip() and T.tooltip():find("^WoW ne donne pas ce nombre"), "why") end; C.move(1, 1)
+    end
+    T.entered(1); ns.Window.draw(); local x, y = C.find("4 restants cette heure", 1, MurgoldWindow); C.move(x, y); same(T.tooltip(), nil, "known: nothing to explain"); C.move(1, 1)
+    T.entered(5); ns.Window.draw(); local a, b = C.find("prochain dans ~12 min", 1, MurgoldWindow); C.move(a, b); assert(T.tooltip():find("^WoW ne donne pas ce temps"), "a time is never sure"); C.move(1, 1)
+end
+
 print("ok")

@@ -1,4 +1,4 @@
-"""Draw the small white icons of the window into Murgold/Media/Glyphs.tga: 4 x 4 cells of 64 px, coloured in the game."""
+"""Draw the small white icons of the window into Murgold/Media/Glyphs.tga: 4 x 8 cells of 64 px, coloured in the game."""
 
 import math
 from pathlib import Path
@@ -51,6 +51,7 @@ ICONS = [
     (10, 1.6, [[(1.5, 1.5), (8.5, 8.5)], [(8.5, 1.5), (1.5, 8.5)]]),  # close
     (64, None, [*(coin(6, y, 38) for y in (8, 20, 32, 44)), coin(42, 32, 58), coin(42, 44, 58)]),  # gold: two piles of coins
     (16, 1.6, [[(1.8, 4), (14, 4)], [(11.4, 1.5), (14, 4), (11.4, 6.5)], [(14.2, 12), (2, 12)], [(4.6, 9.5), (2, 12), (4.6, 14.5)]]),  # swap: two arrows, one each way
+    (18, None, [[(9, 1), (17.5, 16.5), (.5, 16.5), (9, 1), (7.6, 6), (8, 11.2), (10, 11.2), (10.4, 6), (7.6, 6), (9, 1), *arc(9, 13.7, 1.3, 0, 360), (9, 1)]]),  # warn: a triangle, its mark is cut out
 ]
 
 
@@ -69,7 +70,7 @@ def draw(size, pen, lines):
     return image.resize((CELL, CELL), Image.LANCZOS)
 
 
-sheet = Image.new('RGBA', (CELL * 4, CELL * 4), (255, 255, 255, 0))
+sheet = Image.new('RGBA', (CELL * 4, CELL * 8), (255, 255, 255, 0))
 for index, icon in enumerate(ICONS):
     cell = Image.new('RGBA', (CELL, CELL), (255, 255, 255, 0))
     cell.putalpha(draw(*icon))

@@ -9,7 +9,7 @@ local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
 local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel, run, version
-local left, minutes -- at the last drawing, see limit
+local left, minutes, guess, why -- at the last drawing, see limit
 
 function Result.hide()
     Recorder.done = nil
@@ -34,18 +34,24 @@ local function verdict(rate, gold)
     return L("%1% worse than usual here", -change), "down"
 end
 
--- How many dungeons the game still gives this hour, and the minutes until the next when there is none. Nothing while there are enough, nor after a farm in the open world.
+-- As Lockout.left. Nothing while there are enough, nor after a farm in the open world.
 local function limit()
     if run.kind ~= "dungeon" then return end
-    local count, wait = ns.Lockout.left()
-    if count and count < 3 then return count, wait end
+    local count, wait, doubt, reason = ns.Lockout.left()
+    if count and count < 3 then return count, wait, doubt, reason end
 end
 
 -- An answer over the whole width. quiet: it is none.
 local function band(c, y, text, tint, quiet)
     c:rect(0, y, WIDE, 28, quiet and "well" or tint, -3, quiet and .8 or .13)
     c:rect(0, y, 3, 28, tint, -2)
-    c:text(text, 13, y + 14, 14, quiet and "body" or tint, "LEFT", WIDE - 20)
+    if text then c:text(text, 13, y + 14, 14, quiet and "body" or tint, "LEFT", WIDE - 20) end
+end
+
+-- Why it is not sure, over this line. The panel can still be dragged there.
+local function explain(c, y, height)
+    local area = c:area(0, y, WIDE, height, nil, why)
+    if not area.held then area.held = true; ns.Slot.handle(area) end
 end
 
 -- An amount in its frame.
@@ -56,7 +62,7 @@ local function figure(c, x, y, width, name, copper, rim, alpha)
 end
 
 local function draw(c)
-    version, left, minutes = Run.version, limit()
+    version, left, minutes, guess, why = Run.version, limit()
     local sum, _, gold, rate = Farms.numbers(run)
     local kind = gold and Sources.kind() or "vendor" -- of the amounts
     local text, tint = verdict(rate, gold)
@@ -80,10 +86,17 @@ local function draw(c)
     if ok and next(mine.items) then line(L("Gathering and chests"), money(mine[kind])) end
     if run.repair > 0 then line(L("Repairs, not deducted"), money(run.repair)) end
     if minutes then
-        band(c, y + 10, L("Next dungeon in ~%1 min", minutes), "down")
+        local tone = guess and "few" or "down"
+        band(c, y + 10, nil, tone)
+        c:unsure(L("Next dungeon in ~%1 min", minutes), 13, y + 24, 14, tone)
+        explain(c, y + 10, 28)
         y = y + 38
     elseif left then
-        line(L("Dungeons left this hour"), left)
+        line(L("Dungeons left this hour"), guess and "" or left)
+        if guess then
+            c:unsure(left, WIDE, y - 13, 14, "few", "RIGHT")
+            explain(c, y - 26, 26)
+        end
     end
     local high = EDGE + y + 16 + 32 + LOW
     panel:SetHeight(high)
@@ -125,6 +138,6 @@ C_Timer.NewTicker(.1, ns.guard(function() -- often, so that nothing is missing f
     if Recorder.current() or there or open and shown then return Result.hide() end
     if open then return end -- waits until the window is closed
     if Recorder.done then return show() end
-    local count, wait = limit()
-    if version ~= Run.version or left ~= count or minutes ~= wait then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
+    local count, wait, doubt = limit()
+    if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
 end))
