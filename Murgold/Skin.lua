@@ -163,6 +163,19 @@ function Skin.halt(parent)
     return halt
 end
 
+-- The light of a farm in progress: the mark and its halt at one place, given as for SetPoint. light.show(on, paused) shows the right one, or none.
+function Skin.light(parent, ...)
+    local light = { mark = Skin.mark(parent), halt = Skin.halt(parent) }
+    light.mark:SetPoint(...)
+    light.halt:SetPoint(...)
+    function light.show(on, paused)
+        light.mark:SetShown(on and not paused)
+        light.halt:SetShown(on and paused)
+        light.mark.play()
+    end
+    return light
+end
+
 -- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.
 function Skin.arrive(frame)
     if not frame.arrival then

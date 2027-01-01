@@ -50,12 +50,7 @@ local function build()
 
     Skin.try(function()
         local dot = Slot.button(bar, acts(function() if ready() then Recorder.flip() end end))
-        Skin.try(function() -- without its art the button still pauses and resumes
-            local mark, halt = Skin.mark(dot), Skin.halt(dot)
-            mark:SetPoint("CENTER")
-            halt:SetPoint("CENTER")
-            bar.mark, bar.halt = mark, halt
-        end)
+        Skin.try(function() bar.light = Skin.light(dot, "CENTER") end) -- without its art the button still pauses and resumes
         dot.about = Controls.tip(dot, function(tip)
             local run = Recorder.current()
             tip:SetText(run and run.paused and L("Resume the farm") or L("Pause the farm"))
@@ -182,18 +177,14 @@ function Bar.refresh()
         Skin.try(Skin.arrive, bar)
     end
     local paused = run.paused ~= nil
+    if bar.light then bar.light.show(true, paused) end
     if bar.paused ~= paused then -- all of it at once, before the amounts, that may fail
         bar.paused = paused
-        if bar.mark then
-            bar.mark:SetShown(not paused)
-            bar.halt:SetShown(paused)
-        end
         bar.rate:SetShown(not paused)
         bar.halted:SetShown(paused)
         bar.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
         if bar.dot then Controls.retell(bar.dot) end
     end
-    if bar.mark then bar.mark.play() end
     bar.place:SetText(Text.place(run.place))
     bar.time:SetText(Text.clock(seconds))
     if run.noAH and Sources.kind() == "ah" then Recorder.reprice() end -- an addon that is ready late: before any amount
