@@ -100,6 +100,8 @@ C.wait(5); paints = 0; for _ = 1, 20 do C.wait(.5) end; same(paints, 2)
 -- A click on the name: this farm alone, at once, and back
 local name = T.at("Session"); C.click(name[1] + 3, name[2] + 3); assert(has(TITLE) and not has(ALL) and not has("Farm 1")); assert(over(1):find("Vendeur = 6g 00s", 1, true), tooltip()); C.move(1, 1)
 name = T.at("Durotar"); C.click(name[1] + 3, name[2] + 3); assert(has(ALL) and has("Farm 1") and not has(TITLE))
+-- Closed in a pause, and open again in the next one, less than five seconds of farm later
+ns.Recorder.flip(); C.wait(1); toggle(); ns.Recorder.flip(); C.wait(3); ns.Recorder.flip(); C.wait(1); toggle(); same(panel().at, select(2, ns.Recorder.current())); ns.Recorder.flip(); C.wait(5)
 -- In a pause: gold that still arrives is drawn at once, and only once
 ns.Recorder.flip(); C.wait(1); paints = 0; coin(20000); C.wait(.5); same(paints, 1); assert(over(1):find("HV = 8g 00s", 1, true), tooltip()); C.move(1, 1); C.wait(5); same(paints, 1)
 -- Nor does a session that is known late, after a /reload, wait for the end of the pause

@@ -34,7 +34,7 @@ local function fit()
     bar.place:SetWidth(bar.swap and room or room + SIGN)
     if not bar.swap then return end
     local wide = math.min(math.ceil(bar.place:GetStringWidth()), room)
-    bar.reach = math.min(math.max(wide, bar.reach or 0), room)
+    bar.reach = math.max(wide, bar.reach or 0) -- also over the longer time of the session
     bar.sign:SetPoint("LEFT", wide + 7, 0)
     bar.swap:SetWidth(bar.reach + SIGN)
 end
@@ -207,7 +207,10 @@ function Bar.refresh()
         Skin.try(BarGraph.draw, graph, run, seconds, whole) -- an error there keeps neither the question nor the numbers away
         tall = BarGraph.HEIGHT + 4
     end
-    if graph then graph:SetShown(open or false) end
+    if graph then
+        graph:SetShown(open or false)
+        if not open then graph.run = nil end -- opened again it is drawn, also in a pause
+    end
     local asked = ns.Ending.asked(run)
     if asked then
         offer.asked = run.offer

@@ -42,6 +42,12 @@ swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnDragStart(swap); sw
 swap.scripts.OnMouseDown(swap, "LeftButton"); swap.scripts.OnMouseUp(swap, "LeftButton", false); farm2("let go beside it"); press("Tanaris"); both("the next click"); press("Session"); farm2("and back")
 -- A long name is cut before the sign, and the sign before the time
 local run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh(); name, mark = C.box(bar.place), C.box(sign); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "the time"); assert(name[3] > 60); local x, y = mark[1] + 12, mark[2] + 8; C.click(x, y); assert(has("Session")); C.click(x, y); assert(not has("Session"), "a second click in the same place, where Session does not reach"); MurgoldDB.barSession = true; ns.Bar.refresh(); C.layout(); same(C.box(sign)[1], name[1] + math.ceil(bar.place:GetStringWidth()) + 7, "right after Session"); MurgoldDB.barSession, run.place = nil, "Tanaris"; ns.Bar.refresh()
+-- Nor does it miss when the time and the gold of the session are longer, and leave the name less room
+do
+    local long = T.farm(8, "Tanaris", "world", 0, 90000, { ev = { 1, 1, 0, 999999999 } }); long.stop = time(); MurgoldDB.runs[#MurgoldDB.runs + 1] = long; ns.Run.changed(long); run.place = "Les Maleterres de l'Ouest et de l'Est"; ns.Bar.refresh()
+    local was = C.box(sign); C.click(was[1] + 12, was[2] + 8); assert(has("Session")); assert(C.box(bar.time)[1] < was[1] + 12, "the sign was where the time is now"); C.click(was[1] + 12, was[2] + 8); assert(not has("Session"), "the second click misses")
+    table.remove(MurgoldDB.runs); ns.Run.changed(long); run.place = "Tanaris"; ns.Bar.refresh()
+end
 -- In a pause too: the farm is still paused
 ns.Recorder.flip(); ns.Bar.refresh(); press("Tanaris"); assert(has("Session") and has("20:00") and has("En pause") and ns.Recorder.current().paused); press("Session"); assert(has("Tanaris") and has("En pause")); press("Tanaris"); C.wait(1); ns.Recorder.flip(); ns.Bar.refresh(); C.move(1, 1); both("after the pause")
 -- The seconds of the farm in progress are those that are given: what it holds is a little older
