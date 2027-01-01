@@ -38,6 +38,7 @@ Links.lua
 # Lists for the screen, and what is shown
 Sessions.lua
 History.lua
+People.lua
 Farms.lua
 Sales.lua
 Gathered.lua
@@ -58,9 +59,11 @@ Canvas.lua
 # Shared drawing
 Plot.lua
 Graph.lua
+PeopleGraph.lua
 Blocks.lua
 MapArt.lua
 PlaceArt.lua
+Periods.lua
 # On the screen, without the window
 Prompt.lua
 Slot.lua

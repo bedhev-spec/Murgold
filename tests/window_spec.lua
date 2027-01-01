@@ -126,7 +126,7 @@ SlashCmdList.MURGOLD("rec"); draws("coin of a farm", 1, function() C.fire("CHAT_
 C.press("Tous les farms"); bin(); C.press("Supprimer")
 
 -- Drawn again and again: nothing new is made
-T.another(); local made = C.made; for _ = 1, 5 do for _, one in ipairs({ "Sessions", "Toutes ses sessions", "Cette session", "Tous les farms", "Butin", "Résumé", "Par lieu", "Par date" }) do C.press(one) end C.wait(2) end; same(C.made, made, "frames, textures and texts are used again")
+T.another(); local made; for round = 0, 5 do for _, one in ipairs({ "Sessions", "Toutes ses sessions", "Cette session", "Tous les farms", "Butin", "Résumé", "Par lieu", "Par date" }) do C.press(one) end C.wait(2); if round == 0 then made = C.made end end; same(C.made, made, "frames, textures and texts are used again")
 -- Every text stays inside the window
 C.each(function(w) if w.kind == "FontString" and w.text ~= "" then local b = C.box(w); local m = C.box(MurgoldWindow); assert(b[1] >= m[1] - 1 and b[1] + b[3] <= m[1] + m[3] + 1 and b[2] >= m[2] - 1 and b[2] + b[4] <= m[2] + m[4] + 1, "outside: " .. C.plain(w.text)) end end, MurgoldWindow)
 

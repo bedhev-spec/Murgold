@@ -140,10 +140,10 @@ end
 for name in pairs(on) do events:RegisterEvent(name) end
 events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
 
--- Reasons as rows { name, copper, quiet = it has no reason }, the largest first, that one last. index: 1 earned, 2 spent.
+-- Reasons as rows { name, copper, key = the one in the list, reason = the same or "other", quiet = it has no reason }, the largest first, that one last. index: 1 earned, 2 spent.
 function Purse.rows(list, index)
     local rows = {}
-    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper, reason = NAMES[reason] and reason or "other", quiet = reason == "gap" } end
+    for reason, copper in pairs(list) do rows[#rows + 1] = { name = (NAMES[reason] or NAMES.other)[index], copper = copper, key = reason, reason = NAMES[reason] and reason or "other", quiet = reason == "gap" } end
     table.sort(rows, function(a, b)
         if a.quiet ~= b.quiet then return b.quiet end
         return a.copper > b.copper or a.copper == b.copper and a.name < b.name

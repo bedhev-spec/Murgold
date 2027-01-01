@@ -52,15 +52,14 @@ function Blocks.repairs(c, y, run, left)
     Blocks.sentence(c, 0, y, L("Repairs %1, leaves %2"), money(run.repair), left < 0 and signed(left) or money(left))
 end
 
--- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height. right: x is where they end.
+-- A few choices side by side in one frame, the chosen one filled to its edges. list: { name, chosen, click }. middle: of their height.
 -- large: as high as a button. Returns how wide it is.
-function Blocks.choices(c, x, middle, list, right, large)
+function Blocks.choices(c, x, middle, list, large)
     local size, high, widths, all = large and 14 or 13, large and 28 or 23, {}, 1
     for index, one in ipairs(list) do
         widths[index] = math.ceil(Plot.width(one[1], size, "picked")) + (large and 28 or 24)
         all = all + widths[index] + 1
     end
-    if right then x = x - all end
     local y = middle - math.ceil(high / 2)
     c:rect(x, y, all, high, "well", -1)
     c:outline(x, y, all, high, "frame", 1)
@@ -95,12 +94,13 @@ function Blocks.graph(c, y, shown)
     return y + Blocks.TITLE + shown.draw(c, 0, y + Blocks.TITLE, false)
 end
 
--- Drawn from the right: { colour, text, square }.
-function Blocks.key(parts)
+-- Drawn from the right: { colour, text, square }. most: a longer text is cut there.
+function Blocks.key(parts, most)
     return function(c, right, y)
         for i = #parts, 1, -1 do
-            local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT")
-            local x = right - math.ceil(label:GetStringWidth())
+            local cut = most and Plot.width(parts[i][2], 12, "muted") > most and most
+            local label = c:text(parts[i][2], right, y, 12, "muted", "RIGHT", cut or nil)
+            local x = right - (cut or math.ceil(label:GetStringWidth()))
             if parts[i][3] then
                 c:rect(x - 14, y - 4, 9, 9, parts[i][1], 1, parts[i][4])
                 x = x - 14

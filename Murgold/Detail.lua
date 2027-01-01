@@ -10,9 +10,10 @@ local WIDTH, COLUMN = ns.Blocks.WIDTH, ns.Blocks.COLUMN
 local INSET = 10 -- of the amounts, in a frame
 local LOW = 588 -- of the part that scrolls
 local TABS, NO_TABS = 38, 16 -- the top of the amounts, that stay, below the one of the tabs; or below the line about what has one page: an enemy, a dungeon, all characters, a session of the one being played
+local PERIOD = 24 -- height of the button of the period, between the title and the tabs
 local FARM_PAGES = { sum = FarmPage.sum, loot = FarmPage.loot, compare = ComparePage.tab }
 
-local pane, view, head, sums, body, bin, gate, dot
+local pane, view, head, sums, body, bin, gate, dot, periods -- periods: the list of them, over the side
 local seen = setmetatable({}, { __mode = "k" }) -- the farms whose tab "Disenchanting" was open since the login
 -- Is an item of this farm better disenchanted? Asked again only after a change: the detail is drawn at each loot.
 local worth = Farms.kept(function(run)
@@ -60,14 +61,7 @@ function Detail.build(parent)
     end
     view = Controls.scroll(pane, WIDTH, 100)
     body = Canvas.new(view.child)
-end
-
--- The periods, the last one ends where the page ends.
-local function periods(c)
-    c:text(L("Period"), 0, at.about, 13, "body")
-    local list = {}
-    for i, one in ipairs(ns.History.SPANS) do list[i] = { one[2], State.span == one[1], function() State.set("span", one[1]) end } end
-    ns.Blocks.choices(c, WIDTH, at.about, list, true)
+    periods = ns.Periods.over(pane)
 end
 
 local shown -- what the pane showed last: another one starts at its top
@@ -76,10 +70,11 @@ function Detail.draw()
     local alone = onEnemies or onPlaces or onSessions and State.all -- one page: no tabs, nothing to delete
     local own = onSessions and State.own()
     local of
-    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = State.ses else of = State.run end
+    if onEnemies then of = State.mob and Enemies.get(State.mob) elseif onPlaces then of = Dungeons.get(State.place) elseif onSessions then of = (State.history or not State.long()) and State.ses or nil else of = State.run end
     pane:SetShown(of ~= nil)
     if not of then return end -- only when the list is empty, and it says so
     local onDays = onSessions and State.long()
+    periods(onDays and State.menu, at.side[3] + WIDTH, at.about + PERIOD / 2 + 4, State.span, function(span) State.span = span end)
     local page = onEnemies and EnemyPage.draw or onPlaces and DungeonPage.draw or onDays and SessionPage.days or onSessions and SessionPage.one or FARM_PAGES[State.tab]
     local compare = page == ComparePage.tab
     local loot = compare or page == FarmPage.loot -- without the amounts, and with a line at the bottom
@@ -108,7 +103,8 @@ function Detail.draw()
             return c:text(DungeonPage.about(of), 0, at.about, 13, "body")
         end
         if onDays then
-            periods(c)
+            c:text(L("Period"), 0, at.about, 13, "body")
+            ns.Periods.button(c, WIDTH, at.about - PERIOD / 2, PERIOD, State.span)
             if alone then return end
         else
             local left, right

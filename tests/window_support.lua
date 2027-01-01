@@ -102,9 +102,9 @@ local function load_(login)
         "LocaleFr", "LocaleDe", "Locale", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices",
         "Offers", "Run", "Path",
         "Wear", "Buffs", "Loot", "Ending", "Used", "Reasons", "Purse", "Report", "Recorder", "Links",
-        "Sessions", "History", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
+        "Sessions", "History", "People", "Farms", "Sales", "Gathered", "Finds", "Compare", "Dungeons", "Best", "Enemies", "Finder", "Sections", "State",
         "Forever", "Modern", "Skin", "Controls", "Canvas",
-        "Plot", "Graph", "Blocks", "MapArt", "PlaceArt",
+        "Plot", "Graph", "PeopleGraph", "Blocks", "MapArt", "PlaceArt", "Periods",
         "Prompt", "Slot", "Armor", "SessionTip", "BarGraph", "Bar", "Result", "Entry", "Shine", "Intro", "PauseDemo", "MiniBar", "Nodes",
         "RouteMap", "WayPage", "FarmPage", "ComparePage", "EnemyPage", "DungeonGraph", "DungeonPage", "SessionPage", "Detail",
         "Search", "List", "Menu", "Large", "GoldPage", "Changelog", "SettingsPage", "Question", "Welcome", "Window",
@@ -145,9 +145,11 @@ local function picked(label)
     return true
 end
 
--- Chooses a period on "My gold": opens the list by its button, which has the name of the open one, then presses the name in it.
+-- Chooses a period on "My gold" or on the sessions over time: opens the list by its button, which has the name of the open one, then presses the name in it.
 local function period(name)
-    local frame = select(3, C.find(ns.L("Best farms"))).parent
+    local gold = ns.State.page == "gold"
+    local frame = select(3, C.find(ns.L(gold and "Best farms" or "Period"))).parent
+    if not gold then frame = frame.parent end -- the list covers the whole side
     for _, one in ipairs(ns.History.PERIODS) do
         local x, y = C.find(one[2], 1, frame)
         if x then C.click(x, y) break end

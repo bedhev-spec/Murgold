@@ -177,6 +177,7 @@ local function begin(language, theme)
     GameTooltip:Hide(); world.kind, world.name, world.id, world.level = "none", "Kalimdor", 1, 60
     MurgoldDB = { v = 1, theme = theme }
     T.load(true); ns = T.ns(); L = ns.L
+    ns.State.span = "year" -- the longest one: it has every session
 end
 -- Every page and small panel, in one language and one look.
 local function tour(language, theme)
@@ -223,7 +224,7 @@ local function tour(language, theme)
     MurgoldDB.prices = nil; C.press("OK"); C.escape()
     SlashCmdList.MURGOLD(""); see("session"); press("Other characters"); see("other characters")
     ns.State.set("ses", MurgoldDB.sessions[11]); assert(C.find(L("Sold at the auction house")) and C.find(L("sold once")) and C.find(ns.P(5, "%1 more item, deposits returned", "%1 more items, deposits returned"))); see("old session"); ns.State.set("ask", true); see("delete a session", MurgoldWindow); press("Cancel")
-    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.SPANS) do C.press(span[2]); see("days " .. span[1]) end
+    see("no tabs"); T.another(); press("All sessions"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("days " .. span[1]) end; ns.State.drop(true); see("days, periods"); ns.State.drop(false); C.wait(1)
     press("My gold"); for _, span in ipairs(ns.History.PERIODS) do T.period(span[2]); see("gold " .. span[1]) end; ns.State.drop(true); see("gold, periods"); ns.State.drop(false); C.wait(1)
     press("Earned and spent"); see("gold, bars"); press("Gold over time")
     do -- a best dungeon with too few farms, alone and in a group
@@ -232,7 +233,15 @@ local function tour(language, theme)
         MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
     end
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end
-    press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters"); press("Back to the session")
+    press("Sessions"); ns.State.set("sesTab", "days"); ns.State.grow("bars"); see("large days"); ns.State.grow(); C.wait(1); press("All characters"); see("all characters")
+    do -- ten of them: the list closed and open, and both graphs with all the names
+        local all, names = MurgoldDB.sessions, { "Thrall Elm", "Varian Wrynn", "Rexxar Mok", "Anduin Oak", "Tyrande Elm", "Baine Hoof", "Cairne Hoof", "Velen Oak", "Magni Stone" }
+        MurgoldDB.sessions = {}; for i, name in ipairs(names) do MurgoldDB.sessions[i] = session(i, "Player-1" .. i, name, 900 - i * 90, 234567 * i, 212334 * (i % 3)) end
+        ns.Window.draw(); assert(C.find(L("%1 others", 6))); see("ten characters"); ns.State.unfold("people"); assert(C.find("Thrall Elm")); see("ten characters, open")
+        C.wait(1); for _, graph in ipairs({ "bars", "gold" }) do ns.State.grow(graph); see("large " .. graph .. ", ten characters"); ns.State.grow(); C.wait(1) end
+        ns.State.unfold(nil); MurgoldDB.sessions = all; ns.Window.draw(); C.wait(1)
+    end
+    press("Back to the session")
     C.press("Sessions");
     press("All farms"); see("all farms");
     do -- a wing with the longest name, over two pages: its band has its totals too
@@ -384,7 +393,9 @@ local function rich(language, theme)
         set(me, { one[2], one[2], {}, {} }); for _, n in ipairs({ 1, 3, 4 }) do set(old[n], { n == 1 and one[1] or one[2], n == 1 and one[1] or one[2], {}, {} }) end; ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
         T.another(); ns.State.set("ses", old[2]); ns.State.set("sesTab", "days"); see("days " .. i)
         for _, graph in ipairs({ "gold", "bars" }) do ns.State.grow(graph); see("large " .. graph .. " " .. i); ns.State.grow(); C.wait(1) end
-        ns.State.set("sesTab", "one"); press("All characters"); see("all characters " .. i); C.wait(1); press("Back to the session"); C.wait(1); assert(not ns.State.all)
+        ns.State.set("sesTab", "one"); MurgoldDB.open["Player-8"] = nil; old[5] = set(session(5, "Player-8", "Baine", 90, 0, 0), { 0, 0, {}, {} }); press("All characters"); assert((C.find(L("%1 without gold", "%d+")))); see("all characters " .. i); old[5] = nil; C.wait(1)
+        for _, graph in ipairs({ "gold", "bars" }) do ns.State.grow(graph); see("large " .. graph .. ", all characters " .. i); ns.State.grow(); C.wait(1) end
+        press("Back to the session"); C.wait(1); assert(not ns.State.all)
     end
     press("All farms"); see("farms"); press("By place"); see("farms, by place"); press("By date")
     for i, run in ipairs(MurgoldDB.runs) do ns.State.farm(run); for _, tab in ipairs({ "sum", "loot" }) do ns.State.set("tab", tab); see(tab .. " " .. i) end end

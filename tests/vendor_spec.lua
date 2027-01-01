@@ -86,7 +86,7 @@ for _, theme in ipairs({ "modern", "forever" }) do
 end
 -- Just after an addon comes: all the farms are without auction prices, and no page says that they are too few or not there
 begin(); do local list = {}; for i = 1, 4 do list[i] = gave(i, "Avant", "dungeon", 9 - i, 4000, 0, true, { guid = ns.Purse.current().guid }) end; set(list) end
-addon(true); ns.open("places"); same(rows(), "Avant 4 — —"); assert(has("Seul") and not has(".*trop peu de farms.*")); ns.open("gold"); assert(has("Aucun farm d'au moins 5 min sur la période%.") and has("Aucun farm d'au moins 15 min sur la période%.") and has("Seuls les farms avec prix HV comptent%.")); addon(false); assert(has("Avant") and has("Aucun farm d'au moins 15 min sur la période%.") and not has("Seuls les farms.*"))
+addon(true); ns.open("places"); same(rows(), "Avant 4 — —"); assert(has("Seul") and not has(".*trop peu de farms.*")); ns.open("gold"); assert(has("Période sans farm d'au moins 5 min%.") and has("Période sans farm d'au moins 15 min%.") and has("Seuls les farms avec prix HV comptent%.")); addon(false); assert(has("Avant") and has("Période sans farm d'au moins 15 min%.") and not has("Seuls les farms.*"))
 -- One of four has them: too few
 MurgoldDB.runs[4].noAH = nil; ns.Run.changed(MurgoldDB.runs[4]); addon(true); ns.open("places"); assert(has("Seul .* trop peu de farms")); MurgoldDB.runs[4].noAH = true; ns.Run.changed(MurgoldDB.runs[4]); addon(false)
 -- An addon that is ready late, without a click: the window follows at its next look, not after ten seconds

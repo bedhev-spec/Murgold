@@ -1,6 +1,7 @@
 -- The detail of the gold: one session, or all the sessions of a character over time, with their graphs.
 local _, ns = ...
 local Blocks, State, Graph, Sessions, Farms, Sales, Purse, Run, Text = ns.Blocks, ns.State, ns.Graph, ns.Sessions, ns.Farms, ns.Sales, ns.Purse, ns.Run, ns.Text
+local People, PeopleGraph = ns.People, ns.PeopleGraph
 local money, signed, L, P = ns.Prices.money, ns.Prices.signed, ns.L, ns.P
 local SessionPage = {}
 ns.SessionPage = SessionPage
@@ -9,11 +10,18 @@ local function whose() return State.all and L("All characters") or Text.who(Stat
 SessionPage.whose = whose
 
 local BARS = { day = L("Per day"), week = L("Per week"), month = L("Per month") }
-local LONG = {}
+local LONG = {} -- large: the characters are named there, as their list is hidden
 function LONG.gold(of)
-    return { id = "gold", title = State.all and L("Gold of your characters") or L("Character's gold"), key = Blocks.key({}), draw = function(c, x, y, big) return Graph.gold(c, x, y, of, big) end }
+    if State.all then return { id = "gold", title = L("Gold of your characters"), key = Blocks.key({}), draw = function(c, x, y, big) return PeopleGraph.gold(c, x, y, of, big) end } end
+    return { id = "gold", title = L("Character's gold"), key = Blocks.key({}), draw = function(c, x, y, big) return Graph.gold(c, x, y, of, big) end }
 end
-function LONG.bars(of)
+function LONG.bars(of, large)
+    if State.all then
+        local parts = {}
+        if large then for _, one in ipairs(People.of(of).shown) do if not one.idle then parts[#parts + 1] = { one.tint, one.name, true } end end end
+        parts[#parts + 1] = { "text", L("Result") }
+        return { id = "bars", title = BARS[of.unit], key = Blocks.key(parts, 130), draw = function(c, x, y, big) return PeopleGraph.bars(c, x, y, of, big) end }
+    end
     return { id = "bars", title = BARS[of.unit], key = Blocks.key({ { "gain", L("Earned"), true }, { "loss", L("Spent"), true }, { "text", L("Result") } }),
         draw = function(c, x, y, big) return Graph.bars(c, x, y, of, big) end }
 end
@@ -21,7 +29,7 @@ end
 -- What is shown large: its title, its key and how to draw it.
 function SessionPage.graph()
     if State.long() then
-        local shown = LONG[State.history.open and State.graph or "bars"](State.history)
+        local shown = LONG[State.history.open and State.graph or "bars"](State.history, true)
         shown.name, shown.about = whose(), L("Since %1", Text.date(State.history.from))
         return shown
     end
@@ -50,6 +58,80 @@ local function reasons(c, y, earned, spent)
         low = math.max(low, at)
     end
     return low
+end
+
+-- The characters, the most gold first: what they made in this time and what they have now. A click opens the page of one, or shows who the others are.
+local LINE, ARROW = 22, 16 -- height of one; room at the right for what a click does
+local function characters(c, y, of)
+    local people, open, lines = People.of(of), State.whole == "people", {}
+    for _, one in ipairs(people.rows) do
+        lines[#lines + 1] = one
+        if one.list and open then for _, other in ipairs(one.list) do lines[#lines + 1] = other end end
+    end
+    y = Blocks.title(c, y, L("Per character")) + 18
+    local idle = people.idle
+    if #idle > 0 then -- left out; who they are is in the tooltip
+        local tip = { L("No gold, and nothing earned\nor spent in this period:") }
+        for i = 1, math.min(#idle, 12) do tip[#tip + 1] = idle[i] end
+        if #idle > 12 then tip[#tip + 1] = P(#idle - 12, "and %1 other", "and %1 others") end
+        local label = c:text(L("%1 without gold", #idle), 0, y - 10, 12, "muted")
+        c:area(0, y - 19, math.ceil(label:GetStringWidth()) + 6, 18, nil, table.concat(tip, "\n"))
+    end
+    -- Each column is as wide as it needs, so a long name has the rest
+    local right = Blocks.WIDTH - ARROW
+    for _, column in ipairs({ { L("Gold now"), function(one) return one.close and money(one.close) or "—", "text" end }, { L("Result"), function(one) return signed(one.net), one.net > 0 and "up" or one.net < 0 and "down" or "text" end } }) do
+        local wide = c:text(column[1], right, y - 10, 12, "muted", "RIGHT"):GetStringWidth()
+        for i, one in ipairs(lines) do
+            local amount, tint = column[2](one)
+            wide = math.max(wide, c:number(amount, right, y + (i - .5) * LINE, 14, tint, "RIGHT"):GetStringWidth())
+        end
+        right = right - math.ceil(wide) - 14
+    end
+    for _, one in ipairs(lines) do
+        local middle = y + LINE / 2
+        if one.tint then c:rect(0, middle - 4, 9, 9, one.tint, 1) end
+        Blocks.named(c, one.name, nil, 17, middle, 13, right - 17, one.tint and "body" or "muted")
+        if one.list then c:glyph("down", Blocks.WIDTH - 9, middle - 4, 9, "title", open) else c:text("›", Blocks.WIDTH, middle, 14, "title", "RIGHT") end
+        c:area(0, y, Blocks.WIDTH, LINE, one.list and function() State.unfold(not open and "people" or nil) end or function() State.person(one.ses) end)
+        y = y + LINE
+    end
+    return y
+end
+
+-- Earned and spent by reason, each as a bar in the colours of the characters. The bars have one scale, so a longer one is always more gold.
+local BAR = 140 -- where they begin
+local function shares(c, y, of)
+    y = Blocks.title(c, y, L("Where the gold comes from"))
+    local shown, sides, top, wide = People.of(of).shown, { { L("Earned"), "earned" }, { L("Spent"), "spent" } }, 1, 0
+    for index, side in ipairs(sides) do
+        side.rows, side.y = Purse.rows(of[side[2]], index), y
+        c:text(side[1], 0, y + 10, 13, "caption")
+        c:number(money(Purse.sum(of[side[2]])), Blocks.WIDTH, y + 10, 14, "total", "RIGHT")
+        c:rect(0, y + 20, Blocks.WIDTH, 1, "line", 0)
+        if #side.rows == 0 then c:text(L("Nothing"), 0, y + 33, 13, "muted") end
+        for i, one in ipairs(side.rows) do
+            top = math.max(top, one.copper)
+            wide = math.max(wide, c:number(money(one.copper), Blocks.WIDTH, y + 15 + i * 18, 14, "part", "RIGHT"):GetStringWidth())
+        end
+        y = y + 32 + 18 * math.max(1, #side.rows)
+    end
+    local room = Blocks.WIDTH - BAR - math.ceil(wide) - 10
+    for _, side in ipairs(sides) do
+        for i, one in ipairs(side.rows) do
+            local middle, at, tip = side.y + 15 + i * 18, BAR, { one.name }
+            Blocks.named(c, one.name, nil, 0, middle, 13, BAR - 8)
+            for _, who in ipairs(shown) do
+                local copper = who[side[2]][one.key] or 0
+                if copper > 0 then
+                    local long = room * copper / top
+                    c:rect(at, middle - 4, long > 3 and long - 1 or long, 9, who.tint, 1)
+                    at, tip[#tip + 1] = at + long, PeopleGraph.square(who.tint) .. who.name .. "  " .. money(copper)
+                end
+            end
+            c:area(0, middle - 9, Blocks.WIDTH, 18, nil, table.concat(tip, "\n"))
+        end
+    end
+    return y - 8
 end
 
 -- What was sold at the auction house, the most gold first, no more than most items. total: the auction gold of the page; what these items do not explain of it is on the last line.
@@ -157,15 +239,12 @@ end
 function SessionPage.days(c)
     local of, y = State.history, 20
     c:text(ns.P(of.count, "%1 session · %2 played", "%1 sessions · %2 played", Text.duration(of.seconds)), 0, 9, 13, "muted")
-    if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
-    if State.all and #of.owners > 0 then
-        y = Blocks.title(c, y, L("Per character"))
-        for _, one in ipairs(of.owners) do
-            Blocks.row(c, y + 9, one.name, money(one.copper))
-            y = y + 20
-        end
-        y = y - 2
+    if State.all then
+        y = Blocks.graph(c, shares(c, characters(c, y, of), of), LONG.bars(of))
+        if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
+    else
+        if of.open then y = Blocks.graph(c, y, LONG.gold(of)) end
+        y = reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
     end
-    y = reasons(c, Blocks.graph(c, y, LONG.bars(of)), of.earned, of.spent)
     return sold(c, y, of.earned.auction or 0, 8, Sales.list(of.sessions, of.from))
 end

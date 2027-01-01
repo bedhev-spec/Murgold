@@ -38,6 +38,9 @@ fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); ns.open("all"); assert(has("Sto
 -- The angle of the minimap button is no number
 MurgoldDB = nil; MurgoldDB = { minimap = {} }; C.reported = {}; T.load(true); ns = T.ns(); C.wait(5); same(#C.reported, 0, "the minimap button")
 
+-- The first opening of the window after a login, before any click, has no error
+fresh(); ns.State.page, C.reported = "gold", {}; SlashCmdList.MURGOLD(""); assert(MurgoldWindow:IsShown() and has("Meilleurs farms", MurgoldWindow)); same(table.concat(C.reported, " "), ""); MurgoldWindow:Hide()
+
 -- One part of the window fails when it is drawn or built: only that part is missing, and the farm can be stopped
 for _, part in ipairs({ { "Menu", "draw" }, { "Menu", "build" }, { "Question", "build" }, { "Question", "draw" }, { "Search", "draw" }, { "State", "settle" }, { "List", "draw" }, { "Detail", "draw" }, { "Large", "draw" }, { "SettingsPage", "draw" }, { "GoldPage", "draw" }, { "GoldPage", "build" }, { "List", "build" }, { "Detail", "build" }, { "Large", "build" }, { "SettingsPage", "build" } }) do
     fresh(); MurgoldDB.runs = { T.farm(1, "Durotar", "world", 9, 3600) }; SlashCmdList.MURGOLD("rec"); C.wait(1); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(1)
