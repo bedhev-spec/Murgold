@@ -111,7 +111,7 @@ ns.Farms.delete(MurgoldDB.runs[1]); C.wait(.5); same(paints, 2); same(#bars(), 1
 -- One lucky farm does not flatten the others: three times the average, and an arrow. The mouse still tells its amount
 local function past(list) -- minutes and copper of finished farms
     ns.Recorder.stop(); MurgoldDB.runs = {}
-    for i, of in ipairs(list) do local farm = T.farm(i, "Tanaris", "world", 0, of[1] * 60, { ev = { 1, 1, 0, of[2] } }); farm.stop = time(); MurgoldDB.runs[i] = farm end
+    for i, of in ipairs(list) do local farm = T.farm(i, "Tanaris", "world", 0, of[1] * 60, { ev = { 1, 1, 0, of[2] } }); farm.stop = time(); farm.clock = { 0, farm.stop - farm.seconds }; MurgoldDB.runs[i] = farm end
     ns.Run.changed({}); rec(); C.wait(1)
 end
 local function arrows() local found = 0; C.each(function(w) if w.kind == "Texture" and w.w == 8 and w.h == 8 and w.coord and w.coord[3] > w.coord[4] then found = found + 1 end end, panel()); return found end
