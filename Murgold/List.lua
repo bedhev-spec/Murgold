@@ -189,8 +189,9 @@ function List.draw()
     end
     canvas:draw(function(c)
         local x = 20 + c:text(TITLES[State.page], 20, 31, 25, "page"):GetStringWidth()
-        -- Before the search there is room for one of the two. No number of dungeons: one that is farmed both ways has two lines
-        if not (State.page == "places" and drawLeft(c, x + 10)) and kind.count then c:text(kind.count(count), x + 14, 33, 14, "caption") end
+        -- Before the search field there is room for one of the two: how many farms a search found comes first. No number of dungeons: one that is farmed both ways has two lines
+        local told = State.page == "places" and not (kind.count and State.find.places) and drawLeft(c, x + 10)
+        if kind.count and not told then c:text(kind.count(count), x + 14, 33, 14, "caption") end
         if switch then Blocks.choices(c, 14, 81, switch) end -- in place of the name of the first column
         for index = switch and 2 or 1, #columns do
             local column = columns[index]
