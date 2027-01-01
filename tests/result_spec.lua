@@ -128,7 +128,7 @@ SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current(), "the next one"); ns.F
 
 -- Also the very first one: nothing half empty stays, and the next farm has its panel
 fresh(); was = ns.Farms.numbers; rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(3); ns.Farms.numbers = function() error("broken") end
-C.expects = true; C.reported = {}; SlashCmdList.MURGOLD("rec"); C.wait(1); assert(not up()); C.wait(3); ns.Farms.numbers = was; farm(5000, 60); assert(up() and has(money(5000))); C.expects = nil
+C.expects = true; C.reported = {}; SlashCmdList.MURGOLD("rec"); C.wait(1); same(#C.reported, 1); assert(not up()); C.wait(3); ns.Farms.numbers = was; farm(5000, 60); assert(up() and has(money(5000))); C.expects = nil
 
 -- The repairs are on the page of the farm too
 farm(5000, 60, 229); C.wait(1); C.press("Voir le farm"); assert(C.line("Réparations " .. money(229)) and C.line(", il reste " .. money(4771)), table.concat(C.texts(), "\n")); assert(select(3, C.find(money(229))).number, "in the font of numbers")
