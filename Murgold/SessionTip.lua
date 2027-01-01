@@ -17,6 +17,10 @@ function SessionTip.new(bar)
     local band = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "farms") -- solid: the scene behind the window would wash a tint out
     title:SetPoint("TOPLEFT", EDGE, -EDGE)
     title:SetText(L("Your session"))
+    local line = Skin.fill(tip:CreateTexture(nil, "ARTWORK"), "line")
+    line:SetPoint("TOPLEFT", EDGE, -EDGE - 21)
+    line:SetPoint("TOPRIGHT", -EDGE, -EDGE - 21)
+    line:SetHeight(1)
     note:SetJustifyH("LEFT")
     note:SetWordWrap(true)
     note:SetText(L("Per hour: quests, coin, vendor and AH sales. Time in town counts. Mail and trades do not."))
@@ -44,7 +48,7 @@ function SessionTip.new(bar)
     function tip.tell(session, hourly)
         local earned, spent = Purse.totals(session)
         local up, down = Purse.sum(earned), Purse.sum(spent)
-        used, y = 0, EDGE + 22
+        used, y = 0, EDGE + 29
         row(L("Since login"), Text.duration(Purse.length(session)))
         row(L("Earned"), Prices.money(up))
         row(L("Spent"), Prices.money(down))
@@ -60,8 +64,8 @@ function SessionTip.new(bar)
             band:SetPoint("TOPLEFT", 2, -y)
             band:SetPoint("BOTTOMRIGHT", -2, 2)
             y = y + 8
-            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "body")
-            row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "body")
+            row(L("%1, estimated", Text.farms(farms)), "~" .. Prices.money(worth), nil, "tip")
+            row(L("Latest farm"), "~" .. Prices.money(Run.totals(latest)[Sources.kind()]), nil, "tip")
             y = y + 4
         end
         for index = used + 1, #rows do
