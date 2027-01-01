@@ -51,6 +51,10 @@ assert(table.concat(chat, "|"):find("farm en pause, Tanaris") and table.concat(c
 -- Damage just before the pause is of the farm
 world.gear[5][2] = 30; macro(); same(one.repair, 150)
 
+-- The game hides the size of the group: the last known one stays. Already at the start: the farm starts all the same, as alone
+fresh(); world.group = 5; one = start(); C.wait(60); world.group = SECRET_; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); same(one.party[1], nil); assert(one.party[5] > 110); world.group = 2; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[2] > 50)
+fresh(); world.group = SECRET_; one = start(); assert(one, "it starts"); C.wait(60); assert(one.party[1] > 50); world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[5] > 50)
+
 -- Buffs: a pause is not in what they covered
 fresh(); buffs = { { spellId = 1459, duration = 0, expirationTime = 0 } }; one = start(); coin(); C.wait(60); macro(); local covered, had = one.looked, one.buffs[1].t; assert(covered >= 60 and covered <= 62); C.wait(600); same(one.looked, covered); macro(); C.wait(60)
 assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was counted: " .. one.looked); buffs = {}

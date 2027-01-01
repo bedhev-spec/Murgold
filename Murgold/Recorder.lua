@@ -29,8 +29,8 @@ local function elapsed() return run.paused and run.seconds or run.seconds + GetT
 -- The farm in progress and its seconds, for the bar.
 function Recorder.current() return run, run and elapsed() end
 
--- Alone, the game says 0.
-local function look() zone, size = plain(C_Map.GetBestMapForUnit("player")), math.max(1, plain(GetNumGroupMembers()) or 1) end
+-- Alone, the game says 0. While it hides the size, the last known one stays.
+local function look() zone, size = plain(C_Map.GetBestMapForUnit("player")), math.max(1, plain(GetNumGroupMembers()) or size) end
 
 local function onGroup()
     if not run then return end
