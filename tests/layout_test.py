@@ -63,8 +63,9 @@ for name in order:
     for call in CALLED.finditer(source):
         given = source[source.index(',', call.end()) + 1:].lstrip()
         assert given.startswith(('ns.guard(', 'nil)')), f'{name}.lua gives the game a function without ns.guard: {source[call.start():call.start() + 90]!r}'
+    assert not re.search(r'\b(?:RunNextFrame|RegisterCallback|AddTooltipPostCall|NewTimer)\b|\bC_Timer\.\w+\b(?!\()', source), f'{name}.lua gives the game a function in a way that this test does not know: guard it, then add it here'
+    assert all(given.startswith('ns.guard(') for given in re.split(r'\bSlashCmdList\b[^=\n]*= ', source)[1:]), f'{name}.lua has a command without ns.guard'
     assert name == 'Guard' or not re.search(r'\b(?:xpcall|CallErrorHandler|geterrorhandler)\b', code[name]), f'{name}.lua tells the game of an error itself: use ns.try'
-assert 'SlashCmdList.MURGOLD = ns.guard(' in (ADDON / 'Commands.lua').read_text(encoding='utf-8'), 'the command goes without ns.guard'
 
 # The picture of the farm bar that presents the pause: it cannot reach a farm, a button or the real bar, and no file knows it.
 source = re.sub(r'--[^\n]*', '', (ADDON / 'PauseDemo.lua').read_text(encoding='utf-8'))
