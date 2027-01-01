@@ -12,7 +12,7 @@ local RIGHT = LEFT + WIDTH
 local STATEMENT, REASONS, CHART = 74, 150, 398 -- where each line of cards begins
 local ROWS, ROW = 192, 33 -- room for the reasons of a side, and the most that one takes
 local CELL = 91 -- height of a best farm
-local OWNED, FIRST, PART = 260, 152, 163 -- statement: the frame of the gold of now; in the other one, where the first amount begins and how wide each is
+local OWNED, FIRST, PART = 260, 156, 162 -- statement: the frame of the gold of now; in the other one, where the first amount begins and how wide each is
 local SIZE = { width = WIDTH - 28, left = 0, right = 0, bottom = 22, marks = 4, font = 12, height = 164, still = true, ground = "well", wash = .1 }
 
 local ICONS = "Interface\\Icons\\"
