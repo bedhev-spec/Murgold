@@ -33,9 +33,8 @@ function Recorder.current() return run, run and elapsed() end
 local function look() zone, size = plain(C_Map.GetBestMapForUnit("player")), math.max(1, plain(GetNumGroupMembers()) or size) end
 
 local function onGroup()
-    if not run then return end
-    mark()
-    look()
+    if run then mark() end
+    look() -- without a farm too: the next one may start while the size is hidden
 end
 
 -- Does the farm belong here? In its own dungeon, or anywhere in the open world. The game may hide the id of a dungeon, or its name too.

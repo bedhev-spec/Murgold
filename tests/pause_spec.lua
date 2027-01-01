@@ -53,6 +53,7 @@ world.gear[5][2] = 30; macro(); same(one.repair, 150)
 
 -- The game hides the size of the group: the last known one stays. Already at the start: the farm starts all the same, as alone
 fresh(); world.group = 5; one = start(); C.wait(60); world.group = SECRET_; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); same(one.party[1], nil); assert(one.party[5] > 110); world.group = 2; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[2] > 50)
+fresh(); world.group = 5; start(); C.wait(5); ns.Recorder.stop(); world.group = nil; C.fire("GROUP_ROSTER_UPDATE"); world.group = SECRET_; one = start(); C.wait(60); assert(one.party[1] > 50, "the group has ended between two farms"); same(one.party[5], nil)
 fresh(); world.group = SECRET_; one = start(); assert(one, "it starts"); C.wait(60); assert(one.party[1] > 50); world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[5] > 50)
 
 -- Buffs: a pause is not in what they covered
