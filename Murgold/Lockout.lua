@@ -65,9 +65,9 @@ end
 
 local function look()
     player = player or plain(UnitGUID("player"))
-    local kind, _, instance = Read.place()
+    local _, _, instance = Read.place() -- only a dungeon has an id
     if not player then return end
-    if kind ~= "dungeon" then here = nil elseif here then here.at = time() elseif instance then enter(instance) end
+    if here then here.at = time() elseif instance then enter(instance) end
     saw(plain(UnitGUID("target")))
     if fresh and (here or Read.dungeon() == false) then -- a logout resets what was left behind
         fresh = nil

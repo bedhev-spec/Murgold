@@ -68,8 +68,11 @@ world.me = "Player-2"; world.kind = "none"; T.load(true); ns = T.ns(); left(nil)
 
 -- The number of the copy, from a creature. Another number: a new copy, although nobody told of a reset. The old one gets back the time of its own way out
 fresh(); into(); target(1); out(); C.wait(30 * MIN); into(); C.wait(10 * MIN); left(4); target(2); left(3, nil, "another copy"); C.wait(20 * MIN); left(4, nil, "an hour after the way out of the first"); out(); C.wait(MIN); into(); target(2); left(4)
+fresh(); into(); target(1); out(); C.wait(30 * MIN); into(); target(2); out(); reset(); left(3); C.wait(30 * MIN); left(4, nil, "the later reset was not one of the first copy")
 -- The same from a corpse, also when it only comes with the second event, and from a vehicle
 for index, event in ipairs({ "LOOT_READY", "LOOT_OPENED" }) do fresh(); into(); target(1, 209, "Vehicle"); out(); into(); C.fire("LOOT_READY"); left(4); world.corpse = creature(index + 1); C.fire(event, true, false); world.corpse = nil; left(3, nil, event) end
+-- Two dungeons, or two servers, may have the same number
+fresh(); into(209); target(1); into(70); target(1, 70); left(3); fresh(); into(); target(1); out(); into(); world.target = creature(1):gsub("5012", "5013"); C.wait(3); left(3); world.target = nil
 -- The next floor is the same copy. A second number without a loading screen is not believed
 fresh(); into(); target(1); screen(); target(1); left(4, nil, "a floor"); target(2); left(4, nil, "no screen between them")
 -- The same number: no new copy, whatever was told or taken for a reset. It is open again, for the next entrance too
@@ -85,6 +88,7 @@ fresh(); into(); target(1); out(); reset(); into(); target(2); out(); C.wait(10 
 for _, guid in ipairs({ "Player-1", creature(2, 70), creature(2, 209, "Pet"), creature(2, 209, "GameObject"), "Creature-0-5012", {} }) do
     fresh(); into(); target(1); out(); into(); world.target = guid; if type(guid) == "table" then C.hidden[guid] = true end; C.wait(3); left(4); C.hidden = {}; target(2); left(3, nil, "the next one counts")
 end
+fresh(); into(); target(1); out(); into(); world.corpse = creature(2); C.hidden[world.corpse] = true; C.fire("LOOT_READY"); left(4, nil, "a hidden corpse"); C.hidden, world.corpse = {}, nil
 world.target = creature(2); C.wait(3); out(); C.wait(3); left(3, nil, "outside"); world.target = nil
 
 -- What the game hides for a moment: the character, the dungeon, its id. It counts once they are there

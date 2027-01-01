@@ -79,8 +79,7 @@ end
 
 -- Of a creature in a dungeon: the instance id, and which copy of it. nil for anything else, or when the game hides it.
 function Read.copy(guid)
-    guid = plain(guid)
-    local kind, server, instance, copy = (type(guid) == "string" and guid or ""):match("^(%a+)%-%d+%-(%d+)%-(%d+)%-(%d+)%-")
+    local kind, server, instance, copy = (plain(guid) or ""):match("^(%a+)%-%d+%-(%d+)%-(%d+)%-(%d+)%-")
     if kind == "Creature" or kind == "Vehicle" then return tonumber(instance), server .. ":" .. copy end
 end
 
