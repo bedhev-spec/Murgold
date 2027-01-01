@@ -1,7 +1,7 @@
 -- Alone at the entrance of a dungeon with no farm in progress: starts one, or asks if one should start when the player turned that off (MurgoldDB.noAutoStart).
 -- The question can be turned off too: MurgoldDB.quiet.
 local _, ns = ...
-local Read, Recorder, Prompt, Controls, Skin, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.Skin, ns.L
+local Read, Recorder, Prompt, Controls, L = ns.Read, ns.Recorder, ns.Prompt, ns.Controls, ns.L
 local plain = Read.plain
 local Entry = {}
 ns.Entry = Entry
