@@ -91,7 +91,7 @@ function SESSIONS.sums(list)
         local earned, spent = Purse.totals(ses)
         came, went = came + Purse.sum(earned), went + Purse.sum(spent)
     end
-    return { { money(came) }, { money(went) }, { signed(came - went), came < went and "down" or "up" } }
+    return { { money(came) }, { money(went) }, { signed(came - went), Blocks.tint(came - went) } }
 end
 function SESSIONS.row(ses, side)
     local earned, spent = Purse.totals(ses)
@@ -101,7 +101,7 @@ function SESSIONS.row(ses, side)
     if side == "mine" then when, name = live and when, live and L("Now") or when end
     return ses == State.ses and not State.all, live, name,
         (when and when .. " · " or "") .. Text.duration(Purse.length(ses)) .. (with > 0 and " · " .. Text.farms(with) or ""),
-        { { money(earned) }, { money(spent) }, { signed(earned - spent), earned < spent and "down" or "up" } }, function() State.set("ses", ses) end
+        { { money(earned) }, { money(spent) }, { signed(earned - spent), Blocks.tint(earned - spent) } }, function() State.set("ses", ses) end
 end
 
 local ENEMIES = { count = function(count) return P(count, "%1 enemy", "%1 enemies") end, none = L("No enemies. They come from the farms you record."), order = "mobSort",
