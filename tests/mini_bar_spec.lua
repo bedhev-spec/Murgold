@@ -187,6 +187,9 @@ do
 end
 -- Hidden in the middle of a drag, by a macro: it stays where it was let go
 mini().scripts.OnDragStart(mini()); slot().moved = { "TOP", "TOP", 1, -2 }; rec(); C.wait(1); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 1 -2"); C.press("Stop"); C.wait(1)
+-- The same while the farm bar is made for the first time: nothing puts it back
+login(true); mini().scripts.OnDragStart(mini()); local held = slot(); held.ClearAllPoints = function() error("put back in the middle of a drag") end; held.moved = { "TOP", "TOP", 3, -4 }; rec(); C.wait(1); held.ClearAllPoints = nil
+same(at(farmBar()), "TOP TOP 3 -4"); same(table.concat(MurgoldDB.bar, " "), "TOP TOP 3 -4"); C.press("Stop"); C.wait(1)
 -- A place that is damaged
 MurgoldDB.bar = { "NOWHERE" }; login(false); same(at(mini()), "TOP TOP 0 -14"); same(MurgoldDB.bar, nil)
 
