@@ -10,10 +10,12 @@ local MOST, HOUR = 5, 3600
 local QUIET = 10 -- seconds between two lines in the chat: who stands in the entrance is refused again and again
 local player -- the character's GUID, once the game shows it
 local here -- the entry of the copy the player is in
+local before -- its time before this entrance, when it was there already
+local sure -- a creature told which copy it is: once for each entrance is enough
 local fresh -- a real login that was not looked at yet
 local told = -QUIET
 
--- MurgoldDB.entered[guid]: { instance, at, over = it was reset }, the oldest first. What is older than an hour goes.
+-- MurgoldDB.entered[guid]: { instance, at, over = it was reset, copy }, the oldest first. What is older than an hour goes.
 local function live()
     local saved, now, list = MurgoldDB.entered[player], time(), {}
     for _, one in ipairs(type(saved) == "table" and saved or {}) do
@@ -27,15 +29,31 @@ local function live()
     return list
 end
 
+local function add(instance, copy)
+    here = { instance = instance, at = time(), copy = copy }
+    table.insert(live(), here)
+end
+
 local function enter(instance)
-    local list = live()
-    for _, one in ipairs(list) do
-        if one.instance == instance and not one.over then here = one end
+    for _, one in ipairs(live()) do
+        if one.instance == instance and not one.over then here, before = one, one.at end
     end
-    if here then return end -- the same copy, as after a death
-    if #list >= MOST then table.remove(list, 1) end -- the game let the player in: for it the oldest one is over
-    here = { instance = instance, at = time() }
-    list[#list + 1] = here
+    if not here then add(instance) end -- else the same copy, as after a death
+end
+
+-- A creature knows its copy. So it corrects what the entrance was taken for: a reset that nobody told, or one that did not happen.
+local function saw(guid)
+    if sure or not here then return end
+    local instance, copy = Read.copy(guid)
+    if instance ~= here.instance then return end
+    sure = true
+    if copy == here.copy then return end
+    if here.copy then here.over, here.at = true, before else here.at = 0 end -- 0: it was a guess, and goes with what is older than an hour
+    here = nil
+    for _, one in ipairs(live()) do
+        if one.instance == instance and one.copy == copy then here, one.over, one.at = one, nil, time() end
+    end
+    if not here then add(instance, copy) end
 end
 
 -- Every copy but the one the player is in. at: when, if it is known.
@@ -50,6 +68,7 @@ local function look()
     local kind, _, instance = Read.place()
     if not player then return end
     if kind ~= "dungeon" then here = nil elseif here then here.at = time() elseif instance then enter(instance) end
+    saw(plain(UnitGUID("target")))
     if fresh and (here or Read.dungeon() == false) then -- a logout resets what was left behind
         fresh = nil
         reset()
@@ -63,21 +82,22 @@ local function refused()
     while #list < MOST do table.insert(list, 1, { at = list[1].at, over = true }) end
     if GetTime() - told < QUIET then return end
     told = GetTime()
-    say(L("next dungeon in %1 min.", select(2, Lockout.left())))
+    say(L("next dungeon in ~%1 min.", select(2, Lockout.left())))
 end
 
 -- How many are left, and the minutes until the next when there is none. nil: no dungeon in the last hour.
+-- With more than 5 the game let the player in: for it the oldest ones were over.
 function Lockout.left()
     local list = player and live() or {}
     if not list[1] then return end
-    local left = math.max(0, MOST - #list)
-    return left, left == 0 and math.ceil((list[1].at + HOUR - time()) / 60) or nil
+    local last = list[#list - MOST + 1]
+    return math.max(0, MOST - #list), last and math.ceil((last.at + HOUR - time()) / 60) or nil
 end
 
 local events = CreateFrame("Frame")
 local on = {}
 function on.PLAYER_ENTERING_WORLD(login)
-    here, fresh = nil, fresh or login
+    here, sure, fresh = nil, nil, fresh or login
     look()
 end
 function on.CHAT_MSG_SYSTEM(text)
@@ -85,7 +105,9 @@ function on.CHAT_MSG_SYSTEM(text)
     if what == "reset" then reset(time()) elseif what == "full" then refused() end
 end
 function on.UI_ERROR_MESSAGE(_, text) on.CHAT_MSG_SYSTEM(text) end -- which of the two brings the refusal is not known
+function on.LOOT_READY() if (plain(GetNumLootItems()) or 0) > 0 then saw((GetLootSourceInfo(1))) end end
+on.LOOT_OPENED = on.LOOT_READY -- the corpse may come only with this one
 for name in pairs(on) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))
 
-C_Timer.NewTicker(3, look) -- the game may hide the character or the dungeon for a moment
+C_Timer.NewTicker(3, ns.guard(look)) -- the game may hide the character or the dungeon for a moment
