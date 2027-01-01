@@ -39,12 +39,16 @@ MurgoldDB.runs = { on(1, "Tanaris", "world", base + 100), on(2, "Uldaman", "dung
 local function found(typed) local out = {}; for _, one in ipairs(Finder.sessions(ns.Sessions.list(), typed)) do out[#out + 1] = one == a and "a" or one == b and "b" or one == c and "c" or "now" end; table.sort(out); return table.concat(out, " ") end
 same(found(""), "a b c now"); same(found("tanaris"), "a"); same(found("scholo tanaris"), "a", "two farms of one session"); same(found("ulda"), "b"); same(found("durotar"), "", "a farm of another character"); same(found("jaina"), "c"); same(found("août"), "a b c"); same(found("rexxar ulda 10/08"), "b"); same(found("jaina ulda"), "")
 -- A farm that crosses the end of its session is of that session; one that ends as the next begins is not of the next
-MurgoldDB.runs[2].start, MurgoldDB.runs[2].stop = a.stop - 100, b.start; ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "a")
+MurgoldDB.runs[2].start, MurgoldDB.runs[2].stop, MurgoldDB.runs[2].clock = a.stop - 100, b.start, { 0, a.stop - 100 }; ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "a")
+-- One paused in the first session and stopped in the second is of the first alone, one that went on is of both. A damaged one is of none, and the others are still found
+MurgoldDB.runs[2].stop = b.start + 600; ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "a", "paused")
+MurgoldDB.runs[2].clock = { 0, a.stop - 100, 90, b.start + 50 }; ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "a b", "went on")
+for _, bad in ipairs({ 7, { 0, "x" }, { 0 } }) do MurgoldDB.runs[2].clock = bad; ns.Run.changed(MurgoldDB.runs); same(found("ulda"), ""); same(found("tanaris"), "a") end
 -- What changes is seen at once: a farm deleted, a session deleted, the farm in progress
 table.remove(MurgoldDB.runs, 2); ns.Run.changed(MurgoldDB.runs); same(found("ulda"), "")
 ns.Sessions.delete(a); same(found("tanaris"), ""); same(found("rexxar"), "b now")
-T.world.zone = "Feralas"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); same(found("feralas"), "now"); same(found("feralas tanaris"), "")
+T.world.zone = "Feralas"; SlashCmdList.MURGOLD("rec"); assert(ns.Recorder.current()); C.wait(10); same(found("feralas"), "now"); same(found("feralas tanaris"), "")
 -- It may have begun in the session before this one
-local live = ns.Recorder.current(); live.start = b.stop - 100; same(found("feralas"), "b now"); live.start = b.stop; same(found("feralas"), "now")
+local live = ns.Recorder.current(); live.clock = { 0, b.stop - 100, 5, time() - 5 }; same(found("feralas"), "b now"); live.clock = { 0, b.stop, 5, time() - 5 }; same(found("feralas"), "now"); live.clock = { 0, b.stop - 100 }; same(found("feralas"), "b", "still paused")
 same(#C.reported, 0)
 print("ok")

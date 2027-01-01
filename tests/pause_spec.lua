@@ -51,6 +51,11 @@ assert(table.concat(chat, "|"):find("farm en pause, Tanaris") and table.concat(c
 -- Damage just before the pause is of the farm
 world.gear[5][2] = 30; macro(); same(one.repair, 150)
 
+-- The game hides the size of the group: the last known one stays. Already at the start: the farm starts all the same, as alone
+fresh(); world.group = 5; one = start(); C.wait(60); world.group = SECRET_; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); same(one.party[1], nil); assert(one.party[5] > 110); world.group = 2; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[2] > 50)
+fresh(); world.group = 5; start(); C.wait(5); ns.Recorder.stop(); world.group = nil; C.fire("GROUP_ROSTER_UPDATE"); world.group = SECRET_; one = start(); C.wait(60); assert(one.party[1] > 50, "the group has ended between two farms"); same(one.party[5], nil)
+fresh(); world.group = SECRET_; one = start(); assert(one, "it starts"); C.wait(60); assert(one.party[1] > 50); world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); C.wait(60); assert(one.party[5] > 50)
+
 -- Buffs: a pause is not in what they covered
 fresh(); buffs = { { spellId = 1459, duration = 0, expirationTime = 0 } }; one = start(); coin(); C.wait(60); macro(); local covered, had = one.looked, one.buffs[1].t; assert(covered >= 60 and covered <= 62); C.wait(600); same(one.looked, covered); macro(); C.wait(60)
 assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was counted: " .. one.looked); buffs = {}
@@ -59,6 +64,14 @@ assert(one.looked - covered <= 62 and one.buffs[1].t - had <= 62, "the pause was
 fresh(); one = start(); coin(); C.wait(100); macro(); C.wait(1000); macro(); C.wait(100); local farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); local length = farms[1].to - farms[1].from; assert(length > 1190 and length < 1215, length)
 -- A /reload or a login in a pause does not make it longer
 fresh(); one = start(); coin(); C.wait(100); macro(); for _ = 1, 2 do C.wait(1000); reload() end; farms = ns.Sessions.farms(ns.Purse.current()); same(#farms, 1); length = farms[1].to - farms[1].from; assert(length > 90 and length < 115, length)
+-- Left paused through two logins, then stopped: only the session in which it was recorded has it, also for the search. One that goes on after the login counts as a whole
+local function since() local count, gold, long = ns.Sessions.farming(); return count .. " " .. gold .. " " .. math.floor(long / 10) end
+local function with(name) local list = {}; for i, of in ipairs(ns.Sessions.list()) do list[i] = #ns.Sessions.farms(of) end; return table.concat(list, " ") .. ", " .. #ns.Finder.sessions(ns.Sessions.list(), name) end
+for _, resumed in ipairs({ false, true }) do
+    fresh(); start(); coin(); C.wait(600); macro(); for _ = 1, 2 do C.wait(700); reload(true) end; C.wait(700)
+    same(with("tanaris"), "0 0 1, 1", "paused"); if resumed then macro(); C.wait(100); macro() end
+    start(); same(run(), nil); same(since(), resumed and "1 10000 70" or "0 0 0"); same(#ns.Sessions.farmed(), resumed and 1 or 0); same(with("tanaris"), resumed and "1 0 1, 2" or "0 0 1, 1", "stopped")
+end
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question
 fresh(); zul(); one = start(); coin(); C.wait(10); macro(); out(); assert(not has(LEFT), "no question at the door"); assert(one.paused)
