@@ -81,6 +81,7 @@ local function build()
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
     panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
+    ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
@@ -90,6 +91,7 @@ local function show()
     run, Recorder.done = Recorder.done, nil -- first: an error is not repeated at every look
     if not panel then build() end
     ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
+    ns.Slot.room(Prompt.WIDTH) -- without that bar it is still the one of the small bar
     ns.Slot.hold(panel, "TOPLEFT")
     panel.canvas:draw(draw)
     panel:Show()

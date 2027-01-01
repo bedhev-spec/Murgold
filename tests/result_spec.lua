@@ -63,6 +63,20 @@ local each = ns.MapArt.each; ns.MapArt.each = function() error("no map") end; C.
 -- Where the bar was put
 fresh(); MurgoldDB.bar = { "TOPLEFT", "TOPLEFT", 100, -200 }; farm(5000, 60); same(C.box(MurgoldResult)[1], 100); same(C.box(MurgoldResult)[2], 200)
 
+-- Dragged like the farm bar: the place they share is saved, and the small bar stands there after it. Escape in the middle of a drag keeps the place. Its buttons still work
+do
+    local function slot() return MurgoldResult.points.TOPLEFT.rel end
+    local function drag(x, y) MurgoldResult.scripts.OnDragStart(MurgoldResult); slot().moved = { "TOPLEFT", "TOPLEFT", x, y } end
+    local function mini() for _, w in ipairs(UIParent.kids) do if w.free and w.bag and w:IsShown() then return C.box(w) end end end
+    local function at(x, y) local b = C.box(MurgoldResult); same(b[1], x); same(b[2], y) end
+    fresh(); farm(5000, 60); C.wait(1); drag(40, -30); MurgoldResult.scripts.OnDragStop(MurgoldResult); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 40 -30"); at(40, 30)
+    C.press("Fermer"); assert(not up()); C.wait(1); same(mini()[1], 40); farm(5000, 60); at(40, 30); C.wait(1)
+    drag(70, -50); C.escape(); assert(not up()); same(table.concat(MurgoldDB.bar, " "), "TOPLEFT TOPLEFT 70 -50"); C.wait(1); same(mini()[1], 70)
+    farm(5000, 60); C.wait(1); drag(90, -60); MurgoldResult.scripts.OnDragStop(MurgoldResult); at(90, 60); C.press("Voir le farm"); assert(not up() and ns.State.run == MurgoldDB.runs[#MurgoldDB.runs]); C.escape()
+    -- Stopped before the farm bar was there: all of it stays on the screen, not only the width of the small bar
+    C.wait(2); assert(slot().clamp[2] < 0); ns.Recorder.start(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); C.wait(.1); assert(up()); same(slot().clamp[2], 0)
+end
+
 -- Items the game had not loaded: said, then the panel follows their price
 fresh(USUAL); rec(); local run = ns.Recorder.current(); C.wait(3600); run.items = { { link = T.link(10, "Dent") }, { link = T.link(11, "Bâton") }, { link = T.link(12, "Coffre") } }; for item, count in ipairs({ 1, 1, 1 }) do ns.Run.add(run, 1, ns.Run.source(run, 8127), item, count) end; ns.Run.add(run, 2, ns.Run.source(run, "other"), 3, -1) -- the chest is open
 SlashCmdList.MURGOLD("rec"); C.wait(1); assert(has("2 objets sans prix, non comptés"))
