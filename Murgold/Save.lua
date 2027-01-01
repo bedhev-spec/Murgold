@@ -5,7 +5,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(_, _, name)
     if name ~= "Murgold" then return end
     if type(MurgoldDB) ~= "table" then MurgoldDB = { v = 1 } end
-    for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales", "discount", "links", "welcomed" }) do
+    for _, part in ipairs({ "npc", "rare", "active", "runs", "open", "sessions", "sales", "discount", "links", "welcomed", "entered" }) do
         if type(MurgoldDB[part]) ~= "table" then MurgoldDB[part] = {} end
     end
     -- In a damaged save: what is no farm, session or sale would stop everything that reads the list.
