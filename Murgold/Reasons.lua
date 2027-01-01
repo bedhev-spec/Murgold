@@ -80,7 +80,7 @@ function Reasons.add(amount)
     local now = GetTime()
     local here = (not left or now - left <= WAIT) and place or nil
     changes[#changes + 1] = { amount = amount, t = now, at = time(), place = here, corpse = amount > 0 and now - corpse <= WAIT, repairing = amount < 0 and plain(InRepairMode()) }
-    C_Timer.After(WAIT + 0.1, function() settle() end)
+    C_Timer.After(WAIT + 0.1, ns.guard(function() settle() end))
 end
 -- At logout nothing can wait.
 function Reasons.flush() settle(true) end
@@ -129,7 +129,7 @@ function on.PLAYER_INTERACTION_MANAGER_FRAME_SHOW(kind)
     place, left = reason, nil
     cost = nil
     onDurability()
-    if (cost or 0) > 0 then xpcall(ns.Wear.paid, CallErrorHandler, cost, true) end -- before anything is repaired; 0 at a merchant who does not repair
+    if (cost or 0) > 0 then ns.try(ns.Wear.paid, cost, true) end -- before anything is repaired; 0 at a merchant who does not repair
 end
 function on.PLAYER_INTERACTION_MANAGER_FRAME_HIDE(kind)
     if place and windows[plain(kind)] == place then left = GetTime() end
@@ -164,18 +164,18 @@ on.PLAYER_TRADE_MONEY, on.TRADE_MONEY_CHANGED = onOffer, onOffer
 -- Also after a cancelled trade: then no change of gold comes, and the hint dies.
 function on.TRADE_CLOSED() hint("trade", theirs - mine) end
 for name in pairs(on) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))
 
-hooksecurefunc("RepairAllItems", function(guild)
+hooksecurefunc("RepairAllItems", ns.guard(function(guild)
     local all = plain(GetRepairAllCost()) or 0
     if all == 0 then all = cost or 0 end
     cost = nil -- what falls now is this repair, not one item
-    xpcall(ns.Wear.paid, CallErrorHandler, all)
+    ns.try(ns.Wear.paid, all)
     if guild then return end
     -- Asked twice, by a double click or by two addons: paid once.
     for i = #hints, 1, -1 do if hints[i].all and hints[i].amount == -all then table.remove(hints, i) end end
     hint("repair", -all, WAIT, nil, true)
-end)
-hooksecurefunc("TakeInboxMoney", onTakeMail)
-hooksecurefunc("AutoLootMailItem", onTakeMail)
-hooksecurefunc("TakeTaxiNode", function() flew = GetTime() end)
+end))
+hooksecurefunc("TakeInboxMoney", ns.guard(onTakeMail))
+hooksecurefunc("AutoLootMailItem", ns.guard(onTakeMail))
+hooksecurefunc("TakeTaxiNode", ns.guard(function() flew = GetTime() end))

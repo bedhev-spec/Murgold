@@ -89,7 +89,7 @@ function onPlace()
     places = places + 1
     local mine = places
     -- Only the last loading screen counts: a timer from before it may run while the game does not yet say "ghost".
-    C_Timer.After(PLACE_WAIT, function() if mine == places then checkPlace() end end)
+    C_Timer.After(PLACE_WAIT, ns.guard(function() if mine == places then checkPlace() end end))
 end
 
 -- The place follows the player until the first loot, or until it has a name, so Record can be pressed at the dungeon's door. Out of its dungeon, checkPlace changes it.
@@ -133,7 +133,7 @@ local function refresh()
     local all = Loot.settle(run, 1)
     Loot.price(run, function(item) return not item.vendor or not run.noAH and (all or not item.ah and not item.unsellable) end)
 end
-function Recorder.reprice() if run then xpcall(refresh, CallErrorHandler) end end
+function Recorder.reprice() if run then ns.try(refresh) end end
 
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
 -- last: the character before a /reload, which does not change it.
@@ -245,7 +245,7 @@ function Recorder.stop()
         MurgoldDB.runs[#MurgoldDB.runs + 1] = done
         Run.changed(done)
     end
-    xpcall(Loot.follow, CallErrorHandler) -- of nothing
+    ns.try(Loot.follow) -- of nothing
     pcall(Used.follow)
     local read, cost = pcall(Wear.read) -- a cost that could not be read at the last event; an error only loses this part
     if read and not paused then done.repair = done.repair + cost end
@@ -289,10 +289,10 @@ local function goOn()
     run.paused, run.offer, since = nil, nil, GetTime()
     run.clock[#run.clock + 1], run.clock[#run.clock + 2] = math.floor(run.seconds), time()
     pcall(Wear.read) -- damage from the pause does not count
-    xpcall(arrive, CallErrorHandler) -- without loot it takes the place where it goes on
-    xpcall(Loot.follow, CallErrorHandler, run, elapsed) -- after it: an open window may give the first loot
+    ns.try(arrive) -- without loot it takes the place where it goes on
+    ns.try(Loot.follow, run, elapsed) -- after it: an open window may give the first loot
     pcall(Used.follow, run, elapsed)
-    xpcall(walk, CallErrorHandler)
+    ns.try(walk)
     say(L("farm resumed, %1.", named(run.place)))
 end
 
@@ -302,7 +302,7 @@ function Recorder.replace()
     if Read.dungeon() == false then return say(L("go back into the dungeon first.")) end -- a ghost, or just left
     run.offer = nil
     if not run.paused and elsewhere() == false then return end -- it went on here meanwhile
-    xpcall(Recorder.stop, CallErrorHandler) -- it is over and kept before anything there can fail: the new one starts all the same
+    ns.try(Recorder.stop) -- it is over and kept before anything there can fail: the new one starts all the same
     Recorder.start()
 end
 
@@ -373,7 +373,7 @@ function on.ENCOUNTER_END(id, name, _, _, success, units)
     pcall(Ending.units, id, units)
 end
 for name in pairs(on) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name, ...) on[name](...) end)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...) on[name](...) end))
 
-C_Timer.NewTicker(1, finish)
-C_Timer.NewTicker(3, walk)
+C_Timer.NewTicker(1, ns.guard(finish))
+C_Timer.NewTicker(3, ns.guard(walk))

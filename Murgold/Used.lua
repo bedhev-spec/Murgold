@@ -119,6 +119,6 @@ local events = CreateFrame("Frame")
 events:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 events:RegisterEvent("BAG_UPDATE_DELAYED")
 -- An error stays here: it only loses a use, and would be told at each cast.
-events:SetScript("OnEvent", function(_, name, ...)
+events:SetScript("OnEvent", ns.guard(function(_, name, ...)
     if watched(run) and pcall(on[name], ...) then pcall(match) end
-end)
+end))

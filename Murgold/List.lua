@@ -17,7 +17,7 @@ local grown -- the dungeons had the whole page at the last drawing
 local function row(index)
     local b = Controls.plate("row", canvas.frame, WIDTH - 28, 54, function() if State.calm() then rows[index].pressed() end end)
     b:SetPoint("TOPLEFT", 14, -HEAD) -- fill moves it; after an error before that it still has a place
-    b:HookScript("OnMouseDown", function() b.pressed = b.click end) -- a drawing before the button goes up may move the rows
+    b:HookScript("OnMouseDown", ns.guard(function() b.pressed = b.click end)) -- a drawing before the button goes up may move the rows
     b.light = Skin.light(b, "LEFT", 12, 9)
     b.name, b.sub, b.cells = Skin.label(b, 16, "name"), Skin.label(b, 13, "muted"), {}
     for _, label in ipairs({ b.name, b.sub }) do label:SetJustifyH("LEFT") end
@@ -127,7 +127,7 @@ local function band(index)
     Skin.fill(b:CreateTexture(nil, "HIGHLIGHT"), "text", .06):SetAllPoints(b)
     b.canvas = Canvas.new(CreateFrame("Frame", nil, b))
     b.canvas.frame:SetAllPoints(b)
-    b:SetScript("OnMouseDown", function() b.pressed = b.key end) -- a drawing before the button goes up may move the bands
+    b:SetScript("OnMouseDown", ns.guard(function() b.pressed = b.key end)) -- a drawing before the button goes up may move the bands
     Controls.click(b, function() if b.pressed then State.fold(b.pressed) end end)
     return b
 end

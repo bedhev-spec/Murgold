@@ -246,8 +246,8 @@ MurgoldDB.theme = "forever"; T.load(true); T.ns().open(); C.press("Réglages"); 
 C.each(function(w) if w.slice and w.atlas and w.atlas:find("tertiary") then local b = C.box(w); cut = cut + 1; assert(w.slice[1] + w.slice[3] <= b[3] and w.slice[2] + w.slice[4] <= b[4], b[3]) end end, MurgoldWindow); assert(cut >= 2)
 -- One that cannot be drawn: its name is there and opens its page
 do
-    C.expects = true; MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told = ns.Forever.entry, #C.reported; ns.Forever.entry = function() error("no art") end; ns.open(); ns.Forever.entry = home; C.expects = nil
-    same(#C.reported, told + 7, "the game is told"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
+    C.expects = true; MurgoldDB.theme = "forever"; T.load(true); ns = T.ns(); local home, told, calls = ns.Forever.entry, #C.reported, 0; ns.Forever.entry = function() calls = calls + 1; error("no art") end; ns.open(); ns.Forever.entry = home; C.expects = nil
+    same(calls, 7, "each one is tried"); same(#C.reported, told + 1, "the game is told, once"); C.press("Donjons"); same(ns.State.page, "places"); C.escape()
 end
 
 print("ok")

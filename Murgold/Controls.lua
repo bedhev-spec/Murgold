@@ -25,32 +25,32 @@ function Controls.movable(frame, key, first, handle)
         local point, _, screen, x, y = frame:GetPoint(1)
         MurgoldDB[key] = { point, screen, x, y }
     end
-    handle:SetScript("OnDragStart", function()
+    handle:SetScript("OnDragStart", ns.guard(function()
         moving = true
         frame:StartMoving()
-    end)
-    handle:SetScript("OnDragStop", drop)
-    handle:HookScript("OnHide", drop) -- hidden in the middle of a drag, by Escape or a macro
+    end))
+    handle:SetScript("OnDragStop", ns.guard(drop))
+    handle:HookScript("OnHide", ns.guard(drop)) -- hidden in the middle of a drag, by Escape or a macro
 end
 
 -- A click, but not the second one of a double click when something else came under the mouse with the first.
 -- What a drawing uses again has in pressed what it was when the button went down, or in same what it still is.
 local at, left, low, last = -1, 0, 0, nil
 function Controls.click(b, act)
-    b:SetScript("OnClick", function(...)
+    b:SetScript("OnClick", ns.guard(function(...)
         local x, y = GetCursorPosition()
         local now = b.same or b.pressed or b
         if now ~= last and GetTime() - at < .5 and math.abs(x - left) < 8 and math.abs(y - low) < 8 then return end
         at, left, low, last = GetTime(), x, y, now
         act(...)
-    end)
+    end))
 end
 
 -- What changes under the mouse: over() when it comes, rest() when it leaves or the frame hides. A hidden one may not be told that the mouse left.
 function Controls.hover(frame, over, rest)
-    frame:HookScript("OnEnter", over)
-    frame:HookScript("OnLeave", rest)
-    frame:HookScript("OnHide", rest)
+    frame:HookScript("OnEnter", ns.guard(over))
+    frame:HookScript("OnLeave", ns.guard(rest))
+    frame:HookScript("OnHide", ns.guard(rest))
 end
 
 -- Tooltip under the mouse. fill(GameTooltip) writes it; nothing is shown when it returns false. Returns what writes it again.
@@ -78,25 +78,25 @@ end
 -- paint(state) with "normal", "hover", "pressed" or "disabled".
 local function states(b, paint)
     paint("normal") -- first: when it fails, nothing below calls it again
-    b:SetScript("OnMouseDown", function() if b:IsEnabled() then paint("pressed") end end)
-    b:SetScript("OnMouseUp", function() if b:IsEnabled() then paint(b.over and "hover" or "normal") end end)
-    b:SetScript("OnEnter", function()
+    b:SetScript("OnMouseDown", ns.guard(function() if b:IsEnabled() then paint("pressed") end end))
+    b:SetScript("OnMouseUp", ns.guard(function() if b:IsEnabled() then paint(b.over and "hover" or "normal") end end))
+    b:SetScript("OnEnter", ns.guard(function()
         b.over = true
         if b:IsEnabled() then paint("hover") end
-    end)
-    b:SetScript("OnLeave", function()
+    end))
+    b:SetScript("OnLeave", ns.guard(function()
         b.over = false
         if b:IsEnabled() then paint("normal") end
-    end)
-    b:SetScript("OnEnable", function() paint(b.over and "hover" or "normal") end)
-    b:SetScript("OnDisable", function() -- a disabled button may not be told that the mouse left
+    end))
+    b:SetScript("OnEnable", ns.guard(function() paint(b.over and "hover" or "normal") end))
+    b:SetScript("OnDisable", ns.guard(function() -- a disabled button may not be told that the mouse left
         b.over = false
         paint("disabled")
-    end)
-    b:SetScript("OnHide", function() -- nor a hidden one
+    end))
+    b:SetScript("OnHide", ns.guard(function() -- nor a hidden one
         b.over = false
         if b:IsEnabled() then paint("normal") end
-    end)
+    end))
 end
 
 -- The theme draws the button, which works without it too. Returns false after an error.
@@ -204,7 +204,7 @@ local function native(bar, view)
     view:SetPanExtent(STEP)
     bar:SetHideIfUnscrollable(true)
     bar.Track:SetHitRectInsets(-4, -4, 0, 0)
-    bar:HookScript("OnHide", bar.UnregisterUpdate) -- hidden in the middle of a drag
+    bar:HookScript("OnHide", ns.guard(bar.UnregisterUpdate)) -- hidden in the middle of a drag
     Skin.try(Skin.art.scrollBar, bar) -- the theme's look: after an error, the game's
 end
 
@@ -222,7 +222,7 @@ function Controls.scroll(parent, width, height)
         bar = nil
         view:SetScript("OnVerticalScroll", nil)
         view:SetScript("OnScrollRangeChanged", nil)
-        view:SetScript("OnMouseWheel", function(_, way) view:SetVerticalScroll(math.max(0, math.min(room, view:GetVerticalScroll() - way * STEP))) end)
+        view:SetScript("OnMouseWheel", ns.guard(function(_, way) view:SetVerticalScroll(math.max(0, math.min(room, view:GetVerticalScroll() - way * STEP))) end))
     end
     function view:Size(tall)
         height = tall

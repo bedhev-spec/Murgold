@@ -1,0 +1,15 @@
+-- What the game calls goes through guard, and a part that may fail alone through try: an error is told to the game once, and 20 different ones at most.
+-- The game adds up the errors of all addons, also the same one again and while they are hidden. At 1,000 it offers to turn all addons off.
+local _, ns = ...
+local told, count = {}, 0
+
+local function tell(why)
+    local text = ns.Read.plain(why) or "hidden"
+    if told[text] or count == 20 then return end
+    told[text], count = true, count + 1
+    return CallErrorHandler(why)
+end
+-- Returns false after an error, else true and what fn returns.
+function ns.try(fn, ...) return xpcall(fn, tell, ...) end
+-- For a script, a timer, a hook or a command.
+function ns.guard(fn) return function(...) xpcall(fn, tell, ...) end end

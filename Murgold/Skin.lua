@@ -34,7 +34,7 @@ Skin.use()
 
 -- For what is only a look: an error there must not keep away what stands on it, such as Stop farm. The game is told of it.
 -- Returns false after an error, else true and what fn returns.
-function Skin.try(fn, ...) return xpcall(fn, CallErrorHandler, ...) end
+Skin.try = ns.try
 
 -- The ground of a small panel.
 function Skin.panel(frame, kind) Skin.try(Skin.art.panel, frame, kind) end
@@ -162,7 +162,7 @@ function Skin.mark(parent, tint)
         if mark.still then return breath:Stop() end
         if mark:IsVisible() and not breath:IsPlaying() then breath:Play() end
     end
-    mark:SetScript("OnShow", mark.play)
+    mark:SetScript("OnShow", ns.guard(mark.play))
     return mark
 end
 
@@ -215,7 +215,7 @@ function Skin.leave(frame)
         fade:SetFromAlpha(1)
         fade:SetToAlpha(0)
         fade:SetDuration(.2)
-        frame.departure:SetScript("OnFinished", function() frame:Hide() end)
+        frame.departure:SetScript("OnFinished", ns.guard(function() frame:Hide() end))
     end
     if frame.arrival then frame.arrival:Stop() end
     frame.departure:Play()
@@ -244,7 +244,7 @@ function Skin.slide(frame, away)
         move:SetSmoothing(away and "IN" or "OUT")
         fade:SetFromAlpha(away and 1 or 0)
         fade:SetToAlpha(away and 0 or 1)
-        if away then group:SetScript("OnFinished", function() frame:Hide() end) end
+        if away then group:SetScript("OnFinished", ns.guard(function() frame:Hide() end)) end
         frame[name] = group
     end
     if frame.leaving then frame.leaving:Stop() end -- its end must not hide what comes back
@@ -277,18 +277,18 @@ local function load()
             text:SetText(LETTERS)
         end
     end
-    frame:SetScript("OnUpdate", function() -- before each drawing: the third one comes after two of them
+    frame:SetScript("OnUpdate", ns.guard(function() -- before each drawing: the third one comes after two of them
         drawn = drawn + 1
         if drawn < 3 then return end
         frame:SetScript("OnUpdate", nil)
         frame:Hide()
-    end)
+    end))
 end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN") -- the saved choice is there, and nothing is drawn yet
-events:SetScript("OnEvent", function()
+events:SetScript("OnEvent", ns.guard(function()
     Skin.use(MurgoldDB.theme)
     load()
     MurgoldDB.theme = Skin.theme -- an unknown one is forgotten: the options would ask for a /reload for ever
-end)
+end))

@@ -85,7 +85,7 @@ last(35); toggle(); toggle(); assert(has("3 farms")); loot(100); toggle(); toggl
 -- Before the session is known: the farm in progress alone
 ns.Purse.current = function() end; C.wait(10); assert(has("1 farm"))
 -- It fails: the bar and its Stop are there all the same
-toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); pcall(SlashCmdList.MURGOLD, "rec"); assert(not pcall(C.wait, 1)); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top")
+C.expects = true; toggle(); ns.Sessions.farming = function() error("broken") end; C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(1); assert(#C.reported > 0); assert(has("Stop") and has("Tanaris") and has("00:0%d") and not has("Session"), "the farm stays on top"); C.expects = nil
 -- Without the numbers of the last one, and a long name is still cut before the sign and the time
 run = ns.Recorder.current(); run.place = "Les Maleterres de l'Ouest et de l'Est"; pcall(ns.Bar.refresh); C.layout(); bar = select(3, C.find("Stop")).parent.parent; assert(not has("%d+ farms?") and not has("Farm %d+") and not has(".* / h")); name, mark = C.box(bar.place), C.box(bar.swap.kids[1]); same(mark[1], name[1] + name[3] + 7); assert(mark[1] + mark[3] + 12 <= C.box(bar.time)[1] + .01, "cut"); C.move(name[1] + 3, name[2] + 3); same(tooltip(), nil); C.move(1, 1)
 pcall(C.press, "Stop"); same(ns.Recorder.current(), nil)

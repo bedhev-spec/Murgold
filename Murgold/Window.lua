@@ -103,7 +103,7 @@ local function build()
         wide:SetFrameLevel(win:GetFrameLevel() + 30)
         wide:EnableMouse(true) -- nothing below takes a click
         wide:EnableMouseWheel(true)
-        wide:SetScript("OnMouseWheel", function() end)
+        wide:SetScript("OnMouseWheel", ns.guard(function() end))
         Skin.fill(wide:CreateTexture(nil, "BACKGROUND"), "wide"):SetAllPoints(wide)
         Skin.try(page.build, wide)
         band(wide)
@@ -155,12 +155,12 @@ local function build()
     Skin.try(Welcome.build, win)
 
     -- Escape hides the window: first it closes the question, the welcome, the large graph or the list of periods. Alt-Z hides it too, but then it is still "shown".
-    win:SetScript("OnHide", function()
+    win:SetScript("OnHide", ns.guard(function()
         if win:IsShown() or not (State.ask or State.hello or State.big or State.menu) then return end
         State.ask, State.hello, State.big, State.menu = false, false, false, false
         win:Show()
         Window.draw()
-    end)
+    end))
 end
 
 -- What /murgold and the minimap button open, on the page it had; the options page opens it on the settings.
@@ -174,6 +174,6 @@ function ns.open(page)
     Skin.try(Welcome.open) -- last: nothing in it can keep the window away
 end
 
-C_Timer.NewTicker(LIVE, function()
+C_Timer.NewTicker(LIVE, ns.guard(function()
     if win and win:IsVisible() and pulse() ~= last then Window.draw() end
-end)
+end))

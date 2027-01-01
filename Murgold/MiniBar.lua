@@ -166,4 +166,4 @@ function MiniBar.refresh()
     Slot.room(math.max(bar:GetWidth(), Intro.room()))
 end
 
-C_Timer.NewTicker(.1, MiniBar.refresh) -- often, so that nothing is missing for long when a farm starts or its result is closed
+C_Timer.NewTicker(.1, ns.guard(MiniBar.refresh)) -- often, so that nothing is missing for long when a farm starts or its result is closed

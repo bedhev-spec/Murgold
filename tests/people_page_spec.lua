@@ -75,7 +75,7 @@ open(nil, function() return { session("Player-2", "Jaina", 3, 10000, { loot = 50
 C.press("Revenir à la session"); State.set("ses", MurgoldDB.sessions[2]); C.press("Toutes ses sessions"); assert(has("2g 70s")); C.wait(1)
 do
     C.expects = true; local days = MurgoldDB.sessions[1].days; MurgoldDB.sessions[1].days = nil; C.reported = {}; C.press("Tous les personnages"); same(State.all, true); assert(#C.reported > 0, "the game is told"); C.expects = nil
-    C.expects = true; assert(not has("Par personnage") and not has("Période") and not C.find("2g 70s")); C.wait(1); C.press("Thrall"); same(State.all, false); assert(has("Cette session"), "the way out"); C.wait(1); C.expects = nil
+    assert(not has("Par personnage") and not has("Période") and not C.find("2g 70s")); C.wait(1); C.press("Thrall"); same(State.all, false); assert(has("Cette session"), "the way out"); C.wait(1)
     MurgoldDB.sessions[1].days = days; ns.Window.draw(); C.press("Tous les personnages"); C.reported = {}; ns.Window.draw(); assert(has("Par personnage") and has("Jaina")); same(#C.reported, 0)
 end
 -- Nothing earned, nothing spent

@@ -99,7 +99,7 @@ local function show()
 end
 
 -- Its own look, never a call from Stop: an error here cannot keep a farm from being stopped.
-C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long after Stop
+C_Timer.NewTicker(.1, ns.guard(function() -- often, so that nothing is missing for long after Stop
     local shown, open = panel and panel:IsShown(), MurgoldWindow and MurgoldWindow:IsShown()
     local done = Recorder.done or shown and run
     if not done then return end
@@ -107,4 +107,4 @@ C_Timer.NewTicker(.1, function() -- often, so that nothing is missing for long a
     if Recorder.current() or there or open and shown then return Result.hide() end
     if open then return end -- waits until the window is closed
     if Recorder.done then show() elseif version ~= Run.version then panel.canvas:draw(draw) end -- prices that came after Stop
-end)
+end))

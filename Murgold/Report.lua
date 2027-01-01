@@ -16,7 +16,7 @@ end
 function Report.session(waited)
     local session = Purse.current()
     if not session then return end
-    if not waited and Reasons.waiting() then return C_Timer.After(2.5, function() Report.session(true) end) end
+    if not waited and Reasons.waiting() then return C_Timer.After(2.5, ns.guard(function() Report.session(true) end)) end
     local earned, spent = Purse.totals(session)
     local net = Purse.sum(earned) - Purse.sum(spent)
     say(L("Current session: %1 in %2.", signed(net), duration(Purse.length(session))))

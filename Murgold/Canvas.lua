@@ -151,7 +151,7 @@ local function newArea(frame)
     wash:SetAllPoints(area)
     wash:SetColorTexture(1, 1, 1, .06)
     -- What was there when the button went down: a drawing before it goes up may put another line under the mouse.
-    area:SetScript("OnMouseDown", function() area.pressed = area.click end)
+    area:SetScript("OnMouseDown", ns.guard(function() area.pressed = area.click end))
     Controls.click(area, function() if area.pressed then area.pressed() end end)
     area.show = Controls.tip(area, function(tip)
         local item = area.link and pcall(tip.SetHyperlink, tip, area.link)

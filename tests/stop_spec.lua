@@ -87,7 +87,7 @@ for _, one in ipairs({ { "art", "panel" }, { "art", "mark" }, { "art", "main" },
             if one[2] == "main" then same(table.concat(text("Stop").tint, " ", 1, 3), table.concat(ns.Skin.color.text, " ", 1, 3), why .. ": the caption can be read on the bar") end
             C.expects = true; local made = C.made; C.wait(3); same(C.made, made, why); ns.open(); C.press("Continuer"); assert(has("Stop farm", MurgoldWindow), why .. ", window"); MurgoldWindow:Hide(); C.expects = nil
         end
-        C.expects = true; pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop.*"), why .. ": gone"); C.expects = nil
+        pcall(C.press, "Stop"); same(ns.Recorder.current(), nil, why); pcall(C.wait, 3); assert(not has("Stop.*"), why .. ": gone")
     end
     same(#MurgoldDB.runs, 2); home[one[2]] = was
 end end
@@ -97,7 +97,7 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, name in ipairs({ "plat
     fresh(); MurgoldDB.theme = theme; ns.Skin.use(theme); SlashCmdList.MURGOLD("rec"); C.wait(3); local was = ns.Skin.art[name]; ns.Skin.art[name] = broken
     C.expects = true; pcall(ns.open); pcall(ns.open); ns.Skin.art[name] = was; local why = name .. ", " .. theme; C.expects = nil
     assert(has("Stop farm", MurgoldWindow), why); local box = C.box(MurgoldWindow); assert(box[1] > 0 and box[2] > 0, why .. ": in the middle of the screen"); assert(C.escape() and not MurgoldWindow:IsShown(), why .. ": Escape")
-    C.expects = true; C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide(); C.expects = nil
+    C.wait(1); pcall(ns.open); local _, _, words = C.find("Stop farm", 1, MurgoldWindow); pcall(words.parent.scripts.OnClick, words.parent); same(ns.Recorder.current(), nil, why); MurgoldWindow:Hide()
 end end
 
 -- An entry of the menu fails only when it is painted, or its text: Stop farm is there all the same
@@ -106,7 +106,7 @@ for _, theme in ipairs({ "forever", "modern" }) do for _, part in ipairs({ "pain
     ns.Skin.art.entry = function(...) local paint = entry(...); return function(...) if bad and part == "paint" then broken() end if paint then paint(...) end end end
     ns.Skin.dress = function(text, size, name) if bad and part == "text" and name:find("^nav") then broken() end return dress(text, size, name) end
     C.expects = true; ns.open(); assert(has("Start farm", MurgoldWindow)); bad = true; SlashCmdList.MURGOLD("rec"); local fine = pcall(ns.open); assert(has("Stop farm", MurgoldWindow) and not has("Start farm", MurgoldWindow), why); assert(fine or part == "text", why .. ": the pages are drawn too"); C.expects = nil
-    C.expects = true; pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide(); C.expects = nil
+    pcall(C.wait, 1); pcall(C.press, "Stop farm"); same(ns.Recorder.current(), nil, why); ns.Skin.art.entry, ns.Skin.dress = entry, dress; MurgoldWindow:Hide()
 end end
 
 -- A saved place that the game refuses: the bar and the window come at their first place, and it is forgotten

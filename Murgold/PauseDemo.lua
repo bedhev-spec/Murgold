@@ -36,7 +36,7 @@ end
 local function turn(paused)
     if not demo then return end
     if not Skin.try(paint, paused) then return over() end
-    C_Timer.After(paused and REST or GLOW, function() turn(not paused) end)
+    C_Timer.After(paused and REST or GLOW, ns.guard(function() turn(not paused) end))
 end
 
 local function build()
@@ -112,8 +112,8 @@ local function build()
     demo:SetClampRectInsets(0, 0, 0, -(GAP + high))
     words:RegisterForDrag("LeftButton")
     local frame = demo -- the mouse may be released after it is over
-    words:SetScript("OnDragStart", function() frame:StartMoving() end)
-    words:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+    words:SetScript("OnDragStart", ns.guard(function() frame:StartMoving() end))
+    words:SetScript("OnDragStop", ns.guard(function() frame:StopMovingOrSizing() end))
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 
@@ -133,17 +133,17 @@ local function look()
     if GetTime() - calm < CALM then return end
     MurgoldDB.pauseSeen = true -- first: whatever comes next, it never comes back
     if not Skin.try(build) then return over() end
-    demo:SetScript("OnUpdate", look) -- before each picture on the screen: it is never seen beside the bar of a farm
-    demo:SetScript("OnHide", over) -- with the whole interface too: it does not come back with it
+    demo:SetScript("OnUpdate", ns.guard(look)) -- before each picture on the screen: it is never seen beside the bar of a farm
+    demo:SetScript("OnHide", ns.guard(over)) -- with the whole interface too: it does not come back with it
     demo:Show()
     turn(false)
 end
 
 local events = CreateFrame("Frame")
 for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(name) end
-events:SetScript("OnEvent", function(_, name)
+events:SetScript("OnEvent", ns.guard(function(_, name)
     if name == "PLAYER_ENTERING_WORLD" then away = false elseif name == "PLAYER_LEAVING_WORLD" then away = true end
     calm = nil
     if demo then over() end
-end)
-C_Timer.NewTicker(1, function() if not demo then look() end end)
+end))
+C_Timer.NewTicker(1, ns.guard(function() if not demo then look() end end))
