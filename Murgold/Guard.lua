@@ -12,13 +12,13 @@ end
 -- Returns false after an error, else true and what fn returns. For values of our own, see guard.
 function ns.try(fn, ...) return xpcall(fn, tell, ...) end
 
--- For a script, a timer, a hook or a command. What the game gives may be hidden, and nothing says that xpcall takes such a value: fn gets it from here, up to eight of them.
-function ns.guard(fn)
-    assert(fn) -- now, not at each call
-    local a, b, c, d, e, f, g, h
-    local function run() fn(a, b, c, d, e, f, g, h) end
+-- For a script, a timer, a hook or a command. What the game gives may be hidden, and nothing says that xpcall takes such a value: it is given from here, up to eight of them.
+local fn, a, b, c, d, e, f, g, h -- read again at once: one place is enough for all, also for a call within a call
+local function run() fn(a, b, c, d, e, f, g, h) end
+function ns.guard(act)
+    assert(act) -- now, not at each call
     return function(...)
-        a, b, c, d, e, f, g, h = ...
+        fn, a, b, c, d, e, f, g, h = act, ...
         xpcall(run, tell)
     end
 end
