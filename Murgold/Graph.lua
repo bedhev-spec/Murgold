@@ -204,8 +204,8 @@ function Graph.bars(c, x, y, of, big)
         local index = math.min(#bars, math.floor(t) + 1)
         local one = bars[index]
         GameTooltip:AddLine(Graph.barName(of, index))
-        add(L("Earned"), money(one.up))
-        add(L("Spent"), money(one.down))
+        add(L("Earned"), money(one.up, one.up - one.down))
+        add(L("Spent"), money(one.down, one.up - one.down))
         add(L("Result"), signed(one.up - one.down))
         return index - .5
     end)

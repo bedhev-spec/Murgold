@@ -162,10 +162,11 @@ end
 local function result(net, seconds, gap)
     local rate = Run.rate(net - (gap or 0), seconds)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
-    return { L("Result"), signed(net), net < 0 and "down" or "up", { L("%1 per hour"), perHour, why } }
+    return { L("Result"), signed(net), net < 0 and "down" or net > 0 and "up" or "text", { L("%1 per hour"), perHour, why } }
 end
 local function owned(live, now, before)
-    return { live and L("Gold now") or L("Gold at logout"), now and money(now) or "—", "text", { L("%1 at the start"), before and money(before) or "—" } }
+    local made = now and before and now - before
+    return { live and L("Gold now") or L("Gold at logout"), now and money(now, made) or "—", "text", { L("%1 at the start"), before and money(before, made) or "—" } }
 end
 
 -- Farms with their gold; a click opens one.

@@ -205,4 +205,12 @@ C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; T.load(true); ns = T.ns(); C.wait
 local bags = C_Container; C_Container = nil; login(true); assert(shown() and text("gold") == "0c" and text("free") == nil); same(C.reported[1], nil); C_Container = bags; C.wait(1); same(text("free"), "31")
 login(true); ns.MiniBar.refresh(); MurgoldDB.noMini = true; login(false); MurgoldDB.noMini = nil; local target = ns.Skin.target; ns.Skin.target = function() error("gone") end; C.wait(1); C.wait(1); same(#C.reported, 1); assert(not shown()); ns.Skin.target = target; rec(); assert(has("Stop")); C.press("Stop"); C.wait(1); same(#C.reported, 1)
 
+-- Beside a result under 1g with copper, what was earned and spent shows its copper
+login(true); do
+    local mine = ns.Purse.current()
+    for _, one in ipairs({ { 20056, "Gagné = 2g 00s 00c | Dépensé = 2g 00s 56c | Résultat = -56c" }, { 20100, "Gagné = 2g 00s | Dépensé = 2g 01s | Résultat = -1s" } }) do
+        mine.days = { [20261229] = { earned = { loot = 20000 }, spent = { repair = one[1] } } }; ns.Purse.booked = ns.Purse.booked + 1; C.wait(1)
+        assert(overGold():find(one[2], 1, true), told()); C.move(1, 1)
+    end
+end
 print("ok")

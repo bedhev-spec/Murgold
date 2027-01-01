@@ -5,10 +5,10 @@ local say, duration, L = ns.Text.say, ns.Text.duration, ns.L
 local Report = {}
 ns.Report = Report
 
-local function side(title, list, index)
+local function side(title, list, index, net)
     local rows = Purse.rows(list, index)
     for i, row in ipairs(rows) do rows[i] = row.name .. " " .. money(row.copper) end
-    local total = title .. " " .. money(Purse.sum(list))
+    local total = title .. " " .. money(Purse.sum(list), net)
     say((#rows > 0 and L("%1: %2", total, table.concat(rows, ", ")) or total) .. ".")
 end
 
@@ -18,7 +18,8 @@ function Report.session(waited)
     if not session then return end
     if not waited and Reasons.waiting() then return C_Timer.After(2.5, function() Report.session(true) end) end
     local earned, spent = Purse.totals(session)
-    say(L("Current session: %1 in %2.", signed(Purse.sum(earned) - Purse.sum(spent)), duration(Purse.length(session))))
-    side(L("Earned"), earned, 1)
-    side(L("Spent"), spent, 2)
+    local net = Purse.sum(earned) - Purse.sum(spent)
+    say(L("Current session: %1 in %2.", signed(net), duration(Purse.length(session))))
+    side(L("Earned"), earned, 1, net)
+    side(L("Spent"), spent, 2, net)
 end

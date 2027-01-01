@@ -64,14 +64,16 @@ function Prices.read(item, farm)
 end
 
 local GOLD, SILVER, COPPER = "|cffffd100g|r", "|cffb4c7des|r", "|cffe09a5a" .. ns.L("c") .. "|r"
-function Prices.money(copper)
+-- result: what the amount is read beside. Under 1g with copper, the amount shows its copper too, or the two contradict each other.
+function Prices.money(copper, result)
     copper = math.floor(copper)
     local gold, silver = math.floor(copper / 10000), math.floor(copper / 100) % 100
     local text = {}
     if gold > 0 then text[1] = gold .. GOLD end
     if silver > 0 or gold > 0 then text[#text + 1] = (gold > 0 and "%02d" or "%d"):format(silver) .. SILVER end
-    if gold == 0 and (copper % 100 > 0 or silver == 0) then text[#text + 1] = copper % 100 .. COPPER end
+    if gold == 0 and (copper % 100 > 0 or silver == 0) then text[#text + 1] = copper % 100 .. COPPER
+    elseif gold > 0 and result and math.abs(result) < 10000 and result % 100 ~= 0 then text[#text + 1] = ("%02d"):format(copper % 100) .. COPPER end
     return table.concat(text, " ")
 end
 function Prices.gold(copper) return math.floor(copper / 10000) .. GOLD end -- where there is no room for the silver
-function Prices.signed(copper) return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper)) end
+function Prices.signed(copper, result) return (copper < 0 and "-" or copper > 0 and "+" or "") .. Prices.money(math.abs(copper), result) end

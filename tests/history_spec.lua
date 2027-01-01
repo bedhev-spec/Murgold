@@ -228,4 +228,22 @@ for _, owned in ipairs({ 24999500, 50001000, 123456789 }) do
     C.move(line + 1, ty + 60); assert(tooltip():find("17 déc. 2026", 1, true), tooltip()); C.move(5, 5); C.move(left + 2, ty + 60); assert(tooltip() and tooltip():find("17 déc. 2026", 1, true), "the whole graph answers")
 end
 
+-- A result under 1g with copper: the amounts it comes from show their copper, so they do not contradict it. A result of 0 is not a gain
+do
+    local function plain(text) return (C.plain(text)) end
+    for _, one in ipairs({ { 20056, "222g 19s 24c", "222g 19s 80c au début", "Gagné = 2g 00s 00c | Dépensé = 2g 00s 56c | Résultat = -56c", "down" },
+        { 20100, "222g 18s", "222g 19s au début", "Gagné = 2g 00s | Dépensé = 2g 01s | Résultat = -1s", "down" }, { 20000, "222g 19s", "222g 19s au début", "Gagné = 2g 00s | Dépensé = 2g 00s | Résultat = 0c", "text" } }) do
+        at(today); local live = ns.Purse.current()
+        live.from, live.to = 2221980, 2221980 + 20000 - one[1]
+        live.days = { [key(today)] = { earned = { loot = 20000 }, spent = { repair = one[1] } } }; ns.Purse.booked = ns.Purse.booked + 1
+        ns.open(); ns.Window.draw()
+        local function shows() -- the two figures of the page, over all its sessions and for this one
+            assert(C.line(one[3]), table.concat(C.texts(), "\n")); assert(C.find(one[2], 1, MurgoldWindow), table.concat(C.texts(), "\n"))
+        end
+        C.press("Toutes ses sessions"); shows()
+        local _, y = C.find("Par jour"); local p = T.plot("Par jour"); C.move(p[1] + p[3] / 2, y + 60); assert(plain(tooltip()):find(one[4], 1, true), tooltip()); C.move(1, 1)
+        C.press("Cette session"); shows()
+        if one[5] == "text" then local figure; C.each(function(w) if w.kind == "FontString" and w.font == ns.Skin.art.figure and C.plain(w.text) == "0c" then figure = figure or w end end, MurgoldWindow); for i = 1, 3 do same(figure.tint[i], ns.Skin.color.text[i], "the colour of a result of 0") end end
+    end
+end
 print("ok")

@@ -379,7 +379,7 @@ local function rich(language, theme)
     end
     SlashCmdList.MURGOLD("")
     -- All of it gained, all of it lost, and each reason at the most
-    for i, one in ipairs({ { 0, MOST, { auction = MOST }, {} }, { MOST, 0, {}, { auction = MOST } }, { MOST, MOST, came, went } }) do
+    for i, one in ipairs({ { 0, MOST, { auction = MOST }, {} }, { MOST, 0, {}, { auction = MOST } }, { MOST, MOST, came, went }, { MOST - 9999, MOST, { auction = MOST }, { auction = MOST - 9999 } } }) do -- last: a result of +99s 99c, so the copper of the amounts shows
         local me, old = ns.Purse.current(), {}
         for n = 1, 4 do old[n] = set(session(n, n == 3 and "Player-2" or "Player-1", n == 3 and "Thrall" or ME, 100 - n * 20, 0, 0), one) end
         old[4].days, old[4].to = {}, old[4].from -- without gold: its page has the sessions before it
@@ -388,7 +388,7 @@ local function rich(language, theme)
         set(me, one); ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
         press("My gold"); for _, index in ipairs({ 1, 4 }) do local span = ns.History.PERIODS[index]; T.period(span[2]); see("gold " .. i .. " " .. span[1]) end
         press("Earned and spent"); see("bars " .. i); press("Gold over time")
-        press("Sessions"); see("sessions " .. i); for n, of in ipairs({ me, old[1], old[2], old[4] }) do ns.State.set("ses", of); see("session " .. i .. "." .. n) end
+        press("Sessions"); see("sessions " .. i); for n, of in ipairs({ me, old[1], old[2], old[4] }) do ns.State.set("ses", of); see("session " .. i .. "." .. n); assert(i < 4 or n > 1 or C.find(".*999999g 99s 99" .. L("c") .. ".*"), tag .. "no copper") end
         -- These pages add the sessions up: one of them has it all
         set(me, { one[2], one[2], {}, {} }); for _, n in ipairs({ 1, 3, 4 }) do set(old[n], { n == 1 and one[1] or one[2], n == 1 and one[1] or one[2], {}, {} }) end; ns.Purse.booked = ns.Purse.booked + 1; ns.Run.changed({})
         T.another(); ns.State.set("ses", old[2]); ns.State.set("sesTab", "days"); see("days " .. i)
