@@ -41,6 +41,6 @@ function Large.draw()
         ns.Skin.art.box(c, 14, 74, ns.Plot.BIG.width + 12, 528) -- where the cards of My gold are
         c:text(graph.title, 26, 92, 14, "heading")
         graph.key(c, 14 + ns.Plot.BIG.width, 92)
-        graph.draw(c, 20, 104, true)
+        graph.draw(c, 20, 107, true)
     end)
 end
