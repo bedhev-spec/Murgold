@@ -42,11 +42,11 @@ end
 -- Earned and spent by reason, side by side.
 local function reasons(c, y, earned, spent)
     y = Blocks.title(c, y, L("Where the gold comes from"))
-    local low, wide = y, (Blocks.WIDTH - 25) / 2
+    local low, wide, net = y, (Blocks.WIDTH - 25) / 2, Purse.sum(earned) - Purse.sum(spent)
     for index, side in ipairs({ { L("Earned"), earned }, { L("Spent"), spent } }) do
         local x, at = (index - 1) * (wide + 25), y + 22
         c:text(side[1], x, y + 10, 13, "caption")
-        c:number(money(Purse.sum(side[2])), x + wide, y + 10, 14, "total", "RIGHT")
+        c:number(money(Purse.sum(side[2]), net), x + wide, y + 10, 14, "total", "RIGHT")
         c:rect(x, y + 20, wide, 1, "line", 0)
         local rows = Purse.rows(side[2], index)
         if #rows == 0 then rows[1] = { name = L("Nothing") } end
@@ -103,10 +103,11 @@ local BAR = 140 -- where they begin
 local function shares(c, y, of)
     y = Blocks.title(c, y, L("Where the gold comes from"))
     local shown, sides, top, wide = People.of(of).shown, { { L("Earned"), "earned" }, { L("Spent"), "spent" } }, 1, 0
+    local net = Purse.sum(of.earned) - Purse.sum(of.spent)
     for index, side in ipairs(sides) do
         side.rows, side.y = Purse.rows(of[side[2]], index), y
         c:text(side[1], 0, y + 10, 13, "caption")
-        c:number(money(Purse.sum(of[side[2]])), Blocks.WIDTH, y + 10, 14, "total", "RIGHT")
+        c:number(money(Purse.sum(of[side[2]]), net), Blocks.WIDTH, y + 10, 14, "total", "RIGHT")
         c:rect(0, y + 20, Blocks.WIDTH, 1, "line", 0)
         if #side.rows == 0 then c:text(L("Nothing"), 0, y + 33, 13, "muted") end
         for i, one in ipairs(side.rows) do
@@ -164,9 +165,9 @@ local function result(net, seconds, gap)
     local perHour, why = Blocks.average(rate, rate and signed(rate))
     return { L("Result"), signed(net), net < 0 and "down" or net > 0 and "up" or "text", { L("%1 per hour"), perHour, why } }
 end
-local function owned(live, now, before)
-    local made = now and before and now - before
-    return { live and L("Gold now") or L("Gold at logout"), now and money(now, made) or "—", "text", { L("%1 at the start"), before and money(before, made) or "—" } }
+-- net: the result drawn beside it; while gold waits for its reason, now - before differs from it.
+local function owned(live, now, before, net)
+    return { live and L("Gold now") or L("Gold at logout"), now and money(now, net) or "—", "text", { L("%1 at the start"), before and money(before, net) or "—" } }
 end
 
 -- Farms with their gold; a click opens one.
@@ -204,11 +205,13 @@ end
 function SessionPage.figures(c, y)
     if State.long() then
         local of = State.history
-        return Blocks.figures(c, y, { result(Purse.sum(of.earned) - Purse.sum(of.spent), of.seconds, (of.earned.gap or 0) - (of.spent.gap or 0)), owned(State.all, of.close, of.open) })
+        local net = Purse.sum(of.earned) - Purse.sum(of.spent)
+        return Blocks.figures(c, y, { result(net, of.seconds, (of.earned.gap or 0) - (of.spent.gap or 0)), owned(State.all, of.close, of.open, net) })
     end
     local of = State.ses
     local earned, spent = Purse.totals(of)
-    return Blocks.figures(c, y, { result(Purse.sum(earned) - Purse.sum(spent), Purse.length(of)), owned(of == Purse.current(), of.to, of.from) })
+    local net = Purse.sum(earned) - Purse.sum(spent)
+    return Blocks.figures(c, y, { result(net, Purse.length(of)), owned(of == Purse.current(), of.to, of.from, net) })
 end
 
 -- low: where the page ends without scrolling.
