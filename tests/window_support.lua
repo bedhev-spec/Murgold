@@ -95,6 +95,8 @@ end
 local AH, VENDOR = 10000 + 95000 + 1400 + 50, 10000 + 1000 + 1400 + 50
 
 local ns
+local read, files = loadfile, {}
+local function loadfile(path) files[path] = files[path] or assert(read(path)); return files[path] end -- each login runs the same files again: compiled once
 local function load_(login)
     ns, C.frames, C.tickers, C.timers, UIParent.kids, C.over, UISpecialFrames, MurgoldWindow = {}, {}, {}, {}, {}, nil, {}, nil
     GameTooltip.owner, GameTooltip.shown = nil, false
