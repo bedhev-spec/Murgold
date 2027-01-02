@@ -3,7 +3,7 @@ local _, ns = ...
 local Skin, Controls, Canvas = ns.Skin, ns.Controls, ns.Canvas
 local Prompt = {}
 ns.Prompt = Prompt
-Prompt.WIDTH = 410 -- of the farm bar too
+Prompt.WIDTH = 425 -- of the farm bar too, at most
 
 -- yes, no: { caption, click }. edge: its margin; its owner sets its size. sizes: widths of both buttons and their height.
 -- It comes by itself: a click in its first half second was meant for what was there before, and does nothing.

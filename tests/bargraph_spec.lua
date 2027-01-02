@@ -15,7 +15,7 @@ local function find(copper, at) local run = ns.Recorder.current(); ns.Run.add(ru
 -- Closed at first; the button opens it under the bar, and says what it does
 rec(); assert(has("Stop") and not has(TITLE)); local b = C.box(button()); C.move(b[1] + 12, b[2] + 12); same(tooltip(), "Afficher le graphique")
 toggle(); assert(has(TITLE) and has("HV") and has("Vendeur")); same(MurgoldDB.graph, true); assert(button().icon.coord[3] > button().icon.coord[4], "arrow up")
-local bar, graph = frameOf("Tanaris"), frameOf(TITLE); same(graph[1], bar[1]); same(graph[3], bar[3]); same(graph[2], bar[2] + bar[4] + 4, "just below"); assert(C.find("0") and C.find("1g"))
+C.frame(.2); local bar, graph = frameOf("Tanaris"), frameOf(TITLE); same(graph[1], bar[1]); same(graph[3], bar[3]); same(graph[2], bar[2] + bar[4] + 4, "just below"); assert(C.find("0") and C.find("1g"))
 same(tooltip(), "Masquer le graphique", "at once")
 
 -- Values under the mouse; a click there opens nothing

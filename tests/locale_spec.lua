@@ -8,6 +8,7 @@ local function in_(expected, call, ...) for language, text in pairs(expected) do
 
 -- French, German, and English for every other client. A text without translation is in English
 in_({ frFR = "Annuler", deDE = "Abbrechen", enUS = "Cancel", enGB = "Cancel", esES = "Cancel", ruRU = "Cancel" }, function() return ns.L("Cancel") end)
+in_({ frFR = "Démarrer", deDE = "Farm starten", enUS = "Start farm" }, function() return ns.L("Start farm") end)
 in_({ frFR = "New 5", deDE = "New 5", enUS = "New 5" }, function() return ns.L("New %1", 5) end)
 C.hidden.deDE = true; use("deDE"); same(ns.L("Cancel"), "Cancel", "hidden"); C.hidden = {}
 -- Values in any order, once each; a "%" of the text or of a value is only a sign. A value that misses is an error: no question with a hole in it

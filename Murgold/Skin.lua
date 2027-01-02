@@ -197,6 +197,7 @@ end
 
 -- Makes a frame fade in, once. The frame is shown already: without the animation it is only there at once.
 function Skin.arrive(frame)
+    frame.gone = nil
     if not frame.arrival then
         frame.arrival = frame:CreateAnimationGroup()
         local fade = frame.arrival:CreateAnimation("Alpha")
@@ -208,8 +209,7 @@ function Skin.arrive(frame)
     frame.arrival:Stop()
     frame.arrival:Play()
 end
--- The other way: it fades out, then hides.
-function Skin.leave(frame)
+local function fade(frame)
     if not frame.departure then
         frame.departure = frame:CreateAnimationGroup()
         local fade = frame.departure:CreateAnimation("Alpha")
@@ -217,10 +217,19 @@ function Skin.leave(frame)
         fade:SetToAlpha(0)
         fade:SetDuration(.2)
         frame.departure:SetScript("OnFinished", ns.guard(function() frame:Hide() end))
+        frame:HookScript("OnHide", ns.guard(function() if frame.gone and not frame:IsVisible() then frame:Hide() end end)) -- the whole interface was hidden: this fade would never end
     end
     if frame.arrival then frame.arrival:Stop() end
     frame.departure:Play()
+    C_Timer.After(.5, ns.guard(function() if frame.gone and not frame.departure:IsPlaying() then frame:Hide() end end)) -- the client may have stopped it, then nothing would hide the frame
 end
+-- The other way: it fades out, then hides. It counts as gone from the start.
+function Skin.leave(frame)
+    frame.gone = true
+    if not (frame:IsVisible() and Skin.try(fade, frame)) then frame:Hide() end
+end
+-- Shown, and not on its way out.
+function Skin.here(frame) return frame:IsShown() and not frame.gone end
 
 -- A frame comes up from below, or goes down and hides, as it fades. The caller draws the state it ends in.
 local WAY, SECONDS = 28, .25

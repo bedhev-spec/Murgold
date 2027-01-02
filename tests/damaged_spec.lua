@@ -20,7 +20,7 @@ end end
 for _, part in ipairs({ "zones", "party" }) do
     fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"][part] = { [1] = {}, [1446] = {} }
     T.load(true); ns = T.ns(); C.wait(3); assert(has("Stop"), part); C.press("Stop"); same(ns.Recorder.current(), nil, part); same(#MurgoldDB.runs, 1, part .. ": kept")
-    C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); ns.Recorder.current()[part] = { [1] = {}, [1446] = {} }; C.press("Stop"); same(ns.Recorder.current(), nil, part .. ", running"); same(#MurgoldDB.runs, 2, part .. ", running: kept")
+    C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); ns.Recorder.current()[part] = { [1] = {}, [1446] = {} }; C.expects = true; C.press("Stop"); C.expects = nil; assert(has("Farm terminé") and has("Fermer"), "its result, without the picture of the place"); same(ns.Recorder.current(), nil, part .. ", running"); same(#MurgoldDB.runs, 2, part .. ", running: kept")
 end
 -- No farm at all in its place, or no list: the next one starts and stops
 for _, save in ipairs({ { active = { ["Player-1"] = true } }, { active = 7, runs = true, sessions = "" }, 7 }) do

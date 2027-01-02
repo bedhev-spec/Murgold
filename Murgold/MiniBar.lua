@@ -9,7 +9,7 @@ local EDGE, GAP, SIZE = 9, 14, 15 -- before the record button, that is where the
 local HIGH = 39 -- it has one line, the farm bar has two
 local MUCH = 10000000 -- copper: from 1000g the silver is left out, the tooltip has it
 local CALM = 10 -- seconds between two looks at the gold per hour, also with new gold: a number that moves all the time looks like a clock
-local bar -- made when it is first wanted; false after an error. bar.here: shown, and not on its way out
+local bar -- made when it is first wanted; false after an error
 
 local function short(copper) return copper >= MUCH and Prices.gold(copper) or Prices.money(copper) end
 local function sign(copper) return copper < 0 and "-" or copper > 0 and "+" or "" end
@@ -133,12 +133,7 @@ function MiniBar.refresh()
     if MurgoldDB.noMini then MurgoldDB.miniSeen = true end -- hidden in the settings: nothing to explain when it comes back
     local session = wanted()
     if not session then
-        if not bar then return end
-        if not bar.here then
-            if bar:IsShown() and not (bar:IsVisible() and bar.departure:IsPlaying()) then bar:Hide() end -- its fade was cut, or began while the interface was hidden
-            return
-        end
-        bar.here = false
+        if not bar or not Skin.here(bar) then return end
         bar.tip:Hide()
         Intro.hide()
         if not Recorder.current() then return bar:Hide() end
@@ -156,14 +151,14 @@ function MiniBar.refresh()
     local armor, bags = bar.armor.look(not MurgoldDB.miniArmor), bagsChanged()
     if gold or hourly or armor or bags then fit() end
     if bar.tip:IsShown() and (gold or hourly or armor or bags) then bar.tip.tell(session, bar.hourly) end
-    if not bar.here then
-        bar.here = true
-        ns.Bar.refresh() -- gone before this one comes: a farm can be stopped without its bar
+    if not Skin.here(bar) then
         bar:Show()
         Skin.arrive(bar)
+        ns.Bar.refresh() -- goes at the same time: a farm can be stopped without its bar
     end
     Intro.refresh(bar, MiniBar.refresh)
     Slot.room(math.max(bar:GetWidth(), Intro.room()))
 end
 
+Slot.turn(MiniBar.refresh)
 C_Timer.NewTicker(.1, ns.guard(MiniBar.refresh)) -- often, so that nothing is missing for long when a farm starts or its result is closed

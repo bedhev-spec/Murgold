@@ -30,7 +30,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     assert(#states >= 4, "a loop"); for i = 2, #states - 1 do local long = states[i][1] and 10 or 24; assert(math.abs(states[i][2] - long) <= 1, states[i][2]) end
 
     -- A picture: nothing in it is a button or takes the mouse, and a click anywhere on it changes nothing
-    local mock = picture(); local box = C.box(mock); same(box[3], 410); same(box[4], 42)
+    local mock = picture(); local box = C.box(mock); same(box[3], 425); same(box[4], 42)
     local function dead(w) for _, kid in ipairs(w.kids or {}) do if not kid.yes then assert(kid.kind ~= "Button" and not kid.mouse, "takes the mouse"); if kid.scripts then assert(not kid.scripts.OnClick and not kid.scripts.OnMouseDown and not kid.scripts.OnMouseUp and not kid.scripts.OnEnter) end; dead(kid) end end end
     assert(not mock.mouse); dead(mock)
     local before = text(MurgoldDB)

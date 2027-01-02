@@ -1,6 +1,8 @@
 -- The farm bar and the offers to stop. Run from the repository root: python tests/run_tests.py
 -- A simulated client: a pass does not prove in-game behavior.
+local ns, bar
 local now, clock, frames, timers, hidden, tick, walk = 1000, 1790000000, {}, {}, {}, nil, nil -- walk: every three seconds, run by hand
+local fades = {} -- what fades out: a whole second is long enough for it
 local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", id = 1, zone = "Tanaris" }, false, 500
 
 unpack = unpack or table.unpack -- the game has Lua 5.1
@@ -32,6 +34,7 @@ local function widget(parent)
     function w:SetDrawLayer() end
     function w:GetStringWidth() return 40 end
     function w:GetWidth() return 47 end
+    function w:IsMouseOver() return false end
     function w:GetFont() return "font", 12, "" end
     function w:GetText() return self.text end
     function w:StopMovingOrSizing() if self.moved then self.point, self.moved = self.moved, nil end end
@@ -50,7 +53,7 @@ local function widget(parent)
     function w:CreateFontString() return widget(self) end
     function w:CreateAnimationGroup() self.blink = widget(); return self.blink end
     function w:CreateAnimation() return widget() end
-    function w:Play() self.playing = true end
+    function w:Play() self.playing = true; if self.scripts.OnFinished then fades[#fades + 1] = self end end
     function w:Stop() self.playing = false end
     function w:IsPlaying() return self.playing or false end
     function w:IsVisible() return self.shown and (not parent or parent:IsVisible()) end
@@ -92,11 +95,12 @@ local function wait(seconds)
     timers = {}
     for _, timer in ipairs(due) do if timer.at <= now then timer.fn() else timers[#timers + 1] = timer end end
     tick()
+    if seconds >= 1 then for _, one in ipairs(fades) do if one.playing then one.playing = false; one.scripts.OnFinished() end end fades = {} end
 end
+local function there() return ns.Skin.here(bar()) end
 local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end
 local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 
-local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
@@ -105,7 +109,7 @@ local function load_(login)
 end
 local function rec() wait(5); SlashCmdList.MURGOLD("rec"); wait(1) end
 local function active() return MurgoldDB.active["Player-1"] end
-local function bar() return UIParent.kids[1] end
+function bar() return UIParent.kids[1] end
 -- Texts and buttons are found by what they say, as the player does.
 local function find(frame, caption)
     for _, kid in ipairs(frame.kids) do
@@ -138,7 +142,7 @@ assert(light().playing, "the red mark pulses"); light().playing = false
 fire("BOSS_KILL", 600, "Azuregos"); wait(1); same(offer(), nil)
 
 -- Stop from the bar: the farm is kept and the bar leaves at once
-click("Stop"); assert(not bar().shown); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
+click("Stop"); assert(not there() and bar().shown and bar().departure.playing, "it fades out"); same(#MurgoldDB.runs, 1); same(active(), nil); wait(1); assert(not bar().shown)
 
 -- Record at the door, then a dungeon whose last boss is known
 rec(); assert(bar().shown); same(#UIParent.kids, 2, "one bar for all farms, and its place"); assert(light().playing, "again after it was hidden"); go("party", "Zul'Farrak", 209); same(bar().place.text, "Zul'Farrak"); same(offer(), nil); loot()
@@ -186,14 +190,14 @@ for _, login in ipairs({ true, false }) do
 end
 
 -- Stop from the offer: nothing of the offers is kept in the farm
-go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not bar().shown); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil)
+go("none", "Kalimdor", 1); local _, panel = offer(); click("Stop farm", panel); assert(not there()); local done = MurgoldDB.runs[#MurgoldDB.runs]; same(done.place, "Zul'Farrak"); same(done.offer, nil); same(done.away, nil); wait(1); assert(not bar().shown)
 
 -- A dungeon that is not in the list: after each boss; no name readable
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); loot(); fire("BOSS_KILL", 378, "Grubbis"); wait(1)
 same(offer(), "Grubbis est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique sur Stop farm."); click("Continuer")
 hidden["X"] = true; fire("BOSS_KILL", 379, "X"); wait(1); same(offer():match("^[^\n]+"), "Le boss est mort."); wait(5)
 -- Stopped by the macro, then an answer on a panel that is still there: no error, and no question for the next farm
-_, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not bar().shown); rec(); same(offer(), nil)
+_, panel = offer(); SlashCmdList.MURGOLD("rec"); find(bar(), "Continuer").scripts.OnClick(); assert(not there()); wait(1); assert(not bar().shown); rec(); same(offer(), nil)
 
 -- A death before any loot: the farm keeps its dungeon and its offer. Out alive, it follows the player
 SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; rec(); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz"))
@@ -260,7 +264,7 @@ click("Stop"); same(active(), nil)
 local function slot() same(bar().point[1], "TOPLEFT"); same(bar().point[3], "TOPLEFT"); return bar().point[2] end
 rec(); same(slot().point[1], "TOP"); bar().scripts.OnDragStart(); slot().moved = { "LEFT", nil, "LEFT", 40, 90 }; bar().scripts.OnDragStop()
 fire("PLAYER_LOGOUT"); load_(false); wait(1); same(slot().point[1], "LEFT"); same(slot().point[2], UIParent); same(slot().point[4], 40); same(slot().point[5], 90)
-bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop"); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
+bar().scripts.OnDragStart(); slot().moved = { "RIGHT", nil, "RIGHT", -7, 8 }; click("Stop"); wait(1); same(MurgoldDB.bar[1], "RIGHT"); same(MurgoldDB.bar[4], 8)
 
 -- The offer goes above the bar when there is no room below
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; rec(); fire("BOSS_KILL", 378, "Grubbis"); wait(1); _, panel = offer(); same(panel.point[1], "TOP"); same(panel.text.point[3], -72, "below the name of the place"); same(find(panel, "Stop farm").point[5], 16); mouse = 179; wait(1); same(panel.point[1], "BOTTOM"); same(panel.point[5], 4); mouse = 180; wait(1); same(panel.point[1], "TOP")
