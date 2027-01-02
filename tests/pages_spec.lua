@@ -188,11 +188,11 @@ do
     ns.Plot.drawFlags({ c = c, top = top, bottom = 400, x = function(t) return t end }, 0, names, rows); same(lines, 60); assert(texts >= 8 and texts < 60, texts); same(short, 60 - texts, "a line without a name stays below the names")
 end
 
--- Large: the plot has the ground of the small one, on a card, and is as wide as its last amounts let it be
+-- Large: the plot has the dark ground of the graphs of My gold, on a card like theirs, and is as wide as its last amounts let it be
 do
     local function large(copper)
         MurgoldDB.runs = { farm(1, "Tanaris", "world", 5, 3600, { ev = { 60, 1, 0, copper } }) }; ns.open("all"); ns.State.farm(MurgoldDB.runs[1]); C.wait(1); ns.State.grow("gold"); C.wait(1)
-        local card, plot, last; local ground = table.concat(ns.Skin.color.plot, " ", 1, 3)
+        local card, plot, last; local ground = table.concat(ns.Skin.color.well, " ", 1, 3)
         C.each(function(w) if w.kind == "Texture" and w:IsVisible() and (w.w or 0) > 800 and (w.h or 0) > 300 then if w.h > 500 then card = C.box(w) elseif table.concat(w.color, " ", 1, 3) == ground then plot = C.box(w) end end end, MurgoldWindow)
         C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text == ns.Prices.money(copper) and w.number then last = C.box(w) end end, MurgoldWindow)
         assert(card and plot, "the grounds")
