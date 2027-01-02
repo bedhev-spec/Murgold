@@ -123,7 +123,7 @@ It is the median gold per hour of your 20 latest farms there that lasted 5 minut
 
 ### Does a farm survive a `/reload` or a logout?
 
-Yes, and the time spent offline does not count. After a `/reload` the farm goes on. After a new login it is paused, and the bar asks whether to keep it or stop it. In the dungeon or the zone of the farm, one click resumes it. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
+Yes, and the time spent offline does not count. After a `/reload` the farm goes on. After a new login it is paused, and the bar asks whether to keep it or stop it. In its dungeon, or in a zone where it recorded, one click resumes it. The bar asks again when you return to the dungeon of a paused farm. The game saves addon data only at logout or `/reload`, so a crash can lose the farm and the session in progress. A farm without loot is not kept.
 
 ### Why is there only one picture over herbs and ore?
 
