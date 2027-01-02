@@ -165,10 +165,14 @@ local function newArea(frame)
     area:SetScript("OnMouseDown", ns.guard(function() area.pressed = area.click end))
     Controls.click(area, function() if area.pressed then area.pressed() end end)
     area.show = Controls.tip(area, function(tip)
-        local item = area.link and pcall(tip.SetHyperlink, tip, area.link)
+        local ok, known = false, nil
+        if area.link then ok, known = pcall(tip.SetHyperlink, tip, area.link) end
+        local item = ok and known ~= false
+        if area.link and not item then tip:SetOwner(area, "ANCHOR_BOTTOM") end -- the game hides it when it knows nothing of the link
         if area.tip then tip[item and "AddLine" or "SetText"](tip, area.tip, unpack(Skin.color.tip)) end
         return item or area.tip ~= nil
     end)
+    area.again = ns.guard(area.show)
     return area
 end
 -- A part that reacts to the mouse: a click, a text in a tooltip, the link of an item for its own tooltip with the text below. Each may be nil.
@@ -178,6 +182,7 @@ function Canvas:area(x, y, width, height, click, tip, link)
     area.wash:Show() -- a caller may hide it
     local other = tip ~= area.tip or link ~= area.link
     area.click, area.tip, area.link, area.same = click, tip, link
+    area.UpdateTooltip = tip and link and area.again or nil -- the game calls it by this name: when it loads the item late it writes the tooltip again, and only its own lines
     if other and GameTooltip:IsOwned(area) then
         if Read.plain(area:IsMouseOver()) then area.show() else GameTooltip:Hide() end -- used again elsewhere, or the game hides where the mouse is
     end

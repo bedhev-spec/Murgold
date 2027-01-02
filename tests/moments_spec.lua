@@ -41,6 +41,11 @@ T.another(); C.press("Toutes ses sessions"); same(ns.State.all, false); same(ns.
 fresh(); MurgoldDB.runs[1] = farm(1, "Zul'Farrak", "dungeon", 5, 3600, { ev = { 600, 1, 1, 1 } }); C.press("Tous les farms"); C.press("Zul'Farrak"); C.press("Butin"); C.press("Bâton"); same(tooltip(), "[Bâton] | Compté au prix vendeur.\nClique pour revenir au prix HV."); C.press("Bâton"); same(tooltip(), "[Bâton] | Clique pour compter cet objet au prix vendeur.")
 -- An item without an auction price has its tooltip and no click; coin has nothing; and when the game cannot show an item, the words are there
 ns.Run.add(MurgoldDB.runs[1], 700, 1, 2, 2); ns.Run.add(MurgoldDB.runs[1], 700, 1, 0, 5); ns.Window.draw(); C.move(C.line("Dent × 2")); same(tooltip(), "[Dent]"); C.click(C.line("Dent × 2")); same(MurgoldDB.runs[1].items[2].atVendor, nil); C.move(C.find("Pièces")); same(tooltip(), nil)
+-- The game loads the item while the mouse is on it, or knows nothing of it: the words of Murgold stay
+do
+    C.move(1, 1); C.move(C.find("Bâton")); local whole = tooltip(); assert(whole:find("Bâton") and whole:find("Clique pour compter cet objet")); C.loaded(); same(tooltip(), whole)
+    C.move(1, 1); for _, item in ipairs(ns.State.run.items) do C.unknown[item.link] = true end; C.move(C.find("Bâton")); assert(GameTooltip:IsShown()); assert(tooltip():find("^Clique pour compter cet objet")); C.unknown = {}; C.move(1, 1)
+end
 local shown = GameTooltip.SetHyperlink; function GameTooltip.SetHyperlink() error("client") end; C.move(C.find("Bâton")); same(tooltip(), "Clique pour compter cet objet au prix vendeur."); C.move(C.line("Dent × 2")); same(tooltip(), nil); GameTooltip.SetHyperlink = shown
 fresh(); C.wait(200); C.move(C.line("— par heure")); assert(tooltip()); C.wait(200); assert(not C.line("— par heure")); same(tooltip(), nil)
 

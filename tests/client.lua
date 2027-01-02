@@ -449,9 +449,21 @@ function G:SetOwner(w) self.owner, self.lines = w, {} end
 function G:IsOwned(w) return self.owner == w and self.shown end
 function G:ClearLines() self.lines = {} end
 function G:SetText(text, r, g, b) assert(text and (not r or g and b)); self.lines = { text } end
+-- As the game: without an owner it does not show, and hiding takes the owner away. C.unknown[link] = true: it knows nothing of the link, hides and says false.
+C.unknown = {}
+function G:Hide() R.Hide(self); self.owner = nil end
+function G:Show() if self.owner then R.Show(self) end end
 function G:SetHyperlink(link)
+    if C.unknown[link] then self:Hide() return false end
     local spell = link:match("^spell:(%d+)$")
     self.lines = { "[" .. (spell and "spell " .. spell or assert(link:match("|h%[(.-)%]|h"))) .. "]" }
+    self.item = self.lines[1]
+    return true
+end
+-- The game has loaded the item under the mouse: it asks the owner to write the tooltip again, or does it alone.
+function C.loaded()
+    if GameTooltip.owner and GameTooltip.owner.UpdateTooltip then return GameTooltip.owner:UpdateTooltip() end
+    GameTooltip.lines = { GameTooltip.item }
 end
 function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
 function G:AddDoubleLine(a, b) self.lines[#self.lines + 1] = a .. " = " .. plainText(assert(b)) end
