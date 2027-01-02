@@ -168,7 +168,7 @@ end
 function ns.open(page)
     if not win then build() end
     win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (height() + 30)))
-    if not win:IsShown() then State.resume() end
+    if not win:IsShown() then Skin.try(State.resume) end -- an error in a list must not keep the window away
     win:Show()
     win:Raise()
     if page then State.set("page", page) else Window.draw() end

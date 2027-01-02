@@ -127,4 +127,22 @@ end
 fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = 7; T.load(false); ns = T.ns(); C.wait(5); T.change(500); assert(type(MurgoldDB.open["Player-1"]) == "table", "a /reload too")
 fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; MurgoldDB.links = "x"; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sales, 0); same(#MurgoldDB.sessions, 1); same(MurgoldDB.sessions[1].quiet, true, "only what the login before saw"); same(type(MurgoldDB.links), "table"); ns.open("ses"); MurgoldWindow:Hide()
 
+-- A finished farm without its loot, and the lists by gold and by place. Delete takes the farm it asked about and no other, also when the button is pressed again
+do
+    local function five() local list = {}; for i, place in ipairs({ "Durotar", "Tanaris", "Un'Goro", "Silithus", "Winterspring" }) do list[i] = T.farm(i, place, "world", 60 - 10 * i, 3600) end; list[1].items = nil; return list end
+    local function bin() local right; C.each(function(w) if w.kind == "Button" and w.icon and w.w == 27 and w:IsVisible() and (not right or C.box(w)[1] > C.box(right)[1]) then right = w end end, MurgoldWindow); local b = C.box(right); C.click(b[1] + 13, b[2] + 13) end
+    fresh(); MurgoldDB.runs = five(); C.expects = true; T.load(true); ns = T.ns(); C.wait(5); ns.open("all"); C.wait(1); ns.State.farm(MurgoldDB.runs[3]); C.wait(1); C.press("Or %(HV%)"); C.wait(1); bin(); C.wait(1)
+    assert(has("Supprimer le farm « Un'Goro ».*", MurgoldWindow)); local x, y = C.find("Supprimer", 1, MurgoldWindow); C.click(x, y); same(#MurgoldDB.runs, 4); assert(not has("Supprimer le farm.*", MurgoldWindow), "the question goes at once")
+    for _ = 1, 3 do C.wait(1); C.click(x, y) end; same(#MurgoldDB.runs, 4, "one farm, not one for each press"); for _, run in ipairs(MurgoldDB.runs) do assert(run.place ~= "Un'Goro") end; MurgoldWindow:Hide()
+    -- The lists of farms cannot be worked out: what the player clicked on still opens
+    ns.State.farm(MurgoldDB.runs[2]); ns.open(); assert(MurgoldWindow:IsShown() and has("Tanaris", MurgoldWindow), "View farm"); MurgoldWindow:Hide()
+    ns.open("all"); ns.State.search("all", "tan"); C.wait(1); MurgoldWindow:Hide(); ns.open(); assert(MurgoldWindow:IsShown(), "after a search"); same(ns.State.find.all, nil); MurgoldWindow:Hide()
+    local places, mobs = ns.Dungeons.list, ns.State.mobs; ns.Dungeons.list = function() error("broken") end; ns.State.mobs = ns.Dungeons.list; ns.open("all"); C.press("Donjons"); same(ns.State.page, "places"); ns.State.set("mob", 8127); same(ns.State.page, "mobs")
+    ns.Dungeons.list, ns.State.mobs = places, mobs; MurgoldWindow:Hide()
+    -- No list at all: the question goes too, and the window opens
+    local list, newest = ns.Farms.list, ns.Farms.newest; ns.open("all"); ns.State.set("ask", true); x, y = C.find("Supprimer", 1, MurgoldWindow); ns.Farms.list = function() error("broken") end
+    for _ = 1, 3 do C.click(x, y); C.wait(1) end; same(#MurgoldDB.runs, 3); assert(not ns.State.ask); MurgoldWindow:Hide(); ns.State.run, ns.Farms.newest = nil, ns.Farms.list; ns.open(); assert(MurgoldWindow:IsShown(), "no newest farm")
+    ns.Farms.list, ns.Farms.newest = list, newest; C.expects = nil; C.reported = {}; MurgoldWindow:Hide()
+end
+
 print("ok")
