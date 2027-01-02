@@ -85,6 +85,7 @@ local function flat(looks)
     end
 end
 Modern.main = flat({ normal = { "b08a68", "8e6c50" }, hover = { "c29a78", "8e6c50" }, pressed = { "a28062", "8e6c50" } })
+Modern.lone = Modern.main
 Modern.danger = flat({ normal = { "8c3d36", "6e2f2a" }, hover = { "a84c43", "6e2f2a" }, pressed = { "6f302b", "6e2f2a" } })
 Modern.second = flat({ normal = { "263033", "66777d" }, hover = { "2e393d", "66777d" }, pressed = { "1e272a", "66777d" } })
 

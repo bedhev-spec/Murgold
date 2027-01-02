@@ -84,6 +84,7 @@ function Forever.second(b)
         slice(plate, "common-button-tertiary-" .. state, 14, 11)
     end
 end
+Forever.lone = Forever.second -- red is only for what starts, stops or deletes
 
 -- A text field in the game's search border, gold with the focus: on or not. The art has twice its size on the screen. It is cut in nine
 -- by hand, because a slice stretches the lines above and below with the width.

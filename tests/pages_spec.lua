@@ -196,6 +196,8 @@ do
         C.each(function(w) if w.kind == "Texture" and w:IsVisible() and (w.w or 0) > 800 and (w.h or 0) > 300 then if w.h > 500 then card = C.box(w) elseif table.concat(w.color, " ", 1, 3) == ground then plot = C.box(w) end end end, MurgoldWindow)
         C.each(function(w) if w.kind == "FontString" and w:IsVisible() and w.text == ns.Prices.money(copper) and w.number then last = C.box(w) end end, MurgoldWindow)
         assert(card and plot, "the grounds")
+        local function ground(text) for _, w in ipairs(select(3, C.find(text)).parent.kids) do if w.kind == "Texture" and w.layer == "BACKGROUND" then return table.concat(w.tint, " ") end end end
+        same(ground("Réduire"), ground("Démarrer"), "the colour of our main button")
         assert(last[1] >= plot[1] + plot[3] + 8 and last[1] + last[3] <= card[1] + card[3] - 12, "the amount is between the plot and the edge of the card")
         ns.State.grow(); return plot[3]
     end

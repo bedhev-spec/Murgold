@@ -9,7 +9,7 @@ local shown -- the farm compared last: another one starts at its top
 
 function Large.build(frame)
     local word = L("Shrink") -- the German one is long
-    back = Controls.second(frame, #word > 8 and 92 or 76, 30, word, State.grow)
+    back = Controls.lone(frame, #word > 8 and 92 or 76, 30, word, State.grow)
     canvas = Canvas.new(frame)
     part = CreateFrame("Frame", nil, frame) -- hides the bar of the scroll too
     part:SetAllPoints(frame)

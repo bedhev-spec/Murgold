@@ -73,7 +73,7 @@ end
 
 -- The button that applies another theme.
 local function reloadButton(card)
-    reload = Controls.second(card, 110, 28, L("Reload"), function()
+    reload = Controls.lone(card, 110, 28, L("Reload"), function()
         refused = InCombatLockdown()
         if refused then return State.set("page", "opts") end
         ReloadUI()
