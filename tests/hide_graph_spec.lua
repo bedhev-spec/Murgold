@@ -56,7 +56,7 @@ do
     local function told(group) local out = {}; for i, one in ipairs(group.steps) do out[i] = one.order .. " " .. one.seconds .. " " .. (one.offset and one.offset[1] .. "," .. one.offset[2] or one.from .. ">" .. one.to) end return table.concat(out, " | ") end
     C.each(function(w) if w.leaving then same(told(w.coming), "1 0 0,-28 | 1 0 0>0 | 2 0.25 0,28 | 2 0.25 0>1"); same(told(w.leaving), "2 0.25 0,-28 | 2 0.25 1>0") end end, MurgoldWindow)
     -- the whole interface hidden in the middle; a click before a late end; a farm that started just before the click
-    tap(); C.wait(.1); UIParent:Hide(); C.wait(1); UIParent:Show(); assert(not graph(), "hidden with the interface"); tap(); C.wait(.3); tap(); local late; C.each(function(w) if w.leaving then late = w end end, MurgoldWindow); State.showGraph(true); ns.Skin.slide(late); if late.leaving.playing then late.leaving.finished() end; assert(graph(), "a late end")
+    tap(); C.wait(.1); UIParent:Hide(); C.wait(1); UIParent:Show(); ns.open(); assert(not graph(), "hidden with the interface"); tap(); C.wait(.3); tap(); local late; C.each(function(w) if w.leaving then late = w end end, MurgoldWindow); State.showGraph(true); ns.Skin.slide(late); if late.leaving.playing then late.leaving.finished() end; assert(graph(), "a late end")
     C.wait(1); tap(); C.wait(1); local _, b = bar(); SlashCmdList.MURGOLD("rec"); C.click(b[1] + b[3] / 2, b[2] + b[4] / 2); same(State.page, "places"); assert(graph() and rows() == 4); C.wait(1); SlashCmdList.MURGOLD("rec")
 end
 

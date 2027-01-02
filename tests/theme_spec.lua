@@ -80,7 +80,7 @@ local function tour(theme)
     C.press("Continuer"); C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil, "stops")
     -- A result with an answer, then the question at the entrance of a dungeon
     local saved = MurgoldDB.runs; MurgoldDB.runs = {}; for i = 1, 3 do MurgoldDB.runs[i] = farm(i, "Tanaris", "world", 100 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
-    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); MurgoldResult:Hide()
+    SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(400); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 50000); C.press("Stop"); C.wait(1); assert(has(".* de mieux que d'habitude ici")); look("result", true); C.escape()
     local was = { T.world.kind, T.world.name }; T.world.kind, T.world.name = "party", "Uldaman"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(has("Non merci")); look("entry", true); T.world.kind, T.world.name = unpack(was)
     MurgoldDB.runs, used.size = saved, C.fonts; ns.Run.changed(saved); T.gold(-5000)
     same(C.reported[1], nil, "no part of the look fails")

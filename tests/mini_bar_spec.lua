@@ -112,7 +112,7 @@ for _, theme in ipairs({ "forever", "modern" }) do
     -- A farm without loot has no result
     rec(); assert(not shown()); C.press("Stop"); C.wait(1); assert(shown())
     -- The small bar waits for the result to go, also with the window open
-    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldWindow:Hide(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.open("ses"); C.press("Stop"); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); MurgoldWindow:Hide(); C.wait(1); assert(MurgoldResult:IsShown() and not shown()); C.escape(); C.wait(1); assert(shown())
     same(C.reported[1], nil)
 end
 
@@ -182,7 +182,7 @@ C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(not shown() and min
 -- A farm stopped without its bar, before the next look of that bar: never two at the same place
 local function big() for _, w in ipairs(UIParent.kids) do if w.farms and w.place then return w end end end
 rec(); assert(big():IsShown()); ns.Recorder.stop(); ns.MiniBar.refresh(); assert(shown() and not ns.Skin.here(big()))
-rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not ns.Skin.here(farmBar_) and not shown()); MurgoldResult:Hide(); C.wait(1); assert(shown())
+rec(); local run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); local farmBar_ = big(); ns.Recorder.stop(); for _, ticker in ipairs(C.tickers) do if ticker.every == .1 then ticker.fn() end end; assert(MurgoldResult:IsShown() and not ns.Skin.here(farmBar_) and not shown()); C.escape(); C.wait(1); assert(shown())
 -- The interface hidden during the fade: it does not stay
 C.wait(5); ns.Recorder.start(); ns.MiniBar.refresh(); assert(mini():IsShown()); UIParent:Hide(); UIParent:Show(); assert(not mini():IsShown()); C.wait(5); C.press("Stop"); C.wait(1); assert(shown() and mini().tip.clamped)
 -- A farm that starts while the interface is hidden: the widget is not over its bar when the interface is back
