@@ -10,7 +10,6 @@ local shown -- the farm compared last: another one starts at its top
 function Large.build(frame)
     local word = L("Shrink") -- the German one is long
     back = Controls.second(frame, #word > 8 and 92 or 76, 30, word, State.grow)
-    back:SetPoint("TOPRIGHT", -20, -15)
     canvas = Canvas.new(frame)
     part = CreateFrame("Frame", nil, frame) -- hides the bar of the scroll too
     part:SetAllPoints(frame)
@@ -24,6 +23,7 @@ function Large.draw()
     if not State.big then return end
     local compare = State.big == "compare"
     back.text:SetText(compare and L("Back") or L("Shrink"))
+    back:SetPoint("TOPRIGHT", compare and -20 or -14, -15) -- over the end of what is below
     part:SetShown(compare)
     if compare then
         local list, tall = ns.Compare.items(State.run) or {}, nil
@@ -38,8 +38,9 @@ function Large.draw()
     canvas:draw(function(c)
         local title = c:text(graph.name, 20, 31, 25, "page")
         c:text(graph.about, 34 + title:GetStringWidth(), 33, 14, "caption")
-        c:text(graph.title, 20, 81, 14, "heading")
-        graph.key(c, 20 + ns.Plot.BIG.width, 81)
-        graph.draw(c, 20, 96, true)
+        ns.Skin.art.box(c, 14, 74, ns.Plot.BIG.width + 12, 528) -- where the cards of My gold are
+        c:text(graph.title, 26, 92, 14, "heading")
+        graph.key(c, 14 + ns.Plot.BIG.width, 92)
+        graph.draw(c, 20, 107, true)
     end)
 end

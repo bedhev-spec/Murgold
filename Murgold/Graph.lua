@@ -23,7 +23,7 @@ function Graph.run(c, x, y, run, seconds, priced, size)
     local length, names = math.max(seconds, 1), {}
     for index, boss in ipairs(run.boss) do names[index] = { t = math.min(boss.t, length), name = boss.name or "Boss" } end
     local top, right, rows = 14, size.right, 0
-    if big then top, right, rows = Plot.flags(names, length) end
+    if big then top, right, rows = Plot.flags(names, length, Plot.side(L("Vendor"), money(v), priced and L("AH") or "", priced and money(a) or "")) end
     local p = Plot.new(c, x, y, size, height, top, right, 0, (a > 0 and math.max(a, 100) or 10000) * 1.06, length)
     Plot.times(p)
     if big then
@@ -93,16 +93,15 @@ function Graph.session(c, x, y, of, farms, big)
     local pad = math.max(high - low, 10000) * .06
     high = high + pad
     if low < 0 then low = low - pad end
-    local names, top, right, rows = {}, 10, size.right, 0
+    local names, top, right, rows, last = {}, 10, size.right, 0, points[#points] or 0
     for index, farm in ipairs(farms) do names[index] = { t = farm.from, name = Text.place(farm.run.place) } end
-    if big then top, right, rows = Plot.flags(names, length) end
+    if big then top, right, rows = Plot.flags(names, length, Plot.side(L("Result"), signed(last))) end
     local p = Plot.new(c, x, y, size, height, top, right, low, high, length)
     Plot.times(p)
     for _, farm in ipairs(farms) do c:rect(p.x(farm.from), p.top, p.x(farm.to) - p.x(farm.from), p.bottom - p.top, "band", 0) end
     Plot.steps(p, points, 5, function(copper) return copper < 0 and "loss" or "gain" end, .14)
     if big then
         Plot.drawFlags(p, y, names, rows)
-        local last = points[#points] or 0
         Plot.tail(p, L("Result"), signed(last), p.y(last))
     end
     Plot.hover(p, function(t, add)
@@ -149,7 +148,7 @@ function Graph.gold(c, x, y, of, big)
     for i = 2, #points, 2 do low, high = math.min(low, points[i]), math.max(high, points[i]) end
     local pad = math.max((high - low) * .06, high == low and high * .005 or 0, 600) -- a flat line has round amounts beside it too
     low, high = low < high / 2 and 0 or math.max(0, low - pad), high + pad -- from 0, unless that would flatten the line
-    local p = Plot.new(c, x, y, size, height, 10, size == BIG and Plot.NAMED or size.right, low, high, of.length)
+    local p = Plot.new(c, x, y, size, height, 10, size == BIG and Plot.side(L("Gold"), money(of.close)) or size.right, low, high, of.length)
     p.start, p.id = of.open, "gold"
     Graph.dates(p, of, big)
     Plot.steps(p, points, 5, function() return "coin" end, size.wash)

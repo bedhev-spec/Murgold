@@ -155,7 +155,8 @@ do
     -- On the large graph it only makes it small: no farm of the list behind it is chosen, and no section closed
     C.press("Réduire"); State.farm(runs[11]); C.wait(1)
     for _, name in ipairs({ "F12", "Cette semaine" }) do
-        x, y = C.find(name); State.grow("gold"); C.wait(1); C.click(x, y); T.same(State.big, false, name); C.click(x, y); T.same(State.run, runs[11], name); assert(C.find("F12"), "still open"); C.wait(1)
+        x, y = C.find(name); if name ~= "F12" then y = y + 10; local band = C.box(C.under(x, y)[1]); assert(y < band[2] + band[4], "still on the line of the section") end -- where the plot is over it
+        State.grow("gold"); C.wait(1); C.click(x, y); T.same(State.big, false, name); C.click(x, y); T.same(State.run, runs[11], name); assert(C.find("F12"), "still open"); C.wait(1)
     end
     C.click(x, y); assert(not C.find("F12"), "a click later"); C.wait(1); C.click(x, y); C.wait(1)
     MurgoldDB.runs = was; table.remove(MurgoldDB.sessions); ns.Run.changed(was[1]); State.farm(was[1]); C.wait(1); State.set("ask", true)
