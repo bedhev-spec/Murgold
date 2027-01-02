@@ -337,6 +337,21 @@ do
     MurgoldDB.discount = "gone"; load_(true); same(type(MurgoldDB.discount), "table")
 end
 
+-- Junk sold and all repaired at once by an addon, in whatever pieces the gold comes
+fire("PLAYER_LOGOUT"); load_(true); wait(6); show(MERCHANT)
+for _, parts in ipairs({ { 3069, -17204, 7890 }, { -6245 }, { 14462, -20707 }, { -20707, 14462 }, { 3069, 3503, -20707, 7890 }, { -17638, 11393 } }) do
+    repair = 20707; fire("UPDATE_INVENTORY_DURABILITY"); news(); RepairAllItems(); repair = 0; for _, part in ipairs(parts) do money(part); wait(.1) end; wait(3)
+    local got, all = {}, news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+14462 repair-20707", table.concat(parts, " ") .. ": " .. all)
+end
+-- Both in one piece, and something bought before or after it: that is no repair. Also when a logout asks for all reasons at once
+for _, when in ipairs({ -.5, -.3, 1, 2.05 }) do
+    repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); wait(5); news(); if when < 0 then money(-150); wait(-when) end
+    RepairAllItems(); repair = 0; money(200); if when > 0 then wait(when); money(-150) elseif when > -.5 then fire("PLAYER_LOGOUT") end; wait(5); local got = {}; local all = news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", when .. ": " .. all)
+end
+-- The gold comes late, and the purchase too late to be the repair
+repair = 300; fire("UPDATE_INVENTORY_DURABILITY"); news(); RepairAllItems(); repair = 0; wait(1.8); money(200); wait(.3); money(-150); wait(5)
+do local got, all = {}, news(); for reason, amount in all:gmatch("(%a+)([+-]%d+)") do got[#got + 1] = reason .. amount end; table.sort(got); same(table.concat(got, " "), "merchant+500 merchant-150 repair-300", all) end
+hide(MERCHANT); wait(5)
 -- Beside a result under 1g with copper, the totals show theirs; the amounts by reason do not
 for _, one in ipairs({ { 20056, "-56c", "Gagné 2g 00s 00c", "Dépensé 2g 00s 56c", "(gagné 2g 00s 00c, dépensé 2g 00s 56c)" }, { 20100, "-1s", "Gagné 2g 00s", "Dépensé 2g 01s", "(gagné 2g 00s, dépensé 2g 01s)" } }) do
     fire("PLAYER_LOGOUT"); load_(true); wait(6); money(20000); wait(5); money(-one[1]); wait(5); chat = {}; SlashCmdList.MURGOLD("gold"); wait(3)

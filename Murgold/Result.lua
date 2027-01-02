@@ -27,7 +27,7 @@ function Result.due() return panel and ns.Skin.here(panel) or Recorder.done end
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
     local unknown = 0
-    for _, one in ipairs(Finds.items(run)) do if one.item and not one.item.vendor then unknown = unknown + 1 end end
+    for _, one in ipairs(Finds.items(run)) do if one.item and not one.item.vendor and (prices == "vendor" or not one.item.ah) then unknown = unknown + 1 end end
     if unknown > 0 then return P(unknown, "%1 item without a price, not counted", "%1 items without a price, not counted"), "muted" end
     if not gold then return L("The price addon was not loaded: no AH prices."), "muted" end
     if not rate then return L("Under 5 minutes: too short for an average"), "muted" end

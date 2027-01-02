@@ -39,6 +39,8 @@ ns.Changelog = {
             L("All characters now counts the gold of a character you only logged in to for a moment."),
             L("A double click no longer also clicks what comes under the mouse."),
             L("A click in the moment a question appears under the farm bar no longer stops the farm."),
+            L("Coins are no longer counted in two farms when a corpse is still open as the next farm starts."),
+            L("Vendor sales and purchases are right when an addon sells your junk and repairs your gear at the same time."),
         },
     },
     { version = "1.3.0",

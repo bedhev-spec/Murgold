@@ -152,7 +152,7 @@ local function sold(c, y, total, most, list)
         y, rest = y + 36, rest - one.gold
     end
     if rest >= 1 then
-        c:text(#list > most and P(#list - most, "%1 more item, deposits returned", "%1 more items, deposits returned") or L("Deposits returned"), 39, y + 10, 13, "muted")
+        c:text(#list > most and P(#list - most, "%1 more item, deposits and other sales", "%1 more items, deposits and other sales") or L("Deposits and other sales"), 39, y + 10, 13, "muted")
         c:number(money(rest), width - 5, y + 10, 14, "muted", "RIGHT")
         y = y + 20
     end

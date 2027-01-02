@@ -42,6 +42,13 @@ same(gold({ { t = 495, id = 1 }, { t = 500, id = 2 } }, { 0, 1, 0 }, { 503, HERO
 local list = ns.Finds.bosses(run({ herod(500, "Hérode") }, { 0, 1, 0 }, { 510, HEROD, 0, 400, 510, HEROD, 2, 1, 511, HEROD, 1, 1, 512, HEROD, 2, 1, 513, HEROD, 3, 1, 514, HEROD, 3, -1 }))[1]
 same(#list.items, 3); same(list.items[1].index, 1); same(list.items[1].ah, 95000); same(list.items[2].index .. "x" .. list.items[2].count, "2x2"); same(list.items[3].index, 0); same(list.ah, 95000 + 1400 + 400)
 
+-- Two encounters with one name: the corpse belongs to one of them, and its gold is there once
+do
+    local one = run({ herod(500, "Herod"), { t = 600, id = 9999, name = "Herod" } }, { 1, 1, 0 }, { 505, HEROD, 0, 400, 610, HEROD, 0, 30, 800, TRASH, 0, 50 }); ns.Run.changed(one); same(ns.Run.totals(one).ah, 480)
+    local sum = 0; for _, from in ipairs(ns.Finds.sources(one)) do sum = sum + from.ah end; same(sum, 480, "the sources")
+    local rows, rest = ns.Finds.story(one, 1); sum = rest; for _, row in ipairs(rows) do sum = sum + row.ah end; same(sum, 480); assert(rest >= 0, "the rest: " .. rest)
+    one = run({ herod(500, "Herod"), { t = 600, id = 9999, name = "Herod" } }, { 1, 1, 0 }, { 505, HEROD, 0, 400, 620, TRASH, 0, 70 }); ns.Run.changed(one); local bosses = ns.Finds.bosses(one); same(bosses[1].ah, 400); same(bosses[2].ah, 0, "the corpse of another creature is not his")
+end
 -- Who gave the gold, the best first: a boss killed twice is one line with all he left, enemies after their gold, what was gathered is not there
 MurgoldDB.npc[4543] = nil
 local function who(...)

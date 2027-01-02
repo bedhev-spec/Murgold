@@ -40,12 +40,19 @@ local function exact(change)
     return count ~= nil
 end
 
+-- The sales of an addon that sells and repairs at once may come before the repair, in changes of their own: the repair is in the one that takes gold.
+local function owes(change, found)
+    for _, other in ipairs(change.amount > 0 and changes or {}) do
+        if other.place == "merchant" and not other.done and other.amount < 0 and other.t >= found.t and near(other, found.t) and math.abs(other.t - change.t) < .5 then return true end
+    end
+end
+
 local function infer(change)
     local amount = change.amount
     if change.place == "merchant" then
         -- Junk sold and gear repaired at once come as one change, never one from before the repair.
         for index, found in ipairs(hints) do
-            if found.all and change.t >= found.t and near(change, found.t) and (plain(GetRepairAllCost()) or 0) < -found.amount then
+            if found.all and not owes(change, found) and change.t >= found.t and near(change, found.t) and (plain(GetRepairAllCost()) or 0) < -found.amount then
                 table.remove(hints, index)
                 Reasons.book("repair", found.amount, change.at)
                 return Reasons.book("merchant", amount - found.amount, change.at)

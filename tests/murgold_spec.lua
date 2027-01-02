@@ -473,6 +473,8 @@ loaded = true; same(last().items[1].vendor, nil); later(); same(last().items[1].
 same(ns.Prices.money(0):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "0c")
 same((ns.Prices.money(5863.19):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "58s 63c")
 same((ns.Prices.money(184005):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "18g 40s")
+-- An amount per hour may be less than a copper: it has no sign
+for copper, text in pairs({ [0] = "0c", [.9] = "0c", [-.1] = "0c", [-.9] = "0c", [1.5] = "+1c", [-1.5] = "-1c", [-100.7] = "-1s" }) do same((ns.Prices.signed(copper):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), text, copper) end
 -- Beside a result under 1g that has copper, the amounts it comes from show their copper too
 do
     local function plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
@@ -545,6 +547,26 @@ rec(); farmed = active(); h = corpse(906, 1); open({ { id = 300, count = 1, from
 rec(); farmed = active(); open({ { id = 300, count = 1, from = {} } }); pause(); pause(); got(300); close(); same(goldOf("other"), 14200); pause(); got(300); same(goldOf("other"), 14200, "another one, no source"); rec()
 -- Stop with a corpse open: what the ended farm saw stays its own, not of the next one
 rec(); farmed = active(); h = corpse(908, 1); open({ { coin = "5 Cuivre", from = { h, 5 } }, { id = 300, count = 1, from = { h, 1 } } }); rec(); same(last(), farmed); rec(); got(300); close(); same(#active().ev, 0); same(ns.Run.totals(farmed).vendor, 5 + 14200); rec()
+-- The same for its coin, when the line comes after the next farm began: with the window open, and closed a moment ago. Much later it is other coin
+for _, shut in ipairs({ false, true }) do
+    rec(); farmed = active(); h = corpse(913, 1); open({ { coin = "5 Cuivre", from = { h, 5 } } }); rec(); same(last(), farmed); same(ns.Run.totals(farmed).vendor, 5); if shut then close() end; now = now + 1; SlashCmdList.MURGOLD("rec"); now = now + 1; coin("Vous ramassez 5 Cuivre"); if not shut then close() end; same(#active().ev, 0, "counted in the farm before")
+    rec()
+end
+rec(); open({ { coin = "5 Cuivre", from = { corpse(915, 1), 5 } } }); close(); rec(); now = now + 10; rec(); coin("Vous ramassez 5 Cuivre"); same(goldOf("other"), 5, "the window was closed long before"); rec()
+-- A farm that is paused in the save comes back with a corpse open: it stays as it was
+do
+    rec(); coin("Vous ramassez 1 Cuivre"); pause(); farmed = active(); assert(farmed.paused); local was = #farmed.ev; fire("PLAYER_LOGOUT"); local me = world.me; hidden[me] = true; load_(true); open({ { coin = "5 Cuivre", from = { corpse(916, 1), 5 } } }); hidden[me] = nil; now = now + 5; tick(); farmed = active(); assert(farmed.paused); same(#farmed.ev, was, "paused"); close(); rec()
+end
+-- An error of the game while the open window is read: the farm starts all the same
+do
+    local info = GetLootSlotInfo; local seen = geterrorhandler; function geterrorhandler() return function() end end
+    open({ { coin = "5 Cuivre", from = { corpse(917, 1), 5 } } }); GetLootSlotInfo = function() error("broken") end; chat = {}; rec(); GetLootSlotInfo, geterrorhandler = info, seen; assert(active() and said("farm commencé"), table.concat(chat, "|")); close(); rec()
+end
+-- Nor what comes out of a container that is open while one farm ends and the next begins
+rec(); slots = { { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); now = now + 1; SlashCmdList.MURGOLD("rec"); got(4306, 2); close(); now = now + 10; same(ns.Run.totals(active()).vendor, 0, "a container between two farms"); rec()
+-- A container that was open at Start is no loot of the farm, whatever comes out of it. A corpse that nobody counted yet is
+slots = { { coin = "5 Cuivre", from = {} }, { id = 4306, count = 2, from = {} } }; fire("LOOT_READY", true); fire("LOOT_OPENED", true, true); rec(); coin("Vous ramassez 5 Cuivre"); got(4306, 2); close(); same(ns.Run.totals(active()).vendor, 0, "a container"); rec()
+h = corpse(914, 1); open({ { coin = "5 Cuivre", from = { h, 5 } } }); rec(); same(goldOf(914), 5, "a corpse, open at Start"); coin("Vous ramassez 5 Cuivre"); close(); same(ns.Run.totals(active()).vendor, 5); rec()
 -- A pause is no Stop: rolls stay rolls, and a window that closes meanwhile is closed
 do
     local link_, info_ = GetLootRollItemLink, GetLootRollItemInfo
