@@ -27,6 +27,46 @@ do
     login(); seconds(7); assert(shown()); ns.Recorder.start(); seconds(3); ns.Recorder.stop(); seconds(3); assert(widget() and not shown(), "after a farm took its place")
 end
 
+-- The picture is the farm bar as it is now, with the same farm: each part of one is on the other, looks the same and is at the same place, a pixel more or less
+do
+    local function all(of) local out = {}; for i, value in ipairs(type(of) == "table" and of or { tostring(of) }) do out[i] = type(value) == "number" and ("%.2f"):format(value) or tostring(value) end return table.concat(out, " ") end
+    local function parts(root)
+        local list, box = {}, C.box(root)
+        local function walk(w)
+            for _, kid in ipairs(w.kids or {}) do
+                if kid.shown and not kid.yes and kid.layer ~= "HIGHLIGHT" and not (kid.file and kid.file:find("Spark")) then -- without the words below, the light of the mouse and the stars
+                    local b, text = C.box(kid), kid.kind == "FontString"
+                    if text and kid.text ~= "" or kid.kind == "Texture" then
+                        local right = b[1] + b[3] / 2 > box[1] + box[3] / 2 + 1 -- not what is in the middle
+                        list[#list + 1] = { text and kid.text or kid.atlas or kid.file or all(kid.color), all(kid.tint), text and kid.font .. (kid.number and " number" or "") or all(kid.coord) .. all({ b[3], b[4] }),
+                            right and "right" or "left", at = right and box[1] + box[3] - b[1] - b[3] or b[1] - box[1], y = b[2] - box[2] }
+                    end
+                    walk(kid)
+                end
+            end
+        end
+        walk(root)
+        return list
+    end
+    local function alike(real, mock, why)
+        for _, one in ipairs(real) do
+            local found; for i, other in ipairs(mock) do if all(one) == all(other) and math.abs(one.at - other.at) <= 1 and math.abs(one.y - other.y) <= 1 then found = i end end
+            assert(found, why .. ", not on the picture: " .. all(one)); table.remove(mock, found)
+        end
+        assert(#real > 12, why); same(#mock, 0, why .. ", only on the picture: " .. all(mock[1]))
+    end
+    for _, theme in ipairs({ "forever", "modern" }) do
+        local function save(seen) return { v = 1, theme = theme, miniSeen = true, noMini = true, pauseSeen = seen, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } } end
+        world.gear = { [5] = { T.link(21, "Plastron"), 75, 100 } }; login(save()); seconds(7); local mock = picture(); local going = parts(mock)
+        for _ = 1, 30 do if not mock.light.halt:IsShown() then C.wait(.1); C.frame() end end; assert(mock.light.halt:IsShown()); local halted = parts(mock)
+        login(save(true)); C.wait(1); ns.Recorder.start(); ns.Text.place = function() return NAME end; ns.Run.totals = function() return { vendor = 237800, ah = 237800 } end; ns.Sessions.farming = function(_, spent) return 2, 237800, spent end
+        C.fire("UPDATE_INVENTORY_DURABILITY"); C.wait(32 * 60 + 22.01 - select(2, ns.Recorder.current())); local bar = picture(); assert(bar.more, "the real one")
+        local function wide() bar:SetScript("OnUpdate", nil); bar:SetWidth(425); return parts(bar) end
+        alike(wide(), going, theme); ns.Recorder.pause(); C.wait(.1); alike(wide(), halted, theme .. ", paused")
+    end
+    world.gear = nil
+end
+
 for _, theme in ipairs({ "forever", "modern" }) do
     -- It comes after five calm seconds, with its text, and is seen from then on
     login({ v = 1, theme = theme, miniSeen = true, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }); seconds(4); assert(not shown()); same(MurgoldDB.pauseSeen, nil); seconds(3); assert(shown() and has(WORDS) and has("OK"), theme); same(MurgoldDB.pauseSeen, true)
@@ -98,7 +138,7 @@ login(); for _ = 1, 6 do seconds(3); combat = true; C.wait(1); combat = false en
 -- The event of a fight and a loading screen end it too
 for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_LEAVING_WORLD" }) do login(); seconds(8); assert(shown()); C.fire(event); assert(not shown(), event) end
 -- An error in the animation ends it as well. So does nothing of the stars: the rest is there without them
-C.expects = true; login(); seconds(8); ns.Prices.money = function() error("broken") end; for _ = 1, 4 do pcall(C.wait, 1); C.frame() end; assert(not shown() and not has(WORDS)); C.expects = nil -- the widget uses it too, so more than one error is told
+C.expects = true; login(); seconds(8); C.reported = {}; picture().light.show = function() error("broken") end; for _ = 1, 4 do C.wait(1); C.frame() end; assert(not shown() and not has(WORDS)); same(#C.reported, 1, "told once"); C.expects = nil; C.reported = {}
 C.expects = true; login(); ns.Shine.new = function() error("broken") end; for _ = 1, 8 do pcall(C.wait, 1); C.frame() end; assert(shown() and has("OK")); C.expects = nil
 -- The second click of a double click on what was there before does not answer
 login(); while not shown() do C.wait(1) end; C.press("OK"); assert(shown(), "too early"); C.wait(.5); C.press("OK"); assert(not shown())
