@@ -139,6 +139,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
+    if MurgoldDB then MurgoldDB.last = not hidden[world.me] and world.me or nil end -- what Purse writes at each logout
     for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
@@ -288,7 +289,7 @@ fire("PLAYER_ENTERING_WORLD", false, false); same(active().place, "Zul'Farrak")
 
 -- /reload, then a real login after a night: offline time does not count
 local seconds, vendor = active().seconds + 10, total().vendor; now = now + 10; fire("PLAYER_LOGOUT"); same(active().seconds, seconds, "time kept at logout")
-load_(false); same(active().seconds, seconds); same(total().vendor, vendor)
+load_(false); same(active().seconds, seconds); same(total().vendor, vendor); same(active().paused, nil, "a /reload goes on")
 fire("PLAYER_LOGOUT"); now = now + 30000; chat = {}; load_(true); assert(said("farm en pause : Zul'Farrak")); same(active().seconds, seconds, "night"); same(active().paused, true); now = now + 60; fire("PLAYER_LOGOUT"); same(active().seconds, seconds, "nobody said that it goes on")
 -- It goes on with a click, in its dungeon
 local function resume() assert(active().paused); local kind, name, id = world.kind, world.name, world.id; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; now = now + 1; SlashCmdList.MURGOLD("pause"); same(active().paused, nil); world.kind, world.name, world.id = kind, name, id end
