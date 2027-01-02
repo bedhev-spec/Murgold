@@ -92,7 +92,7 @@ do
     local function pieces() canvas:draw(function(c) strip(c, 0, 0, wide) end); local n = 0; C.each(function(w) if w.kind == "Texture" then n = n + 1 end end, frame); return n end
     for _, fails in ipairs({ "error", "nothing" }) do
         frame = CreateFrame("Frame", nil, UIParent); frame:SetSize(300, 50); frame:SetPoint("CENTER")
-        canvas, strip, asked, how, C.expects = ns.Canvas.new(frame), ns.PlaceArt.strip(300, 50), 0, fails, true
+        canvas, strip, asked, how, C.expects = ns.Canvas.new(frame), ns.PlaceArt.strip(300, 50), 0, fails, fails == "error" or nil
         same(pieces(), 0, fails); same(pieces(), 0, fails); same(asked, 2, fails); how, C.expects = nil, nil; C.reported = {}
         assert(pieces() > 1, fails); pieces(); same(asked, 3, fails); frame:Hide()
     end
