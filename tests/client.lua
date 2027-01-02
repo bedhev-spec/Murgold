@@ -449,9 +449,22 @@ function G:SetOwner(w) self.owner, self.lines = w, {} end
 function G:IsOwned(w) return self.owner == w and self.shown end
 function G:ClearLines() self.lines = {} end
 function G:SetText(text, r, g, b) assert(text and (not r or g and b)); self.lines = { text } end
+-- As the game: without an owner it does not show, and hiding takes the owner away. C.unknown[link] = true: it knows nothing of the link, hides and says false.
+C.unknown = {}
+function G:Hide() R.Hide(self); self.owner = nil end
+function G:Show() if self.owner then R.Show(self) end end
 function G:SetHyperlink(link)
+    if C.unknown[link] then self:Hide() return false end
     local spell = link:match("^spell:(%d+)$")
     self.lines = { "[" .. (spell and "spell " .. spell or assert(link:match("|h%[(.-)%]|h"))) .. "]" }
+    self.item = self.lines[1]
+    return true
+end
+-- The game has loaded the item under the mouse: it asks the owner to write the tooltip again, or does it alone.
+function C.loaded()
+    local again = GameTooltip.owner and rawget(GameTooltip.owner, "UpdateTooltip")
+    if again then return again(GameTooltip.owner) end
+    GameTooltip.lines = { GameTooltip.item }
 end
 function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
 function G:AddDoubleLine(a, b) self.lines[#self.lines + 1] = a .. " = " .. plainText(assert(b)) end
@@ -509,7 +522,23 @@ function hooksecurefunc(name, fn)
     _G[name] = function(...) before(...); fn(...) end
 end
 
-function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+-- The game closes its special windows with Escape, but also by itself: in Blizzard_Game, EventImplementation.lua at these events, and Game.lua when the interface comes back. Alt-Z does it before it hides the interface too: Bindings_Camelot.xml.
+function CloseAllWindows()
+    local found
+    for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
+    return found
+end
+local CLOSES = { PLAYER_ENTERING_WORLD = true, PLAYER_DEAD = true, PLAYER_CONTROL_LOST = true }
+function UIParent:SetShown(on)
+    local was = self.shown
+    if was and not on then CloseAllWindows() end
+    R.SetShown(self, on)
+    if on and not was then CloseAllWindows() end
+end
+function C.fire(name, ...)
+    if CLOSES[name] then CloseAllWindows() end
+    for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end
+end
 -- The client is about to draw once.
 C.fonts = {} -- each file and size that was asked for
 function C.frame(dt)
@@ -528,11 +557,11 @@ function C.wait(seconds)
     for _, timer in ipairs(due) do if timer.fade then timer.fn() else C.timers[#C.timers + 1] = timer end end
 end
 -- Escape, as UIParent does it: hides every special frame that is shown.
-function C.escape()
-    local found
-    for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
-    return found
+local pressed -- what the key did
+function ToggleGameMenu() -- first it brings back an interface that was hidden, and that closes the windows too
+    if not UIParent.shown then UIParent:Show() pressed = true else pressed = CloseAllWindows() end
 end
+function C.escape() ToggleGameMenu() return pressed end
 
 -- Types in the field that has the keys, one letter after the other.
 function C.type(text) for letter in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do C.focus:SetText(C.focus:GetText() .. letter) end end

@@ -4,6 +4,7 @@ local _, ns = ...
 local L = ns.L
 local NEW, IMPROVED, FIXED = L("New features"), L("Improvements"), L("Fixed")
 local FARMS, GOLD, SETTINGS = L("Improvements: farms"), L("Improvements: gold and sessions"), L("Improvements: settings and language") -- in place of IMPROVED, when it gets long
+local FIXED_FARMS, FIXED_GOLD = L("Fixed: farms and window"), L("Fixed: gold and sessions") -- the same for FIXED
 
 ns.Changelog = {
     { version = "1.4.0",
@@ -35,12 +36,17 @@ ns.Changelog = {
             L("The settings have a new tab, Farms."),
             L("In French and German, the Start farm button is in your language."),
         },
-        { FIXED,
+        { FIXED_FARMS,
             L("A farm page that did not open when its saved data was damaged. In theory impossible, unless you edit the save file by hand."),
-            L("A farm paused before you logged in, then stopped, no longer counts as gold since login."),
-            L("All characters now counts the gold of a character you only logged in to for a moment."),
             L("A double click no longer also clicks what comes under the mouse."),
             L("A click in the moment a question appears under the farm bar no longer stops the farm."),
+            L("The result of a farm stays on the screen through a loading screen, a death or Alt+Z."),
+            L("The text of Murgold in the tooltip of an item no longer disappears after a login."),
+            L("“Start” and “End” no longer overlap on the map of a farm."),
+        },
+        { FIXED_GOLD,
+            L("A farm paused before you logged in, then stopped, no longer counts as gold since login."),
+            L("All characters now counts the gold of a character you only logged in to for a moment."),
             L("Coins are no longer counted in two farms when a corpse is still open as the next farm starts."),
             L("Vendor sales and purchases are right when an addon sells your junk and repairs your gear at the same time."),
         },

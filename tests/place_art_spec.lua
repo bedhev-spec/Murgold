@@ -80,6 +80,24 @@ wide.zones = { [1449] = 300, [1446] = 300 }; ns.Window.draw(); same(#drawn, 1, "
 open(bare); art, ground = seen(); same(#art, 0); assert(ground); bare.zones = {}; ns.Window.draw(); art, ground = seen(); same(#art, 0); assert(ground)
 -- An error of the game there: told once, the page is whole
 C.expects = true; C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each; C.expects = nil
+-- After an error, or when the client has the picture later: asked for again at the next drawing
+for _, fails in ipairs({ true, false }) do
+    ns.State.set("run", monastery); C.expects = fails or nil; ns.MapArt.each = function() if fails then error("once") end end; open(wide); art, ground = seen(); same(#art, 0); assert(ground); ns.MapArt.each = each; C.expects = nil; C.reported[1] = nil
+    ns.Window.draw(); art, ground = seen(); same(#art, 12); same(ground, nil)
+end
+-- The same for the picture at the top of the result and of the questions. Once it is there, it is not asked for again
+do
+    local paint, frame, canvas, strip, asked, how = ns.MapArt.paint, nil, nil, nil, nil, nil
+    ns.MapArt.paint = function(...) asked = asked + 1; if how == "error" then error("once") end if how then return nil end return paint(...) end
+    local function pieces() canvas:draw(function(c) strip(c, 0, 0, wide) end); local n = 0; C.each(function(w) if w.kind == "Texture" then n = n + 1 end end, frame); return n end
+    for _, fails in ipairs({ "error", "nothing" }) do
+        frame = CreateFrame("Frame", nil, UIParent); frame:SetSize(300, 50); frame:SetPoint("CENTER")
+        canvas, strip, asked, how, C.expects = ns.Canvas.new(frame), ns.PlaceArt.strip(300, 50), 0, fails, fails == "error" or nil
+        same(pieces(), 0, fails); same(pieces(), 0, fails); same(asked, 2, fails); how, C.expects = nil, nil; C.reported = {}
+        assert(pieces() > 1, fails); pieces(); same(asked, 3, fails); frame:Hide()
+    end
+    ns.MapArt.paint = paint
+end
 
 -- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))

@@ -71,7 +71,7 @@ function Intro.room() return Intro.open() and WIDTH or 0 end
 
 -- Whether the widget can be there: until an answer not in a fight, as this panel comes with it, over the character.
 -- Intro.after: set by a later file that has something to present first. True while the widget waits for it.
-function Intro.calm() return MurgoldDB.miniSeen or panel == false or not (Intro.after and Intro.after()) and plain(InCombatLockdown()) == false end
+function Intro.calm() return not (Intro.after and Intro.after()) and (MurgoldDB.miniSeen or panel == false or plain(InCombatLockdown()) == false) end
 
 -- The stars on the widget. Without them the panel is still there.
 local function light(bar)

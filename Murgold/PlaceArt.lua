@@ -75,17 +75,18 @@ function PlaceArt.strip(width, height)
         local id = run and run.kind == "world" and zone(run) or nil
         local key = id and MapArt.key(id) or ""
         if not last or last.key ~= key then
-            last = { key = key } -- first: an error is told once
+            last = { key = key }
             for _, piece in ipairs(pieces) do piece:Hide() end -- an error must not leave the map of another zone
             local tall = height / width * 1.5 -- the maps are 3 by 2
-            last.found = MapArt.paint(c.frame, pieces, id, x, y, width, -1, function()
+            local ok, made = ns.try(MapArt.paint, c.frame, pieces, id, x, y, width, -1, function()
                 local piece = c.frame:CreateTexture(nil, "ARTWORK")
                 piece:SetVertexColor(.7, .7, .7)
                 return piece
-            end, { 0, (1 - tall) / 2, 1, tall }, "ARTWORK") ~= nil
+            end, { 0, (1 - tall) / 2, 1, tall }, "ARTWORK")
+            last.found = ok and made ~= nil
         end
         local found = last.found
-        if id and found == false then last = nil end -- the client may have it later; after an error it is nil
+        if id and not found then last = nil end -- the client may have it later
         if file then
             local art, tall = c:take("picture", newPicture, x, y), 2 * height / width -- it is twice as wide as high
             local top = (1 - tall) * .35
@@ -114,8 +115,8 @@ function PlaceArt.show(run)
     local dungeon, world = run and NAMES[run.instance], run and run.kind == "world" and zone(run) or nil
     local key = world and MapArt.key(world) or dungeon or ""
     if key ~= shown then
-        shown, found, name, map = key, nil, dungeon, world -- first: an error is told once
-        paint()
+        found, name, map = nil, dungeon, world
+        shown = ns.try(paint) and (found or key == "") and key or nil -- after an error, or without a picture, it is asked for again: the client may have it later
     end
     return found ~= nil
 end

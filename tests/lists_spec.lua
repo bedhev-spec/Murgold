@@ -80,7 +80,7 @@ C.wait(1); C.press("Par date"); C.wait(1); State.farm(MurgoldDB.runs[1]); State.
 -- A farm without loot that enters a dungeon: the page and the chosen farm stay, whatever was searched or closed elsewhere
 for _, hide in ipairs({ function() State.search("all", "gamma") end, function() State.fold("hour") end }) do
     T.world.kind, T.world.zone = "none", "Tanaris"; open(runs()); C.press("Tous les farms"); hide(); C.press("Monde ouvert"); SlashCmdList.MURGOLD("rec"); C.wait(3); local live, chosen = ns.Recorder.current(), State.run; same(State.page, "world"); same(on(), 1); assert(chosen ~= live)
-    T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "world"); same(State.run, chosen); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
+    T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); ns.open(); C.wait(3); C.wait(3); same(ns.Recorder.current(), live); same(live.kind, "dungeon"); same(State.page, "world"); same(State.run, chosen); same(on(), 1); SlashCmdList.MURGOLD("rec"); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3)
 end
 
 -- A farm that starts or stops outside the window, then a click before the next drawing: the click counts

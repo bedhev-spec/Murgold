@@ -22,12 +22,15 @@ function State.dungeons() return State.page == "places" and not State.farming() 
 
 -- Turns a list without sections to the page of a line, if it is there.
 local function turn(list, isIt)
-    for index, one in ipairs(list) do
-        if isIt(one) then
-            State.at = math.ceil(index / State.per())
-            return true
+    local ok, found = ns.try(function()
+        for index, one in ipairs(list()) do
+            if isIt(one) then
+                State.at = math.ceil(index / State.per())
+                return true
+            end
         end
-    end
+    end)
+    return ok and found
 end
 
 function State.changed() end -- the window puts its own here
@@ -75,8 +78,7 @@ function State.sections()
     local all = Sections.of(list, State.page == "ses" and "date" or State.way(State.page), State.page == "ses" and Purse.current() or Recorder.current())
     return Sections.pages(all, closed()), #list, side, all
 end
--- Turns to a farm or a session and opens its section. Returns false when the search hides it.
-local function reveal(one)
+local function find(one)
     local _, _, _, all = State.sections()
     for _, of in ipairs(all) do
         for index, other in ipairs(of.list) do
@@ -88,6 +90,11 @@ local function reveal(one)
         end
     end
     return false
+end
+-- Turns to a farm or a session and opens its section. Returns false when the search hides it, or after an error in the list.
+local function reveal(one)
+    local ok, found = ns.try(find, one)
+    return ok and found
 end
 -- The same for what the player chose elsewhere: a search does not keep it away.
 local function bring(one)
@@ -130,7 +137,7 @@ function State.arrange(way)
     State.set("page", State.page)
 end
 
-local function toPlace() return turn(State.places(), function(one) return one.key == State.place end) end
+local function toPlace() return turn(State.places, function(one) return one.key == State.place end) end
 
 local function toFarm()
     State.page, State.tab = "all", "sum"
@@ -160,7 +167,7 @@ function State.set(field, value)
         if State.dungeons() then toPlace() end -- back on the page of the chosen one
     elseif field == "mob" then -- from the list of enemies, or from a farm
         State.page, State.big = "mobs", false
-        turn(State.mobs(), function(one) return one.npc == value end)
+        turn(State.mobs, function(one) return one.npc == value end)
     elseif field == "place" then -- from the list of dungeons, or from a farm
         State.page, State.big = "places", false
         if State.farming() then MurgoldDB.group.places = "place" end
@@ -246,7 +253,7 @@ function State.compare() State.set("big", "compare") end
 
 function State.confirm() State.set("ask", true) end
 function State.spot() State.set("place", ns.Run.spot(State.run)) end
-function State.delete()
+local function delete()
     if State.page == "ses" then
         local side = State.side()
         Sessions.delete(State.ses)
@@ -255,11 +262,15 @@ function State.delete()
         reveal(State.ses)
     else
         Farms.delete(State.run)
+        State.run = nil -- an error below must not leave it on the page
         local kind = State.farming() or "all"
         State.run, State.zone = Finder.farms(Farms.list(kind, "date"), State.find[State.page])[1] or Farms.newest(kind), nil
         reveal(State.run)
     end
-    State.set("ask", false)
+end
+function State.delete()
+    ns.try(delete)
+    State.set("ask", false) -- after an error too: a question that stays would delete the next farm
 end
 
 -- The window opens again: a farm that went on without it changes no page, and one that was dropped without loot is not shown. The searches are over.

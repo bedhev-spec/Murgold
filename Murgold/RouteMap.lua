@@ -1,6 +1,6 @@
 -- The map of a zone, close to the route: the route, where the gold fell and the best finds.
 local _, ns = ...
-local Skin, Canvas, Path, Finds, Run, MapArt, Blocks, Text, money = ns.Skin, ns.Canvas, ns.Path, ns.Finds, ns.Run, ns.MapArt, ns.Blocks, ns.Text, ns.Prices.money
+local Skin, Canvas, Plot, Path, Finds, Run, MapArt, Blocks, Text, money = ns.Skin, ns.Canvas, ns.Plot, ns.Path, ns.Finds, ns.Run, ns.MapArt, ns.Blocks, ns.Text, ns.Prices.money
 local RouteMap = {}
 ns.RouteMap = RouteMap
 
@@ -73,13 +73,22 @@ local function paintRoute(self, run, map, from, to, lines, first, last)
     self.drawn = drawn
     local taken, places, most, best = {}, Finds.places(run, map)
     self.layers[4]:draw(function(c)
+        local other -- the word before: its left and right end, and the middle of its line
         local function mark(place, color, text, right)
             local x, y = at(place)
             c:glyph("dot", x - 7, y - 7, 14, "ink")
             c:glyph("dot", x - 5, y - 5, 10, color)
             if x > width - 60 then right = false elseif x < 60 then right = true end -- inside the map
-            local wide = c:text(text, x + (right and 10 or -10), y, 12, "onMap", right and "LEFT" or "RIGHT"):GetStringWidth() + 10
-            taken[#taken + 1] = { x - (right and 8 or wide), y - 9, x + (right and wide or 8), y + 9 }
+            local long, line = Plot.width(text, 12), y
+            local left = right and x + 10 or x - 10 - long
+            if other and left < other[2] and left + long > other[1] and math.abs(y - other[3]) < 15 then -- at the edge both words are on the same side
+                local way = y < other[3] and -15 or 15
+                if other[3] + way < 9 or other[3] + way > height - 9 then way = -way end
+                line = other[3] + way
+            end
+            other = { left, left + long, line }
+            c:text(text, right and left or left + long, line, 12, "onMap", right and "LEFT" or "RIGHT")
+            taken[#taken + 1] = { math.min(left, x - 8), math.min(line, y) - 9, math.max(left + long, x + 8), math.max(line, y) + 9 }
         end
         mark(first, "from", from, first[1] > last[1])
         mark(last, "to", to, first[1] <= last[1])

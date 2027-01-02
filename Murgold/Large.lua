@@ -26,16 +26,16 @@ function Large.draw()
     back:SetPoint("TOPRIGHT", compare and -20 or -14, -15) -- over the end of what is below
     part:SetShown(compare)
     if compare then
-        local list, tall = ns.Compare.items(State.run) or {}, nil
+        local tall
         canvas:draw(function(c) ComparePage.head(c) end)
-        rows:draw(function(c) tall = ComparePage.rows(c, list) end)
+        rows:draw(function(c) tall = ComparePage.rows(c, ns.Compare.items(State.run) or {}) end)
         view:Fit(tall)
         if shown ~= State.run then view:Top() end
         shown = State.run
         return
     end
-    local graph = (State.page == "ses" and ns.SessionPage or ns.FarmPage).graph()
     canvas:draw(function(c)
+        local graph = (State.page == "ses" and ns.SessionPage or ns.FarmPage).graph() -- in here: after an error nothing of another farm is left
         local title = c:text(graph.name, 20, 31, 25, "page")
         c:text(graph.about, 34 + title:GetStringWidth(), 33, 14, "caption")
         ns.Skin.art.box(c, 14, 74, ns.Plot.BIG.width + 12, 528) -- where the cards of My gold are

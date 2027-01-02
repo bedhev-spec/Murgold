@@ -124,6 +124,8 @@ do
     start({}); assert(has("Le jeu cache ton personnage ici.*") and not has("Aucun farm.*") and not has("Seuls les farms.*"), "no word about farms it cannot know"); me = true; C.wait(15); assert(not has("Le jeu cache ton personnage ici.*") and MurgoldDB.open["Player-1"], "known without a loading screen"); UnitGUID = real
     local art, asked = C_Map.GetMapArtLayers, 0; C_Map.GetMapArtLayers = function() end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) })
     C_Map.GetMapArtLayers = function(...) asked = asked + 1; return art(...) end; ns.Window.draw(); ns.Window.draw(); C_Map.GetMapArtLayers = art; same(asked, 1, "painted when it is there, once")
+    -- An error in the picture takes nothing else with it
+    C.expects = true; C_Map.GetMapArtLayers = function() error("no map") end; start({}, { farm(1, "Durotar", "world", 5, 3600, { zones = { [1446] = 3600 } }) }); assert(has("Durotar") and has("Meilleur farm en monde ouvert")); same(#C.reported, 1); C_Map.GetMapArtLayers = art; C.expects = nil; C.reported = {}
     MurgoldDB.runs[1].seconds = nil; ns.Run.changed(MurgoldDB.runs[1]); errors = 0; C.expects = true; ns.Window.draw(); C.expects = nil; assert(errors > 0 and has("Or au fil du temps") and has("Enregistré depuis le .*"), "only the best farms are missing"); errors = 0
 end
 

@@ -53,7 +53,7 @@ fresh(); ns.open("all"); State.confirm(); stays("question: start", macro); stays
 -- The farm in progress, chosen by the player: it stays there as a finished one, on the same tab
 fresh(); ns.open("all"); macro(); loot(); State.set("run", live()); State.set("tab", "loot"); local run = live(); assert(has("En cours · .*")); stays("chosen: stop", macro); assert(State.run == run and run.id and State.tab == "loot" and not has("En cours · .*"))
 -- It goes into a dungeon, seen from the page of the open world
-fresh(); ns.open("world"); macro(); State.set("run", live()); T.world.kind, T.world.name = "party", "Uldaman"; stays("into a dungeon", function() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3) end); same(live().kind, "dungeon"); assert(State.run == live()); loot(); stays("out of its page: stop", macro)
+fresh(); ns.open("world"); macro(); State.set("run", live()); T.world.kind, T.world.name = "party", "Uldaman"; stays("into a dungeon", function() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); ns.open() end); same(live().kind, "dungeon"); assert(State.run == live()); loot(); stays("out of its page: stop", macro)
 -- From there a click on another farm of the dungeon opens the list that has it, and one of the open world stays; the search is not lost
 State.search("world", "azshara"); State.set("run", MurgoldDB.runs[3]); same(State.page, "world"); same(State.find.world, "azshara"); State.set("run", MurgoldDB.runs[2]); same(State.page, "all"); same(State.find.world, "azshara"); same(State.run, MurgoldDB.runs[2])
 -- Stopped without loot it is gone: the newest farm takes its place, and nothing else moves; its large graph closes
@@ -64,7 +64,7 @@ fresh(); MurgoldDB.runs[31] = T.farm(31, "Uldaman", "dungeon", 5, 1800); ns.Run.
 fresh(); ns.open("all"); macro(); State.set("run", live()); State.set("page", "ses"); State.grow("gold"); assert(State.big and has("Réduire")); macro(); assert(State.run.id and State.big and has("Réduire")); same(State.page, "ses")
 -- The page of the open world without a farm of its own: no "press Start farm" while one is in progress in a dungeon
 T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1; fresh(); MurgoldDB.runs = {}; T.load(false); ns = T.ns(); State = ns.State; C.wait(5); ns.open("world"); assert(has("Aucun farm%. .*")); macro(); T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(3)
-same(State.page, "world"); same(live().kind, "dungeon"); assert(has("0 farm") and not has("Aucun farm%. .*")); State.search("world", "z"); assert(has("Aucun farm trouvé%.")); State.search("world", ""); macro(); assert(has("Aucun farm%. .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
+assert(not MurgoldWindow:IsShown(), "the game closes it behind a loading screen"); ns.open(); same(State.page, "world"); same(live().kind, "dungeon"); assert(has("0 farm") and not has("Aucun farm%. .*")); State.search("world", "z"); assert(has("Aucun farm trouvé%.")); State.search("world", ""); macro(); assert(has("Aucun farm%. .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
 -- The farm on the screen had no loot and is gone at the click: no large graph of another one
 fresh(); ns.open("all"); macro(); State.set("run", live()); C.wait(5); SlashCmdList.MURGOLD("rec"); State.grow("gold"); same(State.big, false); assert(State.run.id)
 -- "Voir le farm" over an open list of periods: it does not stay open where nobody sees it
@@ -74,6 +74,6 @@ fresh(); ns.open("ses"); macro(); loot(); macro(); C.wait(1); State.set("hello",
 -- Nothing was there to look at: the first farm shows
 fresh(true); ns.open("all"); same(State.run, nil); macro(); same(State.run, live()); macro(); same(State.run, nil); macro(); loot(); macro(); same(State.run, MurgoldDB.runs[1])
 -- It starts by itself at the entrance of a dungeon
-T.world.auto = true; fresh(); ns.open("ses"); T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; stays("by itself", function() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5) end); assert(live(), "it started")
+T.world.auto = true; fresh(); ns.open("ses"); T.world.kind, T.world.name, T.world.id = "party", "Uldaman", 70; stays("by itself", function() C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(5); ns.open() end); assert(live(), "it started")
 
 print("ok")

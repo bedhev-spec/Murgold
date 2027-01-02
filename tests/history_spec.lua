@@ -150,6 +150,11 @@ same(under(), 1); C.wheel(view, -1); assert(view.offset > 0); C.wait(1); C.press
 -- The mouse: what was owned at that moment, before the first change too; the days of a bar
 local function over(title, part, down) local _, y = C.find(title); local p = T.plot(title); C.move(p[1] + part * p[3], y + down); return tooltip() end
 assert(over("Or du personnage", .01, 60):find("Or = 50g 00s", 1, true), tooltip()); assert(over("Or du personnage", .5, 60):find("Or = 50g 00s", 1, true)); assert(over("Or du personnage", .98, 60):find("Or = 58g 00s", 1, true), tooltip()); assert(tooltip():find("2026", 1, true))
+-- In a window that is made smaller the tooltip stays 16 px beside the mouse: its place counts in its own scale
+do
+    over("Or du personnage", .5, 60); local f = GameTooltip.owner; f.GetEffectiveScale, GameTooltip.GetEffectiveScale = function() return .25 end, function() return .5 end -- the interface is smaller too
+    C.mouse = { (f:GetLeft() + 100) * .25, 1080 - (f:GetTop() - 30) * .25 }; C.frame(.02); local at = GameTooltip.points.TOPLEFT; same(at.rel, f); same(at.x, 100 * .5 + 16); same(at.y, -30 * .5 - 16); f.GetEffectiveScale, GameTooltip.GetEffectiveScale = nil, nil
+end
 T.period("30 jours"); assert(over("Or du personnage", .02, 60):find("Or = 50g 00s", 1, true), "before the first change: " .. tooltip()); T.period("1 an")
 same(over("Par semaine", .999, 60), "Du 20 déc. 2026 au 26 déc. 2026 | Gagné = 52g 00s | Dépensé = 2g 00s | Résultat = +50g 00s"); C.press("Tous les personnages"); same(over("Par mois", .999, 60), "déc. 2026 | Rexxar Mok'Nathal = +50g 00s |     Non enregistré = +42g 00s |     Pièces ramassées = +10g 00s |     Réparations = -2g 00s", "who, and why"); C.wait(1); C.press("Revenir à la session")
 -- Large: the one that was clicked, with the button or on the graph

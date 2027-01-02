@@ -48,7 +48,7 @@ function Window.draw()
     Skin.try(State.settle)
     if not State.big and State.page ~= "opts" and State.page ~= "gold" then -- the large graph and the wide pages hide them
         Skin.try(List.draw)
-        Skin.try(Detail.draw)
+        if not Skin.try(Detail.draw) then Detail.clear() end
     end
     Skin.try(function() foot:SetText(footText()) end)
     Skin.try(Large.draw)
@@ -168,7 +168,7 @@ end
 function ns.open(page)
     if not win then build() end
     win:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 30), UIParent:GetHeight() / (height() + 30)))
-    if not win:IsShown() then State.resume() end
+    if not win:IsShown() then Skin.try(State.resume) end -- an error in a list must not keep the window away
     win:Show()
     win:Raise()
     if page then State.set("page", page) else Window.draw() end

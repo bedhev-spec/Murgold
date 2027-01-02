@@ -6,13 +6,14 @@ local told, count = {}, 0
 -- In place of the game's CallErrorHandler, with the same three calls: the report shows the function that failed, not this one.
 local function tell(why)
     local text = ns.Read.plain(why) or "hidden"
-    if told[text] or count == 20 then return end
+    if told[text] or count == 20 then return why end
     told[text], count = true, count + 1
     SetErrorCallstackHeight(GetCallstackHeight() - 1)
     geterrorhandler()(why)
     SetErrorCallstackHeight(nil)
+    return why
 end
--- Returns false after an error, else true and what fn returns. For values of our own, see guard.
+-- Returns false and the error, or true and what fn returns. For values of our own, see guard.
 function ns.try(fn, ...) return xpcall(fn, tell, ...) end
 
 -- For a script, a timer, a hook or a command. What the game gives may be hidden, and nothing says that xpcall takes such a value: it is given from here, up to eight of them.

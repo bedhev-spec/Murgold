@@ -23,6 +23,9 @@ CallErrorHandler = function(why) about = debug.getinfo(GetCallstackHeight() - C.
 local function fails() local none; return none.field + 1 end
 ns.guard(fails)(); CallErrorHandler = strict; assert(about == fails); same(C.height, nil); same(#C.reported, 1)
 
+-- Who called can pass the error on: told or not, its text comes back
+for _ = 1, 2 do local ok, why = ns.try(function() error("why", 0) end); same(ok, false); same(why, "why") end
+
 -- A hidden value goes around xpcall, that may refuse it. A call within a call keeps its own values. Nothing to call is an error where it is given
 fresh(); local real, words, again = xpcall, {}, nil
 xpcall = function(fn, tell, ...) assert(select("#", ...) == 0, "a value for xpcall"); return real(fn, tell) end

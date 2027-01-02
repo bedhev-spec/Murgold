@@ -29,8 +29,8 @@ end
 local function paint(paused)
     demo.light.show(true, paused)
     demo.time:SetTextColor(unpack(Skin.color[paused and "muted" or "text"]))
-    demo.rate:SetTextColor(unpack(Skin.color[paused and "worth" or "muted"]))
-    demo.rate:SetText(paused and L("Paused") or L("about %1 / h", ns.Prices.money(440800)))
+    demo.rate:SetShown(not paused)
+    demo.halted:SetShown(paused)
 end
 
 local function turn(paused)
@@ -58,14 +58,14 @@ local function build()
     caption:SetText("Stop")
 
     local more = CreateFrame("Frame", nil, demo)
-    more:SetSize(22, 22)
-    more:SetPoint("RIGHT", stop, "LEFT", -8, 0)
+    more:SetSize(Skin.art.more, Skin.art.more)
+    more:SetPoint("CENTER", stop, "LEFT", -19, 0)
     more:EnableMouse(false)
     Skin.art.square(more, "down")("normal")
     Skin.icon(more, "down", 10, "caption"):SetPoint("CENTER")
 
     local gold = Skin.number(demo, 15, "text")
-    gold:SetPoint("RIGHT", more, "LEFT", -10, 8)
+    gold:SetPoint("RIGHT", stop, "LEFT", -40, 8)
     gold:SetText(ns.Prices.money(237800))
     demo.time = Skin.number(demo, 15, "text")
     demo.time:SetPoint("RIGHT", gold, "LEFT", -12, 0)
@@ -83,7 +83,11 @@ local function build()
     worn:SetPoint("LEFT", plate, "RIGHT", 3, 0)
     worn:SetText(L("%1%", 75))
     demo.rate = Skin.number(demo, 12, "muted")
-    demo.rate:SetPoint("RIGHT", more, "LEFT", -10, -10)
+    demo.rate:SetPoint("RIGHT", stop, "LEFT", -40, -10)
+    demo.rate:SetText(L("about %1 / h", ns.Prices.money(440800)))
+    demo.halted = Skin.label(demo, 12, "worth")
+    demo.halted:SetPoint("RIGHT", stop, "LEFT", -40, -10)
+    demo.halted:SetText(L("Paused"))
 
     local known, edge = MurgoldDB.miniSeen, Prompt.EDGE
     local words = Prompt.new(demo, { known and "OK" or L("Next"), over }, { "", over }, edge, { WIDTH - 2 * edge, 1, 36 })
@@ -117,8 +121,8 @@ local function build()
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 
--- Until it is over, however it ends, so the widget never waits for nothing.
-function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen end
+-- Until it is over, however it ends, so the widget never waits for nothing. A widget that the player knows only makes room while this is there: they may be at the same place.
+function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen and not MurgoldDB.miniSeen end
 
 local function look()
     if demo == false or MurgoldDB.pauseSeen and not demo then return end

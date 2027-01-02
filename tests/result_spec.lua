@@ -105,6 +105,13 @@ farm(5000, 60); same(chat[#chat], "Murgold : farm terminé, Uldaman, 1 min."); s
 -- It stays: time, a fight, a loading screen. It goes: its button, Escape, the next farm, a /reload
 C.wait(600); world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(up()); C.press("Fermer"); assert(not up()); C.wait(5); assert(not up(), "closed for good")
 farm(5000, 60); C.wait(1); C.escape(); C.wait(0); assert(not up()); C.wait(5); assert(not up() and not MurgoldResult:IsShown(), "Escape too")
+-- The game closes its windows by itself: that is not the player. After each of these Escape still closes the result, and one that something else took does not
+for name, act in pairs({ screen = function() C.fire("PLAYER_ENTERING_WORLD", false, false) end, death = function() C.fire("PLAYER_DEAD") end, fear = function() C.fire("PLAYER_CONTROL_LOST") end, altz = function() UIParent:Hide(); C.wait(1); UIParent:Show() end,
+    back = function() UIParent:Hide(); C.wait(1); C.escape(); assert(UIParent:IsShown()) end, untold = function() MurgoldResult.shown = false; C.wait(.1) end, panel = CloseAllWindows }) do
+    farm(5000, 60); C.wait(1); act(); C.wait(0); assert(up(), name); C.wait(3); assert(up() and has("Farm terminé"), name); local all = CloseAllWindows; CloseAllWindows = function() end; ToggleGameMenu(); CloseAllWindows = all; C.wait(.1); assert(up(), name .. ": an Escape for something else")
+    C.escape(); C.wait(0); assert(not up(), name); C.wait(5); assert(not up() and not MurgoldResult:IsShown(), name .. ": closed for good")
+end
+farm(5000, 60); C.wait(1); MurgoldResult.shown = false; ns.Result.hide(); C.wait(1); assert(not up(), "closed while it was hidden")
 farm(5000, 60); rec(); C.wait(1); assert(not up() and has("Stop")); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(5); assert(not up(), "no loot: the old one does not come back")
 farm(5000, 60); T.load(false); ns = T.ns(); C.wait(5); assert(not has("Voir le farm"))
 

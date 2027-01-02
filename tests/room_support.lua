@@ -356,13 +356,13 @@ local function tour(language, theme)
         run.offer = offer; C.wait(1); see("offer " .. i)
     end
     C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(C.find(L("Paused"))); see("bar, paused"); ns.open("all"); ns.State.farm(run); see("farm paused"); C.escape(); C.wait(1); SlashCmdList.MURGOLD("pause"); C.wait(1); assert(not run.paused)
-    run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); MurgoldDB.barSession = true; C.wait(1); assert(C.find("Session")); see("bar, session"); MurgoldDB.graph = true; C.wait(1); assert(C.find(L("Gold per hour of each farm"))); see("graph, session"); MurgoldDB.graph, MurgoldDB.barSession = nil, nil; C.press("Stop"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", 9999999)
+    run.offer, run.repair = nil, 123456; C.wait(1); MurgoldDB.graph = nil; C.wait(1); see("bar"); MurgoldDB.barSession = true; C.wait(1); assert(C.find("Session")); see("bar, session"); MurgoldDB.graph = true; C.wait(1); assert(C.find(L("Gold per hour of each farm"))); see("graph, session"); MurgoldDB.graph, MurgoldDB.barSession = nil, nil; C.press("Stop"); C.wait(1); see("result"); C.escape(); small(tag .. "small bar", 9999999)
     for i = 21, 23 do MurgoldDB.runs[#MurgoldDB.runs + 1] = farm(i, "Tanaris", "world", 20 - i, 3600, { items = {}, ev = { 1, 1, 0, 60000 } }) end
-    for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop"); C.wait(1); see("result " .. copper); MurgoldResult:Hide() end
-    C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop"); C.wait(1); see("short result"); MurgoldResult:Hide()
+    for _, copper in ipairs({ 50000, 60000, 70000 }) do C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, copper); C.wait(1); C.press("Stop"); C.wait(1); see("result " .. copper); C.escape() end
+    C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.press("Stop"); C.wait(1); see("short result"); C.escape()
     for _, count in ipairs({ 3, 5, -3, -5 }) do -- a farm in a dungeon, with few or none left this hour; below 0: as a guess
         C.wait(5); SlashCmdList.MURGOLD("rec"); run = ns.Recorder.current(); run.kind = "dungeon"; C.wait(60); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); T.entered(math.abs(count), 60, count < 0 or nil); C.press("Stop"); C.wait(1)
-        assert(C.find(math.abs(count) == 5 and L("Next dungeon in ~%1 min", 60) or L("Dungeons left this hour"), 1, MurgoldResult)); see("result, entered " .. count); MurgoldResult:Hide()
+        assert(C.find(math.abs(count) == 5 and L("Next dungeon in ~%1 min", 60) or L("Dungeons left this hour"), 1, MurgoldResult)); see("result, entered " .. count); C.escape()
     end
     T.entered(0)
     world.kind, world.name, world.id = "party", "Uldaman", 70; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(2); assert(C.find(L("No thanks"))); see("entry"); C.wait(1); press("No thanks"); world.kind = "none"
@@ -466,7 +466,7 @@ local function rich(language, theme)
     MurgoldDB.runs[7] = nil; ns.Run.changed({}); ns.State.farm(MurgoldDB.runs[1])
     press("Dungeons"); see("dungeons"); press("Farm by farm"); see("farm by farm"); press("Enemies"); see("enemies"); C.escape()
     SlashCmdList.MURGOLD("rec"); local run = ns.Recorder.current(); C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, MOST); MurgoldDB.graph = true; C.wait(1); see("bar"); MurgoldDB.barSession = true; C.wait(1); assert(C.find("Session")); see("bar, session"); MurgoldDB.barSession = nil
-    run.repair = MOST; C.press("Stop"); C.wait(1); see("result"); MurgoldResult:Hide(); small(tag .. "small bar", MOST); assert(not C.reported[1], C.reported[1])
+    run.repair = MOST; C.press("Stop"); C.wait(1); see("result"); C.escape(); small(tag .. "small bar", MOST); assert(not C.reported[1], C.reported[1])
     for used in pairs(C.fonts) do -- a size that was not drawn at login may stay blank in the client
         local file, size = used:match("^(.*) (%d+)$"); local known = not ns.Skin.art.fonts[file]
         for _, one in ipairs(ns.Skin.art.fonts[file] or {}) do known = known or one == tonumber(size) end

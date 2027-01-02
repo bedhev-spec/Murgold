@@ -262,6 +262,27 @@ do
     ns.State.farm(mine); C.press("Butin"); assert(map() and has("Départ") and has("Sortie") and not has("Fin"), "ended in the dungeon"); same(select(2, ns.Finds.places(mine, 1446)), 530, "saved"); table.remove(MurgoldDB.runs)
 end
 
+-- A round that ends near where it began, as from a town and back: its two words are at one side of the map, and never over each other or outside
+do
+    local seed, apart, finds = 7, 0, 0; local function R() seed = (seed * 16807) % 2147483647; return seed / 2147483647 end -- the same rounds in each Lua
+    local corners = { { { .3, .303 }, { .6, .303 }, { .6, .75 }, { .3, .75 }, { .3, .3 } }, { { .3, .747 }, { .6, .747 }, { .6, .3 }, { .3, .3 }, { .3, .75 } } } -- it ends in the corner, over or under its beginning
+    for round = 1, 62 do
+        local run = farm(1, "Tanaris", "world", 3, 3600, { zones = { [1446] = 3600 }, ev = {} }); run.path = {}; local cx, cy, rx, ry, from = .35 + R() * .3, .35 + R() * .3, .08 + R() * .22, .08 + R() * .22, R() * 2 * math.pi
+        for i, at in ipairs(corners[round - 60] or {}) do Path.add(run, i * 20, 1446, at[1], at[2]) end
+        for i = 0, round <= 60 and 40 or -1 do local a = from + i / 40 * 2 * math.pi; Path.add(run, i * 20, 1446, cx + rx * math.cos(a) + R() * .01, cy + ry * math.sin(a) + R() * .01) end
+        local till = round <= 60 and 800 or 100; run.ev = { 20, 1, 1, 1, till - 20, 1, 1, 1, till, 1, 1, 1 } -- finds at both ends, where the words are
+        local parent = CreateFrame("Frame", nil, UIParent); parent:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -100); parent:SetSize(400, 800); local one = ns.RouteMap.new(parent); one:SetPoint("TOPLEFT"); one:show(run, 1446, "Départ", "Arrivée", nil)
+        local words, box = one.layers[4].pools.text, C.box(one); local a, b = C.box(words[1]), C.box(words[2]); assert(a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1] or math.abs(a[2] - b[2]) >= 14, "round " .. round)
+        for _, word in ipairs({ a, b }) do assert(word[1] >= box[1] and word[1] + word[3] <= box[1] + box[3] and word[2] >= box[2] and word[2] + word[4] <= box[2] + box[4], "inside, round " .. round) end
+        for _, pin in ipairs(one.layers[4].pools.area) do
+            local p = pin.shown and C.box(pin); finds = finds + (p and 1 or 0)
+            for _, word in ipairs(p and { a, b } or {}) do assert(p[1] >= word[1] + word[3] or p[1] + p[3] <= word[1] or p[2] >= word[2] + word[4] or p[2] + p[4] <= word[2], "a find over a word, round " .. round) end
+        end
+        if math.abs(a[2] - b[2]) == 15 then apart = apart + 1 end; parent:Hide()
+    end
+    assert(apart > 5, "some were moved"); same(finds, 62, "one find on each map")
+end
+
 -- The gold on the map: a dot where it fell, the largest for the most; the three best finds beside their place, none over another or over a word
 local rich = farm(7, "Riche", "world", 1, 3600, { zones = { [1446] = 300, [1449] = 60 }, path = { { map = 1446, points = "0,5000,5000,100,5100,5000,200,9900,9900,300,2000,2000" }, { map = 1449, points = "400,5000,5000" } },
     items = {}, ev = { 0, 1, 0, 100, 50, 1, 0, 300, 400, 1, 0, 9000 } })
