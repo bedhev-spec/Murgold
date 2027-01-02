@@ -8,7 +8,7 @@ local function open(language) C.locale = language; MurgoldDB, UIParent.kids = ni
 
 -- The data: final versions, the newest first; the parts in one order, none twice, none empty; each text on one line
 open("enUS")
-local last, ORDER = math.huge, { ["New features"] = 1, Improvements = 2, Fixed = 3 }
+local last, ORDER = math.huge, { ["New features"] = 1, Improvements = 2, ["Improvements: farms"] = 3, ["Improvements: gold and sessions"] = 4, ["Improvements: settings and language"] = 5, Fixed = 6 }
 assert(#ns.Changelog >= 3)
 for _, entry in ipairs(ns.Changelog) do
     local major, minor, patch = entry.version:match("^(%d+)%.(%d+)%.(%d+)$"); assert(major, entry.version)
@@ -16,7 +16,7 @@ for _, entry in ipairs(ns.Changelog) do
     local before = 0; assert(#entry > 0, entry.version)
     for _, part in ipairs(entry) do
         assert(ORDER[part[1]] and ORDER[part[1]] > before, entry.version .. ": " .. part[1]); before = ORDER[part[1]]
-        assert(#part > 1, entry.version .. ": empty"); for _, text in ipairs(part) do assert(text:find("%S") and not text:find("[\n|]"), text) end
+        assert(#part > 1, entry.version .. ": empty"); assert(#part <= 9, entry.version .. ": too long a list under " .. part[1]); for _, text in ipairs(part) do assert(text:find("%S") and not text:find("[\n|]"), text) end
     end
 end
 
