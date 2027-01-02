@@ -1,4 +1,4 @@
--- The result of the farm that was just stopped (Recorder.done), where the farm bar was, also while the window is open. It goes with a click, Escape, the next farm, the question at the entrance of a dungeon or a /reload.
+-- The result of the farm that was just stopped (Recorder.done), where the farm bar was, also while the window is open. It stays through loading screens, and goes with a click, Escape, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
 local Recorder, Run, Farms, Finds, State, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Prompt, ns.Text, ns.Prices.money
 local Sources, L, P = ns.Sources, ns.L, ns.P
@@ -11,10 +11,11 @@ local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel, run, version
 local prices -- the kind of its amounts
 local left, minutes, guess, why -- at the last drawing, see limit
+local pressed -- when Escape was
 
 function Result.hide()
     Recorder.done = nil
-    if panel and ns.Skin.here(panel) then ns.Skin.leave(panel) end
+    if panel and not panel.gone then ns.Skin.leave(panel) end
 end
 local function close()
     Result.hide()
@@ -121,13 +122,17 @@ local function build()
     panel:SetClampedToScreen(true)
     ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
-    panel:HookScript("OnHide", ns.guard(function() -- Escape hides it at once: shown again, to fade out as after Close
+    panel.gone = true -- until show
+    -- The game hides it at Escape, but also by itself: at a loading screen, a death, a fear or after Alt-Z. Shown again each time; after Escape it then fades out as after Close.
+    panel:HookScript("OnHide", ns.guard(function()
         if panel:IsShown() or panel.gone then return end
         panel:Show()
-        C_Timer.After(0, ns.guard(close)) -- not in here: the client may leave an animation stopped that starts in an OnHide
+        local now = GetTime()
+        C_Timer.After(0, ns.guard(function() if pressed == now then close() end end)) -- not in here: the client may leave an animation stopped that starts in an OnHide
     end))
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
+    hooksecurefunc("ToggleGameMenu", ns.guard(function() pressed = GetTime() end)) -- only the key calls it, whatever key that is
 end
 
 local function show()
@@ -147,6 +152,7 @@ end
 
 -- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
 local function look()
+    if panel and not panel.gone then panel:Show() end -- hidden while the whole interface was: no OnHide told it
     if not Result.due() then return end
     if Recorder.current() or not kept(Recorder.done or run) then return close() end
     if Recorder.done then return show() end

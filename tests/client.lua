@@ -509,7 +509,22 @@ function hooksecurefunc(name, fn)
     _G[name] = function(...) before(...); fn(...) end
 end
 
-function C.fire(name, ...) for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end
+-- The game closes its special windows with Escape, but also by itself: in Blizzard_Game, EventImplementation.lua at these events, and Game.lua when the interface comes back.
+function CloseAllWindows()
+    local found
+    for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
+    return found
+end
+local CLOSES = { PLAYER_ENTERING_WORLD = true, PLAYER_DEAD = true, PLAYER_CONTROL_LOST = true }
+function UIParent:SetShown(on)
+    local was = self.shown
+    R.SetShown(self, on)
+    if on and not was then CloseAllWindows() end
+end
+function C.fire(name, ...)
+    if CLOSES[name] then CloseAllWindows() end
+    for _, f in ipairs(C.frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end
+end
 -- The client is about to draw once.
 C.fonts = {} -- each file and size that was asked for
 function C.frame(dt)
@@ -528,11 +543,9 @@ function C.wait(seconds)
     for _, timer in ipairs(due) do if timer.fade then timer.fn() else C.timers[#C.timers + 1] = timer end end
 end
 -- Escape, as UIParent does it: hides every special frame that is shown.
-function C.escape()
-    local found
-    for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
-    return found
-end
+local pressed -- what the key did
+function ToggleGameMenu() pressed = CloseAllWindows() end
+function C.escape() ToggleGameMenu() return pressed end
 
 -- Types in the field that has the keys, one letter after the other.
 function C.type(text) for letter in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do C.focus:SetText(C.focus:GetText() .. letter) end end
