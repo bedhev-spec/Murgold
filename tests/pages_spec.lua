@@ -56,6 +56,10 @@ press("Résumé"); assert(not has(".*vendeur 10s.*"), "nothing is left of the ot
 -- The graph of a farm: values before and after a find, at both ends
 local gx, gy = C.find("Or au cours du farm"); local left = gx - select(3, C.find("Or au cours du farm")):GetStringWidth() / 2 - 7 -- the title is 7 inside its band
 local graph = "Or au cours du farm"
+do -- its icon has the copper of our buttons under the mouse, as the two arrows of the farm bar
+    local seen = 0; C.each(function(w) if w.kind == "Texture" and w:IsVisible() and w.coord and w.coord[1] == .25 and w.coord[3] == .125 and tostring(w.file):find("Glyphs") and math.abs(C.box(w)[2] + C.box(w)[4] / 2 - gy) < 3 then seen = seen + 1; same(table.concat(w.tint, " ", 1, 3), table.concat(ns.Skin.rgb("c29a78"), " ", 1, 3)) end end, MurgoldWindow)
+    same(seen, 1); same(table.concat(ns.Skin.color.swap, " ", 1, 3), table.concat(ns.Skin.color.grow, " ", 1, 3))
+end
 do local glyph = left + 7 + math.ceil(select(3, C.find(graph)):GetStringWidth()) + 14; C.click(glyph, gy); assert(ns.State.big, "the glyph in the band enlarges"); C.wait(1); ns.State.grow(); C.wait(1) end
 local function over(t) local p = T.plot(graph); C.move(p[1] + t * p[3], gy + 60); return tooltip() end
 assert(over(300 / 3600):find("HV = 1g 00s | Vendeur = 1g 00s", 1, true), tooltip()); assert(over(.99):find("HV = " .. money(AH) .. " | Vendeur = " .. money(VENDOR), 1, true), tooltip()); over(1)

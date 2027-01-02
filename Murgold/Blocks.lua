@@ -98,7 +98,7 @@ end
 function Blocks.graph(c, y, shown)
     local title, middle = band(c, y, shown.title)
     local x = 7 + math.ceil(title:GetStringWidth()) + 7
-    c:glyph("grow", x, middle - 7, 14, "caption")
+    c:glyph("grow", x, middle - 7, 14, "grow")
     c:area(x - 3, middle - 10, 20, 20, function() State.grow(shown.id) end, L("Enlarge the graph"))
     shown.key(c, WIDTH - 5, middle)
     return y + Blocks.TITLE + shown.draw(c, 0, y + Blocks.TITLE, false)
