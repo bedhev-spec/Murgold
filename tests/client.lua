@@ -556,7 +556,9 @@ function C.wait(seconds)
 end
 -- Escape, as UIParent does it: hides every special frame that is shown.
 local pressed -- what the key did
-function ToggleGameMenu() pressed = CloseAllWindows() end
+function ToggleGameMenu() -- first it brings back an interface that was hidden, and that closes the windows too
+    if not UIParent.shown then UIParent:Show() pressed = true else pressed = CloseAllWindows() end
+end
 function C.escape() ToggleGameMenu() return pressed end
 
 -- Types in the field that has the keys, one letter after the other.

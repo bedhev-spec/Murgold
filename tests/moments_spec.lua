@@ -56,7 +56,7 @@ local b = C.move(C.find("Bâton")); b.scripts.OnMouseDown(b); ns.Run.add(run, 2,
 
 -- Started at the door of a dungeon, then in: the page of the open world stays, with the farm of before
 fresh(); C.press("Monde ouvert"); C.wait(5); C.press("Démarrer"); same(ns.State.page, "world"); local chosen = ns.State.run; assert(chosen ~= ns.Recorder.current()); T.world.kind, T.world.name, T.world.id = "party", "Zul'Farrak", 209
-C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); C.wait(10); same(ns.Recorder.current().kind, "dungeon"); same(ns.State.run, chosen); same(ns.State.page, "world"); assert(not has("En cours · .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
+C.fire("PLAYER_ENTERING_WORLD", false, false); ns.open(); C.wait(3); C.wait(10); same(ns.Recorder.current().kind, "dungeon"); same(ns.State.run, chosen); same(ns.State.page, "world"); assert(not has("En cours · .*")); T.world.kind, T.world.name, T.world.id = "none", "Kalimdor", 1
 
 -- An old session that is in no list any more takes nothing with it
 fresh(); local mine = MurgoldDB.open["Player-1"]; ns.Sessions.delete({ guid = "Player-1", start = 1 }); same(MurgoldDB.open["Player-1"], mine)
