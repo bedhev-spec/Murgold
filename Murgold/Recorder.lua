@@ -179,10 +179,8 @@ local function resume(last)
     onPlace() -- the check of the loading screen had no farm yet
 end
 
-local function status()
-    local place, long = named(run.place), duration(elapsed())
-    say(run.paused and L("farm paused: %1, %2. /murgold pause to resume it.", place, long) or L("farm in progress: %1, %2. /murgold rec to stop it.", place, long))
-end
+-- Of a farm of before a login: it is always paused.
+local function status() say(L("farm paused: %1, %2. /murgold pause to resume it.", named(run.place), duration(elapsed()))) end
 
 -- After a loading screen, or as soon as the game shows the character.
 local function appear(last)

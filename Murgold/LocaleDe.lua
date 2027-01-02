@@ -46,7 +46,6 @@ ns.LocaleDe = {
     -- Recording
     ["Current session: %1 in %2."] = "Laufende Session: %1 in %2",
     ["Last session: %1 in %2 (earned %3, spent %4)."] = "Letzte Session: %1 in %2 (eingenommen %3, ausgegeben %4).",
-    ["farm in progress: %1, %2. /murgold rec to stop it."] = "Farm läuft: %1, %2 /murgold rec beendet sie.",
     ["the game still hides your character. Try again in a few seconds."] = "Das Spiel verbirgt deinen Charakter noch. Versuch es in ein paar Sekunden erneut.",
     ["farm paused: %1, %2. /murgold pause to resume it."] = "Farm pausiert: %1, %2 /murgold pause setzt sie fort.",
     ["farm paused, %1."] = "Farm pausiert, %1.",
