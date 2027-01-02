@@ -28,7 +28,7 @@ local function auras()
     local found = {}
     for i = 1, 255 do
         local aura = C_UnitAuras.GetBuffDataByIndex("player", i)
-        if issecretvalue and issecretvalue(aura) then return end
+        if issecretvalue(aura) then return end
         if aura == nil then return found end
         local id, long, ends = plain(aura.spellId), plain(aura.duration), plain(aura.expirationTime)
         if not (id and long and ends) then return end

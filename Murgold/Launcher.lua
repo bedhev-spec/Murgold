@@ -55,13 +55,11 @@ end
 -- Not in combat, and not with unapplied settings: closing would then ask to discard them.
 local function closeOptions()
     local panel = SettingsPanel
-    if not panel or plain(InCombatLockdown()) ~= false or not plain(panel:IsShown()) then return end
-    if panel.HasUnappliedSettings and plain(panel:HasUnappliedSettings()) ~= false then return end
+    if plain(InCombatLockdown()) ~= false or not plain(panel:IsShown()) or plain(panel:HasUnappliedSettings()) ~= false then return end
     pcall(panel.Close, panel, true)
 end
 
 local function optionsPage()
-    if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
     local page = CreateFrame("Frame", nil, UIParent)
     page:Hide()
     local above = page:CreateTexture(nil, "ARTWORK")

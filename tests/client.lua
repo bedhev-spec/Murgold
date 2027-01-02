@@ -231,8 +231,9 @@ function W:CreateLine(name, layer) assert(not name); return new("Line", self, la
 function W:CreateFontString(name, layer, font)
     assert(not name)
     local w = new("FontString", self, layer or "OVERLAY")
-    assert(font == "GameFontNormal" or font == "NumberFont_Shadow_Med" or font == "NumberFontNormalSmall", font)
-    w.number, w.font, w.text = font ~= "GameFontNormal", 12, ""
+    local words = { GameFontNormal = 12, GameFontNormalHuge = 20, GameFontHighlightMedium = 14 }
+    assert(words[font] or font == "NumberFont_Shadow_Med" or font == "NumberFontNormalSmall", font)
+    w.number, w.font, w.text = not words[font], words[font] or 12, ""
     w.outlined = font == "NumberFontNormalSmall" -- the counts on the pictures of the bags
     return w
 end
@@ -494,6 +495,12 @@ Minimap:SetPoint("TOPRIGHT", UIParent)
 GameTooltip = new("GameTooltip")
 GameTooltip.shown, GameTooltip.lines = false, {}
 UISpecialFrames = {}
+-- The options of the game: a panel that is closed, and the pages that addons gave
+SettingsPanel, C.pages = new("Frame"), {}
+SettingsPanel.shown = false
+function SettingsPanel:Close() self:Hide() end
+function SettingsPanel:HasUnappliedSettings() return false end
+Settings = { RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name } end, RegisterAddOnCategory = function(category) C.pages[#C.pages + 1] = category end }
 C_AddOns = { GetAddOnMetadata = function(name, field) return name == "Murgold" and field == "Version" and "0.2.0" or nil end,
     IsAddOnLoaded = function(folder) return C.addons[folder] or false end }
 C.addons = { Auctionator = true }
@@ -505,6 +512,7 @@ function CreateFrame(kind, name, parent, template)
     local w = new(kind, parent)
     if bar then newBar(w) end
     w.template = template
+    if template == "UIPanelButtonTemplate" then function w:SetText(text) self.caption = assert(text) end end
     if name then _G[name] = w end
     return w
 end
@@ -516,6 +524,8 @@ function time(of) return of and os.time(of) or C.clock + math.floor(C.now) end
 function date(form, at) return os.date(form, math.floor(at or time())) end
 function GetCursorPosition() return C.mouse[1], 1080 - C.mouse[2] end
 function issecretvalue(v) return C.hidden[v] == true end
+NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5 -- four bags and the reagent bag
+C_InputInterfaceStyle = { GetCurrentStyle = function() return C.style or 0 end } -- 1: a gamepad
 function strtrim(text) return text:match("^%s*(.-)%s*$") end
 function hooksecurefunc(name, fn)
     local before = _G[name]

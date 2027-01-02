@@ -9,7 +9,7 @@ function MapArt.name(map)
     return info and plain(info.name) or "Zone #" .. map
 end
 
-local function explored(map) return C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures(map) or {} end
+local function explored(map) return C_MapExplorationInfo.GetExploredMapTextures(map) or {} end
 
 -- Changes when the picture does.
 function MapArt.key(map) return map .. ":" .. #explored(map) end

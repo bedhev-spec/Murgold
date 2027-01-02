@@ -40,7 +40,7 @@ ITEM_QUALITY_COLORS = { [0] = { hex = "|cff9d9d9d" }, { hex = "|cffffffff" }, { 
 C_Container = { CalculateTotalNumberOfFreeBagSlots = function() return world.free or 31 end, GetContainerItemID = function() end, -- five bags of 16 by default
     GetContainerNumSlots = function(bag) return (world.bags or { [0] = 16, 16, 16, 16, 16 })[bag] or 0 end, GetContainerNumFreeSlots = function(bag) if world.bags and not world.bags[bag] then return 0 end return 0, world.family and world.family[bag] or 0 end } -- no family where there is no bag
 C_TooltipInfo = { GetHyperlink = function() end }
-Enum = { TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
+Enum = { InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }, TooltipDataLineType = { SellPrice = 11 }, PlayerInteractionType = { Merchant = 5, TaxiNode = 6, Trainer = 7, TalentMaster = 15, SpecializationMaster = 16, ProfessionRespec = 69, PetUntrainer = 80, MailInfo = 17, Auctioneer = 21 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
 
 local function same(a, b, why) if a ~= b then error((why or "") .. ": " .. tostring(a) .. " instead of " .. tostring(b), 2) end end

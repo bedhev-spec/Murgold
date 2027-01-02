@@ -4,7 +4,7 @@ local Read = {}
 ns.Read = Read
 
 function Read.plain(value)
-    if issecretvalue and issecretvalue(value) then return nil end
+    if issecretvalue(value) then return nil end
     return value
 end
 local plain = Read.plain
@@ -144,7 +144,7 @@ function Read.npcName(id, guid)
     local name = MurgoldDB.npc[id]
     if name then return name end
     if guid and plain(UnitGUID("target")) == guid then name = plain(UnitName("target")) end
-    if not name and C_TooltipInfo and GetTime() >= (asked[id] or 0) then
+    if not name and GetTime() >= (asked[id] or 0) then
         asked[id] = GetTime() + AGAIN
         local ok, text = pcall(function() return plain(C_TooltipInfo.GetHyperlink(("unit:Creature-0-0-0-0-%d-0000000000"):format(id)).lines[1].leftText) end)
         name = ok and text
@@ -211,6 +211,5 @@ function Read.colorblind()
 end
 
 function Read.gamepad()
-    local pad = Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
-    return pad and C_InputInterfaceStyle and plain(C_InputInterfaceStyle.GetCurrentStyle()) == pad
+    return plain(C_InputInterfaceStyle.GetCurrentStyle()) == Enum.InputDeviceInterfaceType.Gamepad
 end

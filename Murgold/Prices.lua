@@ -4,7 +4,7 @@ local Prices = {}
 ns.Prices = Prices
 local Sources, Chances, plain = ns.Sources, ns.Chances, ns.Read.plain
 
-local SELL_LINE = Enum and Enum.TooltipDataLineType and Enum.TooltipDataLineType.SellPrice or 11
+local SELL_LINE = Enum.TooltipDataLineType.SellPrice
 -- Forever changed some resale prices; only the tooltip has the new one.
 local function tooltipPrice(link)
     local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
