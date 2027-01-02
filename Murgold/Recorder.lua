@@ -44,11 +44,13 @@ local function home(kind, place, instance)
     return place == run.place or place == Read.UNNAMED or run.place == Read.UNNAMED
 end
 
--- In its dungeon, or in its zone: closer than home, for what offers to go on here. Without loot its place is not fixed yet.
+-- In its dungeon, or in a zone where it recorded: closer than home, for what offers to go on here. Without loot its place is not fixed yet.
 function Recorder.there()
     if not run or #run.ev == 0 then return run ~= nil end
     local ok, kind, place, instance = pcall(Read.place)
-    return ok and home(kind, place, instance) and (kind == "dungeon" or place == run.place)
+    if not ok or not home(kind, place, instance) then return false end
+    local known, map = pcall(C_Map.GetBestMapForUnit, "player")
+    return kind == "dungeon" or place == run.place or known and run.zones[plain(map) or 0] ~= nil
 end
 
 -- The farm belongs here from now on. What is known of its dungeon stays when the game hides it for a moment.
