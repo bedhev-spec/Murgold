@@ -338,6 +338,10 @@ fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.
 fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "party", "Uldaman", 70; reload(true); assert(has(ENTER("Zul'Farrak")) and has(RECORD) and has(STAY) and not has("Reprendre"), "in another dungeon")
 -- Without loot it has no place yet
 fresh(); one = start(); C.wait(5); world.zone = "Orgrimmar"; reload(true); assert(has("Reprendre")); C.wait(1); C.press("Reprendre"); C.wait(3); same(run().paused, nil); same(run().place, "Orgrimmar"); world.zone = "Tanaris"
+-- Nor is it one that started by itself any more, once the player resumes it
+fresh(); zul(); one = start(); one.auto = true; C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); same(run().auto, nil); C.wait(1); C.press("Reprendre"); C.wait(5); assert(run() and not run().paused); same(run().place, "Tanaris")
+-- What a paused farm was asked before gives way too
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; reload(true); assert(has(BACK) and not has(AWAY) and has("Reprendre"))
 -- The place refused at the click or while it is drawn: no error, and the farm can still be stopped
 for _, how in ipairs({ "fails", "hidden" }) do fresh(); one = start(); coin(); C.wait(5); reload(true); C.wait(1); C.expects = true; refuse({ _G, "GetInstanceInfo" }, how, function() C.wait(1); C.wait(1) end); C.expects = nil; assert(run().paused and has("Stop farm"), how); C.press("Stop farm"); same(#MurgoldDB.runs, 1, how) end
 -- The game hides the character at the login: the same question when "Record" or the pause command finds the farm
