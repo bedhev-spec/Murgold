@@ -123,7 +123,7 @@ Es ist der Median des Goldes pro Stunde deiner letzten 20 Farms dort, die mindes
 
 ### Übersteht eine Farm ein `/reload` oder einen Logout?
 
-Ja, und die Zeit offline zählt nicht. Nach einem neuen Login fragt die Leiste, ob eine Farm weiterlaufen soll, die noch aufgezeichnet wurde. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht gespeichert.
+Ja, und die Zeit offline zählt nicht. Nach einem `/reload` läuft die Farm weiter. Nach einem neuen Login ist sie pausiert, und die Leiste fragt, ob du sie behalten oder beenden willst. Bist du noch am selben Ort, setzt ein Klick sie fort. Das Spiel speichert die Daten von Addons nur beim Logout oder bei `/reload`, bei einem Absturz können also die laufende Farm und die laufende Session verloren gehen. Eine Farm ohne Beute wird nicht gespeichert.
 
 ### Warum gibt es nur ein Bild über Kräutern und Erzen?
 
