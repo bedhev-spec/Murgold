@@ -130,7 +130,7 @@ function Detail.draw()
         end
     end
     local top = (alone or own) and at.about + NO_TABS or at.tabs + TABS
-    head:draw(words)
+    Skin.try(head.draw, head, words) -- an error in one part keeps none of the others away
     local from, low = top - 1, top + 76 -- of the frame; where the picture ends, here for amounts that raise an error
     sums.frame:SetPoint("TOPLEFT", at.side[3] + inset, 0)
     sums.frame:SetWidth(WIDTH - 2 * inset)
@@ -155,10 +155,12 @@ function Detail.draw()
     bin:SetShown(not live and not onDays and not alone)
     view:SetPoint("TOPLEFT", at.side[3], -top)
     view:Size(LOW - top - (loot and 27 or 0))
-    local tall
-    body:draw(function(c) tall = page(c, LOW - top - (loot and 27 or 0)) end)
+    local tall = 0
+    Skin.try(body.draw, body, function(c) tall = page(c, LOW - top - (loot and 27 or 0)) end)
     view:Fit(tall)
     local now = tostring(onEnemies and of.npc or onPlaces and of.key or alone or of) .. tostring(page)
     if now ~= shown then view:Top() end
     shown = now
 end
+-- After an error in the rest: what is there is of the page before.
+function Detail.clear() if pane then pane:Hide() end end

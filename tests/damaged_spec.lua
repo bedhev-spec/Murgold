@@ -132,7 +132,14 @@ do
     local one = T.farm(1, "Durotar", "world", 90, 3600, { items = { { link = T.link(77, "Dague rare", "0070dd"), vendor = 5, ah = 7770000, age = 1 } }, ev = { 60, 1, 0, 12345, 200, 1, 1, 1 }, from = { { npc = 999, looted = 4 } } })
     fresh(); MurgoldDB.runs = { one, T.farm(2, "Tanaris", "world", 50, 3600) }; MurgoldDB.runs[2].path = { { map = 1446, t = 0, 1, "a", 2 } }; C.reported, C.expects = {}, true; T.load(true); ns = T.ns(); C.wait(5); ns.State.farm(one); ns.open(); ns.State.set("tab", "loot"); C.wait(1); same(#C.reported, 0)
     local x, y = C.find("Dague rare", 1, MurgoldWindow); local gold = ns.Run.totals(one).ah; C.press("Tanaris"); C.wait(1); same(ns.State.run.place, "Tanaris"); same(#C.reported, 1); assert(not has("Dague rare", MurgoldWindow)); C.click(x, y); same(ns.Run.totals(one).ah, gold, "the other farm")
-    C.wait(30); same(#C.reported, 1, "told once"); ns.State.set("run", one); C.wait(1); assert(has("Dague rare", MurgoldWindow)); MurgoldWindow:Hide(); C.expects = nil; C.reported = {}
+    C.wait(30); same(#C.reported, 1, "told once"); assert(has("Résumé", MurgoldWindow), "its title and tabs are there"); ns.State.set("run", one); C.wait(1); assert(has("Dague rare", MurgoldWindow))
+    -- The same when the title above it fails, and when nothing of the right side can be worked out. Then all is well again
+    local two, who, own = MurgoldDB.runs[2], ns.Text.who, ns.State.own; two.path = {}; ns.Run.changed(two); ns.Text.who = function(of) if of == two and debug.traceback():find("Detail") then error("title") end return who(of) end
+    C.press("Tanaris"); C.wait(1); assert(not has("Dague rare", MurgoldWindow) and has("Résumé", MurgoldWindow), "under a title that failed"); C.click(x, y); same(ns.Run.totals(one).ah, gold); ns.Text.who = who; ns.State.set("run", one); C.wait(1); assert(has("Dague rare", MurgoldWindow))
+    ns.State.own = function() error("no side") end; ns.State.set("page", "ses"); C.wait(1); assert(not has("Dague rare", MurgoldWindow), "no right side"); ns.State.own = own; ns.State.set("page", "all"); C.wait(1); assert(has("Dague rare", MurgoldWindow), "again")
+    -- The large graph of a farm that fails
+    ns.State.set("tab", "sum"); ns.State.grow(); C.wait(1); assert(has("Durotar.*", MurgoldWindow) and has("Réduire")); local graph = ns.FarmPage.graph; ns.State.grow(); C.wait(1); ns.State.set("run", two); ns.FarmPage.graph = function() error("no graph") end; C.wait(1); ns.State.grow(); C.wait(1)
+    assert(has("Réduire")); local title; C.each(function(w) if w.kind == "FontString" and w.size == 25 and w.text:find("Durotar") then title = w.text end end, MurgoldWindow); same(title, nil, "no title of the other farm"); ns.FarmPage.graph = graph; ns.State.set("big", false); MurgoldWindow:Hide(); C.expects = nil; C.reported = {}
 end
 
 -- A finished farm without its loot, and the lists by gold and by place. Delete takes the farm it asked about and no other, also when the button is pressed again

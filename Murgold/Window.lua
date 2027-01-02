@@ -48,7 +48,7 @@ function Window.draw()
     Skin.try(State.settle)
     if not State.big and State.page ~= "opts" and State.page ~= "gold" then -- the large graph and the wide pages hide them
         Skin.try(List.draw)
-        Skin.try(Detail.draw)
+        if not Skin.try(Detail.draw) then Detail.clear() end
     end
     Skin.try(function() foot:SetText(footText()) end)
     Skin.try(Large.draw)
