@@ -117,8 +117,8 @@ local function build()
     Skin.try(function() Shine.new(demo):Show() end) -- without the stars the rest is still there
 end
 
--- Until it is over, however it ends, so the widget never waits for nothing.
-function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen end
+-- Until it is over, however it ends, so the widget never waits for nothing. A widget that the player knows only makes room while this is there: they may be at the same place.
+function ns.Intro.after() return demo or demo == nil and not MurgoldDB.pauseSeen and not MurgoldDB.miniSeen end
 
 local function look()
     if demo == false or MurgoldDB.pauseSeen and not demo then return end

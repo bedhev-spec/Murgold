@@ -20,6 +20,13 @@ local function seconds(n) for _ = 1, n do C.wait(1); C.frame(); assert(not (show
 local function picture() return select(3, C.find(NAME)).parent end
 local function text(value) if type(value) ~= "table" then return tostring(value) end local keys, list = {}, {}; for key in pairs(value) do keys[#keys + 1] = key end; table.sort(keys, function(a, b) return tostring(a) < tostring(b) end); for i, key in ipairs(keys) do list[i] = tostring(key) .. "=" .. text(value[key]) end return "{" .. table.concat(list, ",") .. "}" end
 
+-- A widget that the player knows, in the middle of the screen where it began: it is there before the picture, makes room for it, and comes back after it
+do
+    local function widget() for _, w in ipairs(UIParent.kids) do if w.free and w.bag then return w:IsShown() and not w.gone end end return false end
+    login(); seconds(4); assert(widget() and not shown(), "before"); seconds(3); assert(shown() and not widget(), "one of both"); C.press("OK"); seconds(2); assert(widget() and not shown(), "after")
+    login(); seconds(7); assert(shown()); ns.Recorder.start(); seconds(3); ns.Recorder.stop(); seconds(3); assert(widget() and not shown(), "after a farm took its place")
+end
+
 for _, theme in ipairs({ "forever", "modern" }) do
     -- It comes after five calm seconds, with its text, and is seen from then on
     login({ v = 1, theme = theme, miniSeen = true, runs = { T.farm(1, "Tanaris", "world", 60, 3600) } }); seconds(4); assert(not shown()); same(MurgoldDB.pauseSeen, nil); seconds(3); assert(shown() and has(WORDS) and has("OK"), theme); same(MurgoldDB.pauseSeen, true)
