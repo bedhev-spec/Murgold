@@ -8,7 +8,7 @@ local function open(language) C.locale = language; MurgoldDB, UIParent.kids = ni
 
 -- The data: final versions, the newest first; the parts in one order, none twice, none empty; each text on one line
 open("enUS")
-local last, ORDER = math.huge, { ["New features"] = 1, Improvements = 2, ["Improvements: farms"] = 3, ["Improvements: gold and sessions"] = 4, ["Improvements: settings and language"] = 5, Fixed = 6 }
+local last, ORDER = math.huge, { ["New features"] = 1, Improvements = 2, ["Improvements: farms"] = 3, ["Improvements: gold and sessions"] = 4, ["Improvements: settings and language"] = 5, Fixed = 6, ["Fixed: farms and window"] = 7, ["Fixed: gold and sessions"] = 8 }
 assert(#ns.Changelog >= 3)
 for _, entry in ipairs(ns.Changelog) do
     local major, minor, patch = entry.version:match("^(%d+)%.(%d+)%.(%d+)$"); assert(major, entry.version)
