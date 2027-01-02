@@ -46,8 +46,9 @@ end
 
 -- In its dungeon, or in its zone: closer than home, for what offers to go on here. Without loot its place is not fixed yet.
 function Recorder.there()
-    local kind, place, instance = Read.place()
-    return run ~= nil and (#run.ev == 0 or home(kind, place, instance) and (kind == "dungeon" or place == run.place))
+    if not run or #run.ev == 0 then return run ~= nil end
+    local ok, kind, place, instance = pcall(Read.place)
+    return ok and home(kind, place, instance) and (kind == "dungeon" or place == run.place)
 end
 
 -- The farm belongs here from now on. What is known of its dungeon stays when the game hides it for a moment.
@@ -75,8 +76,9 @@ local function checkPlace()
     if not run then return end
     if Read.dungeon() == nil then return onPlace() end -- until the game tells the place
     if kind ~= "dungeon" and plain(UnitIsDeadOrGhost("player")) ~= false then return end
+    local mine = home(kind, place, instance)
+    if run.auto and #run.ev == 0 and not mine then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere, nor wait
     if not run.paused then
-        if run.auto and #run.ev == 0 and not home(kind, place, instance) then return Recorder.stop() end -- nobody asked for it, and it has nothing: it must not go on elsewhere
         if left and place == "" then return onPlace() end -- until the zone has its name
         if (left or #run.ev == 0) and place ~= "" then
             settle(kind, place, instance)
@@ -84,11 +86,13 @@ local function checkPlace()
         end
     end
     local at = here(kind, place, instance)
-    if at == run.at then return end
+    mine = home(kind, place, instance)
+    -- The question of a login gives way to the one about another dungeon, also when that one was asked before.
+    if at == run.at and (mine or kind ~= "dungeon" or Offers.choice(run.offer) ~= "resume") then return end
     run.at = at
     -- As Entry without a farm: alone, and not when the player wants no question at an entrance.
     local ask = kind == "dungeon" and not (MurgoldDB.quiet and MurgoldDB.noAutoStart) and not Read.gamepad() and Read.alone()
-    Offers.arrive(run, home(kind, place, instance), ask)
+    Offers.arrive(run, mine, ask)
 end
 function onPlace()
     places = places + 1
@@ -142,7 +146,7 @@ function Recorder.reprice() if run then ns.try(refresh) end end
 
 local function halt()
     Buffs.pause(run)
-    run.paused, run.offer, run.auto = true, nil, nil
+    run.paused, run.offer = true, nil
 end
 
 -- After a real login the farm waits for the player: at the logout the game does not say if it is only a /reload, and now they may be anywhere, for anything.
@@ -159,6 +163,8 @@ local function resume(last)
     if fresh then
         if not run.paused then halt() end
         Offers.login(run)
+    elseif not run.paused and Offers.choice(run.offer) == "resume" then
+        run.offer = nil -- asked by 1.3, where the farm recorded meanwhile
     end
     Loot.follow(run, elapsed)
     if not run.paused then
@@ -276,6 +282,7 @@ function Recorder.pause()
     if read then run.repair = run.repair + cost end
     mark()
     halt()
+    run.auto = nil
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
 end
@@ -343,7 +350,7 @@ local events = CreateFrame("Frame")
 local on = {}
 -- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
-    fresh = fresh or login
+    fresh = fresh or login or reload and not MurgoldDB.last -- nobody known at the logout: the game hid the character since the login
     appear(reload and MurgoldDB.last or nil)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))

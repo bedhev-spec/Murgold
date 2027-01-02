@@ -104,6 +104,7 @@ local function plainText(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", 
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames, timers, UIParent.kids = { Purse = { current = function() end } }, {}, {}, {} -- the session is in session_rate_spec
+    if MurgoldDB then MurgoldDB.last = "Player-1" end -- what it writes at each logout
     for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Sessions", "Forever", "Modern", "Skin", "Controls", "Canvas", "MapArt", "PlaceArt", "Prompt", "Slot", "Armor", "Bar", "Commands" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
@@ -185,7 +186,7 @@ wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); local seen = find(bar(), "Co
 world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); now = now + 1.5; fire("PLAYER_ENTERING_WORLD", false, false); wait(.6); same(offer(), nil, "stale timer"); dead = true; wait(3); same(offer(), nil); dead = false; go("party", "Zul'Farrak", 209)
 -- The character hidden at a real login: the question comes when the farm is found; not after a /reload
 for _, login in ipairs({ true, false }) do
-    fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; load_(login); wait(3); assert(not bar()); hidden["Player-1"] = nil; go("party", "Zul'Farrak", 209)
+    fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; load_(login); wait(3); same(bar() ~= nil, not login, "a /reload keeps the character"); hidden["Player-1"] = nil; go("party", "Zul'Farrak", 209)
     same(offer(), login and "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?" or nil); same(active().paused, login or nil); if login then click("Reprendre"); go("party", "Zul'Farrak", 209); same(offer(), nil, "once") end
 end
 
