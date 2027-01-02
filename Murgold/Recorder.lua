@@ -15,7 +15,7 @@ local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
 
 -- Adds the time since the last call to the run and to its zone. A pause adds nothing.
--- run.paused: true during a pause, else nil. Only the player sets and ends it. Whatever comes meanwhile is not of the farm.
+-- run.paused: true during a pause, else nil. The player sets it, or the next login; only the player ends it. Whatever comes meanwhile is not of the farm.
 local function mark()
     local now = GetTime()
     if run.paused then return end -- goOn sets the time again
@@ -42,6 +42,12 @@ local function home(kind, place, instance)
     if kind ~= run.kind or kind ~= "dungeon" then return kind == run.kind end
     if instance and run.instance then return instance == run.instance end
     return place == run.place or place == Read.UNNAMED or run.place == Read.UNNAMED
+end
+
+-- In its dungeon, or in its zone: closer than home, for what offers to go on here. Without loot its place is not fixed yet.
+function Recorder.there()
+    local kind, place, instance = Read.place()
+    return run ~= nil and (#run.ev == 0 or home(kind, place, instance) and (kind == "dungeon" or place == run.place))
 end
 
 -- The farm belongs here from now on. What is known of its dungeon stays when the game hides it for a moment.
@@ -134,6 +140,12 @@ local function refresh()
 end
 function Recorder.reprice() if run then ns.try(refresh) end end
 
+local function halt()
+    Buffs.pause(run)
+    run.paused, run.offer, run.auto = true, nil, nil
+end
+
+-- After a real login the farm waits for the player: at the logout the game does not say if it is only a /reload, and now they may be anywhere, for anything.
 -- The game may hide the character's own GUID at a login inside a dungeon: asked again every 3 seconds, at each loading screen and at Record.
 -- last: the character before a /reload, which does not change it.
 local function resume(last)
@@ -144,6 +156,10 @@ local function resume(last)
     Run.mend(run, player, time())
     Recorder.reprice()
     since = GetTime()
+    if fresh then
+        if not run.paused then halt() end
+        Offers.login(run)
+    end
     Loot.follow(run, elapsed)
     if not run.paused then
         pcall(Used.follow, run, elapsed)
@@ -163,12 +179,7 @@ end
 local function appear(last)
     resume(last)
     arrive() -- first: a farm without loot takes the new place
-    if run and fresh then
-        status()
-        local out = Read.place() ~= "dungeon"
-        -- An offer that the bar does not show is no question: the one of the login takes its place, also inside.
-        if not run.paused and Offers.login(run, out or not Ending.asked(run)) and out and plain(UnitIsDeadOrGhost("player")) == false then run.at = "world" end -- enough for the way out too
-    end
+    if run and fresh then status() end
     if player then fresh = nil end
 end
 
@@ -264,8 +275,7 @@ function Recorder.pause()
     local read, cost = pcall(Wear.read)
     if read then run.repair = run.repair + cost end
     mark()
-    Buffs.pause(run)
-    run.paused, run.offer, run.auto = true, nil, nil
+    halt()
     pcall(Used.follow)
     say(L("farm paused, %1.", named(run.place)))
 end

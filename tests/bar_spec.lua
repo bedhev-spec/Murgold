@@ -165,18 +165,18 @@ world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); w
 dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?")
 -- Back inside the question goes; outside it comes again, once for each time
 dead = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "back as a ghost"); dead = false; go("none", "Kalimdor", 1); assert(offer()); passed(); go("none", "Royaumes de l'est", 0); same(offer(), nil, "asked once")
-fire("PLAYER_LOGOUT"); load_(false); wait(3); same(offer(), nil, "also after a /reload"); fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"); click("Continuer"); wait(9); same(offer(), nil); go("party", "Zul'Farrak", 209); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
+fire("PLAYER_LOGOUT"); load_(false); wait(3); same(offer(), nil, "also after a /reload"); fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?"); same(active().paused, true); click("Rester en pause"); wait(9); same(offer(), nil); same(active().paused, true); go("party", "Zul'Farrak", 209); SlashCmdList.MURGOLD("pause"); same(active().paused, nil); go("party", "Uldaman", 70); assert(offer(), "another dungeon")
 -- A ghost asked before its death keeps the question; an unreadable answer asks nothing
 go("party", "Zul'Farrak", 209); hidden[false] = true; go("none", "Kalimdor", 1); same(offer(), nil, "unreadable"); hidden[false] = nil
 -- The id of the dungeon is hidden: still inside
 go("party", "Zul'Farrak", 209); hidden[209] = true; go("party", "Zul'Farrak", 209); same(offer(), nil, "unreadable id"); hidden[209] = nil
 
 hidden[209] = true; active().instance = nil; go("party", "Zul'Farrak", 209); same(offer(), nil, "id unreadable at the start"); hidden[209] = nil; go("party", "Zul'Farrak", 209); same(offer(), nil); active().instance = 209
--- An offer that waits is not replaced at a login
-fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("^Ukorz")); click("Continuer")
+-- An offer that waited gives way to the one of a login: the farm is paused
+fire("BOSS_KILL", 600, "Ukorz"); fire("PLAYER_LOGOUT"); load_(true); wait(3); same(offer(), "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?"); click("Reprendre"); same(offer(), nil); same(active().paused, nil)
 
 -- Back inside, only the question about leaving goes: not the one of a login, nor a boss that died during the 2 seconds
-go("none", "Kalimdor", 1); passed(); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("toujours en cours", 1, true)); go("party", "Zul'Farrak", 209); assert(offer():find("toujours en cours", 1, true), "not answered yet"); click("Continuer")
+go("none", "Kalimdor", 1); passed(); fire("PLAYER_LOGOUT"); load_(true); wait(3); assert(offer():find("toujours en pause", 1, true) and find(bar(), "Rester en pause")); go("party", "Zul'Farrak", 209); wait(1); assert(offer():find("toujours en pause", 1, true), "not answered yet"); click("Reprendre"); same(active().paused, nil)
 go("none", "Kalimdor", 1); passed(); wait(60); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 600, "Ukorz"); wait(3); assert(offer():find("^Ukorz"))
 go("none", "Kalimdor", 1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?", "out with a boss offer still there"); go("party", "Zul'Farrak", 209); same(offer(), nil)
 -- Continue answers what is on the screen, not what came since
@@ -186,7 +186,7 @@ world.kind, world.id = "none", 1; fire("PLAYER_ENTERING_WORLD", false, false); n
 -- The character hidden at a real login: the question comes when the farm is found; not after a /reload
 for _, login in ipairs({ true, false }) do
     fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; load_(login); wait(3); assert(not bar()); hidden["Player-1"] = nil; go("party", "Zul'Farrak", 209)
-    same(offer(), login and "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?" or nil); if login then click("Continuer"); go("party", "Zul'Farrak", 209); same(offer(), nil, "once") end
+    same(offer(), login and "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?" or nil); same(active().paused, login or nil); if login then click("Reprendre"); go("party", "Zul'Farrak", 209); same(offer(), nil, "once") end
 end
 
 -- Stop from the offer: nothing of the offers is kept in the farm
@@ -206,8 +206,8 @@ go("party", "Zul'Farrak", 209); dead = false; fire("PLAYER_UNGHOST"); wait(3); a
 world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false); wait(1); dead = true; wait(3); assert(offer():find("^Ukorz"), "a ghost, known after a second"); same(active().kind, "dungeon")
 dead = false; fire("PLAYER_UNGHOST"); wait(3); same(offer(), nil, "alive outside"); same(active().place, "Tanaris"); same(active().kind, "world"); same(active().instance, nil); same(active().away, nil)
 go("party", "Zul'Farrak", 209); same(active().place, "Zul'Farrak"); go("party", "Uldaman", 70); same(active().place, "Uldaman"); same(active().instance, 70); same(offer(), nil)
--- The question of a login stays when the farm takes the place outside
-go("party", "Zul'Farrak", 209); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; load_(true); wait(3); same(active().place, "Tanaris"); assert(offer():find("toujours en cours", 1, true)); click("Continuer")
+-- Paused by a login without loot it can go on anywhere, and takes the place outside
+go("party", "Zul'Farrak", 209); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; load_(true); wait(3); assert(offer():find("toujours en pause", 1, true)); click("Reprendre"); wait(3); same(active().place, "Tanaris"); same(active().paused, nil); same(offer(), nil)
 
 -- Out alive without loot: loot right after the loading screen, or a zone whose name comes late, does not keep the farm in the dungeon
 local function out() world.kind, world.name, world.id = "none", "Kalimdor", 1; fire("PLAYER_ENTERING_WORLD", false, false) end
@@ -224,7 +224,7 @@ again(); GetRealZoneText = function() return "" end; out(); wait(3); wait(9); sa
 -- A farm of the open world takes a name that comes late too, without any event
 GetRealZoneText = function() return "" end; fire("PLAYER_ENTERING_WORLD", false, false); world.zone = "Desolace"; GetRealZoneText = zoneName; wait(3); same(active().place, "Desolace"); world.zone = "Tanaris"
 -- Back inside at a login that hides the character for a while: the question about leaving goes
-again(); loot(); out(); wait(3); assert(offer():find("^Tu es sorti du donjon")); fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; load_(true); wait(4); assert(not bar()); hidden["Player-1"] = nil; walk(); wait(1); same(offer(), "Tu es sorti du donjon.\nArrêter le farm, ou le mettre en pause ?"); wait(3); assert(not (offer() or ""):find("^Tu es sorti"), "inside again")
+again(); loot(); out(); wait(3); assert(offer():find("^Tu es sorti du donjon")); fire("PLAYER_LOGOUT"); hidden["Player-1"] = true; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; load_(true); wait(4); assert(not bar()); hidden["Player-1"] = nil; walk(); wait(1); same(offer(), "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?"); wait(3); same(offer(), "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?", "inside again"); click("Reprendre"); same(active().paused, nil)
 -- What the farm before was waiting for is not for the next one
 again(); out(); SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "party", "Uldaman", 70; rec(); loot(); out(); wait(3); same(active().place, "Uldaman")
 
@@ -233,9 +233,9 @@ SlashCmdList.MURGOLD("rec"); wait(2); world.kind, world.name, world.id = "none",
 fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "not the last one"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); assert(offer():find("^Ukorz, le boss final")); click("Continuer"); go("none", "Tanaris", 1); same(offer(), nil, "a farm in the open world goes on")
 -- Out of the dungeon without an answer: the offer goes, a ghost keeps it, and the question of a login stays until a dungeon asks more precisely
 go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); dead = true; go("none", "Tanaris", 1); assert(offer():find("^Ukorz")); dead = false; go("party", "Zul'Farrak", 209); assert(offer():find("^Ukorz")); go("none", "Tanaris", 1); same(offer(), nil)
-fire("PLAYER_LOGOUT"); load_(true); wait(3); go("none", "Kalimdor", 1); same(offer(), "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"); go("party", "Zul'Farrak", 209); assert(offer():find("^Ton farm de Tanaris est toujours en cours")); go("none", "Tanaris", 1); same(offer(), nil)
+fire("PLAYER_LOGOUT"); load_(true); wait(3); go("none", "Kalimdor", 1); same(offer(), "Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter ?"); go("party", "Zul'Farrak", 209); assert(offer():find("^Ton farm de Tanaris est en pause")); go("none", "Tanaris", 1); same(offer(), nil); same(active().paused, true); wait(1); SlashCmdList.MURGOLD("pause"); same(active().paused, nil)
 -- Logged out in the dungeon with that offer, back outside: the question of a login takes its place
-go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Tanaris", 1; load_(true); wait(3); assert((offer() or ""):find("toujours en cours", 1, true), "asked"); click("Continuer")
+go("party", "Zul'Farrak", 209); wait(60); fire("BOSS_KILL", 600, "Ukorz"); wait(1); fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Tanaris", 1; load_(true); wait(3); assert((offer() or ""):find("toujours en pause", 1, true), "asked"); click("Reprendre"); same(active().paused, nil)
 -- A second dungeon in the same farm has its own last boss; Alcaz Prison has two
 go("party", "Mortemines", 36); click("Continuer"); fire("BOSS_KILL", 600, "Ukorz"); wait(1); same(offer(), nil, "of another dungeon"); fire("BOSS_KILL", 2747, "VanCleef"); wait(1); assert(offer():find("^VanCleef, le boss final")); click("Continuer")
 go("party", "Alcaz", 2994); click("Continuer"); fire("BOSS_KILL", 3415, "Le Questionneur"); wait(1); same(offer(), nil, "he may die before the last one"); fire("BOSS_KILL", 3409, "Zarla"); wait(1); assert(offer():find("^Zarla, le boss final")); click("Continuer")
@@ -254,7 +254,7 @@ go("none", "Tanaris", 1); go("none", "Kalimdor", 1); same(offer(), "Tu es sorti 
 wait(60); hidden[209] = true; fire("BOSS_KILL", 595, "Theka"); wait(1); same(offer(), nil, "still the list of the farm"); hidden[209] = nil; SlashCmdList.MURGOLD("rec"); wait(2); rec()
 
 -- No loot yet, logged out at the door and back inside: the question comes for the new place
-fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70; load_(true); wait(3); same(bar().place.text, "Uldaman"); assert(offer():find("toujours en cours", 1, true)); click("Continuer"); go("none", "Kalimdor", 1); same(offer(), nil, "a farm in the open world has no dungeon to leave")
+fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "party", "Uldaman", 70; load_(true); wait(3); assert(offer():find("^Ton farm de Zul'Farrak est en pause"), offer()); click("Rester en pause"); wait(1); SlashCmdList.MURGOLD("pause"); wait(3); same(bar().place.text, "Uldaman"); same(active().paused, nil); go("none", "Kalimdor", 1); same(offer(), nil, "a farm in the open world has no dungeon to leave")
 
 -- Before the first loot the place follows the player, so an offer from the other place goes
 world.kind, world.name, world.id = "party", "Donjon inconnu", 999; fire("PLAYER_ENTERING_WORLD", false, false); fire("BOSS_KILL", 378, "Grubbis"); wait(1); assert(offer()); go("none", "Kalimdor", 1); same(offer(), nil); same(active().kind, "world")

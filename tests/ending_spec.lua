@@ -64,11 +64,11 @@ farm(); kill(); kill(594, "Gahz'rilla", { { creatureID = 7273 } }); loot("Creatu
 farm(); kill(); C.wait(1); assert(not asks()); MurgoldDB.autoStop = nil; C.wait(1); assert(has(ASK)); C.wait(1); C.press("Continuer"); MurgoldDB.autoStop = true; loot(BOSS); goes("Continue")
 -- What it cannot see is asked on the way out, and by a login: somebody else loots the boss, or an item stays on it
 for _, item in ipairs({ false, true }) do farm(); kill(); if item then open(BOSS, ITEM, OTHER); take(ITEM); close() end; goes(); assert(not asks()); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(run() and has(LEFT), "asked outside"); C.press("Stop"); same(run(), nil); same(#MurgoldDB.runs, 1) end
-farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm est toujours en cours%..*"), "a login")
--- That login was inside: the way out still asks. A login outside has asked already
+farm(); kill(); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(5); assert(run() and has("Ton farm précédent est toujours en pause%..*"), "a login")
+-- That login was inside, and the farm goes on: the way out still asks. After a login outside it is paused, and nothing more is asked
 for _, inside in ipairs({ true, false }) do
     farm(); kill(); C.fire("PLAYER_LOGOUT"); if not inside then world.kind, world.name, world.id = "none", "Kalimdor", 1 end
-    T.load(true); ns = T.ns(); C.wait(5); assert(has("Ton farm est toujours en cours%..*")); C.wait(1); C.press("Continuer"); go("none", "Kalimdor", 1); same(has(LEFT) and true or false, inside, "the way out")
+    T.load(true); ns = T.ns(); C.wait(5); assert(has("Ton farm précédent est toujours en pause%..*")); C.wait(1); C.press(inside and "Reprendre" or "Rester en pause"); same(run().paused, not inside or nil); go("none", "Kalimdor", 1); same(has(LEFT) and true or false, inside, "the way out")
 end
 -- A farm in progress of an older version, that was outside its dungeon or not
 for _, away in ipairs({ true, false }) do

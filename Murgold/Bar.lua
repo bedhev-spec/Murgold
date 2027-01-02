@@ -143,11 +143,11 @@ local function build()
     end)
 
     offer = Prompt.new(bar, { "Stop farm", acts(function()
-        if Offers.choice(offer.asked) == "record" then Recorder.replace() else Recorder.stop() end -- what its caption says, also when the question just changed
+        if offer.choice == "record" then Recorder.replace() else Recorder.stop() end -- what its caption says, also when the question just changed
     end) }, { L("Continue"), acts(function()
         local run = Recorder.current()
         if not run or run.offer ~= offer.asked then return end -- not one that came since, and that nobody saw
-        if Offers.choice(run.offer) == "pause" then Recorder.pause() else run.offer = nil end
+        if offer.choice == "pause" then Recorder.pause() elseif offer.choice == "resume" then Recorder.flip() else run.offer = nil end
     end) }, EDGE, { (WIDE - 8) / 2, (WIDE - 8) / 2, 32 })
     offer.text = Skin.words(offer, 14, "ask", WIDE, 3)
     offer.text:SetPoint("TOPLEFT", EDGE, -(2 + HEAD.height + 14))
@@ -183,6 +183,8 @@ end
 -- The question of a farm, under the name and the picture of its place, or of the dungeon that can be recorded. Returns the height it takes.
 local function ask(run)
     local choice, place, of = Offers.choice(run.offer), run.place, run
+    if choice == "resume" and not (run.paused and Recorder.there()) then choice = nil end
+    offer.choice = choice -- what the buttons say
     if choice == "record" then
         local ok, kind, name, instance = pcall(Read.place)
         if ok and kind == "dungeon" then offer.inside = { name, { instance = instance } } end -- a ghost outside still reads about that one
@@ -190,7 +192,7 @@ local function ask(run)
     end
     offer.text:SetText(Offers.text(run.offer, run.place))
     offer.yes.text:SetText(choice == "record" and L("Record dungeon") or "Stop farm")
-    offer.no.text:SetText(choice == "pause" and L("Pause") or run.paused and L("Stay paused") or L("Continue"))
+    offer.no.text:SetText(choice == "pause" and L("Pause") or choice == "resume" and L("Resume") or run.paused and L("Stay paused") or L("Continue"))
     local high = math.ceil(2 + HEAD.height + 14 + offer.text:GetStringHeight() + 18 + 32 + 16)
     offer:SetSize(WIDTH, high)
     Skin.try(offer.canvas.draw, offer.canvas, function(c)

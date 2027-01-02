@@ -69,8 +69,8 @@ local old = MurgoldDB.runs[1]; local ended = old.stop; old.stop = time(); C.wait
 
 -- A /reload goes on with the session, and with what the player chose to see
 C.fire("PLAYER_LOGOUT"); login(false); assert(has("Session") and has("2 farms"))
--- A new login starts again; the farm in progress counts as a whole
-C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; login(true); last(700); says("1 farm", "env. 30g 85s / h")
+-- A new login starts again; the farm in progress counts as a whole once it goes on
+C.fire("PLAYER_LOGOUT"); C.now = C.now + 4000; login(true); SlashCmdList.MURGOLD("pause"); same(ns.Recorder.current().paused, nil); last(700); says("1 farm", "env. 30g 85s / h")
 -- It ends in this session: it still counts, with all its time: 6g in 705 seconds, and 300 more without gold
 toggle(); toggle(); last(300); says("2 farms", "env. 21g 49s / h")
 -- A farm without loot is not kept, so it counts no more
@@ -129,8 +129,8 @@ do
         same(#MurgoldDB.sessions, count + 1, why); same(MurgoldDB.sessions[1].quiet, true)
         for i = 2, count + 1 do local of = MurgoldDB.sessions[i]; same(of.quiet, nil); same(#ns.Sessions.farms(of), 1, why .. ": its page shows the farm") end
     end
-    again(); again(); kept(0, "nothing"); toggle(); again(); kept(0, "a farm without loot"); loot(500); again(); kept(1, "a farm in progress"); again(); kept(2, "it goes on")
-    pause(true); again(); kept(3, "paused in this one"); again(); again(); again(); kept(3, "paused all the time"); pause(nil); again(); kept(4, "goes on again"); toggle(); again(); kept(5, "stopped in this one"); again(); kept(5, "after it")
+    again(); again(); kept(0, "nothing"); toggle(); again(); kept(0, "a farm without loot"); pause(nil); loot(500); again(); kept(1, "a farm in progress"); pause(nil); again(); kept(2, "it goes on"); again(); again(); kept(2, "paused by the login, and nobody said that it goes on")
+    pause(nil); pause(true); again(); kept(3, "paused in this one"); again(); again(); again(); kept(3, "paused all the time"); pause(nil); again(); kept(4, "goes on again"); pause(nil); toggle(); again(); kept(5, "stopped in this one"); again(); kept(5, "after it")
 end
 
 print("ok")
