@@ -8,6 +8,7 @@ local world, dead, mouse = { me = "Player-1", kind = "none", name = "Kalimdor", 
 unpack = unpack or table.unpack -- the game has Lua 5.1
 C_Texture = { GetAtlasInfo = function() return {} end }
 C_AddOns = { IsAddOnLoaded = function() return false end }
+C_InputInterfaceStyle, C_MapExplorationInfo = { GetCurrentStyle = function() return 0 end }, { GetExploredMapTextures = function() end }
 function issecretvalue(v) return hidden[v] == true end
 function CallErrorHandler(why) print(debug.traceback("not expected: " .. tostring(why), 2)); os.exit(1) end -- a guard would hide it from the spec
 function geterrorhandler() return CallErrorHandler end; function GetCallstackHeight() return 1 end; function SetErrorCallstackHeight() end
@@ -85,7 +86,7 @@ function GetRealZoneText() return world.zone end
 function GetInventoryItemLink() end
 function GetInventoryItemDurability() end
 C_Map = { GetBestMapForUnit = function() return 1446 end, GetMapArtLayers = function() end, GetMapArtLayerTextures = function() end }
-Enum = { TooltipDataLineType = { SellPrice = 11 } }
+Enum = { InputDeviceInterfaceType = { Gamepad = 1 }, TooltipDataLineType = { SellPrice = 11 } }
 YOU_LOOT_MONEY, LOOT_MONEY_SPLIT, GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "Vous ramassez %s", "Votre part du butin est de %s.", "%d Or", "%d Argent", "%d Cuivre"
 
 local function fire(name, ...) for _, f in ipairs(frames) do if f.events[name] then f.scripts.OnEvent(f, name, ...) end end end

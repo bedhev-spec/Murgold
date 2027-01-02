@@ -1,5 +1,5 @@
--- What a weapon or an armor gives when disenchanted, by quality and item level: the numbers published for the original game (warcraft.wiki.gg/wiki/Disenchanting_tables),
--- and what players got on Forever where that differs (wowhead.com/forever, December 2026): green weapons of level 21 to 30, and blue gear up to level 20, which is no sure shard.
+-- What a weapon or an armor gives when disenchanted, by quality and item level: the table of warcraft.wiki.gg/wiki/Disenchanting_tables (CC BY-SA 4.0),
+-- corrected where players of Forever got something else (wowhead.com/forever, December 2026): green weapons of level 21 to 30, and blue gear up to level 20, which is no sure shard.
 local _, ns = ...
 local Chances = {}
 ns.Chances = Chances

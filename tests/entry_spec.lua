@@ -33,7 +33,7 @@ fresh(); MurgoldDB.quiet = true; into(); C.wait(2); assert(not asked()); Murgold
 -- A number the game hides is not "alone"
 fresh(); C.hidden[0] = true; world.group = 0; into(); C.wait(2); assert(not asked()); C.hidden[0] = nil
 -- Not asked with a gamepad; nor when the game hides if this is a dungeon
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; fresh(); into(); C.wait(2); assert(not asked(), "gamepad"); C_InputInterfaceStyle = nil; screen(); outside(); into(); C.wait(2); assert(asked())
+C.style = 1; fresh(); into(); C.wait(2); assert(not asked(), "gamepad"); C.style = nil; screen(); outside(); into(); C.wait(2); assert(asked())
 local real, veil = IsInInstance, {}; C.hidden[veil] = true; fresh(); IsInInstance = function() return veil end; into(); C.wait(2); assert(not asked(), "hidden place"); IsInInstance = real
 
 -- Not an entrance: a login or a /reload inside. The next dungeon is.

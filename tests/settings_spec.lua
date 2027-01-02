@@ -84,11 +84,11 @@ local whole_ = C.box(card(QUIET)); for _, x in ipairs({ 3, whole_[3] / 2, whole_
 C.press(QUIET); same(MurgoldDB.quiet, nil); MurgoldDB.quiet = false; ns.Window.draw(); assert(checked(QUIET), "as the question reads it"); C.press(QUIET); same(MurgoldDB.quiet, true); C.press(QUIET); same(MurgoldDB.quiet, nil)
 
 -- With a gamepad the question is never asked and the picture never shown: their cards go, and what follows takes their place
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }
+C.style = 1
 local child, END = card(BUFFS).parent.parent, "En solo, arrêter une fois le boss final looté"
 local was = T.at(QUIET)[2]; ns.Window.draw(); assert(not has(QUIET) and has(BUFFS) and has(PRICES)); same(T.at(END)[2], was); same(child.h, 414)
 local band = "Widget de session"; tab("cards"); assert(has("Forever") and has(MINI) and not has(PICTURE)); was = T.at(band)[2]; same(child.h, 414)
-C_InputInterfaceStyle = nil; ns.Window.draw(); assert(has(PICTURE)); same(T.at(band)[2], was + 64); same(child.h, 478); tab("farms"); assert(has(QUIET)); same(T.at(END)[2], T.at(QUIET)[2] + 64)
+C.style = nil; ns.Window.draw(); assert(has(PICTURE)); same(T.at(band)[2], was + 64); same(child.h, 478); tab("farms"); assert(has(QUIET)); same(T.at(END)[2], T.at(QUIET)[2] + 64)
 
 -- The buffs of a farm: noted unless told not to
 open(); tab("farms"); assert(checked(BUFFS) and has("Un donjon dit ensuite si un buff t'a fait gagner du temps%.")); same(MurgoldDB.noBuffs, nil)

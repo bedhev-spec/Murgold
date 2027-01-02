@@ -45,7 +45,7 @@ for _, login in ipairs({ true, false }) do fresh(); world.kind, world.name, worl
 -- A group that forms later changes nothing
 fresh(); into(); C.wait(3); world.group = 5; C.fire("GROUP_ROSTER_UPDATE"); C.wait(5); assert(run())
 -- With a gamepad too: there is nothing to click
-Enum.InputDeviceInterfaceType, C_InputInterfaceStyle = { Gamepad = 2 }, { GetCurrentStyle = function() return 2 end }; fresh(); into(); C.wait(3); assert(run(), "gamepad"); C_InputInterfaceStyle = nil
+C.style = 1; fresh(); into(); C.wait(3); assert(run(), "gamepad"); C.style = nil
 
 -- A farm in progress stays; a paused one of another place asks, also when the question of the entrance is off
 fresh(); macro(); C.wait(2); coin(); local one = run(); into(); C.wait(5); same(run(), one); same(one.auto, nil)

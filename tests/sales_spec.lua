@@ -102,7 +102,7 @@ do
         MurgoldDB.sales, MurgoldDB.links = { sale("Runes", 1, 100, NOW) }, { Runes = bad }; ns.Run.changed(MurgoldDB.runs[1]); same(item(), nil)
     end
     -- Nothing to read the bags with
-    C_Container = nil; auction(); same(#C.reported, 0); issecretvalue, NUM_TOTAL_EQUIPPED_BAG_SLOTS = nil, nil
+    C_Container = nil; auction(); same(#C.reported, 0); issecretvalue = function() return false end
     MurgoldDB.links = {}
 end
 

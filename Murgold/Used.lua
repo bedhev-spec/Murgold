@@ -25,7 +25,7 @@ end
 
 -- Counts what can be used up. What is less than at the last look waits for its cast.
 local function look()
-    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
         for slot = 1, plain(C_Container.GetContainerNumSlots(bag)) or 0 do
             local id = plain(C_Container.GetContainerItemID(bag, slot))
             if id and known[id] == nil then known[id] = learn(id, bag, slot) end

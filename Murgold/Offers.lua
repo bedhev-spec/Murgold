@@ -4,7 +4,7 @@ local Offers = {}
 ns.Offers = Offers
 
 -- Encounter ids of the last boss, by instance id, one for each part of a dungeon that has several. Others may still live: the order is often free. A dungeon that is not here gets an offer after each boss.
--- Ids: the client's own tables Map and DungeonEncounter, build 1.60.1.71619. The same boss can have other ids there, of other versions of the game: a wrong one here gives no offer at all.
+-- Ids: the client's own tables Map and DungeonEncounter, build 1.60.1.71619. They also hold ids of the same boss that Forever does not use: a wrong one here gives no offer at all.
 local LAST = {
     [33] = { [2755] = true }, -- Shadowfang Keep, Arugal
     [34] = { [2760] = true }, -- The Stockade, Bazil Thredd
@@ -70,7 +70,7 @@ function Offers.text(offer, place)
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
     if rest == FINAL then return L("%1, the final boss, is dead.\nTake your loot. Nothing left to kill? Click Stop farm.", name) end
     if rest == MAYBE then return L("%1 is dead.\nIf it was the last boss, take your loot, then click Stop farm.", name) end
-    return offer -- of an older version
+    return offer -- saved by an older Murgold
 end
 
 -- The player wants to end a pause where the farm cannot go on.

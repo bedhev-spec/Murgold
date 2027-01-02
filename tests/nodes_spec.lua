@@ -118,9 +118,9 @@ own.SoftTargetInteractArc = nil; start({ v = 1, nodes = true }); C.wait(3); same
 
 -- The gamepad: the game sets these itself. Nothing is changed or taken away, and nothing is drawn; back to the mouse, set again
 start({ v = 1, nodes = true }); C.wait(3); add("nameplate1"); pick(HERB); assert(medal())
-Enum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }; local style = 1; C_InputInterfaceStyle = { GetCurrentStyle = function() return style end }
+C.style = 1
 temp = { SoftTargetInteract = "1", SoftTargetInteractRange = "20", SoftTargetInteractArc = "1", SoftTargetIconGameObject = "1" }; count = asked; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 1, 0); pick(HERB); assert(not medal()); C.wait(3); same(values(), "1 20 1 1 1"); MurgoldDB.nodes = nil; ns.Nodes.sync(); same(values(), "1 20 1 1 1"); same(asked, count)
-MurgoldDB.nodes, style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal()); C_InputInterfaceStyle = nil
+MurgoldDB.nodes, C.style, temp = true, 0, {}; C.fire("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1); C.wait(3); same(values(), SET); pick(HERB); assert(medal())
 
 -- Blackthornes_Farmer shows its own: Murgold keeps out, and says so
 local THEIRS = "Blackthornes_Farmer règle déjà la touche d'interaction : Murgold ne montre rien%."

@@ -105,7 +105,7 @@ end
 -- All the slots of the bags that take anything: a quiver or a bag for herbs does not count. 0 when the game hides one of them.
 local function slots()
     local all = 0
-    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
         local family, count = plain((select(2, C_Container.GetContainerNumFreeSlots(bag)))), plain(C_Container.GetContainerNumSlots(bag))
         if not count or count > 0 and not family then return 0 end
         if family == 0 then all = all + count end

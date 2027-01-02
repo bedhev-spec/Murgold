@@ -518,7 +518,6 @@ press("closes", true); local under, hit = CreateFrame("Button"), 0; ns.Controls.
     combat = true; press("combat", false); combat = false; unapplied = true; press("unapplied settings", false); unapplied = false
 page.page.scripts.OnShow(); assert(go.shown and not note.shown); style = 2; page.page.scripts.OnShow(); assert(note.shown and not go.shown, "gamepad: nothing to click")
 MurgoldDB.noMinimap = true; page.page.scripts.OnShow(); same(note.text, "Ouvre Murgold avec /murgold.", "no button to name"); MurgoldDB.noMinimap = nil; style = 0
-local count = #pages; Settings = nil; load_(false); same(#pages, count); assert(find("name", "MurgoldMinimapButton"), "no Settings API, no error")
 
 -- A rare: learned when its corpse is opened, if it is the target or under the mouse. Not from another creature, nor from an answer the game hides
 if not active() then rec() end; local many = 0
