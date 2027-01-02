@@ -6,7 +6,7 @@ ns.Prompt = Prompt
 Prompt.WIDTH = 425 -- of the farm bar too, at most
 
 -- yes, no: { caption, click }. edge: its margin; its owner sets its size. sizes: widths of both buttons and their height.
--- It comes by itself: a click in its first half second was meant for what was there before, and does nothing.
+-- It comes by itself: a click in its first half second was meant for what was there before, and does nothing. Its owner calls changed when it asks something else.
 function Prompt.new(parent, yes, no, edge, sizes)
     local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Skin.panel(panel, "offer")
@@ -18,7 +18,8 @@ function Prompt.new(parent, yes, no, edge, sizes)
     panel.canvas = Canvas.new(body)
     local first, second, high = unpack(sizes or { 108, 108, 32 })
     local since = GetTime()
-    panel:SetScript("OnShow", ns.guard(function() since = GetTime() end))
+    function panel.changed() since = GetTime() end
+    panel:SetScript("OnShow", ns.guard(panel.changed))
     function panel.calm(click) return function() if GetTime() - since >= .5 then click() end end end
     panel.yes = Controls.main(panel, first, high, yes[1], panel.calm(yes[2]))
     panel.yes:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -edge, 16)

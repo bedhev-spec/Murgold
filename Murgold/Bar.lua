@@ -184,7 +184,8 @@ end
 local function ask(run)
     local choice, place, of = Offers.choice(run.offer), run.place, run
     if choice == "resume" and not (run.paused and Recorder.there()) then choice = nil end
-    offer.choice = choice -- what the buttons say
+    if offer.asked ~= run.offer or offer.choice ~= choice then offer.changed() end
+    offer.asked, offer.choice = run.offer, choice -- what the text and the buttons say
     if choice == "record" then
         local ok, kind, name, instance = pcall(Read.place)
         if ok and kind == "dungeon" then offer.inside = { name, { instance = instance } } end -- a ghost outside still reads about that one
@@ -247,7 +248,6 @@ function Bar.refresh()
     end
     local asked = ns.Ending.asked(run)
     if asked then
-        offer.asked = run.offer
         tall = tall + ask(run) + 4
     end
     offer:SetShown(asked ~= nil)

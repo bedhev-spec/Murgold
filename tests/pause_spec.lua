@@ -391,6 +391,11 @@ do
     C.fire = function(event, ...) if event == "PLAYER_ENTERING_WORLD" then for _, ticker in ipairs(C.tickers) do early = early + 1; ticker.fn() end end return fire(event, ...) end
     T.load(true); C.fire = fire; assert(early > 0); ns = T.ns(); C.wait(2); C.wait(1); one = run(); assert(one.paused and has(BACK), "a timer came first"); coin(); same(#one.ev, 4)
 end
+-- A question that takes the place of another one: a click of that moment was meant for the one before, and does nothing. Half a second later it does
+local function turns(into) for _ = 1, 40 do if has(into) then break end C.wait(.1) end; assert(has(into), into); C.press(into) end
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.name, world.id = "Uldaman", 70; T.load(true); ns = T.ns(); C.wait(1); one = run(); assert(has("Stop farm") and not has(RECORD)); turns(RECORD); C.wait(.1); assert(run() == one and has(RECORD), "the login, then another dungeon"); same(#MurgoldDB.runs, 0); C.wait(.5); C.press(RECORD); assert(run() ~= one); same(#MurgoldDB.runs, 1)
+fresh(); zul(); one = start(); coin(); C.fire("BOSS_KILL", 600, "Ukorz"); C.wait(2); assert(has("Continuer")); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); turns("Pause"); C.wait(.1); assert(not one.paused and has(LEFT), "the boss, then out"); C.wait(.5); C.press("Pause"); assert(one.paused)
+fresh(); one = start(); coin(); C.wait(5); world.zone = "Orgrimmar"; reload(true); C.wait(1); one = run(); world.zone = "Tanaris"; turns("Reprendre"); C.wait(.1); assert(one.paused and has("Reprendre"), "the same question with another button"); C.wait(.5); C.press("Reprendre"); same(one.paused, nil)
 -- The save keeps the words of 1.3, and goes back there
 fresh(); one = start(); coin(); C.wait(5); reload(true); same(run().offer, "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?")
 print("ok")
