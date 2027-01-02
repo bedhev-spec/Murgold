@@ -262,6 +262,7 @@ local function delete()
         reveal(State.ses)
     else
         Farms.delete(State.run)
+        State.run = nil -- an error below must not leave it on the page
         local kind = State.farming() or "all"
         State.run, State.zone = Finder.farms(Farms.list(kind, "date"), State.find[State.page])[1] or Farms.newest(kind), nil
         reveal(State.run)

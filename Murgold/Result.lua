@@ -12,6 +12,7 @@ local panel, run, version
 local prices -- the kind of its amounts
 local left, minutes, guess, why -- at the last drawing, see limit
 local pressed -- when Escape was
+local away -- the whole interface is hidden: Escape only brings it back
 
 function Result.hide()
     Recorder.done = nil
@@ -132,7 +133,7 @@ local function build()
     end))
     MurgoldResult = panel -- Escape finds it by its name
     UISpecialFrames[#UISpecialFrames + 1] = "MurgoldResult"
-    hooksecurefunc("ToggleGameMenu", ns.guard(function() pressed = GetTime() end)) -- only the key calls it, whatever key that is
+    hooksecurefunc("ToggleGameMenu", ns.guard(function() if not away then pressed = GetTime() end end)) -- only the key calls it, whatever key that is
 end
 
 local function show()
@@ -152,6 +153,7 @@ end
 
 -- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
 local function look()
+    away = not UIParent:IsShown()
     if panel and not panel.gone then panel:Show() end -- hidden while the whole interface was: no OnHide told it
     if not Result.due() then return end
     if Recorder.current() or not kept(Recorder.done or run) then return close() end
