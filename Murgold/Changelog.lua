@@ -10,6 +10,7 @@ ns.Changelog = {
         { NEW,
             L("Click the name on the farm bar to switch between the farm in progress and your whole session. The graph follows."),
             L("A farm that was still open when you quit the game is paused when you come back, and the bar asks what to do with it."),
+            L("When you return to the dungeon of a paused farm, the bar asks whether to resume it."),
             L("See how many dungeons you have left this hour, or when the next one is possible: hover the widget or open the Dungeons page. The result of a dungeon farm tells you too, once two or fewer are left."),
             L("With the colorblind mode or filter of the game on, the graphs have colors that are easier to tell apart, and the graph of a dungeon marks its best, worst and latest farm."),
         },

@@ -336,6 +336,17 @@ world.zone = "Orgrimmar"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(1); C.wait(1);
 fresh(); zul(); one = start(); coin(); C.wait(5); reload(true); assert(has(BACK) and has("Reprendre"), "the connection was lost inside"); C.wait(1); C.press("Reprendre"); one = run(); same(one.paused, nil); coin(); same(#one.ev, 8); out(); assert(has(LEFT), "it goes on as before")
 fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(has(BACK) and has(STAY) and not has("Reprendre"), "outside"); zul(); assert(has(BACK) and has("Reprendre"), "back inside")
 fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "party", "Uldaman", 70; reload(true); assert(has(ENTER("Zul'Farrak")) and has(RECORD) and has(STAY) and not has("Reprendre"), "in another dungeon")
+-- Kept paused after the login, then back in its dungeon: asked, once for each visit. Without it the whole visit would be lost without a word
+fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); C.wait(1); C.press(STAY); C.wait(60); assert(not has(BACK)); zul(); one = run(); assert(one.paused and has(BACK) and has("Reprendre") and has("Stop farm") and not has(STAY) and not has(RECORD), "back in its dungeon")
+reload(); assert(has(BACK) and has("Reprendre"), "not answered: it stays through a /reload"); C.wait(1); C.press("Reprendre"); one = run(); same(one.paused, nil); same(one.offer, nil); coin(); same(#one.ev, 8); go("party", "Zul'Farrak", 209); assert(not has(BACK), "another loading screen inside"); out(); assert(has(LEFT))
+-- Paused by hand the same, also in a group and without the questions at an entrance: it is about a farm that is there. Stop farm keeps it
+for _, how in ipairs({ "alone", "group", "no questions" }) do
+    fresh(); if how == "no questions" then MurgoldDB.quiet, MurgoldDB.noAutoStart = true, true end; zul(); one = start(); coin(); C.wait(5); macro(); go("party", "Zul'Farrak", 209); assert(not has(BACK), "it was never left"); out(); assert(not has(BACK), "outside"); if how == "group" then world.group = 5 end
+    zul(); assert(run() == one and one.paused and has(BACK) and has("Reprendre"), how); C.wait(1); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1); world.group = nil
+end
+-- Not for a ghost that runs back, nor for a farm of the open world that comes out of a dungeon
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.dead = true; out(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(one.paused and not has(BACK), "ghost")
+paused(); zul(); C.press(STAY); out(); assert(one.paused and not has(BACK), "open world")
 -- Without loot it has no place yet
 fresh(); one = start(); C.wait(5); world.zone = "Orgrimmar"; reload(true); assert(has("Reprendre")); C.wait(1); C.press("Reprendre"); C.wait(3); same(run().paused, nil); same(run().place, "Orgrimmar"); world.zone = "Tanaris"
 -- One that started by itself and has no loot is thrown away when it was left, as without a login: it must not wait for ever. Inside it waits, and goes on as before

@@ -16,9 +16,9 @@ for _, loot in ipairs({ true, false }) do
     C.press("Enregistrer le donjon"); C.wait(2); assert(run() ~= one and not run().paused); same(run().instance, 209)
 end
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(2); coin(); local one = run(); pause(); world.group = 3; go("party", "Zul'Farrak", 209); same(run(), one); assert(one.paused and not has("Enregistrer le donjon"), "group")
-fresh(); go("party", "Zul'Farrak", 209); one = run(); assert(one, "auto"); coin(); pause(); go("none", "Kalimdor", 1); go("party", "Zul'Farrak", 209); same(run(), one); assert(one.paused and not has("Enregistrer le donjon"), "its own dungeon again")
-kill(); C.wait(60); same(run(), one); assert(one.paused); same(one.offer, nil); same(#one.boss, 0)
-pause(); assert(not one.paused); C.wait(60); same(run(), one, "resumed: no stop"); go("none", "Kalimdor", 1); assert(has("Tu es sorti du donjon%..*"), "way out asks")
+fresh(); go("party", "Zul'Farrak", 209); one = run(); assert(one, "auto"); coin(); pause(); go("none", "Kalimdor", 1); go("party", "Zul'Farrak", 209); same(run(), one); assert(one.paused and has("Reprendre") and has("Stop farm") and not has("Enregistrer le donjon"), "its own dungeon again")
+kill(); C.wait(60); same(run(), one); assert(one.paused and has("Reprendre"), "a boss changes nothing"); same(#one.boss, 0)
+pause(); assert(not one.paused and not has("Reprendre")); same(one.offer, nil); C.wait(60); same(run(), one, "resumed: no stop"); go("none", "Kalimdor", 1); assert(has("Tu es sorti du donjon%..*"), "way out asks")
 -- A last boss that dies after a pause ends the farm as ever: its loot is in it
 Enum.LootSlotType = { None = 0, Item = 1, Money = 2 }; function GetLootSlotType() return 1 end; function GetLootSlotInfo() return 1, "Objet", 1 end; function InCombatLockdown() return false end; function IsFishingLoot() return false end
 LOOT_ITEM_SELF = "Vous recevez : %s."

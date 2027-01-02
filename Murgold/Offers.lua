@@ -54,7 +54,7 @@ end
 
 -- The offers are saved in French, whatever the language: Offers.text shows them.
 local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
-local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", -- STILL: of a login. The words of 1.3, that knows it by them; since 1.4 that farm is paused
+local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", -- STILL: of a paused farm, after a login or back in its dungeon. The words of 1.3, that knows it by them
     "Tu es sorti du donjon.\nArrêter le farm ?"
 local AWAY, ENTER = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Un farm est en pause.\nL'arrêter et enregistrer ce donjon ?" -- of a paused farm
 local GOING = "Un farm est en cours.\nL'arrêter et enregistrer ce donjon ?"
@@ -108,11 +108,13 @@ end
 function Offers.login(run) run.offer = STILL end
 
 -- The player arrives somewhere: what this place asks takes the place of what the last one asked. Only the question of a login is not about a place.
+-- Back in its dungeon a paused farm asks too: nothing of the visit counts until it goes on, and no other farm starts by itself.
 -- home: the farm belongs here. ask: it can be told to record this dungeon.
 function Offers.arrive(run, home, ask)
     local offer
-    if not home then
-        if ask then offer = run.paused and ENTER or GOING elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
-    end
+    if home then
+        if run.paused and run.kind == "dungeon" then offer = STILL end
+    elseif ask then offer = run.paused and ENTER or GOING
+    elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
     if offer or run.offer ~= STILL then run.offer = offer end
 end
