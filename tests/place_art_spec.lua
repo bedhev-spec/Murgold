@@ -80,6 +80,11 @@ wide.zones = { [1449] = 300, [1446] = 300 }; ns.Window.draw(); same(#drawn, 1, "
 open(bare); art, ground = seen(); same(#art, 0); assert(ground); bare.zones = {}; ns.Window.draw(); art, ground = seen(); same(#art, 0); assert(ground)
 -- An error of the game there: told once, the page is whole
 C.expects = true; C.reported[1] = nil; ns.MapArt.each = function() error("no map") end; open(monastery); bare.zones = { [1449] = 9 }; open(bare); ns.Window.draw(); ns.Window.draw(); same(#C.reported, 1); C.reported[1] = nil; assert(has("Or estimé avec HV") and has("Tes farms ici")); art, ground = seen(); assert(ground); ns.MapArt.each = each; C.expects = nil
+-- After an error, or when the client has the picture later: asked for again at the next drawing
+for _, fails in ipairs({ true, false }) do
+    ns.State.set("run", monastery); C.expects = fails or nil; ns.MapArt.each = function() if fails then error("once") end end; open(wide); art, ground = seen(); same(#art, 0); assert(ground); ns.MapArt.each = each; C.expects = nil; C.reported[1] = nil
+    ns.Window.draw(); art, ground = seen(); same(#art, 12); same(ground, nil)
+end
 
 -- An enemy: where it gave most. A dungeon: its own. A session: the flat ground
 State.set("page", "mobs"); State.set("mob", 1); same(ns.Enemies.get(1).places[1][3], bare); monastery.ev[4] = 99999; ns.Run.changed(monastery); ns.Window.draw(); art = seen(); same(#art, 1); assert(art[1].file:find("ScarletMonastery"))

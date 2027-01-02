@@ -227,6 +227,8 @@ function DungeonGraph.show(of)
     button.frame:SetShown(of ~= nil)
     if of then Skin.try(drawButton, of) end -- an error in it must not keep the graph of another dungeon on the screen
     if not open or not changed(of, kind) then return end
+    local now = drawn
+    drawn = {} -- until it is there: after an error it is drawn again
     canvas:draw(function(c)
         if not of.usual then
             c:text(L("No graph for this dungeon yet."), LEFT + SIZE.width / 2, TOP + 107, 14, "text", "CENTER")
@@ -244,4 +246,5 @@ function DungeonGraph.show(of)
         local below = room < 0 -- long words, in French and German
         Blocks.key(parts)(c, LEFT + SIZE.width - (below and 0 or (button.width or 0) + 16), TOP + (below and 38 or MIDDLE))
     end)
+    drawn = now
 end

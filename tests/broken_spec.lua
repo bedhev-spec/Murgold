@@ -62,6 +62,15 @@ fresh(); ns.open("all"); do
     ns.Sections.of = of; C.press("Tous les farms"); C.wait(11); C.reported = {}; C.wait(11); same(#C.reported, 0); same(ns.State.run, ns.Recorder.current()); SlashCmdList.MURGOLD("rec")
 end
 
+-- One single error in the graph of a dungeon: the next drawing makes it whole
+do
+    fresh(); MurgoldDB.runs = {}; for i = 1, 8 do local of = i % 2 == 0 and { "Uldaman", 70 } or { "Gnomeregan", 90 }; MurgoldDB.runs[i] = T.farm(i, of[1], "dungeon", 5 + i, 1800, { instance = of[2] }); ns.Run.changed(MurgoldDB.runs[i]) end
+    ns.open("places"); C.wait(1); local now = ns.State.place; C.press(now:find("Uldaman") and "Gnomeregan" or "Uldaman"); C.wait(1); assert(has("Les autres", MurgoldWindow)); assert(ns.State.place ~= now)
+    C.expects = true; local key = ns.Blocks.key; ns.Blocks.key = function() error("broken") end; ns.State.set("place", now); C.wait(1); same(#C.reported, 1); assert(not has("Les autres", MurgoldWindow)); ns.Blocks.key = key; C.expects = nil
+    ns.Window.draw(); assert(has("Les autres", MurgoldWindow), "drawn again"); MurgoldWindow:Hide()
+end
+C.reported = {}
+
 -- The art of the frame: the window opens the first time, with its title and the question before a delete
 for _, theme in ipairs({ "modern", "forever" }) do for _, name in ipairs({ "divider", "window", "close" }) do
     MurgoldDB = nil; UIParent.kids, MurgoldWindow = {}, nil; MurgoldDB = { v = 1, theme = theme }; T.load(true); ns = T.ns(); local why = theme .. " " .. name; assert(ns.Skin.art[name], why); ns.Skin.art[name] = function() error("broken") end; C.wait(5)

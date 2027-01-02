@@ -10,13 +10,14 @@ function Canvas.new(frame) return setmetatable({ frame = frame, pools = {} }, Ca
 
 function Canvas:draw(paint)
     for _, pool in pairs(self.pools) do pool.used = 0 end
-    paint(self)
+    local ok, why = ns.try(paint, self)
     for _, pool in pairs(self.pools) do
         for i = pool.used + 1, #pool do
             pool[i]:Hide()
             pool[i].click, pool[i].pressed, pool[i].info, pool[i].same = nil -- they would keep a deleted farm in memory
         end
     end
+    if not ok then error(why, 0) end -- now: what was left over belongs to the page before, and a click on it would change that one
 end
 
 -- The next thing of a kind, made by make(frame) when all are used. x, y: from the top left corner, down.
