@@ -4,13 +4,15 @@ local _, ns = ...
 local Skin = { color = {} }
 ns.Skin = Skin
 
-local color, code = Skin.color, {}
+local color, code, apart = Skin.color, {}, nil
 local SHARED = { -- what stands for something in the graphs and on the map
     record = "ff3b30", worth = "ffbf26", ah = "c98500", vendor = "3987e5", gain = "1f9e5a", loss = "e66767", coin = "ffd100", guess = "c9b2ff", ink = "1a0f07", route = "ffd100", from = "5fe04a", to = "ff6b57", paper = "a98246", glint = "fff6d0",
-    who1 = "2370cd", who2 = "d95926", who3 = "b07ae8", who4 = "00a888", others = "b9b0a5", -- the characters: apart in every pair, on the ground of both themes, also for colour-blind eyes
+    who1 = "2370cd", who2 = "d95926", who3 = "b07ae8", who4 = "00a888", others = "b9b0a5", -- the characters: apart in every pair, on the ground of both themes
     fit = "5fe04a", worn = "ffc23d", tired = "f07a1c", broken = "ff3b30",
     enough = "a9d6a0", few = "f2b880", none = "f39c91", -- the dungeons left this hour, light beside a title; few: a guess too
 }
+-- In place of those above with the colorblind mode of the game or one of its filters. A new colour there: check every pair for colour-blind eyes too.
+local APART = { gain = "419977", loss = "f24e71", who3 = "c48af2", others = "6f685c" }
 local NUMBER = "NumberFont_Shadow_Med"
 Skin.white = "Interface\\Buttons\\WHITE8X8"
 Skin.MIDDLE = 686 -- width of the list: the pages over it, the large graph, the graph under it and the cards of the settings follow
@@ -23,15 +25,18 @@ function Skin.rgb(hex)
     return c
 end
 
--- name: MurgoldDB.theme, "forever" or nothing. Anything else is the look of Murgold, also the "modern" of older saves. Before the first drawing: what is drawn keeps its art.
+-- name: MurgoldDB.theme, "forever" or nothing. Anything else is the look of Murgold, also the "modern" of older saves. Another one only before the first drawing: what is drawn keeps its art.
 function Skin.use(name)
     Skin.theme = name == "forever" and name or nil
     Skin.art = Skin.theme and ns.Forever or ns.Modern
-    for _, list in ipairs({ SHARED, Skin.art.colors }) do
+    apart = ns.Read.colorblind()
+    for _, list in ipairs({ SHARED, Skin.art.colors, apart and APART or nil }) do
         for key, hex in pairs(list) do color[key], code[key] = Skin.rgb(hex), "|cff" .. hex:sub(1, 6) end
     end
 end
 Skin.use()
+-- Before each drawing of the window: the player may have changed the colorblind mode since.
+function Skin.follow() if ns.Read.colorblind() ~= apart then Skin.use(Skin.theme) end end
 
 -- For what is only a look: an error there must not keep away what stands on it, such as Stop farm. The game is told of it.
 -- Returns false after an error, else true and what fn returns.

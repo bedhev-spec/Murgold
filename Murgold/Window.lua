@@ -29,16 +29,17 @@ local function footText()
     return L("AH prices from %1, fixed at the end of this farm. 5% cut deducted.", Text.day(State.run.stop))
 end
 
--- What can change without a click: the farm in progress, a name or a price in any farm, the kind of price, the gold and its reason, the time.
+-- What can change without a click: the farm in progress, a name or a price in any farm, the kind of price, the colorblind mode of the game, the gold and its reason, the time.
 local function pulse()
     local run = Recorder.current()
-    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss .. tostring(run.paused) or "", ns.Run.version, ns.Sources.kind(), tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
+    return table.concat({ run and tostring(run) .. #run.ev .. ":" .. #run.boss .. tostring(run.paused) or "", ns.Run.version, ns.Sources.kind(), tostring(Read.colorblind()), tostring(Read.plain(GetMoney())), tostring(Reasons.waiting()), math.floor(GetTime() / CALM) }, " ")
 end
 local last -- at the last drawing
 
 function Window.draw()
     if not (win and win:IsShown()) then return end
     Skin.try(function() last = pulse() end)
+    Skin.try(Skin.follow)
     -- Each on its own: after an error in one, the others are still right, "Stop farm" first.
     Skin.try(State.follow)
     Skin.try(Menu.draw)
