@@ -85,6 +85,10 @@ Les images montrent l'addon en anglais, dessiné hors du jeu. Les personnages, l
 
 ![La barre de farm avec son graphique de l'or, et le panneau de résultat d'un farm terminé](.github/readme/bar.png)
 
+### Le reste du temps
+
+![Le widget avec l'or depuis la connexion et l'or par heure, et ses détails au survol : ce qui a été gagné et dépensé, les donjons restants cette heure et les farms de cette session](.github/readme/widget.png)
+
 ### Vendre ou désenchanter
 
 ![L'onglet Désenchantement d'un farm : une carte par objet avec son prix à l'hôtel des ventes, celui du vendeur et ce que le désenchanter pourrait rapporter](.github/readme/disenchanting.png)

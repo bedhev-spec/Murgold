@@ -85,6 +85,10 @@ The pictures show the addon in English, drawn outside the game. The characters, 
 
 ![The farm bar with its gold graph, and the result panel of a finished farm](.github/readme/bar.png)
 
+### The rest of the time
+
+![The widget with the gold since login and the gold per hour, and its details under the mouse: what was earned and spent, the dungeons left this hour and the farms of this session](.github/readme/widget.png)
+
 ### Sell or disenchant
 
 ![The Disenchanting tab of a farm: a card for each item with its auction price, its vendor price and what disenchanting could give](.github/readme/disenchanting.png)

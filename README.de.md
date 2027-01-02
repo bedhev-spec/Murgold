@@ -85,6 +85,10 @@ Die Bilder zeigen das Addon auf Englisch, außerhalb des Spiels gezeichnet. Die 
 
 ![Die Farmleiste mit ihrem Golddiagramm und das Ergebnisfenster einer beendeten Farm](.github/readme/bar.png)
 
+### In der übrigen Zeit
+
+![Das Widget mit dem Gold seit dem Login und dem Gold pro Stunde, und seine Details unter der Maus: Einnahmen und Ausgaben, die übrigen Dungeons dieser Stunde und die Farms dieser Session](.github/readme/widget.png)
+
 ### Verkaufen oder entzaubern
 
 ![Der Reiter Entzaubern einer Farm: eine Karte für jeden Gegenstand mit seinem Auktionspreis, seinem Händlerpreis und dem, was das Entzaubern bringen könnte](.github/readme/disenchanting.png)
