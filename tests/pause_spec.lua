@@ -100,13 +100,14 @@ macro(); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); macro(); same(
 -- Without loot its place is not fixed: it takes the one where it goes on
 fresh(); one = start(); C.wait(5); macro(); zul(); same(one.place, "Tanaris"); assert(has(ENTER("Tanaris")), "it asks too"); fight(); assert(one.paused); macro(); same(one.paused, nil); same(one.place, "Zul'Farrak"); same(one.kind, "dungeon")
 
+local BACK = "Ton farm précédent est toujours en pause%.\nLe garder ou l'arrêter %?"
 -- Into a dungeon with a paused farm: asked once for each visit. "Record" ends that farm, as Stop does, and starts the one of the dungeon
 local function paused() fresh(); one = start(); coin(); C.wait(20); macro(); at = seconds() end
 local function asks(place) return has(ENTER(place or "Tanaris")) and has(RECORD) and has(STAY) and not has("Continuer") end
 paused(); zul(); assert(asks()); assert(has("Stop") and not has("Stop farm"), "only the one of the bar")
 C.press(RECORD); local new = run(); assert(new ~= one and not new.paused); same(new.place, "Zul'Farrak"); same(new.kind, "dungeon"); same(new.instance, 209); same(#new.ev, 0); same(#MurgoldDB.runs, 1); same(MurgoldDB.runs[1], one); same(math.floor(one.seconds), at); same(one.place, "Tanaris"); for _, key in ipairs({ "paused", "offer", "away" }) do same(one[key], nil, key) end
 C.wait(3); assert(not has(ENTER(".*")) and not has("En pause")); coin(); same(#new.ev, 4); same(#one.ev, 4); out(); assert(has(LEFT) and has("Pause") and not has(RECORD), "the other questions keep their buttons")
-paused(); zul(); C.press(STAY); assert(one.paused and run() == one and not has(ENTER(".*"))); go("party", "Zul'Farrak", 209); assert(not has(ENTER(".*")), "another loading screen inside"); reload(); assert(run().paused and not has(ENTER(".*")), "a /reload inside"); reload(true); assert(not has(ENTER(".*")), "a login inside"); out(); zul(); assert(asks(), "the next visit")
+paused(); zul(); C.press(STAY); assert(one.paused and run() == one and not has(ENTER(".*"))); go("party", "Zul'Farrak", 209); assert(not has(ENTER(".*")), "another loading screen inside"); reload(); assert(run().paused and not has(ENTER(".*")), "a /reload inside"); reload(true); assert(asks() and not has(BACK), "a login inside asks about that dungeon again"); C.press(STAY); go("party", "Zul'Farrak", 209); assert(not has(ENTER(".*")), "once"); out(); zul(); assert(asks(), "the next visit")
 out(); assert(run().paused and not has(ENTER(".*")), "out again without an answer"); zul(); assert(asks()); go("party", "Uldaman", 70); assert(asks()); reload(); assert(asks(), "not answered: it stays through a /reload"); C.press(RECORD); same(run().place, "Uldaman")
 -- A ghost that runs back in is not a new visit
 paused(); zul(); C.press(STAY); world.dead = true; out(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(not has(ENTER(".*")), "ghost")
@@ -141,7 +142,7 @@ paused(); zul(); C.press(STAY); world.dead = true; out(); macro(); same(one.paus
 -- A click on the dot before the question comes is the question of that visit
 paused(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.6); SlashCmdList.MURGOLD("pause"); C.wait(.05); C.wait(.55); assert(asks()); C.press(STAY); C.wait(5); assert(one.paused and not has(RECORD), "asked twice")
 -- Out of its dungeon at a login: one question, not two
-fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(1); C.wait(5); assert(has("Ton farm est toujours en cours%.\nLe continuer ou l'arrêter %?") and not has(LEFT)); C.press("Continuer"); C.wait(5); assert(not has(LEFT)); zul(); out(); assert(has(LEFT), "the next time it leaves")
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.kind, world.name, world.id = "none", "Kalimdor", 1; T.load(true); ns = T.ns(); C.wait(1); C.wait(5); assert(has("Ton farm précédent est toujours en pause%.\nLe garder ou l'arrêter %?") and not has(LEFT)); C.press(STAY); C.wait(5); assert(not has(LEFT)); zul(); macro(); same(ns.Recorder.current().paused, nil); out(); assert(has(LEFT), "the next time it leaves")
 -- A boss of the other dungeon does not take the question of the way out away
 fresh(); zul(); one = start(); coin(); C.wait(5); out(); go("party", "Uldaman", 70); C.fire("BOSS_KILL", 554, "Boss"); C.wait(1); out(); assert(has(LEFT), "after a boss")
 -- Without loot, and the game names the dungeon a little late: it takes that place, and nothing is asked
@@ -158,8 +159,9 @@ local function reach(kind, name, id) world.kind, world.name, world.id = kind, na
 world_farm(); reach("party", "Zul'Farrak", 209); one = run(); assert(going(), "reload before the look"); C.press("Continuer"); world.dead = true; out(); reload(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(run() and not has(RECORD), "a ghost that reloads")
 fresh(); zul(); start(); coin(); C.wait(5); reach("none", "Kalimdor", 1); assert(has(LEFT), "left, and a reload before the look"); reload(); assert(has(LEFT))
 -- A login is no arrival: not of a ghost, that comes back to what was answered, and in a dungeon the question of the place still comes
-world_farm(); zul(); C.press("Continuer"); world.dead = true; out(); reload(true); C.press("Continuer"); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(run() and not has(RECORD), "a ghost that logs in")
-world_farm(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.5); reload(true); assert(going(), "a login before the look")
+world_farm(); zul(); C.press("Continuer"); world.dead = true; out(); reload(true); assert(has(BACK)); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(run().paused and asks(), "a ghost that logs in, and has not answered")
+world_farm(); zul(); C.press("Continuer"); world.dead = true; out(); reload(true); C.press("Reprendre"); same(run().paused, nil); zul(); assert(going(), "it went on outside: the way in asks, as after any pause"); world.dead = nil
+world_farm(); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(.5); reload(true); assert(asks(), "a login before the look: the farm is paused")
 -- The id of the dungeon is hidden now and then: still the same place
 world_farm(); zul(); C.press("Continuer"); C.hidden[209] = true; reload(); assert(not has(RECORD), "hidden id"); C.hidden[209] = nil; reload(); assert(not has(RECORD), "and shown again")
 fresh(); zul(); start(); coin(); C.fire("BOSS_KILL", 600, "Ukorz"); C.wait(1); boss = run().offer; assert(boss); C.hidden[209] = true; reload(); same(run().offer, boss, "a boss, hidden id"); C.hidden[209] = nil
@@ -182,7 +184,7 @@ macro(); at = seconds(); C.wait(100); C.press("Stop"); same(#MurgoldDB.runs, 1);
 -- Damage from the pause is not added at Stop either
 fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }; C.fire("UPDATE_INVENTORY_DURABILITY"); one = start(); coin(); C.wait(5); macro(); world.gear[5][2] = 20; C.press("Stop"); same(MurgoldDB.runs[1].repair, 0); world.gear = nil
 -- A login away from the dungeon of a paused farm asks nothing
-fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and not has("Continuer") and not has(LEFT)); same(run().offer, nil)
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and not has("Continuer") and not has(LEFT)); assert(has(BACK) and has(STAY) and not has("Reprendre")); C.press(STAY); same(run().offer, nil)
 -- Paused in its first second: the button of the bar stops it
 fresh(); SlashCmdList.MURGOLD("rec"); SlashCmdList.MURGOLD("pause"); C.wait(5); assert(run().paused); C.press("Stop"); same(run(), nil); C.wait(2); start()
 -- Without a farm the command says so
@@ -226,7 +228,7 @@ for _, how in ipairs({ "fails", "hidden" }) do paused(); zul(); refuse({ _G, "Ge
 -- A /reload at any moment, also as a real login, then each way out works
 for _, login in ipairs({ false, true }) do
     fresh(); one = start(); coin(); C.wait(5); macro(); for _ = 1, 3 do reload(login) end; macro(); same(run().paused, nil, "resumed after reloads"); coin(); same(#run().ev, 8)
-    paused(); zul(); reload(login); C.wait(3); if not asks() then macro() end; assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 1); reload(login); C.wait(1); same(run().place, "Zul'Farrak"); same(run().paused, nil); coin(); same(#run().ev, 4)
+    paused(); zul(); reload(login); C.wait(3); if not asks() then macro() end; assert(asks()); C.press(RECORD); same(run().place, "Zul'Farrak"); same(#MurgoldDB.runs, 1); reload(login); C.wait(1); same(run().place, "Zul'Farrak"); same(run().paused, login or nil); if login then C.wait(1); C.press("Reprendre") end; same(run().paused, nil); coin(); same(#run().ev, 4)
 end
 -- The character hidden after a login: the command finds the farm as soon as the game shows it
 fresh(); one = start(); coin(); C.wait(5); macro(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); SlashCmdList.MURGOLD("pause"); assert(chat[#chat]:find("cache encore ton personnage"), chat[#chat]); world.me = "Player-1"; C.now = C.now + 1; SlashCmdList.MURGOLD("pause"); assert(run() and run().paused); C.wait(1); SlashCmdList.MURGOLD("pause"); same(run().paused, nil)
@@ -251,7 +253,7 @@ local function pictures(of) local n = 0; C.each(function(w) if w.kind == "Textur
 local function tiles() local n = 0; C.each(function(w) if w.kind == "Texture" and type(w.file) == "number" and math.floor(w.file / 100) == 1446 then n = n + 1 end end, panel()); return n end -- of the map of Tanaris
 fresh(); zul(); one = start(); coin(); C.wait(5); out(); titled("Zul'Farrak", "Stop farm", "Pause"); same(pictures(), 1); C.press("Pause"); macro(); titled("Zul'Farrak", "Stop farm", STAY)
 go("party", "Uldaman", 70); titled("Uldaman", RECORD, STAY); same(pictures("Uldaman"), 1); same(pictures(), 1); assert(has(ENTER("Zul'Farrak"))); C.press(STAY); out(); macro(); titled("Zul'Farrak", "Stop farm", STAY)
-fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm", "Continuer"); same(pictures(), 0); assert(tiles() > 0, "the map of its zone")
+fresh(); start(); coin(); C.wait(5); reload(true); titled("Tanaris", "Stop farm", "Reprendre"); same(pictures(), 0); assert(tiles() > 0, "the map of its zone")
 -- A ghost outside still reads about the dungeon it died in
 paused(); go("party", "Uldaman", 70); world.dead = true; out(); titled("Uldaman", RECORD, STAY); same(pictures("Uldaman"), 1); go("party", "Uldaman", 70); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); titled("Uldaman", RECORD, STAY); C.press(STAY); out(); zul(); titled("Zul'Farrak", RECORD, STAY); same(pictures("ZulFarak"), 1, "the next one")
 -- The main button does what it says, also when the question changed since it was drawn
@@ -318,4 +320,90 @@ for _, theme in ipairs({ "forever", "modern" }) do
     C.press("Stop"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(.5); if dot() then click() end; same(run().paused, nil, "too early")
 end
 
+-- The game was quit with a farm: after the login it waits. Nothing counts until the player says what to do with it: not the time, loot, a death, a boss, wear nor a buff
+for _, was in ipairs({ "in progress", "paused" }) do
+    fresh(); world.gear = { [5] = { T.link(20, "Plastron"), 90, 100 } }; buffs = { { spellId = 1459, duration = 0, expirationTime = 0 } }; one = start(); coin(); C.wait(600); if was == "paused" then macro(); C.wait(50) end; at = seconds(); local events, pairs_ = #one.ev, #one.clock
+    chat = T.chat; reload(true); one = run(); local looked, had = one.looked, one.buffs[1].t; assert(looked > 590 and had > 590); C.wait(300); coin(); fight(); C.fire("PLAYER_DEAD"); C.fire("PLAYER_UNGHOST"); world.gear[5][2] = 50; C.fire("UPDATE_INVENTORY_DURABILITY"); C.fire("BOSS_KILL", 1, "Azuregos"); C.wait(300)
+    same(one.paused, true, was); same(seconds(), at, was .. ": the time"); same(#one.ev, events); same(#one.clock, pairs_); same(#one.boss, 0); same(one.deaths, 0); same(one.repair, 0); same(one.looked, looked); same(one.buffs[1].t, had); assert(has(BACK) and has("En pause") and has("Stop farm") and has("Reprendre") and not has("Continuer"), was)
+    -- A /reload keeps the question and the pause
+    reload(); one = run(); same(one.paused, true); assert(has(BACK) and has("Reprendre")); same(seconds(), at)
+    C.wait(1); C.press("Reprendre"); same(one.paused, nil, was); same(one.offer, nil); same(one.repair, 0, "worn before the answer"); assert(not has(BACK)); coin(); C.wait(60); same(#one.ev, events + 4); same(seconds(), at + 60); same(#one.clock, pairs_ + 2)
+    reload(true); C.wait(1); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1, was .. ": kept with its loot"); same(MurgoldDB.runs[1].paused, nil); same(MurgoldDB.runs[1].offer, nil); same(math.floor(MurgoldDB.runs[1].seconds), at + 60); buffs = {}
+end
+-- "Resume" only where the farm was: in its zone, or in its dungeon. Elsewhere it can be kept paused, and the button follows the player
+fresh(); one = start(); coin(); C.wait(5); world.zone = "Orgrimmar"; reload(true); one = run(); assert(has(BACK) and has(STAY) and not has("Reprendre"), "another zone"); world.zone = "Tanaris"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(1); assert(has("Reprendre") and not has(STAY), "back in its zone")
+world.zone = "Orgrimmar"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(1); C.wait(1); C.press(STAY); assert(one.paused and one.offer == nil and not has(BACK)); C.wait(60); assert(one.paused and not has(BACK), "asked once"); reload(true); assert(has(BACK), "and again at the next login"); world.zone = "Tanaris"
+fresh(); zul(); one = start(); coin(); C.wait(5); reload(true); assert(has(BACK) and has("Reprendre"), "the connection was lost inside"); C.wait(1); C.press("Reprendre"); one = run(); same(one.paused, nil); coin(); same(#one.ev, 8); out(); assert(has(LEFT), "it goes on as before")
+fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(has(BACK) and has(STAY) and not has("Reprendre"), "outside"); zul(); assert(has(BACK) and has("Reprendre"), "back inside")
+fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "party", "Uldaman", 70; reload(true); assert(has(ENTER("Zul'Farrak")) and has(RECORD) and has(STAY) and not has("Reprendre"), "in another dungeon")
+-- It went on to another zone before the logout: it can be resumed in each of them, and keeps the name of the first
+for _, zone in ipairs({ "Tanaris", "Un'Goro" }) do
+    fresh(); one = start(); coin(); C.wait(60); world.zone = "Un'Goro"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(60); coin(); world.zone = "Orgrimmar"; reload(true); assert(has(BACK) and has(STAY) and not has("Reprendre"), "where it never was")
+    world.zone = zone; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(1); assert(has("Reprendre") and not has(STAY), zone); C.wait(1); C.press("Reprendre"); one = run(); same(one.paused, nil); coin(); same(#one.ev, 12); same(one.place, "Tanaris")
+end
+-- The map refused or hidden: the name of the zone is enough, and the question is there
+for _, how in ipairs({ "fails", "hidden" }) do fresh(); one = start(); coin(); C.wait(5); reload(true); C.expects = true; local drawn; refuse({ C_Map, "GetBestMapForUnit" }, how, function() C.wait(1); drawn = has(BACK) and has("Reprendre"); world.zone = "Orgrimmar"; C.wait(1); drawn = drawn and has(BACK) and has(STAY) end); C.expects = nil; assert(drawn, how); world.zone = "Tanaris" end
+-- Kept paused after the login, then back in its dungeon: asked, once for each visit. Without it the whole visit would be lost without a word
+fresh(); zul(); one = start(); coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); C.wait(1); C.press(STAY); C.wait(60); assert(not has(BACK)); zul(); one = run(); assert(one.paused and has(BACK) and has("Reprendre") and has("Stop farm") and not has(STAY) and not has(RECORD), "back in its dungeon")
+reload(); assert(has(BACK) and has("Reprendre"), "not answered: it stays through a /reload"); C.wait(1); C.press("Reprendre"); one = run(); same(one.paused, nil); same(one.offer, nil); coin(); same(#one.ev, 8); go("party", "Zul'Farrak", 209); assert(not has(BACK), "another loading screen inside"); out(); assert(has(LEFT))
+-- Paused by hand the same, also in a group and without the questions at an entrance: it is about a farm that is there. Stop farm keeps it
+for _, how in ipairs({ "alone", "group", "no questions" }) do
+    fresh(); if how == "no questions" then MurgoldDB.quiet, MurgoldDB.noAutoStart = true, true end; zul(); one = start(); coin(); C.wait(5); macro(); go("party", "Zul'Farrak", 209); assert(not has(BACK), "it was never left"); out(); assert(not has(BACK), "outside"); if how == "group" then world.group = 5 end
+    zul(); assert(run() == one and one.paused and has(BACK) and has("Reprendre"), how); C.wait(1); C.press("Stop farm"); same(run(), nil); same(#MurgoldDB.runs, 1); world.group = nil
+end
+-- Not for a ghost that runs back, nor for a farm of the open world that comes out of a dungeon
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); world.dead = true; out(); zul(); world.dead = nil; C.fire("PLAYER_UNGHOST"); C.wait(3); assert(one.paused and not has(BACK), "ghost")
+paused(); zul(); C.press(STAY); out(); assert(one.paused and not has(BACK), "open world")
+-- Without loot it has no place yet
+fresh(); one = start(); C.wait(5); world.zone = "Orgrimmar"; reload(true); assert(has("Reprendre")); C.wait(1); C.press("Reprendre"); C.wait(3); same(run().paused, nil); same(run().place, "Orgrimmar"); world.zone = "Tanaris"
+-- One that started by itself and has no loot is thrown away when it was left, as without a login: it must not wait for ever. Inside it waits, and goes on as before
+for _, where in ipairs({ "outside", "another dungeon" }) do fresh(); zul(); one = start(); one.auto = true; C.wait(5); if where == "outside" then world.kind, world.name, world.id = "none", "Kalimdor", 1 else world.name, world.id = "Uldaman", 70 end; reload(true); same(run(), nil, where); same(#MurgoldDB.runs, 0); assert(not has(BACK) and not has(ENTER(".*"))) end
+fresh(); zul(); one = start(); one.auto = true; C.wait(5); reload(true); assert(run().paused and has(BACK)); C.wait(1); C.press("Reprendre"); C.wait(5); assert(run() and not run().paused); out(); same(run(), nil, "left without loot"); same(#MurgoldDB.runs, 0)
+fresh(); zul(); one = start(); one.auto = true; coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and has(BACK), "with loot it waits, also outside")
+-- Paused by the player it is theirs: it waits without loot too
+fresh(); zul(); one = start(); one.auto = true; C.wait(5); macro(); same(one.auto, nil); out(); assert(run() == one and one.paused, "paused by hand, then left")
+-- In a group nobody is asked about another dungeon: the question of the login stays, and the farm cannot go on there
+fresh(); zul(); one = start(); coin(); C.wait(5); world.group = 5; world.name, world.id = "Uldaman", 70; reload(true); assert(has(BACK) and has(STAY) and not has("Reprendre") and not has(RECORD), "in a group"); C.wait(1); C.press(STAY); assert(run().paused and not has(BACK)); world.group = nil
+-- The question of 1.3, answered by nobody: that farm recorded meanwhile, and a /reload into this version lets it
+fresh(); one = start(); coin(); C.wait(5); one.offer = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"; reload(); same(run().paused, nil); same(run().offer, nil); assert(not has(BACK) and not has("Continuer"))
+-- The game hides the character from the login to a /reload: for the farm it is still that login
+fresh(); one = start(); coin(); C.wait(5); at = seconds(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(5); same(run(), nil); C.fire("PLAYER_LOGOUT"); same(MurgoldDB.last, nil); T.load(false); ns = T.ns(); C.wait(5); same(run(), nil); world.me = "Player-1"; C.wait(4); assert(run().paused and has(BACK), "hidden until a /reload"); same(seconds(), at)
+-- What a paused farm was asked before gives way too
+fresh(); zul(); one = start(); coin(); C.wait(5); macro(); out(); macro(); assert(has(AWAY)); world.kind, world.name, world.id = "party", "Zul'Farrak", 209; reload(true); assert(has(BACK) and not has(AWAY) and has("Reprendre"))
+-- The place refused at the click or while it is drawn: no error, and the farm can still be stopped
+for _, how in ipairs({ "fails", "hidden" }) do fresh(); one = start(); coin(); C.wait(5); reload(true); C.wait(1); C.expects = true; refuse({ _G, "GetInstanceInfo" }, how, function() C.wait(1); C.wait(1) end); C.expects = nil; assert(run().paused and has("Stop farm"), how); C.press("Stop farm"); same(#MurgoldDB.runs, 1, how) end
+-- The name of the zone refused while the question is drawn: it is there all the same
+fresh(); one = start(); coin(); C.wait(5); C.expects = true; local drawn; refuse({ _G, "GetRealZoneText" }, "fails", function() reload(true); drawn = has(BACK) and has("Stop farm") and has(STAY) end); C.expects = nil; assert(drawn); assert(has("Reprendre"), "known again")
+-- The game hides the character at the login: the same question when "Record" or the pause command finds the farm
+for _, word in ipairs({ "rec", "pause" }) do
+    fresh(); one = start(); coin(); C.wait(5); at = seconds(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(1); same(run(), nil); world.me = "Player-1"; C.now = C.now + 1; SlashCmdList.MURGOLD(word); C.wait(1); assert(run().paused and has(BACK), word); same(seconds(), at, word)
+end
+-- The addon was off at the login and is turned on with a /reload: it is a login for the farm, as for the session. A /reload of a minute is not
+for _, away in ipairs({ 60, 86400 }) do
+    fresh(); one = start(); coin(); C.wait(5); at = seconds(); C.fire("PLAYER_LOGOUT"); C.now = C.now + away; T.load(false); ns = T.ns(); C.wait(2); C.wait(1); one = run(); same(one.paused, away > 600 or nil, away); same(has(BACK) and true or false, away > 600); coin(); same(#one.ev, away > 600 and 4 or 8); if away > 600 then same(seconds(), at) end
+end
+-- Another character turns it on, and the game hides it: not the farm of the first one
+fresh(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); C.now = C.now + 86400; world.me = SECRET; T.load(false); ns = T.ns(); C.wait(5); same(run(), nil); coin(); world.me = "Player-2"; C.wait(5); same(run(), nil); same(#MurgoldDB.active["Player-1"].ev, 4); world.me = "Player-1"
+-- A timer before the event of the login: it does not look for the farm, that would record on
+fresh(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT")
+do
+    local fire, early = C.fire, 0
+    C.fire = function(event, ...) if event == "PLAYER_ENTERING_WORLD" then for _, ticker in ipairs(C.tickers) do early = early + 1; ticker.fn() end end return fire(event, ...) end
+    T.load(true); C.fire = fire; assert(early > 0); ns = T.ns(); C.wait(2); C.wait(1); one = run(); assert(one.paused and has(BACK), "a timer came first"); coin(); same(#one.ev, 4)
+end
+-- A question that takes the place of another one: a click of that moment was meant for the one before, and does nothing. Half a second later it does
+local function turns(into) for _ = 1, 40 do if has(into) then break end C.wait(.1) end; assert(has(into), into); C.press(into) end
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.name, world.id = "Uldaman", 70; T.load(true); ns = T.ns(); C.wait(1); one = run(); assert(has("Stop farm") and not has(RECORD)); turns(RECORD); C.wait(.1); assert(run() == one and has(RECORD), "the login, then another dungeon"); same(#MurgoldDB.runs, 0); C.wait(.5); C.press(RECORD); assert(run() ~= one); same(#MurgoldDB.runs, 1)
+fresh(); zul(); one = start(); coin(); C.fire("BOSS_KILL", 600, "Ukorz"); C.wait(2); assert(has("Continuer")); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); turns("Pause"); C.wait(.1); assert(not one.paused and has(LEFT), "the boss, then out"); C.wait(.5); C.press("Pause"); assert(one.paused)
+fresh(); one = start(); coin(); C.wait(5); world.zone = "Orgrimmar"; reload(true); C.wait(1); one = run(); world.zone = "Tanaris"; turns("Reprendre"); C.wait(.1); assert(one.paused and has("Reprendre"), "the same question with another button"); C.wait(.5); C.press("Reprendre"); same(one.paused, nil)
+-- Another question with the same buttons: nobody has read it yet
+fresh(); go("party", "Donjon inconnu", 999); one = start(); coin(); C.fire("BOSS_KILL", 1, "Un"); C.wait(2); assert(has("Un est mort%..*")); C.wait(1); C.fire("BOSS_KILL", 2, "Deux"); C.wait(.1); assert(has("Deux est mort%..*")); C.press("Continuer"); C.wait(.1); assert(one.offer and has("Deux est mort%..*")); C.wait(.5); C.press("Continuer"); same(one.offer, nil)
+-- A farm of the open world that enters a dungeon in a group has left none
+fresh(); one = start(); coin(); world.group = 5; zul(); assert(run() == one and not one.paused and not has(LEFT) and not has(RECORD), "in a group"); world.group = nil
+-- It took the place outside and has loot there: it keeps that one in the next zone
+fresh(); zul(); one = start(); out(); same(one.place, "Tanaris"); coin(); C.wait(5); world.zone = "Durotar"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(5); same(one.place, "Tanaris"); world.zone = "Tanaris"
+-- The character hidden at a login in another dungeon: that dungeon is asked about once the farm is found
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me, world.name, world.id = SECRET, "Uldaman", 70; T.load(true); ns = T.ns(); C.wait(5); same(run(), nil); world.me = "Player-1"; C.wait(4); C.wait(3); assert(run().paused and has(RECORD), "found late")
+-- The save keeps the words of 1.3, and goes back there
+fresh(); one = start(); coin(); C.wait(5); reload(true); same(run().offer, "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?")
 print("ok")

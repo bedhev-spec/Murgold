@@ -13,7 +13,7 @@ for _, key in ipairs({ "seconds", "clock", "party", "repair", "zones", "items", 
     C.fire("PLAYER_LOGOUT"); local farm = MurgoldDB.active["Player-1"]
     if bad == "gone" then farm[key] = nil elseif bad == true then farm[key] = true else farm[key] = type(farm[key]) == "table" and 7 or {} end
     T.load(true); ns = T.ns(); C.wait(3); assert(ns.Recorder.current(), why); assert(has("Stop"), why)
-    C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3); C.press("Stop"); same(ns.Recorder.current(), nil, why); same(next(MurgoldDB.active), nil, why); same(#MurgoldDB.runs, 1, why .. ": kept")
+    assert(ns.Recorder.current().paused, why); ns.Recorder.current().kind = "world"; SlashCmdList.MURGOLD("pause"); assert(not ns.Recorder.current().paused, why .. ": goes on"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3); C.press("Stop"); same(ns.Recorder.current(), nil, why); same(next(MurgoldDB.active), nil, why); same(#MurgoldDB.runs, 1, why .. ": kept")
     ns.open("all"); same(ns.Run.totals(MurgoldDB.runs[1]).vendor, (key == "items" or key == "from" or key == "ev") and 50000 or 51000, why); MurgoldWindow:Hide()
 end end
 -- A wrong time inside a part: in the save, then while the farm runs
@@ -34,7 +34,7 @@ end
 -- The deaths of a farm older than their count, or a wrong count: none, half a count would mislead
 for _, count in ipairs({ false, "x" }) do
     fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].deaths = count or nil
-    T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().deaths, nil); C.fire("PLAYER_DEAD"); same(ns.Recorder.current().deaths, nil); C.press("Stop"); same(#MurgoldDB.runs, 1)
+    T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().deaths, nil); SlashCmdList.MURGOLD("pause"); assert(not ns.Recorder.current().paused); C.fire("PLAYER_DEAD"); same(ns.Recorder.current().deaths, nil); C.press("Stop"); same(#MurgoldDB.runs, 1)
 end
 
 -- A farm in progress that is whole comes back as it was: only its clock tells the /reload
@@ -101,7 +101,7 @@ end
 -- One wrong entry inside a part: no error at login, while it runs, at Stop, nor in the window
 for part, bad in pairs({ items = 7, from = 7, boss = 7, path = 7, ev = "x", clock = {} }) do
     fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); local list = MurgoldDB.active["Player-1"][part]; list[math.max(#list, 1)] = bad
-    T.load(true); ns = T.ns(); T.world.at = { .4, .5 }; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.fire("BOSS_KILL", 5, "Chef"); C.wait(4); ns.open("all"); C.press("Stop"); C.wait(3)
+    T.load(true); ns = T.ns(); T.world.at = { .4, .5 }; C.wait(1); SlashCmdList.MURGOLD("pause"); assert(not ns.Recorder.current().paused, part .. ": goes on"); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.fire("BOSS_KILL", 5, "Chef"); C.wait(4); ns.open("all"); C.press("Stop"); C.wait(3)
     same(#MurgoldDB.runs, 1, part .. ": kept"); ns.open("all"); assert(has("Tanaris", MurgoldWindow), part); T.world.at = nil; MurgoldWindow:Hide()
 end
 -- The route breaks while the farm runs: only the route is lost
@@ -115,7 +115,7 @@ SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.press("Stop"); same(#MurgoldDB
 
 -- An event that points to nothing: the loot of that farm goes, the bar and the next farm are right
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].ev[3] = 9
-T.load(true); ns = T.ns(); C.wait(5); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3); C.press("Stop"); same(#MurgoldDB.runs, 1); same(ns.Run.totals(MurgoldDB.runs[1]).vendor, 50000)
+T.load(true); ns = T.ns(); C.wait(5); C.wait(1); C.press("Reprendre"); same(ns.Recorder.current().paused, nil); C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); C.wait(3); C.press("Stop"); same(#MurgoldDB.runs, 1); same(ns.Run.totals(MurgoldDB.runs[1]).vendor, 50000)
 -- A name in place of a number of players
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.fire("PLAYER_LOGOUT"); MurgoldDB.active["Player-1"].party.x = 5
 T.load(true); ns = T.ns(); C.wait(3); same(ns.Recorder.current().party.x, nil); C.press("Stop")

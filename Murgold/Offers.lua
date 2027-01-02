@@ -54,7 +54,8 @@ end
 
 -- The offers are saved in French, whatever the language: Offers.text shows them.
 local BOSS, FINAL, MAYBE = "Le boss", ", le boss final, est mort.\nRamasse ton butin. Plus rien à tuer ? Clique Stop farm.", " est mort.\nSi c'était le dernier boss, ramasse ton butin, puis clique Stop farm."
-local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", "Tu es sorti du donjon.\nArrêter le farm ?"
+local STILL, LEFT = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?", -- STILL: of a paused farm, after a login or back in its dungeon. The words of 1.3, that knows it by them
+    "Tu es sorti du donjon.\nArrêter le farm ?"
 local AWAY, ENTER = "Ce farm est celui d'un autre endroit.\nL'arrêter, ou le garder en pause ?", "Un farm est en pause.\nL'arrêter et enregistrer ce donjon ?" -- of a paused farm
 local GOING = "Un farm est en cours.\nL'arrêter et enregistrer ce donjon ?"
 
@@ -63,7 +64,7 @@ function Offers.text(offer, place)
     if offer == AWAY then return L("This farm only goes on here.\nStop it, or keep it paused until you are back?") end
     if offer == ENTER then return L("Your farm in %1 is paused.\nStop it and record this dungeon?", ns.Text.place(place)) end
     if offer == GOING then return L("Your farm in %1 is still in progress.\nStop it and record this dungeon?", ns.Text.place(place)) end
-    if offer == STILL then return L("Your farm is still in progress.\nContinue it or stop it?") end
+    if offer == STILL then return L("Your previous farm is still paused.\nKeep it or stop it?") end
     if offer == LEFT then return L("You left the dungeon.\nStop the farm, or pause it?") end
     local name, rest = offer:match("^|cffffd100(.-)|r(.*)$")
     name = "|cffffd100" .. (name == BOSS and L("The boss") or name or "") .. "|r"
@@ -74,8 +75,8 @@ end
 
 -- The player wants to end a pause where the farm cannot go on.
 function Offers.elsewhere(run, dungeon) run.offer = dungeon and ENTER or AWAY end
--- What a button does with the offer: "pause" the farm, or "record" the dungeon. nil: stop, or leave the farm as it is.
-function Offers.choice(offer) return offer == LEFT and "pause" or (offer == ENTER or offer == GOING) and "record" or nil end
+-- What a button does with the offer: "pause" the farm, "resume" it, or "record" the dungeon. nil: stop, or leave the farm as it is.
+function Offers.choice(offer) return offer == LEFT and "pause" or offer == STILL and "resume" or (offer == ENTER or offer == GOING) and "record" or nil end
 
 -- Dungeons where the player can go on from one last boss to the next, unlike the wings above, that have a door each.
 local SIDES = { [229] = true, [329] = true, [429] = true }
@@ -103,19 +104,17 @@ function Offers.boss(run, instance, id, name)
     return true, last ~= nil
 end
 
--- After a real login. An offer that still waits already asks, but the one of a boss goes outside a dungeon, or when the bar does not show it (out). True when it asks.
-function Offers.login(run, out)
-    if not out and run.offer then return end
-    run.offer = STILL
-    return true
-end
+-- After a real login, in place of what was asked before it.
+function Offers.login(run) run.offer = STILL end
 
 -- The player arrives somewhere: what this place asks takes the place of what the last one asked. Only the question of a login is not about a place.
+-- Back in its dungeon a paused farm asks too: nothing of the visit counts until it goes on, and no other farm starts by itself.
 -- home: the farm belongs here. ask: it can be told to record this dungeon.
 function Offers.arrive(run, home, ask)
     local offer
-    if not home then
-        if ask then offer = run.paused and ENTER or GOING elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
-    end
+    if home then
+        if run.paused and run.kind == "dungeon" then offer = STILL end
+    elseif ask then offer = run.paused and ENTER or GOING
+    elseif run.kind == "dungeon" and not run.paused then offer = LEFT end
     if offer or run.offer ~= STILL then run.offer = offer end
 end

@@ -122,7 +122,8 @@ amounts()
 local run = assert(ns.Recorder.current(), "the farm in progress, again")
 unchanged(run.ev, before.active["Player-2"].ev, "its events")
 unchanged(run.items, before.active["Player-2"].items, "its items")
-same(#run.clock, #before.active["Player-2"].clock + 2)
+same(#run.clock, #before.active["Player-2"].clock); same(run.paused, true, "it waits for the player")
+SlashCmdList.MURGOLD("pause"); same(run.paused, nil); same(#run.clock, #before.active["Player-2"].clock + 2)
 
 -- Recording goes on: the farm in progress, then a new one.
 C.fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or"); C.wait(5)

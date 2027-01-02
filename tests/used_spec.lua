@@ -99,6 +99,9 @@ use(1); C.wait(5); version = ns.Run.version; use(1); assert(ns.Run.version > ver
 local after = ns.Run.totals(run); same(after.vendor, v); same(after.ah, a); same(after.coin, coin); same(#ns.Finds.items(run), 1, "the coin alone")
 price[858] = 5000; run = stop(); same(run.items[1].ah, 5000); same(#ns.Finds.items(run), 1); same(#(ns.Compare.items(run) or {}), 0)
 -- Who tells the prices of the farm is chosen by its loot alone. Auctionator knows the potion, TSM the cloth: with and without the potion the same
+-- After a login the farm waits for the player: what is used before the answer is not of it
+run = start({ 858, 9 }); C.wait(10); use(1); C.fire("PLAYER_LOGOUT"); T.load(true); ns = T.ns(); C.wait(2); run = ns.Recorder.current(); assert(run.paused); use(1); is(run, "10:858", "before the answer"); SlashCmdList.MURGOLD("pause"); same(run.paused, nil); C.wait(5); use(1); same(#run.used, 4); stop()
+
 local function sold(first)
     MurgoldDB.prices = nil; run = start({ 858, 9 }, { 2589, 1 }); if first then use(1) end
     C.fire("CHAT_MSG_LOOT", LOOT_ITEM_SELF:format(T.link(2589, "Linen Cloth"))); if not first then C.wait(5) use(1) end

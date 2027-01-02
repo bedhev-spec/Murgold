@@ -28,7 +28,8 @@ function TakeInboxMoney() end
 function AutoLootMailItem() end
 function TakeTaxiNode() end
 local maps = { [1446] = "Tanaris", [1449] = "Cratère d'Un'Goro", [1411] = "Durotar" }
-C_Map = { GetBestMapForUnit = function() return world.map or 1446 end, GetPlayerMapPosition = function() return world.at and { GetXY = function() return world.at[1], world.at[2] end } end,
+local HERE = { ["Un'Goro"] = 1449, Durotar = 1411, Orgrimmar = 1454 } -- each zone has its own map
+C_Map = { GetBestMapForUnit = function() return world.map or HERE[world.zone] or 1446 end, GetPlayerMapPosition = function() return world.at and { GetXY = function() return world.at[1], world.at[2] end } end,
     GetMapInfo = function(map) return maps[map] and { name = maps[map] } end,
     GetMapArtLayers = function(map) return maps[map] and { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end,
     GetMapArtLayerTextures = function(map) if maps[map] then local list = {}; for i = 1, 12 do list[i] = map * 100 + i end return list end end }

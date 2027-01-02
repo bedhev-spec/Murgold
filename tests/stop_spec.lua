@@ -55,8 +55,8 @@ stops("Auctionator broken", "bar", function() Auctionator = api end, function() 
 -- The character is hidden after a login in a dungeon: its farm comes back by itself, and can be stopped
 fresh(); SlashCmdList.MURGOLD("rec"); C.wait(1); loot(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me = SECRET
 T.load(true); ns = T.ns(); C.wait(3); assert(not ns.Recorder.current() and not has("Stop.*"))
-world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop"), "without another loading screen"); assert(has("Ton farm est toujours en cours.\nLe continuer ou l'arrêter %?"))
-C.wait(1); C.press("Continuer"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm est.*"), "asked once")
+world.me = "Player-1"; C.wait(3); assert(ns.Recorder.current() and has("Stop"), "without another loading screen"); assert(has("Ton farm précédent est toujours en pause.\nLe garder ou l'arrêter %?"))
+C.wait(1); C.press("Reprendre"); C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); assert(not has("Ton farm.*") and not ns.Recorder.current().paused, "asked once")
 C.wait(5); C.press("Stop"); same(ns.Recorder.current(), nil); same(#MurgoldDB.runs, 1); local events = #MurgoldDB.runs[1].ev; C.fire("CHAT_MSG_MONEY", "Vous ramassez 5 Or"); same(#MurgoldDB.runs[1].ev, events, "a farm that is over receives nothing"); C.wait(6); same(ns.Recorder.current(), nil)
 
 -- The character is hidden after a /reload: it is still the same one, so its farm goes on at once and can be stopped

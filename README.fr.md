@@ -123,7 +123,7 @@ C'est la médiane de l'or par heure de tes 20 derniers farms là-bas de 5 minute
 
 ### Un farm survit-il à un `/reload` ou à une déconnexion ?
 
-Oui, et le temps hors ligne ne compte pas. Après une reconnexion, la barre demande s'il faut continuer un farm qui enregistrait encore. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
+Oui, et le temps hors ligne ne compte pas. Après un `/reload`, le farm continue. Après une reconnexion, il est en pause, et la barre demande s'il faut le garder ou l'arrêter. Dans son donjon, ou dans une zone où il a enregistré, un clic suffit pour le reprendre. La barre demande à nouveau quand tu retournes dans le donjon d'un farm en pause. Le jeu n'enregistre les données des addons qu'à la déconnexion ou au `/reload` : un plantage peut donc faire perdre le farm et la session en cours. Un farm sans butin n'est pas gardé.
 
 ### Pourquoi une seule image au-dessus des plantes et des minerais ?
 

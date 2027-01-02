@@ -139,6 +139,7 @@ local ns
 function GetLocale() return "frFR" end
 local function load_(login)
     ns, frames = {}, {}
+    if MurgoldDB then MurgoldDB.last = not hidden[world.me] and world.me or nil end -- what Purse writes at each logout
     for _, name in ipairs({ "LocaleFr", "LocaleDe", "Locale", "Guard", "Save", "Read", "Text", "Sources", "Chances", "Boosts", "Prices", "Offers", "Run", "Path", "Wear", "Buffs", "Loot", "Ending", "Used", "Report", "Recorder", "Forever", "Modern", "Skin", "Controls", "Commands", "Launcher" }) do assert(loadfile("Murgold/" .. name .. ".lua"))("Murgold", ns) end
     fire("ADDON_LOADED", "Autre"); fire("ADDON_LOADED", "Murgold"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD", login, not login)
 end
@@ -288,23 +289,25 @@ fire("PLAYER_ENTERING_WORLD", false, false); same(active().place, "Zul'Farrak")
 
 -- /reload, then a real login after a night: offline time does not count
 local seconds, vendor = active().seconds + 10, total().vendor; now = now + 10; fire("PLAYER_LOGOUT"); same(active().seconds, seconds, "time kept at logout")
-load_(false); same(active().seconds, seconds); same(total().vendor, vendor)
-fire("PLAYER_LOGOUT"); now = now + 30000; chat = {}; load_(true); assert(said("farm en cours : Zul'Farrak")); same(active().seconds, seconds, "night")
+load_(false); same(active().seconds, seconds); same(total().vendor, vendor); same(active().paused, nil, "a /reload goes on")
+fire("PLAYER_LOGOUT"); now = now + 30000; chat = {}; load_(true); assert(said("farm en pause : Zul'Farrak")); same(active().seconds, seconds, "night"); same(active().paused, true); now = now + 60; fire("PLAYER_LOGOUT"); same(active().seconds, seconds, "nobody said that it goes on")
+-- It goes on with a click, in its dungeon
+local function resume() assert(active().paused); local kind, name, id = world.kind, world.name, world.id; world.kind, world.name, world.id = "party", "Zul'Farrak", 209; now = now + 1; SlashCmdList.MURGOLD("pause"); same(active().paused, nil); world.kind, world.name, world.id = kind, name, id end
 -- The character hidden at login: no error, nothing recorded to nobody, and the run comes back at the next loading screen
 local me = world.me; hidden[me] = true; fire("PLAYER_LOGOUT"); now = now + 500; chat = {}; load_(true); rec(); assert(said("cache encore ton personnage"))
-hidden[me] = nil; now = now + 40; fire("PLAYER_ENTERING_WORLD", false, false); same(active().seconds, seconds, "hidden time does not count"); same(total().vendor, vendor)
+hidden[me] = nil; now = now + 40; fire("PLAYER_ENTERING_WORLD", false, false); same(active().seconds, seconds, "hidden time does not count"); same(total().vendor, vendor); resume()
 now = now + 7; fire("PLAYER_LOGOUT"); seconds = seconds + 7; same(active().seconds, seconds, "recording again")
 -- Readable again with no loading screen: Record finds the farm, says so, and the time goes to its zone and group size
 hidden[me] = true; load_(true); hidden[me] = nil; now = now + 500; members = 3; chat = {}; rec()
-assert(said("farm en cours : Zul'Farrak"), "Record tells the farm it found"); assert(active(), "and does not stop it")
+assert(said("farm en pause : Zul'Farrak"), "Record tells the farm it found"); assert(active(), "and does not stop it"); resume()
 local tanaris = active().zones[1446]; now = now + 20; fire("PLAYER_LOGOUT"); members = 0
 same(active().zones[1446], tanaris + 20, "zone"); same(active().party[3], 20, "group size"); same(active().seconds, seconds + 20)
 -- Gold still 0 at the login: the first real amount is not a gain
-hidden[secret], grouped = true, true; fire("PLAYER_LOGOUT"); local rich = gold; gold = 0; load_(true); coin(secret); gold = rich; fire("PLAYER_MONEY"); same(total().vendor, vendor, "all the gold of the character"); grouped = false
+hidden[secret], grouped = true, true; fire("PLAYER_LOGOUT"); local rich = gold; gold = 0; load_(true); resume(); coin(secret); gold = rich; fire("PLAYER_MONEY"); same(total().vendor, vendor, "all the gold of the character"); grouped = false
 -- The map comes after the event of the zone
 world.map = 77; now = now + 10; local before77 = active().zones[1446]; tick(); same(active().zones[1446], before77 + 10); now = now + 4; tick(); fire("PLAYER_LOGOUT"); same(active().zones[77], 4); world.map = 1446; load_(false); seconds = active().seconds
 -- Another character has its own run
-world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor)
+world.me = "Player-2"; load_(true); assert(not active()); rec(); assert(active().ev and #active().ev == 0); world.me = "Player-1"; load_(true); same(total().vendor, vendor); resume()
 MurgoldDB.active["Player-2"] = nil
 
 -- Names: the game, then the other addons, then the number
@@ -351,14 +354,14 @@ local masked = 0.777; hidden[masked] = true; step(masked, 0.5); same(#farm.path[
 world.kind = "party"; step(0.3, 0.3); world.kind = "none"; same(#farm.path[2], 3, "inside a dungeon")
 now = t0 + 60; members = 3; fire("GROUP_ROSTER_UPDATE"); now = now + 30; members = 0; fire("GROUP_ROSTER_UPDATE"); now = now + 10; fire("PLAYER_LOGOUT")
 same(farm.party[1], 70, "alone"); same(farm.party[3], 30, "three")
-now = now + 5000; load_(true); farm = active(); same(farm.clock[1], 0); same(farm.clock[2], farm.start); same(farm.clock[3], 100); same(farm.clock[4], time())
+now = now + 5000; load_(true); farm = active(); same(#farm.clock, 2, "paused"); now = now + 7; SlashCmdList.MURGOLD("pause"); same(farm.paused, nil); same(farm.clock[1], 0); same(farm.clock[2], farm.start); same(farm.clock[3], 100); same(farm.clock[4], time())
 local function wear(slot, durability, cost, name) gear[slot] = { link = name or gear[slot].link, now = durability, max = 50, cost = cost }; fire(name and "PLAYER_EQUIPMENT_CHANGED" or "UPDATE_INVENTORY_DURABILITY") end
 same(farm.repair, 0, "worn before the run"); wear(1, 38, 36); same(farm.repair, 6); wear(16, 45, 100); same(farm.repair, 106)
 wear(1, 38, 32); wear(1, 37, 39); same(farm.repair, 109, "a merchant's discount is not wear")
 wear(1, 50, 0); same(farm.repair, 109, "repaired"); wear(1, 20, 500, "old helm"); same(farm.repair, 109, "other item"); wear(1, 19, nil); same(farm.repair, 109, "cost not known yet"); wear(1, 18, 540); same(farm.repair, 149, "counted later")
 wear(1, 17, 500); same(farm.repair, 149, "more wear, read at a discount: never less")
 level = "41"; wear(5, 50, 0, link(200)); level = "42"; gear[5].link = link(200); level = ""; wear(5, 45, 80); same(farm.repair, 229, "level-up, then a death")
-open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 3, "two maps, then the dungeon"); same(last().path[3].map, 0); same(last().repair, 229)
+open({ { id = 4306, count = 1, from = { corpse(2, 1), 1 } } }); got(4306); close(); chat = {}; rec(); same(#last().path, 4, "two maps, the dungeon, and the map where it goes on after the login"); same(last().path[3].map, 0); same(last().path[4].map, last().path[2].map); same(last().repair, 229)
 now = now + 60; tick(); wear(16, 40, 200); wear(1, 10, nil); fire("GROUP_ROSTER_UPDATE") -- nothing to record in
 rec(); farm = active(); wear(16, 39, 210); wear(1, 10, 900); same(farm.repair, 10, "worn between two runs, cost known or not"); wear(1, 9, nil); gear[1].cost = 940; rec(); same(farm.repair, 50, "cost readable only at Stop")
 
