@@ -13,6 +13,7 @@ local pressed, flipped = -1, -1
 local left -- the farm had no loot when the character came out of its dungeon, maybe as a ghost
 local down -- the character died and was not seen alive since
 local fresh -- a real login whose farm was not looked for yet: the character may be hidden
+local entered -- the first loading screen is over: nobody knows before it if this is a login
 
 -- Adds the time since the last call to the run and to its zone. A pause adds nothing.
 -- run.paused: true during a pause, else nil. The player sets it, or the next login; only the player ends it. Whatever comes meanwhile is not of the farm.
@@ -202,7 +203,7 @@ end
 
 local function walk()
     down = down and plain(UnitIsDeadOrGhost("player"))
-    if not player then appear() end
+    if not player and entered then appear() end
     if not run then return end
     mark() -- the time per zone is shown while the farm runs
     if run.paused then return end
@@ -352,7 +353,8 @@ local events = CreateFrame("Frame")
 local on = {}
 -- Not at PLAYER_LOGIN: Auctioneer has no price before this event.
 function on.PLAYER_ENTERING_WORLD(login, reload)
-    fresh = fresh or login or reload and not MurgoldDB.last -- nobody known at the logout: the game hid the character since the login
+    -- Nobody known: the game hid the character from the login to the logout, or Purse, that comes first, saw that the addon was off for a while.
+    fresh, entered = fresh or login or reload and not MurgoldDB.last, true
     appear(reload and MurgoldDB.last or nil)
     onPlace()
     down = down or plain(UnitIsDeadOrGhost("player"))

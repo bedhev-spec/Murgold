@@ -378,6 +378,19 @@ fresh(); one = start(); coin(); C.wait(5); C.expects = true; local drawn; refuse
 for _, word in ipairs({ "rec", "pause" }) do
     fresh(); one = start(); coin(); C.wait(5); at = seconds(); C.fire("PLAYER_LOGOUT"); world.me = SECRET; T.load(true); ns = T.ns(); C.wait(1); same(run(), nil); world.me = "Player-1"; C.now = C.now + 1; SlashCmdList.MURGOLD(word); C.wait(1); assert(run().paused and has(BACK), word); same(seconds(), at, word)
 end
+-- The addon was off at the login and is turned on with a /reload: it is a login for the farm, as for the session. A /reload of a minute is not
+for _, away in ipairs({ 60, 86400 }) do
+    fresh(); one = start(); coin(); C.wait(5); at = seconds(); C.fire("PLAYER_LOGOUT"); C.now = C.now + away; T.load(false); ns = T.ns(); C.wait(2); C.wait(1); one = run(); same(one.paused, away > 600 or nil, away); same(has(BACK) and true or false, away > 600); coin(); same(#one.ev, away > 600 and 4 or 8); if away > 600 then same(seconds(), at) end
+end
+-- Another character turns it on, and the game hides it: not the farm of the first one
+fresh(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); C.now = C.now + 86400; world.me = SECRET; T.load(false); ns = T.ns(); C.wait(5); same(run(), nil); coin(); world.me = "Player-2"; C.wait(5); same(run(), nil); same(#MurgoldDB.active["Player-1"].ev, 4); world.me = "Player-1"
+-- A timer before the event of the login: it does not look for the farm, that would record on
+fresh(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT")
+do
+    local fire, early = C.fire, 0
+    C.fire = function(event, ...) if event == "PLAYER_ENTERING_WORLD" then for _, ticker in ipairs(C.tickers) do early = early + 1; ticker.fn() end end return fire(event, ...) end
+    T.load(true); C.fire = fire; assert(early > 0); ns = T.ns(); C.wait(2); C.wait(1); one = run(); assert(one.paused and has(BACK), "a timer came first"); coin(); same(#one.ev, 4)
+end
 -- The save keeps the words of 1.3, and goes back there
 fresh(); one = start(); coin(); C.wait(5); reload(true); same(run().offer, "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?")
 print("ok")

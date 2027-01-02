@@ -142,7 +142,7 @@ function on.PLAYER_ENTERING_WORLD(login, reload)
             gold, new, session.quiet = session.to, session == MurgoldDB.unknown, nil
         else
             session = { rules = 1, start = time(), stop = time(), days = {}, gold = {} }
-            new = true
+            new, MurgoldDB.last = true, nil -- also for Recorder: not the /reload of a session that goes on, and it may be another character
         end
         left, MurgoldDB.unknown = MurgoldDB.unknown ~= session and MurgoldDB.unknown, nil
     end
