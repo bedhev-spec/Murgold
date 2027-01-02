@@ -396,6 +396,12 @@ local function turns(into) for _ = 1, 40 do if has(into) then break end C.wait(.
 fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.name, world.id = "Uldaman", 70; T.load(true); ns = T.ns(); C.wait(1); one = run(); assert(has("Stop farm") and not has(RECORD)); turns(RECORD); C.wait(.1); assert(run() == one and has(RECORD), "the login, then another dungeon"); same(#MurgoldDB.runs, 0); C.wait(.5); C.press(RECORD); assert(run() ~= one); same(#MurgoldDB.runs, 1)
 fresh(); zul(); one = start(); coin(); C.fire("BOSS_KILL", 600, "Ukorz"); C.wait(2); assert(has("Continuer")); world.kind, world.name, world.id = "none", "Kalimdor", 1; C.fire("PLAYER_ENTERING_WORLD", false, false); turns("Pause"); C.wait(.1); assert(not one.paused and has(LEFT), "the boss, then out"); C.wait(.5); C.press("Pause"); assert(one.paused)
 fresh(); one = start(); coin(); C.wait(5); world.zone = "Orgrimmar"; reload(true); C.wait(1); one = run(); world.zone = "Tanaris"; turns("Reprendre"); C.wait(.1); assert(one.paused and has("Reprendre"), "the same question with another button"); C.wait(.5); C.press("Reprendre"); same(one.paused, nil)
+-- A farm of the open world that enters a dungeon in a group has left none
+fresh(); one = start(); coin(); world.group = 5; zul(); assert(run() == one and not one.paused and not has(LEFT) and not has(RECORD), "in a group"); world.group = nil
+-- It took the place outside and has loot there: it keeps that one in the next zone
+fresh(); zul(); one = start(); out(); same(one.place, "Tanaris"); coin(); C.wait(5); world.zone = "Durotar"; C.fire("ZONE_CHANGED_NEW_AREA"); C.wait(5); same(one.place, "Tanaris"); world.zone = "Tanaris"
+-- The character hidden at a login in another dungeon: that dungeon is asked about once the farm is found
+fresh(); zul(); one = start(); coin(); C.wait(5); C.fire("PLAYER_LOGOUT"); world.me, world.name, world.id = SECRET, "Uldaman", 70; T.load(true); ns = T.ns(); C.wait(5); same(run(), nil); world.me = "Player-1"; C.wait(4); C.wait(3); assert(run().paused and has(RECORD), "found late")
 -- The save keeps the words of 1.3, and goes back there
 fresh(); one = start(); coin(); C.wait(5); reload(true); same(run().offer, "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?")
 print("ok")

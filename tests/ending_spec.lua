@@ -55,6 +55,8 @@ farm(); kill(); loot(TRASH); goes("trash")
 farm(); kill(595, "Theka"); loot(BOSS); goes("not the final one")
 farm(); C.fire("ENCOUNTER_END", UKORZ, "Ukorz", 1, 5, 0, { { creatureID = 7267 } }); loot(BOSS); goes("a wipe")
 farm(); go("party", "Donjon inconnu", 999); names[7267] = "Grubbis"; kill(378, "Grubbis"); loot(BOSS); goes("not known")
+-- The same with a farm of that dungeon: there the place does not keep it, only that nobody knows the last boss
+farm(); C.press("Stop"); MurgoldDB.runs = {}; C.wait(2); go("party", "Donjon inconnu", 999); names[7267] = "Grubbis"; if not run() then SlashCmdList.MURGOLD("rec") end; C.wait(1); loot(TRASH); C.wait(2); same(run().instance, 999); kill(378, "Grubbis"); loot(BOSS); goes("a farm of a dungeon that is not known"); assert(has("Grubbis est mort%..*"))
 -- A corpse with the same creature, opened before the kill, is not the boss that just died
 farm(); loot(BOSS); kill(); goes("before the kill"); loot(BOSS); ends()
 -- A boss killed after the final one takes nothing away
