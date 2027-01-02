@@ -84,7 +84,7 @@ local function optionsPage()
     local note = line("GameFontHighlightMedium", 40, "")
     -- With the gamepad interface a click on such a page hung the client in another addon: a sentence replaces the button.
     page:SetScript("OnShow", ns.guard(function()
-        local pad = ns.Read.gamepad() or false
+        local pad = ns.Read.gamepad()
         button:SetShown(not pad)
         note:SetText(MurgoldDB.noMinimap and L("Open Murgold with /murgold.") or L("Open Murgold with its minimap button."))
         note:SetShown(pad)
