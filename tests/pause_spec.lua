@@ -67,10 +67,12 @@ fresh(); one = start(); coin(); C.wait(100); macro(); for _ = 1, 2 do C.wait(100
 -- Left paused through two logins, then stopped: only the session in which it was recorded has it, also for the search. One that goes on after the login counts as a whole
 local function since() local count, gold, long = ns.Sessions.farming(); return count .. " " .. gold .. " " .. math.floor(long / 10) end
 local function with(name) local list = {}; for i, of in ipairs(ns.Sessions.list()) do list[i] = #ns.Sessions.farms(of) end; return table.concat(list, " ") .. ", " .. #ns.Finder.sessions(ns.Sessions.list(), name) end
-for _, resumed in ipairs({ false, true }) do
-    fresh(); start(); coin(); C.wait(600); macro(); for _ = 1, 2 do C.wait(700); reload(true) end; C.wait(700)
-    same(with("tanaris"), "0 0 1, 1", "paused"); if resumed then macro(); C.wait(100); macro() end
-    start(); same(run(), nil); same(since(), resumed and "1 10000 70" or "0 0 0"); same(#ns.Sessions.farmed(), resumed and 1 or 0); same(with("tanaris"), resumed and "1 0 1, 2" or "0 0 1, 1", "stopped")
+-- The one in the middle has some gold: without any it is not kept
+for _, case in ipairs({ { false, 5 }, { true, 5 }, { false }, { true } }) do
+    local resumed, gold = case[1], case[2]; local middle = gold and "0 " or ""
+    fresh(); start(); coin(); C.wait(600); macro(); C.wait(700); reload(true); if gold then T.change(gold) end; C.wait(700); reload(true); C.wait(700)
+    same(with("tanaris"), "0 " .. middle .. "1, 1", "paused"); if resumed then macro(); C.wait(100); macro() end
+    start(); same(run(), nil); same(since(), resumed and "1 10000 70" or "0 0 0"); same(#ns.Sessions.farmed(), resumed and 1 or 0); same(with("tanaris"), (resumed and "1 " or "0 ") .. middle .. (resumed and "1, 2" or "1, 1"), "stopped")
 end
 
 -- A dungeon farm goes on in its dungeon only. Outside, a click asks; "keep" closes the question

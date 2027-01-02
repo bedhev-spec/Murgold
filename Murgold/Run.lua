@@ -99,6 +99,17 @@ function Run.changed(run)
     if not MurgoldDB or MurgoldDB.active[run.guid or 0] ~= run then Run.past = Run.past + 1 end
 end
 
+-- When a farm was recorded in a stretch of time: from and to, in seconds since its start. nil when it was not, also when it only stayed paused. total: the seconds of the farm in progress.
+function Run.span(run, start, length, total)
+    local first, last
+    for i = 1, #run.clock, 2 do
+        local from = run.clock[i + 1] - start
+        local to = from + (run.clock[i + 2] or total or run.seconds) - run.clock[i]
+        if from < length and to > 0 then first, last = first or math.max(0, from), math.min(length, to) end
+    end
+    return first, last
+end
+
 -- Totals in copper: vendor, ah, coin, and per source from[index] = { vendor, ah, gave = { [item] = count } } and per item items[index] (0 for coin) = { vendor, ah, count }.
 function Run.totals(run)
     if known[run] then return known[run] end

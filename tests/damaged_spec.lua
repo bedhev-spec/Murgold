@@ -55,7 +55,7 @@ for _, bad in ipairs({ "gone", "x" }) do
     fresh(); local one, two = T.farm(1, "Durotar", "world", 9, 3600), T.farm(2, "Tanaris", "world", 5, 3600); if bad == "gone" then bad = nil end; one.start, one.stop = bad, bad
     MurgoldDB.runs = { one, two }; MurgoldDB.sessions = { { rules = 1, guid = "Player-1", who = "Leeroy", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 } }; MurgoldDB.open["Player-2"] = { rules = 1, guid = "Player-2", who = "Jaina", start = bad, stop = bad, days = {}, gold = {}, from = 5, to = 9 }; C.fire("PLAYER_LOGOUT"); C.reported = {}
     T.load(true); ns = T.ns(); C.wait(3); for _, page in ipairs({ "all", "world", "ses" }) do ns.open(page); assert(MurgoldWindow:IsShown(), page); C.wait(3); MurgoldWindow:Hide() end
-    same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(#MurgoldDB.sessions, 1, "kept")
+    same(#C.reported, 0, "no error"); same(#MurgoldDB.runs, 2, "kept"); same(MurgoldDB.sessions[1].to, 9, "kept"); same(#MurgoldDB.sessions, 2); same(MurgoldDB.sessions[2].quiet, true, "what the login before saw")
 end
 -- A kill without its id or its time, or no kill at all, in a finished farm and in one in progress: the kills stay, and every page opens
 for _, bad in ipairs({ { t = 500, name = "Chef" }, { t = 500, id = {}, name = "Chef" }, { id = 448, name = "Chef" }, { t = "x", id = 448, name = "Chef" }, 7, "list" }) do
@@ -125,6 +125,6 @@ for _, bad in ipairs({ 7, true, {} }) do
     T.load(true); ns = T.ns(); C.wait(5); same(#MurgoldDB.sessions, 1, "the session after the damaged one"); ns.open("ses"); MurgoldWindow:Hide()
 end
 fresh(); C.fire("PLAYER_LOGOUT"); MurgoldDB.open["Player-1"] = 7; T.load(false); ns = T.ns(); C.wait(5); T.change(500); assert(type(MurgoldDB.open["Player-1"]) == "table", "a /reload too")
-fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; MurgoldDB.links = "x"; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sessions + #MurgoldDB.sales, 0); same(type(MurgoldDB.links), "table"); ns.open("ses"); MurgoldWindow:Hide()
+fresh(); MurgoldDB.sessions = { 7 }; MurgoldDB.sales = { "x" }; MurgoldDB.links = "x"; T.load(true); ns = T.ns(); C.wait(3); same(#MurgoldDB.sales, 0); same(#MurgoldDB.sessions, 1); same(MurgoldDB.sessions[1].quiet, true, "only what the login before saw"); same(type(MurgoldDB.links), "table"); ns.open("ses"); MurgoldWindow:Hide()
 
 print("ok")

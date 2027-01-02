@@ -24,6 +24,7 @@ events:SetScript("OnEvent", ns.guard(function(_, _, name)
             else
                 one.start = number(one.start) or number(one.stop) or 0
                 one.stop = number(one.stop) or one.start
+                if type(one.days) == "table" and next(one.days) then one.quiet = nil end -- 1.3.0 went on with a quiet one
                 -- Stopped by 1.0 after a start by a later version: its buffs and consumables were not looked at to the end.
                 if part == "runs" and one.looked ~= nil then one.buffs, one.looked, one.used = nil, nil, nil end
                 if part ~= "runs" and type(one.gold) ~= "table" then one.gold = {} end

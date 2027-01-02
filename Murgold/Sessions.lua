@@ -5,17 +5,9 @@ local Sessions = {}
 ns.Sessions = Sessions
 
 -- Does the last session of another character belong in the list? A short visit without any gold is no session, but it may be the only one that knows what that character owns now.
-local function told(of)
-    if not Purse.empty(of) then return true end
-    if (of.to or 0) == 0 then return false end -- a 0 may only mean that the game was not ready
-    for i = #MurgoldDB.sessions, 1, -1 do
-        local one = MurgoldDB.sessions[i]
-        if one.guid == of.guid then return one.to ~= of.to end
-    end
-    return true
-end
+local function told(of) return not Purse.empty(of) or Purse.news(of) end
 
--- Newest first. The last session of another character stays open in the save until its next login.
+-- Newest first, also the quiet ones, that only tell what a character owned. The last session of another character stays open in the save until its next login.
 -- The save is nearly in order: putting each one in its place is far less work than sorting thousands.
 function Sessions.list()
     local list, session = {}, Purse.current()
@@ -49,22 +41,21 @@ end
 Sessions.deleted = 0 -- how many, for what is kept from them
 function Sessions.delete(of)
     Sessions.deleted = Sessions.deleted + 1
-    for index, done in ipairs(MurgoldDB.sessions) do if done == of then return table.remove(MurgoldDB.sessions, index) end end
-    if of ~= Purse.current() and of.guid and MurgoldDB.open[of.guid] == of then MurgoldDB.open[of.guid] = nil end
+    for index, done in ipairs(MurgoldDB.sessions) do if done == of then table.remove(MurgoldDB.sessions, index) break end end
+    local who = of.guid
+    if not who or of == Purse.current() then return end
+    if MurgoldDB.open[who] == of then MurgoldDB.open[who] = nil end
+    -- The last line of another character: nothing else shows its quiet ones, and its gold would stay in the total for ever.
+    if MurgoldDB.open[who] and not MurgoldDB.open[who].quiet then return end -- also the one in progress
+    for _, one in ipairs(MurgoldDB.sessions) do if one.guid == who and not one.quiet then return end end
+    for i = #MurgoldDB.sessions, 1, -1 do if MurgoldDB.sessions[i].guid == who then table.remove(MurgoldDB.sessions, i) end end
+    MurgoldDB.open[who] = nil
 end
 
 local function span(run, of, total)
-    if run.guid ~= of.guid then return end
-    local length, first, last = Purse.length(of), nil, nil
-    for i = 1, #run.clock, 2 do
-        local from = run.clock[i + 1] - of.start
-        local to = from + (run.clock[i + 2] or total or run.seconds) - run.clock[i]
-        if from < length and to > 0 then first, last = first or math.max(0, from), math.min(length, to) end
-    end
-    return first, last
+    if run.guid == of.guid then return Run.span(run, of.start, Purse.length(of), total) end
 end
--- When a farm was recorded in a session: from and to, in seconds since its start. nil when it was not, also when it only stayed paused, or is damaged.
--- It may go on in the next session. total: the seconds of the farm in progress.
+-- Run.span for a farm and a session, and nil for a damaged one. A farm may go on in the next session.
 function Sessions.span(run, of, total)
     local ok, from, to = pcall(span, run, of, total)
     if ok then return from, to end
