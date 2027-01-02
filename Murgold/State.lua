@@ -98,13 +98,12 @@ end
 local hid = -1
 local function moved() hid = GetTime() end
 local answered = -1
--- Before a choice: a farm that started or stopped just now must not undo it at the next drawing. A page without farms stays.
+-- Before a choice: a farm that stopped without loot just now must not undo it at the next drawing.
 -- Returns true when the page shows another farm than the one the player clicked on.
 local function follow()
-    local page, at, run = State.page, State.at, State.run
+    local run = State.run
     State.follow()
-    if State.farming(page) then return State.run ~= run end
-    State.page, State.at = page, at
+    return State.farming() and State.run ~= run
 end
 function State.search(page, words)
     follow()
@@ -114,10 +113,9 @@ function State.search(page, words)
 end
 function State.fold(key)
     if GetTime() - answered < .5 then return end -- the second click of a double click on a button of the question
-    local page, shut = State.page, not closed()[key] or nil -- as the player saw it: a new farm opens its section
     follow()
-    State.folded[page][key] = shut
-    if State.page == page then State.at = Sections.find(State.sections(), key) or 1 end -- it may have been open over several pages
+    closed()[key] = not closed()[key] or nil
+    State.at = Sections.find(State.sections(), key) or 1 -- it may have been open over several pages
     moved()
     State.changed()
 end
@@ -141,7 +139,7 @@ end
 -- Shows a farm, whatever was open.
 function State.farm(run)
     follow()
-    State.run, State.big, State.ask = run, false, false
+    State.run, State.big, State.ask, State.hello = run, false, false, false
     toFarm()
     State.changed()
 end
@@ -171,7 +169,8 @@ function State.set(field, value)
             toPlace()
         end
     elseif field == "run" then -- the list always has what the detail shows
-        if State.farming() then bring(value) else toFarm() end
+        local kind = State.farming()
+        if kind and (kind == "all" or kind == value.kind) then bring(value) else toFarm() end
     elseif field == "sort" or field == "mobSort" or field == "placeSort" then State.at = 1
     elseif field == "ses" then State.sesTab, State.all = "one", false
         bring(value)
@@ -187,7 +186,6 @@ function State.turn(side)
 end
 -- A click on the name of a column. back: the list had this order already and turns round, as with few lines two columns often give the same order.
 function State.order(field, key, back)
-    follow() -- first: it may turn to a new farm, in the order of time
     State.back[field] = back
     State.set(field, key)
 end
@@ -274,36 +272,14 @@ function State.resume()
     if State.dungeons() then toPlace() else reveal(State.page == "ses" and State.ses or State.run) end -- the page was the one of the search
 end
 
--- A farm that started, went into a dungeon or stopped since the last drawing, from here, the bar or the macro.
+-- A farm that started or stopped since the last drawing, from here, the bar or the macro. The player stays on the page, the tab and the farm of before.
 function State.follow()
-    local run = Recorder.current()
     if State.ask then return end -- the question keeps its farm
-    -- A click held on the row of a farm that was dropped meanwhile.
-    if State.run and State.run ~= run and State.run ~= State.live and not State.run.id then State.run = Farms.newest(State.farming() or "all") end
-    if run == State.live then
-        local kind = State.farming()
-        if run and State.run == run and kind and kind ~= "all" and kind ~= run.kind then
-            State.page = "all"
-            bring(run)
-        end
-        return
-    end
-    local last = State.live
-    State.live = run -- first: after an error below, the next click must not do this again
-    if run then
-        State.big, State.run, State.tab, State.at, State.sort, State.back.sort = false, run, "sum", 1, "date", false
-        if State.farming() ~= run.kind then State.page = "all" end
-        bring(run)
-    elseif State.run == last then
-        State.tab = "sum"
-        if not last.id then -- no loot: it is gone
-            State.run = Farms.newest(State.farming() or "all")
-            if State.farming() then
-                State.big = false
-                reveal(State.run)
-            end
-        end
-    end
+    State.live = Recorder.current()
+    if State.run and (State.run == State.live or State.run.id) then return end
+    -- None was there, or the chosen one had no loot and is gone.
+    State.run = Farms.newest(State.farming() or "all")
+    if State.farming() then State.big = false end
 end
 
 -- Has the farm shown the tab "Disenchanting"? Without auction prices there is nothing to compare.
@@ -317,7 +293,7 @@ function State.settle()
     end
     State.ses = State.ses or State.firstSession()
     State.all = State.all and Sessions.several() -- the last session of the others was deleted
-    State.menu = State.menu and (State.page == "gold" or State.page == "ses" and State.long()) -- a farm that starts leaves the page
+    State.menu = State.menu and (State.page == "gold" or State.page == "ses" and State.long()) -- no list of periods elsewhere
     State.history = nil -- after an error below the page is empty, and not that of another character
     if State.page == "ses" and State.long() and State.ses then State.history = History.of(not State.all and State.ses or nil, State.span) end
     if State.page == "mobs" and not (State.mob and Enemies.get(State.mob)) then

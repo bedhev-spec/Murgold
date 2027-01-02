@@ -1,4 +1,4 @@
--- The result of the farm that was just stopped (Recorder.done), where the farm bar was. It goes with a click, Escape, the window, the next farm, the question at the entrance of a dungeon or a /reload.
+-- The result of the farm that was just stopped (Recorder.done), where the farm bar was, also while the window is open. It goes with a click, Escape, the next farm, the question at the entrance of a dungeon or a /reload.
 local _, ns = ...
 local Recorder, Run, Farms, Finds, State, Prompt, Text, money = ns.Recorder, ns.Run, ns.Farms, ns.Finds, ns.State, ns.Prompt, ns.Text, ns.Prices.money
 local Sources, L, P = ns.Sources, ns.L, ns.P
@@ -9,6 +9,7 @@ local EDGE, WIDE, LOW = 24, Prompt.WIDTH - 48, 18 -- LOW: under the buttons
 local HEAD = Prompt.top(Prompt.WIDTH, EDGE, 62)
 local place = ns.PlaceArt.strip(HEAD.width, HEAD.height)
 local panel, run, version
+local prices -- the kind of its amounts
 local left, minutes, guess, why -- at the last drawing, see limit
 
 function Result.hide()
@@ -21,7 +22,7 @@ local function close()
 end
 
 -- On the screen, or about to be there.
-function Result.due() return panel and ns.Skin.here(panel) or Recorder.done and not (MurgoldWindow and MurgoldWindow:IsShown()) end
+function Result.due() return panel and ns.Skin.here(panel) or Recorder.done end
 
 -- One line, in this order: why the gold is not complete, why it cannot be compared, or how it compares.
 local function verdict(rate, gold)
@@ -67,9 +68,9 @@ local function figure(c, x, y, width, name, copper, rim, alpha)
 end
 
 local function draw(c)
-    version, left, minutes, guess, why = Run.version, limit()
+    version, prices, left, minutes, guess, why = Run.version, Sources.kind(), limit()
     local sum, _, gold, rate = Farms.numbers(run)
-    local kind = gold and Sources.kind() or "vendor" -- of the amounts
+    local kind = gold and prices or "vendor" -- of the amounts
     local text, tint = verdict(rate, gold)
     local y = Prompt.head(c, HEAD, place, run) + 12
     c:text(L("Farm finished"), 0, -8, 12, "caption")
@@ -116,7 +117,7 @@ local function build()
     end }, { L("Close"), close }, EDGE)
     panel:SetWidth(Prompt.WIDTH)
     panel.yes:SetPoint("BOTTOMRIGHT", -EDGE, LOW)
-    panel:SetFrameStrata("MEDIUM")
+    panel:SetFrameStrata("DIALOG") -- over the window; never raised: the questions of the game are in this layer, and are raised when they show
     panel:SetClampedToScreen(true)
     ns.Slot.handle(panel)
     panel:Hide() -- an error in its first drawing must not leave it half empty
@@ -139,17 +140,18 @@ local function show()
     ns.Bar.refresh() -- goes at the same time: a farm can be stopped without its bar
 end
 
+-- Not deleted in the window meanwhile. It is the last one, or near it.
+local function kept(one)
+    for i = #MurgoldDB.runs, 1, -1 do if MurgoldDB.runs[i] == one then return true end end
+end
+
 -- Its own look and the one of the farm bar that goes, never a call from Recorder.stop: an error here cannot keep a farm from being stopped.
 local function look()
-    local shown, open = panel and ns.Skin.here(panel), MurgoldWindow and MurgoldWindow:IsShown()
-    local done = Recorder.done or shown and run
-    if not done then return end
-    local there = open and State.run == done and State.farming() -- the window shows it already
-    if Recorder.current() or there or open and shown then return close() end
-    if open then return end -- waits until the window is closed
+    if not Result.due() then return end
+    if Recorder.current() or not kept(Recorder.done or run) then return close() end
     if Recorder.done then return show() end
     local count, wait, doubt = limit()
-    if version ~= Run.version or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, or a minute less to wait
+    if version ~= Run.version or prices ~= Sources.kind() or left ~= count or minutes ~= wait or guess ~= doubt then panel.canvas:draw(draw) end -- prices that came after Stop, another choice of them, or a minute less to wait
 end
 ns.Slot.turn(look)
 C_Timer.NewTicker(.1, ns.guard(look)) -- often, so that nothing is missing for long after Stop

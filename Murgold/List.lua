@@ -203,13 +203,16 @@ function List.draw()
             local width = text:GetStringWidth()
             if column[1] then
                 if on then c:glyph("down", right and right - 8 or 30 + width, 79, 6, "title", State.back[kind.order]) end
-                local back = on and not State.back[kind.order] -- now: a farm that starts before the button goes up changes the order
+                local back = on and not State.back[kind.order]
                 c:area(right and right - mark - width - 4 or 22, 70, width + mark + 8, 24, function() -- no wider: the next column is close
                     State.order(kind.order, column[1], back) end).same = column -- pressed twice quickly: the other way round
             end
         end
         c:rect(14, 97, WIDTH - 28, 1, "columnLine", 0)
-        if count == 0 then c:text(State.find[State.page] and kind.lost or State.page == "places" and DUNGEONS.none or kind.none, WIDTH / 2, 190, 14, "muted", "CENTER") end
+        if count == 0 then
+            local none = State.find[State.page] and kind.lost or State.page == "places" and DUNGEONS.none or kind.none
+            if none ~= FARMS.none or not State.live then c:text(none, WIDTH / 2, 190, 14, "muted", "CENTER") end -- a farm of the open world may have gone into a dungeon
+        end
     end)
     Skin.try(DungeonGraph.show, State.dungeons() and count > 0 and Dungeons.get(State.place) or nil) -- before the lines: after an error in one it must not stay over them
     local used, titles = 0, 0

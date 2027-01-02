@@ -68,7 +68,7 @@ local function names() -- the items, from the top
     for i, one in ipairs(list) do list[i] = one[2] end
     return table.concat(list, ", ")
 end
-ns.open(); C.wait(1); assert(not MurgoldResult:IsShown()); ns.State.farm(run); C.press("Butin"); local TAKEN = "Objet 765, Objet 2318, Objet 2770, Objet 6291, Objet 2835"
+C.wait(1); C.press("Fermer"); ns.open(); C.wait(1); assert(not MurgoldResult:IsShown()); ns.State.farm(run); C.press("Butin"); local TAKEN = "Objet 765, Objet 2318, Objet 2770, Objet 6291, Objet 2835"
 same(names():find(TAKEN, 1, true), 1, names()); assert(C.line("Objet 765 × 3") and C.line("Objet 6291 × 4")); local title = at("Récolte et coffres"); assert(title[2] < at("Objet 765")[2] and at("Objet 2835")[2] < at("Ennemis et autres")[2] and at("Ennemis et autres")[2] < at("Objet 100")[2])
 same(at(money(GOT))[2] + at(money(GOT))[4] / 2, title[2] + title[4] / 2, "the total is on the line of the title"); assert(has(money(KILLED)) and not has(money(KILLED + 570)), "the beast without its hide")
 -- One counted at the vendor price: both totals follow

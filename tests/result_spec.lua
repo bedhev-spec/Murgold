@@ -30,6 +30,11 @@ fresh(USUAL); farm(5000, 200); assert(has("Moins de 5 min : trop peu pour une mo
 fresh(USUAL); farm(5000, 300); assert(has("Par heure") and has("40 % de moins que d'habitude ici") and has(money(60000)))
 fresh(USUAL); Auctionator = nil; farm(5000, 3600); assert(has("Or via vendeur") and has("Par heure") and has("95 % de moins que d'habitude ici") and not has("HV", MurgoldResult), "compared at vendor prices"); Auctionator = T.shop; C.wait(1); ns.Run.changed({}); C.wait(1); assert(has("L'addon de prix n'était pas chargé : pas de prix HV%.") and has("Or via vendeur") and not has("Par heure"), "an addon that comes later says nothing about this farm")
 
+-- It stays over the open window: another choice of price addon there changes its amounts too
+fresh(USUAL); rec(); do
+    local run = ns.Recorder.current(); run.items = { { link = T.link(10, "Dent"), ah = 90000, vendor = 30000 } }; C.wait(3600); ns.Run.add(run, 1, ns.Run.source(run, 8127), 1, 1); ns.open(); rec(); C.wait(1); run.items[1].ah, run.items[1].vendor = 90000, 30000; ns.Run.changed(run); C.wait(1)
+    assert(has("Or estimé avec HV", MurgoldResult) and has(money(85500), MurgoldResult)); MurgoldDB.prices = "tsm"; C.wait(1); same(ns.Sources.kind(), "vendor"); assert(has("Or via vendeur", MurgoldResult) and has(money(30000), MurgoldResult) and not has(money(85500), MurgoldResult), table.concat(C.texts(MurgoldResult), " | ")); MurgoldDB.prices = nil; C.wait(1); assert(has(money(85500), MurgoldResult))
+end
 -- The colour of the answer, the auction gold and not the vendor one, and the space under the last line, with or without repairs
 local function color(text) local _, _, w = C.find(text, 1, MurgoldResult); return table.concat(w.tint, " ", 1, 3) end
 local function space(text) local a, b = C.box(select(3, C.find(text, 1, MurgoldResult))), C.box(select(3, C.find("Fermer", 1, MurgoldResult)).parent); return b[2] - a[2] - a[4] / 2 end
@@ -109,10 +114,25 @@ farm(5000, 60); C.wait(1); C.press("Voir le farm"); assert(not up()); assert(Mur
 -- Also when a graph was large, or a question open, at the last look in the window
 C.escape(); farm(5000, 60); ns.State.big, ns.State.ask = true, true; C.wait(1); C.press("Voir le farm"); assert(not ns.State.big and not ns.State.ask); assert(has("Or au cours du farm"))
 
--- The window is open. On this farm: no panel. Elsewhere its page stays, and the panel comes when it is closed
-farm(5000, 60); same(ns.State.page, "all"); C.wait(3); C.escape(); C.wait(3); assert(not up(), "seen in the window")
-ns.open("ses"); rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(3); ns.State.set("page", "ses"); C.wait(3); SlashCmdList.MURGOLD("rec"); C.wait(3)
-same(ns.State.page, "ses"); assert(not up()); C.escape(); C.wait(1); assert(up(), "after the window"); ns.open("ses"); C.wait(1); assert(not up()); C.escape(); C.wait(3); assert(not up())
+-- The window is open: the panel shows at once and over it, whatever the window has, and the window stays as it was. Open or close the window, the panel stays until it is closed
+do
+    local function over(why) assert(up() and MurgoldWindow:IsShown(), why); C.wait(1); MurgoldResult:ClearAllPoints(); MurgoldResult:SetPoint("TOPLEFT", MurgoldWindow, "TOPLEFT", 40, -40); C.press("Fermer"); assert(not up() and MurgoldWindow:IsShown(), why .. ": its button is over the window") end
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); C.wait(60); ns.State.farm(run); C.wait(3); rec(); C.wait(1); same(ns.State.run, run); over("the window has this farm"); C.wait(1)
+    ns.open("all"); farm(5000, 60); C.wait(1); same(ns.State.run, run); over("the window has another farm"); C.wait(1)
+    for _, page in ipairs({ "ses", "gold", "opts" }) do ns.open(page); farm(5000, 60); C.wait(1); same(ns.State.page, page); over(page); C.wait(1) end
+    farm(5000, 60); C.wait(1); MurgoldWindow:Hide(); C.wait(3); assert(up(), "the window is closed"); ns.open("ses"); C.wait(3); assert(up(), "the window is opened"); C.wait(600); assert(up(), "ten minutes later")
+    -- A click on the window brings it to the front of its layer: the panel is in the one above
+    MurgoldWindow:SetFrameLevel(700); C.wait(1); over("the window came to the front"); farm(5000, 60); C.wait(1); over("the next one"); farm(5000, 60); C.wait(1); C.wait(1); assert(up())
+    -- Prices that come late are in it too
+    rec(); run = ns.Recorder.current(); run.items = { { link = T.link(10, "Dent") } }; run.from[1] = { npc = 1, looted = 1 }; ns.Run.add(run, 1, 1, 1, 1); rec(); C.wait(1); assert(has("1 objet sans prix, non compté", MurgoldResult)); run.items[1].vendor = 5000; ns.Run.changed(run); C.wait(1); assert(up() and not has("1 objet sans prix.*", MurgoldResult)); farm(5000, 60); C.wait(1)
+    -- Its button opens the farm in the open window
+    C.press("Voir le farm"); assert(not up()); same(ns.State.page, "all"); same(ns.State.run, MurgoldDB.runs[#MurgoldDB.runs]); C.wait(1)
+    -- Its farm is deleted in the window: the panel goes, and so does one that was about to come. Another farm deleted leaves it
+    farm(5000, 60); C.wait(1); ns.State.farm(MurgoldDB.runs[#MurgoldDB.runs - 1]); ns.State.delete(); C.wait(1); assert(up(), "another one"); ns.State.farm(MurgoldDB.runs[#MurgoldDB.runs]); ns.State.delete(); C.wait(1); assert(not up(), "deleted"); C.wait(3); assert(not up())
+    rec(); run = ns.Recorder.current(); ns.Run.add(run, 1, ns.Run.source(run, 8127), 0, 500); ns.Recorder.stop(); assert(ns.Recorder.done == run); ns.Farms.delete(run); C.wait(1); assert(not up(), "deleted before it came"); C.wait(3); assert(not up())
+    -- The next farm takes its place; without loot there is none
+    farm(5000, 60); C.wait(1); assert(up()); rec(); C.wait(1); assert(not up()); rec(); C.wait(1); assert(not up()); MurgoldWindow:Hide(); C.wait(3); assert(not up())
+end
 
 -- The question at the entrance takes its place
 world.kind = "none"; C.fire("PLAYER_ENTERING_WORLD", false, false); C.wait(3); farm(5000, 60); assert(up())

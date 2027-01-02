@@ -124,9 +124,9 @@ for more, why in pairs({ [{ items = { item(1, "Tissu", {}) }, ev = events(1) }] 
 load_(); C.press("Désenchantement"); C.press("Uldaman"); assert(not has("Désenchantement") and has("Butin") and not has(NEVER) and has("Or via vendeur")); same(ns.State.tab, "sum"); C.press("Zul'Farrak"); assert(has("Désenchantement")); C.press("Désenchantement"); C.press(SEE); same(ns.State.big, "compare")
 Auctionator = nil; C.wait(1); ns.Window.draw(); same(ns.State.big, "compare"); MurgoldDB.runs[2].noAH = true; ns.Run.changed(MurgoldDB.runs[2]); ns.Window.draw(); same(ns.State.big, false); assert(not has(BACK) and not has("Désenchantement"))
 -- The farm in progress: with the addon only
-SlashCmdList.MURGOLD("rec"); C.wait(3); assert(not has("Désenchantement")); Auctionator = T.shop; C.wait(1); ns.Window.draw(); assert(has("Désenchantement"))
+SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); assert(not has("Désenchantement")); Auctionator = T.shop; C.wait(1); ns.Window.draw(); assert(has("Désenchantement"))
 load_({ items = { item(1, "Relique", { vendor = 0, unsellable = true, de = {} }) }, ev = events(1) }); C.press("Désenchantement"); same(under("Relique"), "HV | — | Vendeur | — | Dez. | —"); same(lit("gain") .. lit("guess"), "", "nobody wants it"); same(#painted("gain", MurgoldWindow), 0)
-load_(); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); C.press("Désenchantement"); assert(has("Farm en cours : compare après Stop farm%.") and not has(BET)); C.press("Stop farm"); C.press("Désenchantement"); assert(has(BET) and not has("Farm en cours : .*"), "the farm before it: an empty one is not kept")
+load_(); C.wait(5); SlashCmdList.MURGOLD("rec"); C.wait(3); ns.State.set("run", (ns.Recorder.current())); C.press("Désenchantement"); assert(has("Farm en cours : compare après Stop farm%.") and not has(BET)); C.press("Stop farm"); C.press("Désenchantement"); assert(has(BET) and not has("Farm en cours : .*"), "the farm before it: an empty one is not kept")
 
 -- The page: over the list, with the chances of what may be worth a try, and the reason of the others
 load_(); C.press("Désenchantement"); C.press(SEE); same(ns.State.big, "compare"); assert(has(BACK) and not has("Réduire") and has("Vendre ou désenchanter %? · .*") and has("Le résultat n'est jamais garanti : .*") and has("Hôtel des ventes") and has("moins qu'à la vente"))
@@ -147,8 +147,8 @@ C.press("Zul'Farrak"); C.press("Résumé"); ns.State.grow(); assert(has("Réduir
 -- The second click of a double click on "Retour" presses none of the buttons under it; a click later does
 C.wait(1); C.press(SEE); local bx, by = C.find(BACK); for _, dx in ipairs({ -16, 24 }) do C.click(bx + dx, by); C.click(bx + dx, by); assert(ns.State.page == "all" and not has(BACK) and not has("Supprimer le farm.*"), "double click " .. dx); C.wait(1); C.press(SEE) end
 C.click(bx - 16, by); C.wait(1); C.click(bx - 16, by); same(ns.State.page, "places")
--- A farm that starts closes the page
-load_(); C.wait(5); C.press("Désenchantement"); C.press(SEE); assert(has(BACK)); SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.State.big, false); assert(not has(BACK)); C.press("Stop farm")
+-- A farm that starts leaves the page open
+load_(); C.wait(5); C.press("Désenchantement"); C.press(SEE); assert(has(BACK)); SlashCmdList.MURGOLD("rec"); C.wait(3); same(ns.State.big, "compare"); assert(has(BACK)); C.press("Stop farm"); C.wait(3); same(ns.State.big, "compare"); assert(has(BACK))
 -- Many items: the lines scroll, and another farm starts at its top
 local list = {}; for i = 1, 14 do list[i] = item(i, "Objet " .. i, { vendor = 1000 * i, de = SHARD }) end
 run = load_({ items = list, ev = events(14) }); run.enchanter = false; for _, one in ipairs(list) do one.unsellable = true end; ns.Run.changed(run); C.press("Désenchantement")

@@ -56,7 +56,7 @@ end
 -- The second click of a double click on OK does not fold the section below it
 login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) } }); ns.open("all"); local key = select(4, ns.State.sections())[1].key; press("OK"); ns.State.fold(key); assert(not ns.State.closed(key)); C.wait(1); ns.State.fold(key); assert(ns.State.closed(key))
 -- The delete question goes over it
-login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) } }); ns.open(); ns.State.farm(MurgoldDB.runs[1]); ns.State.set("ask", true)
+login({ v = 1, runs = { T.farm(1, "Tanaris", "world", 1, 600) } }); ns.open("all"); ns.State.set("run", MurgoldDB.runs[1]); ns.State.hello = true; ns.State.set("ask", true)
 local over, under = select(3, C.find("Supprimer")).parent, select(3, C.find("OK")).parent; assert(over:GetFrameLevel() > under:GetFrameLevel()); C.escape(); assert(not shown() and #MurgoldDB.runs == 1)
 
 -- Who tells the prices: nobody, another addon, the one that was chosen but is not there
