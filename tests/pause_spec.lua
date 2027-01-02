@@ -342,6 +342,10 @@ fresh(); one = start(); C.wait(5); world.zone = "Orgrimmar"; reload(true); asser
 for _, where in ipairs({ "outside", "another dungeon" }) do fresh(); zul(); one = start(); one.auto = true; C.wait(5); if where == "outside" then world.kind, world.name, world.id = "none", "Kalimdor", 1 else world.name, world.id = "Uldaman", 70 end; reload(true); same(run(), nil, where); same(#MurgoldDB.runs, 0); assert(not has(BACK) and not has(ENTER(".*"))) end
 fresh(); zul(); one = start(); one.auto = true; C.wait(5); reload(true); assert(run().paused and has(BACK)); C.wait(1); C.press("Reprendre"); C.wait(5); assert(run() and not run().paused); out(); same(run(), nil, "left without loot"); same(#MurgoldDB.runs, 0)
 fresh(); zul(); one = start(); one.auto = true; coin(); C.wait(5); world.kind, world.name, world.id = "none", "Kalimdor", 1; reload(true); assert(run().paused and has(BACK), "with loot it waits, also outside")
+-- Paused by the player it is theirs: it waits without loot too
+fresh(); zul(); one = start(); one.auto = true; C.wait(5); macro(); same(one.auto, nil); out(); assert(run() == one and one.paused, "paused by hand, then left")
+-- In a group nobody is asked about another dungeon: the question of the login stays, and the farm cannot go on there
+fresh(); zul(); one = start(); coin(); C.wait(5); world.group = 5; world.name, world.id = "Uldaman", 70; reload(true); assert(has(BACK) and has(STAY) and not has("Reprendre") and not has(RECORD), "in a group"); C.wait(1); C.press(STAY); assert(run().paused and not has(BACK)); world.group = nil
 -- The question of 1.3, answered by nobody: that farm recorded meanwhile, and a /reload into this version lets it
 fresh(); one = start(); coin(); C.wait(5); one.offer = "Ton farm est toujours en cours.\nLe continuer ou l'arrêter ?"; reload(); same(run().paused, nil); same(run().offer, nil); assert(not has(BACK) and not has("Continuer"))
 -- The game hides the character from the login to a /reload: for the farm it is still that login
