@@ -462,7 +462,8 @@ function G:SetHyperlink(link)
 end
 -- The game has loaded the item under the mouse: it asks the owner to write the tooltip again, or does it alone.
 function C.loaded()
-    if GameTooltip.owner and GameTooltip.owner.UpdateTooltip then return GameTooltip.owner:UpdateTooltip() end
+    local again = GameTooltip.owner and rawget(GameTooltip.owner, "UpdateTooltip")
+    if again then return again(GameTooltip.owner) end
     GameTooltip.lines = { GameTooltip.item }
 end
 function G:AddLine(text) self.lines[#self.lines + 1] = assert(text) end
@@ -521,7 +522,7 @@ function hooksecurefunc(name, fn)
     _G[name] = function(...) before(...); fn(...) end
 end
 
--- The game closes its special windows with Escape, but also by itself: in Blizzard_Game, EventImplementation.lua at these events, and Game.lua when the interface comes back.
+-- The game closes its special windows with Escape, but also by itself: in Blizzard_Game, EventImplementation.lua at these events, and Game.lua when the interface comes back. Alt-Z does it before it hides the interface too: Bindings_Camelot.xml.
 function CloseAllWindows()
     local found
     for _, name in ipairs(UISpecialFrames) do if _G[name] and _G[name]:IsShown() then _G[name]:Hide(); found = true end end
@@ -530,6 +531,7 @@ end
 local CLOSES = { PLAYER_ENTERING_WORLD = true, PLAYER_DEAD = true, PLAYER_CONTROL_LOST = true }
 function UIParent:SetShown(on)
     local was = self.shown
+    if was and not on then CloseAllWindows() end
     R.SetShown(self, on)
     if on and not was then CloseAllWindows() end
 end

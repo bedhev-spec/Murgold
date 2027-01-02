@@ -157,7 +157,12 @@ do
     -- No list at all: the question goes too, and the window opens
     local list, newest = ns.Farms.list, ns.Farms.newest; ns.open("all"); ns.State.set("ask", true); x, y = C.find("Supprimer", 1, MurgoldWindow); ns.Farms.list = function() error("broken") end
     for _ = 1, 3 do C.click(x, y); C.wait(1) end; same(#MurgoldDB.runs, 3); assert(not ns.State.ask); local kept = false; for _, run in ipairs(MurgoldDB.runs) do kept = kept or run == ns.State.run end; assert(kept, "the deleted farm is not on the page"); MurgoldWindow:Hide(); ns.State.run, ns.Farms.newest = nil, ns.Farms.list; ns.open(); assert(MurgoldWindow:IsShown(), "no newest farm")
-    ns.Farms.list, ns.Farms.newest = list, newest; C.expects = nil; C.reported = {}; MurgoldWindow:Hide()
+    ns.Farms.list, ns.Farms.newest = list, newest; MurgoldWindow:Hide()
+    -- The same for a session
+    local first, all = ns.State.firstSession, {}; for i = 1, 4 do all[i] = { rules = 1, guid = "Player-1", who = "Leeroy", start = time() - i * 100000, stop = time() - i * 100000 + 3600, from = 5, to = 9, gold = {}, days = {} } end
+    MurgoldDB.sessions = all; ns.open("ses"); ns.State.set("ses", all[2]); ns.State.set("ask", true); x, y = C.find("Supprimer", 1, MurgoldWindow); ns.State.firstSession = function() error("broken") end
+    for _ = 1, 3 do C.click(x, y); C.wait(1) end; same(#MurgoldDB.sessions, 3, "one session, not one for each press"); assert(not ns.State.ask); ns.State.firstSession = first
+    C.expects = nil; C.reported = {}; MurgoldWindow:Hide()
 end
 
 print("ok")
