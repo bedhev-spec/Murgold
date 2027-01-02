@@ -95,6 +95,7 @@ T.period("15 jours"); assert(has("Gnomeregan") and has("Seul · trop peu de farm
 do -- a dungeon with wings: only its name, a boss after it has no room. A click still opens that wing
     local was = MurgoldDB.runs; local list = {}; for i = 1, 3 do list[i] = run(i, "Monastère écarlate", "dungeon", 4 - i, 3600, 400000, { instance = 189, boss = { { t = 9, id = 2779, name = "Hérod" } } }) end
     MurgoldDB.runs = list; ns.Run.changed(list[1]); ns.Window.draw(); assert(has("Monastère écarlate") and has("Seul · 3 farms") and not has(".*Hérod.*"), table.concat(C.texts(), "|"))
+    for _, one in ipairs(list) do one.party = { [5] = one.seconds } end; ns.Run.changed(list[1]); ns.Window.draw(); assert(has("Monastère écarlate") and has("En groupe · 3 farms") and not has(".*Hérod.*"), "in a group")
     C.wait(1); C.press("Monastère écarlate"); same(ns.State.page, "places"); assert(has("Monastère écarlate, Hérod")); MurgoldDB.runs = was; ns.Run.changed(was[1]); C.wait(1); C.press("Mon or"); ns.Window.draw(); assert(has("Meilleur donjon") and has("Uldaman"))
 end
 -- The list of periods: over the page, from the button, and gone after a choice, a click beside it, the button again, Escape (which keeps the window), another page or the cross
