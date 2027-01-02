@@ -27,8 +27,10 @@ assert(has("Version 0.2.0") and has("Les mêmes réglages pour tous tes personna
 same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not chosen("Forever") and not has(HINT)); same(ns.Skin.art, ns.Modern); assert(T.at("Murgold", 2)[1] < T.at("Forever")[1])
 pick("Forever"); same(MurgoldDB.theme, "forever"); assert(chosen("Forever") and not chosen("Murgold") and has(HINT)); same(ns.Skin.art, ns.Modern, "nothing changes before /reload")
 pick("Forever"); same(MurgoldDB.theme, "forever", "twice"); pick("Murgold"); same(MurgoldDB.theme, nil); assert(chosen("Murgold") and not has(HINT), "back: nothing to apply")
+-- Alone on its card the button that reloads has the colour of our main button, and in Forever that of the game for a second one
+local function ground(text) for _, w in ipairs(select(3, C.find(text)).parent.kids) do if w.kind == "Texture" and w.layer == "BACKGROUND" then return w.atlas or table.concat(w.tint, " ") end end end
 for _, name in ipairs({ "Forever", "Murgold" }) do
-    pick(name); assert(has(HINT)); open(); same(ns.Skin.art, name == "Forever" and ns.Forever or ns.Modern); assert(chosen(name) and not chosen(name == "Forever" and "Murgold" or "Forever") and not has(HINT), "applied")
+    pick(name); assert(has(HINT)); if ns.Skin.art == ns.Forever then same(ground("Recharger"), "common-button-tertiary-normal") else same(ground("Recharger"), ground("Démarrer")) end; open(); same(ns.Skin.art, name == "Forever" and ns.Forever or ns.Modern); assert(chosen(name) and not chosen(name == "Forever" and "Murgold" or "Forever") and not has(HINT), "applied")
     assert(checked(MINI) and not checked(PICTURE)); C.press(MINI); assert(not checked(MINI)); C.press(MINI)
 end
 -- The button beside it reloads the interface, from the click and never in combat

@@ -33,6 +33,8 @@ local function three() return {
     session(ME, "Rexxar Mok'Nathal", 5, 0, { loot = 300000, quest = 600000 }, {}), session("Player-2", "Jaina", 3, 500000, { auction = 200000, loot = 100000 }, { repair = 150000 }), session("Player-3", "Thrall", 2, 80000, {}, { trainer = 30000 }), session("Player-2", "Jaina", 40, 500000, {}, {}) } end
 for _, theme in ipairs({ "forever", "modern" }) do
     open(theme, three)
+    local function ground(text) for _, w in ipairs(select(3, C.find(text)).parent.kids) do if w.kind == "Texture" and w.layer == "BACKGROUND" then return w.atlas or table.concat(w.tint, " ") end end end
+    same(ground("Revenir à la session"), theme == "forever" and "common-button-tertiary-normal" or ground("Démarrer"), "the colour of our main button")
     -- In this order: the characters, the sources, the bars, the gold
     local last = 0; for _, title in ipairs({ "Par personnage", "D'où vient l'or", "Par semaine", "Or de tes personnages" }) do local y = box(title)[2]; assert(y > last, title); last = y end
     -- The most gold first, what each one made in this time, and what it has now

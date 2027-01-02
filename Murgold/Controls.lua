@@ -106,7 +106,7 @@ local function look(b, kind, ...)
     return Skin.try(function(...) states(b, Skin.art[kind](b, ...)) end, ...)
 end
 
--- kind: "main", "danger" or "second", as the theme draws it.
+-- kind: "main", "danger", "second", or "lone" for one that is not beside a main one, as the theme draws it.
 local function button(kind, tint)
     return function(parent, width, height, caption, click)
         local b = CreateFrame("Button", nil, parent)
@@ -120,6 +120,7 @@ local function button(kind, tint)
     end
 end
 Controls.main, Controls.danger, Controls.second = button("main", "onMain"), button("danger", "onDanger"), button("second", "onSecond")
+Controls.lone = button("lone", "onMain")
 
 -- A tooltip that is open and says something else now. frame.about: what Controls.tip returned.
 function Controls.retell(frame)

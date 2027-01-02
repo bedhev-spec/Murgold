@@ -254,6 +254,10 @@ local function tour(language, theme)
     do -- a best dungeon with too few farms, alone and in a group
         local runs = MurgoldDB.runs
         for _, party in ipairs({ { 3600 }, { 1800, [5] = 1800 } }) do MurgoldDB.runs = { keep(30, 5, { party = party }), keep(31, 9, { party = party }) }; ns.Run.changed({}); ns.Window.draw(); assert(C.find(".*" .. L("too few farms"))); see("gold, few farms") end
+        for _, name in ipairs({ "Profondeurs de Brassenoire", "Die Höhlen des Wehklagens", "Der Tempel von Atal'Hakkar" }) do -- the longest names, beside more gold than most have
+            MurgoldDB.runs = {}; for i = 1, 3 do MurgoldDB.runs[i] = farm(31 + i, name, "dungeon", i * 24, 3600, { who = ME, items = {}, ev = { 60, 1, 0, 994400 } }) end
+            ns.Run.changed({}); ns.Window.draw(); assert(C.find(name) and C.find("99g 44s")); see("gold, long name")
+        end
         MurgoldDB.runs = runs; ns.Run.changed({}); ns.Window.draw()
     end
     do local all, runs, me = MurgoldDB.sessions, MurgoldDB.runs, ns.Purse.current(); local guid = me.guid; me.guid = nil; ns.Window.draw(); see("gold, hidden"); me.guid = guid; MurgoldDB.sessions, MurgoldDB.runs = {}, {}; ns.Run.changed({}); ns.Window.draw(); see("gold, nothing yet"); MurgoldDB.sessions, MurgoldDB.runs = all, runs; ns.Run.changed({}) end

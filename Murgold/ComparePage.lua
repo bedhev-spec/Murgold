@@ -125,7 +125,7 @@ function ComparePage.tab(c)
     end
     local under = warning(c, 0, 4, WIDTH, 12, L("Not guaranteed: you can get the material worth less."))
     local more = math.ceil(c:text(L("See the chances"), 0, under + 18, 12, "body"):GetStringWidth())
-    c:glyph("grow", more + 6, under + 11, 13, "caption")
+    c:glyph("grow", more + 6, under + 11, 13, "grow")
     c:area(0, under + 6, more + 21, 24, State.compare)
     return cards(c, under + 34, list)
 end

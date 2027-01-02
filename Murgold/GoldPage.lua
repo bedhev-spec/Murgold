@@ -103,7 +103,7 @@ local function cell(c, y, title, one, none)
     end
     c:outline(x, y, INSIDE, CELL, "rich", 3, .6)
     local gold = c:number(money(one.rate), x + INSIDE - 12, y + 42, 18, "text", "RIGHT")
-    c:text(one.name, x + 12, y + 42, 17, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
+    c:text(one.name, x + 12, y + 42, 16, "name", "LEFT", INSIDE - 36 - math.ceil(gold:GetStringWidth()))
     local unit = c:text(Farms.perHour() .. "  ›", x + INSIDE - 12, y + 68, 12, "body", "RIGHT")
     c:text(one.about, x + 12, y + 68, 13, "body", "LEFT", INSIDE - 36 - math.ceil(unit:GetStringWidth()))
     c:area(x, y, INSIDE, CELL, function() if State.calm() then one.click() end end, one.tip)

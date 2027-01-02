@@ -256,7 +256,7 @@ function List.build(frame)
     canvas = Canvas.new(frame)
     Skin.try(DungeonGraph.build, frame)
     everyone = button(frame, Controls.main, L("All characters"), true, L("The gold earned and spent by all your characters,\ntogether in one place, and how it changed."))
-    everyone.back = button(frame, Controls.second, L("Back to the session"), false, L("Shows the session chosen in the list again."))
+    everyone.back = button(frame, Controls.lone, L("Back to the session"), false, L("Shows the session chosen in the list again."))
     Search.build(frame)
     pager = { next = Controls.arrow(frame, "›", function() State.set("at", State.at + 1) end), back = Controls.arrow(frame, "‹", function() State.set("at", State.at - 1) end) }
     pager.next:SetPoint("BOTTOMRIGHT", -14, 9)
